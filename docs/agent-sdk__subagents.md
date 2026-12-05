@@ -637,7 +637,7 @@ Claude 会自行决定何时生成子代理以及生成多少个子代理。每�
 | :- | :- | :- | :- |
 | 深度 | [`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`](https://code.claude.com/docs/zh-CN/env-vars) | 主代理下方的`3`层子代理。`1`会阻止您的子代理生成任何自己的子代理 | 使底层的子代理无法生成，因此它会自己完成委派的工作。请参阅[嵌套子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-subagents-spawn-their-own-subagents) |
 | 并发 | [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) | 至少`20`个子代理同时运行，计算 Claude 使用 Agent 工具生成的每个子代理 | 拒绝生成另一个子代理，返回 `Concurrent subagent limit reached`，直到运行计数降至限制以下。启用了[ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)的会话不受此限制。请参阅[并发子代理限制](https://code.claude.com/docs/zh-CN/sub-agents.md#concurrent-subagent-limit) |
-| 支出 | TypeScript 中的 `maxBudgetUsd`，Python 中的 `max_budget_usd` | 无限制。计算调用自身的支出，包括子代理请求 | 通过三种方式强制执行上限：拒绝生成更多子代理，返回 `Budget limit reached`，停止仍在运行的后台子代理，并以 `error_max_budget_usd` 结果子类型结束查询。关于上限在会话中的行为方式，请参阅[轮次和预算](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#turns-and-budget) |
+| 支出 | TypeScript 中的 `maxBudgetUsd`，Python 中的 `max_budget_usd` | 无限制。计算调用自身的支出，包括子代理请求 | 拒绝生成更多子代理，返回 `Budget limit reached`，并停止仍在运行的后台子代理。达到上限的轮次以 `error_max_budget_usd` 结果子类型结束。关于上限在会话中的行为方式，请参阅[轮次和预算](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#turns-and-budget) |
 
 两个 SDK 对 `env` 选项的处理方式不同：TypeScript SDK 用它替换子进程环境，因此将 `process.env` 展开到其中以保留 `PATH` 等变量，而 Python SDK 将其合并到继承的环境中。此示例关闭嵌套，最多允许五个子代理同时运行，并在估计支出达到 \$5 时停止查询：
 
@@ -652,7 +652,7 @@ async def main():
             prompt="Audit every service in this repo for unhandled promise rejections",
             options=ClaudeAgentOptions(
                 allowed_tools=["Read", "Grep", "Glob", "Agent"],
-                # env is merged on top of the inherited environment
+                # env 会合并到继承的环境之上
                 env={
                     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1",
                     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "5",
@@ -663,8 +663,8 @@ async def main():
             if isinstance(message, ResultMessage):
                 print(f"{message.subtype}: ${message.total_cost_usd}")
     except Exception as error:
-        # A single-shot query() raises after yielding an error result,
-        # so the budget-capped result has already been printed above.
+        # 单次 query() 在产出错误结果后会引发异常，
+        # 因此受预算限制的结果已在上方打印。
         print(f"Session ended with an error: {error}")
 
 
@@ -679,7 +679,7 @@ try {
     prompt: "Audit every service in this repo for unhandled promise rejections",
     options: {
       allowedTools: ["Read", "Grep", "Glob", "Agent"],
-      // env replaces the subprocess environment, so spread process.env to keep PATH
+      // env 会替换子进程环境，因此展开 process.env 以保留 PATH
       env: {
         ...process.env,
         CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: "1",
@@ -693,8 +693,8 @@ try {
     }
   }
 } catch (error) {
-  // A single-shot query() throws after yielding an error result,
-  // so the budget-capped result has already been logged above.
+  // 单次 query() 在产出错误结果后会抛出异常，
+  // 因此受预算限制的结果已在上方记录。
   console.error(`Session ended with an error: ${error}`);
 }
 ```
@@ -702,7 +702,7 @@ try {
 您看到的内容取决于查询达到的限制（如果有的话）：
 
 * **在支出上限以下**：您会看到 `success` 和估计成本。
-* **在支出上限处**：您会看到 `error_max_budget_usd`，成本为 `5` 或以上，然后您的错误处理程序运行。
+* **当某个轮次达到支出上限时**：您会看到 `error_max_budget_usd`，成本为 `5` 或以上，然后您的错误处理程序运行。
 * **在并发限制处**：您会在消息流中看到一个 `tool_result` 块，其中包含 `Concurrent subagent limit reached`。Claude 收到与 Agent 工具结果相同的块。
 
 ### 使用子代理运行 Opus 5
@@ -712,7 +712,7 @@ Claude Opus 5 比早期模型更容易委派给子代理，因此[深度、并�
 * **`claude_code` 预设**：当模型是 Opus 5 时，Claude Code 会在其系统提示中添加一行，告诉 Claude 除非被要求，否则不要调用 Agent 工具。Agent 工具保持可用。
 * **自定义提示或无 `systemPrompt`**：Claude Code 不构建其系统提示，因此该行不存在。将提示指南的委派指令添加到您自己的提示中。
 
-任一指令只会引导 Claude，因此也要设置限制。Claude Code 会根据 Claude 决定的委派方式强制执行它们。
+这两种指令都只是引导 Claude，因此还需要设置这些限制。无论 Claude 决定如何委派，Claude Code 都会强制执行这些限制。
 
 ## 使用动态工作流进行扩展
 

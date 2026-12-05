@@ -257,7 +257,7 @@ hook 成功执行时，Claude Code 不会在对话中显示任何内容。要确
 INPUT=$(cat)
 FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 
-# Normalize Windows backslash separators so the patterns below match
+# 规范化 Windows 反斜杠分隔符，以便下面的模式能够匹配
 FILE_PATH="${FILE_PATH//\\//}"
 
 PROTECTED_PATTERNS=(".env" "package-lock.json" ".git/")
@@ -338,9 +338,9 @@ Claude Code 会将您的命令写入 stdout 的纯文本添加到 Claude 的上�
 
 ### 审计配置变更
 
-跟踪会话期间设置文件或 skill 文件何时发生变更。当外部进程或编辑器修改配置文件时，会触发 `ConfigChange` 事件，因此您可以记录变更以满足合规要求，或阻止未经授权的修改。
+若要跟踪会话期间设置文件或 skill 文件何时发生变更，请使用 [`ConfigChange` hook](https://code.claude.com/docs/zh-CN/hooks#configchange)。
 
-此示例将每个事件追加到审计日志中。将以下内容添加到 `~/.claude/settings.json`：
+此示例将每个 `ConfigChange` 事件追加到审计日志中。将以下内容添加到 `~/.claude/settings.json`：
 
 ```json theme={null}
 {
@@ -360,7 +360,7 @@ Claude Code 会将您的命令写入 stdout 的纯文本添加到 Claude 的上�
 }
 ```
 
-匹配器按配置类型进行筛选：`user_settings`、`project_settings`、`local_settings`、`policy_settings` 或 `skills`。若要阻止变更生效，请以退出码 2 退出或返回 `{"decision": "block"}`。有关完整的输入 schema，请参阅 [ConfigChange 参考](https://code.claude.com/docs/zh-CN/hooks.md#configchange)。
+匹配器按配置类型进行筛选：`user_settings`、`project_settings`、`local_settings`、`policy_settings` 或 `skills`。有关输入 schema 以及会跳过该 hook 的变更，请参阅 [ConfigChange 参考](https://code.claude.com/docs/zh-CN/hooks.md#configchange)。
 
 要确认该 hook 会记录变更，请在会话运行期间用另一个编辑器编辑某个设置文件，然后打开 `~/claude-config-audit.log`：该 hook 会为每次变更追加一行 JSON，其中包含时间戳、来源和文件路径。
 
@@ -515,9 +515,9 @@ Claude Code 在其生命周期中的特定点触发 hook 事件。当事件触�
 
 ### 合并来自多个 hooks 的结果
 
-当多个 hooks 匹配同一事件时，每个 hook 的命令都会运行到完成，然后 Claude Code 合并结果。一个 hook 返回 `deny` 不会阻止兄弟 hooks 执行。不要依赖一个 hook 的 `deny` 来抑制另一个 hook 中的副作用。
+当多个 `PreToolUse` hook 针对同一工具调用返回权限决策时，将采用最严格的决策，顺序为 `deny`、`defer`、`ask`、`allow`。
 
-所有匹配的 hooks 完成后，Claude Code 合并它们的输出。对于 `PreToolUse` 权限决策，最严格的答案获胜，顺序为 `deny`、`defer`、`ask`、`allow`。来自 `additionalContext` 的文本从每个 hook 保留并一起传递给 Claude。
+不要依赖一个 hook 的 `deny` 来抑制另一个 hook 中的副作用。
 
 下面的示例在 `Bash` 上注册两个 `PreToolUse` hooks。第一个将每个命令附加到日志文件并以 0 退出。第二个运行一个脚本，当命令包含 `rm -rf` 时以 2 退出以拒绝：
 

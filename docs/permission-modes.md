@@ -68,7 +68,7 @@ Bash 沙箱和自动模式彼此独立运作，也可以组合使用，例外情
 
 2. [设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)中的 `permissions.defaultMode`
 
-   如果您在 `.claude/settings.json` 或 `.claude/settings.local.json` 中设置 `"auto"`，该值不会生效，Claude Code 然后使用内置默认值而不是来自 `~/.claude/settings.json` 的 `defaultMode`。如果您在这两个文件中设置 `"bypassPermissions"`，它也不会生效，会话以 Manual 模式启动。其他值从任何设置文件应用。
+   如果您在 `.claude/settings.json` 或 `.claude/settings.local.json` 中设置 `"auto"` 或 `"bypassPermissions"`，该值[不会生效](https://code.claude.com/docs/zh-CN/settings-reference.md#permissions-defaultmode)。如果您在其中一个文件中设置 `"bypassPermissions"`，且没有其他设置文件设置 `defaultMode`，会话将以 Manual 模式启动。
 
 3. 内置默认值
 
@@ -352,8 +352,6 @@ claude --permission-mode plan
 如果 Claude Code 报告自动模式不可用，请首先检查这些要求，以及是否有任何设置文件设置了 [`disableAutoMode`](https://code.claude.com/docs/zh-CN/settings-reference#disableautomode)。Anthropic 也可能已在服务器端关闭了自动模式，或者服务器可能拒绝了您账户的自动模式。收到上述任一答复的会话会在会话结束前一直保持自动模式关闭，因此请稍后启动新会话。
 
 另一条指明某个模型并表示自动模式"cannot determine the safety"（无法确定安全性）的消息，意味着某次分类器请求失败。这种失败通常是暂时的，但在 Amazon Bedrock 上，它可能会反复出现，直到您的账户能够调用所指明的模型。有关原因和处理方法，请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)。
-
-如果您在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings)中设置了 `defaultMode: "auto"`，而终端会话却以 Manual 模式启动且没有报错，那么该设置很可能位于 `.claude/settings.json` 或 `.claude/settings.local.json` 中。`auto` 在这些文件中不会生效。请将其移至 `~/.claude/settings.json`。对于由 VS Code 扩展启动的对话，请改为查看[切换权限模式](#switch-permission-modes)中该扩展自己的列表。
 
 ### Bedrock、Agent Platform 或 Foundry 上的自动模式
 
@@ -782,10 +780,10 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 
 设置文件中的 [`permissions.allow`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 规则不会预先批准受保护路径的写入。安全检查在 Claude Code 评估设置中的允许规则之前运行，因此 `~/.claude/settings.json` 或 `.claude/settings.json` 中的条目（如 `Edit(.claude/**)`）不会改变上表中的每个模式结果。在提示的模式中，对项目的 `.claude/` 文件夹或 `~/.claude/` 的写入提示可以提供以下这些会话范围的选项之一：
 
-* 对于项目的 `.claude/` 文件夹：**是的，允许 Claude 在此会话中编辑此项目的 .claude 文件夹中的文件**
-* 对于 `~/.claude/`：**是的，允许 Claude 在此会话中编辑其 \~/.claude 文件夹中的文件**
+* 对于项目的 `.claude/` 文件夹：**Yes, and allow Claude to edit files in this project's .claude folder for this session**
+* 对于 `~/.claude/`：**Yes, and allow Claude to edit files in its \~/.claude folder for this session**
 
-受保护的目录：
+受保护的目录包括以下内容：
 
 * `.git`
 * `.config/git`
@@ -805,7 +803,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 * 使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/plugins/mods/create#change-a-mod-with-claude) 加载的目录，因为当文件发生更改时，Claude Code 会从该目录重新加载并运行 mod 的代码
 * `~/.claude/dev-mods/`，或 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 所指向目录中的 `dev-mods/`，Claude 会将[为您编写的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#ask-claude-for-a-mod) 保存在此处
 
-受保护的文件：
+受保护的文件包括以下内容：
 
 * `.gitconfig`、`.gitmodules`
 * `.bashrc`、`.bash_profile`、`.bash_login`、`.bash_aliases`、`.bash_logout`、`.zshrc`、`.zprofile`、`.zshenv`、`.zlogin`、`.zlogout`、`.profile`、`.envrc`

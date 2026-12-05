@@ -25,6 +25,7 @@
 * 机器用户，即由脚本或 Agent 驱动的用户账户，它[可以被算作一个人](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)
 * 在推送后保留席位的 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse)
 * 没有任何规则覆盖的文件，GitHub 会将其中立结果视为通过
+* 仍带有观察模式下中立检查结果的未关闭 Pull Request，GitHub 会将该结果视为通过。请在其合并或[进入合并队列](#auto-merge-and-merge-queues)之前对其[重新运行检查](https://code.claude.com/docs/zh-CN/approvals-setup.md#switch-from-observe-mode-to-enforcement)
 * 您在规则或覆盖的 `if` 条件中，或在 `reuse` 条件中使用的[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)答案，因为 [Pull Request 的文本可以引导](#classifier-answers-that-a-pull-request-can-steer)该答案。若要限制被引导的答案所能改变的内容，请[添加一条排除作者的规则](#ask-for-a-person-who-isn’t-an-author)
 
 直接推送到默认分支不会触发任何检查。请在 GitHub 中为默认分支要求使用 Pull Request。
@@ -77,9 +78,9 @@ rules:
 
 Approvals 不会评估合并队列创建的提交：
 
-* **队列的提交**：Approvals 通常会将其标记为已通过，标题为 **Stamped for merge queue**，但仅在[观察模式](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode)下评估过的 Pull Request 除外
+* **队列的提交**：Approvals 通常会将其标记为已通过，标题为 **Stamped for merge queue**。如果该 Pull Request 最近一次是在[观察模式](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode)下评估的，则该提交的检查通常以中性结果结束（GitHub 将其视为通过），且标题以 **(observe mode)** 开头
 * **进入队列**：由 GitHub 自身的规则决定，通常在 Pull Request 的必需检查通过之后。Pull Request 也可能在检查仍在运行时进入队列。如果此后检查未通过，请将该 Pull Request 从队列中移除
-* **仅被观察过的 Pull Request**：开始强制执行策略后，请在将每个打开的 Pull Request 加入队列之前，对其[重新运行检查](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)。在其最新提交依据该策略通过之前，它在队列中的提交通常不会得到任何检查；在要求该检查的地方，它可能会在队列中等待
+* **仅被观察过的 Pull Request**：开始强制执行策略后，请在将每个打开的 Pull Request 加入队列之前，对其[重新运行检查](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)。如果您在重新运行检查之前就将 Pull Request 加入队列，它可能会在不满足策略的情况下被合并
 * **应用的权限**：请让您 GitHub 组织的所有者接受 Claude GitHub App 的 [**Merge queues** 权限](https://code.claude.com/docs/zh-CN/github-actions.md#github-app-permissions)。若没有该权限，队列的提交不会得到任何检查，因此在 GitHub 要求该检查的地方，队列条目会一直等待
 
 ## 谁可以更改或放宽策略

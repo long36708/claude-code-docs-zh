@@ -60,7 +60,7 @@ OTEL_ENV = {
     "OTEL_LOGS_EXPORTER": "otlp",
     # 标准 OTLP 传输配置。
     "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://collector.example.com:4318",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://collector.example.com:4318",
     "OTEL_EXPORTER_OTLP_HEADERS": "Authorization=Bearer your-token",
 }
 
@@ -89,7 +89,7 @@ const otelEnv = {
   OTEL_LOGS_EXPORTER: "otlp",
   // 标准 OTLP 传输配置。
   OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf",
-  OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector.example.com:4318",
+  OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.com:4318",
   OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Bearer your-token",
 };
 

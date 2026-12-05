@@ -221,12 +221,12 @@ Hooks 使用与 `settings.json` 中相同的格式。
 * **跨来源锁定键**：一小组键，例如沙箱允许列表锁定，[在托管设置页面中列出](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)。当任何由管理员控制的托管来源设置了这些键时，Claude Code 都会遵循它们；用户可写的 HKCU 注册表层级除外。
 
   当 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置时，其输出是这些检查读取的唯一来源，但 [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh) 除外，Claude Code 会在启动时直接从管理员来源读取该键。
-* **`env` 块**：除了与凭据键配对的遥测单元和路由变量（均在下文介绍）之外，它会在由管理员控制的来源之间按键合并。对于每个环境变量，定义它的最高优先级来源生效，较低的管理员来源会填补较高来源未设置的变量。因此，只要服务器托管配置未设置某个变量，或者该变量的缓存服务器值正处于[等待服务器确认而被暂缓](#fetch-and-caching-behavior)的状态，端点托管的 `env` 条目就会生效。需要 Claude Code v2.1.223 或更高版本。在 v2.1.223 之前，Claude Code 仅应用所选来源的整个 `env` 块。
+* **`env` 块**：除了遥测单元以及与凭据键配对的路由变量（均在下文介绍）之外，它会在由管理员控制的来源之间按键合并。对于每个环境变量，定义它的最高优先级来源生效，较低的管理员来源会填补较高来源未设置的变量。因此，只要服务器托管配置未设置某个变量，或者该变量的缓存服务器值正处于[等待服务器确认而被暂缓](#fetch-and-caching-behavior)的状态，端点托管的 `env` 条目就会生效。需要 Claude Code v2.1.223 或更高版本。在 v2.1.223 之前，Claude Code 仅应用所选来源的整个 `env` 块。
   * **遥测单元**：`OTEL_EXPORTER_OTLP_*` 导出器键、`OTEL_LOG_*` 内容捕获开关、`OTEL_LOGS_EXPORTER`，以及 beta 追踪变量 `ENABLE_BETA_TRACING_DETAILED` 和 `BETA_TRACING_ENDPOINT`，作为一个整体跟随设置了其中任意一个的最高来源。提供 `otelHeadersHelper` 凭据键的来源也会占据该单元，但只有当它是所选来源时才会落地这些变量：一个未被选中但提供了该键的来源不会贡献其中任何变量，并且仍会阻止较低来源填补它们。无论哪种情况，来自一个来源的导出器端点都绝不会与来自另一个来源的凭据配对。
   * **与凭据配对的路由**：将路由变量与仅限所选来源的凭据键（例如 `apiKeyHelper` 或 `otelHeadersHelper`）配对的来源，只有在赢得该槽位时才会贡献这些路由变量。
 * **`allowedProviders`**：机器上设置的列表与服务器托管列表按照[其条目的作用域说明](https://code.claude.com/docs/zh-CN/settings-reference.md#allowedproviders)进行组合。需要 Claude Code v2.1.285 或更高版本
 * **第一方登录键**：[`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid) 以及 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"claudeai"` 和 `"console"` 值。如果您还部署了 MDM 策略或托管设置文件，请在其中以及在 claude.ai 的服务器托管设置中同时设置这些键，直到每个客户端都运行 v2.1.299 或更高版本。有关之后应在何处设置这些键以及哪个来源的值生效，请参阅[哪个托管来源提供登录键](https://code.claude.com/docs/zh-CN/managed-settings.md#which-managed-source-supplies-login-keys)。
-* **`enforceAnthropicSignIn`**：[其条目的作用域说明](https://code.claude.com/docs/zh-CN/settings-reference.md#enforceanthropicsignin)说明了由哪些来源提供该键
+* **[`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin) 和 [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids)**：每个条目的作用域说明都说明了由哪些来源提供该键
 * **网关登录键**：Claude Code 从不从服务器托管设置中读取 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 或 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值，因此那里的值既不会生效，也不会遮蔽在 MDM 策略或托管设置文件中设置的值。[`managedSourcesBehavior` 条目](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior)说明了由机器上的哪个管理员来源提供这些键。
 
 #### 当机器的 `apiKeyHelper` 未生效时
@@ -256,7 +256,7 @@ Claude Code 在启动时从 Anthropic 的服务器获取设置，并在活动会
 **首次启动且无缓存设置：**
 
 * 当开发者在启动时登录（例如首次运行或执行 `/logout` 之后），Claude Code 会在打开会话前等待获取最多五秒。如果策略及时到达，Claude Code 会从第一个屏幕开始执行它，并在该屏幕上显示您的 [`companyAnnouncements`](https://code.claude.com/docs/zh-CN/settings-reference#companyannouncements)。当负载需要[安全批准](#security-approval-dialogs)时，Claude Code 会结束等待，并在开发者批准后应用该负载
-* 在任何其他启动情况下，以及当这五秒等待结束时，Claude Code 会在获取继续进行的同时打开会话，因此在设置加载和限制生效之前会有一段短暂的时间窗口
+* 开发者可能会在获取仍在进行时开始使用会话，此时设置尚未加载，限制也尚未生效
 * 如果获取失败，确实启动的会话会在没有服务器托管设置的情况下运行，端点托管设置仍然生效。Claude Code 会在交互式会话和 [Claude Desktop 的 Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)中警告没有远程策略生效。如果某个端点托管来源设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，Claude Code 则会退出
 
 **后续启动且有缓存设置：**
@@ -361,7 +361,6 @@ Claude Code 会从缓存的设置中读取服务器下发的值。要在不依�
 * **沙箱网络和隔离设置**：允许沙箱代理读取、重新路由流量或对流量进行身份验证，或削弱沙箱隔离的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置：`sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets` 和 `sandbox.network.allowMachLookup`。仅包含 `deny` 规则的 `sandbox.credentials` 块不需要批准，因为它只限制沙箱，而不会向代理提供凭据。在 v2.1.251 之前，Claude Code 无需批准即可应用这些设置
 * **自定义环境变量**：需要用户批准的下发 `env` 变量，例如代理和 base-URL 变量；请参阅[环境变量和批准对话框](#environment-variables-and-the-approval-dialog)
 * **Hook 配置**：任何 hook 定义
-* **插件**：在 `prependPlugins` 或 `appendPlugins` 设置中列出的市场插件
 
 通过 [`claudeMd`](https://code.claude.com/docs/zh-CN/settings-reference#claudemd) 键下发的托管 CLAUDE.md 不需要批准，因为它是给 Claude 的指令文本，而不是 Claude Code 运行的命令。Claude Code 仍会检查 Claude 在遵循这些指令时所使用工具的[权限](https://code.claude.com/docs/zh-CN/permissions.md)。在 v2.1.260 之前，`claudeMd` 值也需要批准。
 
@@ -441,6 +440,8 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 * **端点管理的设置**：将[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署到运行该作业的机器上。
 
 在 Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 会话中，即使用户使用 Team 或 Enterprise 账户登录，Claude Code 也不会从 claude.ai 管理控制台获取服务器管理的设置。[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies) 涵盖了哪些策略到达用户机器上的 Cowork 会话和远程 Cowork 会话。当 Cowork 用户从 claude.ai 上的 git 仓库或从 Cowork 中的**自定义**添加市场时，claude.ai 仍会自行应用您的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) 描述了该检查。
+
+如果您在服务器管理的设置中设置 [`browserExternalPageTools`](https://code.claude.com/docs/zh-CN/settings-reference#browserexternalpagetools) 或 [`disableBrowserExternalNavigation`](https://code.claude.com/docs/zh-CN/settings-reference#disablebrowserexternalnavigation)，您也会[限制桌面应用在 Cowork 和聊天中的内置浏览器](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)，因为桌面应用会自行读取这两个键。
 
 如果您在 shell 中导出 `CLAUDE_CODE_USE_*` 提供商变量或非默认的 `ANTHROPIC_BASE_URL`，Claude Code 将跳过您的会话的设置获取。[`claude doctor` 和 `/status` 报告跳过的获取及其原因](#verify-settings-delivery)。
 

@@ -199,7 +199,7 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 | 字段 | 必需 | 描述 |
 | - | - | - |
-| `jwt_secret` | 是 | 至少 32 字节的熵，例如来自 `openssl rand -base64 32`。签署网关的 HS256 持有者令牌。接受单个字符串或用于轮换的数组：索引 0 签署，所有条目验证。要轮换，前置新秘密，等待 `ttl_hours`，然后删除旧秘密。 |
+| `jwt_secret` | 是 | 至少 32 字节的熵，例如来自 `openssl rand -base64 32`。用于签名网关的 HS256 bearer 令牌。接受单个字符串，或用于轮换的数组：索引 0 用于签名，所有条目都用于验证。要轮换密钥，请参阅 [JWT 密钥轮换](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#jwt-secret-rotation)。 |
 | `ttl_hours` | 否 | 网关持有者令牌生存期。默认 `1`。当 IdP 发出刷新令牌时，CLI 在过期前静默刷新。较短的生存期更快地取消配置；较长的生存期减少 IdP 往返。如果您的 IdP 因为 `offline_access` 不可用而无法发出刷新令牌，则没有静默刷新，因此将其提高到 `8` 或 `12` 以避免每小时将开发人员发送回浏览器登录。 |
 
 ### `store`
@@ -294,7 +294,7 @@ upstreams:
     base_url: https://upstream-gateway.internal.example.com
     auth:
       api_key: ${PROXY_KEY}
-    forward_user_identity: true        # default false
+    forward_user_identity: true        # 默认为 false
 ```
 
 网关将这些标头添加到它转发到该上游的每个请求。
@@ -325,16 +325,16 @@ upstreams:
 upstreams:
   - provider: bedrock
     region: us-east-1
-    auth: {}                           # preferred: AWS default credential chain
-    # OR explicit credentials:
+    auth: {}                           # 推荐：AWS 默认凭据链
+    # 或者显式凭据：
     # auth:
     #   aws_access_key_id: ${AWS_AKID}
     #   aws_secret_access_key: ${AWS_SK}
     #   aws_session_token: ${AWS_ST}
-    # OR a Bedrock API bearer token:
+    # 或者 Bedrock API bearer 令牌：
     # auth:
     #   aws_bearer_token: ${AWS_BEARER_TOKEN}
-    # Override the bedrock-runtime endpoint for FIPS or VPC-endpoint deployments:
+    # 为 FIPS 或 VPC 端点部署覆盖 bedrock-runtime 端点：
     # base_url: https://bedrock-runtime-fips.us-east-1.amazonaws.com
 ```
 
@@ -437,7 +437,7 @@ upstreams:
     guardrail:
       id: gr-abc123
       version: "1"
-    guardrail_trace: true              # default false; beside guardrail, not inside it
+    guardrail_trace: true              # 默认为 false；与 guardrail 并列，而不是在其内部
 ```
 
 当某个过滤器触发或防护栏的操作为 `INTERVENED` 时，网关会写入一个 `guardrail.trace` 事件，其中不包含匹配的文本。可通过 `email` 或 `sub` 查找开发者的事件。一个流式请求可能产生多个事件，其中一个的 `filters` 列表可能为空，因此请阅读具有相同 `request_id` 的所有事件：
@@ -469,7 +469,7 @@ upstreams:
   - name: bedrock-isolated
     provider: bedrock
     region: us-east-1
-    auth: {}                           # the gateway's own role: it only calls STS
+    auth: {}                           # 网关自身的角色：它只调用 STS
     assume_role:
       role_arn: arn:aws:iam::222222222222:role/claude-gateway-bedrock
       # external_id: ${BEDROCK_ROLE_EXTERNAL_ID}   # when the role's trust policy requires one
@@ -480,7 +480,7 @@ upstreams:
 | 键 | 含义 |
 | - | - |
 | `role_arn` | 网关假设的 IAM 角色，作为 `arn:aws:iam::` 或 `arn:aws-us-gov:iam::` ARN。给它这个上游需要的 [Bedrock 权限](#amazon-bedrock)，包括 `bedrock:CountTokens`，加上当上游设置 `guardrail` 时的 `bedrock:ApplyGuardrail`。 |
-| `external_id` | 可选。在每个 `sts:AssumeRole` 调用上作为外部 ID 发送。当角色的信任策略需要时设置它，如果它全是数字则引用它。 |
+| `external_id` | 可选。在每个 `sts:AssumeRole` 调用上作为外部 ID 发送。当角色的信任策略需要时设置它，如果它全是数字，请加引号。 |
 | `session_name` | 可选。`email` 或 `sub` 给每个开发人员他们自己的会话：请参阅[每开发人员 AWS 成本属性](#per-developer-aws-cost-attribution)。未设置，每个请求使用一个名为 `claude-apps-gateway` 的会话。 |
 
 角色的信任策略命名网关自己的主体，如其 IRSA 或 ECS 任务角色。该主体需要在角色上的 `sts:AssumeRole` 且没有 Bedrock 权限。如果您设置没有 `external_id`，删除 `Condition`。
@@ -508,9 +508,9 @@ upstreams:
 
 ```yaml theme={null}
 models:
-  - id: restricted-claude-opus-4-8      # a custom id, not a built-in model name
+  - id: restricted-claude-opus-4-8      # 自定义 id，而非内置模型名称
     upstream_model:
-      bedrock-isolated: us.anthropic.claude-opus-4-8   # the only upstream that serves it
+      bedrock-isolated: us.anthropic.claude-opus-4-8   # 唯一提供该模型的上游
 ```
 
 ##### 每开发人员 AWS 成本属性
@@ -527,10 +527,10 @@ models:
 upstreams:
   - provider: bedrock
     region: us-east-1
-    auth: {}                           # the gateway's own role: it only calls STS
+    auth: {}                           # 网关自身的角色：它只调用 STS
     assume_role:
       role_arn: arn:aws:iam::123456789012:role/claude-gateway-bedrock-user
-      session_name: email              # or sub
+      session_name: email              # 或 sub
 ```
 
 `session_name` 选择哪个已验证的声明成为 AWS `RoleSessionName`：`email` 或 `sub`。网关将除 ASCII 字母、数字和 `_+,.@-` 之外的任何字符写成 `=XX` 十六进制（按 UTF-8 字节），并将长于 64 字符的结果缩短为前缀加哈希，因此每个开发人员的会话名称保持有效且唯一。来自其令牌缺少声明的开发人员的请求不通过此上游发送，操作员日志说切换到 `sub` 或设置 [`oidc.email_claim`](#oidc)。
@@ -549,8 +549,8 @@ upstreams:
 upstreams:
   - provider: mantle
     region: us-east-1
-    models: [claude-opus-4-7, claude-haiku-4-5]   # required
-    auth: {}                           # AWS default credential chain
+    models: [claude-opus-4-7, claude-haiku-4-5]   # 必填
+    auth: {}                           # AWS 默认凭据链
   - provider: bedrock
     region: us-east-1
     auth: {}
@@ -589,14 +589,14 @@ upstreams:
     region: us-east-1
     workspace_id: wrkspc_...
     auth:
-      api_key: ${ANTHROPIC_AWS_API_KEY}   # sent as x-api-key
-    # OR SigV4 via the AWS default credential chain:
+      api_key: ${ANTHROPIC_AWS_API_KEY}   # 作为 x-api-key 发送
+    # 或者通过 AWS 默认凭据链使用 SigV4：
     # auth: {}
-    # OR explicit SigV4 credentials:
+    # 或者显式 SigV4 凭据：
     # auth:
     #   aws_access_key_id: ${AWS_ACCESS_KEY_ID}
     #   aws_secret_access_key: ${AWS_SECRET_ACCESS_KEY}
-    # Override the derived endpoint:
+    # 覆盖推导出的端点：
     # base_url: https://aws-external-anthropic.us-east-1.api.aws
 ```
 
@@ -623,8 +623,8 @@ upstreams:
   - provider: anthropicGoogleCloud
     project_id: example-prod
     workspace_id: wrkspc_01ABCDEFGHIJKLMN
-    auth: {}                           # Google credentials, not an API key; {} uses Application Default Credentials
-    # OR the path to a service account key file:
+    auth: {}                           # Google 凭据，而非 API 密钥；{} 使用应用默认凭据
+    # 或者服务账号密钥文件的路径：
     # auth: { service_account_json: /secrets/sa.json }
 ```
 
@@ -639,10 +639,10 @@ upstreams:
   - provider: vertex
     region: us-east5
     project_id: example-prod
-    auth: {}                           # preferred: Application Default Credentials
-    # OR a service account key file:
+    auth: {}                           # 推荐：应用默认凭据
+    # 或者服务账号密钥文件：
     # auth: { service_account_json: /secrets/sa.json }
-    # Override the aiplatform endpoint for Private Service Connect:
+    # 为 Private Service Connect 覆盖 aiplatform 端点：
     # base_url: https://us-east5-aiplatform.p.googleapis.com
 ```
 
@@ -666,8 +666,8 @@ upstreams:
 upstreams:
   - provider: foundry
     resource: example-foundry              # https://example-foundry.services.ai.azure.com
-    auth: { use_azure_ad: true }        # preferred: DefaultAzureCredential / Managed Identity
-    # OR an API key:
+    auth: { use_azure_ad: true }        # 推荐：DefaultAzureCredential / 托管标识
+    # 或者 API 密钥：
     # auth:
     #   api_key: ${FOUNDRY_API_KEY}
 ```
@@ -680,7 +680,7 @@ upstreams:
 | 部署 | Microsoft Foundry 使用管理员选择的部署名称，而不是规范模型 ID。添加 [`models:`](#models) 块将每个规范 ID 映射到您的部署名称。 |
 | AKS (workload identity) | 将用户分配的托管身份与集群的 OIDC 发行者联合，并将其绑定到网关的服务帐户。`use_azure_ad: true` 通过 `WorkloadIdentityCredential` 拾取它。 |
 | ACI / App Service | 在资源上启用系统分配或用户分配的托管身份。`use_azure_ad: true` 拾取它。 |
-| 其他任何地方 | `auth: { api_key: "${FOUNDRY_API_KEY}" }`。在 `{ }` 内引用 `${…}`。 |
+| 其他任何地方 | `auth: { api_key: "${FOUNDRY_API_KEY}" }`。在 `{ }` 内请为 `${…}` 加引号。 |
 
 #### 上游请求上的静态标头
 
@@ -704,7 +704,7 @@ upstreams:
       x-proxy-token: ${PROXY_TOKEN}
 ```
 
-值是可打印的 ASCII 文本，两端没有空格。引用数字、`true` 或 `false` 以便 YAML 将其读取为文本。
+值是可打印的 ASCII 文本，两端没有空格。请为数字、`true` 或 `false` 加引号，以便 YAML 将其读取为文本。
 
 要将秘密保持在配置文件之外，使用[秘密扩展](#secret-expansion)从环境变量使用 `${VAR}` 或从文件使用 `${file:/path}` 加载值。解析为空值的 `${VAR}` 停止网关启动。
 
@@ -824,7 +824,7 @@ upstreams:
     assume_role:
       role_arn: arn:aws:iam::222222222222:role/claude-gateway-bedrock
     groups: [search-eng]
-  - name: bedrock-shared               # no groups: open to everyone, so listed last
+  - name: bedrock-shared               # 无 groups：对所有人开放，因此列在最后
     provider: bedrock
     region: us-east-1
     auth: {}

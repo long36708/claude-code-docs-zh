@@ -194,7 +194,7 @@ Claude 根据任务确定调用哪些工具，但您控制这些调用是否被�
 | 最大轮次（`max_turns` / `maxTurns`） | 最大[轮次](#turns-and-messages)数 | 无限制 |
 | 最大预算（`max_budget_usd` / `maxBudgetUsd`） | 循环停止时的预估支出 | 无限制 |
 
-当达到任一限制时，SDK 返回一个 `ResultMessage`，包含相应的错误子类型（`error_max_turns` 或 `error_max_budget_usd`）。有关如何检查这些子类型，请参阅 [处理结果](#handle-the-result)，有关语法，请参阅 [`ClaudeAgentOptions`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) / [`Options`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)。
+当某一轮次达到任一限制时，SDK 返回一个 `ResultMessage`，包含相应的错误子类型（`error_max_turns` 或 `error_max_budget_usd`）。有关如何检查这些子类型，请参阅 [处理结果](#handle-the-result)，有关语法，请参阅 [`ClaudeAgentOptions`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) / [`Options`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)。
 
 预算上限涵盖 [子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)：它们的支出计入总额。一旦支出达到上限，生成另一个子代理会失败并显示 `Budget limit reached`，Claude Code 会停止任何仍在运行的后台子代理。上限执行行为需要 Claude Code v2.1.217 或更高版本。
 
@@ -235,7 +235,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 | `"plan"` | Claude 进行探索和规划。使用 Claude 的文件工具进行的编辑会进入您的 `canUseTool` 回调，即使有允许规则与之匹配 | 您希望 Claude 先生成计划，例如在代码审查期间或进行大型更改之前 |
 | `"dontAsk"` | 从不提示。由 [权限规则](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings) 预批准的工具会运行，在 `default` 模式中不需要批准的调用（如您的工作目录内的文件读取）也会运行。所有其他会提示的调用都被拒绝，不过您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可以批准[其中的部分调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。少数调用（如 [从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)）即使您已允许也会被拒绝。有关完整列表，请参阅 [Don't ask 模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#don’t-ask-mode-dontask) | 无人批准调用的无头 Agent |
 | `"auto"` | 使用模型分类器来审查诸如 shell 命令和网络请求之类的操作，允许或阻止它审查的每一个。有关可用性和决策顺序，请参阅 [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) | 仍然想要工具使用安全防护的自主代理 |
-| `"bypassPermissions"` | 运行工具调用而不请求批准，包括对您未在 `allowedTools` 中列出的工具的调用。少数调用仍会进入您的 `canUseTool` 回调，这些调用列在 [Bypass permissions 模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions) 下。在 TypeScript SDK 中，还需要在 `options` 中设置 `allowDangerouslySkipPermissions: true`。无法在 Unix 上以 root 身份运行。仅在隔离环境中使用，其中 Agent 的操作无法影响您关心的系统 | CI、容器或其他隔离环境 |
+| `"bypassPermissions"` | 运行工具调用而不请求批准，包括对您未在 `allowedTools` 中列出的工具的调用。少数调用仍会进入您的 `canUseTool` 回调，这些调用列在 [Bypass permissions 模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions) 下。为避免在 Linux 和 macOS 上启动失败，请以非 root 用户身份运行 Agent。仅在隔离环境中使用，其中 Agent 的操作无法影响您关心的系统 | CI、容器或其他隔离环境 |
 
 对于交互式应用程序，使用 `"default"` 和工具批准回调来显示批准提示。对于在开发机器上编辑文件的 Agent，使用 `"acceptEdits"`。将 `"bypassPermissions"` 保留给 CI、容器或其他隔离环境。有关完整详情，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
 
@@ -254,7 +254,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 | 源 | 何时加载 | 影响 |
 | :- | :- | :- |
 | **系统提示** | 每个请求 | 小的固定成本，始终存在 |
-| **CLAUDE.md 文件** | 会话开始，通过 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features) | 每个请求中的完整内容（但会进行提示缓存） |
+| **CLAUDE.md 文件** | 会话开始，通过 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features) | 内容包含在每个请求中（但会进行提示缓存） |
 | **工具定义** | 对于 Bash、Read 和 Edit 等核心内置工具，每个请求都会加载；对于 MCP 工具和其他内置工具则按需加载，[工具搜索](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#mcp-tool-search)默认会延迟加载这些工具 | 在[配置工具搜索](https://code.claude.com/docs/zh-CN/agent-sdk/tool-search.md#configure-tool-search)中列出的情况下，所有 schema 都会预先加载 |
 | **对话历史** | 在轮次中累积 | 随着每个轮次增长：提示、响应、工具输入、工具输出 |
 | **技能描述** | 会话开始，通过设置源 | 简短摘要；完整内容仅在调用时加载 |

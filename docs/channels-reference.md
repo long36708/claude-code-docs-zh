@@ -52,7 +52,7 @@ Channel 是一个在与 Claude Code 相同的机器上运行的 [MCP](https://mo
 
 ## 示例：构建 webhook 接收器
 
-本演练将构建一个单文件服务器，它监听 HTTP 请求并将其转发到您的 Claude Code 会话中。完成后，任何能够发送 HTTP POST 的对象，例如 CI 流水线、监控告警或 `curl` 命令，都可以向 Claude 推送事件。
+本演练将构建一个单文件服务器，该服务器监听 HTTP 请求并将其转发到您的 Claude Code 会话中。完成后，您机器上任何能够发送 HTTP POST 的程序，例如 CI 流水线、监控告警或 `curl` 命令，都可以向 Claude 推送事件。
 
 本示例使用 [Bun](https://bun.sh) 作为运行时，因为它内置了 HTTP 服务器和 TypeScript 支持。您也可以改用 [Node](https://nodejs.org) 或 [Deno](https://deno.com)；唯一的要求是 [MCP SDK](https://www.npmjs.com/package/@modelcontextprotocol/sdk)。
 
@@ -67,39 +67,44 @@ bun add @modelcontextprotocol/sdk zod
 
 **2. 编写频道服务器**
 
-创建一个名为 `webhook.ts` 的文件。这就是您的整个频道服务器：它通过 stdio 连接到 Claude Code，并在端口 8788 上监听 HTTP POST。当请求到达时，它会将请求体作为频道事件推送给 Claude。
+创建一个名为 `webhook.ts` 的文件。这就是完整的频道服务器：它通过 stdio 连接到 Claude Code，并在端口 8788 上监听 HTTP POST 请求。当 POST 请求到达时，它会将请求体作为频道事件推送给 Claude。
 
 ```ts title="webhook.ts" theme={null}
 #!/usr/bin/env bun
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
-// Create the MCP server and declare it as a channel
+// 创建 MCP 服务器并将其声明为频道
 const mcp = new Server(
   { name: 'webhook', version: '0.0.1' },
   {
-    // this key is what makes it a channel — Claude Code registers a listener for it
+    // 正是这个键使其成为频道——Claude Code 会为它注册监听器
     capabilities: { experimental: { 'claude/channel': {} } },
-    // Claude Code delivers this to Claude as context when the server connects, so it knows how to handle these events
+    // 服务器连接时，Claude Code 会将此内容作为上下文传递给 Claude，使其知道如何处理这些事件
     instructions: 'Events from the webhook channel arrive as <channel source="webhook" ...>. They are one-way: read them and act, no reply expected.',
   },
 )
 
-// Connect to Claude Code over stdio (Claude Code spawns this process)
+// 通过 stdio 连接到 Claude Code（Claude Code 会启动此进程）
 await mcp.connect(new StdioServerTransport())
 
-// Start an HTTP server that forwards every POST to Claude
+// 启动一个将 POST 请求转发给 Claude 的 HTTP 服务器
 Bun.serve({
-  port: 8788,  // any open port works
-  // localhost-only: nothing outside this machine can POST
+  port: 8788,  // 任何空闲端口均可
+  // 阻止其他机器访问；下面的 fetch 处理程序会阻止本机上的网页访问
   hostname: '127.0.0.1',
   async fetch(req) {
+    // 本机上的网页也能访问此端口：浏览器会在 POST 或跨站读取请求中
+    // 附带 Origin，而 DNS 重绑定会留下非本地的 Host，因此两种情况都要拒绝
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.get('host') ?? '')
+    if (!local || req.headers.has('origin')) return new Response('forbidden', { status: 403 })
+    if (req.method !== 'POST') return new Response('POST only', { status: 405 })
     const body = await req.text()
     await mcp.notification({
       method: 'notifications/claude/channel',
       params: {
-        content: body,  // becomes the body of the <channel> tag
-        // each key becomes a tag attribute, e.g. <channel path="/" method="POST">
+        content: body,  // 成为 <channel> 标签的正文
+        // 每个键都会成为标签属性，例如 <channel path="/" method="POST">
         meta: { path: new URL(req.url).pathname, method: req.method },
       },
     })
@@ -112,7 +117,9 @@ Bun.serve({
 
 * **服务器配置**：创建在其 capabilities 中包含 `claude/channel` 的 MCP 服务器，正是这一点告诉 Claude Code 这是一个频道。服务器连接时，Claude Code 会将 [`instructions`](#server-options) 字符串作为上下文传递给 Claude：告诉 Claude 应预期哪些事件、是否需要回复，以及如需回复应如何路由回复。
 * **Stdio 连接**：通过 stdin/stdout 连接到 Claude Code。这对任何 [MCP 服务器](https://modelcontextprotocol.io/docs/concepts/transports#standard-io)来说都是标准做法。
-* **HTTP 监听器**：在端口 8788 上启动本地 Web 服务器。每个 POST 请求体都会通过 `mcp.notification()` 作为频道事件转发给 Claude。`content` 成为事件正文，每个 `meta` 条目成为 `<channel>` 标签上的一个属性。监听器需要访问 `mcp` 实例，因此它在同一进程中运行。对于较大的项目，您可以将其拆分为单独的模块。
+* **HTTP 监听器**：在端口 8788 上启动本地 Web 服务器。每个 POST 请求体都会通过 `mcp.notification()` 作为频道事件转发给 Claude，除非其 `Host` 既不是 `localhost` 也不是 `127.0.0.1`，或者请求带有 `Origin` 标头。`content` 成为事件正文，每个 `meta` 条目成为 `<channel>` 标签上的一个属性。
+
+  监听器需要访问 `mcp` 实例，因此它在同一进程中运行。对于较大的项目，您可以将其拆分为单独的模块。
 
 **3. 向 Claude Code 注册您的服务器**
 
@@ -170,6 +177,7 @@ build failed on main: https://ci.example.com/run/1234
 
 * **`curl` 成功但没有任何内容到达 Claude**：在会话中运行 `/mcp` 检查服务器状态。`failed` 状态通常表示服务器文件中存在依赖或导入错误。要查看 stderr 跟踪信息，请使用 `claude --debug --dangerously-load-development-channels server:webhook` 重新启动，并检查位于 `~/.claude/debug/<session-id>.txt` 的调试日志。
 * **`curl` 失败并显示"connection refused"**：端口要么尚未绑定，要么被先前运行遗留的进程占用。`lsof -i :<port>` 可显示正在监听的进程；在重新启动会话之前，请先 `kill` 掉遗留进程。
+* **`curl` 输出 `forbidden`**：服务器只接受 `Host` 为 `localhost` 或 `127.0.0.1` 且不带 `Origin` 标头的请求。请将请求发送到您端口上的 `localhost`，并且不要带 `Origin` 标头。
 
 [fakechat 服务器](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)在此模式的基础上进行了扩展，增加了 Web UI、文件附件以及用于双向聊天的回复工具。
 
@@ -383,6 +391,10 @@ Bun.serve({
   hostname: '127.0.0.1',
   idleTimeout: 0,  // 不要关闭空闲 SSE 流
   async fetch(req) {
+    // 本机上的网页也可以访问此端口：浏览器会在 POST 或跨站读取请求上附加 Origin，
+    // 而 DNS 重绑定会留下一个非本地的 Host，因此两种情况都要拒绝
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.get('host') ?? '')
+    if (!local || req.headers.has('origin')) return new Response('forbidden', { status: 403 })
     const url = new URL(req.url)
 
     // GET /events：SSE 流，以便 curl -N 可以实时观看 Claude 的回复
@@ -399,6 +411,8 @@ Bun.serve({
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
       })
     }
+
+    if (req.method !== 'POST') return new Response('POST only', { status: 405 })
 
     // POST：作为频道事件转发给 Claude
     const body = await req.text()
@@ -436,6 +450,10 @@ await mcp.notification({ ... })
 根据发送者的身份而不是聊天或房间身份进行门控：示例中的 `message.from.id`，而不是 `message.chat.id`。在群组聊天中，这些不同，根据房间进行门控会让已列入允许列表的群组中的任何人向会话注入消息。
 
 [Telegram](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/telegram) 和 [Discord](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/discord) 频道以相同的方式根据发送者允许列表对私信进行门控。它们通过[配对](https://code.claude.com/docs/zh-CN/channels.md#security)引导列表。有关完整配对流程，请参阅任一实现。[iMessage](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/imessage) 频道采用不同的方法：它在启动时从 Messages 数据库检测用户自己的地址，并自动让它们通过，其他发送者通过句柄添加。
+
+> [!WARNING]
+>
+> 如果您绑定到 `127.0.0.1`，其他机器无法访问您的端口，但在同一台机器的浏览器中打开的网页可以访问。请在处理程序中首先加入[演练](#example-build-a-webhook-receiver)中的 `Host` 和 `Origin` 检查，并在任何内容到达 Claude 之前拒绝非 POST 请求。
 
 ## 中继权限提示
 
@@ -635,7 +653,7 @@ const mcp = new Server(
   },
 )
 
-// --- 回复工具：Claude 调用此项以发送消息回复 ---
+// --- 回复工具：Claude 调用此项以发回消息 ---
 mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [{
     name: 'reply',
@@ -660,7 +678,7 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
   throw new Error(`unknown tool: ${req.params.name}`)
 })
 
-// --- 权限中继：当对话打开时，Claude Code（不是 Claude）调用此项
+// --- 权限中继：当对话框打开时，Claude Code（不是 Claude）调用此项
 const PermissionRequestSchema = z.object({
   method: z.literal('notifications/claude/channel/permission_request'),
   params: z.object({
@@ -681,7 +699,7 @@ mcp.setNotificationHandler(PermissionRequestSchema, async ({ params }) => {
 
 await mcp.connect(new StdioServerTransport())
 
-// --- HTTP on :8788：GET /events 流出站，POST 路由入站 ---
+// --- :8788 上的 HTTP：GET /events 流式传输出站，POST 路由入站 ---
 const PERMISSION_REPLY_RE = /^\s*(y|yes|n|no)\s+([a-km-z]{5})\s*$/i
 let nextId = 1
 
@@ -690,13 +708,17 @@ Bun.serve({
   hostname: '127.0.0.1',
   idleTimeout: 0,  // 不要关闭空闲 SSE 流
   async fetch(req) {
+    // 本机上的网页也可以访问此端口：浏览器会在 POST 或跨站读取中带上 Origin，
+    // 而 DNS 重绑定会留下非本地的 Host，因此两种情况都拒绝
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.get('host') ?? '')
+    if (!local || req.headers.has('origin')) return new Response('forbidden', { status: 403 })
     const url = new URL(req.url)
 
     // GET /events：SSE 流，以便 curl -N 可以实时观看回复和提示
     if (req.method === 'GET' && url.pathname === '/events') {
       const stream = new ReadableStream({
         start(ctrl) {
-          ctrl.enqueue(': connected\n\n')  // 所以 curl 立即显示一些内容
+          ctrl.enqueue(': connected\n\n')  // 以便 curl 立即显示一些内容
           const emit = (chunk: string) => ctrl.enqueue(chunk)
           listeners.add(emit)
           req.signal.addEventListener('abort', () => listeners.delete(emit))
@@ -706,6 +728,8 @@ Bun.serve({
         headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
       })
     }
+
+    if (req.method !== 'POST') return new Response('POST only', { status: 405 })
 
     // 其他一切都是入站：首先根据发送者进行门控
     const body = await req.text()

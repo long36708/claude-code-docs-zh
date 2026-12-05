@@ -70,7 +70,7 @@ Approvals 会在推送或批准等事件发生后评估您的 Pull Request。它
 | :- | :- |
 | **Passed; no approval from Claude** | 如果 GitHub 要求批准，请找人批准 |
 | **Nothing ran, not blocking: no file is covered** | 如果应有人审查该 Pull Request 更改的文件，请让[策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md)的维护者覆盖这些文件 |
-| **Observe mode ended: not evaluated yet** | 推送一个提交或[重新运行 Claude Approvals 检查](#comment-commands-for-approvals)。如果检查通过，启用了自动合并或位于合并队列中的 Pull Request 可能会立即合并 |
+| **Observe mode ended: not evaluated yet** | 推送一个提交或[重新运行 Claude Approvals 检查](#comment-commands-for-approvals)。如果检查通过，启用了自动合并的 Pull Request 可以立即合并 |
 
 如果您看到 **Passed; no approval from Claude**，请检查是否存在以下等原因：
 

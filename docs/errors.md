@@ -125,6 +125,7 @@
 | `Claude Code could not read the managed settings that apply to this computer, which may require a sign-in to Anthropic` | [`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin) |
 | `This computer's managed settings require a sign-in to Anthropic` / `This computer's settings require a sign-in to Anthropic that this app cannot use` | [要求登录](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings) |
 | `This computer's managed settings set the Microsoft Foundry key or token in use` / `This computer's managed settings could not be read, so the Microsoft Foundry key or token in use may be theirs` | [与控制台冲突的托管设置](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#managed-settings-that-conflict-with-the-console) |
+| `Not logged in · Run /status for details` / `Run /status for details · API Error` / `no usable credential — see detail` | 在运行 `/login` 之前先运行 `/status`。如果您使用 `/login` 登录另一个账户，将会替换您的 [Enterprise Admin Console 登录](https://code.claude.com/docs/zh-CN/authentication.md#log-in-to-claude-code)。 |
 | `Failed to authenticate: OAuth session expired and could not be refreshed` | [身份验证](#login-expired) |
 | `Login reached its time limit · Please run /login` / `Failed to authenticate: this login reached its time limit` | [身份验证](#login-expired) |
 | `Failed to authenticate: your claude.ai login expired` | [登录过期之后](https://code.claude.com/docs/zh-CN/authentication.md#after-the-login-expires) |
@@ -168,10 +169,10 @@
 | `AWS default-chain credential resolve timed out` | [身份验证](#aws-default-chain-credential-resolve-timed-out) |
 | `Timed out after 60s waiting for AWS` | [身份验证](#bedrock-setup-verification-timed-out-waiting-for-aws) |
 | `A request to AWS timed out. Check your network and proxy settings, then try again.` | [身份验证](#bedrock-setup-verification-timed-out-waiting-for-aws) |
-| `Could not load the default credentials` on Google Cloud's Agent Platform | [身份验证](#could-not-load-aws-or-google-cloud-credentials) |
+| `Could not load the default credentials`，出现在 Google Cloud 的 Agent Platform 上 | [身份验证](#could-not-load-aws-or-google-cloud-credentials) |
 | `Unable to connect to API` | [网络](#unable-to-connect-to-api) |
 | `Connection refused —` / `Can't reach the API server —` / `No internet route —` / `Couldn't connect through your proxy` / `Connection dropped`，每个都带有括号中的错误代码 | [网络](#unable-to-connect-to-api) |
-| `Unable to connect to Anthropic services` during setup | [网络](#unable-to-connect-to-anthropic-services) |
+| `Unable to connect to Anthropic services`，在设置期间出现 | [网络](#unable-to-connect-to-anthropic-services) |
 | `Unable to fetch your privacy settings at this time` | [claude.ai 上的隐私设置](https://claude.ai/settings/data-privacy-controls) |
 | `Socket is closed` | [网络](#socket-is-closed) |
 | `Waiting for API response · will retry in` | [自动重试](#automatic-retries)，或如果持续存在，则为[网络](#unable-to-connect-to-api) |
@@ -180,11 +181,11 @@
 | `Bedrock streaming response has content-type "..."; expected "application/vnd.amazon.eventstream"` | [网络](#bedrock-streaming-response-has-an-unexpected-content-type) |
 | `Claude Code used only the certificates that it could read in full from the NODE_EXTRA_CA_CERTS file` / `Claude Code ignored all of the NODE_EXTRA_CA_CERTS file: it holds no certificate that Claude Code can read` | [自定义 CA 证书](https://code.claude.com/docs/zh-CN/network-config.md#custom-ca-certificates) |
 | `SSL certificate verification failed` | [网络](#ssl-certificate-errors) |
-| `SSL certificate error (...)` during login or startup | [网络](#ssl-certificate-errors) |
+| `SSL certificate error (...)`，在登录或启动期间出现 | [网络](#ssl-certificate-errors) |
 | `unable to get local issuer certificate` | [网络](#ssl-certificate-errors) |
 | `403` 并带有 `x-deny-reason: host_not_allowed`，出现在云端会话或云端定时任务中 | [网络](#host-not-allowed-in-a-cloud-session) |
 | `proxy refused the connection` | [网络](#the-proxy-refused-the-connection) |
-| `403` with `GitHub GraphQL is not available from Claude Code sessions` in a cloud session | [GitHub proxy](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy) |
+| `403` 并带有 `GitHub GraphQL is not available from Claude Code sessions`，出现在云端会话中 | [GitHub 代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy) |
 | 带有 `In this cloud session a host fails to resolve like this` 的 `ENOTFOUND` | [网络](#host-not-allowed-in-a-cloud-session) |
 | `The cloud environments service returned an empty response` / `The cloud environments service returned a response in an unexpected format` | [网络](#the-cloud-environments-service-returned-an-empty-or-unexpected-response) |
 | `Failed to fetch session from Sessions API: Failed to fetch session logs` | [网络](#failed-to-fetch-session-from-sessions-api) |
@@ -200,12 +201,13 @@
 | `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted` | [请求错误](#prompt-is-too-long) |
 | `Context limit reached · /compact or /clear to continue` | [请求错误](#prompt-is-too-long) |
 | `Context limit reached · /clear to continue` | [请求错误](#prompt-is-too-long) |
-| `capability_rejected: prompt_too_long` on a Claude apps gateway session | [请求错误](#prompt-is-too-long) |
-| `upstream rejected the request` / `request too large for this upstream` on a Claude apps gateway session | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
-| `upstream rate limit exceeded` on a Claude apps gateway session | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
-| `all upstreams failed (N attempted)` on a Claude apps gateway session | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
-| `Claude Code may not be enabled for your organization` after a Claude apps gateway sign-in | [Claude apps gateway 故障排除](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#troubleshooting) |
-| `Context exceeds the ...-token limit by ... tokens` in `/context` output | [请求错误](#context-exceeds-the-token-limit) |
+| `Could not compact` | 运行消息中指明的命令。如果未指明任何命令，请修复其显示的所有错误，然后运行 `/compact`。 |
+| `capability_rejected: prompt_too_long`，出现在 Claude apps gateway 会话中 | [请求错误](#prompt-is-too-long) |
+| `upstream rejected the request` / `request too large for this upstream`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
+| `upstream rate limit exceeded`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
+| `all upstreams failed (N attempted)`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
+| `Claude Code may not be enabled for your organization`，在通过 Claude apps gateway 登录后出现 | [Claude apps gateway 故障排除](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#troubleshooting) |
+| `Context exceeds the ...-token limit by ... tokens`，出现在 `/context` 输出中 | [请求错误](#context-exceeds-the-token-limit) |
 | `Request too large` | [请求错误](#request-too-large) |
 | `Request too large for the API's 32MB request limit` | [请求错误](#request-too-large) |
 | `Image was too large` | [请求错误](#image-was-too-large) |
@@ -249,7 +251,7 @@
 | `role 'system' must precede an 'assistant' message` | [请求错误](#role-system-must-precede-an-assistant-message) |
 | `Invalid encrypted_content in search_result block` / `Invalid encrypted_index in text block` / `Failed to decrypt web search result content` | [请求错误](#invalid-encrypted-content-in-search-result-block) |
 | `Invalid encrypted_stdout in encrypted_code_execution_result block` | [请求错误](#invalid-encrypted-content-in-search-result-block) |
-| `server_tool_use.name: Input should be` on every turn of a resumed session | [请求错误](#unsupported-tool-content-removed) |
+| `server_tool_use.name: Input should be`，在恢复会话的每一轮中出现 | [请求错误](#unsupported-tool-content-removed) |
 | `<model> can't help with this. Start a new session to continue` | [请求错误](#usage-policy-refusal) |
 | `Claude Code is unable to respond to this request, which appears to violate our Usage Policy` | [请求错误](#usage-policy-refusal) |
 | `<model>'s safeguards flagged this message` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
@@ -290,7 +292,7 @@
 | `ENOSPC: no space left on device, mkdir '<dir>'` | [命令行错误](#temp-directory-refused-or-cannot-be-created) |
 | `Error: Claude Code could not save ... because the disk is full (ENOSPC)` / `because your disk quota is used up (EDQUOT)` | [命令行错误](#could-not-save-because-the-disk-is-full) |
 | `couldn't be resolved to a real location, so its skills, commands, and agents weren't loaded` | [命令行错误](#directory-couldnt-be-resolved-to-a-real-location) |
-| `Error: Workspace not trusted` when starting Remote Control | [命令行错误](#workspace-not-trusted-when-starting-remote-control) |
+| `Error: Workspace not trusted`，在启动 Remote Control 时出现 | [命令行错误](#workspace-not-trusted-when-starting-remote-control) |
 | `Error: Workspace not trusted`，在运行 `claude ultrareview` 时出现 | [命令行错误](#workspace-not-trusted-when-running-claude-ultrareview) |
 | `Ultrareview did not start` | [命令行错误](#ultrareview-did-not-start) |
 | `Remote Control did not start: "<question>" got no answer` | [命令行错误](#remote-control-did-not-start-got-no-answer) |
@@ -326,7 +328,7 @@
 | `Error: Input contained only whitespace` | [命令行错误](#input-contained-only-whitespace) |
 | `Blank prompt — the message was only whitespace, so nothing was sent to the model.` | [命令行错误](#input-contained-only-whitespace) |
 | `Error: stream-json input carried over 256M characters with no newline` | [命令行错误](#stream-json-input-carried-over-256m-characters-with-no-newline) |
-| `Unknown command: /<name>`, with or without a `Did you mean` suggestion | [命令行错误](#unknown-command) |
+| `Unknown command: /<name>`，无论是否带有 `Did you mean` 建议 | [命令行错误](#unknown-command) |
 | `Diff is too large for ultrareview` / `PR #<N> is too large for ultrareview` | [命令行错误](#diff-is-too-large-for-ultrareview) |
 | `Could not find merge-base with <branch>` | [命令行错误](#could-not-find-merge-base-with-the-base-branch) |
 | `Your checkout has no branches (detached HEAD only)` | [命令行错误](#your-checkout-has-no-branches) |
@@ -334,7 +336,7 @@
 | `Ultrareview clones <owner>/<repo> in the cloud with the GitHub account connected to your Claude account, and none is connected` | [命令行错误](#no-github-account-is-connected-to-your-claude-account) |
 | `Your connected GitHub account can't see <owner>/<repo>` | [命令行错误](#your-connected-github-account-cant-see-the-repository) |
 | `The GitHub App preflight failed transiently (network or service hiccup) — retry in a moment to start from GitHub instead` | [命令行错误](#the-github-app-preflight-failed-transiently) |
-| `Not uploading this working tree` with `the upload cannot follow that setting` | [命令行错误](#the-repository-upload-cant-follow-a-git-setting) |
+| `Not uploading this working tree` 并带有 `the upload cannot follow that setting` | [命令行错误](#the-repository-upload-cant-follow-a-git-setting) |
 | `Not uploading this working tree` 并附带其他原因 / `Git will not work in this checkout because its folder, or the .git in it, belongs to another user` | [不通过 GitHub 发送本地仓库](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github) |
 | `GitHub isn't connected to your Claude account, so this repository can't be cloned in the cloud` | [命令行错误](#github-isnt-connected-to-your-claude-account) |
 | `Your GitHub organization has an IP allowlist that is blocking Claude` | [命令行错误](#a-github-organization-policy-is-blocking-claude) |
@@ -514,7 +516,7 @@
 | `EACCES: permission denied, posix_spawn` | [后台会话错误](#eacces-when-starting-a-background-session) |
 | `exited before it became reachable` | [后台会话错误](#background-service-exited-before-it-became-reachable) |
 | `Couldn't start a background session (working directory no longer exists or is not accessible: ...)` | [后台会话错误](#working-directory-no-longer-exists-when-starting-a-background-session) |
-| `Workspace not trusted.` when starting or restarting a background session | [后台会话错误](#workspace-not-trusted-when-dispatching-a-background-session) |
+| `Workspace not trusted.`，在启动或重新启动后台会话时出现 | [后台会话错误](#workspace-not-trusted-when-dispatching-a-background-session) |
 | `Claude Code is being updated by npm on this machine (still not runnable after 2 min, ...)` | [后台会话错误](#eacces-when-starting-a-background-session) |
 | `Claude Code process exited with code N` | [包装器和 IDE 错误](#claude-code-process-exited-with-code-n) |
 | `Subprocess initialization did not complete within 60000ms` | [包装器和 IDE 错误](#subprocess-initialization-did-not-complete-within-60000ms) |
@@ -675,6 +677,7 @@ Claude Code 不重试这些故障：
 | [`CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`](https://code.claude.com/docs/zh-CN/env-vars) | 未设置 | 设置 `CLAUDE_CODE_RETRY_WATCHDOG` 时，每个 API 请求在等待 `429` 和 `529` 错误上所花费的最长时间（毫秒）。未设置时，等待时间没有限制。需要 Claude Code v2.1.295 或更高版本。 |
 | `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` | 无上限 | 设置 `CLAUDE_CODE_RETRY_WATCHDOG` 后，单个请求等待您套餐的[用量限制](#youve-hit-your-session-limit)（例如会话限制或每周限制）重置的最长时间（毫秒）。当重置时间晚于此上限时，请求会立即失败，除非使用额度仍有余量或 API 无法检查使用额度。在这些情况下，请求会被重试，如果在成功之前超过该上限，则请求失败。需要 Claude Code v2.1.301 或更高版本。 |
 | [`CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS`](https://code.claude.com/docs/zh-CN/env-vars) | 未设置 | 设置 `CLAUDE_CODE_RETRY_WATCHDOG` 后，当请求等待[用量限制](#youve-hit-your-session-limit)重置时，检查该限制是否已提前解除的最短间隔（毫秒）。当检查发现限制已解除时，请求会立即发出。请提供 `60000` 到 `10800000` 之间的纯数字。未设置或超出该范围时，不进行检查。关于 Claude Code 何时跳过这些检查，请参阅[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md)。需要 Claude Code v2.1.305 或更高版本。 |
+| `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` | 无上限 | 设置 `CLAUDE_CODE_RETRY_WATCHDOG` 后，子代理的请求等待按模型计算的[每周限制](#youve-hit-your-session-limit)（例如 Opus 限制）重置的最长时间（毫秒）。在 Fable 模型上，该上限还涵盖会话限制和每周限制。请求会按照 `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` 一行所述失败或重试。如果同时设置这两个变量，则以较低的上限为准。需要 Claude Code v2.1.336 或更高版本。 |
 | [`CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS`](https://code.claude.com/docs/zh-CN/env-vars) | 500 | 当 API 以 `529` 过载错误拒绝请求时，该请求各次重试之间退避的起始延迟（毫秒）。当 API 容量已满时，可将其提高（最高 32000），以便在更长的时间窗口内分散重试。当 `CLAUDE_CODE_RETRY_WATCHDOG` 设置为 `1`，或被拒绝的请求是在[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#handle-rate-limits)下发送时，此变量无效。需要 Claude Code v2.1.292 或更高版本。 |
 | [`CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS`](https://code.claude.com/docs/zh-CN/env-vars) | 32000 | 当 API 以 `529` 过载错误拒绝请求时，该请求各次重试之间退避的上限（毫秒）。当 API 容量已满时，可将其提高（最高 300000），使后续重试之间的间隔持续拉大。高于 64000 的值需要 v2.1.323 或更高版本。在与 `CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS` 相同的情况下，此变量无效。需要 Claude Code v2.1.296 或更高版本。 |
 | [`API_TIMEOUT_MS`](https://code.claude.com/docs/zh-CN/env-vars) | 600000 | 每次请求尝试接收其响应头的时限（毫秒）。它不限制流式响应在此之后持续的时长。为慢速网络或代理提高它。关于它如何限制首字节截止时间，请参阅 [No response from API](#no-response-from-api)。 |
@@ -1295,8 +1298,8 @@ Restart Claude Code to finish signing in.
 **处理方法：**
 
 * `Your organization's settings need an update`：请您的管理员修复 API key helper 配置
-  * 要告知管理员您的计算机有哪些托管来源，请在 Claude Code 提示符处运行 `/status`，并复制 [`Setting sources` 行](https://code.claude.com/docs/zh-CN/managed-settings#read-the-source-in-/status)。如果出现 `Skipped sources` 行，也请一并复制
-  * 如果您负责管理这些设置，并且 helper 位于计算机的托管设置文件或 MDM 策略中，请参阅[当计算机的 `apiKeyHelper` 未生效时](https://code.claude.com/docs/zh-CN/server-managed-settings#machine-apikeyhelper-not-in-effect)
+  * 要告诉管理员您的机器有哪些托管来源，请在 Claude Code 提示符处运行 `/status` 并复制 [`Setting sources` 行](https://code.claude.com/docs/zh-CN/managed-settings#read-the-source-in-/status)。如果出现 `Skipped sources` 或 `Partly applied sources` 行，也一并复制
+  * 如果您负责管理这些设置，且 helper 位于机器的托管设置文件或 MDM 策略中，请参阅[当机器的 `apiKeyHelper` 未生效时](https://code.claude.com/docs/zh-CN/server-managed-settings#machine-apikeyhelper-not-in-effect)
 * `Couldn't load your organization's settings`：检查网络连接，然后重启 Claude Code。如果重启后消息再次出现，请告知您的管理员
 * `Restart Claude Code to finish signing in`：重启 Claude Code
 
@@ -2578,7 +2581,7 @@ Prompt is too long · automatic compaction failed: <the underlying error>
 
 当它将转发的内容不包含模型回复且您自己的文本少于约 1,000 个 token（如在超大粘贴后发送的短重试）时，Claude Code 会跳过此恢复。运行 `/clear` 以重新开始。在 v2.1.269 之前，每当压缩无法总结完整交换时就会失败，因此处于该状态的会话在每一轮都会再次遇到此错误。
 
-单次交流的对话没有可供总结的较早轮次。在本应对此类对话运行自动压缩时，您会看到以下消息之一。
+如果您看到下面的某条消息，说明您的对话只有一次交互，没有可供总结的更早轮次。
 
 当 API 未在错误中报告 token 数量时，消息会在 `the provider said:` 之后引用提供商的错误，或显示为：
 
@@ -4795,7 +4798,7 @@ Claude Code 不会保存任何内容，插件保持启用状态。
 
 **解决方法：**
 
-* 请您的 claude.ai 组织的所有者在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) 中更改该插件的必需状态
+* 请您的 claude.ai 组织的所有者在 [**Organization settings** 中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)上更改该插件的必需状态
 
 ### Plugin was not uninstalled
 

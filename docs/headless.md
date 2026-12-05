@@ -38,7 +38,9 @@ Claude Code 在成功时以代码 0 退出，在运行失败时以非零代码�
 
 在 bare 模式下，Claude Code 仍会读取设置文件及其 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)，但 `~/.claude/settings.json` 中的 hook 或项目的 `.mcp.json` 中的 MCP 服务器不会运行。您用 `--add-dir` 指定的目录是一个特例：bare 模式会从其 `.claude/skills/` 文件夹加载 skill，但仍然跳过其 `.claude/commands/` 和 `.claude/agents/` 文件夹。[来自其他目录的 Skills](https://code.claude.com/docs/zh-CN/skills.md#skills-from-additional-directories) 介绍了哪些内容会加载、哪些不会加载。
 
-如果不使用 `--bare`，`-p` 会话会运行项目的 `.claude/settings.json` 中的 hook 并连接其 `.mcp.json` 中的服务器，即使在您从未信任过的文件夹中也是如此。`-p` 会话不会显示工作区信任对话框，也不会显示逐个服务器的批准提示。[在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder) 介绍了 `-p` 下每种仓库内容以及如何将其排除在外。
+> [!WARNING]
+>
+> 如果省略 `--bare`，`claude -p` 会运行项目的 `.claude/settings.json` 中的 hook 并连接其 `.mcp.json` 中的 MCP 服务器，即使在您从未信任过的文件夹中也是如此。您不会看到工作区信任对话框，也不会看到逐个服务器的批准提示。要限制仓库在 `-p` 会话中可以运行的内容，请参阅 [在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)。
 
 此示例在 bare 模式下运行一次性摘要任务，并预先批准 Read 工具，以便调用无需权限提示即可完成。运行前请设置 `ANTHROPIC_API_KEY`，因为 bare 模式不使用您的订阅登录：
 
@@ -87,7 +89,10 @@ bare 模式还会限制会话运行期间发生的事情：
 
 当 stderr 是终端且运行已等待五秒时，Claude Code 会向 stderr 打印一行以 `Waiting for background work to finish` 开头的内容，并列出正在等待的工作。使用 [`json` 或 `stream-json` 输出](#get-structured-output) 时，该行仅在 stdout 不是终端时才会打印，因此您的脚本读取的 JSON 中永远不会包含它。
 
-如果运行达到其 [`--max-budget-usd`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 上限，Claude Code 会停止剩余的后台工作，而不是继续等待。
+后台工作可能会在完成或超时之前停止，例如：
+
+* **stdout 已关闭**：如果您的程序传递 `--input-format stream-json` 标志，并同时关闭 stdin 和 stdout，后台命令和 Monitor 监视可能会停止，并在 stderr 上输出 `Nothing reads the output any more`。要让它们完成，请持续读取 stdout，直到运行退出。
+* **预算上限**：如果您设置了 [`--max-budget-usd`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 上限且运行达到该上限，Claude Code 会停止剩余的后台工作，而不是继续等待。
 
 当后台工作启动新的轮次时，使用默认的 `text` 输出时运行会打印每一轮的结果，使用 `json` 输出时则打印最后一轮的结果。在 v2.1.295 之前，使用 `text` 输出时运行也只打印最后一轮的结果。
 
@@ -190,10 +195,10 @@ claude -p "Extract the main function names from auth.py" \
 > 使用 [jq](https://jqlang.org/) 之类的工具来解析响应并提取特定字段：
 >
 > ```bash theme={null}
-> # Extract the text result
+> # 提取文本结果
 > claude -p "Summarize this project" --output-format json | jq -r '.result'
 >
-> # Extract structured output
+> # 提取结构化输出
 > claude -p "Extract function names from auth.py" \
 >   --output-format json \
 >   --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
@@ -378,7 +383,7 @@ claude -p "Look at my staged changes and create an appropriate commit" \
 >
 > 命令支持在 `-p` 模式下有所不同：
 >
-> * 用户调用的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和自定义命令可以使用。在提示词字符串中包含 `/skill-name`，Claude Code 会在运行前展开它。
+> * 用户调用的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和自定义命令可以使用。要运行其中一个，请以 `/skill-name` 作为提示词的开头。
 > * 不支持 [来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers)。
 > * 仅在终端界面中运行的内置命令，例如 `/login`，不可用。
 > * `/model`、`/effort`、`/fast`、`/color` 和 `/rename` 接受该值作为参数，例如 `/model sonnet`，`/mcp` 不带参数时打印服务器状态的文本摘要。这些形式遵循每个命令的 [可用性说明](https://code.claude.com/docs/zh-CN/commands.md#all-commands)。
@@ -404,10 +409,10 @@ gh pr diff "$1" | claude -p \
 使用 `--continue` 继续最近的对话，或使用 `--resume` 与会话 ID 继续特定对话。在 Claude Code v2.1.257 或更高版本上，当您传递 `--continue` 时，Claude Code 会打开已完成的 [后台会话](https://code.claude.com/docs/zh-CN/sessions.md#where-the-session-picker-looks)，但不会打开仍在运行的后台会话。此示例运行审查，然后发送后续提示词：
 
 ```bash theme={null}
-# First request
+# 第一个请求
 claude -p "Review this codebase for performance issues"
 
-# Continue the most recent conversation
+# 继续最近的对话
 claude -p "Now focus on the database queries" --continue
 claude -p "Generate a summary of all issues found" --continue
 ```

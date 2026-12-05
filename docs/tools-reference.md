@@ -195,7 +195,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 [前台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)启动的命令在该子代理的运行结束时停止，无论它是完成、失败还是被中断。主对话或后台子代理启动的命令在最终回复后继续运行，直到它退出、被停止或达到其[时间限制](#time-limit-for-background-commands)。
 
-当主对话启动的命令仍在运行时，使用 `-p` 标志的非交互模式运行会[在其结果之后保持打开](https://code.claude.com/docs/zh-CN/headless.md#background-tasks-at-exit)，直到该命令退出或达到其时间限制。后台子代理启动的命令会在运行退出时被停止。
+当您使用 `-p` 标志以非交互模式运行 Claude Code 时，它可以[在结果之后等待](https://code.claude.com/docs/zh-CN/headless.md#background-tasks-at-exit)主对话启动的命令。当该 `-p` 运行退出时，Claude Code 会停止后台子代理启动的命令。
 
 #### 后台命令的时间限制
 

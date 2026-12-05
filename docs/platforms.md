@@ -15,7 +15,7 @@ Claude Code 在任何地方运行相同的底层引擎，但每个界面都针�
 | 平台 | 最适合 | 您获得的功能 |
 | :- | :- | :- |
 | [CLI](https://code.claude.com/docs/zh-CN/quickstart.md) | 终端工作流、脚本编写、远程服务器 | 完整功能集、[Agent SDK](https://code.claude.com/docs/zh-CN/headless.md)、在 macOS 上使用[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)（需[受支持的订阅计划](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)）、第三方提供商 |
-| [Desktop](https://code.claude.com/docs/zh-CN/desktop.md) | 视觉审查、并行会话、托管设置 | Diff 查看器、应用预览、Pro、Max 和 Ultra 上的[计算机使用](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer) |
+| [Desktop](https://code.claude.com/docs/zh-CN/desktop.md) | 视觉审查、并行会话、托管设置 | Diff 查看器、应用预览、[计算机使用](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)（需受支持的订阅计划） |
 | [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) | 在 VS Code 内工作而无需切换到终端 | 内联 diff、集成终端、文件上下文 |
 | [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) | 在 IntelliJ、PyCharm、WebStorm 或其他 JetBrains IDE 内工作 | Diff 查看器、选择共享、终端会话 |
 | [Web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 不需要太多操作的长时间运行任务，或应该在您离线时继续的工作 | 云、Anthropic 托管（默认）；断开连接后继续运行 |

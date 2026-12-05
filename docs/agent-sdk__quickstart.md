@@ -156,11 +156,11 @@ from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, Result
 
 
 async def main():
-    # Agentic loop: streams messages as Claude works
+    # 智能体循环：在 Claude 工作时流式传输消息
     async for message in query(
         prompt="Review utils.py for bugs that would cause crashes. Fix any issues you find.",
         options=ClaudeAgentOptions(
-            allowed_tools=["Read", "Edit", "Glob"],  # 自动批准这些工具
+            allowed_tools=["Read", "Glob"],  # 自动批准这些工具
             permission_mode="acceptEdits",  # 自动批准文件编辑
         ),
     ):
@@ -181,11 +181,11 @@ asyncio.run(main())
 ```typescript TypeScript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
-// Agentic loop: streams messages as Claude works
+// 智能体循环：在 Claude 工作时流式传输消息
 for await (const message of query({
   prompt: "Review utils.py for bugs that would cause crashes. Fix any issues you find.",
   options: {
-    allowedTools: ["Read", "Edit", "Glob"], // 自动批准这些工具
+    allowedTools: ["Read", "Glob"], // 自动批准这些工具
     permissionMode: "acceptEdits" // 自动批准文件编辑
   }
 })) {
@@ -210,7 +210,7 @@ for await (const message of query({
 
 2. **`prompt`**：你想让 Claude 做什么。Claude 根据任务确定要使用哪些工具。
 
-3. **`options`**：代理的配置。此示例使用 `allowedTools` 预先批准 `Read`、`Edit` 和 `Glob`，以及 `permissionMode: "acceptEdits"` 来自动批准文件更改。其他选项包括 `systemPrompt`、`mcpServers` 等。查看 [Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#claudeagentoptions) 或 [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#options) 的所有选项。
+3. **`options`**：Agent 的配置。此示例使用 `allowedTools` 预先批准 `Read` 和 `Glob`，并使用 `permissionMode: "acceptEdits"` 来自动批准文件更改。其他选项包括 `systemPrompt`、`mcpServers` 等。查看 [Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#claudeagentoptions) 或 [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#options) 的所有选项。
 
 `async for` 循环在 Claude 思考、调用工具、观察结果并决定下一步做什么时继续运行。每次迭代都会产生一条消息：Claude 的推理、工具调用、工具结果或最终结果。SDK 处理编排、工具执行、上下文管理和重试，所以你只需使用流。当 Claude 完成任务或遇到错误时，循环结束。
 
@@ -276,14 +276,14 @@ for await (const message of query({
 
 ```python Python theme={null}
 options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Edit", "Glob", "WebSearch"], permission_mode="acceptEdits"
+    allowed_tools=["Read", "Glob", "WebSearch"], permission_mode="acceptEdits"
 )
 ```
 
 ```typescript TypeScript hidelines={1,-1} theme={null}
 const _ = {
   options: {
-    allowedTools: ["Read", "Edit", "Glob", "WebSearch"],
+    allowedTools: ["Read", "Glob", "WebSearch"],
     permissionMode: "acceptEdits"
   }
 };
@@ -293,7 +293,7 @@ const _ = {
 
 ```python Python theme={null}
 options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Edit", "Glob"],
+    allowed_tools=["Read", "Glob"],
     permission_mode="acceptEdits",
     system_prompt="You are a senior Python developer. Always follow PEP 8 style guidelines.",
 )
@@ -302,7 +302,7 @@ options = ClaudeAgentOptions(
 ```typescript TypeScript hidelines={1,-1} theme={null}
 const _ = {
   options: {
-    allowedTools: ["Read", "Edit", "Glob"],
+    allowedTools: ["Read", "Glob"],
     permissionMode: "acceptEdits",
     systemPrompt: "You are a senior Python developer. Always follow PEP 8 style guidelines."
   }
@@ -313,14 +313,14 @@ const _ = {
 
 ```python Python theme={null}
 options = ClaudeAgentOptions(
-    allowed_tools=["Read", "Edit", "Glob", "Bash"], permission_mode="acceptEdits"
+    allowed_tools=["Read", "Glob", "Bash"], permission_mode="acceptEdits"
 )
 ```
 
 ```typescript TypeScript hidelines={1,-1} theme={null}
 const _ = {
   options: {
-    allowedTools: ["Read", "Edit", "Glob", "Bash"],
+    allowedTools: ["Read", "Glob", "Bash"],
     permissionMode: "acceptEdits"
   }
 };

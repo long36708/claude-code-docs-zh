@@ -275,7 +275,7 @@ mod 会在 Claude 的轮次结束时重新加载，因此 Claude 完成后您即
 
 如果你的 mod 没有自己的 `tsconfig.json`，Claude Code 会在 mod 的根目录添加一个，扩展生成的那个，所以你的编辑器和 `tsc -p ./first-mod` 类型检查 mod 而无需更多设置。
 
-事件和方法可能会在不同版本之间发生变化，因此请将这些文件作为您所用版本的参考。要查找某个事件或方法，请[在 `claude-code/index.d.ts` 中搜索](https://code.claude.com/docs/zh-CN/plugins/mods/reference#look-up)其名称，例如 `'tool.call'`。
+要查找某个事件或方法，请[在 `claude-code/index.d.ts` 中搜索](https://code.claude.com/docs/zh-CN/plugins/mods/reference#look-up)其名称，例如 `'tool.call'`。
 
 ### 检查 Claude Code 从你的 mod 中读取的内容
 
@@ -323,14 +323,14 @@ claude plugin validate ./first-mod
 import { expect, test } from 'claude-code/testing'
 
 test('/tally reports the tool calls the mod has seen', async ($, on) => {
-  // Answer each tool call in Claude Code's place, so no tool runs
+  // 代替 Claude Code 应答每次工具调用，因此不会实际运行任何工具
   on('tool.call', () => ({ result: 'ok' }))
 
-  // Fire two tool calls, which the mod's tool.call hook counts
+  // 触发两次工具调用，由 mod 的 tool.call hook 进行计数
   await $.tool.call({ tool: 'Bash', command: 'ls' })
   await $.tool.call({ tool: 'Read', file_path: 'README.md' })
 
-  // Run /tally and check the text its hook returns
+  // 运行 /tally 并检查其 hook 返回的文本
   const answer = await $.command.run({ command: 'tally', args: '' })
   expect(answer.text).toBe('Claude has made 2 tool calls since this mod loaded')
 })
@@ -364,7 +364,7 @@ mod 是一个插件，所以您在清单中对其进行版本控制，人们使�
 * **您的整个组织**：管理员可以通过托管设置[安装您组织的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)
 * **任何人**：将您的市场仓库设为公开，或[将插件提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)
 
-在你这样做之前，检查插件的 `name`：`claude plugin validate` 失败一个[看起来像 Anthropic 自己的](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#name)名称，例如以 `claude-` 开头的名称。事件和方法可以在版本之间更改，所以你的 README 是说明你测试的 Claude Code 版本的地方。
+在此之前，请检查插件的 `name`：如果名称[看起来像 Anthropic 自己的名称](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#name)，例如以 `claude-` 开头，`claude plugin validate` 会判定其验证失败。
 
 请继续使用 `--plugin-dir` 针对该目录进行开发，而不是针对[已安装的副本](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)。
 

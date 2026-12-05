@@ -456,7 +456,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | `args` | 否 | 参数列表。存在时，`command` 被解析为可执行文件并直接使用 `args` 作为参数向量生成，不涉及 shell。请参阅 [Exec 形式和 shell 形式](#exec-form-and-shell-form) |
 | `async` | 否 | 如果为 `true`，在后台运行而不阻止。请参阅 [在后台运行 hooks](#run-hooks-in-the-background) |
 | `asyncRewake` | 否 | 如果为 `true`，在后台运行并在退出代码 2 时唤醒 Claude。hook 的 stderr 或 stdout（如果 stderr 为空）显示给 Claude 作为 [系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)，以便它可以对长时间运行的后台失败做出反应 |
-| `shell` | 否 | 用于此 hook 的 shell。接受 `"bash"` 或 `"powershell"`。默认为 `"bash"`，或在未安装 Git Bash 时在 Windows 上默认为 `"powershell"`。设置 `"powershell"` 在 Windows 上通过 PowerShell 运行命令。不需要 `CLAUDE_CODE_USE_POWERSHELL_TOOL`，因为 hooks 直接生成 PowerShell。设置 `args` 时被忽略 |
+| `shell` | 否 | 用于此 hook 的 shell。值 `"bash"` 在 Windows 上通过 Git Bash 运行命令，在 macOS 和 Linux 上通过 `sh` 运行，`"powershell"` 则通过 PowerShell 运行。默认为 `"bash"`，或在未安装 Git Bash 时在 Windows 上默认为 `"powershell"`。不需要 `CLAUDE_CODE_USE_POWERSHELL_TOOL`，因为 hook 直接生成 PowerShell。设置 `args` 时被忽略 |
 | `onFailure` | 否 | hook 失败时触发该 hook 的操作是否继续进行：`"continue"` 或 `"block"`。有关 `"block"` 以及不设置该字段时的行为，请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails)。需要 Claude Code v2.1.295 或更高版本 |
 
 ##### Exec 形式和 shell 形式
@@ -861,16 +861,16 @@ Claude 从不看到以 0 退出的 hook 的 stderr。要在 `PreToolUse` 等事�
 
 ```bash theme={null}
 #!/bin/bash
-# Reads JSON input from stdin, checks the command
+# 从 stdin 读取 JSON 输入，检查命令
 input=$(cat)
 command=$(jq -r '.tool_input.command' <<<"$input")
 
 if [[ "$command" == rm* ]]; then
   echo "Blocked: rm commands are not allowed" >&2
-  exit 2  # Blocking error: tool call is prevented
+  exit 2  # 阻止错误：工具调用被阻止
 fi
 
-exit 0  # No decision: the normal permission flow applies
+exit 0  # 无决策：适用正常权限流程
 ```
 
 将此脚本注册为 `Bash` 上的 `PreToolUse` hook 后，以 `rm` 开头的命令会被阻止，Claude 会收到 hook 的 stderr 作为工具的错误，前缀为事件名称、工具名称和 hook 的命令：
@@ -1049,7 +1049,7 @@ blocking because Git Bash wasn't found, so only exit code 0 or 2 counts as this 
 | `TeammateIdle` | 是 | 防止队友空闲，因此它继续工作 |
 | `TaskCreated` | 是 | 回滚任务创建 |
 | `TaskCompleted` | 是 | 防止任务被标记为已完成 |
-| `ConfigChange` | 是 | 阻止配置更改生效（除 `policy_settings` 外） |
+| `ConfigChange` | 是 | 阻止更改之后的重新加载（`policy_settings` 除外） |
 | `StopFailure` | 否 | 输出和退出码被忽略，除 `terminalSequence` 外 |
 | `PostToolUse` | 否 | 向 Claude 显示 stderr；工具已经运行 |
 | `PostToolUseFailure` | 否 | 向 Claude 显示 stderr；工具已经失败 |
@@ -1151,7 +1151,7 @@ Claude Code 在处理您的 hook 输出时自行写入序列，因此该字段�
 
 ```bash theme={null}
 #!/bin/bash
-# Notification hook: ping the desktop when Claude Code needs attention.
+# Notification hook：当 Claude Code 需要关注时通知桌面。
 input=$(cat)
 title="Claude Code"
 body=$(jq -r '.message // "Needs your attention"' <<<"$input")
@@ -1419,7 +1419,7 @@ exit 0
 
 ENV_BEFORE=$(export -p | sort)
 
-# Run your setup commands that modify the environment
+# 运行会修改环境的设置命令
 source ~/.nvm/nvm.sh
 nvm use 20
 
@@ -2924,7 +2924,7 @@ TaskCompleted hook 不支持匹配器，每次发生时都会触发。
 INPUT=$(cat)
 TASK_SUBJECT=$(echo "$INPUT" | jq -r '.task_subject')
 
-# Run the test suite
+# 运行测试套件
 if ! npm test 2>&1; then
   echo "Tests not passing. Fix failing tests before completing: $TASK_SUBJECT" >&2
   exit 2
@@ -3117,7 +3117,7 @@ exit 0
 
 ### ConfigChange
 
-在会话期间配置文件发生更改时运行。可用于审计设置更改、实施安全策略，或阻止对配置文件的未授权修改。
+当会话期间配置文件发生更改时运行。使用它可以审计设置更改，或[阻止随后的重新加载](#configchange-decision-control)。
 
 当设置文件、托管策略文件或 skill 文件发生更改时，Claude Code 会运行 ConfigChange hook。对于托管策略，仅当 `managed-settings.json` 或 `managed-settings.d/` 中的文件发生更改时才会运行。
 
@@ -3174,11 +3174,13 @@ exit 0
 
 #### ConfigChange 决策控制
 
-ConfigChange hook 可以阻止配置更改生效。使用退出码 2 或 JSON `decision` 来阻止更改。被阻止时，新设置不会应用到正在运行的会话。
+要阻止更改之后的[设置](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)或 [skill](https://code.claude.com/docs/zh-CN/skills.md#live-change-detection) 重新加载，请让您的 `ConfigChange` hook 以退出码 2 退出，或返回 `"decision": "block"`。要丢弃某项设置更改，请在磁盘上撤销该更改，并重新启动每个正在运行的会话。
+
+下表描述了用于阻止重新加载的顶层 JSON 输出字段：
 
 | 字段 | 描述 |
 | :- | :- |
-| `decision` | `"block"` 阻止应用配置更改。省略则允许更改 |
+| `decision` | `"block"` 会跳过重新加载。省略则允许重新加载 |
 | `reason` | 会被接受，但从不显示 |
 
 ```json theme={null}
@@ -4386,10 +4388,10 @@ jq -nc --arg msg "$MSG" '{hookSpecificOutput: {hookEventName: "PostToolUse", add
 
 Claude Code 在运行来自设置文件的任何 hook 之前会检查工作区信任。什么被视为受信任取决于会话类型：
 
-* **交互式会话**：Claude Code 会保留来自每个设置文件的 hooks，包括您自己的 `~/.claude/settings.json`，直到您为该文件夹接受[工作区信任对话框](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，或为其信任扩展到的父目录接受
+* **交互式会话**：在您接受该文件夹的[工作区信任对话框](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)之前（或接受其信任范围覆盖该文件夹的某个父目录的信任对话框之前），Claude Code 会暂不运行来自所有设置文件的 hook，包括您自己的 `~/.claude/settings.json`
 * **`-p` 或 SDK 会话**：Claude Code 从不显示对话框，并将该文件夹视为受信任的，因此在您从未信任过的文件夹中运行存储库的 `.claude/settings.json` 中提交的 hooks
 
-在您对存储库进行脚本化 `claude -p` 之前，如果您没有编写该存储库，请审查其 `.claude/` 设置文件，使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 开始，或[为该运行关闭 hooks](#disable-or-remove-hooks)，使用 `--settings '{"disableAllHooks": true}'`。项目子代理中的 Frontmatter hooks 遵循比设置文件 hooks 更严格的规则。[在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)按会话类型列出每种存储库内容。
+在您对仓库进行脚本化 `claude -p` 之前，如果您没有编写该仓库，请审查其 `.claude/` 设置文件，使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 开始，或[为该运行关闭 hook](#disable-or-remove-hooks)，使用 `--settings '{"disableAllHooks": true}'`。项目子代理中的 frontmatter hook 遵循比设置文件 hook 更严格的规则。要比较这两种规则，请参阅[在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)。
 
 ### 安全最佳实践
 

@@ -220,7 +220,7 @@ on('session.start', async ($, e, next) => {
 | :- | :- |
 | `$.ui.status(text)` | 提示下的一行，保持不变直到您更改它。它以 `⚠` 和 mod 的名称开头，如 `⚠ my-mod: checks: 3 passing`。 |
 | `$.ui.toast(text)` | 一条带有 mod 名称的 toast 通知，几秒后消失。在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)中，它是右上角的一个框；在经典渲染器中，它是提示下右侧的一行。 |
-| `$.ui.log(text)` | 成绩单中的一条暗线，Claude 不读取。它以 `●` 和 mod 的名称开头，如 `● my-mod: build finished`。 |
+| `$.ui.log(text)` | 会话记录中一条带有 mod 名称的暗色行，如 `my-mod: build finished`。Claude 不会读取它。 |
 | `$.ui.notify(text)` | 来自用户终端的通知，位于 Claude Code 之外，按照用户的 [`preferredNotifChannel`](https://code.claude.com/docs/zh-CN/settings-reference#preferrednotifchannel) 设置所指定的方式发送。其标题为 mod 的名称，除非您传入非空的 `{ title }`，此时标题按您提供的内容显示。 |
 
 `$.ui.notify` 是其中唯一会返回应答的调用。当用户的频道将通知写入其终端时，它解析为 `{ isSent: true, channel }`。`channel` 是发送该通知的设置值，例如 `kitty` 或 `terminal_bell`。`terminal_bell` 频道只会响铃，既不显示您的文本，也不显示标题。
@@ -286,7 +286,7 @@ on('turn.complete', ($, e, next) => {
 在此示例中，从您的后台工作中调用 `submitPrompt` 来代替 [`$.prompt.submit`](#start-a-turn-from-a-background-job)。将 `pendingText` 变量和 `submitPrompt` 函数放在 [`register`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#files) 之上，并将 `turn.complete` hook 放在其内部，因为[验证](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#check-what-claude-code-reads-from-your-mod)会拒绝传递给在 `register` 内部声明的函数的 `$`。当结果或错误带有上述字符串之一时，`submitPrompt` 会将文本保存在 `pendingText` 中，供 `turn.complete` hook 再次提交：
 
 ```javascript theme={null}
-// The text of the last refused or dropped prompt, or null
+// 最后一个被拒绝或被丢弃的提示词的文本，或 null
 let pendingText = null
 
 async function submitPrompt($, text) {
@@ -301,16 +301,16 @@ async function submitPrompt($, text) {
       reason.includes('was removed from the queue before it ran')) {
     pendingText = text
   }
-  // Any other result or error isn't retried
+  // 任何其他结果或错误都不会重试
 }
 
 on('turn.complete', async ($, e, next) => {
   if (pendingText !== null) {
     const text = pendingText
-    // Empty pendingText before retrying, so that a second run of this hook
-    // doesn't submit the same text.
+    // 在重试之前清空 pendingText，以便此 hook 的第二次运行
+    // 不会提交相同的文本。
     pendingText = null
-    // Not awaited: the hook would stay open until the new turn starts
+    // 不 await：否则 hook 会一直保持打开，直到新轮次启动
     submitPrompt($, text)
   }
   return next(e)
@@ -420,7 +420,7 @@ mod 通过 mods API 访问文件系统、进程和网络，具有与运行 Claud
 | 命名空间 | 它做什么 |
 | :- | :- |
 | `$.fs` | `read(path)`、`write(path, text)`、`exists(path)`、`stat(path)` 和 `list(path)` 作用于文件和目录 |
-| `$.process` | `run(['git', 'status'])` 启动命令并在其退出时解析。`spawn` 流式传输长时间运行命令的输出。 |
+| `$.process` | `run(['git', 'status'])` 启动命令并在其退出时解析。`spawn` 流式传输长时间运行命令的输出。`open({ argv: ['cat'] })` 启动一个您可以向其写入和从中读取的进程。它解析为一个包含 `token` 字段的结果，您将该字段传给 `send`、`read`、`signal`、`end` 和 `close`，例如 `read({ token })`。`open` 需要 Claude Code v2.1.336 或更高版本。 |
 | `$.http` | `fetch(url, init)` 通过 `http` 或 `https`。它在读取体后解析为 `{ status, ok, headers, text }`。 |
 | `$.store` | 您的插件自己的 JSON 键值存储，在同一台机器上的本地会话之间保留。有关值在本地以及在 Anthropic 托管的云端会话中能保留多长时间，请参阅[保留状态](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#keep-state)。 |
 | `$.env` | `get` 和 `set` 环境变量。将名称写为文字字符串。 |

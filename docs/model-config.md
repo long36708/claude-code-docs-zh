@@ -620,7 +620,7 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 回退可以在会话的第一个请求上触发，在您发送任何不寻常的内容之前，因为第一个请求携带工作区上下文，例如您的 CLAUDE.md 内容和 git 状态。包含安全或生物学材料的仓库可以仅在该上下文上触发分类器。
 
-要检查自定义是否是触发器，使用 `claude --safe-mode` 启动会话，这会禁用自定义，例如 CLAUDE.md、skill、MCP 服务器和 hook。Git 状态和目录名称不是自定义，仍然包括在内。
+要检查自定义是否是触发器，使用 `claude --safe-mode` 启动会话，这会[禁用您的自定义](https://code.claude.com/docs/zh-CN/debug-your-config.md#test-against-a-clean-configuration)，例如 CLAUDE.md、skill、MCP 服务器和 hook。Git 状态和目录名称仍然包括在内。
 
 #### 切换前询问
 

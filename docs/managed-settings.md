@@ -51,7 +51,7 @@
 
 * **交付控制**：[`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 和 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior)
 * **网关登录密钥**：[`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值
-* **登录要求**：[`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin)
+* **登录键**：[`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin) 和 [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids)
 
 使用托管设置文件或 MDM 配置文件时，其覆盖到的每个人都会获得同一个策略。要为一组开发者提供不同的策略，请将不同的文件或配置文件部署到该组。在 Enterprise 计划中，您还可以在服务器托管设置中[为每个组提供各自的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。自托管 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)按 IdP 组交付托管设置。
 
@@ -88,6 +88,8 @@ Jamf、Iru、Intune 和组策略的入门模板在[MDM 示例存储库](https://
   * **远程协作会话**：这些在 Anthropic 托管的虚拟机上运行，其中 Claude Code 没有设备策略可读。
 
   在每种情况下，当任何人从 claude.ai 上的 git 仓库或从 Cowork 的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 都会应用管理控制台的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)描述了该检查。[使用入口覆盖范围](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)表比较了 Cowork 与其他使用入口。
+
+  如果您设置了 [`browserExternalPageTools`](https://code.claude.com/docs/zh-CN/settings-reference#browserexternalpagetools) 或 [`disableBrowserExternalNavigation`](https://code.claude.com/docs/zh-CN/settings-reference#disablebrowserexternalnavigation)，还会在聊天中以及本地、完整 VM 沙箱和远程 Cowork 会话中[限制桌面应用的内置浏览器](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)。桌面应用会独立于 Claude Code，自行从管理控制台或设备的 MDM 策略或托管设置文件中读取这两个键。
 * **运行会话**：大多数更改在[交付机制表](#choose-a-delivery-mechanism)中的计划上到达运行会话，无需重启。
   * 对 [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion) 和[某些用户可编辑密钥](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)的更改在下一个会话启动时生效。
   * 新的或更改的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 条目在下一次启动时生效。如果服务器托管设置在该启动时遮蔽了助手，助手会在获取报告这些设置被删除时立即运行。
@@ -202,8 +204,9 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 
 登录键包括：
 
-* 设置为 `"claudeai"` 或 `"console"` 的 `forceLoginOrgUUID` 和 `forceLoginMethod`：如果策略或文件省略了其中任一键，则远程设置中的值适用。在每个客户端都运行 v2.1.299 或更高版本之前，也请在 claude.ai 的 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 中设置这些键
+* `forceLoginOrgUUID`，以及设置为 `"claudeai"` 或 `"console"` 的 `forceLoginMethod`：如果策略或文件省略了其中任一键，则远程设置中的值适用。在每个客户端都运行 v2.1.299 或更高版本之前，也请在 claude.ai 的 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 中设置这些键
 * [网关登录键](#choose-a-delivery-mechanism)：Claude Code 不会将远程设置中的值用于网关登录
+* [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids)：Claude Code 会忽略远程设置中的值
 
 ### 组合每个托管源
 
@@ -318,7 +321,10 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 * `(parent process)`：[嵌入主机](#let-an-embedding-host-add-policy)提供的限制性设置
 * `(helper)`：由选定的 MDM 或文件源配置的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)
 
-当 Claude Code 在机器上找到托管源但未选择它时，第二行 `Skipped sources` 会列出每个这样的源。读取它以区分策略从未到达机器和策略到达但被更高优先级源覆盖的情况。需要 Claude Code v2.1.242 或更高版本。
+以下 `/status` 行会列出已到达机器但 Claude Code 未选择的托管源：
+
+* `Skipped sources`：更高优先级的源覆盖了它。需要 Claude Code v2.1.242 或更高版本
+* `Partly applied sources`：开发人员已登录到 Enterprise Admin Console 组织，该源的部分设置会[与组织的设置一起应用](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。需要 Claude Code v2.1.336 或更高版本
 
 当策略未应用时，`Setting sources` 行告诉您有以下两个问题中的哪一个：
 
@@ -327,7 +333,7 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
   如果您部署了托管设置文件，请检查它是否位于操作系统的路径中，以及它是否包含[策略密钥](#how-claude-code-combines-managed-sources)而不仅仅是控制密钥。不是有效 JSON 的文件不会产生这种状态；Claude Code [拒绝启动](#find-entries-claude-code-dropped)。
 
   当您改为通过服务器管理的设置部署时，运行 `claude doctor`，它报告[获取结果](https://code.claude.com/docs/zh-CN/server-managed-settings.md#verify-settings-delivery)。
-* **该行命名的源不是您部署的源**：存在更高优先级的源，Claude Code 忽略了您的源，`Skipped sources` 列出了它。[Claude Code 如何组合托管源](#how-claude-code-combines-managed-sources)给出了顺序。
+* **该行命名的源不是您部署的源**：如果 `Skipped sources` 列出了您的源，则存在更高优先级的源。[Claude Code 如何组合托管源](#how-claude-code-combines-managed-sources)给出了顺序。
 
 ### 查找 Claude Code 丢弃的条目
 
@@ -389,6 +395,7 @@ Claude Code 按字段而不是整体修复 `permissions`、`autoMode`、`worktre
 | `strictKnownMarketplaces` | 强制执行为空的允许列表，直到修复该值，因此不允许任何[市场源](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)。无效或无法强制执行的单个条目（例如无法编译的 `hostPattern` 正则表达式）被剥离，有效子集被强制执行。 |
 | `availableModels` | 强制执行为空的允许列表，直到修复，因此只有默认模型可用；非字符串条目被剥离，有效子集被强制执行。 |
 | [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) | 视为 `exact`，直到修复该值。 |
+| [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids) | 视为空列表，直到修复该值。 |
 | `forceLoginOrgUUID` | 在修复该值之前，不允许任何组织登录。 |
 | `gatewayInternalNetworks` | 当无效值来自机器上最高的托管源时，`/login` 拒绝该机器上的每个新[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)登录，直到修复该值。 |
 | `crossSessionInbound` | 视为 `refuse`，最严格的值，因此入站[跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)被拒绝，直到修复该值。开发人员看到[警告](https://code.claude.com/docs/zh-CN/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)。 |

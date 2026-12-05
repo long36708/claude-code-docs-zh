@@ -27,7 +27,7 @@ on('tool.call', async ($, e, next) => {
 })
 ```
 
-在每个工具运行之前，转录中会出现一条暗线，例如 `● my-mod: Claude is about to use Bash`，其中 `my-mod` 是你的插件的名称。工具的运行方式与没有 mod 时相同。
+在每个工具运行之前，会话记录中会出现一行暗色文字，例如 `my-mod: Claude is about to use Bash`，其中 `my-mod` 是您的插件的名称。
 
 要在事件后采取行动，请 `await next(e)`、执行你的工作并返回结果。此 hook 在每个工具运行后记录它：
 

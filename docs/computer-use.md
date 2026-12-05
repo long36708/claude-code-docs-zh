@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> Computer use 在 macOS 上适用于 Pro、Max 和 Ultra 计划，并以 beta 版形式适用于 Team 和 Enterprise 计划。它需要交互式会话。在 Team 和 Enterprise 计划中，您需要 Claude Code v2.1.336 或更高版本，并且必须由 Owner 为您的组织启用 computer use。
+> Computer use 在 macOS 上适用于 Pro、Max 和 Ultra 计划，并以公开测试版形式适用于 Team 和 Enterprise 计划。它需要交互式会话。在 Team 和 Enterprise 计划中，您需要 Claude Code v2.1.336 或更高版本，并且必须由 Owner 为您的组织启用 computer use。
 
 Computer use 让 Claude 能够打开应用、控制您的屏幕，并以您的方式在您的机器上工作。从 CLI 中，Claude 可以编译 Swift 应用、启动它、点击每个按钮，并截图结果，所有这些都在编写代码的同一对话中进行。
 
@@ -38,10 +38,10 @@ Claude 有多种方式与应用或服务交互。Computer use 是最广泛和最
 
 Computer use 作为称为 `computer-use` 的内置 MCP server 可用。默认情况下它是关闭的，直到您启用它。
 
-如果 Claude Code 在任务执行期间询问**是否开启 computer use？**，请选择**开启**，以便在您的所有项目中允许使用它，但您已在 `/mcp` 中禁用它的项目除外。然后按照下面最后一步授予 macOS 权限。如果您选择其他任一选项，computer use 将保持关闭：
+如果 Claude Code 在任务执行期间询问 **Turn on computer use?**，请选择 **Turn on**，以便在您的所有项目中允许使用它，但您已在 `/mcp` 中禁用它的项目除外。然后按照下面最后一步授予 macOS 权限。如果您选择其他任一选项，computer use 将保持关闭：
 
-* **暂不**：Claude Code 稍后可能会再次询问
-* **关闭**：在您于 `/mcp` 中启用 computer use 之前，Claude Code 不会在任何项目中再次询问
+* **Not now**：Claude Code 稍后可能会再次询问
+* **Turn off**：在您于 `/mcp` 中启用 computer use 之前，Claude Code 不会在任何项目中再次询问
 
 要自行开启，请在 `/mcp` 显示 `computer-use` 为已禁用的任何项目中按照以下步骤操作：
 
@@ -57,7 +57,7 @@ Computer use 作为称为 `computer-use` 的内置 MCP server 可用。默认情
 
 **2. 启用服务器**
 
-选择 `computer-use` 并选择**启用**。如果 Claude Code 询问**是否开启 computer use？**，请选择**开启**。
+选择 `computer-use` 并选择 **Enable**。如果 Claude Code 询问 **Turn on computer use?**，请选择 **Turn on**。
 
 **3. 授予 macOS 权限**
 
@@ -66,7 +66,7 @@ Claude 第一次尝试使用您的计算机时，您会看到一个提示来授�
 * **Accessibility**：让 Claude 点击、输入和滚动
 * **Screen Recording**：让 Claude 看到您屏幕上的内容
 
-该提示包括打开相关系统设置窗格的链接。授予两者，然后在提示中选择**重试**。授予 Screen Recording 后，macOS 可能需要您重启 Claude Code。
+该提示包括打开相关系统设置窗格的链接。授予两者，然后在提示中选择 **Try again**。授予 Screen Recording 后，macOS 可能需要您重启 Claude Code。
 
 设置后，要求 Claude 做需要 GUI 的事情：
 
@@ -184,7 +184,7 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 | 启用 | [设置](https://code.claude.com/docs/zh-CN/desktop.md#enable-computer-use) 中的切换 | 在 `/mcp` 中启用 `computer-use` |
 | 个人拒绝应用列表 | 在设置中可配置 | 不可用 |
 | 自动取消隐藏切换 | 可选 | 始终开启 |
-| Dispatch 集成 | Dispatch 生成的会话可以使用 computer use | 不适用 |
+| Dispatch 集成 | 在 Pro、Max 和 Ultra 计划中，Dispatch 生成的会话可以使用 computer use | 不适用 |
 
 ## 故障排除
 

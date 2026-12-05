@@ -57,7 +57,7 @@
 
 > [!NOTE]
 >
-> 当您在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#what-persists-across-restarts)运行期间重新打开它时，或在它停止后使用 `--bg` 通过完整会话 ID 恢复它时，请勿重复传递启动标志。在这两种情况下，会话都会保留其标志。
+> 当您在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#what-persists-across-restarts)运行期间重新打开它时，或在它停止后使用 `--bg` 通过完整会话 ID 恢复它时，请勿重复传递启动标志。
 
 对于任何其他 `claude --continue` 或 `claude --resume`，请再次传递诸如以下的[标志](https://code.claude.com/docs/zh-CN/cli-reference.md#cli-flags)，因为 Claude Code 不会恢复它们：
 

@@ -68,7 +68,7 @@ rules:
 
 要在根策略文件之外为某个目录设置专属规则，请在该目录内添加 `.claude/approvals.yml`，例如 `services/billing/.claude/approvals.yml`。
 
-对于每个更改的文件，Approvals 从该文件所在目录开始向上查找。第一个覆盖该更改文件、且其中有带 `verdict` 键的规则[适用](#how-rules-combine-into-one-verdict)于该文件的强制执行策略文件，将为该文件作出决定。更上层策略文件中的 `nested: inherit` 规则会被视为该决定策略文件的规则之一。
+对于每个更改的文件，Approvals 从该文件所在目录开始向上查找。第一个覆盖该更改文件、且其中有带 `verdict` 键的规则[适用](#how-rules-combine-into-one-verdict)于该文件的强制执行策略文件，将为该文件作出决定。
 
 * **最近的策略文件作出决定**：它的要求可以低于根策略文件。在它之上，只有标记为 `nested: inherit` 的规则仍然有效。
 * **`paths` 从该目录开始**：在 `services/billing/.claude/approvals.yml` 中，写 `api/**` 即可匹配 `services/billing/api/` 下的文件
@@ -309,8 +309,8 @@ Approvals 采用所适用裁决中最严格的那个：`blocks` 高于 `comments
 
 Approvals 依次选出策略文件、规则，然后是裁决：
 
-1. **策略文件**：对于每个更改的文件，选出覆盖该文件、且其中有带 `verdict` 的规则适用的[最近的强制执行策略文件](#policy-files-in-subdirectories)。更上层策略文件中的 `nested: inherit` 规则算作它的规则。
-2. **规则**：适用于每个更改文件的规则。
+1. **策略文件**：对于每个更改的文件，选出覆盖该文件、且其中包含一条带 `verdict` 键的适用规则的[最近的强制执行策略文件](#policy-files-in-subdirectories)。
+2. **规则**：适用于每个更改文件的规则，它们位于该策略文件中，或是在更上层策略文件中标记为 `nested: inherit`。
 3. **每条规则的裁决**：规则自身的裁决，或其第一个为真的 [`override`](#override)。
 4. **Pull Request 的单一裁决**：所有更改文件中最严格的裁决。一个人可以在多条规则中填充席位，且最短的 `max_age` 生效。
 

@@ -21,6 +21,7 @@
 | [`agentPushNotifEnabled`](#agentpushnotifenabled) | 允许 Claude 在其认为合适时[向您的手机发送推送通知](https://code.claude.com/docs/zh-CN/remote-control.md#mobile-push-notifications) | 远程、桌面与通知 | Any file |
 | [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | 在已部署 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#exclusive-control-with-managed-mcp-json) 的同时，加载 Claude Code 自行获取的 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md) | MCP | Managed |
 | [`allowClaudeInChromeWithManagedMcp`](#allowclaudeinchromewithmanagedmcp) | 在已部署 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#exclusive-control-with-managed-mcp-json) 的同时，允许内置的 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 服务器运行 | MCP | Managed |
+| [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) | 列出一台机器接受其设置的 Enterprise Admin Console 组织 | 身份验证与提供商 | Managed |
 | [`allowedChannelPlugins`](#allowedchannelplugins) | 替换可推送消息的[频道插件](https://code.claude.com/docs/zh-CN/channels.md#restrict-which-channel-plugins-can-run)的默认允许列表 | 插件与 skill | Managed |
 | [`allowedHttpHookUrls`](#allowedhttphookurls) | 限制 [HTTP hook](https://code.claude.com/docs/zh-CN/hooks.md) 可以访问的 URL | hook 与自动化 | Any file |
 | [`allowedMcpServers`](#allowedmcpservers) | 以允许列表限定用户可以添加的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | MCP | Any file |
@@ -5027,7 +5028,7 @@ Claude Desktop 会向 Code 会话提供从您的桌面配置派生的策略，�
 
 当用户在 SSH 或 WSL 会话中，于桌面应用的 Browser 窗格或 [**Files** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#open-and-edit-files)中[打开 HTML 文件](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)时，阻止脚本运行。将此设置项设为 `true` 后，文件窗格会将该文件显示为代码。Browser 窗格中的外部浏览不受影响。
 
-桌面应用读取此设置项；终端 CLI 会忽略它。Browser 窗格需要 Claude Desktop v5.1231.0 或更高版本，文件窗格需要 v7.37095.0 或更高版本。要在 v5.1231.0 之前的版本中阻止 Browser 窗格的 HTML 预览运行脚本，还需设置 [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation)，它也会关闭外部浏览。
+桌面应用读取此设置项；终端 CLI 会忽略它。Browser 窗格需要 Claude Desktop v5.1231.0 或更高版本，文件窗格需要 v7.37095.0 或更高版本。要在 v5.1231.0 之前的版本中阻止 Browser 窗格的 HTML 预览运行脚本，还需设置 [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation)，它也会关闭外部浏览。在设置 `disableBrowserExternalNavigation` 之前，请查看[它对 Cowork 和聊天的影响](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)。
 
 * **作用域**：[`Managed`](#scopes)。桌面应用不会从远程机器或 WSL 发行版读取此设置项。
 * **类型**：Boolean；仅 JSON Boolean `true` 生效
@@ -5218,6 +5219,24 @@ Desktop 无法读取为主机列表的值（例如 `true` 或对象）在您更�
 
 通过辅助脚本提供凭据；对于组织，可强制指定登录方式或组织。请参阅[身份验证](https://code.claude.com/docs/zh-CN/authentication.md)。
 
+### `allowedAdminConsoleOrgUUIDs`
+
+列出 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 组织，托管机器在开发者登录时会接受这些组织的设置。Claude Code 会拒绝登录任何其他 Enterprise Admin Console 组织。需要 Claude Code v2.1.336 或更高版本。
+
+如果所列组织中的开发者使用 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper`，请设置此项，并移除 [`forceLoginOrgUUID`](#forceloginorguuid) 和 [`forceLoginMethod`](#forceloginmethod)，因为它们会[阻止这些凭据](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)。`allowedAdminConsoleOrgUUIDs` 设置项不会限制 claude.ai 或 Claude Console 登录。在 v2.1.337 或更高版本上，还需列出每个其[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)应在该机器上完整生效的 claude.ai 或 Claude Console 组织。
+
+* **作用域**：[`Managed`](#scopes)。如果机器有 MDM 策略，请在该策略中设置；否则请在托管设置文件中设置。Claude Code 会忽略 HKCU、服务器托管设置和 `policyHelper` 输出中的此项，也会忽略同时设置了 `forceLoginOrgUUID` 的来源中的此项。
+* **类型**：字符串（一个 UUID），或字符串数组（多个 UUID）
+* **默认值**：未设置
+
+此示例接受来自一个组织的设置：
+
+```json managed-settings.json theme={null}
+{
+  "allowedAdminConsoleOrgUUIDs": ["xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"]
+}
+```
+
 ### `allowedProviders`
 
 列出机器可以通过哪些服务访问 Claude，例如 Anthropic API、Amazon Bedrock 或 LLM 网关。使用未列出提供商的会话会在启动时、登录时以及下次联系 API 时被拒绝，因此在会话中途切换到未列出的提供商也会被拒绝。[拒绝消息](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-dont-allow-this-api-provider)会指出是什么选择了该提供商以及继续操作的步骤。需要 Claude Code v2.1.285 或更高版本。
@@ -5321,7 +5340,7 @@ Claude Code 会缓存该值，并在以下情况下重新运行命令：
 
 ### `enforceAnthropicSignIn`
 
-要求在 Anthropic 的 API 上使用 claude.ai 登录，或使用 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 登录。仅当 [`forceLoginOrgUUID`](#forceloginorguuid) 指定了您的组织且您未设置 [`policyHelper`](#policyhelper) 时，Enterprise Admin Console 登录才算数。需要 Claude Code v2.1.329 或更高版本。
+要求在 Anthropic 的 API 上使用 claude.ai 登录，或使用 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 登录。仅当您在 [`forceLoginOrgUUID`](#forceloginorguuid) 或 [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) 中列出了您的组织且未设置 [`policyHelper`](#policyhelper) 时，Enterprise Admin Console 登录才满足此要求。需要 Claude Code v2.1.329 或更高版本。
 
 该设置项还会阻止在云提供商或网关上运行的 Claude Desktop 会话，因此请先阅读[使用托管设置要求登录](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings)。
 
@@ -5534,7 +5553,9 @@ Claude Code 会缓存该值，并在以下情况下重新运行命令：
 
 ### `browserExternalPageTools`
 
-阻止 Claude 使用其工具读取或操作桌面应用 [Browser 窗格](https://code.claude.com/docs/zh-CN/desktop.md#browse-external-sites)中的外部页面。您组织中的人员仍可自行打开外部网站，本地开发服务器预览也仍可配合 Claude 的工具正常使用。桌面应用会读取此键；终端 CLI 会忽略它。
+阻止 Claude 使用其工具读取或操作桌面应用 [Browser 窗格](https://code.claude.com/docs/zh-CN/desktop.md#browse-external-sites)中的外部页面。您组织中的人员仍可自行打开外部网站，Code 标签页中的本地开发服务器预览也仍可配合 Claude 的工具正常使用。桌面应用会读取此键；终端 CLI 会忽略它。
+
+在桌面应用的 [Cowork 和聊天](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)中，Claude 无法对内置浏览器中的页面（包括 localhost 页面）使用其工具。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：字符串，`"disabled"`；桌面应用也接受 `"disable"`，大小写均可
@@ -5550,13 +5571,13 @@ Claude Code 会缓存该值，并在以下情况下重新运行命令：
 
 ### `disableBrowserExternalNavigation`
 
-在桌面应用的 [Browser 窗格](https://code.claude.com/docs/zh-CN/desktop.md#browse-external-sites)中同时为人员和 Claude 关闭外部浏览。Localhost 开发服务器预览仍可正常使用。Browser 窗格在 SSH 和 WSL 会话中的 HTML 预览仍会打开，但它们[不会运行脚本](https://code.claude.com/docs/zh-CN/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。桌面应用会读取此键；终端 CLI 会忽略它。
+在桌面应用的 [Browser 窗格](https://code.claude.com/docs/zh-CN/desktop.md#browse-external-sites)中同时为人员和 Claude 关闭外部浏览。Code 标签页中的 Localhost 开发服务器预览仍可正常使用。在桌面应用的 [Cowork 和聊天](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)中，内置浏览器会同时对人员和 Claude 关闭。Browser 窗格在 SSH 和 WSL 会话中的 HTML 预览仍会打开，但它们[不会运行脚本](https://code.claude.com/docs/zh-CN/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。桌面应用会读取此键；终端 CLI 会忽略它。
 
 将此键设置为 `true` 时，在 SSH 和 WSL 会话中，[**Files** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#open-and-edit-files)会以代码形式打开 HTML 文件，这需要 Claude Desktop v7.37095.0 或更高版本。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：布尔值；仅 JSON 布尔值 `true` 生效
-  * `true`：桌面应用在 Browser 窗格中同时为人员和 Claude 关闭外部浏览；localhost 预览仍可正常使用
+  * `true`：桌面应用在 Browser 窗格中同时为人员和 Claude 关闭外部浏览；Code 标签页中的 localhost 预览仍可正常使用
   * `false`：外部浏览保持开启
 * **默认值**：未设置，因此外部浏览处于开启状态
 
@@ -5815,12 +5836,12 @@ Claude Code 仅检查值的格式，因此如果该行显示的是 UUID，请将
 
 阻止 CLI 启动，直到 Claude Code 重新获取了最新的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)。如果获取失败，Claude Code 会退出，而不是使用缓存的设置或在没有设置的情况下继续运行。如果您的环境无法接受会话在没有托管策略的情况下运行，哪怕只是短暂的时间窗口，请设置此项。
 
-未设置此键时，Claude Code 不会因获取操作而阻止启动，不过当开发者在启动时登录时，它会最多等待五秒钟以完成获取。对于已保存的 Team 或 Enterprise claude.ai 登录，[Anthropic 通常会要求必须获取这些设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)，此时没有近期缓存副本的会话在这些设置加载完成之前无法启动。Cloud gateway 会话会等待，如果无法连接到网关则会退出。
+未设置此键时，开发者可能会在获取成功之前启动会话。对于已保存的 Team 或 Enterprise claude.ai 登录，[Anthropic 通常会要求必须获取这些设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)，此时没有近期缓存副本的会话在这些设置加载完成之前无法启动。Cloud gateway 会话会等待，如果无法连接到网关则会退出。
 
 * **作用域**：[`Managed`](#scopes)。Claude Code 会遵循任何管理员控制的托管来源中的 `true`，即使该来源不是最高优先级的来源。
 * **类型**：Boolean
   * `true`：Claude Code 阻止启动，直到重新获取了最新的服务器托管设置，如果获取失败则退出
-  * `false`：除非 Anthropic 要求必须获取这些设置，否则 Claude Code 不会因获取操作而阻止启动，不过在登录启动时会最多等待五秒钟以完成获取
+  * `false`：开发者可能会在获取成功之前启动会话
 * **默认值**：`false`
 
 ```json managed-settings.json theme={null}
@@ -5872,7 +5893,7 @@ Claude Code 仅检查值的格式，因此如果该行显示的是 UUID，请将
 * **[`modelOverrides`](#modeloverrides)**：与 `availableModels` 配对。Claude Code 从设置了 `modelOverrides` 的最高来源采用它，除非某个更高的来源设置了 `availableModels` 但未设置 `modelOverrides`。在这种情况下，它会忽略所有来源中的 `modelOverrides`。
 * **[`forceLoginGatewayUrl`](#forcelogingatewayurl)、[`gatewayInternalNetworks`](#gatewayinternalnetworks) 以及 [`forceLoginMethod`](#forceloginmethod) 的 `"gateway"` 值**：Claude Code 从不从服务器托管设置中读取这些项，因此其中的值既不会生效，也不会覆盖 MDM 策略或托管设置文件中设置的值。在计算机上的管理员来源中，仅由包含策略键的排名最高的来源提供这些项，无论是否同时存在服务器托管设置。
 * **[`forceLoginOrgUUID`](#forceloginorguuid) 以及 [`forceLoginMethod`](#forceloginmethod) 的 `"claudeai"` 和 `"console"` 值**：请在[哪个托管来源提供登录键](https://code.claude.com/docs/zh-CN/managed-settings.md#which-managed-source-supplies-login-keys)中查找适用的值，而不是在表中查找。
-* **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**：其条目的作用域说明指出了由哪些来源提供此键。
+* **[`enforceAnthropicSignIn`](#enforceanthropicsignin) 和 [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids)**：各自条目的作用域说明指出了由哪些来源提供该键。
 * **[`allowedProviders`](#allowedproviders)**：在应用表中的规则之后，计算机自身的列表仍会限制结果，如其条目的作用域说明所述。
 
 要确认计算机上合并了哪些来源，请运行 `/status` 并[查看 `Setting sources` 行](https://code.claude.com/docs/zh-CN/managed-settings#read-the-source-in-/status)。

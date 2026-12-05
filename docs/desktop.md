@@ -152,7 +152,7 @@ Claude 根据您的项目创建初始服务器配置。如果您的应用使用�
 
 > [!NOTE]
 >
-> 要在 v5.1231.0 之前的版本中阻止浏览器窗格 HTML 预览中的脚本，请更新 Desktop，或同时将 `disableBrowserExternalNavigation` 设置为 `true`。这样，在任何接收 `disableBrowserExternalNavigation` 的计算机上，用户都[无法浏览外部网站](#restrict-external-browsing-for-your-organization)。对于文件窗格，这两个键都需要 v7.37095.0 或更高版本，因此请更新 Desktop。
+> 要在 v5.1231.0 之前的版本中阻止浏览器窗格 HTML 预览中的脚本，请更新 Desktop，或同时将 `disableBrowserExternalNavigation` 设置为 `true`。这样，在任何接收 `disableBrowserExternalNavigation` 的计算机上，用户都[无法浏览外部网站](#restrict-external-browsing-for-your-organization)。在设置 `disableBrowserExternalNavigation` 之前，请查看[它对 Cowork 和聊天的影响](#external-browsing-settings-also-apply-to-cowork-and-chat)。对于文件窗格，这两个键都需要 v7.37095.0 或更高版本，因此请更新 Desktop。
 
 请在您的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中设置每个键，或在运行 Desktop 的计算机上的 [Claude Code MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中设置。Desktop 不会从远程机器、WSL 发行版、[`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 或 [Desktop 自身的策略](#device-management-policies)中读取这些键。使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，请使用 MDM 策略或该文件。
 
@@ -207,6 +207,17 @@ Claude 可以使用与[验证您的应用](#preview-your-app)相同的工具读�
 浏览器遵循与 Claude in Chrome 扩展相同的[网站允许列表和阻止列表控制](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls)。如果您的组织已经为扩展配置了这些列表，浏览器会自动遵循它们。管理员也可以使用 [`browserExternalPageTools` 托管设置](#managed-settings)关闭 Claude 在外部页面上的工具。禁用工具后，用户仍然可以访问外部网站；Claude 的工具无法读取或操作它们。
 
 要完全关闭外部浏览，请将 [`disableBrowserExternalNavigation` 托管设置](#managed-settings)设置为 `true`。这会阻止浏览器中的所有外部导航，包括您的组织允许列表上的网站。localhost 开发服务器和文件预览继续工作，但 [SSH 和 WSL 会话中的 HTML 预览](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)不会运行脚本。使用 `browserExternalPageTools` 让用户继续浏览外部网站而不使用 Claude 的工具，使用 `disableBrowserExternalNavigation` 为用户和 Claude 阻止外部网站。
+
+#### 外部浏览设置同样适用于 Cowork 和聊天
+
+如果您设置了 `browserExternalPageTools` 或 `disableBrowserExternalNavigation`，也会限制 Desktop 应用的 [Cowork](https://claude.com/docs/cowork/overview) 和聊天中的内置浏览器，因为它与 Code 选项卡的浏览器窗格是同一个浏览器。
+
+每项设置在 Cowork 和聊天中的限制都比在 Code 选项卡中更多：
+
+* **`browserExternalPageTools` 设为 `"disabled"`**：Claude 的工具无法打开、读取或操作内置浏览器中的页面，包括 localhost 页面。用户仍可自行在其中浏览。
+* **`disableBrowserExternalNavigation` 设为 `true`**：内置浏览器对用户和 Claude 均处于关闭状态，包括 localhost 页面
+
+设置任一键后，[Claude in Chrome extension](https://code.claude.com/docs/zh-CN/chrome.md) 仍保持开启。要限制该扩展，请使用 [Claude in Chrome 管理员控制](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls)。
 
 ### 使用 diff 视图审查更改
 
@@ -385,11 +396,13 @@ Computer use 让 Claude 能够打开您的应用、控制您的屏幕，并像�
 
 > [!NOTE]
 >
-> Code 标签页中的 computer use 可在 macOS 和 Windows 上使用，需要 Pro、Max 或 Ultra 计划。Team 或 Enterprise 计划不提供此功能。Claude Desktop 应用必须处于运行状态。在 macOS 上，computer use 需要 macOS 14 或更高版本。
+> Code 标签页中的 computer use 可在 macOS 和 Windows 上使用，适用于 Pro、Max 和 Ultra 计划。对于 Team 和 Enterprise 计划，computer use 目前处于公测阶段。Claude Desktop 应用必须处于运行状态。在 macOS 上，computer use 需要 macOS 14 或更高版本。
+>
+> 在 Team 和 Enterprise 上，您需要 Claude Desktop [v18.33141.0 或更高版本](#check-your-version)，并且必须由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中启用 computer use。[部分组织无法启用 computer use](https://support.claude.com/en/articles/18483812-set-up-computer-use-for-team-and-enterprise-plans#h_4a9b58b109)。
 
 在让 Claude 控制您的屏幕之前，请先确认 computer use 已[在设置中启用](#enable-computer-use)。在 macOS 上，您还需要授予辅助功能和屏幕录制权限。
 
-在 macOS 上，computer use 还可以在后台运行：Claude 在您已批准的应用中工作，同时您可以继续自己的工作。
+在 macOS 15 或更高版本上，computer use 还可以在后台运行：Claude 在您已批准的应用中工作，同时您可以继续自己的工作。
 
 > [!WARNING]
 >
@@ -413,19 +426,16 @@ Claude 有多种方式与应用或服务交互，其中 computer use 的适用�
 
 请确保您使用的是最新版本的 Claude Desktop。在 macOS 和 Windows 上，请前往 [claude.com/download](https://claude.com/download) 下载或更新；在 Linux 上，请通过您的包管理器更新（[说明](https://code.claude.com/docs/zh-CN/desktop-linux.md)）。然后重启应用。
 
+在 Team 或 Enterprise 上，如果[您的版本](#check-your-version)仍低于 v18.33141.0，请稍后再次检查更新。如果[设备策略](#device-management-policies)关闭了自动更新，请向您的管理员索取 v18.33141.0 或更高版本。
+
 **2. 打开开关**
 
-在桌面应用中，打开 **Settings**，然后：
-
-* **如果 Settings 菜单中列出了 This computer**：前往 **This computer > System**
-* **否则**：前往 **Capabilities**
-
-在 **Computer use** 下，打开 **Enable computer use**：
+在桌面应用中，打开 **Settings > Capabilities**。在 **Computer use** 下，打开 **Enable computer use**：
 
 * **Windows**：开关立即生效，设置完成
 * **macOS**：继续下一步
 
-如果您没有看到该开关，请确认您使用的是 macOS 或 Windows，并且拥有 Pro、Max 或 Ultra 计划，然后更新并重启应用。
+如果该开关缺失或显示为灰色，请确认您满足[计划和平台要求](#let-claude-use-your-computer)，然后更新并重启应用。如果您在 Enterprise 上使用的是自定义角色，请让 Owner 为该角色授予 computer use 的访问权限。
 
 **3. 授予 macOS 权限**
 
@@ -438,7 +448,7 @@ Claude 有多种方式与应用或服务交互，其中 computer use 的适用�
 
 ### 应用权限
 
-Claude 首次需要使用某个应用时，您的会话中会出现一个权限提示。点击 **Allow for this session** 或 **Deny**。批准在当前会话中有效，在 [Dispatch 创建的会话](#sessions-from-dispatch)中则有效 30 分钟。
+Claude 首次需要使用某个应用时，您的会话中会出现一个权限提示。点击 **Allow for this session** 或 **Deny**。
 
 该提示还会显示 Claude 对该应用获得的控制级别。这些级别按应用类别固定，无法更改：
 
@@ -653,7 +663,7 @@ Claude Code 在跨会话时应用三项安全行为：
 
 Dispatch 启动的会话会与您的其他会话一起出现在 Code 选项卡的侧边栏中。使用侧边栏的[默认分组和排序](#organize-and-find-sessions)时，请在该会话运行所在文件夹的分组中查找最新的会话。当它完成或需要您批准时，您会在手机上收到推送通知。
 
-如果您启用了[计算机使用](#let-claude-use-your-computer)，由 Dispatch 创建的 Code 会话也可以使用它。这些会话中的应用批准会在 30 分钟后过期并重新提示，而不是像常规 Code 会话那样在整个会话期间有效。
+如果您在 Pro、Max 或 Ultra 计划中启用了[计算机使用](#let-claude-use-your-computer)，由 Dispatch 创建的 Code 会话也可以使用它。这些会话中的应用批准会在 30 分钟后过期并重新提示。
 
 ## 扩展 Claude Code
 
@@ -2308,9 +2318,9 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 | `disableAutoMode` | 设置为 `"disable"` 以从模式选择器中删除 [Auto](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 模式。也在 `permissions` 下接受。 |
 | `autoMode` | 自定义自动模式分类器在您的组织中信任和阻止的内容。请参阅[配置自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)。 |
 | `model` | 设置[新本地会话的起始模型 ID](#set-the-model-that-new-sessions-start-on) |
-| `browserExternalPageTools` | 设置为 `"disabled"` 以防止 Claude 使用工具在[浏览器窗格](#browse-external-sites)中读取或作用于外部页面。用户仍然可以自己导航到外部网站，本地开发服务器预览不受影响。 |
+| `browserExternalPageTools` | 设置为 `"disabled"` 以防止 Claude 使用工具在[浏览器窗格](#browse-external-sites)中读取或作用于外部页面。用户仍然可以自己访问外部网站，Code 选项卡中的本地开发服务器预览不受影响。在 [Cowork 和聊天](#external-browsing-settings-also-apply-to-cowork-and-chat)中，Claude 无法在内置浏览器中的页面上使用其工具，包括 localhost 页面。 |
 | `disableMobileSimulatorTools` | 设置为 `true` 以阻止 Claude 在 [iOS Simulator 窗格](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#turn-off-simulator-access)中控制和捕获设备的工具。该窗格仍可用于用户自己的点击；仅删除 Claude 的访问权限。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
-| `disableBrowserExternalNavigation` | 设置为 `true` 以完全关闭[浏览器窗格](#browse-external-sites)中的外部浏览。用户和 Claude 都无法访问外部网站，localhost 开发服务器预览不受影响。用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件[不运行脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。对于文件窗格，这需要 Claude Desktop v7.37095.0 或更高版本。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
+| `disableBrowserExternalNavigation` | 设置为 `true` 以在[浏览器窗格](#browse-external-sites)中为用户和 Claude 阻止外部网站。Code 选项卡的 localhost 预览仍会加载。在 [Cowork 和聊天](#external-browsing-settings-also-apply-to-cowork-and-chat)中，它会关闭内置浏览器。用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件[不运行脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。对于文件窗格，这需要 Claude Desktop v7.37095.0 或更高版本。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
 | `disableRemotePreviewScripts` | 设置为 `true` 以[关闭用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)，而不关闭外部浏览。Desktop 不会从远程机器或 WSL 发行版中读取它。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。对于浏览器窗格，需要 Claude Desktop v5.1231.0 或更高版本；对于文件窗格，需要 v7.37095.0 或更高版本。 |
 | `sshConfigs` | 预配置[SSH 连接](#pre-configure-ssh-connections-for-your-team)，在环境选择器中显示。用户无法删除托管连接，也无法编辑除其自己的 **Worktree folder** 之外的任何内容。 |
 | `sshHostCommands` | 为用户提供[主机来自命令的 SSH 连接](#distribute-commands-to-your-team)，与用户自己的连接并存。Desktop 从计算机上的托管设置文件或 MDM 策略中读取它，并在[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中忽略它。需要 macOS 或 Linux 上的 Claude Desktop v3.6556.0 或更高版本，或 Windows 上的 v4.16336.0 或更高版本，并使用 Claude 帐户登录。在 Windows 上，Desktop 还必须[通过 OpenSSH 客户端连接](#use-your-ssh-configuration)。 |
@@ -2332,6 +2342,8 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 * **[云端会话](#cloud-sessions)**：接收[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)；设备部署的文件无法到达它们，因为它们在 Anthropic 管理的虚拟机上运行。路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话也读取运行程序镜像中的托管设置文件。[Claude Code 如何组合托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说明该文件何时适用。
 * **[SSH 会话](#ssh-sessions)**：会话从远程主机读取托管设置文件。Desktop 本身在本地机器上读取 `sshConfigs`、`sshHostAllowlist`、`disableSshSavedPasswords` 和 `disableDesktopLocalSessions`。如果您提供多个托管源，有关 `sshConfigs` 键请参阅 [`sshConfigs`](https://code.claude.com/docs/zh-CN/settings-reference#sshconfigs)，有关其他三个键请参阅[从服务器管理的设置和计算机上的托管设置中应用的键](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。
 * **[Cowork](https://claude.com/docs/cowork/overview) 会话**：在此机器上的 Cowork 会话中，Claude Code 永远不会获取管理员控制台设置，即使用户使用 Team 或 Enterprise 帐户登录，并读取部署到机器的策略，除非您的 Claude Desktop 配置设置了 `requireCoworkFullVmSandbox`。远程 Cowork 会话两者都不接收。请参阅[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)了解哪些设备文件到达 Cowork，以及[MCP 权限规则](https://code.claude.com/docs/zh-CN/permissions.md#mcp)了解 `Bash` 和 `WebFetch` 规则如何应用于 Cowork 的工具。
+
+  如果您设置了 `browserExternalPageTools` 或 `disableBrowserExternalNavigation`，还会在聊天以及本地、完整 VM 沙箱和远程 Cowork 会话中[限制 Desktop 的内置浏览器](#external-browsing-settings-also-apply-to-cowork-and-chat)。Desktop 会独立于 Claude Code，自行从管理员控制台或该机器上 Claude Code 的 MDM 策略或托管设置文件中读取这两个键。
 
 在本地和 SSH 会话中，桌面应用直接将每个用户连接的 claude.ai 连接器传递给 Claude Code。无论您使用哪个设置源或文件位置，都没有 MCP 设置或 `managed-mcp.json` 到达这些连接器。要在这些会话中阻止连接器的工具，请使用您的组织的[连接器工具控制](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools)。[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)显示在每种会话中哪些设置管理连接器。
 

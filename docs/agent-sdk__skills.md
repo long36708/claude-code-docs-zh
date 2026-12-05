@@ -161,7 +161,7 @@ Available commands: ["clear", "compact", "context", "usage", "code-review", "ver
 
 ### 按名称分派命令
 
-通过在提示字符串中包含命令来发送命令，就像发送常规文本一样。分派不依赖于 `skills` 选项。发送 `/<name>` 会运行用户可调用的 skill，即使你的 `skills` 列表省略了它。作用于对话历史的命令，例如 `/compact`，需要先前的消息才能工作。
+要运行命令，请以 `/<name>` 作为提示词字符串的开头。分派不依赖于 `skills` 选项。即使您的 `skills` 列表中省略了某个用户可调用的 skill，发送 `/<name>` 也会运行它。作用于对话历史的命令（例如 `/compact`）需要有先前的消息才能工作。
 
 一个 `/<name>` 既不匹配会话中的命令也不匹配内置 Claude Code 命令不会导致查询失败。Claude Code 将提示作为普通消息发送给 Claude，并附注该命令未运行，因此查询花费一个模型轮次并返回 Claude 的回复。在 v2.1.274 之前，匹配不到任何内容的 `/<name>` 返回 `Unknown command: /<name>` 作为结果，不花费模型轮次。
 
@@ -181,7 +181,7 @@ Available commands: ["clear", "compact", "context", "usage", "code-review", "ver
 ```typescript TypeScript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
-// Compaction needs existing history, so have a conversation first
+// 压缩需要已有的历史，因此先进行一段对话
 try {
   for await (const message of query({
     prompt: "Explain what this project does",
@@ -192,12 +192,12 @@ try {
     }
   }
 } catch (error) {
-  // A single-shot query() throws after yielding an error result,
-  // so the follow-up query below still runs.
+  // 单次 query() 在产出错误结果后会抛出异常，
+  // 因此下面的后续查询仍会运行。
   console.error(`Session ended with an error: ${error}`);
 }
 
-// Compact the same conversation
+// 压缩同一个对话
 for await (const message of query({
   prompt: "/compact",
   options: { continue: true, maxTurns: 1 }
@@ -206,7 +206,7 @@ for await (const message of query({
     console.log("Compaction completed");
     console.log("Pre-compaction tokens:", message.compact_metadata.pre_tokens);
     console.log("Trigger:", message.compact_metadata.trigger);
-    // Example output:
+    // 示例输出：
     // Compaction completed
     // Pre-compaction tokens: 1842
     // Trigger: manual
@@ -220,7 +220,7 @@ from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage, SystemMes
 
 
 async def main():
-    # Compaction needs existing history, so have a conversation first
+    # 压缩需要已有的历史，因此先进行一段对话
     try:
         async for message in query(
             prompt="Explain what this project does",
@@ -229,11 +229,11 @@ async def main():
             if isinstance(message, ResultMessage) and message.subtype == "success":
                 print(message.result)
     except Exception as error:
-        # A single-shot query() raises after yielding an error result,
-        # so the follow-up query below still runs.
+        # 单次 query() 在产出错误结果后会引发异常，
+        # 因此下面的后续查询仍会运行。
         print(f"Session ended with an error: {error}")
 
-    # Compact the same conversation
+    # 压缩同一个对话
     async for message in query(
         prompt="/compact",
         options=ClaudeAgentOptions(continue_conversation=True, max_turns=1),
@@ -242,7 +242,7 @@ async def main():
             print("Compaction completed")
             print("Pre-compaction tokens:", message.data["compact_metadata"]["pre_tokens"])
             print("Trigger:", message.data["compact_metadata"]["trigger"])
-            # Example output:
+            # 示例输出：
             # Compaction completed
             # Pre-compaction tokens: 1842
             # Trigger: manual

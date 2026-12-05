@@ -183,7 +183,7 @@ claude plugin validate ./some-mod
 | 调用 | 它的含义 |
 | :- | :- |
 | `$.fs.read`, `$.fs.write` | 读取或写入用户可以访问的任何地方的文件 |
-| `$.process.run`, `$.process.spawn` | 以用户身份启动程序 |
+| `$.process.run`, `$.process.spawn`, `$.process.open` | 以用户身份启动程序。对于调用 `$.process.open` 的 mod，`calls:` 行还会列出 `$.process.spawn`。 |
 | `$.http.fetch` | 发出网络请求 |
 | `$.env.get`, `$.settings.read` | 读取环境变量和设置，可以保存 API 密钥。输出中的 `env reads:` 行命名每个变量。 |
 | `$.env.set` | 为 Claude Code 以及它此后启动的命令和 MCP 服务器设置环境变量，可以改变这些程序运行的内容。`env writes:` 行命名每个变量。 |

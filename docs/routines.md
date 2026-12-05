@@ -70,7 +70,6 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 访问 [claude.ai/code/routines](https://claude.ai/code/routines) 并点击 **New task**，以打开 **New scheduled task** 对话框。继续之前，请留意以下界面：
 
-* 如果按钮显示为 **New routine** 而不是 **New task**，请点击 **New routine**，并继续按照[完整页面表单](#full-page-form)进行操作。
 * 在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请转到[完整页面表单](#full-page-form)。
 * 如果打开了包含 **Create with Claude** 和 **Set up manually** 的菜单，请选择 **Set up manually** 以打开对话框。**Create with Claude** 则允许您在聊天中描述任务，由 Claude 为您创建。
 * 如果打开的是完整页面而不是对话框，请转到[完整页面表单](#full-page-form)。
@@ -143,7 +142,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 #### 完整页面表单
 
-在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请选择 **Cloud**。随后会打开一个标题为 **New routine** 或 **New scheduled task** 的页面。填写其中的字段：
+在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请选择 **Cloud**。随后会打开一个标题为 **New scheduled task** 的页面。填写其中的字段：
 
 * **Name**：输入一个名称。
 * **Instructions**：输入提示词。在同一个输入框中，选择模型、effort 级别（如果该模型提供）、仓库和环境。有关每一项所控制的内容，请参阅[从 Web 创建](#create-from-the-web)下的步骤。
@@ -487,7 +486,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 定时任务以前称为 Routine，以下位置仍保留这一旧名称：
 
-* **应用**：在某些账户中，侧边栏条目和页面标题显示为 **Routines**，按钮显示为 **New routine**，其他标签也使用 routine 一词。如需在此处创建任务，请参阅[完整页面表单](#full-page-form)。
+* **使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)的桌面应用**：在某些版本中，**Routines** 侧边栏条目、**New routine** 按钮以及其他标签
 * **网址**：`claude.ai/code/routines`
 * **CLI**：`/schedule` 的别名 `/routines`
 * **API**：`/fire` 端点路径、其 beta 标头、其响应中的 `type`、`<routine-fire-payload>` 标签，以及 [Trigger a routine through the API](https://platform.claude.com/docs/en/api/claude-code/routines-fire) 参考页面

@@ -430,7 +430,7 @@ Your skill instructions here...
 | `arguments` | 否 | 用于 skill 内容中 [`$name` 替换](#available-string-substitutions)的命名位置参数。接受以空格分隔的字符串或 YAML 列表。名称按顺序映射到参数位置。 |
 | `disable-model-invocation` | 否 | 设置为 `true` 可防止 Claude 自动加载此 skill。适用于您希望通过 `/name` 手动触发的工作流。还会阻止该 skill [预加载到子代理中](https://code.claude.com/docs/zh-CN/sub-agents.md#preload-skills-into-subagents)，并在以该 skill 作为提示词的[会话范围定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)触发时阻止其运行。默认值：`false`。 |
 | `user-invocable` | 否 | 当只有 Claude 应调用该 skill 时设置为 `false`：Claude Code 会将其从 `/` 菜单中隐藏，并且在您输入 `/name` 时不会运行它。适用于用户不应直接调用的背景知识。默认值：`true`。 |
-| `allowed-tools` | 否 | 在调用此 skill 的轮次中，Claude 无需请求权限即可使用的工具。当您发送下一条消息时，该授予即被清除。接受以空格或逗号分隔的字符串，或 YAML 列表。请参阅[为 skill 预先批准工具](#pre-approve-tools-for-a-skill)。 |
+| `allowed-tools` | 否 | 调用此 skill 后，Claude 无需请求权限即可临时使用的工具。接受以空格或逗号分隔的字符串，或 YAML 列表。请参阅[为 skill 预先批准工具](#pre-approve-tools-for-a-skill)。 |
 | `disallowed-tools` | 否 | 在此 skill 处于活动状态时，从 Claude 可用工具池中移除的工具，例如针对后台循环移除 `AskUserQuestion` 工具。接受以空格或逗号分隔的字符串，或 YAML 列表。在主对话中，当调用该 skill 的轮次结束后，您再发送消息时该限制即被清除。与拒绝规则一样，只要还有其他工具存在，该字段就无法移除 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 工具。 |
 | `model` | 否 | 当您[使用 `/name` 运行此 skill](#where-you-write-the-skills-name) 时，该轮次使用的模型。接受 [`/model`](https://code.claude.com/docs/zh-CN/model-config) 的值，或使用 `inherit` 表示当前活动的模型。当由 Claude 运行该 skill 时，会话保留其模型。在计划模式、[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下或[模型限制](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)之下，也可能出现同样的情况。使用 `context: fork` 时，该值为分叉子代理的[单次调用模型](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)。 |
 | `effort` | 否 | 当前轮次剩余部分的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)。覆盖会话的 effort 级别，但不会覆盖 [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量。使用 `context: fork` 时，该值改为设置分叉子代理的 effort 级别。对于使用其他模型的分叉，请参阅[子代理和队友的 effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#effort-level-of-subagents-and-teammates)。选项：`low`、`medium`、`high`、`xhigh`、`max`；可用级别取决于模型。 |
@@ -532,7 +532,7 @@ allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)
 Run `"${CLAUDE_SKILL_DIR}/scripts/render.sh" <csv-file>` to render the chart.
 ```
 
-如果此 skill 安装在 `~/.claude/skills/render-chart/`，则两处 `${CLAUDE_SKILL_DIR}` 都会展开为该目录。这样，`allowed-tools` 规则就会与 skill 正文指示 Claude 运行的命令完全匹配，因此脚本运行时无需提示。
+如果此 skill 安装在 `~/.claude/skills/render-chart/`，则两处 `${CLAUDE_SKILL_DIR}` 都会展开为该目录。这样，`allowed-tools` 规则就会与 skill 正文指示 Claude 运行的命令完全匹配。
 
 索引参数使用 shell 风格的引号规则，因此请将多词值用引号括起来，以将其作为单个参数传递。例如，`/my-skill "hello world" second` 会使 `$0` 展开为 `hello world`，`$1` 展开为 `second`。`$ARGUMENTS` 占位符始终展开为输入时的完整参数字符串。
 
@@ -633,7 +633,7 @@ Deploy $ARGUMENTS to production:
 
 ### Skill 内容生命周期
 
-当您或 Claude 调用 skill 时，渲染后的 `SKILL.md` 内容会作为一条消息进入对话，并在后续轮次中保留。这种持久性适用于 skill 的指令，而不适用于其权限：[`allowed-tools`](#pre-approve-tools-for-a-skill) 授予会在您发送下一条消息时清除。Claude Code 不会在后续轮次中重新读取 skill 文件，因此请将应在整个任务中适用的指导写成持续有效的指令，而不是一次性步骤。
+当您或 Claude 调用 skill 时，渲染后的 `SKILL.md` 内容会作为一条消息进入对话，并在后续轮次中保留。这种持久性适用于 skill 的指令，而不适用于其 [`allowed-tools`](#pre-approve-tools-for-a-skill) 授予。Claude Code 不会在后续轮次中重新读取 skill 文件，因此请将应在整个任务中适用的指导写成持续有效的指令，而不是一次性步骤。
 
 当 Claude 重新调用某个 skill，且其渲染后的内容与上下文中已有的副本完全相同时，Claude Code 会添加一条简短说明，指出该 skill 已加载，而不是添加第二份内容副本。当渲染后的内容不同时（因为参数发生了变化，或[动态上下文](#inject-dynamic-context)命令产生了新的输出），Claude Code 会再次附加完整内容。
 
@@ -643,7 +643,11 @@ Deploy $ARGUMENTS to production:
 
 ### 为 skill 预先批准工具
 
-`allowed-tools` 字段会在调用该 skill 的轮次中为列出的工具授予权限，因此 Claude 可以使用这些工具而无需提示您批准。即使 skill 内容[保留在上下文中](#skill-content-lifecycle)，该授予也会在您发送下一条消息时清除；再次调用该 skill 会在该轮次中重新应用授予。它不会限制哪些工具可用：所有工具仍然可以调用，未列出的工具仍受您的[权限设置](https://code.claude.com/docs/zh-CN/permissions.md)约束。要为整个会话而非单个轮次预先批准工具，请改为在这些权限设置中添加允许规则。
+当您或 Claude 调用 skill 时，其 `allowed-tools` 字段允许 Claude 使用列出的工具，而无需提示您批准。该授予存在以下这类限制：
+
+* **持续时间**：在主对话中，当调用该 skill 的轮次结束后，您再发送消息时该授予即被清除。要为整个会话预先批准工具，请改为在您的[权限设置](https://code.claude.com/docs/zh-CN/permissions.md)中添加允许规则。
+* **未列出的工具**：Claude 仍可以调用未列出的工具，但受您的权限设置约束。
+* **[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)**：分类器可能会阻止 `allowed-tools` 中列出的 Bash 或 PowerShell 命令。
 
 即使在您从未信任过的文件夹中进行 `-p` 运行，Claude Code 也会应用项目 skill 的 `allowed-tools`。skill 可以为自身授予广泛的工具访问权限，因此在仓库中运行 Claude Code 之前，请检查提交到该仓库的 skill 的 `allowed-tools`。要在整个组织范围内对仓库 skill 禁用该字段，请参阅[仅适用托管权限规则时](#when-only-managed-permission-rules-apply)。
 
@@ -697,7 +701,7 @@ Fix GitHub issue $ARGUMENTS following our coding standards.
 
 当您运行 `/fix-issue 123` 时，Claude 会收到 `Fix GitHub issue 123 following our coding standards...`
 
-如果您在调用 skill 时传递了参数，但 skill 内容中没有占位符接收参数，Claude Code 会将 `ARGUMENTS: <your input>` 附加到 skill 内容的末尾，以便 Claude 仍能看到您输入的内容。占位符是指 `$ARGUMENTS`、索引形式（例如 `$1`）或命名参数。
+如果您在调用 skill 时传递了参数，但 skill 内容中没有占位符接收参数，Claude Code 会将 `ARGUMENTS: <your input>` 附加到 skill 内容的末尾。占位符是指 `$ARGUMENTS`、索引形式（例如 `$1`）或命名参数。
 
 当其位置上没有参数时，只有命名占位符才算作接收了参数：
 
@@ -896,7 +900,7 @@ Research $ARGUMENTS thoroughly:
 
 ### 限制 Claude 的技能访问
 
-默认情况下，Claude 可以调用任何未设置 `disable-model-invocation: true` 的 skill。定义了 [`allowed-tools`](#pre-approve-tools-for-a-skill) 的 skill 会在调用该 skill 的轮次中授予 Claude 使用这些工具的权限，无需逐次批准；当您发送下一条消息时，该授予即被清除。您的[权限设置](https://code.claude.com/docs/zh-CN/permissions.md)仍然管理所有其他工具的基线批准行为。对于[来自 MCP 服务器的 skill](#skills-from-mcp-servers)，Claude 不会获得任何 `allowed-tools` 授予。
+默认情况下，Claude 可以调用任何未设置 `disable-model-invocation: true` 的 skill。调用定义了 [`allowed-tools`](#pre-approve-tools-for-a-skill) 的 skill 会临时授予 Claude 使用这些工具的权限，无需逐次批准。您的[权限设置](https://code.claude.com/docs/zh-CN/permissions.md)仍然管理所有其他工具的基线批准行为。Claude Code 会忽略[来自 MCP 服务器的 skill](#skills-from-mcp-servers) 中的 `allowed-tools`。
 
 一些内置命令也可以通过 Skill 工具使用，包括 `/init` 和 `/security-review`。其他内置命令（例如 `/compact`）则不可用。
 

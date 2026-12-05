@@ -555,7 +555,7 @@ Claude 写入 `MEMORY.md` 后，Claude Code 根据 200 行和 25KB 读取限制�
 
 > [!NOTE]
 >
-> 此限制仅适用于 `MEMORY.md`。对于启动时加载的每个 CLAUDE.md 文件，只要文件不超过 4 MiB，Claude 就会获得其完整内容。Claude Code 会跳过超过 4 MiB 的文件，不加载其中任何内容。路径限定的规则和子目录中的 CLAUDE.md 文件有[各自更小的单文件限制](#claude-ignores-the-end-of-my-subdirectory-claude-md)。
+> 此限制仅适用于 `MEMORY.md`。Claude Code 会跳过超过 4 MiB 的 CLAUDE.md 文件。路径限定的规则和子目录中的 CLAUDE.md 文件有[各自更小的单文件限制](#claude-ignores-the-end-of-my-subdirectory-claude-md)。
 
 Claude Code 在启动时不加载主题文件，例如 `user_role.md` 或 `feedback_testing.md`。Claude 在需要信息时使用其标准文件工具按需读取它们。
 

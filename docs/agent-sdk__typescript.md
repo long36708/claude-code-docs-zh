@@ -546,7 +546,7 @@ function matchDeniedModels(
 | `agent` | `string` | `undefined` | 主线程的 Agent 名称。该 Agent 必须在 `agents` 选项或设置中定义 |
 | `agents` | `Record<string, [`AgentDefinition`](#agentdefinition)>` | `undefined` | 以编程方式定义子代理 |
 | `agentProgressSummaries` | `boolean` | `false` | 为 `true` 时，为子代理生成单行进度摘要，并通过 `summary` 字段在 [`task_progress`](#sdktaskprogressmessage) 事件中转发。适用于前台和后台子代理 |
-| `allowDangerouslySkipPermissions` | `boolean` | `false` | 启用绕过权限。使用 `permissionMode: 'bypassPermissions'` 时必需，无论是在启动时还是之后通过 `setPermissionMode()` 设置。有关它与 `permissionMode: 'plan'` 的交互方式，请参阅[计划模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#plan-mode-plan) |
+| `allowDangerouslySkipPermissions` | `boolean` | `false` | 通过 `setPermissionMode()` 将以其他权限模式启动的会话切换到 `bypassPermissions` 模式时必需。有关它与 `permissionMode: 'plan'` 的交互方式，请参阅[计划模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#plan-mode-plan) |
 | `allowedTools` | `string[]` | `[]` | 无需提示即可自动批准的工具，从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取的操作除外。这并不会将 Claude 限制为仅使用这些工具。如果您在此处指定了某个[任务跟踪工具](https://code.claude.com/docs/zh-CN/agent-sdk/todo-tracking.md#model-availability)，Claude Code 也会为该会话启用它。其他未列出的工具将交由 `permissionMode` 和 `canUseTool` 处理。使用 `disallowedTools` 来阻止工具。请参阅[权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#allow-and-deny-rules) |
 | `betas` | [`SdkBeta`](#sdkbeta)`[]` | `[]` | 启用 beta 功能 |
 | `canUseTool` | [`CanUseTool`](#canusetool) | `undefined` | 自定义权限函数，仅在[权限流程](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)落到提示环节时调用。对于由 `allowedTools`、允许规则或 `permissionMode` 自动批准的调用，不会调用此函数。允许规则不会预先批准[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。详情请参阅 [`CanUseTool`](#canusetool) |
@@ -771,7 +771,7 @@ interface Query extends AsyncGenerator<SDKMessage, void> {
 
 #### `applyFlagSettings()`
 
-在不重启查询的情况下更改正在运行的会话的[设置](https://code.claude.com/docs/zh-CN/settings.md)。当某个没有专用设置方法的设置需要在会话中途更改时使用它，例如在 Agent 读取不受信任的输入后收紧 `permissions`。`setModel()` 和 `setPermissionMode()` 是针对这两个键的专用设置方法；`applyFlagSettings()` 是通用形式，接受设置键的任意子集，在此处传递 `model` 的行为与 `setModel()` 相同。
+在不重启查询的情况下更改正在运行的会话的[设置](https://code.claude.com/docs/zh-CN/settings.md)。当某个没有专用 setter 的设置需要在会话中途更改时使用它，例如在 Agent 读取不受信任的输入后收紧 `permissions`。`setModel()` 和 `setPermissionMode()` 是这两个键的专用 setter；`applyFlagSettings()` 是接受任意设置键子集的通用形式。
 
 只有部分键会在会话中途生效：
 
@@ -803,10 +803,10 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 
 const q = query({ prompt: messageStream });
 
-// Override the model for the rest of the session
+// 在会话的剩余部分覆盖模型
 await q.applyFlagSettings({ model: "claude-opus-4-6" });
 
-// Later: clear the override; the model resets to Claude Code's default
+// 之后：清除覆盖；模型重置为 Claude Code 的默认模型
 await q.applyFlagSettings({ model: null });
 ```
 
@@ -1113,9 +1113,9 @@ MCP 服务器指令是已连接服务器提供、由 Claude Code 添加到上下
 作为按 `id` 匹配的示例，以下代码查找 `mcp_instructions` 行：
 
 ```typescript theme={null}
-// q is the Query object that query() returned
+// q 是 query() 返回的 Query 对象
 const usage = await q.getContextUsage();
-// undefined if no connected server supplies instructions
+// 如果没有已连接的服务器提供指令，则为 undefined
 const row = usage.categories.find((c) => c.id === "mcp_instructions");
 ```
 
@@ -1345,7 +1345,7 @@ type SettingSource = "user" | "project" | "local";
 ```typescript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
-// Do not load user, project, or local settings from disk
+// 不从磁盘加载用户、项目或本地设置
 const result = query({
   prompt: "Analyze this code",
   options: { settingSources: [] }
@@ -1357,11 +1357,11 @@ const result = query({
 ```typescript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
-// Load only project settings, ignore user and local
+// 仅加载项目设置，忽略用户和本地设置
 const result = query({
   prompt: "Run CI checks",
   options: {
-    settingSources: ["project"] // Only .claude/settings.json
+    settingSources: ["project"] // 仅 .claude/settings.json
   }
 });
 ```
@@ -1382,12 +1382,12 @@ const result = query({
 
 ```typescript theme={null}
 type PermissionMode =
-  | "default" // Standard permission behavior
-  | "acceptEdits" // Auto-accept file edits
-  | "bypassPermissions" // Bypass permission checks; explicit ask rules still prompt
-  | "plan" // Planning mode - Claude explores and plans
-  | "dontAsk" // Deny calls that would otherwise prompt
-  | "auto"; // A model classifier reviews actions such as shell commands and network requests
+  | "default" // 标准权限行为
+  | "acceptEdits" // 自动接受文件编辑
+  | "bypassPermissions" // 绕过权限检查；显式的询问规则仍会提示
+  | "plan" // 规划模式 - Claude 进行探索和规划
+  | "dontAsk" // 拒绝原本会提示的调用
+  | "auto"; // 由模型分类器审查 shell 命令和网络请求等操作
 ```
 
 ### `CanUseTool`
@@ -1556,7 +1556,7 @@ for await (const message of query({
   prompt: "Delete customer record 42",
   options: {
     mcpServers: {
-      // Spread the returned config and add the policy list beside it
+      // 展开返回的配置，并在其旁边添加策略列表
       records: {
         ...records,
         tools: [{ name: "delete_record", permission_policy: "always_ask" as const }]
