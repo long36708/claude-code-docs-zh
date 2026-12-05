@@ -68,10 +68,13 @@ GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理�
 | Actions | 读 | 读取 CI 状态以进行自动修复 |
 | Commit statuses | 读 | 从报告提交状态而非检查运行的提供商读取 CI 状态 |
 | Repository hooks | 读写 | 当在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces)（或较新布局中的 **Marketplaces** 页面）中为某个市场开启 **Sync automatically** 设置时，在插件市场仓库上创建 webhook |
+| Merge queues | 读 | 读取合并队列中的提交并接收 `merge_group` 事件 |
 | Metadata | 读 | GitHub 对所有应用的要求 |
 | Organization members | 读 | 与 github.com 上的 Claude GitHub App 保持一致，该应用使用此权限在链接安装时检查连接用户的组织角色 |
 
-应用订阅 `pull_request`、`issue_comment`、`pull_request_review_comment`、`pull_request_review`、`check_run` 和 `status` 事件。
+通过引导式设置创建的应用会订阅 `pull_request`、`issue_comment`、`pull_request_review_comment`、`pull_request_review`、`pull_request_review_thread`、`push`、`check_run`、`check_suite`、`status`、`merge_group` 和 `release` 事件。如果您的 GHES 实例不提供 Merge queues 权限或 `merge_group` 事件，请使用[手动设置](#manual-setup)创建应用并省略这两项。云端会话、Code Review、Claude Security 和插件市场在没有它们的情况下也能正常工作。
+
+### 更新现有应用
 
 GitHub 仅在创建应用时应用清单，因此从早期版本的清单创建的应用会保留创建时的权限和事件。如果您的应用缺少上述任何权限或事件，请在您的 GHES 实例上的应用设置中添加它们。GitHub 随后会要求每个安装的所有者批准新权限，在他们批准之前，安装将保留其旧权限。
 

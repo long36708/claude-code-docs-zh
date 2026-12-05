@@ -1726,7 +1726,7 @@ type SDKAssistantMessage = {
   type: "assistant";
   uuid: UUID;
   session_id: string;
-  message: BetaMessage; // From Anthropic SDK
+  message: BetaMessage; // 来自 Anthropic SDK
   parent_tool_use_id: string | null;
   error?: SDKAssistantMessageError;
   aborted?: true;
@@ -1782,7 +1782,7 @@ type SDKUserMessage = {
   uuid?: UUID;
   session_id?: string;
   agent_id?: string;
-  message: MessageParam; // From Anthropic SDK
+  message: MessageParam; // 来自 Anthropic SDK
   pasted_content?: MessageParam["content"][];
   parent_tool_use_id: string | null;
   isSynthetic?: boolean;
@@ -1834,9 +1834,9 @@ const message: SDKUserMessage = {
 * Claude Code 为交付 `'now'` 消息而移到后台的 WebFetch 或 WebSearch 调用：携带该调用 `tool_result` 的用户消息的 `tool_use_result` 被设为 `{ detachedToolCall: true }`。该调用仍在运行，Claude 会在其完成后收到结果。该 `tool_use_id` 之后不会再有第二个 `tool_result`，因此如果您的应用为每个工具调用绘制一行，请在收到此消息时将该行标记为已移到后台。需要 Claude Code v2.1.287 或更高版本。
 * 结果包含 `resource_link` 块的 MCP 工具：`tool_use_result` 是一个对象，其 `resourceLinks` 数组由 [`SDKMcpResourceLink`](#sdkmcpresourcelink) 条目组成。Claude 会在 `tool_result` 块中以一行文本的形式接收每个链接，因此请读取 `resourceLinks` 来渲染服务器返回的文件，而不是解析该文本。当结果中没有链接时以及对于来自子代理的结果，Claude Code 会省略 `resourceLinks`；每个结果最多保留 50 个链接，并在数组序列化后的 JSON 达到 64 KiB 时停止添加链接。`resourceLinks` 需要 Agent SDK v0.3.257 或更高版本。
 * 返回 [`structuredContent`](#calltoolresult) 的 MCP 工具：`tool_use_result` 是一个对象，其 `structuredContent` 成员包含服务器发送的内容，`content` 成员包含 [`McpOutput`](#mcpoutput) 值。来自子代理的结果不携带 `structuredContent`。
-* `structuredContent` 序列化后超过 1,048,576 个 JSON 字符的 MCP 工具：Claude Code 会从 `tool_use_result` 中去掉 `structuredContent`，并在其位置设置 `structuredContentOmitted: true`，以便您的应用能够区分被丢弃的对象与根本未发送该对象的工具。其他成员（例如 `content` 和 `resourceLinks`）会保留，Claude 收到的内容也不会改变。Claude Code v2.1.287 或更高版本会应用此上限。有两类工具有所不同：
-  * 来自[进程内 SDK 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools.md)的工具不受此限制，会完整交付该对象。
-  * 在 `tools/list` 条目中声明了 [MCP Apps `ui://` 资源](#mcpserverstatus)的工具，在 Claude Code v2.1.295 或更高版本上的上限为 8,388,608 个字符，而 v2.1.295 之前的版本对其不设限制。
+* `structuredContent` 序列化后超过 1,048,576 个 JSON 字符的 MCP 工具：Claude Code 会从 `tool_use_result` 中省略 `structuredContent`，并在其位置设置 `structuredContentOmitted: true`。Claude Code v2.1.287 或更高版本应用此上限。以下工具的上限有所不同：
+  * 来自[进程内 SDK 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools.md)的工具不受限制，会完整交付对象。
+  * `tools/list` 条目声明了 [MCP Apps `ui://` 资源](#mcpserverstatus)的工具，在 Claude Code v2.1.295 或更高版本上的上限为 8,388,608 个字符，v2.1.295 之前的版本则不对其设限。
 
 ### `SDKUserMessageReplay`
 
@@ -1952,8 +1952,8 @@ type SDKResultMessage =
 * `user_message_uuids`：您发送的每条消息的 `uuid`，Claude Code 在该轮中回答了这些消息。请参阅 [`user_message_uuids`](#user_message_uuids)。
 * `resume_reason`：本轮次为何是继续一个被重启中断的轮次。在两个分支上都存在。请参阅 [`resume_reason`](#resume_reason)。
 * `local_command`：轮分派的命令的名称，在轮由命令完成而不进入 Agent 循环的成功结果上，例如 `/compact`。名称折叠为小写字母和下划线，因此 `/reload-plugins` 报告 `reload_plugins`。MCP 服务器提供的命令和内置 `/mcp` 报告 `mcp`。您自己定义的命令报告 `custom`。参数从不包含。在进入 Agent 循环的每个轮上不存在，在运行无命令的发送上不存在。需要 Agent SDK v0.3.268 或更高版本。
-* `request_sent_wall_ms`：Claude Code 分派 API 请求的纪元毫秒，用于与服务器端时间戳的连接。仅与 [`user_message_uuid`](#user_message_uuid) 一起存在，在成功结果上，其中 `is_error` 为 false，且轮发送了 API 请求。
-* `first_content_frame_ms`：直到第一个 `content_block_start` 或 `content_block_delta` 流事件的时间（毫秒），计算思考块作为内容。仅在成功分支上存在，当 `is_error` 为 false 时。需要 Agent SDK v0.3.260 或更高版本。
+* `request_sent_wall_ms`：Claude Code 分派 API 请求时的纪元毫秒数，用于与服务器端时间戳关联。仅在与 [`user_message_uuid`](#user_message_uuid) 一起时出现，且出现在其轮次发送了 API 请求的成功结果上。
+* `first_content_frame_ms`：直到第一个 `content_block_start` 或 `content_block_delta` 流事件的时间（毫秒），思考块也计为内容。仅出现在成功分支上。需要 Agent SDK v0.3.260 或更高版本。
 * `first_stream_post_ms`、`first_stream_post_ack_ms`、`first_stream_post_wall_ms`：上传轮的第一个流事件的时间。Claude Code 仅在它流式传输到 claude.ai 的会话中记录它们，例如[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，`query()` 产生的结果不携带它们。需要 Agent SDK v0.3.260 或更高版本。
 * `usage`：仅主 Agent 循环。排除子代理和辅助模型调用，在流式输入会话中按轮计算。对于 token/成本核算，优先使用 `modelUsage`。
 * `modelUsage`：在此 `query()` 调用期间通过查询管道进行的每个模型调用的每模型总计，包括主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的辅助调用（如权限分类器和 token 计数请求）被排除。恢复会话的调用也计算[从会话早期调用恢复的每模型总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。在流式输入会话中，总计会跨轮次累积，因此读取最新结果而不是跨结果求和。请参阅[在流式输入模式中跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)了解重置，以及[在会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)了解零化结果。
@@ -2205,11 +2205,11 @@ type SDKSystemMessage = {
 ```typescript theme={null}
 type SDKPartialAssistantMessage = {
   type: "stream_event";
-  event: BetaRawMessageStreamEvent; // From Anthropic SDK
+  event: BetaRawMessageStreamEvent; // 来自 Anthropic SDK
   parent_tool_use_id: string | null;
   uuid: UUID;
   session_id: string;
-  ttft_ms?: number; // Time to first token in ms, present only on message_start events
+  ttft_ms?: number; // 首个 token 的时间（毫秒），仅出现在 message_start 事件上
   user_message_uuid?: string;
   user_message_uuids?: string[];
   resume_reason?: string;
@@ -2283,7 +2283,7 @@ type SDKSessionWritesLostMessage = {
   subtype: "session_writes_lost";
   error_code: "ENOSPC" | "EDQUOT";
   lost: ("transcript" | "global_config")[];
-  transcript_session_ids?: string[]; // the sessions whose transcripts lost lines
+  transcript_session_ids?: string[]; // 会话记录丢失了行的会话
   uuid: UUID;
   session_id: string;
 };
@@ -2349,8 +2349,16 @@ type SDKPermissionDenial = {
   tool_name: string;
   tool_use_id: string;
   tool_input: Record<string, unknown>;
+  auto_mode_unchecked?: "no_check_in_session" | "no_verdict";
 };
 ```
+
+`auto_mode_unchecked` 字段需要 Agent SDK v0.3.337 或更高版本。它说明[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)为何在没有其安全检查判定的情况下拒绝了该调用：
+
+* **`no_check_in_session`**：该检查不为此会话运行
+* **`no_verdict`**：该检查未对此调用给出判定
+
+当 `permission_denials` 数组中的某个条目具有 `auto_mode_unchecked` 字段时，您可能会收到带有 `is_error: true` 的 `success` [结果消息](#sdkresultmessage)。要使 `is_error` 保持为 false，请将 [`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为 `1`。
 
 ### `SDKContextUsage`
 
@@ -5307,6 +5315,7 @@ type AgentInfo = {
 type McpServerProvenance = {
   name: string;
   source: string;
+  built_in?: true;
 };
 ```
 
@@ -5314,6 +5323,7 @@ type McpServerProvenance = {
 | :- | :- | :- |
 | `name` | `string` | 服务器注册时使用的名称，与 [`mcpServerStatus()`](#query-object) 为其报告的值相同 |
 | `source` | `string` | 服务器定义的来源：`sdk`、`plugin` 或某个配置作用域 |
+| `built_in` | `true \| undefined` | 在 hook 输入上，`true` 表示该会话由 Desktop 应用或 VS Code 扩展启动，且其将该服务器标识为自身的服务器。需要 Agent SDK v0.3.337 或更高版本 |
 
 `source` 取以下值之一。该集合是开放的，因此请将无法识别的值视为已配置的来源，绝不要视为 `sdk`：
 
@@ -5501,7 +5511,7 @@ MCP 工具结果类型（来自 `@modelcontextprotocol/sdk/types.js`）。`struc
 type CallToolResult = {
   content: Array<{
     type: "text" | "image" | "audio" | "resource" | "resource_link";
-    // Additional fields vary by type
+    // 其他字段因类型而异
   }>;
   structuredContent?: Record<string, unknown>;
   isError?: boolean;
@@ -5544,9 +5554,9 @@ Claude Code 会丢弃 `uri` 或 `name` 不是字符串的块，并省略值不�
 type ThinkingDisplay = "summarized" | "omitted";
 
 type ThinkingConfig =
-  | { type: "adaptive"; display?: ThinkingDisplay } // The model determines when and how much to reason (Opus 4.6+)
-  | { type: "enabled"; budgetTokens?: number; display?: ThinkingDisplay } // Fixed thinking token budget
-  | { type: "disabled" }; // Turn thinking off where the model and provider allow it
+  | { type: "adaptive"; display?: ThinkingDisplay } // 由模型决定何时推理以及推理多少（Opus 4.6+）
+  | { type: "enabled"; budgetTokens?: number; display?: ThinkingDisplay } // 固定的思考 token 预算
+  | { type: "disabled" }; // 在模型和提供商允许的情况下关闭思考
 ```
 
 关于 `disabled`，请参阅[无法关闭思考的情况](https://code.claude.com/docs/zh-CN/model-config.md#where-you-cant-turn-thinking-off)。
@@ -5676,7 +5686,8 @@ type SDKTaskNotificationMessage = {
   run_id?: string;
   tool_use_id?: string;
   status: "completed" | "failed" | "stopped";
-  reason?: "worker_restart";
+  reason?: "worker_restart" | "unfinished_at_resume";
+  task_type?: string;
   output_file: string;
   summary: string;
   ambient?: boolean;
@@ -5685,13 +5696,19 @@ type SDKTaskNotificationMessage = {
     tool_uses: number;
     duration_ms: number;
   };
+  duration_ms?: number;
   resource_links?: SDKMcpResourceLink[];
   uuid: UUID;
   session_id: string;
 };
 ```
 
-当任务因其自身完成、失败或停止以外的原因结束时，会设置 `reason`，该字段需要 Agent SDK v0.3.273 或更高版本。Claude Code 仅在通过 claude.ai 连接的会话中设置它：云端会话（包括在自托管运行器上运行的云端会话）以及 Remote Control 会话。本地 `query()` 调用永远不会设置它。其唯一的值 `worker_restart` 表示运行该任务的 Claude Code 进程已重启。该通知携带状态 `"stopped"`，因此请将该任务视为既未完成也未失败。
+要显示 shell 命令的运行时长，请读取 `usage` 对象之外的 `duration_ms` 字段。对于 Claude Code 无法计时的命令（例如启动失败的命令），Claude Code 会省略该字段。需要 Agent SDK v0.3.334 或更高版本。
+
+`reason` 字段需要 Agent SDK v0.3.273 或更高版本。它说明恢复后的 Claude Code 进程为何关闭了来自更早进程的任务：
+
+* **`worker_restart`**：运行该任务的进程在 Remote Control 会话或云端会话（包括在自托管运行器上运行的云端会话）中重启。状态为 `"stopped"`。
+* **`unfinished_at_resume`**：恢复的会话记录中没有该任务结束的记录。状态为 `"stopped"` 或 `"failed"`。带有此原因时，`task_type` 字段对于子代理为 `"local_agent"`，对于工作流为 `"local_workflow"`，对于 Bash 命令或 Monitor 监视则不存在。需要 Agent SDK v0.3.337 或更高版本。
 
 当 Claude Code [将耗时较长的 MCP 工具调用移到后台](https://code.claude.com/docs/zh-CN/mcp.md#automatic-backgrounding-of-long-tool-calls)时，该调用的 `tool_result` 块只包含一个占位符，调用的真实结果会在此通知中到达。请使用 `tool_use_id` 将通知与调用匹配。在 `completed` 通知上，`resource_links` 以 [`SDKMcpResourceLink`](#sdkmcpresourcelink) 条目的形式列出工具以引用方式返回的文件，其 50 个链接和 64 KiB 的限制与 [`tool_use_result.resourceLinks`](#sdkusermessage) 相同。当结果没有链接时，以及在非 MCP 工具调用任务的通知上，Claude Code 会省略 `resource_links`。`resource_links` 需要 Agent SDK v0.3.257 或更高版本。
 

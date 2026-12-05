@@ -1146,7 +1146,7 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 
 要在不加载用户、项目和本地 CLAUDE.md 文件的情况下启动您自己的某个子代理，请在其 frontmatter 或 `--agents` JSON 中设置 [`omitClaudeMd: true`](#supported-frontmatter-fields)。对于 Explore、Plan 以及设置了 `omitClaudeMd` 的子代理，当子代理处理某个子目录中的文件时，该子目录的 `CLAUDE.md` 和匹配的[路径作用域规则](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)仍会[加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)。
 
-主对话在读取这些子代理的结果时仍拥有您的完整 CLAUDE.md，因此大多数规则无需传达给子代理本身。如果某条规则必须传达，例如"忽略 `vendor/` 目录"，请在委托时给 Claude 的提示词中重新说明。
+主对话在读取这些子代理的结果时仍然拥有您的 CLAUDE.md，因此大多数规则无需传递给子代理本身。如果某条规则必须传递给子代理，例如"忽略 `vendor/` 目录"，请在委派任务时在您提供给 Claude 的提示词中重新说明该规则。
 
 您无法更改哪些子代理会接收 Git 状态。
 

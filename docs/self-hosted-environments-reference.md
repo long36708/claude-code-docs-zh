@@ -55,7 +55,7 @@
 | `--retire-at <epoch-seconds>` | `SELF_HOSTED_RUNNER_RETIRE_AT` | 未设置 | 在以秒为单位的绝对 Unix 时间戳处让 runner 退役，适用于会在已知时间终止 runner 的基础设施；[Runner 生命周期](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle)介绍了释放顺序以及如何确定余量。早于 2001 年或晚于 5138 年的值会被该标志拒绝，并被该环境变量忽略。 |
 | `--server-auto-mode-lists <mode>` | `SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS` | `no-allow` | 控制平面随会话发送的[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)分类器规则列表中，哪些可以作用于该会话：`all`、`no-allow` 或 `none`。有关每个值应用的内容，请参阅[自动模式规则列表](#auto-mode-rule-lists)。无效值会使 runner 在启动时停止。需要 Claude Code v2.1.295 或更高版本。 |
 | `--session-stop-grace-sec <n>` | `SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS` | `5` | 会话结束后，在强制终止 Claude 进程之前等待其正常退出的时长。如果子进程自身的 `SessionEnd` hook 需要更多时间，请调高此值。 |
-| `--startup-timeout-min <n>` | `SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS` | `15` | 在释放会话槽位之前，等待尚未初始化的子进程的时长。有关计时从何处开始以及哪些会话会继续运行，请参阅[会话启动超时](#session-startup-timeout)。`0` 表示禁用超时。 |
+| `--startup-timeout-min <n>` | `SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS` | `15` | 在释放会话槽位之前，等待尚未初始化的子进程的时长。有关计时从何处开始以及哪些会话会继续运行，请参阅[会话启动超时](#session-startup-timeout)。`0` 表示禁用超时。在 v2.1.337 或更高版本中，如果 `--release-idle-session-min` 限制先到达，runner 可以将其应用于加载后没有任何待运行内容的已恢复会话。 |
 | `--trust-workspace [bool]` | `SELF_HOSTED_RUNNER_TRUST_WORKSPACE` | 开启 | 为每个会话的仓库路径预置持久化信任，以便遵循仓库中已提交的 `permissions.allow` 和 `additionalDirectories`。设置为 `false` 可丢弃仓库中已提交的权限授予，并改为在主机配置的 `settings.json` 中配置允许规则；无论哪种方式，仓库中已提交的 `sandbox.*` 设置仍然适用，这也是[仓库设置防护机制](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)无论此标志如何都会扫描它们的原因。 |
 | `--use-anthropic-git-proxy` | `CLAUDE_RUNNER_USE_GIT_PROXY=1` | 关闭 | 通过 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)克隆 github.com 上的仓库，而不是使用客户自管的 git 身份验证。需要 `--capacity 1` 和 git 2.32 或更高版本，否则 runner 会拒绝启动。还需要 Claude Code v2.1.267 或更高版本。此标志取代改写类标志。 |
 
@@ -132,6 +132,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `CLAUDE_RUNNER_FETCH_SERVER_PROGRESS_CAP_MS` | `600000` | 在 git 服务器自身的进度数字持续上升期间（例如服务器为大型仓库准备 pack 时），每次尝试中 git 获取等待首批数据的最长时间（以毫秒为单位）。`0` 或 `off` 会关闭此等待：此类获取在两分钟内没有收到数据时将被中断。任何其他整数都会被限制在 `120000` 到 `1800000` 之间，即 2 到 30 分钟。需要 Claude Code v2.1.295 或更高版本。 |
 | `CLAUDE_RUNNER_SKIP_GIT_VERIFY` | 未设置 | 当为 `1` 时，跳过 `checkout` 钩子运行后的 `.git` 存在检查。当您的钩子物化非 git 源时设置此项。 |
 | `FORCE_AUTOUPDATE_PLUGINS` | 未设置 | 当为 `1` 时，让插件市场自动更新，即使二进制文件被固定 |
+| `CLAUDE_CODE_DISABLE_BOOT_IDLE_REPORT` | 未设置 | 当为 `1` 时，运行器使用 `--startup-timeout-min` 限制（而非更短的 `--release-idle-session-min` 限制）来释放没有任何内容可运行的已恢复会话。`ready_idle_sessions` [指标](#prometheus-metrics)保持为 `0`。需要 Claude Code v2.1.337 或更高版本。 |
 | `CLAUDE_CODE_DISABLE_ARTIFACT` | 未设置 | 当为 `1` 时，无论组织的管理员设置如何，都在会话中禁用 Artifact 工具，并删除 `*.frame.claudeusercontent.com` 出口要求 |
 
 ## 遥测
@@ -179,6 +180,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | 以失败结束的会话，标签方式相同。同样需注意：请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
 | `claude_code_self_hosted_runner_sessions_interrupted_total{client_platform}` | 运行器出于运维原因而非会话结果终止的会话，标签方式相同。请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
 | `claude_code_self_hosted_runner_initializing_sessions` | 当前处于初始化阶段的会话，从分配开始直到子进程的 init 事件 |
+| `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` 计数中已加载完成但没有任何内容需要运行的会话，例如用户打开后未发送消息的已暂停会话。需要运行器和子进程均为 v2.1.337 或更高版本。 |
 | `claude_code_self_hosted_runner_session_init_duration_seconds` | 会话初始化时长的直方图 |
 | `claude_code_self_hosted_runner_session_init_errors_total` | 在到达 init 之前失败的会话：checkout hook 失败、git 准备、令牌问题或 init 前子进程崩溃 |
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | 报告错误结果的 `SessionStart` hook，每次失败的 hook 执行计一次 |

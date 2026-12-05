@@ -46,7 +46,7 @@
 
 当 Claude Code 从其会话记录加载对话时，恢复的会话会恢复对话以及保存在其中的状态：
 
-* 对话历史：消息、工具调用和结果。如果会话已被[压缩](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)，对话会在 `Conversation compacted` 行处打开。Claude 会基于最后一次压缩的摘要、该次压缩未摘要的消息以及此后的每条消息继续。最后一次压缩已摘要的消息不会再次加载。
+* 对话历史：消息、工具调用和结果。如果会话已被[压缩](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)，Claude 会基于最后一次压缩的摘要、该次压缩未摘要的消息以及此后的每条消息继续。
 * 模型：使用 `claude --resume` 或 `--continue` 时，会话继续使用它之前使用的模型，[恢复的会话使用哪个模型](https://code.claude.com/docs/zh-CN/model-config.md#which-model-a-resumed-session-uses)中所述的情况除外。
 * 权限模式：如果您从终端使用 `claude --continue`、`claude --resume <session-id>` 或 `claude --resume <name>`（当名称与一个会话匹配时）恢复，且不带 `-p`，Claude Code 会恢复会话所在的权限模式，[恢复时的权限模式](#permission-mode-on-resume)中的情况除外，该部分也涵盖会话选择器、`/resume` 和使用 `claude -p` 恢复。传递 `--permission-mode` 或 `--dangerously-skip-permissions` 以覆盖恢复的模式。
 * 活跃目标：会话结束时仍然活跃的[目标](https://code.claude.com/docs/zh-CN/goal.md#resume-with-an-active-goal)会延续。
@@ -226,7 +226,7 @@ claude --continue --fork-session
 | 状态 | 在 `/branch` 之后 |
 | :- | :- |
 | 对话历史 | 复制到分支中，直到您运行 `/branch` 的点 |
-| "允许此会话"权限授予 | 转移；分支在同一进程中运行，因此您现有的授予仍然适用。如果您使用 `--fork-session` 分叉到单独的进程中，新进程启动时没有它们，您在那里重新批准 |
+| "Allow for this session"权限授予 | 转移；分支在同一进程中运行，因此您现有的授予仍然适用。如果您使用 `--fork-session` 分叉到单独的进程中，新进程启动时没有它们，您在那里重新批准 |
 | 进行中的 [background subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background) 和 [background Bash commands](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands) | 继续运行。它们的输出出现在您切换到的新分支中，而不是在原始会话中 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接 | 保持连接。连接到会话的手机或浏览器跟随您进入分支，并在那里继续接收新消息 |
 

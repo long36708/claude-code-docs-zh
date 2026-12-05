@@ -1779,7 +1779,7 @@ class ResultMessage:
 class StreamEvent:
     uuid: str
     session_id: str
-    event: dict[str, Any]  # The raw Claude API stream event
+    event: dict[str, Any]  # 原始 Claude API 流事件
     parent_tool_use_id: str | None = None
 ```
 
@@ -1948,6 +1948,8 @@ class TaskNotificationMessage(SystemMessage):
 | `session_id` | `str` | 会话标识符 |
 | `tool_use_id` | `str \| None` | 关联的工具使用 ID |
 | `usage` | `TaskUsage \| None` | 任务的最终 token 使用情况 |
+
+要显示 shell 命令运行了多长时间，请从通知的 `data` 字典中读取毫秒数：`message.data.get("duration_ms")`。对于 CLI 无法计时的命令（例如启动失败的命令），CLI 会省略该键。需要 Claude Code v2.1.334 或更高版本。
 
 当 CLI [将长 MCP 工具调用移到后台](https://code.claude.com/docs/zh-CN/mcp.md#automatic-backgrounding-of-long-tool-calls)时，该调用的工具结果仅保存占位符，该调用的真实结果在此消息中到达。在此类调用的 `"completed"` 通知上，CLI 添加 `resource_links` 键，列出工具通过引用返回的文件，具有与 [`UserMessage.tool_use_result`](#usermessage) 上的 `resourceLinks` 键相同的条目和限制。`resource_links` 键需要 Python Agent SDK 0.2.150 或更高版本和 Claude Code v2.1.257 或更高版本；该 SDK 版本附带的 CLI 满足 Claude Code 要求。
 

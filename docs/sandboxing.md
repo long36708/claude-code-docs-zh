@@ -223,7 +223,7 @@ Claude Code 提供两种沙箱模式。在这两种模式下，沙箱都会强�
 重试的命令在沙箱外运行。在交互式终端会话中，由谁批准取决于您的权限模式：
 
 * **`bypassPermissions` 模式**：重试在不提示的情况下运行
-* **Manual 模式和 `acceptEdits` 模式**：您会收到标题为"Bash command (unsandboxed)"的提示
+* **Manual 模式和 `acceptEdits` 模式**：您会看到标题中带有"unsandboxed"的权限提示
 * **[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)**：由一个独立的分类器模型评估底层命令
 * **`dontAsk` 模式**：Claude Code 拒绝该重试
 * **计划模式**：请参阅 [Claude Code 在您制定计划时如何管控命令](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
@@ -344,7 +344,7 @@ Claude Code 会将您的条目与每次 Bash 和 Monitor 调用进行比对。�
 * 在自动模式下，分类器会审查其他被排除的命令
 * 在 `bypassPermissions` 模式下，被排除的命令无需确认提示即可运行，除非有询问规则与之匹配
 
-要确认某个条目是否匹配，请切换到 Manual 模式，并让 Claude 运行一条会更改内容的匹配命令，例如 `docker compose up -d`。权限提示的标题为“Bash command (unsandboxed)”。
+要确认某个条目是否匹配，请切换到 Manual 模式，并让 Claude 运行一条会更改内容的匹配命令，例如 `docker compose up -d`。如果该条目匹配，您会在权限提示的标题中看到“unsandboxed”。
 
 > [!WARNING]
 >

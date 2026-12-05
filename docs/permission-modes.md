@@ -552,7 +552,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 如果您告诉 Claude 某个被阻止的操作是允许的，分类器会将其视为您的批准，并可以解除阻止。您的措辞决定了该操作是否会运行，以及批准的覆盖范围：
 
 * **指明操作及其具体细节**：请包含使其具有危险性的具体内容，例如强制推送的分支。如果您仅指明动词，例如"您可以强制推送"，阻止可能仍会保持不变。
-* **预期它仅涵盖一个操作**：批准涵盖您所指明的破坏性操作，因此之后的操作会再次被阻止，除非您授予的是持续性批准。如果不想逐个操作地批准某种常规模式，请将其添加到 [`autoMode.allow`](https://code.claude.com/docs/zh-CN/auto-mode-config#override-the-block-and-allow-rules)。
+* **一次批准涵盖一个破坏性操作**：如果 Claude 之后再次尝试同一操作，分类器可能会再次阻止它，除非您授予的是持续性批准。如果不想逐个操作地批准某种常规模式，请将其添加到 [`autoMode.allow`](https://code.claude.com/docs/zh-CN/auto-mode-config#override-the-block-and-allow-rules)。
 * **有些阻止会保持不变**：[分类器的优先级顺序](https://code.claude.com/docs/zh-CN/auto-mode-config.md#override-the-block-and-allow-rules)规定了您的批准可以解除哪些阻止。要运行它不会解除阻止的步骤，请[退出自动模式](#switch-permission-modes)并回应权限提示。
 
 ### 自动模式回退时

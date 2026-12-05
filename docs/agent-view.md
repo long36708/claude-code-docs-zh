@@ -271,7 +271,7 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 如果按 `←` 时有工具正在运行，Claude Code 会最多等待约十秒让其完成，然后移动会话，Claude 会在那里继续回复。再按一次 `←` 可立即移动会话。当[前台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)正在运行或有权限提示需要您回答时，Claude Code 会等待更长时间。
 
-如果您在清空提示符或浏览提示历史后立即按 `←`，请再按一次以确认。如果看到 `Backgrounding cancelled`，请按消息提示操作，然后再按一次 `←`。
+如果看到 `Backgrounding cancelled`，请按消息提示操作，然后再按一次 `←`。
 
 会话移动时，部分工作会停止：
 
@@ -1039,6 +1039,7 @@ Agent view 在研究预览期间发展迅速。如果您使用的是较旧的 Cl
 
 | 版本 | 更改 |
 | - | - |
+| v2.1.337 | 在清空输入框或浏览提示词历史后，您可以立即按一次 `←` 打开 agent view。在此版本之前，您需要再按一次进行确认。 |
 | v2.1.331 | [`/ship` 或 `/steward` 监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting#a-session-setting-blocks-a-watch)不会在后台会话中启动。在此版本之前，可以在后台会话中启动监视。 |
 | v2.1.331 | 当 `/ship` 或 `/steward` 监视处于开启状态时，[`/background`](#send-the-session-to-the-background) 不会将会话移到后台。在此版本之前，会话会被移到后台，监视随之结束。 |
 | v2.1.323 | 在 agent view 的输入框中，[`Ctrl+Y`](#keyboard-shortcuts) 会恢复已清除的文本。 |

@@ -216,7 +216,7 @@ rules:
 当 `claude/diff` 的答案最多为 `same_intent`，且 Claude 对新提交的审查通过时，此示例可以保留人员的审批：
 
 ```yaml theme={null}
-# in .claude/approvals.yml, on a rule
+# 位于 .claude/approvals.yml 中，写在某条规则上
     reuse:
       seats: "claude/diff <= same_intent AND claude/code_review = pass"
 ```
@@ -228,7 +228,7 @@ rules:
 | `seats: <condition>` | 人员的审批 |
 | `<classifier>: <condition>` | 该分类器之前的答案 |
 | `reuse: <condition>` | 两者：席位以及该规则读取的分类器 |
-| `false` | 不保留任何内容。在覆盖中，`unset` 会移除规则的值 |
+| `false` | 一旦推送更改了该规则的某个文件，便不保留任何内容。在覆盖中，`unset` 会移除规则的值 |
 
 在依赖 `reuse` 之前，请检查以下情况：
 
@@ -247,7 +247,7 @@ rules:
 此示例允许 `acme/leads` 团队关闭 Code Review 的发现，但 Pull Request 的作者除外：
 
 ```yaml theme={null}
-# in .claude/approvals.yml, on a rule with no if, beside verdict
+# 位于 .claude/approvals.yml 中，写在一条没有 if 的规则上，与 verdict 并列
     findings:
       resolution:
         claude/code_review: [acme/leads, "!pr/authors"]
