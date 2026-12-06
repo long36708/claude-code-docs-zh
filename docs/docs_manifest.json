@@ -1324,8 +1324,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-05T22:47:22.034905",
-    "fetch_duration_seconds": 151.428241,
+    "last_fetch_completed": "2026-12-06T09:08:53.377063",
+    "fetch_duration_seconds": 120.891553,
     "total_pages_discovered": 218,
     "pages_fetched_successfully": 220,
     "pages_failed": 0,
@@ -1335,7 +1335,7 @@
     "total_files": 220,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-05T22:47:22.034928",
+  "last_updated": "2026-12-06T09:08:53.377100",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",
