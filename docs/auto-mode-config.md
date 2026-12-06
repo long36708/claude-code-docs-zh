@@ -215,7 +215,7 @@ Claude Code 在后台进行扫描，然后向您展示草稿。您只能整体�
 要在分类器的内置规则基础上添加规则，请设置以下三个额外字段中的任意一个，并在其列表中包含字面字符串 `"$defaults"`：
 
 * `autoMode.hard_deny`：即使用户要求也要阻止的操作
-* `autoMode.soft_deny`：用户意图可以清除的破坏性操作
+* `autoMode.soft_deny`：用户意图可以放行的破坏性操作
 * `autoMode.allow`：软阻止规则的例外
 
 每个都是散文描述的数组，读作自然语言规则。对于在分类器之前运行的基于工具模式的硬阻止，请使用 [`permissions.deny`](https://code.claude.com/docs/zh-CN/permissions)。

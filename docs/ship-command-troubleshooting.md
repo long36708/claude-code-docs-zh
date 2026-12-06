@@ -85,7 +85,7 @@
 | `For a public repository /ship doesn't commit anything for you` | 在默认分支以外的分支上自行提交您的工作 |
 | 对于 `.env` 或 `password.txt` 等已更改的文件，出现 `By its name, this file may hold secrets` 或 `By their names, these files may hold secrets` | 如果其中不包含机密信息，请在默认分支以外的分支上自行提交您的工作。否则，请将其搁置，例如在 shell 中使用 `git stash push -u -- <file>` |
 | 消息中列出了并非由您创建的空文件，例如 `.bashrc` 或 `.gitconfig` | 在 Linux 和 WSL2 上，当沙箱化命令运行时，[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)会在您的检出目录中保留空文件。沙箱在命令结束之前都需要这些文件，因此在此之前不要 stash、提交或删除它们。停止该命令（例如通过 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)），或等待其结束，沙箱就会移除这些文件。如果在所有沙箱化命令都结束后这些文件仍然存在，请[删除残留文件](https://code.claude.com/docs/zh-CN/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
-| 您更改了用于配置 git、CI 或编码 Agent 的文件，例如 `.gitignore`、`CLAUDE.md` 或 `.github/` 下的任何内容 | 在默认分支以外的分支上自行提交您的工作 |
+| 对于用于配置 git、CI 或编码 Agent 的文件（例如 `.gitignore`），出现 `Your work changes files that can run code or set rules elsewhere` | 在默认分支以外的分支上自行提交您的工作 |
 
 ### /ship 无法提交或推送的分支
 
@@ -228,6 +228,7 @@
 | Pull Request 的标题或提交信息是类似 `Update greet.py and 1 more` 的一行 | 当 Claude 无法根据会话的对话撰写相应内容时（例如在您没有讨论该更改的会话中），`/ship` 会退而使用这样的一行。请在 GitHub 上编辑标题和描述。下次，请在您进行更改的会话中运行 `/ship`，或者先在默认分支以外的分支上自行提交您的工作 |
 | Claude 在您看到之前就推送了提交或回复了审查者 | 在自动模式下，或者在您的规则或沙箱允许某个命令的情况下，监视就是这样工作的。请参阅[让 Claude 先与您确认](https://code.claude.com/docs/zh-CN/ship-command.md#ask-claude-to-check-with-you-first) |
 | 新的未提交更改没有进入已打开的 Pull Request | 请参阅[您的 Pull Request 已经打开](#your-pull-request-is-already-open) |
+| `Not in the commit:`，后跟 `CLAUDE.md` 或 GitHub Actions 工作流等文件 | 要将该文件添加到 Pull Request 中，请在 Pull Request 打开后，在该 Pull Request 的分支上提交它。然后在您的 shell 中[运行 `git push origin <branch>`](https://code.claude.com/docs/zh-CN/ship-command#keep-working-while-a-watch-runs) |
 | `git pull` 或 `git push` 要求指定上游分支 | `/ship` 不会设置上游。请指定远程和分支，例如 `git push origin <branch>`。设置上游会更改 git 的设置，这会[结束正在运行的监视](https://code.claude.com/docs/zh-CN/ship-command.md#keep-working-while-a-watch-runs) |
 
 ## 自定义的 /ship 或 /steward 命令停止加载

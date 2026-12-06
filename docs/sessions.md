@@ -127,6 +127,11 @@ Claude Code 按项目目录存储会话。默认情况下，会话选择器显�
 
 使用 `Ctrl+W` 扩展到仓库的所有 worktrees，或使用 `Ctrl+A` 扩展到此计算机上的每个项目。
 
+如果您在另一个会话内启动交互式会话，例如在 Claude 打开的终端窗口中启动，那么在您自己打开的终端中，选择器里不会显示该会话。在这些终端中，`claude --continue` 也会跳过它。
+
+* **要恢复该会话**：使用其[会话记录文件](#where-transcripts-are-stored)名称中的 ID 运行 `claude --resume <session-id>`。如果该会话[未被保存](https://code.claude.com/docs/zh-CN/errors.md#transcript-saving-is-off-child-session-marker)，则无法恢复它。
+* **要在选择器中看到您的下一个会话**：在启动该会话时设置 [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/zh-CN/env-vars)。在 Claude 启动的 tmux 服务器中的会话已经会出现在选择器中。
+
 #### `/loop`、`-p`、Agent SDK 和后台会话
 
 第一个提示词是 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop) 命令的会话不会出现在选择器中，`claude --continue` 也会跳过它们。在对话中稍后运行 `/loop` 不会隐藏会话。

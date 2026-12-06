@@ -42,6 +42,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 * **恢复会话**：只能在 Code Mode 开启的情况下恢复 Code Mode 会话。使用 Claude 订阅或 Console 账户运行过的 Code Mode 会话，无法在 Amazon Bedrock 等云服务提供商上恢复
 * **自动模式**：自动模式的分类器[审查的是代码，而不是每个工具调用](#permission-checks)
 * **长时间运行的代码**：除非[代码可以在后台运行](#long-running-code)，否则您需要等待代码运行完成，并且代码会在十分钟后停止
+* **连接器**：无法使用[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#send-files-to-a-connector)来发送文件
 * **Hook**：默认情况下，当 `PreToolUse` hook 未能完成时，预计会出现[工具调用被拒绝](#tool-call-refused-by-a-hook)的情况；当 hook 以其他方式失败时，[调用仍可能运行](#tool-call-ran-after-a-hook-failed)
 * **不可用的功能**：无法使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)、[Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 或[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)
 * **移动会话**：无法将会话移到 Desktop 应用，也无法将其转为[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)，并且 `/fork` 无法启动后台副本

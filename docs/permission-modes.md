@@ -36,6 +36,7 @@ Claude Code 在任何模式下都不会自动批准以下内容，包括 `bypass
 * 与显式 [询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions) 匹配的工具
 * 您的组织 [设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具，在该设置到达 Claude Code 的会话中
 * 需要用户交互的工具：内置 `AskUserQuestion` 工具和标记为 [`requiresUserInteraction`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具
+* 从您的计算机向每个支持的连接器（Google Drive、Gmail 和 Microsoft 365 除外）进行的首次 [文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)
 * 可识别的 `rm` 和 `rmdir` [关键路径删除](#critical-paths)，任何允许规则或 `PreToolUse` hook `"allow"` 都无法批准；以及被标记为 [`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) 的 Bash 命令
 * [跨会话消息传递保护措施](#skip-all-checks-with-bypasspermissions-mode)
 * 在 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 打开时在工作目录外读取：识别的文件读取 Bash 命令和任何需要批准才能在沙箱外运行的 [未沙箱化重试](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)，即使在 auto 模式和 `bypassPermissions` 模式下也会提示。需要 Claude Code v2.1.257 或更高版本。
@@ -599,6 +600,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >    * 根据命令内容进行匹配的询问规则（例如 `Bash(git push *)`）会回退为权限提示
 >    * 如果[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)将某次写入解析到受保护路径，而 Claude 请求的路径本身不受保护，则该写入会向您显示提示
 >    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时，即使匹配了允许规则，也会向您显示提示
+>    * 对于从您的计算机向 Google Drive、Gmail 和 Microsoft 365 以外的每个连接器进行的首次[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)，即使匹配了允许规则，您也会看到权限提示
 > 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入以及会显示[首次读取提示](#first-read-outside-the-working-directories)的读取除外。
 >    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑、只读 shell 命令和[沙箱化](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 shell 命令会等待该审查，如果被标记则会被阻止
 >    * 工作目录内的写入如果被[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析到工作目录之外的位置，会向您显示提示
@@ -607,6 +609,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 > 3. 其他所有操作都会交由分类器处理，但采用默认处理方式的[关键路径删除](#critical-paths)除外。在第 1 步中直接向您显示提示的连接器工具和 `requiresUserInteraction` MCP 工具也永远不会到达分类器，因此组织要求的批准和同意步骤都不会被自动批准
 >    * 启用 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) 后，Claude 编写的代码会在运行前交由分类器审查一次，而其中的工具调用则不会。您仍然可以使用 `deny` 规则阻止某个调用，或使用 `ask` 规则要求显示提示，但 Claude 可以以[规则无法匹配的形式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)运行 Bash 命令
 >    * 在 Code Mode 之外，分类器会在 Claude Code 投递之前审查 Claude 通过 [`SendMessage`](https://code.claude.com/docs/zh-CN/tools-reference) 发送给另一个 Agent 的消息。如果某条允许规则匹配 `SendMessage`，或者 `PreToolUse` hook 返回 `"allow"`，消息可以跳过此审查。该审查也会在[分类器审查命令时的计划模式](#analyze-before-you-edit-with-plan-mode)下运行。需要 Claude Code v2.1.222 或更高版本。
+>    * 如果分类器允许向 Google Drive、Gmail 和 Microsoft 365 以外的连接器进行首次文件传输，您仍会看到权限提示
 > 4. 如果分类器阻止了操作，Claude 会收到原因。在大多数会话中，该原因是分类器匹配到的[策略](https://code.claude.com/docs/zh-CN/auto-mode-config.md#fix-a-policy-denial)或规则的名称，例如 `[Destructive or Unwanted Actions]`；请参阅[查看拒绝记录](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)
 >
 > 您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 也可以批准操作。有关其批准无法越过您的规则和 hook 的情况，请参阅[使用 hook 扩展权限](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。
@@ -673,6 +676,7 @@ allow 规则或 `PreToolUse` hook 无法批准以下操作：
 
 * 可识别的 `rm` 和 `rmdir` [关键路径](#critical-paths)移除操作，例如 `rm -rf /` 和 `rm -rf ~`
 * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)进行的读取
+* 从您的计算机向每个支持的连接器（Google Drive、Gmail 和 Microsoft 365 除外）进行的首次[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)会忽略 `defaultMode: "dontAsk"`。有关详细信息，请参阅 [bypassPermissions](#skip-all-checks-with-bypasspermissions-mode)。
 

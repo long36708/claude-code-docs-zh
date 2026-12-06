@@ -1609,6 +1609,34 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 
 桌面应用和 claude.ai 聊天应用相同的 `blocked` 设置，因此 Claude 也无法在那里使用被阻止的工具，您无法从桌面应用的会话中扣留工具，同时在聊天中保持其可用。桌面应用跳过其所有工具都被阻止的 connector。
 
+### 向连接器发送文件
+
+要将计算机上的文件发送到支持文件传输的连接器，请向 Claude 提出请求并指明该文件：
+
+```text wrap theme={null}
+将 ./reports/q3-summary.pdf 附加到我今天创建的工单
+```
+
+如果出现[权限提示](#approve-files-sent-to-a-connector)，请批准。
+
+#### 文件传输要求
+
+文件传输目前处于 beta 阶段，具有以下要求：
+
+* **会话**：您在终端或 [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 中启动的交互式本地会话
+* **版本**：Claude Code v2.1.333 或更高版本
+* **设置**：[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)已开启、[Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 已关闭，且没有自定义的 `ANTHROPIC_BASE_URL` 值
+* **连接器**：在 claude.ai 中从 [Anthropic Directory](https://claude.ai/directory) 添加的连接器。Google Drive、Gmail 和 Microsoft 365 改用它们自己的文件工具。
+* **文件大小**：最多 499 MiB
+
+在 Team 和 Enterprise 套餐中，还需请 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中打开 **File uploads to connectors** 设置。如果 Owner 无法打开该设置，请参阅[哪些组织无法使用文件传输](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_b21b85d4ad)。Owner 无法通过此设置阻止向 Google Drive、Gmail 或 Microsoft 365 的上传。
+
+#### 批准发送到连接器的文件
+
+从您的计算机向除 Google Drive、Gmail 和 Microsoft 365 之外的每个连接器进行首次文件传输之前，您都会看到权限提示，即使在 auto 或 `bypassPermissions` 模式下也是如此。在 `dontAsk` 模式下，该传输会失败，因此请在其他权限模式下批准它。
+
+您发送的任何其他文件都可以在不出现提示的情况下发送，只要您的权限模式和[规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)允许。这包括在同一台计算机上的后续会话中发送的文件，以及每次向 Google Drive、Gmail 和 Microsoft 365 的上传。
+
 ### 禁用 claude.ai connectors
 
 Claude Code 仅将 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors) 应用于它 [自身获取](#how-connectors-reach-claude-code) 的 connectors，而不是云主机或桌面应用传入的 connectors。要关闭它获取的 connectors，请在任何设置作用域中将该设置项设置为 `true`：

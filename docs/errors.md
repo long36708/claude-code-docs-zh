@@ -421,6 +421,8 @@
 | `no prompt.submit in flight carries an attachment under that id` | 在 `e.attachments` 列出了您所传 `id` 的那个 `prompt.submit` hook 内部调用 `$.prompt.media`。在[适用于您构建版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)中查找 `$.prompt.media`。 |
 | `Error: No such tool available: <tool name>` | [工具错误](#no-such-tool-available) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [工具错误](#connection-closed-before-the-tool-call-was-answered) |
+| `No file was sent: the first time that Claude Code sends a file to a connector` | [批准发送到连接器的文件](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector) |
+| `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors` | [向连接器发送文件](https://code.claude.com/docs/zh-CN/mcp.md#send-files-to-a-connector) |
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [工具错误](#mcp-server-is-disabled) |
 | `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | 如果消息指明了修复方法，请照做。有关 Team 和 Enterprise 的要求，请参见[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)。 |
 | `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit.` | [工具错误](#mcp-tool-call-timed-out-with-the-servers-question-unanswered) |
@@ -6158,21 +6160,18 @@ Transcript saving is off — CLAUDE_CODE_SKIP_PROMPT_HISTORY is set · --resume 
 
 ### 因为继承了 CLAUDE\_CODE\_CHILD\_SESSION 标记所以记录保存已关闭
 
-Claude Code 在它生成的子进程中设置 [`CLAUDE_CODE_CHILD_SESSION`](https://code.claude.com/docs/zh-CN/env-vars)，并将继承它的交互式会话视为嵌套的：Claude Code 不会为其保存任何记录，因此 Claude 本身启动的会话不会填充您的 `--resume` 列表。此通知意味着您的当前会话继承了该标记：
+当您在另一个已关闭保存功能的会话（例如 [`claude -p --no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 运行）内部启动交互式会话时，您可能会在新会话中看到此通知：
 
 ```text theme={null}
 Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker · restart with CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1 to keep future transcripts
 ```
 
-当您从另一个 Claude Code 会话内部运行 `claude` 时，该通知是预期的；当标记通过长期存在的中介（例如终端、`screen` 会话或 Claude Code 会话最初启动的启动器）泄露时，它会发出误分类信号。
-
-在 tmux 内，Claude Code 检测到通过 tmux 服务器全局环境到达的标记，并继续保存，因此在这种情况下不会出现此通知。
-
 **应该怎么做：**
 
-* 如果您有意从另一个 Claude Code 会话内部启动了此会话，无需采取任何操作
-* 如果这是顶级会话，请退出并使用设置的 [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/zh-CN/env-vars) 重新启动。保存从重新启动时开始应用，因此在此之前发送的消息不会被保存。
-* 要修复从同一终端或启动器的未来启动，请从其环境中删除 `CLAUDE_CODE_CHILD_SESSION`
+* 要保留此对话的副本，请在会话中输入 [`/export`](https://code.claude.com/docs/zh-CN/commands)
+* 要保存您的下一个会话，请退出，然后在设置了 [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/zh-CN/env-vars) 的情况下从 shell 启动 `claude`
+
+在 v2.1.337 之前，Claude Code 不会保存您在另一个会话内部启动的交互式会话。
 
 ## 配置警告
 
