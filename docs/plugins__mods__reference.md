@@ -116,7 +116,7 @@ mod 是一个包含以下文件的插件目录：
 | `UserMessage` | 终端、Desktop、VS Code |
 | `AssistantMessage` | 终端、Desktop、VS Code |
 | `ToolUse`、`ToolResult`、`ToolGroup` | 终端、Desktop、VS Code |
-| `CommandOutput` | 终端、Desktop |
+| `CommandOutput` | 终端、Desktop、VS Code。VS Code 需要该扩展的 v2.1.333 或更高版本。 |
 | [`AskUserQuestion`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#change-what-claude-code-already-draws) | 终端、Desktop、VS Code |
 | `ToolProgress` | 终端 |
 | [`Spinner`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#change-what-claude-code-already-draws) | 终端、Desktop、VS Code |
@@ -197,7 +197,7 @@ hook 和 mods API 调用受时间和大小限制。Claude Code 会跳过超出�
 | 单次 `$.http.fetch` 调用跟随的重定向次数 | 5 |
 | hook 的 `drop` 原因或 `config.set` 的 `deny` 原因 | 4,096 个字符。更长的原因会被截去末尾部分，drop 或 deny 仍然生效。截断需要 Claude Code v2.1.292 或更高版本；在更早的版本中，该 hook 会改为[失败](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#handle-a-hook-that-fails)。 |
 | 所有 mod 在[问题对话框上方](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#change-what-claude-code-already-draws)的元素 | 终端中 12 行，Desktop 应用或 VS Code 扩展中 48 行，按 40 列宽度计算。超出此限制时，对话框会出现，但不显示您的元素。 |
-| 对另一个 mod 在 [`engine.create`](#namespaces-you-add) 中添加的方法的调用 | 10 秒。之后，调用会被拒绝，原因以 `did not answer within 10000ms` 结尾。 |
+| 调用另一个 mod 在其 [`engine.create`](#namespaces-you-add) hook 中添加的方法的超时时间，异步生成器方法除外 | 至少 10 秒。超时的调用会被拒绝，原因以 `did not answer within <n>ms` 结尾，其中 `<n>` 为该限制。 |
 | 单个树中的文本 | 仅绘制前 100,000 个字符 |
 | `Code` 的 `language` 或 `path`、`Select` 选项的 `value`，或 `Client` 的 `module` | 10,000 个字符。如果其中任何一项超出此长度，返回它的 `ui.render` hook 会[失败](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#handle-a-hook-that-fails)。 |
 | `Link` 的 `href` | 2,048 个字符。如果超出此长度，返回它的 `ui.render` hook 会[失败](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#handle-a-hook-that-fails)。 |

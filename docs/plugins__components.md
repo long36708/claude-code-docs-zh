@@ -247,7 +247,7 @@ Review the changed files. Report style problems first, then missing tests.
 
 对于 frontmatter 字段和支持文件，参见 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。
 
-### Commands
+### 命令
 
 命令是用户按名称运行的单个 Markdown 文件，例如 `/my-plugin:about`。
 
@@ -365,7 +365,7 @@ hook 的环境、`${CLAUDE_PLUGIN_ROOT}` 的引用和插件自己的 MCP 工具�
 * **引用**：当 `command` 没有 `args` 时，它通过 shell 运行，所以用双引号包装 `${CLAUDE_PLUGIN_ROOT}` 路径，如 [Hooks](#hooks) 下的 `hooks/hooks.json` 示例所做的那样，以保持展开的路径为一个 shell 单词。当你改为传递 `args` 时，每个元素作为一个参数传递，没有 shell，不需要引用。参见 [exec 形式和 shell 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)
 * **匹配插件自己的 MCP 工具**：来自此插件声明的 [MCP 服务器](#mcp-servers) 的工具名为 `mcp__plugin_<plugin>_<server>__<tool>`，所以在匹配器中写入该完整名称。仅在服务器名称上的匹配器从不触发。参见 [匹配 MCP 工具](https://code.claude.com/docs/zh-CN/hooks.md#match-mcp-tools)
 
-### MCP servers
+### MCP 服务器
 
 MCP 服务器从外部系统为 Claude 提供工具。在插件根目录的 `.mcp.json` 中声明它，形状与 [项目 `.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 相同。此 `.mcp.json` 声明一个名为 `db` 的服务器：
 
@@ -425,7 +425,7 @@ MCP 服务器从外部系统为 Claude 提供工具。在插件根目录的 `.mc
 
 对于传输和身份验证，参见 [MCP](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)。
 
-### LSP servers
+### LSP 服务器
 
 LSP 服务器为 Claude 提供诊断和代码导航。如果 [官方代码智能插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md) 已经涵盖你的语言，安装那个而不是写一个。否则在插件根目录的 `.lsp.json` 中声明服务器：
 
@@ -458,7 +458,7 @@ LSP 服务器为 Claude 提供诊断和代码导航。如果 [官方代码智能
 
 Claude Code 断开超过任一限制或向 stdout 写入非协议输出的服务器，并将断开连接计为 `restartOnCrash` 和 `maxRestarts` 的崩溃。当你使用 `--debug` 运行时，Claude Code 将命名原因的错误写入调试日志。
 
-### Executables
+### 可执行文件
 
 插件根目录中 `bin/` 中的文件在启用插件时位于 Bash 工具的 shell 的 `PATH` 上，所以 Claude 可以将它们作为裸命令运行。Claude 在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 之外使用 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool) 运行的命令也能在其 `PATH` 上找到它们，而在沙箱中运行的 PowerShell 命令则不能。添加一个可执行脚本：
 
@@ -473,7 +473,7 @@ echo "hello from my-plugin"
 
 claude.ai 和 Cowork 不安装具有顶级 `bin/` 目录的插件，包括你 [通过 claude.ai 组织设置分发的](https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory) 插件。
 
-### Themes and output styles
+### 主题和输出样式
 
 插件可以包含颜色主题和输出样式。两者都出现在与用户自己相同的选择器中。对于任一个，设置清单键替换文件夹扫描。
 
@@ -497,7 +497,7 @@ claude.ai 和 Cowork 不安装具有顶级 `bin/` 目录的插件，包括你 [�
 }
 ```
 
-### Channels
+### 频道
 
 一个 [channel](https://code.claude.com/docs/zh-CN/channels.md) 让外部系统（如聊天应用）将消息发送到会话中。在插件中，channel 是 MCP 服务器之一加上一个 `channels` 条目，该条目绑定到它并可以提示其自己的配置。此清单将 channel 绑定到 `telegram` 服务器并要求机器人令牌：
 

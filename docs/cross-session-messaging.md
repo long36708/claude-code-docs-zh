@@ -218,7 +218,7 @@ The new column is tenant_id, and rebasing on main is safe now.
 * 当没有终端连接到[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)时，Claude Code 会让对话框在截止时间之后保持打开。在您连接后，如果对话框在一个完整的截止时间段内仍未得到回应，Claude Code 会关闭它并丢弃消息。
 * 如果在消息被保留期间此会话的权限模式类别发生变化，Claude Code 会重新应用入站规则，传递现在被接受的消息，并显示通知。
 
-VS Code 扩展或 Desktop 应用中的会话无法显示该对话框。在这些会话中，Claude Code 会将被保留的消息保留到相同的截止时间，如[非交互式会话](#non-interactive-sessions)中所述。
+Desktop 应用无法显示批准对话框，因此被保留的消息会等待到 `dialogExpiry` 截止时间，如[非交互式会话](#non-interactive-sessions)中所述。
 
 Claude Code 最多保留 100 条消息，超出后会丢弃最旧的消息。
 

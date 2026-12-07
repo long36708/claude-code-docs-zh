@@ -55,7 +55,7 @@
 如果您没有自己的 mod 设置，这就是您的用户会获得的：
 
 * **Mods 处于开启状态。** 用户可以安装包含来自您的插件设置允许的任何市场的 mod 的插件，或使用 `--plugin-dir` 从目录加载一个。
-* **内置守卫首先运行。** Claude Code 在用户安装的每个 mod 之前加载一个名为 `sec-default@builtin` 的内置 mod。用户无法将其关闭。`/plugin` 和调试日志将其列为 `cc-plugin-sec-default`。内置守卫在以下任一情况为真时加载：
+* **内置守卫首先运行。** Claude Code 在用户安装的每个 mod 之前加载一个名为 `sec-default@builtin` 的内置 mod。用户无法将其关闭。守卫在调试日志中的名称是 `cc-plugin-sec-default`。内置守卫在以下任一情况为真时加载：
 
   * 机器有托管设置或 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#deploy-managed-mcp-json) 文件
   * 会话使用 Team 或 Enterprise 计划的 [`/login` 凭据](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)运行
@@ -343,7 +343,7 @@ mod 就是插件，因此您[为组织管理插件](https://code.claude.com/docs
 
 即使您在托管的 `enabledPlugins` 中启用了某个插件，它仍可能计为用户的，未满足某项条件的目录插件也是如此。此时其 mod 在用户 mod 中运行，`prependPlugins` 和 `appendPlugins` 会跳过它，`allowManagedModsOnly` 会拒绝它，`allowManagedHooksOnly` 会阻止它加载。要查看原因，请在用户的调试日志中搜索以插件的 id 和 `is enabled by managed settings, but` 开头的行。
 
-Claude Code 每次即将采取行动（例如运行工具）时都会触发一个事件，并依次将其传递给每个 mod。满足目录条件的 mod [在用户 mod 之前运行](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in)，即使您没有在任何地方列出它。要设置其位置，请在两个设置之一中列出其 id。id 是插件的名称、`@` 和市场的名称，例如 `acme-guard@acme-tools`。
+Claude Code 会在特定时间点（例如工具运行之前）触发一个事件，并依次将其传递给每个 mod。默认情况下，计为您组织的目录 mod [在用户 mod 之前运行](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in)。要让您的 mod 在用户 mod 之前或之后运行，请在 `prependPlugins` 或 `appendPlugins` 设置中列出其 id。id 是插件的名称、`@` 和市场的名称，例如 `acme-guard@acme-tools`。
 
 * **`prependPlugins`**：您的 mod 在任何用户 mod 之前看到事件，并在它们之后看到事件的结果。它可以更改事件、拒绝事件或跳过用户 mod。在 v2.1.323 或更高版本上，请检查您的 hook 是否仍能[触及其他 mod 的控件和绘制内容](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#hook-other-mods-drawings-and-controls)。
 * **`appendPlugins`**：您的 mod 在每个用户 mod 之后运行，因此它只看到这些 mod 传递的事件，并以它们传递的形式看到
@@ -395,7 +395,7 @@ Claude Code 每次即将采取行动（例如运行工具）时都会触发一�
 此策略 mod 会阻止任何自身代码调用 `$.process.run` 或 `$.process.spawn` 的用户 mod，并让该用户插件的其余部分正常加载。它还保留审计日志，将每个工具调用和 mod 写入的每个文件写入调试日志。因为它首先运行，日志记录的是请求的原始内容，在任何用户 mod 更改之前。将其保存为 `acme-guard/hooks/register.js`：
 
 ```javascript acme-guard/hooks/register.js theme={null}
-// The methods no user's mod may call, each spelled namespace.method
+// 任何用户 mod 都不得调用的方法，每个都写作 namespace.method
 const BLOCKED_CALLS = ['process.run', 'process.spawn']
 
 export function register(on) {
@@ -413,13 +413,13 @@ export function register(on) {
     return next(e)
   })
 
-  // Record each tool call, then let it go ahead unchanged
+  // 记录每个工具调用，然后让其原样继续
   on('tool.call', async ($, e, next) => {
     $.ui.log('audit tool.call ' + e.tool, { to: 'debug' })
     return next(e)
   })
 
-  // Record which mod wrote a file, then the path, quoted because the mod chose it
+  // 记录是哪个 mod 写入了文件，然后记录路径，因路径由该 mod 选择而加引号
   on('fs.write', async ($, e, next) => {
     $.ui.log('audit fs.write by ' + next.origin.plugin + ' ' + JSON.stringify(e.path), { to: 'debug' })
     return next(e)
@@ -462,7 +462,7 @@ export function register(on) {
 ```javascript acme-guard/hooks/register.js theme={null}
 const BLOCKED_CALLS = ['process.run', 'process.spawn']
 
-// The same check as before, moved into a function of its own
+// 与之前相同的检查，移到了单独的函数中
 async function checkMod($, e, next) {
   const blocked = e.uses.calls.filter((call) => BLOCKED_CALLS.includes(call))
   if (e.tier === 'user' && blocked.length > 0) {

@@ -657,7 +657,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >
 > 在 Enterprise 计划中，[Claude Code 自身的分类器请求](#server-side-classifier-review)会计入您的 token 用量。在使用 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 的账户上，它们同样会计入。每个请求都会发送部分会话记录以及待执行的操作，从而在执行前增加一次往返。
 >
-> 沙箱化的网络访问不会为每个连接增加分类器请求。分类器会在一次审查中将[命令所指明的主机](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)与命令一起判断，Claude Code 会根据获批的列表检查每个连接，而无需再次调用分类器。
+> 分类器会在一次审查中将[沙箱化命令所指明的主机](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)与命令一起判断。随后，Claude Code 会根据获批的主机检查该命令的连接，而无需再次调用分类器。
 
 ## 使用 dontAsk 模式仅允许预先批准的工具
 

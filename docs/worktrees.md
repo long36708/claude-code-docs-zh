@@ -381,7 +381,7 @@ worktree 创建可能因以下错误而失败，每个错误都有各自的修�
 
 错误 `belongs to a different repository` 和 `is a leftover worktree` 都意味着 git 将您所传递的 worktree 名称对应的目录关联到了另一个位置。这可能发生在您复制或移动项目之后。
 
-请传递一个不同的 worktree 名称。如果该目录中没有需要保留的工作，并且您没有复制或移动项目，则可以删除它并使用相同的名称重试。在复制或移动之后，这种重试可能会失败并显示 `is already checked out elsewhere in this repository`，因此请使用不同的名称。
+请传递一个不同的 worktree 名称。如果该目录中没有需要保留的工作，并且您没有复制或移动项目，则可以删除该目录并使用相同的名称重试。在复制或移动之后，使用相同的名称重试可能会失败并显示 `is already checked out` 错误。
 
 ### Claude Code 拒绝使用 worktree
 

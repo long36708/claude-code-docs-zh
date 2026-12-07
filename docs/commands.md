@@ -185,7 +185,7 @@ Claude Code 在你输入时过滤 `/` 菜单。下面的每个要点涵盖了你
 * **您无法使用的命令**：Claude Code 将其中大多数命令排除在菜单之外。当没有任何内容匹配时，Claude Code 显示 `No commands match "/name"`。如果您提交了不可用的命令，您会看到[未知命令](https://code.claude.com/docs/zh-CN/errors.md#unknown-command)，或者一条说明该命令为何不可用的消息。
 * **隐藏命令**：Claude Code 故意将一些可用命令（例如 `/heapdump`）排除在菜单之外。部分名称永远不会将隐藏命令带入菜单：如果部分匹配不到任何可见内容，Claude Code 会显示相同的不匹配消息。Claude Code 仅在你输入完整名称后才列出该命令，提交完整名称会运行它。
 
-## MCP prompts
+## MCP 提示词
 
 MCP 服务器可以公开显示为命令的提示。有关详细信息，请参阅 [MCP prompts](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)。
 

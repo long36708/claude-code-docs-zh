@@ -17,13 +17,13 @@
 > * **您使用 claude.ai 聊天或 Cowork，而不是 Claude Code**：请参阅 [claude.ai 和 Cowork 中的插件](https://claude.com/docs/plugins/overview)
 > * **Claude Code 打印了错误**：在 [Troubleshoot plugins](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 中找到它
 
-从 [Install a plugin](#install-a-plugin) 开始。如果有人发送给您的安装命令的 `@` 名称不是 `claude-plugins-official`，请先 [add that marketplace](#add-a-marketplace)。
+从 [安装插件](#install-a-plugin) 开始。如果有人发送给您的安装命令的 `@` 名称不是 `claude-plugins-official`，请先 [添加该市场](#add-a-marketplace)。
 
-## Install a plugin
+## 安装插件
 
 作为示例，本节安装来自 [Anthropic 官方市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md) 的 [`commit-commands`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/commit-commands)，它添加了用于提交、推送和打开拉取请求的命令。
 
-相同的步骤可以安装任何其他插件：在 `commit-commands` 和 `claude-plugins-official` 出现的地方替换其名称和其市场的名称。如果该插件来自不同的市场，请先 [add the marketplace](#add-a-marketplace)。
+相同的步骤可以安装任何其他插件：在 `commit-commands` 和 `claude-plugins-official` 出现的地方替换其名称和其市场的名称。如果该插件来自不同的市场，请先 [添加该市场](#add-a-marketplace)。
 
 选择运行 Claude Code 的位置的选项卡。
 
@@ -53,7 +53,7 @@
 >
 > 插件可以运行 hooks 和 MCP servers，因此在安装前请阅读窗格。请参阅 [Plugin security and trust](https://code.claude.com/docs/zh-CN/plugins/security.md)。
 >
-> **3. 选择范围**
+> **3. 选择作用域**
 >
 > 选择三个安装选项之一：
 >
@@ -61,7 +61,7 @@
 > * **Install for all collaborators on this repository (project scope)**：为在此存储库中工作的每个人启用它
 > * **Install for you, in this repo only (local scope)**：您仅在此存储库中获得它
 >
-> [Choose an install scope](#choose-an-install-scope) 说明每个选项写入哪个设置文件，以及当同一插件在多个位置设置时哪个适用。
+> [选择安装作用域](#choose-an-install-scope) 说明每个选项写入哪个设置文件，以及当同一插件在多个位置设置时哪个适用。
 >
 > 选择作用域后，Claude Code 会安装插件，然后打印安装摘要。
 >
@@ -83,7 +83,7 @@
 >
 > 如果 `/commit-commands:commit` 没有出现，请参阅 [After install: plugin not working](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-installed-but-not-working)。
 >
-> 从任何其他市场安装需要先执行一个额外步骤：[add the marketplace](#add-a-marketplace)。Claude Code 在您第一次启动交互式终端会话时为您添加 Anthropic 的官方市场，这就是为什么示例跳过该步骤。如果您在 [claude.com/marketplace](https://claude.com/marketplace) 上找到了插件，其 **Claude Code** 按钮会复制其 [shell form](#install-from-your-shell) 中的安装命令，`claude plugin install <name>@claude-plugins-official`。
+> 从任何其他市场安装需要先执行一个额外步骤：[添加市场](#add-a-marketplace)。Claude Code 在您第一次启动交互式终端会话时为您添加 Anthropic 的官方市场，这就是为什么示例跳过该步骤。如果您在 [claude.com/marketplace](https://claude.com/marketplace) 上找到了插件，其 **Claude Code** 按钮会复制其 [shell 形式](#install-from-your-shell) 中的安装命令，`claude plugin install <name>@claude-plugins-official`。
 
 > [tab] Desktop app
 >
@@ -115,9 +115,9 @@
 >
 > 在 **Plugins** 选项卡上，搜索 `commit-commands` 并单击 **Install**。如果选项卡未列出任何插件，请先在 **Marketplaces** 选项卡上添加 `anthropics/claude-plugins-official`。
 >
-> **3. 选择范围**
+> **3. 选择作用域**
 >
-> 选择 [scope](#choose-an-install-scope)：**Install for you**、**Install for this project** 或 **Install locally**。
+> 选择 [作用域](#choose-an-install-scope)：**Install for you**、**Install for this project** 或 **Install locally**。
 >
 > 您的更改无需重新启动即可应用于已打开的会话。请参阅[在 VS Code 中管理插件](https://code.claude.com/docs/zh-CN/vs-code.md#manage-plugins)。
 
@@ -127,7 +127,7 @@
 >
 > 您在计算机上以用户或本地作用域安装的插件在云端会话中不可用。对于您的组织通过托管设置分发的插件，请参阅[为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)。关于您设置的其余部分，请参阅[哪些设置会沿用](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
 
-### Choose an install scope
+### 选择安装作用域
 
 插件的安装范围决定了谁获得该插件以及哪个设置文件将其记录为已启用：
 
@@ -146,7 +146,7 @@
 您运行 Claude Code 的某些地方没有自己的插件浏览器：
 
 * **JetBrains IDEs**：JetBrains 插件在 IDE 的终端中运行 Claude Code，因此在那里使用 **Terminal** 选项卡的步骤。
-* **`claude -p` 和其他非交互式运行**：`/plugin` 不运行，Claude 回复 `/plugin isn't available in this environment.` 您已安装的插件确实会加载。使用 [`claude plugin` commands](#install-from-your-shell) 从 shell 安装和管理它们。
+* **`claude -p` 和其他非交互式运行**：`/plugin` 不运行，Claude 回复 `/plugin isn't available in this environment.` 您已安装的插件确实会加载。使用 [`claude plugin` 命令](#install-from-your-shell) 从 shell 安装和管理它们。
 * **Agent SDK**：通过 SDK 的插件选项加载插件。请参阅 [Load plugins in the Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/plugins.md)。
 
 如果 Claude Code 报告在存储库的 `.claude/settings.json` 中启用的插件未安装，请参阅 [Enabled in project settings but not installed](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)。
@@ -155,7 +155,7 @@
 >
 > 如果您是插件作者，正在测试磁盘上的插件副本，请从 shell 使用 `--plugin-dir` 启动 Claude Code，以便为一个会话加载它，而不是安装它。请参阅 [Flags that load a plugin for one session](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#flags-that-load-a-plugin-for-one-session)。
 
-### Plugins from your claude.ai account
+### 来自您的 claude.ai 账户的插件
 
 您的 claude.ai 账户是插件的单独来源，与您安装的市场并列：
 
@@ -165,7 +165,7 @@
 
 有关同步时间、登录要求和关闭同步，请参阅 [Plugins synced from claude.ai](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。
 
-### Install from your shell
+### 从 shell 安装
 
 在 shell 中运行 `claude plugin install` 以安装插件，而无需启动 Claude Code 会话，例如从设置脚本。
 
@@ -179,15 +179,15 @@ claude plugin install formatter@your-org --scope project
 
 在终端中，命令完成时打印 `Installed plugin: formatter@your-org (scope: project)`。
 
-某些插件通过运行其市场命名的命令来安装，称为 [`command` source](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)。Claude Code 向您显示该命令并要求您在运行前接受它。脚本没有人来回答该提示，因此在那里传递 `--yes` 以接受它。
+某些插件通过运行其市场命名的命令来安装，称为 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)。Claude Code 向您显示该命令并要求您在运行前接受它。脚本没有人来回答该提示，因此在那里传递 `--yes` 以接受它。
 
 有关其他 `claude plugin install` 标志，请参阅 [plugin install](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-install)。
 
-## Add a marketplace
+## 添加市场
 
 当您想要的插件不在 Anthropic 官方市场中时，您只需要本节，例如同事发布的插件或来自 Anthropic 社区市场的插件。
 
-市场是插件的目录，Claude Code 必须了解市场才能从中安装。您添加一次市场。之后，其插件出现在 **Discover** 选项卡上，并使用 `/plugin install <plugin>@<marketplace>` 在会话中或 `claude plugin install <plugin>@<marketplace>` 在 shell 中安装，其中 `<marketplace>` 是市场注册的名称。要在一个步骤中同时执行两者，请参阅 [Add a marketplace and install in one command](#add-a-marketplace-and-install-in-one-command)。
+市场是插件的目录，Claude Code 必须了解市场才能从中安装。您添加一次市场。之后，其插件出现在 **Discover** 选项卡上，并使用 `/plugin install <plugin>@<marketplace>` 在会话中或 `claude plugin install <plugin>@<marketplace>` 在 shell 中安装，其中 `<marketplace>` 是市场注册的名称。要在一个步骤中同时执行两者，请参阅 [用一条命令添加市场并安装](#add-a-marketplace-and-install-in-one-command)。
 
 在 Claude Code 会话中，运行 `/plugin marketplace add` 后跟市场的来源：GitHub 存储库、任何主机上的 git 存储库、本地目录或文件，或托管的 `marketplace.json`。
 
@@ -208,11 +208,11 @@ claude plugin install formatter@your-org --scope project
 
 要确认添加成功，请在 Claude Code 会话中运行 `/plugin`，并在 **Marketplaces** 选项卡上查找该市场。如果添加失败，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#add-a-marketplace)中查找对应的错误消息。
 
-### Add a marketplace and install in one command
+### 用一条命令添加市场并安装
 
-要从您尚未添加的市场安装插件，请在安装命令中使用 `--marketplace` 命名市场来源，可以在会话中或从 shell 中执行。来源采用 [the same forms as `/plugin marketplace add`](#add-a-marketplace)，例如 GitHub `owner/repo`、git URL 或本地路径。单独给出插件名称，不带 `@marketplace` 后缀。
+要从您尚未添加的市场安装插件，请在安装命令中使用 `--marketplace` 命名市场来源，可以在会话中或从 shell 中执行。来源采用 [与 `/plugin marketplace add` 相同的形式](#add-a-marketplace)，例如 GitHub `owner/repo`、git URL 或本地路径。单独给出插件名称，不带 `@marketplace` 后缀。
 
-#### Add and install in a session
+#### 在会话中添加和安装
 
 在 Claude Code 会话中运行 `/plugin install`，并指定插件和来源。需要 Claude Code v2.1.275 或更高版本。在会话中，来源不能包含空格。
 
@@ -220,9 +220,9 @@ claude plugin install formatter@your-org --scope project
 /plugin install deploy-helper --marketplace your-org/plugins
 ```
 
-如果您尚未添加该市场，Claude Code 显示它解析的来源并要求您在添加前确认。一旦添加了市场，插件的详细信息打开，您选择 [installation scope](#install-a-plugin)。如果来源与您已添加的市场匹配，Claude Code 跳过确认并在该市场中打开插件的详细信息。
+如果您尚未添加该市场，Claude Code 显示它解析的来源并要求您在添加前确认。一旦添加了市场，插件的详细信息打开，您选择 [安装作用域](#install-a-plugin)。如果来源与您已添加的市场匹配，Claude Code 跳过确认并在该市场中打开插件的详细信息。
 
-#### Add and install from your shell
+#### 从 shell 添加和安装
 
 在 shell 中，无需启动会话，运行 `claude plugin install` 并指定插件和来源。需要 Claude Code v2.1.292 或更高版本。
 
@@ -234,7 +234,7 @@ shell 命令添加市场时没有确认步骤。您已从该来源添加的市�
 
 如果您尚未添加该市场，您的终端会显示 `Added marketplace: <name> (declared in user settings)`，然后该命令会[安装插件](#install-from-your-shell)。
 
-### Add a private marketplace
+### 添加私有市场
 
 私有市场是您需要凭证才能克隆的存储库中的市场，在 GitHub 或任何其他 git 主机上。您使用与公共市场相同的 `/plugin marketplace add` 或 `claude plugin marketplace add` 命令添加它。Claude Code 使用已在您的机器上的 git 凭证克隆它，从不提示，因此每种连接方式都有要求：
 
@@ -248,7 +248,7 @@ shell 命令添加市场时没有确认步骤。您已从该来源添加的市�
 
 如果您的组织通过托管设置为您注册市场，您不需要自己添加它。请参阅 [Pre-install and require plugins](https://code.claude.com/docs/zh-CN/plugins/org.md#pre-install-and-require-plugins)。
 
-### Add a marketplace from claude.ai
+### 从 claude.ai 添加市场
 
 在 [plugins sync from your claude.ai account](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins) 的终端会话中，claude.ai 也可以为您列出插件市场，例如您的组织的插件库和您自己的 claude.ai 上传。您通过其名称而不是来源添加其中之一。从 claude.ai 添加市场需要 Claude Code v2.1.273 或更高版本。
 
@@ -267,9 +267,9 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 如果您登出或登录到不同的 claude.ai 组织，市场保持配置但不显示插件，您已从中安装的插件继续加载。
 
-`From claude.ai:` 部分也可以列出通过 claude.ai 共享的基于 git 的市场，并为每个市场打印来源。通过该来源添加它们，如 [Add a marketplace](#add-a-marketplace) 中所示，而不是使用 `--claudeai`。
+`From claude.ai:` 部分也可以列出通过 claude.ai 共享的基于 git 的市场，并为每个市场打印来源。通过该来源添加它们，如 [添加市场](#add-a-marketplace) 中所示，而不是使用 `--claudeai`。
 
-## Manage installed plugins
+## 管理已安装的插件
 
 `/plugin` 中的 **Installed** 选项卡列出您的插件，以及启用、禁用、更新或卸载每个插件的操作。在 Claude Code 会话中，运行 `/plugin` 并按 **Tab** 到达它，或运行 `/plugin enable`、`/plugin disable` 或 `/plugin uninstall` 以打开面板并在那里进行更改。禁用的插件在列表底部的折叠标题下分组。在列表上使用这些键：
 
@@ -284,11 +284,11 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 该选项卡也可以显示 **Managed** 范围的插件。您的组织通过 [managed settings](https://code.claude.com/docs/zh-CN/settings.md#settings-files) 安装了这些，您无法在此处启用、禁用或卸载它们。
 
-对于您的组织在 claude.ai 上要求的同步插件，请参阅 [Manage plugins synced from claude.ai](#manage-plugins-synced-from-claude-ai)。
+对于您的组织在 claude.ai 上要求的同步插件，请参阅 [管理从 claude.ai 同步的插件](#manage-plugins-synced-from-claude-ai)。
 
 当您关闭 `/plugin` 面板并在其中进行待处理更改时，Claude Code 为您运行 `/reload-plugins` 以应用它们。如果重新加载会 [invalidate the prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md#enabling-or-disabling-a-plugin)，它会警告并改为保留更改待处理。运行 `/reload-plugins --force` 以应用它们。
 
-### Manage plugins synced from claude.ai
+### 管理从 claude.ai 同步的插件
 
 `/plugin` 中的 **Installed** 选项卡也列出 [plugins synced from your claude.ai account](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，其来源为 `synced`。同步插件在 Claude Code v2.1.273 或更高版本的终端会话中出现。
 
@@ -297,22 +297,22 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 当 Claude Code 将添加、更新或删除的插件同步到交互式会话中时，您会看到 `Plugins changed. Run /reload-plugins to activate.` 运行 `/reload-plugins` 以在该会话中加载更改，或将其留给下次启动 Claude Code 时。
 
-### Uninstall a plugin the project enables
+### 卸载项目启用的插件
 
 当您为此存储库的 `.claude/settings.json` 启用的插件选择 **Uninstall** 时，无论是从 **Installed** 选项卡还是使用 `/plugin uninstall`，Claude Code 都会询问是为您禁用它还是为所有人卸载它：
 
 * **Disable for me**：Claude Code 在您的 `.claude/settings.local.json` 中为插件写入 `false`，并为项目保留其已安装状态。
 * **Uninstall for everyone**：Claude Code 从共享的 `.claude/settings.json` 中删除插件。
 
-### See what an installed plugin adds to your sessions
+### 查看已安装插件为您的会话添加的内容
 
 在 shell 中，为已安装的插件运行 `claude plugin details <name>`。`Always-on` 行是插件添加到启用它的每个会话的令牌数，每个组件行显示哪个 skill 或 agent 贡献最多。有关完整输出和每个数字的含义，请参阅 [Measure what a plugin costs](https://code.claude.com/docs/zh-CN/plugins/measure.md#measure-what-a-plugin-costs)。
 
-### Find plugins you no longer use
+### 查找您不再使用的插件
 
 在 `/plugin` 中的 **Installed** 选项卡上，您自己安装且最近未使用的插件出现在 **Not used recently** 标题下。使用该标题查找仍会增加启动和上下文成本的插件，然后禁用或卸载它们。
 
-### Plugins with dependencies
+### 具有依赖项的插件
 
 插件可以声明它依赖的其他插件。当您从市场安装、禁用或卸载这样的插件时，Claude Code 也对这些依赖项进行操作：
 
@@ -323,7 +323,7 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 如果您改为使用 `--plugin-dir` 加载插件，请参阅 [Test a plugin and its dependency locally](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#test-a-plugin-and-its-dependency-locally)。
 
-### Manage plugins from your shell
+### 从 shell 管理插件
 
 您也可以在不启动 Claude Code 会话的情况下管理插件。在 shell 中，运行 `claude plugin install`、`enable`、`disable` 或 `uninstall` 作为普通终端命令；它们更改 `/plugin` 面板所做的相同设置。每个都采用 `--scope` 以针对一个范围，并在您省略它时使用默认范围：
 
@@ -338,7 +338,7 @@ claude plugin enable formatter@your-org
 claude plugin uninstall formatter@your-org --scope project
 ```
 
-## Keep plugins updated
+## 保持插件更新
 
 当插件来自的市场打开了自动更新时，插件会自动更新。会话启动后，Claude Code 刷新这些市场并更新您从中安装的插件的磁盘副本。
 
@@ -346,28 +346,28 @@ claude plugin uninstall formatter@your-org --scope project
 
 这些是每种市场类型的自动更新默认值：
 
-* **On by default**：`claude-plugins-official` 和其他 [official marketplace names](https://code.claude.com/docs/zh-CN/plugins/security.md#official-marketplace-names)（除了 `knowledge-work-plugins` 和 `first-party-plugins`）以及 [marketplaces added from claude.ai](#add-from-claude-ai)。
+* **On by default**：`claude-plugins-official` 和其他 [official marketplace names](https://code.claude.com/docs/zh-CN/plugins/security.md#official-marketplace-names)（除了 `knowledge-work-plugins` 和 `first-party-plugins`）以及 [从 claude.ai 添加的市场](#add-from-claude-ai)。
 * **Off by default**：所有其他市场，包括社区市场、第三方市场和本地开发市场。
 
 有关自动更新何时运行、它跳过哪些插件以及关闭它的环境变量，请参阅 [When auto-update runs](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。
 
-### Turn auto-update on or off for a marketplace
+### 为市场打开或关闭自动更新
 
 在 Claude Code 会话中，运行 `/plugin` 并转到 **Marketplaces** 选项卡。选择市场以打开其菜单，然后打开或关闭自动更新。
 
-### Update plugins now
+### 立即更新插件
 
 要更新单个插件，请在会话中于 `/plugin` 的 **Installed** 选项卡上打开该插件并选择 **Update now**，或在 shell 中运行 `claude plugin update <plugin>@<marketplace>`。
 
-没有可一次性更新所有插件的命令。要一次性更新您从某个市场安装的插件，请转到 `/plugin` 中的 **Marketplaces** 选项卡，选择该市场，然后选择 **Update marketplace**。这会刷新该市场的列表，更新您从中安装的插件，并报告留待您自行更新的任何插件。具有 [`command` source](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source) 的插件，或其市场条目设置了 `headersHelper` 命令的插件，不会通过这种方式更新，因此您需要在 **Installed** 选项卡上该插件的视图中更新它，或使用 `claude plugin update <plugin>@<marketplace>` 进行更新。
+没有可一次性更新所有插件的命令。要一次性更新您从某个市场安装的插件，请转到 `/plugin` 中的 **Marketplaces** 选项卡，选择该市场，然后选择 **Update marketplace**。这会刷新该市场的列表，更新您从中安装的插件，并报告留待您自行更新的任何插件。具有 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source) 的插件，或其市场条目设置了 `headersHelper` 命令的插件，不会通过这种方式更新，因此您需要在 **Installed** 选项卡上该插件的视图中更新它，或使用 `claude plugin update <plugin>@<marketplace>` 进行更新。
 
 如果您在 shell 中运行不带名称的 `claude plugin marketplace update`，它会刷新每个市场的列表，但会将您已安装的插件保留在当前版本。
 
-### Auto-update from a private marketplace
+### 从私有市场自动更新
 
 对于私有市场，请参阅 [What background auto-update does with credentials](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#what-background-auto-update-does-with-credentials) 了解后台自动更新如何通过 SSH 和 HTTPS 认证，以及 [Troubleshoot plugins](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#add-a-marketplace) 了解您在失败时看到的消息。
 
-## Manage marketplaces
+## 管理市场
 
 `/plugin` 中的 **Marketplaces** 选项卡列出您注册的每个市场及其来源。选择一个以浏览其插件、更新其列表、打开或关闭自动更新，或删除它。
 
@@ -381,7 +381,7 @@ claude plugin uninstall formatter@your-org --scope project
 
 当您删除市场时，Claude Code 卸载您从中安装的每个插件，并从您的设置文件中删除其 `enabledPlugins` 条目。**Marketplaces** 选项卡在要求您确认前命名这些插件。
 
-## Next steps
+## 后续步骤
 
 * [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)：官方市场和社区市场的区别以及在哪里浏览每个市场
 * [Plugin loading reference](https://code.claude.com/docs/zh-CN/plugins/loading.md)：为什么插件加载、未加载或在更新后未更改

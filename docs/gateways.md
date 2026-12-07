@@ -17,7 +17,7 @@ Claude Code 包含一个自托管网关，[Claude 应用网关](https://code.cla
 * [网关如何与 claude.ai 订阅交互](#subscriptions-and-gateways)
 * [与网关分开配置的内容](#configure-separately-from-the-gateway)
 
-## How a gateway works
+## 网关的工作原理
 
 每个开发人员的 Claude Code 都指向网关的地址，并使用网关颁发的凭证进行身份验证。
 
@@ -30,7 +30,7 @@ Claude Code 包含一个自托管网关，[Claude 应用网关](https://code.cla
 * **开发人员凭证**：每个开发人员持有自己的凭证，由网关颁发。它向网关验证他们的身份，并在使用情况跟踪中识别他们
 * **提供商凭证**：网关为您的提供商账户持有一个凭证，由所有转发的流量共享
 
-## Choose a gateway
+## 选择网关
 
 Claude Code 可与 Anthropic 自己的网关或您的组织已运行的网关配合使用。
 
@@ -44,17 +44,17 @@ Claude apps gateway 是 Anthropic 的自托管网关，包含在 `claude` 二进
 
 请参阅 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 来部署它。
 
-### Other gateways
+### 其他网关
 
 如果您的组织已经运行了 LLM 网关或 API 网关，您可以改用它。Anthropic 不认可、维护或审计其他网关产品，也不支持通过任何网关将 Claude Code 路由到非 Claude 模型。有关管理员推出清单、网关必须实现的内容以及如何将 Claude Code 指向它，请参阅 [其他 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。
 
-## Subscriptions and gateways
+## 订阅和网关
 
 当开发人员通过具有网关凭据的网关连接时，使用情况按 API 费率计费到您的组织的提供商账户，他们的 claude.ai 订阅不被使用或收费。在该凭据下转发的每个请求都计费到网关提供商凭据后面的账户。
 
 例外是仅设置 `ANTHROPIC_BASE_URL`，没有网关凭证。请求仍然通过网关路由，但保存的 claude.ai 登录保持活跃凭证，因此订阅的使用限制和计费适用。[其他 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways) 涵盖该配置以及网关必须转发的内容才能使其工作。
 
-## Configure separately from the gateway
+## 与网关分开配置
 
 网关路由模型 API 请求。您可能期望它处理的一些事情在其他地方配置：
 
@@ -65,7 +65,7 @@ Claude apps gateway 是 Anthropic 的自托管网关，包含在 `claude` 二进
 * **遥测目标**：Claude Code 发送网关会话遥测的位置取决于会话如何登录，[开发人员上强制执行的内容](https://code.claude.com/docs/zh-CN/claude-apps-gateway#whats-enforced-on-developers) 说明每种会话的导出去向。
 * **企业 HTTP 代理**：Claude Code 通过 `HTTPS_PROXY` 中的代理发送其请求，包括发往网关的请求。如果您的网络需要代理，请[配置代理](https://code.claude.com/docs/zh-CN/network-config.md)。如果该代理适用于您托管的 Claude 应用网关，[登录](https://code.claude.com/docs/zh-CN/claude-apps-gateway#prerequisites)要求代理的主机名解析为私有地址，或者要求将网关主机添加到 `NO_PROXY` 中。
 
-## Next steps
+## 后续步骤
 
 下一页取决于谁运行网关。Anthropic 的网关从 `claude` 二进制文件运行，有自己的设置指南；您的组织已运行的网关有一个要实现的兼容性指南和一个管理员推出清单。
 

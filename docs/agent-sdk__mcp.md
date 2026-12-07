@@ -385,7 +385,7 @@ options = ClaudeAgentOptions(
 
 使用 `env` 字段将 API 密钥、令牌和其他凭证传递给 MCP 服务器：
 
-> [tab] In code
+> [tab] 在代码中
 >
 > ```typescript TypeScript hidelines={1,-1} theme={null}
 > const _ = {
@@ -439,7 +439,7 @@ options = ClaudeAgentOptions(
 
 对于 HTTP 和 SSE 服务器，直接在服务器配置中传递身份验证头：
 
-> [tab] In code
+> [tab] 在代码中
 >
 > ```typescript TypeScript hidelines={1,-1} theme={null}
 > const _ = {

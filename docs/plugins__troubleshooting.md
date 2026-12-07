@@ -70,7 +70,7 @@ claude
 * 运行 `claude`，然后在 Claude Code 提示符处键入 `/plugin`
 * 在 PowerShell 中运行 `claude plugin install <plugin>@<marketplace>` 而不启动会话
 
-### `claude: command not found` after `claude plugin ...`
+### 运行 `claude plugin ...` 后出现 `claude: command not found`
 
 您在 shell 中运行了 `claude plugin install ...`，shell 根本找不到 `claude`。在 Windows 上，消息是 `'claude' is not recognized as the name of a cmdlet` 或 `'claude' is not recognized as an internal or external command`。
 
@@ -1076,7 +1076,7 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 验证器读取您指定路径处的清单：插件目录为 `.claude-plugin/plugin.json`，市场目录为 `.claude-plugin/marketplace.json`，同时包含两者的目录则两者都读取。对于市场，它会在条目自身清单中的问题前加上条目索引，例如 `plugins[1] plugin.json → json: ...`。在 v2.1.289 之前，Claude Code 仅将同时包含两者的目录作为市场进行验证。
 
-下表涵盖会导致验证停止的消息，以及两个警告 `No frontmatter block found` 和 `Unknown field '<key>'`，这两个警告仅在传递 `--strict` 时才会导致验证停止。其他警告（例如缺少描述）未列出。
+下表列出了 `claude plugin validate` 打印的部分消息，其中包括 `No frontmatter block found` 和 `Unknown field '<key>'`，这两个警告仅在传递 `--strict` 时才会导致验证失败：
 
 | 消息 | 原因 | 修复 |
 | :- | :- | :- |

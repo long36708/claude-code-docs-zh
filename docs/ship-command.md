@@ -266,8 +266,8 @@ Claude Code 会自行在[沙箱之外](https://code.claude.com/docs/zh-CN/sandbo
 | 设置 | 对于 `/ship` 自身的提交和推送 | 监视期间 |
 | :- | :- | :- |
 | 诸如 `Bash(git push *)` 的[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions) | `/ship` 将这些步骤留给您处理 | 不会开始监视 |
-| 对 `Bash(git push *)` 进行询问的规则 | Claude Code 不会参考它 | 它[不匹配](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)该形式，因此不会增加权限提示 |
-| 对 `Bash(git *)` 进行询问的规则 | Claude Code 不会参考它 | 它会匹配，监视会在每个权限提示处等待，包括在自动模式下 |
+| 对 `Bash(git push *)` 进行询问的规则 | Claude Code 不会参考它 | 该规则也适用于 `git -c core.hooksPath=/dev/null push`，包括在自动模式下。Claude Code 会在每个轮次开始时检查该规则。当该规则提示您时，监视会等待您的回答。需要 Claude Code v2.1.333 或更高版本 |
+| 对 `Bash(git *)` 进行询问的规则 | Claude Code 不会参考它 | 该规则适用，包括在自动模式下。当该规则提示您时，监视会等待您的回答 |
 | 自动模式的检查，以及诸如 `PreToolUse` 的工具 hook | 它们不会运行 | 它们不适用于 Claude Code 在沙箱之外自行运行的 `gh` 和 `git` 命令，例如读取 Pull Request 的命令 |
 | 仓库 hooks 文件夹中的 Git 钩子 | 它们会运行 | 在这些轮次中，它们不会针对 Claude 的 fetch、合并、提交和推送运行 |
 

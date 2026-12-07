@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> Computer use 在 macOS 上适用于 Pro、Max 和 Ultra 计划，并以公开测试版形式适用于 Team 和 Enterprise 计划。它需要交互式会话。在 Team 和 Enterprise 计划中，您需要 Claude Code v2.1.336 或更高版本，并且必须由 Owner 为您的组织启用 computer use。
+> 在 CLI 中，computer use 需要 macOS 14 或更高版本以及交互式会话。Computer use 适用于 Pro、Max 和 Ultra 计划，并以公开测试版形式适用于 Team 和 Enterprise 计划。在 Team 和 Enterprise 计划中，您需要 Claude Code v2.1.336 或更高版本，并且必须由 Owner 为您的组织启用 computer use。
 
 Computer use 让 Claude 能够打开应用、控制您的屏幕，并以您的方式在您的机器上工作。从 CLI 中，Claude 可以编译 Swift 应用、启动它、点击每个按钮，并截图结果，所有这些都在编写代码的同一对话中进行。
 
@@ -119,9 +119,7 @@ Claude Code 在将每个屏幕截图发送到模型之前会缩小它。您不�
 
 ### 随时停止
 
-Claude 在每个轮次中首次使用您的计算机时，会出现 macOS 通知："Claude is using your computer · press Esc to stop"。在任何地方按 `Esc` 立即中止当前操作，或在终端中按 `Ctrl+C`。无论哪种方式，Claude 都会停止、取消隐藏您的应用，并将控制权返回给您。会话保持 [computer use 锁](#one-session-at-a-time)，直到它退出。
-
-当 Claude 完成时，会出现第二个通知。
+要停止当前轮次并恢复隐藏的应用，请按 `Esc`。如果 Claude 仍在继续工作，请在终端中按 `Ctrl+C`。会话保持 [computer use 锁](#one-session-at-a-time)，直到它退出。
 
 ## 安全性和信任边界
 
@@ -134,7 +132,7 @@ Claude 在每个轮次中首次使用您的计算机时，会出现 macOS 通知
 * **按应用批准**：Claude 只能控制您在当前会话中批准的应用。
 * **哨兵警告**：授予 shell、文件系统或系统设置访问权限的应用在您批准之前被标记。
 * **终端被排除在屏幕截图之外**：Claude 永远看不到您的终端窗口，因此您会话中的屏幕提示无法反馈到模型中。
-* **全局转义**：`Esc` 键从任何地方中止 computer use，并且按键被消耗，因此提示注入无法使用它来关闭对话框。
+* **全局转义**：您可以在任何位置按 `Esc` 来[停止正在运行的操作](#stop-at-any-time)。
 * **锁文件**：一次只有一个会话可以控制您的机器。
 
 ## 示例工作流
@@ -200,7 +198,7 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 
 服务器仅在符合条件的设置上出现。检查：
 
-* 您在 macOS 上。Computer use 在 CLI 中在 Linux 或 Windows 上不可用。在 Windows 上，改用 [Desktop 中的 computer use](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)。
+* 您使用的是 macOS 14 或更高版本。在 Windows 上，改用 [Desktop 中的 computer use](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)。
 * 您的套餐[包含 computer use](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。运行 `/status` 来确认您的订阅。
 * 您通过 claude.ai 进行身份验证。Computer use 不适用于第三方提供商，如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您仅通过第三方提供商访问 Claude，您需要单独的 claude.ai 账户来使用此功能。
 * 您在交互式会话中。Computer use 在使用 `-p` 标志的非交互式模式下不可用。

@@ -67,13 +67,13 @@ MCP 服务器可以根据您的需求以多种方式进行配置：
 HTTP 服务器是连接远程 MCP 服务器的推荐选项。这是基于云的服务中支持最广泛的传输方式。
 
 ```bash theme={null}
-# Basic syntax
+# 基本语法
 claude mcp add --transport http <name> <url>
 
-# Real example: Connect to Notion
+# 实际示例：连接到 Notion
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 
-# Example with Bearer token
+# 使用 Bearer 令牌的示例
 claude mcp add --transport http secure-api https://api.example.com/mcp \
   --header "Authorization: Bearer your-token"
 ```
@@ -99,13 +99,13 @@ claude mcp add --transport http secure-api https://api.example.com/mcp \
 在更早的版本上，或者要直接通过 SSE 连接，请改为传递 `--transport sse`：
 
 ```bash theme={null}
-# Basic syntax
+# 基本语法
 claude mcp add --transport sse <name> <url>
 
-# Real example: Connect to Asana
+# 实际示例：连接到 Asana
 claude mcp add --transport sse asana https://mcp.asana.com/sse
 
-# Example with authentication header
+# 使用身份验证标头的示例
 claude mcp add --transport sse private-api https://api.company.com/sse \
   --header "X-API-Key: your-key-here"
 ```
@@ -119,10 +119,10 @@ Claude Code 会在所启动服务器的环境中将 `CLAUDE_PROJECT_DIR` 设置�
 此变量设置在服务器的环境中，而不是 Claude Code 自身的环境中，因此在项目作用域的 `.mcp.json` 条目，或 `~/.claude.json` 中本地或用户作用域服务器条目的 `command` 或 `args` 中通过 `${VAR}` 展开引用它时，需要提供默认值，例如 `${CLAUDE_PROJECT_DIR:-.}`。插件提供的 MCP 配置会直接替换 `${CLAUDE_PROJECT_DIR}`，不需要默认值。
 
 ```bash theme={null}
-# Basic syntax
+# 基本语法
 claude mcp add [options] <name> -- <command> [args...]
 
-# Real example: Add Airtable server
+# 实际示例：添加 Airtable 服务器
 claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
   -- npx -y airtable-mcp-server
 ```
@@ -227,16 +227,16 @@ claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>
 配置完成后，您可以使用以下命令管理 MCP 服务器：
 
 ```bash theme={null}
-# List all configured servers
+# 列出所有已配置的服务器
 claude mcp list
 
-# Get details for a specific server
+# 获取特定服务器的详细信息
 claude mcp get notion
 
-# Remove a server
+# 移除服务器
 claude mcp remove notion
 
-# (within Claude Code) Check server status
+# （在 Claude Code 中）检查服务器状态
 /mcp
 ```
 
@@ -819,7 +819,7 @@ Claude Code 接受省略 `createdAt`、`lastUpdatedAt` 或 `ttlMs`，或将 `pol
 
 `claude mcp get` 会隐藏为插件的 stdio 或 WebSocket 服务器配置的值，因为它们可能携带凭据：
 
-* **stdio 服务器**：它会打印 `Command: stdio`、一个空的 `Args:` 行，并将每个环境变量打印为 `NAME=[REDACTED]`
+* **stdio 服务器**：它会打印 `Command: stdio`，并将每个环境变量打印为 `NAME=[REDACTED]`
 * **WebSocket 服务器**：它会打印 `URL: ws`，并将每个标头打印为 `<name>: [REDACTED]`，而 `claude mcp list` 会显示 `ws` 来代替 URL
 
 要查看插件配置了什么，请[在磁盘上找到插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-plugins-on-disk)并阅读其 `.mcp.json` 或 `plugin.json`。

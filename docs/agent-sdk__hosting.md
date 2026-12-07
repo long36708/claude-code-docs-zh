@@ -68,7 +68,7 @@ asyncio.run(main())
 
 这四种模式涵盖会话生命周期：容器相对于它所服务的会话的生存时间。关于容器运行的位置，[托管指南](https://github.com/anthropics/claude-cookbooks/blob/main/claude_agent_sdk/07_Hosting_the_agent.ipynb)提供了[可部署代码](https://github.com/anthropics/claude-cookbooks/tree/main/claude_agent_sdk/hosting)，用于本地 Docker、Modal 和 Kubernetes。在此选择会话模式，并从指南中选择部署目标。
 
-### Ephemeral sessions
+### 临时会话
 
 为每个用户任务创建一个容器，任务完成时销毁它。最适合一次性任务。用户可能仍然可以在任务完成时与 AI 交互，但一旦完成，容器就会被销毁。
 
@@ -105,7 +105,7 @@ asyncio.run(main())
 
 脚本在每条消息到达时打印它，包括一条结果消息，当任务在轮次限制内完成时，其 `subtype` 为 `success`。如果任务改为达到 20 轮限制，结果消息的 `subtype` 为 `error_max_turns`，`query()` 调用在产生它后会抛出错误，因此如果容器需要干净地退出，请将循环包装在 try 块中。有关错误子类型，请参阅[处理结果](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result)。
 
-### Long-running sessions
+### 长期运行的会话
 
 运行持久容器实例，通常每个容器托管多个 SDK 进程，以服务持续工作。最适合采取自主行动、提供内容或处理高容量消息流的代理。
 
@@ -118,7 +118,7 @@ asyncio.run(main())
 
 调整容器大小，使其能够在内存中容纳最大并发会话数。
 
-### Hybrid sessions
+### 混合会话
 
 从启动时的 [`SessionStore`](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage) 进行补充并将更新持久化回去的临时容器。最适合跨越许多交互但在交互之间处于空闲状态的会话。容器在空闲期间关闭，当用户返回时重新启动。
 
@@ -166,7 +166,7 @@ async def main():
 asyncio.run(main())
 ```
 
-### Multi-agent container
+### 多 Agent 容器
 
 在一个容器内运行多个 SDK 子进程。最适合必须紧密协作的代理，例如多代理模拟，其中代理在共享环境中相互交互。
 

@@ -890,8 +890,8 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | `/plugin install <plugin> --marketplace <source>` | `i` | 当您尚未添加时添加 `<source>` 处的市场，要求您首先确认，然后打开 plugin 的详细信息。请参阅 [在一个命令中添加市场和安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。需要 Claude Code v2.1.275 或更高版本 |
 | `/plugin manage` | | 打开 **Installed** 选项卡 |
 | `/plugin stats` | | 打开 **Stats** 选项卡，在 [`/skill-doctor`](https://code.claude.com/docs/zh-CN/skills#find-unused-skills) 可用的会话中。其他任何地方它在 **Discover** 选项卡上打开面板 |
-| `/plugin enable <plugin>` | | 在 plugin 处打开 **Installed** 选项卡并启用它 |
-| `/plugin disable <plugin>` | | 在 plugin 处打开 **Installed** 选项卡并禁用它 |
+| `/plugin enable <plugin>` | | 在 **Installed** 或 **Built-in** 选项卡上打开该插件并启用它 |
+| `/plugin disable <plugin>` | | 在 **Installed** 或 **Built-in** 选项卡上打开该插件并禁用它 |
 | `/plugin uninstall <plugin>` | | 在 plugin 处打开 **Installed** 选项卡并卸载它 |
 | `/plugin configure <plugin>` | `config` | 打开插件的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference) 对话框，或报告该插件未声明任何配置 |
 | `/plugin validate <path>` | | 打印与 `claude plugin validate` 相同的报告，内联 |
@@ -902,7 +902,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | `/plugin marketplace update [name]` | `market update` | 打开 **Marketplaces** 选项卡。使用名称，在那里刷新该市场 |
 | `/plugin marketplace remove [name]` | `market remove`、`market rm`、`marketplace rm` | 打开 **Marketplaces** 选项卡。使用名称，在那里删除该市场 |
 
-如果您在 `/plugin enable`、`disable`、`uninstall` 或 `configure` 中指定的插件不在 **Installed** 选项卡上，Claude Code 会打印一条以 `installed in this project` 结尾的消息。
+如果您对一个既不是内置插件、也不在 **Installed** 选项卡上的插件运行 `/plugin disable`、`uninstall` 或 `configure`，您会看到一条以 `installed in this project` 结尾的消息。
 
 ## /reload-plugins
 

@@ -453,7 +453,7 @@ Claude Code 会合并会话所加载的每个[设置作用域](https://code.clau
 
 #### 掩码环境变量
 
-要对环境变量进行掩码，请在其 `credentials.envVars` 条目上设置 `"mode": "mask"`。命令及其记录的任何日志都不会持有真实凭据，但其请求仍能通过身份验证。当同一变量在任何作用域中以 `deny` 列出时，`deny` 优先。
+要对环境变量进行掩码，请在其 `credentials.envVars` 条目上设置 `"mode": "mask"`。当同一变量在任何作用域中以 `deny` 列出时，`deny` 优先。
 
 下面的示例对两个令牌进行掩码。`GH_TOKEN` 仅在发往 `api.github.com` 的请求中被替换，而 `NPM_TOKEN` 没有 `injectHosts`，因此会在发往 `network.allowedDomains` 中每个主机的请求中被替换：
 

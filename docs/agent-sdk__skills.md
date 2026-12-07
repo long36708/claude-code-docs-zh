@@ -103,7 +103,7 @@ for await (const message of query({
 * **插件 skill**：`plugin:skill`
 * **`additionalDirectories` 或 `add_dirs` 中的名称冲突**：当这些目录之一中的 skill 与企业、个人或项目 skill，或与先前添加的目录中的 skill 名称冲突时，它会获得一个[带前缀的名称](https://code.claude.com/docs/zh-CN/skills.md#how-a-skill-gets-its-command-name)。请按该名称列出它。如果 `../api` 和 `../web` 中各有一个 `verify` skill，按此顺序添加，且没有其他 `verify` skill，则将它们列为 `verify` 和 `web:verify`。需要 Claude Code v2.1.309 或更高版本
 
-该列表仅接受确切的 skill 名称。如果一个条目不能作为确切名称工作，`query()` 会在会话开始前拒绝该列表。请参阅 [Invalid skill name error](#invalid-skill-name-error) 了解名称规则和每个 SDK 引发的错误。
+该列表仅接受确切的 skill 名称。如果一个条目不能作为确切名称工作，`query()` 会在会话开始前拒绝该列表。请参阅 [Invalid skill name 错误](#invalid-skill-name-error) 了解名称规则和每个 SDK 引发的错误。
 
 模型看不到未列出的 skill，Skill 工具会拒绝它们，而它们的文件保留在磁盘上，可通过 Read 和 Bash 访问。限制列表不会限制子代理或[按名称分派](#dispatch-commands-by-name)。
 
@@ -462,7 +462,7 @@ ls ~/.claude/skills/*/SKILL.md
 
 **检查描述**：确保它具体且包含相关关键字。请参阅 [Agent Skills 最佳实践](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#writing-effective-descriptions) 了解编写有效描述的指导。
 
-### Invalid skill name error
+### Invalid skill name 错误
 
 当你的 `skills` 列表中的名称不能作为确切 skill 名称工作时，`query()` 会在启动 Claude Code 进程前拒绝该列表。触发拒绝的名称包括：
 

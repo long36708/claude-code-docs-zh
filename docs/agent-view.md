@@ -912,11 +912,9 @@ Claude 会看到此通知并自行回复。如果阅读 Claude 的回复后您�
 * 在 48 小时内，会话显示为失败。附加或回复它，它会从其保存的对话重新启动。要继续被中断的工作，请向它发送一条回复，要求它继续。
 * 超过 48 小时，例如机器关闭数天后，会话显示为已停止，并显示 `ended while the background service was off`。
 
-  在该行上按 `Enter`，页脚会显示 `Press Enter again to resume this session (it ended while the background service was off), or ctrl+x to remove it.` 在同一行上再次按 `Enter` 来恢复其保存的对话。回复或 `claude attach <id>` 会在没有该页脚提示的情况下恢复它。
+  要恢复该会话保存的对话，请在该行上按 `Enter`，然后在页脚提示 `resume this session` 时再次按 `Enter`。您也可以回复该会话或运行 `claude attach <id>`。
 
 当[会话记录清理](https://code.claude.com/docs/zh-CN/settings-reference.md#cleanupperioddays)删除了已停止会话的保存对话时，Claude Code 拒绝打开该行：消息说没有可恢复的内容。`claude rm <id>` 会删除该行（除非 [Claude Code 拒绝删除](#what-deleting-a-session-removes)），`claude respawn <id>` 再次运行其原始提示词。请参阅[此会话的保存对话不再在磁盘上](https://code.claude.com/docs/zh-CN/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)。
-
-会话在睡眠中被保留，主管在唤醒时重新连接到它们。
 
 ### 打开会话说对话已经打开
 
@@ -932,7 +930,7 @@ Claude Code 保存您在被拒绝的尝试中输入的回复（以 `!` 或 `/` �
 当您打开一个[从另一个对话后台处理](#from-inside-a-session)的会话，且该会话在运行自己的轮次之前就已停止时，Claude Code 会恢复那个对话。如果 Claude Code 找不到该对话，则会拒绝打开该会话：
 
 * `claude attach` 打印 `This session has no saved transcript`。
-* Agent 视图在列表下方显示 `Press Enter again to restart this session fresh`。
+* Agent 视图在会话列表下方显示 `restart this session fresh` 提示。
 
 在同一行上再次按 `Enter` 来使用空对话重新启动会话，或从 shell 运行 `claude respawn <id>`。
 

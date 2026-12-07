@@ -207,7 +207,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 ### Traces（测试版）
 
-分布式跟踪导出跨度，将每个用户提示链接到它触发的 API 请求和工具执行，因此您可以在跟踪后端中将完整请求视为单个跟踪。
+分布式跟踪导出跨度，将用户提示词链接到它触发的 API 请求和工具执行。您可以在跟踪后端中将完整请求作为单个跟踪查看。
 
 跟踪默认关闭。要启用它，请同时设置 `CLAUDE_CODE_ENABLE_TELEMETRY=1` 和 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`，然后设置 `OTEL_TRACES_EXPORTER` 以选择跨度的发送位置。跟踪重用[常见 OTLP 配置](#common-configuration-variables)用于端点、协议、标头和 [mTLS](#mtls-authentication)。在具有托管设置的机器上，Claude Code [可能在启动时删除开发人员设置的按信号凭证和端点](#how-managed-settings-lock-the-otlp-destination)。
 
@@ -236,7 +236,9 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 #### 跨度层次结构
 
-每个用户提示启动一个 `claude_code.interaction` 根跨度。API 调用、工具调用和钩子执行被记录为其子级。工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在父级的 `claude_code.tool` 跨度下。
+启动一个轮次的用户提示词会打开一个 `claude_code.interaction` 根跨度。API 调用、工具调用和 hook 执行被记录为该跨度的子级。
+
+工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在父级的 `claude_code.tool` 跨度下。
 
 在 Code Mode 中，[来自代码的调用](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code)嵌套在 `REPL` 工具的 `claude_code.tool.execution` 跨度下。
 
@@ -660,7 +662,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 事件还额外包含以下属性。这些属性永远不会附加到指标上，因为它们会导致无界基数：
 
-* `prompt.id`：将某个用户提示词与其后直到下一个提示词为止的所有事件关联起来的 UUID。请参阅[事件关联属性](#event-correlation-attributes)。
+* `prompt.id`：将用户提示词与其后所有事件关联起来的 UUID，直到 Claude Code 清除或替换它为止。请参阅[事件关联属性](#event-correlation-attributes)。
 * `workspace.host_paths`：在桌面应用中选择的主机工作区目录，以字符串数组形式表示
 * `workflow.run_id`：以 `wf_` 为前缀的运行标识符，出现在属于某次 [Workflow](https://code.claude.com/docs/zh-CN/workflows.md) 工具运行的 Agent 所发出的 API 和工具事件上。按某个 `workflow.run_id` 筛选事件即可重建该次运行的 API 请求和工具结果。该标识符涵盖工作流脚本生成的 Agent，以及这些 Agent 继而生成的任何 Agent，例如 skill 调用。它与 Workflow 工具结果中报告的运行标识符一致。
 * `workflow.name`：工作流的名称，即其脚本的 `meta.name`，与 `workflow.run_id` 一同发出。当运行执行的是未经修改的内置脚本时，内置工作流名称按原样显示。用户编写的名称（包括内置脚本的编辑副本）会被替换为 `custom`，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`。
@@ -808,17 +810,17 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 
 #### 事件关联属性
 
-当用户提交提示词时，Claude Code 可能会进行多次 API 调用并运行多个工具。`prompt.id` 属性可让您将所有这些事件关联回触发它们的单个提示词。
+当用户提交提示词时，Claude Code 可能会进行多次 API 调用并运行多个工具。`prompt.id` 属性可让您将所有这些事件关联回触发它们的提示词。多个 `user_prompt` 事件可以携带相同的 `prompt.id`：[`delivery.mode`](#user-prompt-event) 设置为 `mid_turn` 的事件携带正在运行的[轮次](https://code.claude.com/docs/zh-CN/glossary.md#turn)的 `prompt.id`。
 
 | 属性 | 描述 |
 | - | - |
-| `prompt.id` | UUID v4 标识符，关联处理单个用户提示词期间产生的所有事件 |
+| `prompt.id` | UUID v4 标识符，关联在处理某个用户提示词期间产生的所有事件 |
 | `event.sequence` | 用于对事件排序的从 0 开始的计数器，按 Claude Code 进程计数，而不是按会话计数 |
-| `message.uuid` | 持久保存在会话记录（即 `~/.claude/projects/*/*.jsonl` 文件）中的消息的 UUID。出现在 `assistant_response`、`api_response_body` 和 `user_prompt` 上，但命令分派除外，因为命令分派可能产生零条或多条消息。在 `api_response_body` 上，以及在[不带 `tool_use_id`](#assistant-response-event) 的 `assistant_response` 事件上，这是响应的最后一个会话记录条目，下一轮次的 `parentUuid` 从该条目链接。在 `api_response_body` 上需要 Claude Code v2.1.274 或更高版本 |
+| `message.uuid` | 持久保存在会话记录（即 `~/.claude/projects/*/*.jsonl` 文件）中的消息 UUID。出现在 `assistant_response`、`api_response_body` 以及 [`user_prompt`](#user-prompt-event) 上，但命令分派除外，因为命令分派可能产生零条或多条消息。在 `api_response_body` 以及[不带 `tool_use_id`](#assistant-response-event) 的 `assistant_response` 事件上，这是该响应的最后一个会话记录条目，下一轮次的 `parentUuid` 从它链接。在 `api_response_body` 上需要 Claude Code v2.1.274 或更高版本 |
 | `request_id` | 服务器分配的 API 请求 ID，从 `request-id` 响应头读取，例如 `req_011...`。对于没有 `request-id` 头的响应（如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 上的响应），该值改为来自 `x-amzn-requestid` 头。当响应携带上述任一头时，出现在 `api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event) 和 [`tool_decision`](#tool-decision-event) 上。与 `llm_request` trace span 上的同名属性一致。`x-amzn-requestid` 来源需要 Claude Code v2.1.282 或更高版本 |
 | `client_request_id` | 客户端生成的 UUID，作为 `x-client-request-id` 请求头发送。在第一方 API 连接上出现在 `api_request` 和 `api_error` 上；在第三方提供商后端上以及请求通过非流式回退方式重试时不包含。它将请求与其响应配对，并且对于超时等从未产生服务器 `request_id` 的失败仍然可用。与 `llm_request` trace span 上的同名属性一致 |
 
-要追踪单个提示词触发的所有活动，请按特定的 `prompt.id` 值筛选事件。这将返回处理该提示词期间发生的 user\_prompt 事件、所有 api\_request 事件以及所有 tool\_result 事件。
+要跟踪某个提示词触发的所有活动，请按特定的 `prompt.id` 值过滤事件。这会返回在处理该提示词期间发生的 user\_prompt 事件、所有 api\_request 事件以及所有 tool\_result 事件。
 
 `event.sequence` 在每次 Claude Code 进程启动时从 0 开始，并在该进程的整个生命周期内递增。它在 `/clear`（会分配新的 `session.id`）之后仍会继续计数。如果您[在不分叉的情况下恢复会话](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#resume-or-fork-sessions)，该会话会保留其 `session.id`，但其 `event.sequence` 值取自恢复它的那个进程，因此在同一会话中，较晚的事件可能携带比较早事件更小的值，或者与之重复。要对会话的事件排序，请按 `event.timestamp` 排序，并使用 `event.sequence` 对时间戳相同的事件排序。
 
@@ -832,6 +834,8 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 
 在提交提示词时记录，包括 Claude Code 自行启动的轮次。
 
+`delivery.mode` 设置为 `mid_turn` 的事件记录的是 Claude Code 在某个[轮次](https://code.claude.com/docs/zh-CN/glossary.md#turn)期间从队列中取出的提示词，例如[在 Claude 运行工具调用时排队的消息](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)。它携带该轮次的 [`prompt.id`](#event-correlation-attributes)。如果您按 `prompt.id` 将 `user_prompt` 事件与其他事件连接，结果会针对每个 `mid_turn` 事件重复该轮次的行：请仅连接不带 `delivery.mode` 属性的 `user_prompt` 事件。
+
 **事件名称**：`claude_code.user_prompt`
 
 **属性**：
@@ -843,7 +847,8 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 * `prompt_length`：提示词的长度
 * `prompt`：提示词内容。默认脱敏。设置 `OTEL_LOG_USER_PROMPTS=1` 可包含该内容
 * `prompt_text`：与 `prompt` 的值相同，受相同的开关控制脱敏。将带点的属性名存储为嵌套对象的后端会将 `prompt.id` 读取为名为 `prompt` 的对象中的 `id`，并可能丢失提示词字符串。在这种后端中请改为读取 `prompt_text`。需要 Claude Code v2.1.287 或更高版本
-* `message.uuid`：生成的用户消息的 UUID，与持久保存的会话记录条目一致。命令分派时不包含，因为命令分派可能产生零条或多条消息。
+* `message.uuid`：生成的用户消息的 UUID，与持久保存的会话记录条目一致。在命令分派中不存在，因为命令分派可能产生零条或多条消息。对于 `mid_turn` 事件，请在会话记录的 `queued_command` 附件条目的 `attachment.source_uuid` 中查找此值。并非每个 `mid_turn` 事件都有这样的条目。
+* `delivery.mode`：当 Claude Code 在某个轮次期间从队列中取出该提示词时为 `"mid_turn"`。当该提示词启动了一个轮次时不设置。需要 Claude Code v2.1.324 或更高版本。
 * `command_name`：当提示词调用命令时的命令名称。内置和捆绑的命令名称（例如 `compact` 或 `debug`）按原样发出；别名（例如 `reset`）按输入的形式发出，而不是规范名称。自定义、插件和 MCP 命令名称会折叠为 `custom` 或 `mcp`，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`
 * `command_source`：存在命令时的命令来源：`builtin`、`custom` 或 `mcp`。插件提供的命令报告为 `custom`
 
@@ -903,7 +908,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
   * 对于 MCP 工具：包括 `mcp_server_name`、`mcp_tool_name`
   * 对于 Skill 工具：包括 `skill_name`
   * 对于 Agent 工具或旧版 Task 工具：包括 `subagent_type`
-* `tool_input`（当 `OTEL_LOG_TOOL_DETAILS=1` 时）：JSON 序列化的工具参数。超过 512 个字符的单个值会被截断，整个负载限制在约 4 K 个字符以内。适用于包括 MCP 工具在内的所有工具。
+* `tool_input`（当 `OTEL_LOG_TOOL_DETAILS=1` 时）：JSON 序列化的工具参数，包括 MCP 工具的参数。超过 512 个字符的值、深层嵌套和大型集合会被截断，完整负载的上限约为 4 K 个字符。在 v2.1.332 或更高版本上，`SendUserMessage` 和 Cowork 的 `mcp__cowork__send_user_message` 的 `message` 参数会显示为 `<N chars; not recorded>`，除非您[包含回复文本](#assistant-response-event)。
 
 #### API 请求事件
 
@@ -1719,12 +1724,14 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 
 ### 审计 MCP 活动
 
-要使用完整的调用详情捕获 MCP 服务器活动，启用日志导出器并设置 `OTEL_LOG_TOOL_DETAILS=1`。每个 MCP 操作然后产生结构化事件，携带服务器名称、工具名称和调用参数以及标准身份属性：
+要捕获带有调用详情的 MCP 服务器活动，请启用日志导出器并设置 `OTEL_LOG_TOOL_DETAILS=1`。
+
+之后，MCP 操作会产生结构化事件，除标准身份属性外，还携带服务器名称、工具名称和调用参数等详情：
 
 | 事件 | 它为 MCP 记录的内容 |
 | - | - |
 | `mcp_server_connection` | 服务器连接、断开连接和连接失败，带有 `server_name`、`transport_type`、`server_scope` 和错误详情 |
-| `tool_result` | 每个 MCP 工具调用，带有 `tool_name` 和 `mcp_server_scope`，包含 `mcp_server_name` 和 `mcp_tool_name` 的 `tool_parameters` 负载，以及包含调用参数的 `tool_input` 负载 |
+| `tool_result` | 未被中断而完成运行的 MCP 工具调用，带有 `tool_name` 和 `mcp_server_scope`，包含 `mcp_server_name` 和 `mcp_tool_name` 的 `tool_parameters` 负载，以及包含调用参数的 `tool_input` 负载 |
 | `tool_decision` | 调用是否被允许或拒绝，以及决策是来自配置、hook 还是用户，以及包含 `mcp_server_name` 和 `mcp_tool_name` 的 `tool_parameters` 负载 |
 
 没有 `OTEL_LOG_TOOL_DETAILS`，这些事件会丢弃识别详情：

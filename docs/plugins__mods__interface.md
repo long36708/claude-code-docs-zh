@@ -181,7 +181,7 @@ export function register(on) {
 
 窗格和条带在 mod 填充之前都是空的。选择一个选项卡，查看每个站点是什么以及如何在其中绘制：
 
-> [tab] Pane
+> [tab] 窗格
 >
 > 窗格在宽幅全屏终端中是会话记录旁边的侧边栏，在其他情况下是输入框上方的带边框区域。打开多个窗格时，每个窗格都会获得一个显示其标题的选项卡。
 >
@@ -189,7 +189,7 @@ export function register(on) {
 >
 > 要在您的窗格中绘制，请过滤 `{ component: 'Pane' }` 并检查 `e.requestId` 是否为您的 `id`。
 
-> [tab] Band above the prompt
+> [tab] 输入框上方的条带
 >
 > 条带是紧贴输入框上方的一条区域。在其中绘制的每个 mod 都拥有自己的一行，这些行按照 [mod 的运行顺序](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in)从顶部开始堆叠。
 >
@@ -1055,8 +1055,6 @@ Claude Code 仅在输入框为空且没有其他内容拥有键盘焦点时授�
 | Ctrl+X 然后按 Ctrl+A | 当有 mod 在条带中绘制时，将[条带折叠](#when-the-user-collapses-the-band)为一行，或再次展开它。这些按键在输入框拥有焦点时同样有效。 |
 | Esc | 将键盘焦点返回到输入框。使用 `closeOnEscape: true` 时，它还会关闭窗格。 |
 
-mod 无法将 Tab 或方向键绑定到其他任何功能，因此游戏使用 `w`、`a`、`s` 和 `d` 控制方向。
-
 #### 设置快捷键和初始焦点
 
 * **`hotkey`**：要让用户用一个键按下 `Button`，请为它指定一个 `hotkey`，值为一个数字或一个小写字母，如 `hotkey: 'a'`
@@ -1339,7 +1337,7 @@ onPress: () => update($, count, (value) => value + 1)
 
 ### 在 `/clear` 后再次加载保存的值
 
-如果您的 mod 在 `session.start` 时将保存的值从 `$.store` 复制到 `$.state`，它必须在 `/clear`、`/resume` 或 `/branch` 后再次复制。这些命令会将每个 `$.state` 值重置为其默认值，而 `session.start` 不会再次触发。[`classic.SessionStart`](https://code.claude.com/docs/zh-CN/plugins/mods/events#hook-the-settings-hook-events) 确实会在每个命令之后触发，`e.source` 设置为 `clear`、`resume` 或 `fork`，因此请在其上的 hook 中再次复制值。否则您的绘制会显示默认值，而保存 `$.state` 值的回调会用默认值覆盖您存储的内容。
+如果您的 mod 在 `session.start` 事件时将 `$.store` 值复制到 `$.state`，请在 [`classic.SessionStart`](https://code.claude.com/docs/zh-CN/plugins/mods/events#hook-the-settings-hook-events) hook 中再次复制该值。`/clear`、`/resume` 和 `/branch` 命令会将 `$.state` 值重置为其默认值，并触发 `classic.SessionStart` 事件。如果您省略该 hook，您的绘制会显示默认值，而保存 `$.state` 值的回调会覆盖您存储的内容。
 
 此代码从两个 hook 加载 `count`。它基于 `hello-tabs` 的 `$.state` 版本，其中 `count` 是原子，`update` 已被导入。将 `loadCount` 放在 `register` 上方，并将 `loadCount` 调用添加到您已有的 `session.start` hook。`classic.SessionStart` 也会在启动时和压缩后触发，而这些不会重置 `$.state`，因此对 `source` 的过滤将该 hook 限定于这三种重置：
 

@@ -1920,7 +1920,7 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 
 ### `sandbox.credentials.envVars`
 
-保护环境变量免受沙箱化命令访问。使用 `"mode": "deny"` 时，Claude Code 会从沙箱化命令的环境中移除该变量。使用 `"mode": "mask"` 时，沙箱化命令看到的是每会话的哨兵值，沙箱代理会在发往该条目 `injectHosts` 的出站请求中替换为真实值，因此 `gh` 和 `npm` 等工具可以继续进行身份验证，而无需持有真实凭据。
+防止沙箱命令访问环境变量。使用 `"mode": "deny"` 时，Claude Code 会从沙箱命令的环境中移除该变量。使用 `"mode": "mask"` 时，沙箱命令会看到每个会话的哨兵值，沙箱代理会在发往该条目 `injectHosts` 的出站请求中将其替换为真实值，因此 `gh` 和 `npm` 等工具可以继续进行身份验证。
 
 * **作用域**：[`Any file`](#scopes)。Claude Code 会丢弃来自项目 `.claude/settings.json` 和本地 `.claude/settings.local.json` 的 `mask` 条目。
 * **类型**：对象数组，每个对象包含 `name` 和值为 `"deny"` 或 `"mask"` 的 `mode`，外加可选的[环境变量掩码字段](#mask-fields-for-environment-variables)

@@ -78,7 +78,12 @@ Mod 使用您的权限运行，所以在安装之前，请了解它可以访问�
 
 Mod 不在沙箱中运行。如果您启用[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)，沙箱会隔离 Claude 运行的 Bash 命令，而 mod 启动的进程在沙箱之外运行。
 
-Mod 可以批准[许多工具调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)，而这些调用原本会被您的 `deny` 或 `ask` 规则或您的 `PreToolUse` hook 拦截，除非[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止这样做。加载守卫后，默认情况下用户的 mod 无法这样做。在本地终端会话中，如果 `/plugin` 的 **Installed** 选项卡上显示 `cc-plugin-sec-default`，则表示守卫已加载。
+Mod 可以批准[许多工具调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)，而这些调用原本会被您的 `deny` 或 `ask` 规则或您的 `PreToolUse` hook 拦截，除非[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止这样做。加载守卫后，默认情况下用户的 mod 无法这样做。
+
+要在 Claude Code v2.1.333 或更高版本上检查守卫，请启动本地终端会话，并在 `/plugin` 的 [**Built-in** 选项卡](#mods-built-into-claude-code)中搜索 `cc-plugin-sec-default` mod：
+
+* 如果 **Security default** 行带有勾选标记，则表示守卫已在该会话中加载。
+* 如果您没有看到该行，或该行显示 `off by your organization`，则表示守卫未在该会话中加载。
 
 ### 在安装 mod 之前列出它做什么
 
@@ -99,7 +104,7 @@ mod 默认处于打开状态。在终端中，请使用 Claude Code v2.1.287 或
 
 要关闭 mods，选择要停止多少个，以及停止多长时间。要重新打开它们，撤销相同的更改：
 
-* **一个 mod**：从[`/plugin` 中的**已安装**选项卡](https://code.claude.com/docs/zh-CN/plugins/install#manage-installed-plugins)禁用或卸载其插件
+* **一个 mod**：从[`/plugin` 中的 **Installed** 选项卡](https://code.claude.com/docs/zh-CN/plugins/install#manage-installed-plugins)禁用或卸载其插件
 * **您安装的所有 mod，仅限一个会话**：使用 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动 Claude Code，这也会禁用您的其他自定义项
 * **您安装的每个 mod，在每个会话中**：在 `~/.claude/settings.json` 中设置 [`"disableAllHooks": true`](https://code.claude.com/docs/zh-CN/settings-reference#disableallhooks)。您的设置 hook 和自定义状态栏也会停止。您的组织管理的内容继续运行。
 
@@ -137,10 +142,10 @@ first-mod/
 这是一个完整的 `register.js`。它统计 Claude 进行的工具调用次数，并在 Claude 工作时在微调器旁边显示计数，如 `Thinking · tool calls: 3…`。
 
 ```javascript hooks/register.js theme={null}
-// The count, shared by the two hooks below
+// 计数，由下面的两个 hook 共享
 let calls = 0
 
-// Claude Code calls this once when the mod loads
+// Claude Code 在 mod 加载时调用一次此函数
 export function register(on) {
   // Runs each time Claude is about to use a tool
   on('tool.call', async ($, e, next) => {
@@ -151,9 +156,9 @@ export function register(on) {
     return next(e)
   })
 
-  // Runs each time Claude Code draws the spinner
+  // 每次 Claude Code 绘制微调器时运行
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
-    // Keep Claude Code's spinner, with the count added after its word
+    // 保留 Claude Code 的微调器，并在其文字后添加计数
     return next({ ...e, props: { ...e.props, suffix: ' · tool calls: ' + calls + '…' } })
   })
 }
@@ -170,7 +175,7 @@ export function register(on) {
 
 ### Hook 可以对事件做什么
 
-Claude Code 在对事件采取行动之前运行您的 hook，因此由 hook 决定接下来会发生什么。它可以：
+当事件触发时，您的 hook 可以观察、重写或回答该事件：
 
 * **观察**：记录正在发生的事情并让其不变地继续，就像示例中的 `tool.call` hook 一样
 * **重写**：在事件继续之前更改事件，就像 `ui.render` hook 在向微调器添加计数时所做的那样
@@ -217,27 +222,27 @@ Mod、设置 hook、skill 和 MCP 服务器的功能有所重叠。此表说明�
 
 ## 内置于 Claude Code 的 Mods
 
-Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些，请在 Claude Code 输入框中运行 `/plugin` 并转到**已安装**选项卡，它在**内置**下列出这些 mod。您不能更新或卸载内置 mod。[`mods active` 行](#see-which-mods-a-session-loaded)不包含内置 mod。
+Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些，请在 Claude Code 输入框中运行 `/plugin` 并转到 **Built-in** 选项卡。在 v2.1.333 之前，请使用 **Installed** 选项卡。[`mods active` 行](#see-which-mods-a-session-loaded)不包含内置 mod。
 
-此表按 `/plugin` 显示的名称列出部分**内置**条目：
+此表按您可以在 **Built-in** 选项卡上搜索的名称列出部分内置 mod：
 
-| `/plugin` 中的名称 | 它做什么 | 它在哪里打开 | 如何关闭它 |
+| 名称 | 它做什么 | 它在哪里打开 | 如何关闭它 |
 | :- | :- | :- | :- |
 | `cc-plugin-agents-md` | 将 `AGENTS.md` 加载为项目指令 | 每个会话，除了[无法读取 `AGENTS.md` 的会话](https://code.claude.com/docs/zh-CN/memory#when-agents-md-support-is-unavailable) | 在 `/plugin` 中禁用它，或[选择哪些指令文件加载](https://code.claude.com/docs/zh-CN/memory.md#choose-which-instruction-files-load) |
 | `cc-plugin-diff` | 接管 [`/diff`](https://code.claude.com/docs/zh-CN/interactive-mode#review-changes-with-%2Fdiff) 并绘制其窗格 | 交互式终端会话 | 在 `/plugin` 中禁用它。`/diff` 保持，Claude Code 的内置版本的命令回答它。 |
 | `cc-plugin-plugin-authoring` | 给 Claude [`plugin-authoring` skill](https://code.claude.com/docs/zh-CN/plugins/mods/create#ask-claude-for-a-mod) 用于编写 mod | 除非 Anthropic 已远程关闭已安装的 mod | 在 `/plugin` 中禁用它 |
 | `cc-plugin-sec-default` | 保护您的组织管理的内容免受用户安装的 mods | [保护加载的地方](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default) | 您不能。管理员在托管设置中[设置顺序](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods) |
-| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | 无论 Claude Code 自己的分析在哪里打开 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
+| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | Claude Code 自己的分析处于开启状态的任何地方 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
 | `cc-plugin-you-should-know` | [You should know](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions)：一个侧边 Agent 在发现您可能错过的内容时，会在输入框上方显示一条注释 | 默认关闭，直到您[将其打开](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions) | 在 `/plugin` 中禁用它 |
 | `cc-plugin-easel` | 为 Claude 提供一个绘制图表的工具，并在 MCP 结果采用受支持的时间序列格式（例如 Prometheus 范围查询结果）时，自动在其下方绘制图表 | 满足其[要求](#check-the-charts-mod-requirements)的会话 | 在 `/plugin` 中禁用它。若只想停止自动图表，请在 `/config` 中关闭 **Auto charts**。 |
 
-对于不在表中的**内置**插件，请[在 `/plugin` 中打开其详细信息](https://code.claude.com/docs/zh-CN/plugins/install#manage-installed-plugins)，以了解它的作用。
+对于不在表中的 **Built-in** 插件，请[在 `/plugin` 中打开其详细信息](https://code.claude.com/docs/zh-CN/plugins/install#manage-installed-plugins)，以了解它的作用。
 
 停止已安装 mods 的设置和标志，例如 `disableAllHooks`、`--bare` 和 `--safe-mode`，不会停止内置 mods。
 
 ### 检查图表 mod 的要求
 
-如果 `cc-plugin-easel` 不在 `/plugin` 中，请检查其要求，其中包括：
+要检查图表 mod，请在 `/plugin` 的 **Built-in** 选项卡中搜索 `cc-plugin-easel`。在 v2.1.333 之前，请搜索 **Installed** 选项卡。如果没有找到匹配项，请检查诸如以下的要求：
 
 * **登录**：claude.ai 订阅
 * **版本**：Claude Code v2.1.321 或更高版本。Team 和 Enterprise 需要 v2.1.326 或更高版本。

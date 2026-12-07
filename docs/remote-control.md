@@ -244,7 +244,7 @@ VS Code 扩展和 Desktop 应用也有自动连接开关：
 
 ### 为项目设置默认 spawn 模式
 
-如果 `claude remote-control` 在启动时打印 `Spawn mode: <mode> (saved for this folder; press w to change)`，则表示服务器正在以之前为此项目保存的 spawn 模式启动。
+如果 `claude remote-control` 在启动时打印的 `Spawn mode` 行中带有 `saved for this folder`，则表示服务器正在以之前为此项目保存的 spawn 模式启动。
 
 保存的模式来自您在自己终端中做出的选择。如果 `claude remote-control` 在那里询问过 `Spawn mode for this project:`，Claude Code 会保留您的回答：`1` 表示 `same-dir`，`2` 表示 `worktree`。如果您在其运行时按了 `w`，Claude Code 会保留您切换到的模式，即使该次运行是使用 `--spawn same-dir` 或 `--spawn worktree` 启动的。
 
@@ -414,7 +414,7 @@ claude mcp login "claude.ai Slack" --no-browser
 
 ## 故障排除
 
-### "Remote Control disconnected" or "Can't reach"
+### "Remote Control disconnected" 或 "Can't reach"
 
 在 [claude.ai/code](https://claude.ai/code) 或 Desktop 应用中，**Remote Control disconnected** 或 **Can't reach** 消息表示您的浏览器或应用与您计算机上的 Claude Code 失去了联系。这两条消息都无法告诉您 Claude 或您正在查看的子代理是否仍在您的计算机上工作。在该计算机上，检查 Claude Code 所处的状态，并按照相应的步骤重新连接：
 

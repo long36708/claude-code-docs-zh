@@ -73,7 +73,7 @@
 
 将值替换为您的网关团队给您的值：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_BASE_URL=https://llm-gateway.example.com
@@ -119,7 +119,7 @@ Shell 导出仅适用于该终端会话和从它启动的程序。从 dock 或�
 
 使用在 shell 中导出的变量，向网关直接发送一个单令牌请求。这在您打开 Claude Code 之前确认 URL 和凭证有效，因此失败指向网关而不是您的配置。下面的命令读取 shell 变量，因此即使您也将值放在设置文件中，它们也需要[shell 导出](#set-as-shell-environment-variables)。
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > curl -sS -w '\n%{http_code}\n' -X POST "$ANTHROPIC_BASE_URL/v1/messages" \
@@ -274,7 +274,7 @@ options = ClaudeAgentOptions(
 
 某些网关使用除凭证外的自定义标头来路由或标记请求，例如租户标识符或路由密钥。要发送一个，请设置 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars)，每行一个 `Name: Value` 对。下面的示例添加了一个名为 `X-Org-Route` 的路由标头：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_CUSTOM_HEADERS="X-Org-Route: prod"
@@ -318,7 +318,7 @@ options = ClaudeAgentOptions(
 
 助手是任何将当前凭证打印到 stdout 的 shell 命令。Claude Code 通过您的系统 shell 运行它，因此在 Windows 上它可以是可执行文件或 PowerShell 调用。使命令仅打印凭证，不打印其他内容。在 Claude Code v2.1.227 或更高版本上，与密钥一起打印的横幅或日志行会使[助手失败](https://code.claude.com/docs/zh-CN/errors.md#your-apikeyhelper-script-is-failing)。编写脚本，使其可执行，并从您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中的 `apiKeyHelper` 引用它：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > 例如，从保管库读取的脚本：
 >
@@ -363,7 +363,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 要关闭该流量，请在与网关变量相同的 shell 导出或设置文件 `env` 块中设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
@@ -398,7 +398,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 当网关发出自己的凭证时，将 `AWS_BEARER_TOKEN_BEDROCK` 保留为未设置。如果您设置它，Claude Code 会将该 [Amazon Bedrock API 密钥](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#2-configure-aws-credentials)作为 `Authorization` 标头发送，而不是您的网关令牌，即使设置了 `CLAUDE_CODE_SKIP_BEDROCK_AUTH`。
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_BEDROCK_BASE_URL=https://llm-gateway.example.com/bedrock
@@ -418,7 +418,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 将项目 ID 和区域替换为您自己的值。Claude Code 在它发送到网关的每个请求的路径中包含两者：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_VERTEX_BASE_URL=https://llm-gateway.example.com/vertex
@@ -450,7 +450,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 对于注入自己的 `Authorization` 标头的网关，设置 `CLAUDE_CODE_SKIP_FOUNDRY_AUTH=1` 并将两个凭据变量都保留为未设置。Claude Code 然后发送没有 Azure 凭据的请求，并保留您提供的 `Authorization` 标头，例如通过 `ANTHROPIC_CUSTOM_HEADERS`。
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_FOUNDRY_BASE_URL=https://llm-gateway.example.com/foundry
@@ -470,7 +470,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 有关工作区 ID，请参阅 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > export ANTHROPIC_AWS_BASE_URL=https://llm-gateway.example.com/anthropic-aws

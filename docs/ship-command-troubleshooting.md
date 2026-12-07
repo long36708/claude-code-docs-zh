@@ -141,7 +141,7 @@
 | 原因 | 处理方法 |
 | :- | :- |
 | 会话处于 `bypassPermissions` 模式 | 按 `Shift+Tab` 切换到计划模式以外的权限模式 |
-| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 已开启 | 运行 `/rc`，然后选择 **Disconnect this session** |
+| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 已开启（在 v2.1.333 之前的版本中） | 运行 `/rc`，然后选择 **Disconnect this session** 选项 |
 | `this session runs in the background` | 在包含该分支的检出目录中打开一个新终端，运行 `claude`，然后在其中输入 `/steward` |
 | 关于某个 `on your PATH` 条目的消息，例如 `entry 2 of 9 on your PATH is empty (a stray colon)` | 在 shell 的配置文件中，以及 Claude Code 设置中任何设置了 `PATH` 的 `env` 块中，将该条目从 `PATH` 中移除，或将其写为完整路径。退出 Claude Code，从新终端重新启动它，然后输入 `/steward` |
 | `your PATH has a relative or empty entry` | 在 v2.1.331 之前，不带 Pull Request 编号的 `/ship` 会审查您的更改，但不会提交、推送或查找 Pull Request。从 `PATH` 中移除空条目或相对条目，例如末尾的 `:`（在 Windows 上为 `;`）。重新启动 `claude`，然后运行 `/ship` |
@@ -177,7 +177,7 @@
 | 原因 | 发生的情况 |
 | :- | :- |
 | `the watch was cancelled` 或 `its check-in was cancelled` | 您在提示符处或 Claude 工作时按了 `Esc` 或 `Ctrl+C`，或者在 `/tasks` 中停止了该任务。Claude 的消息将其在 Pull Request 上的工作称为 check-in。用于关闭 `/tasks` 列表的 `Esc` 不会停止正在运行的监视 |
-| `the watch couldn't go on` | Claude 的回复可能会给出原因。一个原因是该 Pull Request 的分支不再处于检出状态。请在您启动时所在的文件夹中检出该分支，然后重新启动监视 |
+| `the watch couldn't go on` | 输入该行给出的命令。如果监视没有启动，Claude 会说明原因 |
 | `a watch doesn't carry over when a session is resumed` | 运行监视的进程已结束，例如因为您关闭了终端。在 shell 中运行 `claude --continue` 会恢复对话，但不会恢复监视 |
 | `you moved to another session` | `/clear`、`/resume` 或 `/branch` 可能会导致这种情况 |
 | `another loop took its place` 或 `its check-ins were replaced` | 您启动了 `/loop` |
@@ -237,7 +237,7 @@
 
 | 消息 | 处理方法 |
 | :- | :- |
-| `Not loaded: a custom /ship` 或 `Not loaded: custom /ship, /steward` | 将其重命名，然后重新启动 Claude Code |
+| `Not loaded: your /ship`、`Not loaded: a custom /ship` 或 `Not loaded: custom /ship, /steward` | 重命名该自定义 skill 或命令，然后重新启动 Claude Code |
 | `Nothing started. A custom /ship isn't loaded`，或针对 `/steward` 的相同消息 | 要运行内置命令，请再次输入同一行。要运行自定义命令，请将其重命名，然后重新启动 Claude Code |
 
 请保持仓库中的 `.claude/skills/steward/SKILL.md` 原样，因为 PR Steward 和监视会将其作为指令读取。这两条消息都不会将此文件计算在内，因此提及 `/steward` 的消息指的是另一个 skill 或命令。

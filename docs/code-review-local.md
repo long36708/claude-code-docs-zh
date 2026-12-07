@@ -64,7 +64,9 @@
 
 * **编辑**：不使用 `--fix` 时，审查的指令仅要求 Claude 提供报告。使用 `--fix` 时，还会要求它将发现的问题修复应用到您的工作树。无论哪种情况，任何编辑都会经过您的权限模式。
 * **回退**：后台审查在会话的[检查点](https://code.claude.com/docs/zh-CN/checkpointing.md#subagent-edits-not-restored)之外应用其 `--fix` 编辑。在此之后，`/rewind` 只会恢复 Claude 此前已在您的对话中编辑过的文件。审查对其他文件的编辑会保留，因此请使用 git 撤销这些编辑。当审查[在前台运行](#run-in-the-foreground)时，它会在您自己的轮次中编辑工作树，因此 `/rewind` 会照常恢复其编辑。
-* **指令**：审查会遵循您的 `CLAUDE.md`，包括在非交互的 `-p` 运行中。它不会读取 `REVIEW.md`。该文件用于配置 GitHub Pull Request 上的托管 [Code Review 服务](https://code.claude.com/docs/zh-CN/code-review-customize.md#use-review-md-for-review-only-rules)。
+* **`CLAUDE.md`**：审查会遵循您的 `CLAUDE.md`，包括在非交互的 `-p` 运行中。
+* **根目录 `REVIEW.md`**：审查会遵循您的 `origin` 远程仓库默认分支中根目录的 [`REVIEW.md`](https://code.claude.com/docs/zh-CN/code-review-customize#use-review-md-for-review-only-rules)，以您最近一次 fetch 时的状态为准。需要 Claude Code v2.1.333 或更高版本。
+* **子目录 `REVIEW.md` 文件**：当您传入提交范围或省略[目标](#choose-what-to-review)时，审查还会遵循默认分支中[大多数](https://code.claude.com/docs/zh-CN/code-review-customize.md#when-a-subdirectory-review-md-doesnt-apply)包含已提交更改的子目录中的 `REVIEW.md` 文件。需要 Claude Code v2.1.334 或更高版本。
 
 ## 如何报告发现的问题
 

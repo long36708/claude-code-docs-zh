@@ -838,13 +838,13 @@ PowerShell 工具对它运行的命令应用相同的超时、后台化和输出
 
 > [!NOTE]
 >
-> 尽管名称如此，具有 `context: fork` 的技能不会在[当前对话的分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)中运行，这会将你迄今为止讨论的所有内容交给子代理。当任务依赖于该历史时，分叉对话而不是使用 `context: fork`。
+> 尽管名称如此，具有 `context: fork` 的技能不会在[当前对话的分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)中运行；对话分叉会将你迄今为止讨论的所有内容交给子代理。当任务依赖于该历史时，分叉对话而不是使用 `context: fork`。
 
 分叉的子代理在[后台](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)运行：它运行期间您可以继续工作，完成后其结果会出现在您的对话中。在 frontmatter 中设置 `background: false`，即可改为在调用 skill 的轮次中等待结果。
 
 Claude Code 也会等待结果，即使技能没有设置 `background: false`，在这些情况下：
 
-* 在非交互模式中，使用 `-p` 标志或 Agent SDK
+* 在 VS Code 扩展的聊天面板中、使用 `-p` 标志时，或使用 Agent SDK 时
 * 当您将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1` 时，这也会关闭其他后台任务功能
 * 当你在同一技能的早期调用仍在运行时调用分叉技能时
 * 当以该 skill 作为提示词的[会话范围定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)触发时

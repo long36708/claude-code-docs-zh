@@ -369,7 +369,7 @@ Grep 遵守 `.gitignore`，因此被 gitignore 的文件会被跳过。要搜索
 
 Claude Code 在检查搜索 `path` 是否存在之前决定 Grep 调用的权限。它仍然对 [工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories) 之外的缺失 `path` 运行读取权限检查，因此路径的权限提示并不意味着该路径存在。
 
-## LSP tool behavior
+## LSP 工具行为
 
 LSP tool 从运行的语言服务器为 Claude 提供代码智能。在每次文件编辑后，它会自动报告类型错误和警告，以便 Claude 可以在没有单独构建步骤的情况下修复问题。Claude 也可以直接调用它来导航代码：
 
@@ -593,8 +593,8 @@ Claude 将草稿加入队列后，您会在提示上方看到一张卡片，显�
 运行不带参数的 `/feedback` 来打开您的队列。它列出来自所有会话的每份排队草稿，包括您关闭或从未看到其卡片的草稿。选择一份草稿来打开它进行查看，您可以：
 
 * 编辑标题、区域和详情
-* 将 **Send transcript** 设置为 `yes` 或 `no`。当 Claude 将草稿加入队列的会话中的记录仍然可用时，它以 `yes` 开始，这会将该对话发送给 Anthropic；`no` 仅发送报告
-* 发送草稿、丢弃它或将其留在队列中以供稍后使用
+* 选择 **Send feedback, report only**，以省略 Claude 将草稿加入队列时所在的对话。如果您看到 **Send feedback with transcript** 选项，可以选择它，将 Claude Code 能够附加的该对话内容尽可能多地发送给 Anthropic。在 v2.1.332 之前的版本中，将 **Send transcript** 从 `yes` 更改为 `no` 以省略该对话
+* 丢弃草稿或将其留在队列中以供稍后使用
 
 要自己写一份报告，请按 `w` 打开标准反馈对话框。`/feedback` 后跟文本和 `/bug` 直接打开该对话框。
 
@@ -602,12 +602,12 @@ Claude 将草稿加入队列后，您会在提示上方看到一张卡片，显�
 
 当您发送草稿时，Claude Code 以与 `/feedback` 报告相同的方式提交它，具有相同的 [保留期](https://code.claude.com/docs/zh-CN/data-usage.md#feedback-using-the-%2Ffeedback-command)，并从您的机器中删除草稿。当您从卡片发送时，它显示 `✓ Sent`；当您从队列发送时，它关闭并显示收据 ID。
 
-报告包含：
+报告包含以下内容：
 
 * 您的标题、区域和详情
 * 环境信息，例如您的 Claude Code 版本、操作系统和模型
-* 最近 API 请求的 ID
-* 对话记录，当您在查看屏幕中将 **Send transcript** 保留为 `yes` 时。从卡片发送永远不包括记录
+* 元数据，例如草稿的会话 ID 和最近 API 请求的 ID
+* 对话的会话记录，前提是您在查看屏幕中包含了它，且 Claude Code 能够附加它。从卡片发送不包含会话记录
 
 Claude Code 在本地草稿中保留您的工作目录，以便它可以找到记录，并且不发送目录。
 

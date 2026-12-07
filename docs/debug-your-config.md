@@ -108,7 +108,7 @@
 
 在没有运行 Claude Code 会话的 shell 中，创建该目录并进入其中：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > mkdir -p ~/claude-clean/empty && cd ~/claude-clean/empty
@@ -125,7 +125,7 @@
 
 在同一个 shell 中，将 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 设置为一个新目录以替代 `~/.claude`，并传入 [`--setting-sources user`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 以关闭项目配置，例如 `.claude/settings.json`、`CLAUDE.md` 和 `.mcp.json`：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > 该变量仅对本次启动生效。
 >

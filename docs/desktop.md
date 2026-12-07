@@ -2571,7 +2571,9 @@ Code 选项卡中的[本地、云端和 SSH 会话](#environment-configuration)�
 
 ## 来自 CLI？
 
-如果您已经使用 Claude Code CLI，Desktop 运行相同的底层引擎，具有图形界面。您可以在同一机器上同时运行两者，甚至在同一项目上。每个维护单独的会话列表，您可以将 CLI 会话带入 Desktop。它们通过 CLAUDE.md 文件共享配置和项目记忆。
+如果您已经使用 Claude Code CLI，Desktop 运行相同的底层引擎，具有图形界面。您可以在同一机器上同时运行两者，甚至在同一项目上。每个维护单独的会话列表，您可以将 CLI 会话带入 Desktop。
+
+CLI 和 Desktop 通过 CLAUDE.md 文件共享配置和项目记忆。默认情况下，当您在计算机上的同一仓库或文件夹中工作时，您的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#storage-location)笔记也可在两者中使用。在 Windows 上，来自 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 会话的笔记与在 WSL 之外保存的笔记保持分开。
 
 要将 CLI 会话移动到 Desktop，请在终端中运行 `/desktop`。Claude Code 会保存您的会话，在桌面应用中打开它，然后退出。
 

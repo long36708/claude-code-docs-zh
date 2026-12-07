@@ -506,7 +506,7 @@ Claude Code 会将您最近的提示以及您标记为已知的主题保存在 `
 
 要关闭 You should know，可以使用以下任一方式：
 
-* 在 Claude Code 提示符处运行 `/plugin disable cc-plugin-you-should-know@builtin`，或在 `/plugin` 的 **Installed** 标签页中将其关闭
+* 在 Claude Code 提示符处运行 `/plugin disable cc-plugin-you-should-know@builtin`，或在 `/plugin` 的 [**Built-in** 标签页](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#mods-built-into-claude-code)中关闭该插件
 * 在未先打开 **Learn more** 的情况下对提示选择 **Dismiss** 后，在 `Dismissed.` 行上选择 **Turn off suggestions**，该行会在 20 秒后消失
 
 ## 表情符号速记代码
@@ -637,7 +637,7 @@ Claude Code 没有自己的单词列表：当您的检查器说一个单词拼�
 
 在 `/diff` 从 git 读取的更改中，子模块显示为单个条目，仅当它指向的提交发生更改时才会出现；对子模块内文件的编辑不会显示在那里。一旦 Claude 编辑了文件，面板和对话框还会提供每个轮次编辑的视图。这些轮次视图来自 Claude 的文件编辑而不是 git，因此 Claude 通过 shell 命令所做的更改仅显示在 `Current`（即工作树视图）下。
 
-### Diff panel
+### Diff 面板
 
 diff 面板列出了更改的文件及其添加和删除的行数，并在列表下方显示每个文件的 diff。Claude Code 在 Claude 编辑文件或运行 shell 命令时刷新它。要关闭面板，请再次运行 `/diff` 或单击其标题中的 `✕`。
 
@@ -662,7 +662,7 @@ diff 面板列出了更改的文件及其添加和删除的行数，并在列表
 
 在未完成的合并、rebase、cherry-pick 或 revert 期间，面板会继续显示它上次从 git 读取的更改，因此不会被该操作传入的更改填满。操作结束后，面板会在第一次刷新时更新，例如在 Claude 下次编辑文件时。
 
-### Diff dialog
+### Diff 对话框
 
 diff 对话框以带边框的区块形式在输入框上方打开，列出您更改的文件及其添加和删除的行数。它将这些文件与 `HEAD` 进行比较，或者与您上次为此仓库[在 diff 面板中选择](#diff-panel)的内容进行比较。
 

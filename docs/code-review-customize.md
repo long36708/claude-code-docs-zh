@@ -44,7 +44,7 @@ your-repo/
 
 > [!NOTE]
 >
-> Code Review 服务和本地 [`/code-review` 命令](https://code.claude.com/docs/zh-CN/code-review-local)是两个独立的工具，它们读取的文件不同。该服务会同时读取 `CLAUDE.md` 和 `REVIEW.md`。`/code-review` 命令在您自己机器上的 Claude Code 会话中运行，它读取您的 `CLAUDE.md` 文件，但不读取 `REVIEW.md`。请将希望在两处都生效的指导放在 `CLAUDE.md` 中，并将 `REVIEW.md` 留给 Pull Request 审查专用的规则。
+> 在 Claude Code v2.1.333 或更高版本中，本地 [`/code-review` 命令](https://code.claude.com/docs/zh-CN/code-review-local)也会遵循您的根目录 `REVIEW.md`。关于子目录文件，请参阅[审查读取和编辑的内容](https://code.claude.com/docs/zh-CN/code-review-local.md#what-the-review-reads-and-edits)。
 
 ### 子目录 REVIEW\.md 不适用的情况
 

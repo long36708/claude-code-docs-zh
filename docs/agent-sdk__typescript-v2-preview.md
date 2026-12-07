@@ -371,7 +371,7 @@ function unstable_v2_prompt(
 ): Promise<SDKResultMessage>;
 ```
 
-### SDKSession interface
+### SDKSession 接口
 
 ```typescript theme={null}
 interface SDKSession {

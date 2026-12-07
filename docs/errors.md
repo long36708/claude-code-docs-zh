@@ -534,7 +534,7 @@
 | `Plan not copied: The new session starts without a plan file.`（在 VS Code 中） | 如果需要该计划，请让 Claude 在新会话中重新编写。 |
 | VS Code 中的 `Cloud sessions are unavailable while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set` | 在 [claude.ai/code](https://claude.ai/code) 打开您的云端会话。 |
 | `A message is still queued` / `A /clear is still queued`（在 VS Code 中回退代码时） | 停止 Claude，然后按照消息的其余部分操作。 |
-| `Couldn’t load the diff view or code colors`（在 VS Code 中） | 点击某个 diff 重试，或重新加载窗口。 |
+| `Diffs didn’t load` / `Couldn’t load the diff view or code colors`，在 VS Code 中 | 点击某个 diff 重试，或重新加载窗口。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（在 VS Code 中） | 请在一分钟后重试。如果该消息反复出现，请在文件中写入 `{}`。 |
 | `Session was interrupted`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
 | `Claude Code on <host> stopped when its sign-in expired`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
@@ -840,9 +840,9 @@ API Error: The response stream was malformed. The response above may be incomple
 
 **应该做什么：**
 
-* 在交互式会话中，阅读屏幕上剩余的响应：Claude Code 保留 Claude 在错误前完成的每个块，但当轮次结束时丢弃中断的最后块，因此最后的句子或工具调用可能会丢失。回复 `continue` 以让 Claude 从其最后完成的块继续。
+* 在交互式会话中，回复 `continue`。
 * 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)（`-p`）中：
-  * 使用默认文本输出，Claude Code 打印它仍然从轮次早期保留的最后完成的文本块，然后是此消息。当它不保留任何内容时，Claude Code 仅打印此消息，例如因为 Claude Code 在轮次中间压缩了对话并清除了该文本。在 v2.1.219 之前，Claude Code 仅在 `-p` 文本输出中打印此消息并丢弃它已经生成的响应。
+  * 使用默认文本输出，Claude Code 打印它仍然从轮次早期保留的最后一个文本块，然后是此消息。当它不保留任何内容时，Claude Code 仅打印此消息，例如因为 Claude Code 在轮次中间压缩了对话并清除了该文本。在 v2.1.219 之前，Claude Code 仅在 `-p` 文本输出中打印此消息并丢弃它已经生成的响应。
   * 使用 `--output-format json` 或 `stream-json`，Claude Code 在 `result` 字段中报告此消息。
   * 一旦连接稳定，要继续该轮次，请恢复会话并按照[继续对话](https://code.claude.com/docs/zh-CN/headless.md#continue-conversations)中的说明发送 `continue`。
 
@@ -1193,7 +1193,7 @@ Credit balance too low · Add funds: https://platform.claude.com/settings/billin
 Could not update your spend limit: <reason from the server>
 ```
 
-当服务器解释拒绝时，消息以该原因结尾，重试相同的值会再次失败。当失败没有服务器提供的原因时，例如连接断开，消息读作 `Could not update your spend limit. Press Enter to retry.` 并且重试可能成功。在 v2.1.216 之前，Claude Code 为每个失败显示通用形式。
+如果某个失败（例如连接断开）没有附带服务器提供的原因，您会看到通用的 `Could not update your spend limit` 消息。在 v2.1.216 之前，Claude Code 为每个失败显示通用形式。
 
 如果您删除该限制，在 v2.1.327 或更高版本上，通用形式以 `Could not remove your spend limit` 开头。
 
@@ -5623,8 +5623,6 @@ This session is isolated in the worktree /path/to/worktree, but this command eva
 ```text theme={null}
 This session has no saved transcript — it was stopped before its first response finished. If it was backgrounded from another conversation, that one is still intact; `claude respawn <id>` starts this one fresh.
 ```
-
-在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 中打开同一会话的行时，列表下方会改为显示 `Press Enter again to restart this session fresh`，在该行上再次按 `Enter` 会以空对话重新启动该会话。
 
 **解决方法：**
 

@@ -129,7 +129,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `false` | present | none | `plugin.json` 是清单，与 `true` 相同 |
 | `false` | present | one or more | 冲突。插件加载失败，错误为 `Plugin <name> has conflicting manifests: both plugin.json and marketplace entry specify components` |
 
-## Plugin sources
+## 插件源
 
 一个插件条目的 `source` 说明 Claude Code 从哪里获取该插件。它要么是一个相对路径字符串，要么是一个对象，其自身的 `source` 键命名类型，所以一个条目看起来像 `"source": { "source": "github", "repo": "your-org/formatter" }`。
 
@@ -156,7 +156,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 有关每种类型如何获取、缓存和版本化的信息，请参阅 [Plugin loading reference](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
 
-### Relative path plugin source
+### 相对路径插件源
 
 路径从 marketplace 根目录解析。`./plugins/formatter` 是 `<root>/plugins/formatter`，即使 marketplace 文件在 `<root>/.claude-plugin/` 中。
 
@@ -172,7 +172,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 * **`url`**：Claude Code 仅获取 `marketplace.json`，所以相对路径无法解析。给每个插件一个对象源，如 `github` 或 `git-subdir`。
 * **`settings`**：相对路径被直接拒绝。
 
-#### Git submodules in the marketplace repository
+#### 市场仓库中的 Git 子模块
 
 当 Claude Code 克隆市场仓库时，它只获取包含插件文件的 git 子模块。需要 Claude Code v2.1.295 或更高版本。
 
@@ -202,7 +202,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 要将插件未使用的子模块排除在克隆之外，请参阅[将未使用的子模块排除在克隆之外](https://code.claude.com/docs/zh-CN/plugins/create-marketplace.md#keep-unused-submodules-out-of-the-clone)。
 
-#### Bare names under pluginRoot
+#### pluginRoot 下的裸名
 
 裸名是一个没有 `/` 的单个目录名，如 `"formatter"`。要写裸名而不是 `./` 路径，设置 [`metadata.pluginRoot`](#top-level-fields) 为它们解析的目录。使用 `"pluginRoot": "./plugins"`，`"source": "formatter"` 解析为 `./plugins/formatter`。
 
@@ -212,7 +212,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 * 它对已经以 `./` 开头的源没有影响。
 * 包含 `/` 的源，如 `team-a/formatter`，不是裸名，仍然需要 `./` 前缀。
 
-### github plugin source
+### github 插件源
 
 `repo` 采用 `owner/repo` 格式。`ref` 和 `sha` 是可选的。
 
@@ -228,7 +228,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 }
 ```
 
-### url plugin source
+### url 插件源
 
 `url` 是一个完整的 git URL：`https://`、`http://`、`file://` 或 `git@`。不需要 `.git` 后缀，所以 Azure DevOps 和 AWS CodeCommit URL 可以按原样工作。此类型不采用 `owner/repo` 简写。
 
@@ -243,7 +243,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 }
 ```
 
-### git-subdir plugin source
+### git-subdir 插件源
 
 `url` 接受完整的 git URL 或 GitHub `owner/repo` 简写。`path` 是保存插件的子目录，Claude Code 仅检出该子目录。通过 `https` 或 SSH URL 时，Claude Code 会向服务器请求部分克隆，因此从支持部分克隆的主机获取时，大型 monorepo 中的插件无需下载仓库的其余部分即可安装。
 
@@ -258,7 +258,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 }
 ```
 
-### npm plugin source
+### npm 插件源
 
 一个 `npm` 源采用这些字段：
 
@@ -288,7 +288,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 }
 ```
 
-### archive plugin source
+### archive 插件源
 
 `url` 必须使用 `https://`，不能指向环回、链接本地或云元数据主机。有关下载的大小、超时、重定向和提取限制，请参阅[保持在托管文件的下载限制内](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#stay-within-the-download-limits-for-hosted-files)。
 
@@ -307,7 +307,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 }
 ```
 
-### command plugin source
+### command 插件源
 
 当安装在用户机器上的工具生成插件目录时，使用 `command` 源，如一个为用户选择的工具链呈现其插件的 IDE。Claude Code 在用户安装或更新插件时运行该命令，并[每个会话再运行一次](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-a-command-source-re-runs)，所以用户无需重新安装就能获得工具的更改输出。
 
@@ -315,7 +315,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 
 * `command`：一个 shell 命令，打印插件目录的绝对路径作为一行并退出 0。Claude Code 在运行前向用户显示整个字符串以供审查。将其写为可打印的 ASCII，最多 500 个字符，没有四个或更多空格的连续。
 * `timeout`：从 1 到 600 的整数秒数。默认为 60。
-* `mode`：`copy`（默认）或 `link`。参见 [Copy mode and link mode](#copy-mode-and-link-mode)。
+* `mode`：`copy`（默认）或 `link`。参见 [复制模式和链接模式](#copy-mode-and-link-mode)。
 
 ```json theme={null}
 {
@@ -328,9 +328,9 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 }
 ```
 
-有关用户如何接受命令的信息，请参阅 [Install from your shell](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-your-shell)。有关你更改它后用户看到的内容，请参阅 [Change the command of a command source](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#change-the-command-of-a-command-source)。管理员使用 [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) 关闭命令源。
+有关用户如何接受命令的信息，请参阅 [从 shell 安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-your-shell)。有关你更改它后用户看到的内容，请参阅 [更改命令源的命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#change-the-command-of-a-command-source)。管理员使用 [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) 关闭命令源。
 
-#### What the command must do
+#### 命令必须执行的操作
 
 编写命令以满足这些要求：
 
@@ -338,7 +338,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 * **输出**：在 stdout 上打印恰好一行，插件目录的绝对路径，并在 `timeout` 秒内退出 0。
 * **目录内容**：该目录在命令退出时保存完整的插件。路径可能因运行而异。
 
-#### Output that fails the install or update
+#### 导致安装或更新失败的输出
 
 当命令退出非零、运行时间超过 `timeout` 或打印除一个绝对路径之外的任何内容时，安装或更新失败。当打印的目录是以下之一时，它也会失败：
 
@@ -347,7 +347,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 * **网络路径**：在 Windows 上，打印的路径是 UNC 路径。
 * **太大而无法复制**：在复制模式下，目录大于 256 MiB 或有超过 20,000 个条目。
 
-#### Copy mode and link mode
+#### 复制模式和链接模式
 
 `mode` 决定 Claude Code 是复制打印的目录还是就地使用它：
 
@@ -490,7 +490,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 | `Claude Code cannot install plugin "x". Each part of a plugin id (plugin@marketplace) may use only the letters a-z and A-Z, digits, ".", "_" and "-", and must start with a letter or digit. Change this entry's "name".` | 错误 | `plugins[i].name` |
 | `Duplicate plugin name "x" found in marketplace` | 错误 | 两个条目共享一个 `name` |
 | `Must be a version range such as ">=2.1.0"; got "<value>". It will be ignored at load time.` | 错误 | `plugins[i].engines.claude-code` |
-| `plugins.i.source: Invalid input` | 错误 | 该条目的 `source` 与任何类型都不匹配。请参阅 [Invalid input on a source](#invalid-input-on-a-source) |
+| `plugins.i.source: Invalid input` | 错误 | 该条目的 `source` 与任何类型都不匹配。请参阅 [源上的 Invalid input](#invalid-input-on-a-source) |
 | `plugins.i.source: Invalid string: must start with "./"` | 错误 | 缺少开头 `./` 的相对路径 `source`。在 v2.1.285 之前，此错误会改为打印 `Invalid input` |
 | `plugins[i].source: Path contains "..": <path>` | 错误 | 转义 marketplace 根目录的相对 `source` |
 | `source.source: 'unsupported' is a parse-time placeholder and cannot be authored` | 错误 | `plugins[i].source` |
@@ -513,12 +513,12 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 | `Marketplace name "x" is not accepted by Claude Desktop (letters, digits, ".", "_", "-"; must start alphanumeric; max 128 chars)` | 警告 | `name`。Claude Desktop 拒绝该 marketplace |
 | `Plugin name "x" is not accepted by Claude Desktop (letters, digits, ".", "_", "-"; must start alphanumeric; max 128 chars)` | 警告 | `plugins[i].name`。Claude Desktop 删除该条目 |
 
-### Invalid input on a source
+### 源上的 Invalid input
 
 `source` 上的 `Invalid input` 意味着该对象与任何源类型都不匹配。检查这些原因：
 
 * 包含 `..` 的 `npm` `package`
-* 不是 [plugin sources](#plugin-sources) 之一的 `source` 类型
+* 不是 [插件源](#plugin-sources) 之一的 `source` 类型
 * 已知类型缺少必需字段或字段类型错误，例如没有 `repo` 的 `github`
 
 不以 `./` 开头的相对路径（`"."` 或 [`metadata.pluginRoot` 下的裸名称](#relative-path-plugin-source) 除外）会失败并显示 `Invalid string: must start with "./"`。在 v2.1.285 之前，它会像上述原因一样打印 `Invalid input`。

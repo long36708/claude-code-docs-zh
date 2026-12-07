@@ -687,9 +687,15 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 Claude Code 按此顺序解析会话的 effort 级别，采用首先适用的：
 
 1. [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
+
 2. 您在会话中选择的级别，例如通过 `/effort`、`/model` 选择器或 [`applyFlagSettings()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#applyflagsettings)
+
 3. 使用 `--effort` 启动
+
 4. 您的设置：您为模型保存的级别或 [`effortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#effortlevel) 键，在 [`modelSettings`](https://code.claude.com/docs/zh-CN/settings-reference#modelsettings) 中说明它们之间和跨设置文件的优先级
+
+   如果 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 启用了 [**Always start with the default model and effort level**](https://claude.ai/admin-settings/models) 设置，则其设置的任何默认级别都会覆盖用户、项目和本地设置中的级别。该级别仅适用于[组织默认模型](#organization-default-model)。
+
 5. 模型的默认 effort：Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 默认为 `medium`，Opus 4.7 默认为 `xhigh`。[effort 级别表](#adjust-effort-level)中的其他模型默认为 `high`。如果您的组织为其[组织默认模型](#organization-default-model)设置了默认 effort 级别，则当您运行该模型时，该级别即为默认值。
 
 自动模型回退后适用的级别，请参阅[回退后的 effort 级别](#effort-level-after-a-fallback)。关于子代理和队友，请参阅[子代理和队友的 effort 级别](#effort-level-of-subagents-and-teammates)。
@@ -698,7 +704,7 @@ Claude Code 按此顺序解析会话的 effort 级别，采用首先适用的：
 
 当您在机器上的交互式会话中设置 `low`、`medium`、`high` 或 `xhigh` 时，您通过如何确认它来选择它持续多长时间：
 
-* 在 `/effort` 滑块或 `/model` 选择器中使用 `Enter`，或在 `/effort` 后键入的级别：将级别保存为您的默认值并在后续会话中应用它
+* 在 `/effort` 滑块或 `/model` 选择器中使用 `Enter`，或在 `/effort` 后键入的级别：将级别保存为您的默认值
 * 在 `/effort` 滑块或 `/model` 选择器中的 `s`：仅将级别应用于此会话。需要 Claude Code v2.1.257 或更高版本
 
 Claude Code 在用户设置中的 [`modelSettings`](https://code.claude.com/docs/zh-CN/settings-reference#modelsettings) 键下按模型保存级别，因此每个模型保持其自己的保存级别。

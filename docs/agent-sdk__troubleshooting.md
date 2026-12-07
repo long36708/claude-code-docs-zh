@@ -214,7 +214,7 @@ Claude 会在没有该图像的情况下作答。请检查每个图像块是否�
 
 ## 结构化输出
 
-### structured\_output is None but the result says success
+### structured\_output 为 None 但结果显示 success
 
 结果消息可以以 `subtype: "success"` 结尾，而在 Python 中 `structured_output` 是 `None` 或在 TypeScript 中是 `undefined`。运行完成，但不存在经过验证的输出。
 

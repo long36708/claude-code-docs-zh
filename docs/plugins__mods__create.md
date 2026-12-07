@@ -98,7 +98,7 @@ first-mod/
 
 创建保存文件的两个目录：
 
-> [tab] Bash or Zsh
+> [tab] Bash 或 Zsh
 >
 > ```bash theme={null}
 > mkdir -p first-mod/.claude-plugin first-mod/hooks

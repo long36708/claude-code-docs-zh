@@ -339,9 +339,9 @@ This session is still open somewhere else. Using it in two places at once can mi
 
 点击 Claude Code 面板顶部的 **Session history** 按钮。
 
-**2. 选择 Web 标签页**
+**2. 选择 Cloud 标签页**
 
-对话框会显示两个标签页：Local 和 Web。点击 **Web** 即可查看来自 claude.ai 的会话。
+点击 **Cloud** 标签页即可查看来自 claude.ai 的会话。在 v2.1.333 之前，请点击 **Web** 标签页。
 
 **3. 选择要恢复的会话**
 
@@ -349,11 +349,11 @@ This session is still open somewhere else. Using it in two places at once can mi
 
 > [!NOTE]
 >
-> 当您打开的文件夹是 GitHub 仓库时，Web 标签页仅显示来自该仓库的会话。
+> 当您打开的文件夹是 GitHub 仓库时，Cloud 标签页仅显示来自该仓库的会话。
 >
 > 当您恢复云端会话时，扩展会下载对话历史记录的副本；所做的更改不会同步回 claude.ai。
 
-Web 标签页还会列出您的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话。如果您点击的会话是在您当前打开的文件夹中运行的，扩展会直接打开该本地对话，而不是下载副本。如果已有标签页显示该对话，扩展会聚焦到该标签页。如果扩展无法排除另一个 Claude 进程正打开该对话的可能性，您将得到一份下载的副本。
+Cloud 标签页还会列出您的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话。如果您点击的 Remote Control 会话是在您当前打开的文件夹中运行的，则会打开该本地对话；如果它已有标签页，则在该现有标签页中打开。如果另一个 Claude 进程可能正打开该对话，您看到的将改为一份下载的副本。
 
 如果对话的任何部分下载失败，会显示错误且不会保存副本。再次选择该会话即可重试。如果您选择的会话尚无可下载的对话，错误信息会告诉您应改为在何处继续该会话。
 
@@ -510,9 +510,7 @@ VS Code 扩展提供了一个图形界面，用于安装和管理[插件](https:
 
 ### 安装插件
 
-插件对话框显示两个标签页：**Plugins** 和 **Marketplaces**。
-
-在 Plugins 标签页中：
+如需安装插件或启用、关闭插件，请使用 **Plugins** 标签页：
 
 * **已安装的插件**显示在顶部，并带有用于启用或禁用它们的切换开关。
   * 如果您关闭了项目共享的 `.claude/settings.json` 中启用的插件，扩展会先进行询问：**Disable for me** 仅为您关闭该插件，而 **Disable for everyone** 会修改共享文件。
@@ -844,7 +842,7 @@ VS Code 从您的用户设置中读取 `initialPermissionMode`，并忽略工作
 
 在 `~/.claude/settings.json` 的 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 块中设置提供商变量（例如 `CLAUDE_CODE_USE_FOUNDRY`），以便 VS Code 扩展和 CLI 共享这些变量。
 
-使用第三方提供商时，扩展不提供需要 claude.ai 账户的功能，例如计划用量条、[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)以及用于[云端会话](#resume-cloud-sessions-from-claude-ai)的 Web 标签页。有关使用这些登录方式时 Account & usage 对话框显示的内容，请参阅[查看账户和用量](#check-account-and-usage)。
+使用第三方提供商时，扩展不提供需要 claude.ai 账户的功能，例如计划用量条、[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)以及用于[云端会话](#resume-cloud-sessions-from-claude-ai)的 Cloud 标签页。有关使用这些登录方式时 Account & usage 对话框显示的内容，请参阅[查看账户和用量](#check-account-and-usage)。
 
 之前通过 `/login` 遗留的 claude.ai 登录将保持未使用状态：扩展不会在任何请求中发送它。
 
@@ -1020,8 +1018,9 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 | `Login is managed by your organization and must be completed in the terminal.` | [登录到 Claude apps 网关](#sign-in-to-a-claude-apps-gateway) |
 | 云提供商凭据在终端中有效，但在扩展中无效 | [Bedrock、Agent Platform 或 Foundry 凭据未加载](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `SSL certificate verification failed` 或 `Self-signed certificate detected` | [SSL 证书错误](https://code.claude.com/docs/zh-CN/errors.md#ssl-certificate-errors) |
-| 在代理后方出现 `Dictation error: Couldn’t connect to the speech service` | [在执行 TLS 检查的代理后方，听写或 Web 标签页失败](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
-| `Dictation error: WebSocket error:` 后跟证书错误（例如 `unable to get local issuer certificate`），或 Web 标签页上出现 `Remote server is not connected` | [在执行 TLS 检查的代理后方，听写或 Web 标签页失败](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| 在代理后方出现 `Dictation error: Couldn’t connect to the speech service` | [在执行 TLS 检查的代理后方，听写或 Cloud 标签页失败](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| `Dictation error: WebSocket error:` 后跟证书错误（例如 `unable to get local issuer certificate`） | [在执行 TLS 检查的代理后方，听写或 Cloud 标签页失败](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
+| 在代理后方的 Cloud 标签页上出现：`Cloud sessions could not be loaded` / `Cloud sessions could not be read right now` / `Your organization's policy could not be checked` / `Couldn’t load cloud sessions` / `Remote server is not connected` | [在执行 TLS 检查的代理后方，听写或 Cloud 标签页失败](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
 | `Claude Code process exited with code 1` 或其他代码 | [Claude Code process exited with code N](https://code.claude.com/docs/zh-CN/errors.md#claude-code-process-exited-with-code-n) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` / `Subprocess initialization did not complete within 60000ms` | [Subprocess initialization did not complete within 60000ms](https://code.claude.com/docs/zh-CN/errors.md#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Could not locate the Claude CLI on PATH` | [Could not locate the Claude CLI on PATH](https://code.claude.com/docs/zh-CN/errors.md#could-not-locate-the-claude-cli-on-path) |
@@ -1130,15 +1129,12 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 * **该公式过大**：长度超过 8,192 个字符的公式，或排版输出会远大于其 TeX 源文本的公式，会按原样显示。请让 Claude 将其拆分为多个较小的公式，或以更紧凑的方式书写。
 * **该公式位于大量数学公式之后**：在回复的同一文本块中，面板会按顺序排版公式，直至达到上限。超出上限的后续公式会按原样显示。请让 Claude 单独再次发送您需要的公式。
 
-### 在执行 TLS 检查的代理后方，听写或 Web 标签页失败
+### 在执行 TLS 检查的代理后方，听写或 Cloud 标签页失败
 
-当听写或 Web 标签页因证书错误（例如 `unable to get local issuer certificate`）而失败时，请在 `~/.claude/settings.json` 的 `env` 块中设置 [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/zh-CN/network-config#custom-ca-certificates)。将其设置为包含代理根 CA 证书的 PEM 文件的路径，该文件可向您的 IT 团队索取。该失败会显示在麦克风按钮或 Web 标签页上，或显示在日志中：
+当听写或 Cloud 标签页在执行 TLS 检查的代理后方失败时，请在 `~/.claude/settings.json` 的 `env` 块中设置 [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/zh-CN/network-config#custom-ca-certificates) 变量。将该变量设置为包含代理根 CA 证书的 PEM 文件的路径，该文件可向您的 IT 团队索取。请检查麦克风按钮、Cloud 标签页或日志中是否出现以下消息之一：
 
-* **听写**：麦克风按钮会显示 `Dictation error: Couldn’t connect to the speech service`。要查找证书错误，请从命令面板运行 **Claude Code: Show Logs**，并在输出中搜索 `Speech-to-text error`。在最新的匹配行中查看 `Speech-to-text error` 之后的错误文本。在 v2.1.336 之前，该按钮会显示 `Dictation error: WebSocket error:`，后跟错误文本。
-* **Web 标签页**：列出[云端会话](#resume-cloud-sessions-from-claude-ai)的标签页会显示 `Remote server is not connected`，但不显示错误文本。要在日志中查看错误文本：
-  1. 从[命令面板](#vs-code-commands-and-shortcuts)运行 **Claude Code: Show Logs**，打开 `Claude VSCode` 输出频道。
-  2. 点击该标签页上的 **Reconnect**，等待其不再显示 `Connecting…`。
-  3. 在该频道中搜索 `Error fetching remote sessions:` 或 `Failed to fetch organization UUID:`，然后在最新的匹配行中查看该前缀之后的错误文本。
+* **听写**：麦克风按钮显示 `Dictation error: Couldn’t connect to the speech service`。从[命令面板](#vs-code-commands-and-shortcuts)运行 **Claude Code: Show Logs**，并在输出中搜索 `Speech-to-text error`。如果最新的匹配行显示证书错误（例如 `unable to get local issuer certificate`），请添加代理的 CA 证书。在 v2.1.336 之前，该按钮会显示 `Dictation error: WebSocket error:`，后跟错误文本。
+* **[Cloud 标签页](#resume-cloud-sessions-from-claude-ai)**：您会看到诸如 `Cloud sessions could not be loaded`、`Cloud sessions could not be read right now` 或 `Your organization's policy could not be checked` 之类的消息。
 * **日志警告**：提及 `an authority that Claude Code does not trust` 的警告表示出现了证书错误。在执行 TLS 检查的代理后方，请在 `~/.claude/settings.json` 的 `env` 中设置 `NODE_EXTRA_CA_CERTS`。v2.1.309 之前的版本不会记录此警告。
 
 #### 添加代理的 CA 证书
@@ -1159,15 +1155,20 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 }
 ```
 
-保存 `settings.json`，然后开始录音或再次点击 **Reconnect**。如果错误再次出现，请通过 **Claude Code: Show Logs** 打开输出频道，并在其中搜索 `use the CA certificates file`。此类警告会说明扩展无法使用您的文件的原因，并指出它从何处读取该路径。
+保存 `settings.json`，然后重试失败的功能：
+
+* **听写**：开始录音。
+* **Cloud 标签页**：从命令面板运行 **Developer: Reload Window** 并打开该标签页。如果看到 **Reconnect**，请点击它。
+
+如果错误再次出现，请运行 **Claude Code: Show Logs** 并在输出中搜索 `NODE_EXTRA_CA_CERTS`。如果 Claude Code 无法使用您的证书文件，请查看匹配行中说明的原因。
 
 下表列出了在各个设置 `NODE_EXTRA_CA_CERTS` 的位置应如何操作：
 
 | 设置位置 | 操作 |
 | - | - |
-| 启动 VS Code 时所用的环境 | 此处设置的值优先于 `~/.claude/settings.json` 中的值，即使其指定的文件无法使用也是如此。请更正或移除该值，然后重启 VS Code |
-| `~/.claude/settings.json` 中的 `env` | 更正该值或其指定的文件，然后开始录音或再次点击 **Reconnect** |
-| VS Code 的 [`claudeCode.environmentVariables`](#extension-settings) 设置、`~/.claude.json`、项目的 `.claude/settings.json` 或 `.claude/settings.local.json`，或托管设置 | 此处设置的值不适用于听写或 Web 标签页。请同时在 `~/.claude/settings.json` 的 `env` 中设置该变量 |
+| 启动 VS Code 时所用的环境 | 更正或移除该值，然后重启 VS Code |
+| `~/.claude/settings.json` 中的 `env` | 更正该值或其指定的文件，然后重试失败的功能 |
+| VS Code 的 [`claudeCode.environmentVariables`](#extension-settings) 设置、`~/.claude.json`、项目的 `.claude/settings.json` 或 `.claude/settings.local.json`，或托管设置 | 同时在 `~/.claude/settings.json` 的 `env` 块中设置 `NODE_EXTRA_CA_CERTS` 变量。同时更正项目设置中的错误值，并请您的管理员更正托管设置中的错误值 |
 
 ### Claude Code 始终没有响应
 

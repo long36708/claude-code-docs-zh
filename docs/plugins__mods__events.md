@@ -6,7 +6,7 @@
 
 > 从 mod 处理 Claude Code 事件：观察、重写或回答工具调用、提示和轮次，过滤 hook 处理的事件，并为其他 mod 做计划。
 
-hook 是一个事件处理程序：Claude Code 在命名事件发生时运行的函数。Claude Code 在即将采取行动的每个点触发事件，例如当它运行工具、提交提示、向模型发送请求或启动或结束会话时。你的 hook 在 Claude Code 采取行动之前运行，因此它可以观察事件、重写事件或代替 Claude Code 回答事件。你使用 [`on(eventName, handler)`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 注册 hook。
+hook 是一个事件处理程序，即 Claude Code 在命名事件发生时运行的函数。事件包括工具调用、提交的提示词、模型请求，以及会话的开始或结束。使用 [`on(eventName, handler)`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 函数注册 hook。
 
 在开始之前，请先构建您的[第一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)。有关每个事件及其确切字段，请参阅[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)。
 
@@ -440,7 +440,7 @@ on('classic.Stop', async ($, e, next) => {
 
 Claude Code 按每个 mod 的来源对链进行排序：
 
-1. 内置守卫 `sec-default@builtin`（一个内置于 Claude Code 的 mod，`/plugin` 将其列为 `cc-plugin-sec-default`，在[它加载](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)的位置）、您的组织在 [`prependPlugins`](https://code.claude.com/docs/zh-CN/plugins/mods/admin#install-your-organizations-mods) 中列出的 mod，然后是任何其他算作您的组织的、且不在 `appendPlugins` 中的 mod
+1. 内置守卫 `sec-default@builtin`（[在其加载时](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)）、您的组织在 [`prependPlugins`](https://code.claude.com/docs/zh-CN/plugins/mods/admin#install-your-organizations-mods) 设置中列出的 mod，然后是任何其他算作您的组织的、且不在 `appendPlugins` 设置中的 mod
 2. 您安装的 mod
 3. 您的组织在 `appendPlugins` 中列出的 mod
 4. 其他内置于 Claude Code 的 mod

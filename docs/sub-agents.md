@@ -1245,7 +1245,7 @@ autoCompactWindow: 200000
 ---
 ```
 
-请将该值写为 `200000` 这样的纯整数，因为在 frontmatter 中 Claude Code 会将 `200k` 读作 200，低于最小值。此时子代理仍会照常加载和压缩，就像该字段不存在一样。要检查 Claude Code 是否忽略了您的值，请在 shell 中运行 `claude --debug`，并在[调试日志](#supported-frontmatter-fields)中搜索 `invalid autoCompactWindow`。
+请将该值写为 `200000` 这样的纯整数。要检查 Claude Code 是否忽略了您的值，请在 shell 中运行 `claude --debug`，并在[调试日志](#supported-frontmatter-fields)中搜索 `invalid autoCompactWindow`。
 
 如果该值为 `100000` 或更大，但您仍未看到任何变化，请检查以下原因：
 
