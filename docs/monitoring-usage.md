@@ -287,7 +287,7 @@ claude_code.interaction
 | `effort` | 应用于请求的[努力级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)：`low`、`medium`、`high`、`xhigh` 或 `max`。当 Claude Code 不发送努力级别时不存在，例如在不支持努力的模型上。需要 Claude Code v2.1.274 或更高版本 | |
 | `llm_request.context` | `interaction`、`tool` 或 `standalone`，取决于父跨度 | |
 | `duration_ms` | 包括重试的挂钟持续时间 | |
-| `ttft_ms` | 首个令牌的时间（毫秒） | |
+| `ttft_ms` | 从请求开始到 API 响应流的第一个事件到达的时间（毫秒）。该流事件早于第一个 token 到达 | |
 | `first_content_ms` | 从请求开始到成功尝试的第一个内容块的时间（毫秒）。在回退到非流式路径的请求上不存在。需要 Claude Code v2.1.268 或更高版本 | |
 | `input_tokens` | API 使用块中的输入 token 计数。不包括从提示词缓存读取或写入提示词缓存的 token，这些 token 分别在 `cache_read_tokens` 和 `cache_creation_tokens` 中报告 | |
 | `output_tokens` | 输出令牌计数 | |
@@ -926,6 +926,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 * `cost_usd`：估算成本（美元）
 * `cost_usd_micros`：以百万分之一美元为单位的估算成本，以整数形式发出
 * `duration_ms`：请求持续时间（毫秒）
+* `ttft_ms`：从请求开始到 API 响应流的第一个事件到达之间的毫秒数。该名称代表首 token 时间（time to first token），但该流事件出现在第一个 token 之前。需要 Claude Code v2.1.268 或更高版本
 * `input_tokens`：输入 token 数量，不包括从提示缓存读取或写入提示缓存的 token
 * `output_tokens`：输出 token 数量
 * `cache_read_tokens`：从缓存读取的 token 数量

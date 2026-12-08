@@ -224,6 +224,7 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 | [努力](https://platform.claude.com/docs/en/build-with-claude/effort)和[结构化输出](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | `output_config` 请求体字段携带努力、结构化输出格式和任务预算设置；每个都与自己的 beta 请求头配对 | 在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 上游上命名 `output_config` 的 `400`，通常是 `Extra inputs are not permitted` | 一起转发该字段及其请求头，或让开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities)，这会移除格式和任务预算设置，但不会移除努力。若只想移除格式，开发者可以改为设置 [`CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS=1`](https://code.claude.com/docs/zh-CN/env-vars)，这需要 v2.1.288 或更高版本 |
 | 对话中途的系统消息 | 无 beta 请求头。对于 Claude Opus 4.8、在其之后发布的模型以及无法识别的模型 ID，Claude Code 会将部分提醒和附件文本作为 `messages` 中的 `role: "system"` 条目发送 | `400`，例如 `Unexpected role "system"` | Claude Code 会[在不带系统消息的情况下重试](#automatic-retry-and-error-forwarding)。若要在 Claude Opus 4.8 之前发布的模型的别名上停止系统消息，请在您分发的设置中添加 [`modelOverrides` 条目](#settings-for-unrecognized-model-ids) |
 | [按轮次设置的努力](https://code.claude.com/docs/zh-CN/prompt-caching.md#changing-effort-level) | 在 Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 和 Fable 5.1 上，beta 请求头与 `role: "system"` 条目上的 `output_config.effort` 配对，这些条目可以是系统消息，也可以是内容为空的条目 | 当您的网关从空条目中删除该字段时，出现带有 `messages.N: system content must contain at least one block` 的 `400` | 转发两者，或让开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) 以停止发送该字段和空条目 |
+| 自动模式下的[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) | 请求该审查的 `anthropic-beta` 值（当前为 `dangerous-tool-use-2026-09-03`）与 `safeguards` 请求体字段配对。审查结果在响应的 `safeguard_results` 字段中返回 | 当该对或结果被丢弃，或工具使用 ID 被重写时，Claude Code 可能会回退到其自身的分类器请求。遇到命名该值或该字段的 `400` 时，Claude Code 也会以同样方式回退。随后开发者可能会看到[有关分类器请求费用的通知](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)。在 v2.1.319 或更高版本上，通过 `ANTHROPIC_BASE_URL` 连接且已通过变量关闭[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的开发者可能没有回退可用。此时 Claude Code 会对每个需要该审查的操作进行询问或直接拒绝。当响应被截断或无法读取结果时，Claude Code 会[拒绝没有裁定结果的操作](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict) | 原封不动地转发该请求头和该字段。如果您的网关按名称放行 `anthropic-beta` 值，请放行该值，并且仍要转发该字段。原封不动地返回响应和流式事件，包括 `safeguard_results` 和工具使用 ID |
 | [提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md) | 无 beta 配对。Claude Code 将 `cache_control` 标记附加到 `system` 块和 `messages` 条目，包括在对话中途附加的 `role: "system"` 条目 | 无错误：对话在每个回合都作为未缓存的输入计费，在 `usage` 中可见为高 `input_tokens` 且缓存活动很少或没有 | 在任何地方原封不动地转发 `cache_control`，并且不要将块形式的 `system` 或消息内容转换为纯字符串 |
 | [令牌计数](https://platform.claude.com/docs/en/build-with-claude/token-counting) | 无 beta 配对；使用 `count_tokens` 端点 | 无错误：Claude Code 回退到基于字符的估计，因此 `/context` 显示近似计数 | 公开该端点以获得精确的令牌计数 |
 
@@ -299,6 +300,12 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 
 开发者的请求无需在网关上做任何更改即可继续正常工作，其 MCP 工具会预先加载。当 Claude Code 再次尝试工具搜索时，网关会看到又一个被拒绝的请求，随后是该请求的重试。对于工具搜索本身，Claude Code 要求网关转发 `defer_loading` 字段和 `tool_reference` 块，以及它们对应的 `anthropic-beta` 值。
 
+### `metadata.user_id` 中的 `fallback_check`
+
+当[自动模式的服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)未作用于交互式终端会话时，Claude Code 会在其自身的部分分类器请求中，向 `metadata.user_id` 中的 JSON 字符串添加 `"fallback_check":1`。如果您的网关原封不动地转发 `metadata.user_id` 和 API 的响应，则无需针对此键做任何更改。不要拒绝带有该键的请求：在某些拒绝之后，Claude Code 会拒绝该请求正在检查的操作。
+
+如果 [API 已停止接受来自某个组织的此类请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)，它会返回一个 `error.details.error_code` 为 `auto_mode_gateway_check_retired` 的 `400`。随后 Claude Code 会请开发者批准该操作。如果您的网关会重写错误，请保留 `400` 状态，并在 `error.details.error_code` 或错误消息中保留 `auto_mode_gateway_check_retired`。
+
 ### 禁用预发布功能
 
 当您的网关或其上游拒绝预发布的 `anthropic-beta` 值或与之配对的请求体字段，并且您无法同时转发两个部分时，请让开发者设置 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。设置该变量后，Claude Code 将停止发送预发布功能以及与之配对的 `anthropic-beta` 值，包括：
@@ -315,11 +322,11 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 * 顶层的 `output_config.effort` 字段。[自动重试和错误转发](#automatic-retry-and-error-forwarding)介绍了上游拒绝它的情况
 * 自适应推理的 `thinking` 字段，它没有 beta 请求头
 * 携带[对话中途系统消息](#feature-pass-through)的 `role: "system"` 条目
-* 自动模式[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的 `anthropic-beta` 值和 `safeguards` 字段，适用于该审查保持开启的会话，例如 `/status` 将 **Auto mode server** 显示为 `Enabled` 时。若要关闭该审查，请在启动会话之前设置 `CLAUDE_CODE_AUTO_MODE_SERVER=0`。在终端中，`/status` 随后会将 **Auto mode server** 显示为 `Disabled`。
+* 自动模式[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的 `anthropic-beta` 值和 `safeguards` 字段，适用于该审查保持开启的会话，例如 `/status` 将 **Auto mode server** 显示为 `Enabled` 时
 * 订阅身份验证所需的 OAuth `anthropic-beta` 值
 * 开发者通过 [`ANTHROPIC_BETAS`](https://code.claude.com/docs/zh-CN/env-vars) 或 [`CLAUDE_CODE_EXTRA_BODY`](https://code.claude.com/docs/zh-CN/env-vars) 自行添加的请求头值和请求体字段
 
-当嵌入 Claude Code 的主机平台设置 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 时，`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` 不会阻止 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 上的自动模式会话向服务器请求[分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。该审查添加了 `anthropic-beta` 值和 `safeguards` 请求字段。设置 `CLAUDE_CODE_AUTO_MODE_SERVER=0` 以在那里停止它。
+当嵌入 Claude Code 的主机平台设置 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 时，`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` 不会阻止 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 上的自动模式会话向服务器请求[分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。该审查添加了 `anthropic-beta` 值和 `safeguards` 请求字段。
 
 在 Claude Code v2.1.227 或更高版本上，您的组织可以通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)在此变量下保持 [MCP 工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)打开。Claude Code 在该覆盖生效时发送的内容取决于您如何连接：
 

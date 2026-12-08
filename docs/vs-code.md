@@ -155,17 +155,17 @@ Claude Code 还可以在其他编辑器和容器中运行：
 
     点击已保存的记忆即可在对话框中阅读，您可以在其中编辑文本、删除该记忆，或在编辑器中打开其文件。在对话框中查看、编辑和删除记忆需要 Claude Code v2.1.275 或更高版本。
   * 在 Customize 部分中选择 **Instructions**，即可编辑 Claude 读取的 [CLAUDE.md 文件](https://code.claude.com/docs/zh-CN/memory.md#claude-md-files)。选择一个文件即可在编辑器中打开。如果文件尚不存在，Claude Code 会先创建它。需要 Claude Code v2.1.274 或更高版本。
-  * 在 Customize 部分中选择 **Status**，或输入 `/status`，即可查看会话的 Claude Code 版本、账户、模型和 MCP 服务器详细信息。需要 Claude Code v2.1.280 或更高版本。
+  * 在命令菜单中选择 **Status**，或输入 `/status`，即可查看会话的 Claude Code 版本、账户、模型和 MCP 服务器详细信息。需要 Claude Code v2.1.280 或更高版本。
   * 在 Customize 部分中选择 **Sandbox**，或输入 `/sandbox`，即可查看 Claude 的 Bash 命令是否在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)中运行。您可以在此切换沙箱模式并添加[排除的命令](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-excludedcommands)。需要 Claude Code v2.1.280 或更高版本。
-  * 在 Customize 部分中选择 **Claude in Chrome**，或输入 `/chrome`，即可检查和管理 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 连接。两者都需要使用 claude.ai 账户登录。需要 Claude Code v2.1.280 或更高版本。
-  * 在 Context 部分中选择 **Export session**，或输入 `/export`，即可将对话复制为纯文本或保存到文件。添加文件名（例如 `/export notes.txt`）可跳过对话框并选择文件的保存位置。需要 Claude Code v2.1.280 或更高版本。
+  * 在命令菜单中选择 **Claude in Chrome**，或输入 `/chrome`，即可检查和管理 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 连接。两者都需要使用 claude.ai 账户登录。需要 Claude Code v2.1.280 或更高版本。
+  * 在命令菜单中选择 **Export session**，或输入 `/export`，即可将对话复制为纯文本或保存到文件。添加文件名（例如 `/export notes.txt`）可跳过对话框并选择文件的保存位置。需要 Claude Code v2.1.280 或更高版本。
   * Settings 部分包含 **Enable Remote Control for all sessions**，它会设置 [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup)，用于控制[新的交互式会话是否自动连接到 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#enable-remote-control-for-all-sessions)。需要 Claude Code v2.1.203 或更高版本。
 
     在 VS Code 窗口中打开或关闭此开关时，更改不仅限于之后启动的会话，也会应用于该 VS Code 窗口中已打开的会话。如果将其关闭，已打开的会话会断开连接。在 Claude Code v2.1.261 或更高版本中，更改还会作用于您其他 VS Code 窗口中打开的会话。
   * Settings 部分还包含 **Focus view**，它会将工具调用、工具结果和思考内容隐藏在可展开的行后面，只保留您的提示词和 Claude 的回复。您可以在此处切换，也可以使用 `Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux），或在命令面板中使用 **Claude Code: Toggle Focus View**。更改会应用于所有已打开的会话，并在会话之间保持。需要 Claude Code v2.1.221 或更高版本。
 
     Claude 最新的待办事项列表保持可见，Claude 待回答问题所涉及的文本也保持可见；这需要 Claude Code v2.1.225 或更高版本。当 Claude 运行[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)时，显示其最新活动的实时进度行会出现在启动它们的工具调用组下方。这需要 Claude Code v2.1.269 或更高版本。
-  * 要注销您的 Anthropic 账户，请在 Settings 部分中选择 **Sign out**，或输入 `/logout`。使用[第三方提供商](#use-third-party-providers)时，菜单不提供这两种方式。需要 Claude Code v2.1.277 或更高版本。
+  * 要注销您的 Anthropic 账户，请在命令菜单中选择 **Sign out**，或输入 `/logout`。使用[第三方提供商](#use-third-party-providers)时，菜单不提供这两种方式。需要 Claude Code v2.1.277 或更高版本。
   * 要报告错误，请点击菜单底部的 **Report a problem**，或输入 `/bug` 或 `/feedback`，可附带一段描述来预填报告。当您提交报告，且通过第一方连接登录到 Anthropic 时，Claude Code 会将其发送给 Anthropic。需要 Claude Code v2.1.229 或更高版本。
 
     使用第三方提供商或没有 Anthropic 凭据时，不会发送任何内容。对话框会在您撰写之前说明这一点。提交时会将报告保存为[位于 `~/.claude/feedback-bundles/` 下的本地归档文件](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services)，其中已知的 API 密钥和令牌模式会被遮盖。将报告保存到您的计算机需要 Claude Code v2.1.284 或更高版本。
@@ -179,7 +179,7 @@ Claude Code 还可以在其他编辑器和容器中运行：
 * **复制回复**：将鼠标悬停在回复上并点击 **Copy response** 即可将其复制到剪贴板，或输入 `/copy` 复制最新的回复。`/copy 2` 复制倒数第二条回复。需要 Claude Code v2.1.277 或更高版本。
 * **书签**：将鼠标悬停在回复上并点击 **Bookmark response** 即可保存该回复，或在已保存的回复上点击 **Remove bookmark** 将其移除。
 
-  要查看已保存的回复，请打开 Bookmarks 面板。您可以点击 Claude Code 面板顶部的书签图标，在命令菜单的 Context 部分中选择 **Bookmarks**，或输入 `/bookmarks`。需要 Claude Code v2.1.286 或更高版本。
+  要查看已保存的回复，请打开 Bookmarks 面板。您可以点击 Claude Code 面板顶部的书签图标，在命令菜单中选择 **Bookmarks**，或输入 `/bookmarks`。需要 Claude Code v2.1.286 或更高版本。
 * **Claude 发送给您的文件**：当会话连接到 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#start-a-remote-control-session)，且 Claude 使用 [`SendUserFile` 工具](https://code.claude.com/docs/zh-CN/tools-reference)向您发送文件时，对话中会显示一行，例如 **Sent report.md, chart.png**。点击文件名即可在编辑器中打开。该行在 Focus view 中保持可见。需要 Claude Code v2.1.295 或更高版本。
 
   当文件路径指向某个网络主机时，该文件会显示为无法点击的完整路径，例如 `\\server\share\report.md`。Claude Code 不会为该文件提供链接，因为打开它会连接该主机，并且在 Windows 上[可能会将您的 Windows 凭据发送到该主机](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)。

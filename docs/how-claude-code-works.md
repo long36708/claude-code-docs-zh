@@ -24,11 +24,9 @@ Claude Code 是一个在您的终端中运行的代理助手。虽然它在编�
 
 ### 模型
 
-Claude Code 使用 Claude 模型来理解您的代码并推理任务。Claude 可以读取任何语言的代码、理解组件如何连接，以及找出需要改变什么来实现您的目标。对于复杂的任务，它将工作分解为步骤、执行它们，并根据学到的内容进行调整。
+Claude Code 使用 [Claude 模型](https://platform.claude.com/docs/en/models/overview)来理解您的代码并推理任务。Claude 可以读取任何语言的代码、理解组件如何连接，以及找出需要改变什么来实现您的目标。对于复杂的任务，它将工作分解为步骤、执行它们，并根据学到的内容进行调整。
 
-[多个模型](https://code.claude.com/docs/zh-CN/model-config.md)可用，具有不同的权衡。Sonnet 可以很好地处理大多数编码任务。Opus 为复杂的架构决策提供更强的推理能力。在会话期间使用 `/model` 切换或使用 `claude --model <name>` 启动。
-
-当本指南说"Claude 选择"或"Claude 决定"时，是模型在进行推理。
+当本指南说"Claude 选择"或"Claude 决定"时，指的是 Claude 模型。要更改或配置模型，请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md)。
 
 ### 工具
 

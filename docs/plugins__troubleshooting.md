@@ -39,8 +39,6 @@
 * **VS Code 扩展**：使用 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) 下的 **VS Code** 选项卡
 * **您有权访问的终端**：运行 `claude` 并在那里键入 `/plugin`，或在您的 shell 中运行 `claude plugin install <plugin>@<marketplace>` 而不启动会话
 
-当终端安装成功时，`/plugin` 会打印一个以 `✓ Installed <plugin>.` 开头的安装摘要，`claude plugin install` 会打印 `Installed plugin: <plugin>@<marketplace>`。
-
 ### `zsh: no such file or directory: /plugin`
 
 您在 shell 提示符处键入了 `/plugin ...`，shell 报告不存在名为 `/plugin` 的文件。Bash 报告 `bash: /plugin: No such file or directory`。
@@ -57,7 +55,7 @@ claude
 /plugin install <plugin>@<marketplace>
 ```
 
-成功的安装会打印一个以 `✓ Installed <plugin>.` 开头的摘要。如果安装本身随后失败，其消息在 [添加市场](#add-a-marketplace) 或 [安装插件](#install-a-plugin) 下。
+如果安装失败，请在 [添加市场](#add-a-marketplace) 或 [安装插件](#install-a-plugin) 下查找相应消息。
 
 要从 shell 安装而不启动会话，请改为运行 `claude plugin install <plugin>@<marketplace>`。
 
@@ -386,8 +384,6 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 ```text theme={null}
 /plugin install <name>@<marketplace>
 ```
-
-当安装成功时，您会在会话中看到 `✓ Installed <plugin>.`。
 
 如果您不知道哪个市场列出了插件，请运行 `/plugin marketplace list` 查看您拥有的市场，并在 `/plugin` 中浏览 **Discover** 查找插件名称。
 

@@ -56,7 +56,7 @@ Anthropic 维护表格中的每个插件，除了 `liquid-lsp`，由 Shopify 维
 /plugin install typescript-lsp@claude-plugins-official
 ```
 
-确认消息会说明插件现在是否处于活动状态或需要 `/reload-plugins`。如果安装失败并显示 `Marketplace "claude-plugins-official" not found`，请参阅[该错误的故障排除条目](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#marketplace-claude-plugins-official-not-found)。要控制插件的安装位置，或从 shell 而不是在 Claude Code 内运行安装，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)。
+如果安装失败并显示 `Marketplace "claude-plugins-official" not found`，请参阅[该错误的故障排除条目](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#marketplace-claude-plugins-official-not-found)。要控制插件的安装位置，或从 shell 而不是在 Claude Code 内运行安装，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)。
 
 **3. 确认服务器启动**
 

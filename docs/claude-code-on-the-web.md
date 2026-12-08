@@ -334,11 +334,9 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 
 在其他模型上，云端会话会在对话填满[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)之前自动压缩。要在任何模型上更早地压缩，请在您的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中使用 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars) 设置一个更小的窗口，例如 `150000`。
 
-#### 使用子代理和 agent team
+#### 使用子代理
 
 Claude 可以使用 Agent 工具生成[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，将研究或并行工作分流到单独的上下文窗口中，使主对话更轻量。仓库 `.claude/agents/` 目录中定义的子代理会自动加载。对于项目，请查看[哪些线程会加载仓库的子代理](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。
-
-[Agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 默认关闭，但可以通过将 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 添加到你的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)来启用。
 
 ### 对话中的插件建议
 

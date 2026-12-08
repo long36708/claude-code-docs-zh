@@ -143,7 +143,7 @@
 | 会话处于 `bypassPermissions` 模式 | 按 `Shift+Tab` 切换到计划模式以外的权限模式 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 已开启（在 v2.1.333 之前的版本中） | 运行 `/rc`，然后选择 **Disconnect this session** 选项 |
 | `this session runs in the background` | 在包含该分支的检出目录中打开一个新终端，运行 `claude`，然后在其中输入 `/steward` |
-| 关于某个 `on your PATH` 条目的消息，例如 `entry 2 of 9 on your PATH is empty (a stray colon)` | 在 shell 的配置文件中，以及 Claude Code 设置中任何设置了 `PATH` 的 `env` 块中，将该条目从 `PATH` 中移除，或将其写为完整路径。退出 Claude Code，从新终端重新启动它，然后输入 `/steward` |
+| 关于某个 `on your PATH` 条目的消息，例如 `entry 2 of 9 on your PATH is empty (a stray colon)` | 将该条目从 `PATH` 中移除，或将其写为完整路径。请在 shell 的配置文件或 Windows 环境变量中，以及 Claude Code 设置中任何设置了 `PATH` 的 `env` 块中编辑 `PATH`。在原生 Windows 上，还需从任何 [hook](https://code.claude.com/docs/zh-CN/hooks.md#persist-environment-variables)、`~/.bashrc` 或 `~/.bash_profile` 中移除添加该条目的行，例如 `./node_modules/.bin`。退出 Claude Code，从新终端重新启动它，然后输入 `/steward` |
 | `your PATH has a relative or empty entry` | 在 v2.1.331 之前，不带 Pull Request 编号的 `/ship` 会审查您的更改，但不会提交、推送或查找 Pull Request。从 `PATH` 中移除空条目或相对条目，例如末尾的 `:`（在 Windows 上为 `;`）。重新启动 `claude`，然后运行 `/ship` |
 | 您的 `PATH` 包含检出目录内的某个文件夹。例如，当您激活位于检出目录中的 Python 虚拟环境，或通过 `npx` 或包脚本启动 `claude` 时，就会发生这种情况 | 要在不包含该文件夹的情况下启动会话，如果您使用了虚拟环境，请在 shell 中运行 `deactivate`，然后直接启动 `claude` |
 
@@ -162,7 +162,7 @@
 
 在以下情况下，`/ship` 仍然可以审查您的更改：
 
-* 您使用的是原生 Windows
+* 在原生 Windows 上，缺少 [Git for Windows](https://code.claude.com/docs/zh-CN/setup.md#install-on-native-windows)，或 Claude Code [早于 v2.1.339](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)
 * 在 GitHub 上，Pull Request 是由其他人打开的
 * 在 GitHub 上，您无法推送到 Pull Request 的目标仓库，并且其他人已发表评论或进行了审查。如果在监视运行期间发生这种情况，监视会结束
 
@@ -184,14 +184,14 @@
 | `your new command took over this session` | 您再次运行了 `/ship` 或 `/steward` |
 | `a deny rule now blocks a command that the watch runs` 或 `a deny rule now forbids a command that the watch runs` | 在 Claude Code 提示符处输入 `/permissions` 以查看该规则。请参阅[工具、规则或 hook 阻止了监视](#a-tool-rule-or-hook-blocks-a-watch) |
 | `the watch reached its time limit` | 已过去大约七天 |
-| `the watch stalled` 或 `no next check-in was set` | 被拒绝的权限提示、错误或用量限制可能会导致这种情况 |
+| `Claude's last turn` 或 `the watch had no next check-in set` | Claude 在其上一轮次中没有设置下一次 check-in。例如，该轮次以错误结束，或者您拒绝了权限提示。如果该行显示 `Fix that first`，请修复其上方的错误。要重新启动监视，请输入该行给出的命令。在 v2.1.339 之前，该行显示 `the watch stalled`，而在 v2.1.331 之前显示 `no next check-in was set` |
 | `this session is in plan mode` | 按 `Shift+Tab` 退出计划模式，然后输入该行给出的命令 |
 | `this session runs in the background` | 在包含该分支的检出目录中打开新终端，运行 `claude`，然后输入该行给出的命令 |
 | `you asked` | 您输入了 `/ship stop` 或 `/steward stop` |
 | `a file that gh, git, or /steward relies on changed` | 请参阅[监视所依赖的文件已更改](#a-file-that-the-watch-relies-on-changed) |
 | `a file that git or /steward relies on changed` | 同一消息，适用于[在其他主机上的监视](https://code.claude.com/docs/zh-CN/ship-command.md#watch-a-branch-on-another-host)。请参阅[监视所依赖的文件已更改](#a-file-that-the-watch-relies-on-changed) |
 
-当某一行给出两种措辞时，第二种是 v2.1.331 之前的措辞。
+当某一行给出两种措辞时，第二种是 v2.1.331 之前的措辞，除非该行注明了其他版本。
 
 `Nothing to stop. This session isn't watching a pull request` 或 `No pull request is being watched in this session` 表示您输入了 `/ship stop` 或 `/steward stop`，但没有正在运行的监视。请向上滚动查找 `Stopped watching` 行。
 
@@ -218,6 +218,19 @@
 | `gh couldn't say where the pull request's head and base stand` | Claude Code 拒绝了 Claude 的某次推送。要查看 `gh` 自身的错误，请在 shell 中运行 `gh pr view`。在 v2.1.331 之前，一个原因是 GitHub CLI 的版本低于 2.63。在 shell 中运行 `gh --version` 进行检查。更新它，然后输入 `/steward` 以重新启动监视 |
 | 按下 `←` 或输入 `/background` 后，出现 `A watch is on`、`The watch's limits still hold`，或者 `/ship is still starting` 或 `/steward` 的相同消息 | 监视进行期间，Claude Code 不会将会话移至后台。要移动会话，请先执行消息中指出的步骤，例如输入 `/steward stop`，这会结束监视。在 v2.1.331 之前，会话会被移动，并且[监视会结束](https://code.claude.com/docs/zh-CN/ship-command.md#when-a-watch-can-lead-to-a-merge) |
 | 会话中出现 `Claude resuming /loop wakeup` 或 `/steward --tend` | 当 Claude 在监视期间检查 Pull Request 时，Claude Code 会输入这些内容。您可以照常继续工作 |
+| `has stalled` | Claude 已停止检查。如果会话保持空闲，监视会在一小时内结束。如果您在消息中看到 `Fix that first`，请修复其上方的错误。要重新启动监视，请输入消息中的命令，例如 `/steward 41` |
+| `is waiting. Claude's last turn` 或 `is still waiting on an error` | 如果消息指出登录或访问失败，请先[查找其上方的错误](https://code.claude.com/docs/zh-CN/errors.md)并进行修复。要立即重试，请向 Claude 发送一条消息，这[可以在该轮次中解除监视的限制](https://code.claude.com/docs/zh-CN/ship-command.md#when-a-watch-can-lead-to-a-merge)。您也可以输入 `/steward` 来[重新启动监视](https://code.claude.com/docs/zh-CN/ship-command.md#stop-or-restart-a-watch)。如果您在错误修复之前输入 `/steward`，可能会出现 `has stalled` 消息 |
+| `terminal prompts disabled` 或 `Cannot prompt because user interactivity has been disabled` | Git 需要远程仓库的登录信息，但无法向您询问。要解决此问题，请[为监视保存 git 登录信息](#save-a-git-sign-in-for-a-watch) |
+
+### 为监视保存 git 登录信息
+
+如果 git 在监视期间无法向您询问登录信息，请保存一个 git 无需询问即可使用的登录信息。在您的检出目录中打开第二个终端，然后根据您看到的消息和主机运行相应的 shell 命令：
+
+* **GitHub 上的 `terminal prompts disabled`**：运行 `gh auth setup-git`，这会将 git 设置为对您在 GitHub 上的所有仓库使用您的 `gh` 登录信息
+* **其他主机上的 `terminal prompts disabled`**：运行 `git config credential.helper` 检查是否有凭据助手。如果它没有输出任何内容或输出 `cache`，请运行 `git help credentials` 选择一个能保留您登录信息的助手，然后运行 `git config --global credential.helper <helper>`。Git 的 `store` 助手会将其以未加密形式保存在磁盘上。然后，即使之前已经设置了助手，也请运行 `git push --dry-run --no-verify origin HEAD`，并在 git 询问时登录
+* **`Cannot prompt because user interactivity has been disabled`**：git 已经有凭据助手，因此请运行 `git push --dry-run --no-verify origin HEAD`，并在 git 询问时登录
+
+当您设置助手时，[监视会结束](#a-file-that-the-watch-relies-on-changed)。如果您运行了 `gh auth setup-git` 或设置了助手，或者监视已经停止，请在 Claude Code 提示符处输入 `/steward` 以重新启动监视。重复您之前使用的任何 `+botname`。在 GitHub 以外的主机上，请加上您指定过的任何 base，例如 `/steward origin/main`。
 
 ## 意料之外的 Pull Request 结果
 

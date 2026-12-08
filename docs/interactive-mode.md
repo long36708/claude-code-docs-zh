@@ -622,7 +622,7 @@ Claude Code 没有自己的单词列表：当您的检查器说一个单词拼�
 如果 Claude Code 移除了任何内容，它会发送清理后的提示词，或者将其放回输入框供您审查。要判断属于哪种情况，请查看通知：
 
 * **`Removed 3 invisible characters from your prompt`**：如果输入框为空，则您的提示词已在移除这些字符后发送。如果提示词仍在输入框中，则表示尚未发送，请再次按 Enter。
-* **`Removed 3 invisible characters · review and press Enter to send`**：未发送任何内容。请阅读输入框中清理后的提示词，然后按 Enter 按显示的内容发送。
+* **`Removed 3 invisible characters · review your prompt · Enter to send`**：未发送任何内容。请阅读输入框中清理后的提示词，然后按 Enter 按显示的内容发送。
 
 当您在命令行上传递提示词时，例如 `claude "fix the login bug"`，Claude Code 会移除这些字符，显示通知，并发送清理后的提示词。如果清理后的提示词将以 `/` 开头，Claude Code 会改为将其放在输入框中供您审查和发送。
 
@@ -765,7 +765,7 @@ Continuing automatically at 3:45pm · Esc to cancel
 保持会话打开。接下来发生的情况取决于等待如何结束：
 
 * **在重置时**：第二行变为 `Continuing shortly · Esc to cancel`。然后对话中出现 `Usage limit reset · Continuing automatically`，Claude Code 提示 Claude 从停止的地方继续任务。它不会重新发送您的最后一条消息。
-* **计算机睡眠后**：如果睡眠超过约 30 分钟，并且限制在睡眠期间重置，第一行显示 `Your usage limit has reset`，第二行显示 `Press enter to continue`。按 `Enter` 继续。如果睡眠时间较短，或睡眠在重置之前结束，Claude Code 会自动继续。
+* **计算机睡眠后**：如果睡眠超过约 30 分钟，并且限制在睡眠期间重置，第一行显示 `Your usage limit has reset`。按 `Enter` 继续。如果睡眠时间较短，或睡眠在重置之前结束，Claude Code 会自动继续。
 * **提前**：当您使用 `/usage-credits` 完成添加 [使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription)、在 `/upgrade` 后重新登录或在等待期间使用 `/model` 切换模型时，Claude Code 会检查使用情况是否再次可用，如果可用则立即继续。它不会在您在浏览器中自行进行的升级或购买后进行检查。在 [`opusplan`](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting) 和其他在不同模型上运行计划模式的模型设置下，Claude Code 会等待重置。
 
 在继续的任务中，Claude Code 仍然照常请求 [权限](https://code.claude.com/docs/zh-CN/permissions.md)，因此任务可能在您离开时停在权限提示处。如果任务再次达到限制，等待会重新开始。

@@ -1977,7 +1977,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 当 Claude 在默认的[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下加载 MCP skill 时，您不会看到确认提示。分类器会在不读取 skill 内容的情况下决定是否加载该 skill。在 Manual 或 `acceptEdits` 模式下，您会看到确认提示。选择 **Allow this version** 可跳过确认提示和分类器，直到服务器更改该 skill 的文件为止。要在终端中撤销该批准，请在 `/permissions` 中删除对应的规则。
 
-如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)，或连接器设置为 [**Restrict to Ask**](#restrict-mcp-skills-for-organizations)，则 Claude 每次都需要您的批准，包括在自动模式和 `bypassPermissions` 模式下。在计划模式下，即使是您已允许的版本也会显示确认提示，除非您的终端会话[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅 [MCP skill 的支持范围](#where-mcp-skills-are-supported)。
+如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)，或连接器设置为 [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations)，则 Claude 每次都需要您的批准，包括在自动模式和 `bypassPermissions` 模式下。在计划模式下，即使是您已允许的版本也会显示确认提示，除非您的终端会话[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅 [MCP skill 的支持范围](#where-mcp-skills-are-supported)。
 
 #### 为服务器的 skill 设置规则
 
@@ -2050,7 +2050,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 要限制某个连接器的 skill，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中打开该连接器，并更改 **Default restriction for unconfigured tools**：
 
-* **Restrict to Ask**：Claude 每次加载 skill 时都需要批准
+* **Restrict to Always ask**：Claude 每次加载 skill 时都需要批准
 * **Restrict to Blocked**：不加载任何 skill，包括键入的命令
 
 无论选择哪种方式，您也会同时限制该连接器中没有单独设置限制的工具。[按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
@@ -2238,7 +2238,7 @@ MCP 服务器可以公开提示，这些提示在 Claude Code 中作为命令可
 
 **3. 执行带有参数的提示**
 
-许多提示接受参数。在命令后面用空格分隔传递它们。Claude Code 在空格处分割参数，因此每个参数是单个令牌：
+在命令后面传递提示的参数，以空格分隔：
 
 ```text wrap theme={null}
 /mcp__github__pr_review 456

@@ -947,8 +947,7 @@ Auto mode is unavailable — the server returned no safety verdict for the last 
 * 如果拒绝指出 `(the conversation is too long for the check)`，请在 Claude Code 提示符处运行 `/compact` 以缩短对话。在对话变短之前，发送另一条消息会得到相同的拒绝。如果您关闭了[自动压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#autocompactenabled)，请重新启用它，以便 Claude Code 下次自行压缩。
 * 发送另一条消息以让 Claude 重试。响应计数重新开始。
 * 如果停止重复且您的请求通过[LLM 网关或代理](https://code.claude.com/docs/zh-CN/llm-gateway)，检查它是否截断流式响应或重写它们。[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)说明哪种网关行为会导致拒绝，[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)列出了要保持不变的内容。
-* 在启动 Claude Code 之前设置 `CLAUDE_CODE_AUTO_MODE_SERVER=0` 以改用其自己的分类器请求。在 v2.1.281 之前，Claude Code 在直接连接到 Anthropic API 时不读取该变量。
-* 要自己批准操作，请改为[切换出自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)
+* 要自己批准操作，请改为[切换出自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。对于 `-p` 运行，请参阅[自动批准工具](https://code.claude.com/docs/zh-CN/headless.md#auto-approve-tools)。
 
 在 v2.1.280 之前，Claude Code 立即拒绝来自没有判决的响应的每个操作，从不停止轮次。
 

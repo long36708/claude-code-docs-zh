@@ -251,8 +251,6 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 [`/btw` overlay](https://code.claude.com/docs/zh-CN/interactive-mode#side-questions-with-%2Fbtw) 打开时，`←` 也可以分离。需要 Claude Code v2.1.257 或更高版本。仍在回答中的旁支问题会在您离开期间继续运行。下次附加时，overlay 会重新打开并显示该问题或其答案。
 
-在 Windows 上，如果您在附加后约半秒内按 `←`，Claude Code 会显示 `Ambiguous ←, press again to detach`，因为在这段时间内终端可能会重新传递附加之前的按键。再按一次 `←` 即可分离。
-
 `Ctrl+Z` 也会分离，但会返回到您开始的地方：如果您从 agent view 附加则返回 agent view，如果您运行的是 `claude attach` 则返回 shell。当对话框获得焦点且不响应 `←` 时，请使用 `Ctrl+Z`。
 
 附加时 `Ctrl+C` 保持其标准中断行为：它会取消正在进行的回复或 `!` shell 命令，而不是分离。在空提示符上按两次 `Ctrl+C` 会分离。

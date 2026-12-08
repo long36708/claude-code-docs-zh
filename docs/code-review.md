@@ -6,7 +6,7 @@
 
 > 使用 Code Review 捕获 GitHub Pull Request 中的错误：Claude 审查每项更改、验证其发现，并发布内联评论。适用于 Team 和 Enterprise 套餐
 
-借助 Code Review，Claude 会审查您 GitHub 仓库中的 Pull Request。多个 Agent 会结合周围代码阅读每项更改，查找逻辑错误、安全漏洞或破损的边界情况等问题。验证步骤会在报告发现之前对照代码检查这些发现。
+借助 [Code Review](https://claude.com/product/code-review)，Claude 会审查您 GitHub 仓库中的 Pull Request。多个 Agent 会结合周围代码阅读每项更改，查找逻辑错误、安全漏洞或破损的边界情况等问题。验证步骤会在报告发现之前对照代码检查这些发现。
 
 发现以内联评论的形式出现在相关代码行上，按[严重程度](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)排序，并在 Pull Request 上附带摘要和检查运行。审查本身不会批准或阻止 Pull Request。如果仓库的 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 策略文件使用了审查结果，该结果会计入审批。
 

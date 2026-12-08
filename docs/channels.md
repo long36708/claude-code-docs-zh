@@ -284,7 +284,7 @@ Telegram 和 Discord 通过配对来引导列表：
 
 1. 在 Telegram 或 Discord 中找到您的机器人并向其发送任何消息
 2. 机器人回复一个配对代码
-3. 在您的 Claude Code 会话中，在提示时批准代码
+3. 在您的 Claude Code 会话中，运行 `/telegram:access pair <code>` 或 `/discord:access pair <code>`
 4. 您的发送者 ID 被添加到允许列表
 
 iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您可以使用 `/imessage:access allow` 通过句柄添加其他联系人。

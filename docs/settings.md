@@ -95,7 +95,7 @@ Claude Code 从会话的[主工作目录](https://code.claude.com/docs/zh-CN/per
 
 ### 检查组织强制执行的内容
 
-如果您的组织管理 Claude Code，某些设置已由组织为您决定，您在自己的文件中放入的任何内容都无法更改它们。要查看是哪些设置，请运行 `/status`：`Setting sources` 行会列出适用于您的托管来源。托管设置在这台机器上 Claude Code 运行的任何位置都会生效；[开发人员可以更改的内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)介绍了本地管理员权限以及 Claude Code 以外的工具。
+如果您的组织管理 Claude Code，某些设置已由组织为您决定，您在自己的文件中放入的任何内容都无法更改它们。要查看是哪些设置，请运行 `/status`：`Setting sources` 行会列出适用于您的托管来源。[开发人员可以更改的内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)介绍了本地管理员权限以及 Claude Code 以外的工具。
 
 托管设置通过托管设置页面上介绍的[交付机制](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)送达您，最常见的是：
 

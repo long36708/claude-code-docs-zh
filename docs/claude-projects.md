@@ -550,7 +550,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 * **Remote Control**：[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 将 claude.ai 连接到在您机器上运行的 Claude Code 会话。项目[使用它在您的计算机上运行线程](#run-a-thread-on-your-own-computer)。
 * **本地会话和 Agent 视图**：您自己在终端、IDE 或桌面应用的本地环境中启动的会话不属于您的项目，但您可以[将其工作带入某个项目](#start-from-an-existing-cloud-session)。[Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)是用于并排跟踪多个本地会话的屏幕，您仍然需要自己启动每个会话并为其分配任务。
 * **Worktrees**：一个 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 为每个本地会话提供其自己的仓库工作副本。云线程不需要它们：每个线程将其仓库克隆到其自己的云沙箱中，并在其自己的分支上工作。
-* **代理团队**：一个[代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md)是一个会话，为单个任务启动队友会话，在您的机器上或在云会话内，并以该任务结束。
+* **Agent teams**：一个 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 是一个终端会话，它为单个任务启动队友会话。
 * **Subagents**：一个[subagent](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内运行，在其自己的上下文窗口中执行一个辅助任务，并向该会话返回摘要。项目的线程是 Claude 启动的整个会话，向项目对话报告，一个线程仍然可以为其自己的辅助任务使用 subagents。
 
 [并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)并排比较这些选项。

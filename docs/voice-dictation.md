@@ -210,7 +210,7 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 * **在代理后出现 `Dictation error: Couldn’t connect to the speech service` 或 `Dictation error: WebSocket error:`**：检查是否存在证书错误，例如 `unable to get local issuer certificate`。有关在何处查看以及修复方法，请参阅 VS Code 页面上的[在执行 TLS 检查的代理后听写或 Cloud 选项卡失败](https://code.claude.com/docs/zh-CN/vs-code.md#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy)。
 * **`Voice stream error: WebSocket upgrade rejected with HTTP <status>`**：服务器以显示的 HTTP 状态拒绝了你的连接，所以这不是网络中断。400 范围内的状态通常意味着过期的登录、代理或机器人保护服务代替转录服务进行应答。运行 `/login` 刷新你的登录，如果状态仍然存在，请检查你的网络路径上是否有 VPN 或代理。如果拒绝到达时你仍在录制，Claude Code 会在显示此消息之前重试一次 400 范围外的状态；它不会重试 400 范围内的状态。在 v2.1.229 到 v2.1.231 中，本机构建没有显示此消息：Claude Code 继续录制，按住模式页脚仍然显示 `listening…`，在你停止录制后报告 `Voice connection failed`。
 * **`No speech detected`**：音频到达转录服务但未识别任何单词。靠近麦克风说话，减少背景噪音，并确认你的[听写语言](#change-the-dictation-language)与你说话的语言匹配。
-* **终端页脚中显示 `text kept, Enter to send` 或 `dictation stopped`**：您的点击模式录制在没有第二次点击的情况下停止了。仍在提示词中的单词尚未发送。按 `Enter` 发送它们，或[继续添加内容](#resume-a-recording-that-stopped-by-itself)。在 v2.1.332 之前，录制会在 15 秒内未识别到任何单词后或两分钟后停止，然后 Claude Code 会发送包含三个或更多单词的听写文本。
+* **终端页脚中显示 `text kept · enter to send` 或 `dictation stopped`**：您的点击模式录制在没有第二次点击的情况下停止了。仍在提示词中的单词尚未发送。按 `Enter` 发送它们，或[继续添加内容](#resume-a-recording-that-stopped-by-itself)。在 v2.1.332 之前，录制会在 15 秒内未识别到任何单词后或两分钟后停止，然后 Claude Code 会发送包含三个或更多单词的听写文本。
 * **`Dictation stopped: no speech recognized for 60 seconds`、`Dictation stopped at its 10-minute limit` 或 `Dictation stopped: this panel was hidden`**：VS Code 扩展停止了您的录制。已识别的单词会保留在输入框中，不会被发送。要添加更多内容，请再次单击麦克风按钮。面板隐藏时限制更短：
 
   * **可见面板**：在连接和麦克风正常的情况下，如果 60 秒内没有识别到任何单词，或在开始 10 分钟后，录制就会结束。如果您在这 60 秒内一直在说话，请尝试 `No speech detected` 的修复方法。

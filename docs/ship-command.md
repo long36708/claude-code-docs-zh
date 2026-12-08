@@ -49,6 +49,7 @@
 * Claude Code v2.1.330 或更高版本。如果缺少 `/ship`，请参阅 [/ship 在您的会话中不可用](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#%2Fship-isn’t-available-in-your-session)
 * 对于 GitHub 上的仓库，需要 [GitHub CLI](https://cli.github.com) 2.63 或更高版本，并已通过 `gh auth login` 登录。使用较旧版本时，不会开始任何监视。在 v2.1.331 之前，监视会开始，但 Claude 无法推送修复
 * git 2.38 或更高版本，用于将新提交合并到您的分支中。使用较旧的 git 时，Claude 会将这些合并留给您处理，并且[在其他托管平台上](#watch-a-branch-on-another-host)不会开始任何监视
+* 如需在原生 Windows 上进行监视，需要 [Git for Windows](https://code.claude.com/docs/zh-CN/setup.md#install-on-native-windows) 和 Claude Code v2.1.339 或更高版本
 
 然后准备好您的更改和会话：
 
@@ -58,7 +59,7 @@
 * **GitHub 上已打开的 Pull Request（用于 `/steward`）**：它必须是您自己的，并且其分支已在您的本地克隆中检出。对于 GitHub 以外的托管平台，请参阅[在其他托管平台上监视分支](#watch-a-branch-on-another-host)
 * **权限模式**：如果希望 Claude 在无人值守的情况下处理 Pull Request，请选择[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)。在[手动模式和 `acceptEdits` 模式](https://code.claude.com/docs/zh-CN/permission-modes#available-modes)下，Claude 会在每个权限提示处等待。在 `bypassPermissions` 模式下，不会开始任何监视。在 v2.1.331 或更高版本中，`/ship` 不会在计划模式下启动
 
-在原生 Windows 上，[不会开始任何监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#cases-where-no-watch-can-start)。在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，同样[不会开始任何监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#a-session-setting-blocks-a-watch)。在 v2.1.331 之前，监视可以在后台会话中开始。
+在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，[不会开始任何监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#a-session-setting-blocks-a-watch)。在 v2.1.331 之前，监视可以在后台会话中开始。
 
 > [!WARNING]
 >
@@ -259,7 +260,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 
 ### 适用于 /ship 和 /steward 的权限规则和 hook
 
-Claude Code 会自行在[沙箱之外](https://code.claude.com/docs/zh-CN/sandboxing.md#what-runs-outside-the-sandbox)运行 `/ship` 自身的提交、推送和 Pull Request 命令。在监视期间，当 Claude 在没有您消息的情况下行动时，它会以 `git -c core.hooksPath=/dev/null push` 的形式编写其 git fetch、合并、提交和推送命令。
+Claude Code 会自行在[沙箱之外](https://code.claude.com/docs/zh-CN/sandboxing.md#what-runs-outside-the-sandbox)运行 `/ship` 自身的提交、推送和 Pull Request 命令。在监视期间，当 Claude 在没有您消息的情况下行动时，它会以 `git -c core.hooksPath=/dev/null push` 的形式编写其 git fetch、合并、提交和推送命令。在原生 Windows 上，其形式为 `git -c core.hooksPath=//./NUL push`。
 
 无论规则和 hook 位于您自己的设置中还是托管设置中，它们都按以下方式生效：
 

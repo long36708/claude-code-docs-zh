@@ -236,11 +236,12 @@ VS Code 扩展和 Desktop 应用也有自动连接开关：
 
 这些命令在服务器停止后约四小时内有效。之后，请运行 `claude remote-control` 启动新会话。如果您在此期间归档了某个会话，在 Claude Code v2.1.228 或更高版本上，`--continue` 和 `--session-id` 会取消归档该会话。
 
-要恢复您使用 `claude --remote-control` 或 `/remote-control` 启动的会话，请使用 `claude --continue` 或 `claude --resume` 恢复对话。关于恢复的对话以何种权限模式启动，请参阅[恢复时的权限模式](https://code.claude.com/docs/zh-CN/sessions.md#permission-mode-on-resume)。如果 Remote Control 没有重新连接，请参阅[无法重新连接到您的 Remote Control 会话](#couldnt-reconnect-to-your-remote-control-session)。
+要恢复您使用 `claude --remote-control` 或 `/remote-control` 保持连接的会话，请在您启动该对话的位置恢复它：
 
-如果您在第二个终端中恢复对话，而第一个终端仍开启着 Remote Control，Claude Code 会在第二个终端中打印 `Remote Control not started here` 通知，并在那里保持 Remote Control 关闭，而不是从第一个终端夺走该会话。在第二个终端中运行 `/remote-control` 即可将 Remote Control 转移到该终端。
+* **Desktop 应用或 VS Code**：如果恢复后 Remote Control 处于关闭状态，请运行 `/remote-control`，将该对话重新关联到其现有的 claude.ai 会话。
+* **终端**：运行 `claude --continue` 或 `claude --resume`。关于恢复的对话以何种权限模式启动，请参阅[恢复时的权限模式](https://code.claude.com/docs/zh-CN/sessions.md#permission-mode-on-resume)。如果 Remote Control 没有重新连接，请参阅[无法重新连接到您的 Remote Control 会话](#couldnt-reconnect-to-your-remote-control-session)。
 
-当您在 Claude Desktop 或 IDE 扩展中恢复一个曾开启 Remote Control 的对话时，Claude Code 会将其重新关联到现有的 claude.ai 会话，而不是在会话列表中新增一个会话。
+如果您在第二个终端中恢复对话，而第一个终端仍开启着 Remote Control，您会看到 `Remote Control not started here` 通知。在第二个终端中运行 `/remote-control` 即可将 Remote Control 转移到该终端。
 
 ### 为项目设置默认 spawn 模式
 
