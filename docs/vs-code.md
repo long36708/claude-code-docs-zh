@@ -6,7 +6,7 @@
 
 > 安装和配置 VS Code 的 Claude Code 扩展。获得 AI 编码协助，包括内联 diff、@-提及、计划审查和快捷键。
 
-![VS Code 编辑器，右侧打开 Claude Code 扩展面板，显示与 Claude 的对话](https://mintcdn.com/claude-code/Ry9w6kNgovhSiIs2/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=Ry9w6kNgovhSiIs2\&q=85\&s=02ae6052a3c5f12ddec42fa651eb2be5)
+![VS Code 编辑器，右侧打开 Claude Code 扩展面板，显示与 Claude 的对话](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=fdfd3aa45138ec91397478cf79199b35)
 
 VS Code 扩展为 Claude Code 提供了原生图形界面，直接集成到您的 IDE 中。这是在 VS Code 中使用 Claude Code 的推荐方式。
 
@@ -56,68 +56,61 @@ Claude Code 还可以在其他编辑器和容器中运行：
 
 ## 开始使用
 
-安装完成后，您可以通过 VS Code 界面开始使用 Claude Code：
+如需在 VS Code 中开始与 Claude 的第一次对话，请按照以下步骤操作：
 
 **1. 打开 Claude Code 面板**
 
-在 VS Code 中，Spark 图标代表 Claude Code：![Spark 图标](https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/images/vs-code-spark-icon.svg?fit=max\&auto=format\&n=c5r9_6tjPMzFdDDT\&q=85\&s=3ca45e00deadec8c8f4b4f807da94505)
+打开一个文件，然后点击编辑器右上角**编辑器工具栏**中的 Spark 图标。
 
-打开 Claude 最快的方式是点击**编辑器工具栏**（编辑器右上角）中的 Spark 图标。该图标仅在打开文件时显示。
-
-![VS Code 编辑器，编辑器工具栏中显示 Spark 图标](https://mintcdn.com/claude-code/Ry9w6kNgovhSiIs2/images/vs-code-editor-icon.png?fit=max\&auto=format\&n=Ry9w6kNgovhSiIs2\&q=85\&s=3b1ee4c4a053a5bdbb49ee85f7207610)
-
-打开 Claude Code 的其他方式：
-
-* **活动栏**：点击左侧边栏中的 Spark 图标以打开会话列表。点击任意会话即可在您的[首选位置](#extension-settings)中打开它，或者启动一个新会话。此图标始终显示在活动栏中。
-* **命令面板**：按 `Cmd+Shift+P`（Mac）或 `Ctrl+Shift+P`（Windows/Linux），输入"Claude Code"，然后选择一个选项，例如"Open in New Tab"
-* **状态栏**：点击窗口右下角的 **✻ Claude Code**。即使没有打开文件，此方式也可使用。
-
-您可以拖动 Claude 面板，将其放置在 VS Code 中的任意位置。详情请参阅[自定义您的工作流](#customize-your-workflow)。
+![VS Code 编辑器，编辑器工具栏中显示 Spark 图标](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-editor-icon.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=ba48a59d51bace601160154f5ad9c43f)
 
 **2. 登录**
 
-首次打开面板时，会显示登录界面。选择一种登录方式，然后在浏览器中完成授权。
+在出现的界面中选择一种登录方式，然后在浏览器中完成授权。
 
-如需[无需创建 API 密钥](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)即可使用您的 Console 账户，请在登录界面提供该选项时选择 **Anthropic Console (no API key)** 按钮。需要 Claude Code v2.1.324 或更高版本。
-
-如果之后看到 **Not logged in · Please run /login**，扩展会自动重新打开登录界面。如果登录界面没有出现，请在命令面板中通过 **Developer: Reload Window** 重新加载窗口。
-
-如果您已在 shell 中设置了 `ANTHROPIC_API_KEY`，但仍看到登录提示，则可能是 VS Code 没有继承您的 shell 环境。请在终端中使用 `code .` 启动 VS Code，使其继承您的环境变量，或者改用您的 Claude 账户登录。
-
-登录后，会显示 **Learn Claude Code** 清单。点击 **Show me** 逐项完成，或点击 X 将其关闭。如需稍后重新打开，请在 VS Code 设置的 **Extensions > Claude Code** 下取消勾选 **Hide Onboarding**。
+如需[无需创建 API 密钥](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)即可使用您的 Console 账户，请在界面提供该选项时选择 **Anthropic Console (no API key)** 按钮。需要 Claude Code v2.1.324 或更高版本。
 
 **3. 发送提示词**
 
-请 Claude 帮助处理您的代码或文件，无论是解释某个功能的工作原理、调试问题，还是进行修改。
+选中您想询问的任意代码，Claude 会自动看到它。然后在输入框中输入问题或任务，并按 `Enter`。
 
-> [!TIP]
->
-> Claude 会自动看到您选中的文本。按 `Option+K`（Mac）/ `Alt+K`（Windows/Linux）还可以将 @ 提及引用（例如 `@file.ts#5-10`）插入到提示词中。
+以下示例询问两行选中的代码，并在提示词中使用了对它们的 [@ 提及](#automatic-context-from-your-selection-and-open-file)：
 
-以下是询问文件中特定行的示例：
-
-![VS Code 编辑器中选中了 Python 文件的第 2-3 行，Claude Code 面板显示了关于这些行的问题以及 @ 提及引用](https://mintcdn.com/claude-code/FVYz38sRY-VuoGHA/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=FVYz38sRY-VuoGHA\&q=85\&s=ede3ed8d8d5f940e01c5de636d009cfd)
+![VS Code 编辑器中选中了 Python 文件的第 2-3 行，Claude Code 面板显示了关于这些行的问题以及 @ 提及引用](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=410d911568fce446c3efffbbbbd4ca4b)
 
 **4. 审查更改**
 
 查看输入框底部显示的[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)：
 
-* 在 Auto 或 Accept edits 模式下，Claude 会直接编辑工作区中的[大多数文件](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)，而不会询问。
-* 在 Manual 模式下，当 Claude 想要编辑文件时，会并排显示原始内容与建议的更改，然后请求权限。您可以接受、拒绝，或告诉 Claude 改为执行其他操作。如果您在接受之前直接在 diff 视图中编辑了建议的内容，Claude 会被告知您已修改该内容，因此不会假定文件与其原始建议一致。
+* **Auto 或 Accept edits**：Claude 会直接编辑工作区中的[大多数文件](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)，而不会询问。
+* **Manual**：Claude 会显示[建议编辑的 diff](#review-a-proposed-edit) 并请求权限。您可以接受、拒绝，或告诉 Claude 改为执行其他操作。
 
-  ![VS Code 显示 Claude 建议更改的 diff，以及询问是否进行编辑的权限提示](https://mintcdn.com/claude-code/Ry9w6kNgovhSiIs2/images/vs-code-edits.png?fit=max\&auto=format\&n=Ry9w6kNgovhSiIs2\&q=85\&s=b7a9bba493789552742a085e46782274)
+  ![VS Code 显示 Claude 建议更改的 diff，以及询问是否进行编辑的权限提示](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-edits.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=70102e023e5eff2f5279574f9d18f2fc)
 
-如需逐个审查建议的编辑，请使用 diff 中每处更改下方的 **Accept this change** 和 **Reject this change** 按钮。拒绝某处更改会在建议内容中将其还原；接受则会将其标记为已审查。逐处更改审查需要 Claude Code v2.1.275 或更高版本。
+如需获得基础功能的引导式教程，请在命令面板中运行 **Claude Code: Open Walkthrough**。如果面板显示 **Learn Claude Code** 清单，请点击某一项上的 **Show me** 进行尝试。如需重新显示已关闭的清单，请在 VS Code 设置的 **Extensions > Claude Code** 下取消勾选 **Hide Onboarding**。
 
-接受或拒绝整个文件仍会结束审查。包含超过 100 处更改的 diff 打开时不会显示逐处更改按钮，因此请将其作为整个文件进行审查。
+有关可以向 Claude 提出哪些请求的灵感，请参阅[常见工作流](https://code.claude.com/docs/zh-CN/common-workflows.md)。
 
-同样的操作也可以在光标位置通过编辑器的上下文菜单使用，或在命令面板中通过 **Claude Code: Accept Change at Cursor** 和 **Claude Code: Reject Change at Cursor** 使用。
+### 打开 Claude Code 的其他方式
 
-有关 Claude Code 更多用法的灵感，请参阅[常见工作流](https://code.claude.com/docs/zh-CN/common-workflows.md)。
+无论是否打开了文件，您也可以从 VS Code 中的以下位置打开 Claude Code：
 
-> [!TIP]
->
-> 在命令面板中运行"Claude Code: Open Walkthrough"，即可获得基础功能的引导式教程。
+* **活动栏**：点击左侧边栏中的 Spark 图标以打开会话列表。点击任意会话即可在您的[首选位置](#extension-settings)中打开它，或者启动一个新会话。
+* **命令面板**：按 `Cmd+Shift+P`（Mac）或 `Ctrl+Shift+P`（Windows/Linux），输入"Claude Code"，然后选择一个选项，例如 **Open in New Tab**。
+* **状态栏**：点击窗口右下角的 **Claude Code**。
+
+![VS Code 窗口中打开了一个 Python 文件，底部状态栏右端附近显示 Claude Code](https://mintcdn.com/claude-code/ZM_Xdmq21rwEcTze/images/vs-code-status-bar.png?fit=max\&auto=format\&n=ZM_Xdmq21rwEcTze\&q=85\&s=5ded3bac4d28ab565abafedfa08d7189)
+
+### 审查建议的编辑
+
+当 Claude 请求编辑文件的权限时，您可以在接受之前，在 diff 中修改该编辑或拒绝其中的部分内容：
+
+* **编辑建议的内容**：直接在 diff 视图中输入。当您接受该编辑时，Claude 会被告知您已修改该内容。
+* **逐处审查更改**：使用 diff 中某处更改下方的 **Accept this change** 和 **Reject this change** 按钮。拒绝某处更改会在建议内容中将其还原；接受则会将其标记为已审查。需要 Claude Code v2.1.275 或更高版本。
+
+逐处更改操作也可以在编辑器的上下文菜单和命令面板中使用，即 **Claude Code: Accept Change at Cursor** 和 **Claude Code: Reject Change at Cursor**。包含超过 100 处更改的 diff 打开时不会显示逐处更改按钮。
+
+如需完成审查，请在权限提示中选择 **Yes** 以应用包含您修改的编辑，或选择 **No** 以拒绝整个编辑。
 
 ## 使用输入框
 
@@ -424,7 +417,9 @@ Claude 面板使用 VS Code 的聊天字体设置，与 VS Code 内置聊天视�
 
 ### 开启或关闭 New Look 设置
 
-若要在 VS Code 中使用 Claude Code 的新外观，或恢复到之前的外观，请更改 New Look 设置并重新加载窗口。需要 Claude Code v2.1.333 或更高版本。
+New Look 是对聊天面板和会话列表的重新设计。它新增了 [Mermaid 图表](#mermaid-diagrams-in-responses)以及[逐一浏览您的提示词和会话的命令](#vs-code-commands-and-shortcuts)等功能。如果您在桌面版 VS Code 中首次安装扩展时的版本为 2.1.339 或更高版本，New Look 初始即处于开启状态。否则，它默认处于关闭状态。
+
+若要开启或关闭 New Look，请更改 **New Look** 设置。需要 Claude Code v2.1.333 或更高版本。
 
 **1. 在 User 标签页上打开该设置**
 
@@ -573,7 +568,7 @@ GitHub README、issue 以及其他一些 Markdown 托管平台会移除 scheme �
 
 * 输入 GitHub 仓库、URL 或本地路径以添加新市场
 * 点击刷新图标以更新市场的插件列表
-* 点击垃圾桶图标以移除市场。移除市场会[卸载您从中安装的所有插件](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-marketplaces)，因此会先弹出确认提示并列出这些插件
+* 点击垃圾桶图标以移除市场。在确认之前，请检查对话框中列出的插件，因为移除市场可能会[卸载这些插件](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-marketplaces)
 
 您在对话框中进行的插件更改会立即应用于该 VS Code 窗口中已打开的 Claude Code 会话。
 
@@ -818,7 +813,7 @@ VS Code 从您的用户设置中读取 `initialPermissionMode`，并忽略工作
 | `continueAfterReload` | `true` | 窗口重新加载后，Claude 会在恢复的会话中[继续被中断的步骤](#continue-conversations-after-a-reload)。需要 Claude Code v2.1.274 或更高版本 |
 | `hideOnboarding` | `false` | 隐藏入门清单（学士帽图标） |
 | `focusView` | `false` | 将工具调用、工具结果和思考内容隐藏在可展开的行中，仅保留您的提示词和 Claude 的回复。Claude 最新的待办事项列表保持可见；这需要 Claude Code v2.1.225 或更高版本。您也可以从命令菜单中切换 Focus view。需要 Claude Code v2.1.221 或更高版本 |
-| `newLook` | `false` | [在 VS Code 中使用 Claude Code 的新外观](#turn-the-new-look-on-or-off)。需要重新加载窗口，并需要 Claude Code v2.1.333 或更高版本 |
+| `newLook` | [因安装而异](#turn-the-new-look-on-or-off) | [切换聊天面板和会话列表的设计](#turn-the-new-look-on-or-off)。需要重新加载窗口，并需要 Claude Code v2.1.333 或更高版本 |
 | `respectGitIgnore` | `true` | 从工作区相对路径的 @-mention 建议以及[选区上下文](#selected-text-from-excluded-or-ignored-files)中排除与 `.gitignore` 模式匹配的文件 |
 | `usePythonEnvironment` | `true` | 运行 Claude 时激活工作区的 Python 环境。需要 Python 扩展。 |
 | `environmentVariables` | `[]` | 为 Claude 进程设置环境变量。如需共享配置，请改用 Claude Code 设置。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 条目仅在其值为绝对路径时生效；扩展不会展开 `~`，并会忽略相对路径值。 |
@@ -1018,6 +1013,7 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 | 您看到的内容 | 前往位置 |
 | - | - |
 | 登录后出现 `API Error: 403 Request not allowed` | [登录后出现 403 Forbidden](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#403-forbidden-after-login) |
+| `Not logged in · Please run /login` | [Claude Code 面板要求您登录](#the-claude-code-panel-asks-you-to-sign-in) |
 | 已经登录后又被要求重新登录 | [未登录或令牌已过期](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#not-logged-in-or-token-expired) |
 | 以 `managed by your organization and must be completed in the terminal.` 结尾的消息 | [登录到 Claude apps 网关](#sign-in-to-a-claude-apps-gateway) |
 | 云提供商凭据在终端中有效，但在扩展中无效 | [Bedrock、Agent Platform 或 Foundry 凭据未加载](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
@@ -1039,6 +1035,13 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 * 检查 VS Code 是否具有安装扩展的权限
 * 尝试直接从 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) 安装
 
+### Claude Code 面板要求您登录
+
+Claude Code 面板可能会在您已登录之后，或在您的 shell 中已设置 API 密钥时，要求您登录：
+
+* **您看到 Not logged in · Please run /login**：扩展会自动重新打开登录界面。如果登录界面没有出现，请从命令面板运行 **Developer: Reload Window**。
+* **您在 shell 中设置了 `ANTHROPIC_API_KEY`**：VS Code 可能没有继承您的 shell 环境。请在终端中使用 `code .` 启动 VS Code，使其继承您的环境变量，或者使用您的 Claude 账户登录。
+
 ### Spark 图标不可见
 
 打开文件时，Spark 图标会显示在**编辑器工具栏**（编辑器右上角）中。如果您没有看到该图标：
@@ -1049,7 +1052,7 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 4. **禁用冲突的扩展**：暂时禁用其他 AI 扩展（Cline、Continue 等）
 5. **检查工作区信任**：该扩展在受限模式下无法使用
 
-或者，点击窗口右下角**状态栏**中的 **✻ Claude Code**。此方法无需打开文件即可使用。您也可以使用**命令面板**（`Cmd+Shift+P` / `Ctrl+Shift+P`）并输入"Claude Code"。
+要在不使用编辑器工具栏图标的情况下打开 Claude Code，请使用[状态栏、活动栏或命令面板](#other-ways-to-open-claude-code)。
 
 ### 在 macOS 上按 Cmd+Esc 没有反应
 

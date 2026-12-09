@@ -139,8 +139,6 @@ Claude 委托给您的新子代理，它扫描代码库并返回改进建议。�
 
 如果 Claude 找不到新的子代理，请重新启动 Claude Code 并重试。
 
-现在您有了一个子代理，可以在您机器上的任何项目中使用它来分析代码库并建议改进。
-
 > [!NOTE]
 >
 > 运行 `/agents` 会打印一个提醒，提示您询问 Claude 或直接编辑 `.claude/agents/` 和 `~/.claude/agents/`。
@@ -290,7 +288,7 @@ frontmatter 定义子代理的元数据和配置。正文将成为指导子代�
 
 多词字段名使用 camelCase，例如 `maxTurns` 和 `disallowedTools`，并且必须与表格完全一致：Claude Code 会忽略无法识别的字段，且不报告错误。
 
-* 若要在已加载的子代理中查找拼写错误的字段，请在 shell 中运行 [`claude --debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，并在 `~/.claude/debug/<session-id>.txt` 的调试日志中搜索 `does not recognize or apply`。调试日志会列出子代理文件中最多五个 Claude Code 无法识别的顶层字段，并在存在相近的受支持字段时给出可能想写的名称。需要 Claude Code v2.1.296 或更高版本。
+* 若要在已加载的子代理中查找拼写错误的顶层字段，请在 shell 中运行 [`claude --debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，并在 `~/.claude/debug/<session-id>.txt` 的调试日志中搜索 `does not recognize or apply`。需要 Claude Code v2.1.296 或更高版本。
 * 若要了解子代理文件为何未加载，请参阅 [Claude Code 跳过的子代理文件](#subagent-files-claude-code-skips)。
 
 | 字段 | 必需 | 描述 |
@@ -575,12 +573,12 @@ tools: Agent, Read, Bash
 name: browser-tester
 description: Tests features in a real browser using Playwright
 mcpServers:
-  # Inline definition: scoped to this subagent only
+  # 内联定义：仅限定于此子代理
   - playwright:
       type: stdio
       command: npx
       args: ["-y", "@playwright/mcp@latest"]
-  # Reference by name: reuses an already-configured server
+  # 按名称引用：复用已配置的服务器
   - github
 ---
 
@@ -741,7 +739,7 @@ Claude Code 通过 stdin [以 JSON 形式将 hook 输入传递](https://code.cla
 INPUT=$(cat)
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
 
-# Block SQL write operations (case-insensitive)
+# 阻止 SQL 写入操作（不区分大小写）
 if echo "$COMMAND" | grep -iE '\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE)\b' > /dev/null; then
   echo "Blocked: Only SELECT queries are allowed" >&2
   exit 2
@@ -993,10 +991,10 @@ claude --agent my-plugin:security-reviewer
 
 Claude Code 会以两种方式之一从输入框下方的子代理面板中清除后台子代理所在的行，具体取决于子代理的结束方式：
 
-* 当子代理成功完成时，Claude Code 会立即移除其所在行，并在页脚显示 `/tasks to see subagents` 30 秒（[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)下除外）。在这 30 秒内，运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 并在该子代理上按 `Enter` 即可打开其会话记录。在 v2.1.232 之前，Claude Code 会在子代理完成后将该行保留 30 秒（与失败的子代理相同），且不显示页脚提示。
+* 当子代理成功完成时，Claude Code 会立即移除其所在行，并在页脚显示 `/tasks to see subagents` 30 秒（[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)下除外）。在这 30 秒内，运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 并在该子代理上按 `Enter` 即可打开其会话记录。
 * 当子代理失败或被您停止时，Claude Code 会将其所在行保留 30 秒。要更早清除该行，请选中它并按 `x`。
 
-已完成的后台子代理会继续列在 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 中，标记为已完成并排在正在运行的工作下方，持续 30 秒；如果您向其发送过消息，则持续更久。子代理完成时，其详情视图保持打开。失败或被您停止的子代理会从列表中移除。在 v2.1.208 之前，已完成的子代理会在完成的那一刻离开列表，其详情视图也会关闭。
+已完成的后台子代理会继续列在 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 中，标记为已完成并排在正在运行的工作下方，持续 30 秒；如果您向其发送过消息，则持续更久。子代理完成时，其详情视图保持打开。失败或被您停止的子代理会从列表中移除。
 
 您可以重新打开某些已离开列表的子代理的会话记录。在终端中运行 `/tasks`。如果打开了详情视图，请按其标注为 `go back` 的键。然后打开 **Earlier in this session** 行，并在某个子代理上按 `Enter`。需要 Claude Code v2.1.319 或更高版本。
 
@@ -1148,8 +1146,6 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 
 主对话在读取这些子代理的结果时仍然拥有您的 CLAUDE.md，因此大多数规则无需传递给子代理本身。如果某条规则必须传递给子代理，例如"忽略 `vendor/` 目录"，请在委派任务时在您提供给 Claude 的提示词中重新说明该规则。
 
-您无法更改哪些子代理会接收 Git 状态。
-
 某些主对话状态永远不会传递给非 fork 子代理：
 
 * **输出样式**：子代理运行自己的系统提示词，因此您的[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)不会影响其回复，[fork](#fork-the-current-conversation) 除外。
@@ -1293,7 +1289,7 @@ autoCompactWindow: 200000
 打开分叉或子代理的会话记录后，后续消息和 [skill](https://code.claude.com/docs/zh-CN/skills.md) 会发送到该 Agent。在 Claude Code v2.1.314 或更高版本上，[`/btw`](https://code.claude.com/docs/zh-CN/interactive-mode#ask-btw-about-a-subagent) 会根据当前打开的会话记录作答。其他内置命令会发送到您的主对话，并有以下保护措施：
 
 * `/compact`、`/clear` 和 `/rewind` 作用于主对话，因此 Claude Code 在从该视图运行其中任何一个之前会要求您确认。
-* `/model` 和 `/fast` 设置的是主对话的模型和快速模式，而不是所查看 Agent 的，因此它们不会从该视图运行。一条通知会告诉您原因。
+* `/model` 和 `/fast` 设置的是主对话的模型和快速模式，而不是所查看 Agent 的，因此它们不会从该视图运行。
 
 要让所查看的 Agent 在其等待的工作完成之前读取您的消息，请使用 [`Ctrl+Enter` 或 `Ctrl+X Ctrl+S`](https://code.claude.com/docs/zh-CN/keybindings#chat-actions) 发送。该 Agent 正在等待的任何可以移至[后台](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)的 shell 命令或子代理都会移至后台并继续运行。当该 Agent 正在编写回复，或正在等待无法移至后台的工作时，它会继续进行，并在完成后读取您的消息。需要 Claude Code v2.1.286 或更高版本。
 
@@ -1476,19 +1472,19 @@ Claude Code [通过 stdin 将 hook 输入作为 JSON 传递](https://code.claude
 
 ```bash theme={null}
 #!/bin/bash
-# Blocks SQL write operations, allows SELECT queries
+# 阻止 SQL 写入操作，允许 SELECT 查询
 
-# Read JSON input from stdin
+# 从 stdin 读取 JSON 输入
 INPUT=$(cat)
 
-# Extract the command field from tool_input using jq
+# 使用 jq 从 tool_input 中提取 command 字段
 COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
 
 if [ -z "$COMMAND" ]; then
   exit 0
 fi
 
-# Block write operations (case-insensitive)
+# 阻止写入操作（不区分大小写）
 if echo "$COMMAND" | grep -iE '\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE|REPLACE|MERGE)\b' > /dev/null; then
   echo "Blocked: Write operations not allowed. Use SELECT queries only." >&2
   exit 2
@@ -1504,8 +1500,6 @@ chmod +x ./scripts/validate-readonly-query.sh
 ```
 
 在 Windows 上，用 PowerShell 编写验证脚本，并在 hook 条目中添加 `shell: powershell`。请参阅 [在 PowerShell 中运行 hooks](https://code.claude.com/docs/zh-CN/hooks.md#windows-powershell-tool)。
-
-有关退出码的详细信息，请参阅 [Hooks](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-output)；有关完整的输入 schema，请参阅 [Hook input](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-input)。
 
 > [!NOTE]
 >

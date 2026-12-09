@@ -391,7 +391,7 @@ claude plugin uninstall formatter@your-org --scope project
 | 更新某个市场的列表 | `claude plugin marketplace update <name>` | `/plugin marketplace update <name>` |
 | 删除市场 | `claude plugin marketplace remove <name>` | `/plugin marketplace remove <name>` |
 
-当您删除市场时，Claude Code 卸载您从中安装的每个插件，并从您的设置文件中删除其 `enabledPlugins` 条目。**Marketplaces** 选项卡在要求您确认前命名这些插件。
+删除市场可能会[卸载您从中安装的插件](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-remove)。**Marketplaces** 选项卡中的 **Remove marketplace** 选项会在您确认前列出这些插件。
 
 ## 后续步骤
 

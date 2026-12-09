@@ -2018,7 +2018,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 #### MCP skill 的支持范围
 
-您可以在终端中（包括在 JetBrains IDE 中）以及在 Desktop 应用中启动的本地会话中使用 MCP skill。在 VS Code 扩展中，该功能正在逐步推出，无需任何设置即可开启。当您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 控制交互式终端会话时，请让 Claude 使用 skill，而不是发送其命令。
+您可以在终端中（包括在 JetBrains IDE 中）以及在 Desktop 应用中启动的本地会话中使用 MCP skill。在 VS Code 扩展中，该功能正在逐步推出，无需任何设置即可开启。
 
 您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本，并直接连接到 Anthropic，同时开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
 
@@ -2026,6 +2026,8 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 * **Desktop 应用中的服务器**：连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
 * **连接**：云提供商、自定义的 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 以及 `ANTHROPIC_AUTH_TOKEN`
 * **合规设置**：启用了 [HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)等设置的组织。对于连接器，这还包括[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)。
+
+要从手机或浏览器使用 MCP skill，请通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到交互式终端会话，然后让 Claude 使用该 skill。在 Claude Code v2.1.332 或更高版本中，您也可以发送该 skill 的命令。您发送的命令与 Claude 加载的 skill 需要相同的[批准](#approvals-for-mcp-skills)。
 
 ### MCP skill 的限制
 
@@ -2075,6 +2077,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 | `scan cannot take it` 或 `scan stopped this version` | 告知服务器所有者 |
 | 连接器显示工具但不显示 skill | 询问其提供方是否向 Claude Code 提供 skill。在测试期间，Anthropic 会为部分连接器关闭 skill，任何设置都无法更改这一点。 |
 | 已连接服务器的 `/mcp` 页面上没有 **Protocol** 行 | 确认该服务器通过 HTTP 或 stdio 支持 [MCP 修订版](#mcp-client-runtimes) 2026-07-28 或更高版本。如果 stdio 服务器启动时间超过 3 秒，请将其命令从 `npx` 更改为已安装的程序，然后选择 **Reconnect**。 |
+| 在 v2.1.331 上，已连接服务器的 `/mcp` 页面上有 **Protocol** 行，但没有 **View skills** 选项 | 更新到 Claude Code v2.1.332 或更高版本。某些服务器不会向更早的版本列出 skill。 |
 
 ## 使用 MCP 工具搜索进行扩展
 

@@ -61,7 +61,7 @@ rules:
 
 使用此入门策略可要求每项更改由两个人批准。强制执行该策略后，Pull Request 通常需要作者以外的一个人，且 Claude 只发表评论。
 
-在此策略中，两条规则都要求两个人。第一条规则将 `claude/code_review` 列在 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下，因此审查遵循您的 Code Review 设置：
+在此策略中，第一条规则将 `claude/code_review` 列在 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下，因此 Pull Request 可以获得一次[计费的 Code Review](#what-approvals-costs)：
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -143,9 +143,14 @@ Approvals 稍后会评估部分您未重新运行的 Pull Request，这可能会
 
 Approvals 会针对策略启动的模型运行扣除您组织的使用额度，且观察模式也会计费。计费可以启动，并且[在使用额度关闭时仍会继续](https://code.claude.com/docs/zh-CN/claude-ship.md#how-each-claude-ship-agent-is-billed)。要阻止任何策略文件启动计费，Owner 可以为整个组织[关闭 Approvals](#turn-off-approvals)。
 
+您可以通过以下方式停止策略启动的计费运行：
+
+* **移除分类器**：从您的策略文件中移除 `claude/code_review` 以及任何其他[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)。这可能会改变需要由谁审批，并且通常还会[停止自动 Code Review](https://code.claude.com/docs/zh-CN/approvals.md#keep-automatic-code-reviews)。
+* **删除策略文件或关闭 Approvals**：按照[关闭 Approvals](#turn-off-approvals) 中的顺序，针对仓库或您的组织进行操作。之后 Code Review 将按照[其自身的设置](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)运行，这些审查会计费。
+
 ### Approvals 的费用
 
-在 `if` 条件中包含 `claude/code_review` 的策略，可在 Pull Request 打开时以及每次推送时启动一次[计费的 Code Review](https://code.claude.com/docs/zh-CN/code-review-costs.md)。要停止这些审查，请将其从条件中移到 `advisory`。当 `claude/code_review` 仅位于 `advisory` 下且没有 [`level`](https://code.claude.com/docs/zh-CN/approvals-classifiers#read-a-classifier’s-answer-from-a-rule) 时，审查遵循您的 Code Review 设置。
+如果您在 `if` 条件中或在 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下指定了 `claude/code_review`，则在 Pull Request 打开时以及每次推送时，您都可能会因 [Code Review 而被计费](https://code.claude.com/docs/zh-CN/code-review-costs.md)。
 
 规则还可以读取其他[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)。对于 `claude/diff` 和自定义分类器，每次[调用模型的运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#what-a-classifier-run-costs)都会计费。要限制自定义分类器的每次运行，请设置其 [`budget`](https://code.claude.com/docs/zh-CN/approvals-classifiers#budget) 键。
 

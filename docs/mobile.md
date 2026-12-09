@@ -70,6 +70,36 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 
 Dispatch 在其生成的 Code 会话完成或需要您的批准时发送自己的通知，如[来自 Dispatch 的会话](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)中所述。
 
+### 从链接启动会话
+
+要将某人引导至 Claude 移动应用的新会话页面，并预先填入提示词、仓库、分支、权限模式或模型，请向 `https://claude.ai/code/new` 添加参数。
+
+此链接打开页面时会选中 `acme/web-gateway`、开启计划模式，并在输入框中填入提示词，可供审查后发送：
+
+```text theme={null}
+https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20deploy%20failed
+```
+
+对每个值进行 URL 编码，空格写作 `%20` 而不是 `+`。
+
+| 参数 | 值 |
+| :- | :- |
+| `q` | 提示词输入框的文本。也接受别名 `prompt` |
+| `repo` | 要选择的 GitHub 仓库，格式为 `owner/name` |
+| `branch` | 要选择的该仓库的分支。需要 `repo` |
+| `mode` | `plan` 选择[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)，或 `code` 为云端会话选择接受编辑模式、为 [Remote Control](#continue-a-local-session-with-remote-control) 会话选择手动模式 |
+| `model` | 模型 ID，例如 `claude-sonnet-5-5`。会话在该模型上运行，且打开链接者的默认模型不会改变。需要 iOS 版 Claude 应用 1.261109 或更高版本，或 Android 版 1.261118 或更高版本 |
+
+在以下任一情况下，应用会忽略 `model` 并保留该用户的默认模型：
+
+* 他们无法在模型选择器中选择链接的模型
+* 其组织为他们设置了模型
+* 链接的模型支持[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)而其默认模型不支持，因为应用不允许通过链接让任何人获得自动模式的访问权限
+
+在某些 Android 账户上，应用还会忽略 `mode=code` 以及任何不支持自动模式的链接模型。
+
+如果未安装应用，链接会改为在浏览器中打开，浏览器会读取 [claude.ai/code 的预填充参数](https://code.claude.com/docs/zh-CN/web-quickstart.md#pre-fill-sessions)，并忽略 `branch`、`mode` 和 `model`。
+
 ## 限制
 
 移动客户端涵盖了会话需要的大部分内容，但有一些限制：

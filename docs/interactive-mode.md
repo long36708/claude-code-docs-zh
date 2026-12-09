@@ -164,7 +164,7 @@
 }
 ```
 
-每个键恰好是按顺序输入的两个可打印字符，`"<Esc>"` 是唯一支持的目标。长度或目标不同的条目会被忽略。
+每个键恰好是按顺序输入的两个可打印字符，`"<Esc>"` 是唯一支持的目标。
 
 输入序列的第一个字符会正常插入。在一秒内按下第二个字符会移除待处理的字符并切换到 NORMAL 模式，在你的输入中不留下任何字符。在一秒窗口之后，或者如果按下不同的键，两个字符都会保留为字面文本，因此你仍然可以通过在两个键之间暂停来输入包含该序列的单词。
 
@@ -529,7 +529,7 @@ Claude Code 可以在您输入时在提示输入框中为拼写错误的单词�
 ### 前置条件
 
 * 安装 [aspell](https://github.com/GNUAspell/aspell)、[hunspell](https://github.com/hunspell/hunspell) 或 [ispell](https://en.wikipedia.org/wiki/Ispell)，并确保它在您的 `PATH` 中。Claude Code 在每个平台上运行它找到的前三个中的第一个，包括包管理器在 Windows 上安装的 `.cmd` shim。
-* 要检查程序是否在您的 `PATH` 中，请在您的终端中运行 `aspell --version`、`hunspell --version` 或 `ispell -v`。"command not found" 错误意味着它还不在您的 `PATH` 中。
+* 要检查程序是否在您的 `PATH` 中，请在您的终端中运行 `aspell --version`、`hunspell --version` 或 `ispell -v`。
 
 ### 打开或关闭拼写检查
 
@@ -575,11 +575,11 @@ Claude Code 从三个地方读取 [`spellcheck`](https://code.claude.com/docs/zh
 
 要选择 Claude Code 运行的三个程序中的哪一个、它使用的字典或下划线颜色，请在同一位置在 `enabled` 旁边添加以下任何字段：
 
-* `checker`：`aspell`、`hunspell` 或 `ispell`。Claude Code 不会从您命名的检查器回退，并将任何其他值视为 `auto`。
+* `checker`：`aspell`、`hunspell` 或 `ispell`。
 * `language`：您的检查器形式中的字典名称，例如 `en_GB`。Claude Code 忽略任何不是纯字典名称的值，例如路径或包含空格的名称，检查器使用其默认字典。
 * `color`：颜色名称，例如 `yellow`，或 `#rrggbb`、`#rgb`、`rgb(r,g,b)`、`ansi256(n)` 或 `ansi:<name>` 值。Claude Code 默认使用您的主题的错误颜色，对于任何它不识别的值也是如此。
 
-例如，此 `spellcheck` 设置运行 hunspell 及其 `en_GB` 字典，并以黄色为单词加下划线。它在 `~/.claude/settings.json`、您传递给 `--settings` 的文件和托管设置中的工作方式相同：
+例如，此 `spellcheck` 设置运行 hunspell 及其 `en_GB` 字典，并以黄色为单词加下划线：
 
 ```json theme={null}
 {
@@ -688,11 +688,11 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)的聊天面板中，`/btw` 打开一个面板而不是本节描述的覆盖层，你可以直接在面板中提出后续问题。该面板的线程在窗口重新加载后仍然存在，遵循该页面描述的保留计划。你需要 v2.1.227 或更高版本的扩展。早期的扩展版本不提供 `/btw`。
 
 * **Claude 工作时可用**：即使 Claude 正在处理回复，您也可以运行 `/btw`。附加问题独立运行，不会中断主要轮次。它可以看到到目前为止对话中的所有内容，除了 Claude 仍在编写的回复。
-* **无工具访问**：附加问题仅从上下文中已有的内容回答。Claude 在回答附加问题时无法读取文件、运行命令或搜索。如果 Claude 无论如何都将工具调用写成文本，答案会以一条注释结尾，说明没有执行任何操作。
+* **无工具访问**：附加问题仅从上下文中已有的内容回答。
 * **单一响应**：覆盖层中没有后续回合。要继续线程，请提出另一个 `/btw` 问题。要在本地会话中继续使用完整的工具访问，按 `f` 将此问题和答案分叉到 [后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)。
 * **低成本**：当对话的 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md) 预热时，附加问题的成本仅略高于答案本身。
 
-你最新的五个之前的附加问题以暗淡的列表形式出现在当前答案上方，并显示任何较旧问题的计数。它们不会进入对话历史记录。
+您最新的五个之前的附加问题以暗淡的列表形式出现在当前答案上方，并显示任何较旧问题的计数。
 
 要在关闭覆盖层后返回到它，运行不带问题的 `/btw`。覆盖层在您最近的交换处重新打开。
 
@@ -702,7 +702,7 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 | :- | :- |
 | `Space`、`Enter`、`Escape` | 关闭答案并返回到提示符 |
 | `Up` / `Down` | 滚动答案 |
-| `Shift+Left` / `Shift+Right` | 在此答案和你之前的 `/btw` 答案之间步进。`Shift+Left` 移动到较旧的答案，`Shift+Right` 返回到当前答案。`[` 和 `]` 执行相同操作，适用于不报告 `Shift` 与箭头键的终端。`Tab` / `Shift+Tab` 循环通过相同的答案。需要 Claude Code v2.1.257 或更高版本。在 v2.1.187 和 v2.1.256 之间，按键是普通的 `Left` / `Right` |
+| `Shift+Left` / `Shift+Right` | 在此答案和您之前的 `/btw` 答案之间步进。`Shift+Left` 移动到较旧的答案，`Shift+Right` 返回到当前答案。`[` 和 `]` 执行相同操作，适用于不报告 `Shift` 与箭头键的终端。`Tab` / `Shift+Tab` 循环通过相同的答案。需要 Claude Code v2.1.257 或更高版本 |
 | `c` | 将答案作为原始 Markdown 复制到剪贴板。使用此方法而不是鼠标选择，后者会捕获硬换行的终端呈现而不是源文本 |
 | `f` | 启动 [分叉的子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它继承父对话加上此问题和答案，以便它可以继续使用完整的工具访问。你留在当前会话中，并在 [提示符下方的面板](https://code.claude.com/docs/zh-CN/sub-agents.md#observe-and-steer-running-forks)中找到分叉。仅在本地会话中可用 |
 | `x` | 清除当前答案上方显示的之前 `/btw` 交换的列表 |
@@ -724,7 +724,7 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 该列表仅在具有任务跟踪工具的会话中填充，Claude Code 在 [Opus 4.7、Sonnet 4.6、Haiku 4.5 及更早的模型](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 上默认提供。在任何其他模型上，包括 Claude Code 无法识别的模型 ID，除非您使用 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` 或 [Task 工具可用性](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 下的其他方式选择加入，否则列表保持为空。当会话具有这些工具时，任务列表的工作方式如下：
 
 * 按 `Ctrl+T` 切换任务列表视图。显示一次最多显示五个任务。当 Claude 尚未创建任何清单项目时，切换没有可见效果，因为没有要显示的内容
-* 如果您保持列表展开，Claude Code 会在下次启动仍有任务的会话时恢复展开视图，例如使用 `--resume` 或 `--continue`。当任务列表为空时，Claude Code 会将其启动为折叠状态
+* 如果您保持列表展开，Claude Code 会在下次启动仍有任务的会话时恢复展开视图，例如使用 `--resume` 或 `--continue`
 * 要查看所有任务或清除它们，直接询问 Claude："show me all tasks"（显示所有任务）或 "clear all tasks"（清除所有任务）
 * 任务在上下文压缩中保持，帮助 Claude 在较大的项目中保持组织
 * 要在会话间共享任务列表，设置 `CLAUDE_CODE_TASK_LIST_ID` 以使用 `~/.claude/tasks/` 中的命名目录：`CLAUDE_CODE_TASK_LIST_ID=my-project claude`
@@ -804,7 +804,7 @@ Claude Code 在这些情况下根本不提供等待：
 
 ### 关闭自动继续
 
-在 `/config` 中，关闭 **Continue automatically at usage limit**，或在您的用户设置中将 [`autoContinueAtUsageLimit`](https://code.claude.com/docs/zh-CN/settings-reference#autocontinueatusagelimit) 设置为 `false`。`/config autoContinueAtUsageLimit=false` 也有效，包括使用 `-p`，但 `key=value` 形式无法将其重新打开，因为该设置授予无人值守执行。Claude Code 为此密钥读取的设置文件在 [settings reference](https://code.claude.com/docs/zh-CN/settings-reference.md#autocontinueatusagelimit) 中。
+在 `/config` 中，关闭 **Continue automatically at usage limit**，或在您的用户设置中将 [`autoContinueAtUsageLimit`](https://code.claude.com/docs/zh-CN/settings-reference#autocontinueatusagelimit) 设置为 `false`。`/config autoContinueAtUsageLimit=false` 也有效，包括使用 `-p`，但 `key=value` 形式无法将其重新打开，因为该设置授予无人值守执行。
 
 ## PR 审查状态
 
@@ -835,7 +835,7 @@ Claude Code 将徽章呈现为超链接，即使它无法在您的终端中检�
 
 ### GitLab 合并请求
 
-当您在具有开放 GitLab 合并请求的分支上工作时，Claude Code 在页脚槽中显示可点击的 `MR !N` 徽章，该槽位通常保存 GitHub PR 链接。`!N` 是 GitLab 自己的合并请求编号 N 的参考语法。彩色下划线显示合并请求的状态：
+当您在具有开放 GitLab 合并请求的分支上工作时，Claude Code 在页脚槽中显示可点击的 `MR !N` 徽章，该槽位通常保存 GitHub PR 链接。彩色下划线显示合并请求的状态：
 
 * 绿色：GitLab 报告合并请求可合并
 * 黄色：任何其他开放状态

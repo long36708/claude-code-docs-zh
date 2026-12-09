@@ -385,7 +385,7 @@ Claude Code 会将您的批准记录在您的配置目录中，除非您设置�
 * 如果您注销后重新登录，或切换到另一个组织后再切换回来，只要这些设置未发生变化，Claude Code 就不会再次显示该对话框，除非在此期间另一个账户在同一配置目录中为该组织批准了这些设置。
 * 如果您使用其他账户登录到同一组织，即使设置未发生变化，Claude Code 也会再次显示该对话框。该账户的批准会取代之前的批准，因此当您切换回来时，Claude Code 会再次显示该对话框。
 
-Claude Code 并非总能显示该对话框。以下各种情况说明了无法显示时哪些设置生效，以及您下次何时会看到该对话框：
+Claude Code 并非总能显示该对话框，例如以下情况：
 
 * **无法显示对话框的交互式会话**：Claude Code 不应用下发的设置，并保留上次批准的设置。对话框会在下一个能够显示它的会话中出现。
 * **`claude install` 或 `claude update`**：在这两个命令中的任何一个运行期间，Claude Code 都不会显示该对话框。命令会使用上次批准的设置运行，对话框会在您的下一个交互式会话中出现。如果 Claude Code 在启动时等待设置获取（例如设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，或在 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)部署中），它会改为在命令运行期间显示该对话框，并且从管道运行的安装会失败；请参阅[安装期间出现 `Raw mode is not supported`](https://code.claude.com/docs/zh-CN/troubleshoot-install#raw-mode-is-not-supported-during-install)。在 v2.1.246 之前，Claude Code 在这两个命令运行期间也会尝试显示该对话框。
@@ -395,7 +395,7 @@ Claude Code 并非总能显示该对话框。以下各种情况说明了无法�
 * **错误在您作答之前关闭了对话框**：Claude Code 不应用下发的设置，并保留上次批准的设置。它会在下一个能够显示该对话框的会话中再次显示它。
 * **非交互式运行**，例如 `claude -p`、Agent SDK 会话，或 VS Code 扩展聊天面板中的会话或桌面应用 Code 标签页中的会话：Claude Code 无法显示该对话框。当下发的设置需要批准时，这些设置将在该次运行中直接生效。
 
-  Claude Code 不会将这些设置记录为已批准，也不会将它们写入[本地缓存](#fetch-and-caching-behavior)，下一个交互式会话会显示该对话框。在用户于交互式会话中批准之前，每次非交互式运行都会在启动时重新获取设置。
+  Claude Code 不会将这些设置记录为已批准。它通常不会[缓存这些设置](#fetch-and-caching-behavior)，因此下一次运行必须重新获取它们。
 
 #### 环境变量和批准对话框
 
@@ -463,7 +463,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 | 场景 | 行为 |
 | :- | :- |
-| 用户编辑缓存的设置文件 | 篡改的文件可能在启动时应用，但 [Claude Code 在服务器确认负载前暂扣的值](#fetch-and-caching-behavior)除外。下次服务器获取会恢复正确的设置。对于[仅在下次启动时应用的键](#fetch-and-caching-behavior)（例如 `model` 或添加到 `env` 块的变量），篡改的值会一直保持有效，直到重新启动 |
+| 用户编辑缓存的设置文件 | 篡改的文件可能在启动时应用，但 [Claude Code 在服务器确认负载前暂扣的值](#fetch-and-caching-behavior)除外 |
 | 用户删除缓存的设置文件 | 发生[首次启动行为](#fetch-and-caching-behavior) |
 | 用户运行修改的 Claude Code 二进制文件 | 能够运行修改的客户端的用户可以绕过任何客户端控制 |
 | 用户运行较旧的 Claude Code 版本 | 早于服务器管理设置的版本不会获取或应用它们 |

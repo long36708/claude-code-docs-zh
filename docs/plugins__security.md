@@ -110,7 +110,7 @@ Claude Code 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)
 
 * **持久数据**：默认情况下，当这是插件安装的最后一个范围时，卸载也会删除插件的持久数据目录。对于 `--keep-data` 和其他保留数据的情况，请参阅 [plugin uninstall](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
 * **缓存文件**：插件的文件在 `~/.claude/plugins/cache/` 下保留在磁盘上 14 天，然后[后台扫描将其删除](https://code.claude.com/docs/zh-CN/plugins/loading.md#cleanup-of-previous-versions)。卸载最后一个插件后，孤立目录保留到您安装另一个。要立即删除文件，请自己删除 `~/.claude/plugins/cache/<marketplace>/<plugin>/` 下的插件目录。
-* **市场**：如果您也不信任市场的所有者，[也删除市场](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-marketplaces)，这会卸载您从它安装的每个插件。
+* **市场**：如果您也不信任市场的所有者，[也删除市场](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-marketplaces)。
 
 ## 识别 Claude Code 何时拒绝或警告
 
