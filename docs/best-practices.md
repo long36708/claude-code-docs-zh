@@ -247,7 +247,7 @@ claude mcp add --transport http notion https://mcp.notion.com/mcp
 * 在提示词中：`run the auth tests after, and keep going until they pass`。由 Claude 自行决定何时满意。这适用于任何任务，今天就能用，无需设置。
 * 作为目标：[`/goal all tests in tests/auth pass and lint is clean`](https://code.claude.com/docs/zh-CN/goal) 会设置一个条件，由一个单独的模型在每个轮次之后对照对话进行检查，Claude 会一直工作直到条件满足。您在会话中很少需要亲自使用它。它对长时间的后台运行很重要，在这类运行中，Claude 有时会在仍有未完成事项时以进度总结结束一个轮次，而目标会把它送回去继续工作。
 * 作为 Stop hook：[`Stop` hook](https://code.claude.com/docs/zh-CN/hooks#stop) 会在 Claude 每次尝试结束其轮次时运行您的脚本，如果脚本以退出码 2 退出，就让 Claude 回去继续工作。这一种由 Claude Code（harness）强制执行，因此在类型检查通过或达到[阻止上限](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)之前，轮次不会结束。[下文有一个示例](#enforce-the-check-with-a-stop-hook)。
-* 由没有编写代码的人检查：在终端中，[`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) 会在一个从未见过您对话的新子代理中审查 diff。它不会被产生代码的推理过程所左右。
+* 由没有编写代码的人检查：在终端中，[`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) 会在一个从未见过您对话的新子代理中审查 diff。
 
 无论使用哪种方案，都要向 Claude 索要*证据*：它运行的命令及其输出，或屏幕截图。单独一句"所有测试都通过了"能告诉您的信息很少，而阅读输出比自己重新运行检查更快。对于您没有盯着的会话，这也是您唯一的证据。
 
@@ -355,7 +355,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 
 > [!WARNING]
 >
-> 自动模式是一个对每个操作进行判断的分类器模型，而不是硬性规则。它很擅长这件事，但和任何判断一样，它可能出错。您还可以调整它认定为有风险的内容，您的组织也可以完全关闭它，所以您的"绝不"规则应放在拒绝规则或 hook 中。
+> 自动模式是一个对操作进行判断的分类器模型。它很擅长这件事，但和任何判断一样，它可能出错。您还可以调整它认定为有风险的内容，您的组织也可以完全关闭它，所以您的"绝不"规则应放在拒绝规则或 hook 中。
 
 ### 选择规则适用于谁
 
@@ -389,7 +389,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 * **手动模式**：您需要亲自批准每次编辑和每个非只读命令。安全，但到第十次提示之后，您就开始不看内容直接批准了，而且当您离开键盘时，一切都会停滞。
 * **`bypassPermissions`**：批准所有未被您的拒绝规则和询问规则覆盖的操作，这只在一次性容器中才有意义。
 
-[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)介于两者之间，也是交互式终端和 VS Code 会话[启动时使用的模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)。Claude 在工作时无需为常规批准而停下，一个单独的分类器模型会在操作运行前按[固定顺序](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)进行检查。它专注于[您希望有人出面阻止的事情](https://code.claude.com/docs/zh-CN/permission-modes.md#what-the-classifier-blocks-by-default)：
+[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)介于两者之间，也是交互式终端和 VS Code 会话[启动时使用的模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)。Claude 在工作时无需为常规批准而停下，一个分类器模型会在操作运行前按[固定顺序](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)进行检查。它专注于[您希望有人出面阻止的事情](https://code.claude.com/docs/zh-CN/permission-modes.md#what-the-classifier-blocks-by-default)：
 
 * `curl | bash`
 * 生产部署和迁移
@@ -545,7 +545,7 @@ and report only the gaps that affect correctness. Skip style.
 
 * [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会跳过仓库和您主目录中的 hook、skill、MCP 服务器和 `CLAUDE.md` 文件。请设置 `ANTHROPIC_API_KEY`、在 `--settings` 文件中传入 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper)，或使用您的云提供商的凭据，因为 bare 模式不使用您的 claude.ai 登录。
 * `--append-system-prompt`、`--mcp-config` 和 `--settings` 会显式传入运行*确实*需要的内容。通过 `--settings` 传入的 hook [在 `--bare` 下不会运行](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode)，因此对于需要这些 hook 的运行，不要使用 `--bare`。
-* `--allowedTools` 会预先批准其工具，而 [`--permission-mode dontAsk`](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) 会拒绝其他任何原本会触发提示的操作。
+* `--allowedTools` 会预先批准其工具，而 [`--permission-mode dontAsk`](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) 会拒绝大多数其他原本会触发提示的调用。
 * `--output-format json` 会为您提供一个可供解析的单一结果对象，而搭配 `--verbose` 的 `stream-json` 会在事件发生时流式输出。
 
 组合起来如下所示：

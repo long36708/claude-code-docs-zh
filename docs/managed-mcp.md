@@ -29,8 +29,8 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 
 | 模式 | 功能 | 配置 |
 | :- | :- | :- |
-| **禁用 MCP** | 不加载任何服务器，除了[在独占控制下加载](#exclusive-control-with-managed-mcp-json)的少数几个 | 使用空服务器映射的 `managed-mcp.json` |
-| **固定部署** | 每个用户获得您列出的服务器，用户自己配置的服务器不会加载 | 包含您想要的服务器的 `managed-mcp.json` |
+| **禁用 MCP** | 不加载任何服务器，[在独占控制下加载](#exclusive-control-with-managed-mcp-json)的服务器除外 | 使用空服务器映射的 `managed-mcp.json` |
+| **固定部署** | 每个用户都会获得您列出的服务器，而他们在 Claude Code 中配置的服务器不会加载 | 包含您想要的服务器的 `managed-mcp.json` |
 | **提供的服务器** | 每个用户获得你列出的远程服务器，并保留他们自己的服务器 | 托管设置中的 `managedMcpServers` |
 | **批准的目录** | 发布批准的服务器列表；用户添加他们想要的服务器，其他任何内容都被阻止 | `allowedMcpServers` + `allowManagedMcpServersOnly: true` |
 | **仅插件服务器** | 用户无法通过 `~/.claude.json` 或 `.mcp.json` 添加服务器；[技能目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)不再作为插件加载，来自其他插件的服务器仍然加载 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 列表中包含 `mcp` |
@@ -48,7 +48,7 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 
 * 该文件定义的服务器
 * 你[通过 `managedMcpServers` 提供的服务器](#provide-servers-through-managed-settings)
-* 启动会话的应用程序注册的进程内服务器，例如 VS Code 扩展自己的服务器或[桌面应用程序提供的连接器](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)
+* 启动会话的应用程序注册的进程内服务器，例如 VS Code 扩展自己的服务器，或桌面应用程序的[连接器](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)以及[用户添加到其中的服务器](#local-servers-in-claude-desktop)
 * 当 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) [添加工具](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#add-a-tool)时 Claude Code 创建的服务器。要阻止用户的 mod 添加的工具，请[阻止用户安装的 mod 加载](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#stop-user-installed-mods-from-loading)。
 * 内置的[Chrome 中的 Claude](https://code.claude.com/docs/zh-CN/chrome.md) 服务器，如果你[允许它与托管集合一起使用](#allow-claude-in-chrome-alongside-the-managed-set)
 * 在运行 Claude Code v2.1.301 或更高版本的自托管运行器上，`claude-code-remote` 服务器，且[仅包含其仓库工具](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)
@@ -139,7 +139,9 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 }
 ```
 
-`claude mcp add` 失败，显示上述企业策略错误。用户之前配置的服务器会在每个用户的下一次会话中停止加载。您通过 `managedMcpServers` 提供的服务器以及您允许与托管集合一起使用的任何其他内容在空映射下[仍然会加载](#exclusive-control-with-managed-mcp-json)，因此请保持这些键未设置。
+`claude mcp add` 失败，显示上述企业策略错误。用户之前在 Claude Code 中配置的服务器会在每个用户的下一次会话中停止加载。您通过 `managedMcpServers` 提供的服务器以及您允许与托管集合一起使用的任何其他内容在空映射下[仍然会加载](#exclusive-control-with-managed-mcp-json)，因此请保持这些键未设置。
+
+在本地 Code 标签页会话中，用户添加到 Claude Desktop 的服务器也仍然会加载。要在那里阻止它们，请在 [Claude Desktop 读取您的列表的位置](#local-servers-in-claude-desktop)将 `allowedMcpServers` 设置为 `[]`、将 `allowManagedMcpServersOnly` 设置为 `true`，并且不要将 `desktopMcpServersListScope` 设置为 `"off"`。
 
 ### 允许 claude.ai 连接器与托管集合一起使用
 
@@ -515,6 +517,19 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 当 `allowManagedMcpServersOnly` 为 `true` 时，来自用户、项目和本地设置的允许列表被忽略。拒绝列表仍然从每个设置范围合并，因此用户总是可以为自己阻止服务器。
 
+### 托管列表如何应用于用户添加到 Claude Desktop 的服务器
+
+默认情况下，Claude Desktop 在本地 [Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)会话中会根据您的托管 `allowedMcpServers` 和 `deniedMcpServers` 列表检查用户的 `claude_desktop_config.json` 服务器和桌面扩展，但在 Chat 或 Cowork 中不会检查。需要 Claude Desktop v5.1231.0 或更高版本。
+
+要同时在 Chat 和 Cowork 中检查 `claude_desktop_config.json` 服务器，或在本地 Code 标签页会话中仅应用拒绝列表，请设置 [`desktopMcpServersListScope` 设置](https://code.claude.com/docs/zh-CN/settings-reference#desktopmcpserverslistscope)。
+
+要使您的列表涵盖这些服务器，请同时完成以下两项：
+
+* 要允许某个服务器，请使用 `serverCommand` 条目[匹配它](#how-a-server-is-evaluated)，或者在您的允许列表没有 `serverCommand` 条目时使用 `serverName` 条目。要拒绝某个服务器，可使用任一类型的条目
+* 在[排名最高](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的托管设置源中设置您的列表和 [`allowManagedMcpServersOnly`](#restrict-the-allowlist-to-managed-settings-only)。Claude Desktop 不会从 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 或网关策略中读取它们
+
+在 Claude Desktop 获取[服务器托管](https://code.claude.com/docs/zh-CN/server-managed-settings.md)列表之前启动的会话，可能会获得这些列表所阻止的服务器。
+
 ## 限制如何向用户呈现
 
 关于部署了 `managed-mcp.json` 且会话中同时存在 `--mcp-config` 服务器时用户在启动时看到的内容，请参阅[使用 managed-mcp.json 进行独占控制](#exclusive-control-with-managed-mcp-json)。
@@ -551,6 +566,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 | `allowedMcpServers` | 允许的服务器允许列表 | 任何[设置范围](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)；[服务器如何被评估](#how-a-server-is-evaluated)说明来自多个范围和托管源的列表如何组合 | 为了强制执行，一个[托管设置源](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)：服务器管理的设置、`managed-settings.json`、MDM 配置文件或注册表 |
 | `deniedMcpServers` | 被阻止的服务器拒绝列表 | 任何设置范围；[服务器如何被评估](#how-a-server-is-evaluated)说明来自多个范围和托管源的列表如何组合 | 与 `allowedMcpServers` 相同 |
 | `allowManagedMcpServersOnly` | 将允许列表锁定为仅托管源 | 仅托管设置源；[从每个管理源读取的密钥](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)说明哪些托管源可以打开它。该设置在其他范围中无效 | 与 `allowedMcpServers` 相同 |
+| `desktopMcpServersListScope` | 这两个列表对用户添加到 Claude Desktop 的服务器[在何处适用](#local-servers-in-claude-desktop) | 仅托管设置源；其[参考条目](https://code.claude.com/docs/zh-CN/settings-reference.md#desktopmcpserverslistscope)说明是哪些 | 与 `allowedMcpServers` 相同 |
 | `allowClaudeInChromeWithManagedMcp` | 让内置的 Chrome 中的 Claude 服务器与 `managed-mcp.json` 一起运行 | 设备上的托管设置：MDM 配置文件、HKLM 注册表或 `managed-settings.json`。服务器管理的设置和用户可写源无效 | MDM、GPO、舰队管理或任何具有管理员权限的进程 |
 | `allowAllClaudeAiMcps` | 加载 claude.ai 连接器，Claude Code 自身与 `managed-mcp.json` 一起获取。[在运行云会话的主机上的 `managed-mcp.json` 仍然会抑制该会话的连接器](#allow-claude-ai-connectors-alongside-the-managed-set) | 仅托管设置源；该设置在其他地方无效 | 与 `allowedMcpServers` 相同 |
 

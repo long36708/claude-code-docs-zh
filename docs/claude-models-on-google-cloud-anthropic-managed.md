@@ -57,7 +57,7 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 
 请使用您自己的项目 ID 和[工作区 ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) 替换 `my-project-id` 和 `wrkspc_` 值。如果要改为仅配置单个 shell 或 CI 作业，请在该环境中设置相同的三个变量。
 
-您无需登录 Anthropic 账户，也无需注销 Anthropic 账户。
+您无需登录 Anthropic 账户，也无需从 Anthropic 账户注销。
 
 **3. 启动 Claude Code 并检查提供商**
 

@@ -13,7 +13,7 @@
 * [提示工作流程](#prompt-recipes)，用于探索代码、修复错误、重构、测试、PR 和文档
 * [恢复以前的对话](#resume-previous-conversations)，以便任务可以跨越多个会话
 * [使用 worktrees 运行并行会话](#run-parallel-sessions-with-worktrees)，以便并发编辑不会冲突
-* [编辑前规划](#plan-before-editing)，以在更改接触磁盘前审查更改
+* [编辑前规划](#plan-before-editing)，以在 Claude 开始工作前审查其方案
 * [将研究委派给 subagents](#delegate-research-to-subagents)，以保持主上下文清洁
 * [将 Claude 管道输入脚本](#pipe-claude-into-scripts)，用于 CI 和批处理
 
@@ -277,9 +277,7 @@ check if the documentation follows our project standards
 
 ### 在笔记和非代码文件夹中工作
 
-Claude Code 可以在任何目录中工作。在笔记库、文档文件夹或任何 markdown 文件集合中运行它，以搜索、编辑和重新组织内容，就像处理代码一样。
-
-`.claude/` 目录和 `CLAUDE.md` 与其他工具的配置目录并排存在，不会产生冲突。Claude 在每次工具调用时都会重新读取文件，因此它会在下次读取该文件时看到您在另一个应用程序中所做的编辑。
+Claude Code 可以在任何目录中工作。在笔记库、文档文件夹或任何 markdown 文件集合中运行它，以搜索、编辑和重新组织内容，就像处理代码一样。Claude 在每次工具调用时都会重新读取文件，因此它会在下次读取该文件时看到您在另一个应用程序中所做的编辑。
 
 ***
 
@@ -372,7 +370,7 @@ Show me the data from @github:repos/owner/repo/issues
 > 提示：
 >
 > * 文件路径可以是相对的或绝对的
-> * 键入 `@` 打开路径建议菜单，然后按 Enter 或 Tab 接受突出显示的路径，再按 Enter 发送消息
+> * 键入 `@` 打开建议菜单，然后按 Tab 补全路径
 > * @ 文件引用在文件的目录和父目录中添加 `CLAUDE.md` 到上下文
 > * 目录引用显示文件列表，而不是内容
 > * 您可以在单个消息中引用多个文件（例如，"@file1.js and @file2.js"）
@@ -470,7 +468,7 @@ claude --worktree feature-auth
 
 ## 编辑前规划
 
-对于您想在接触磁盘前审查的更改，切换到 plan mode。Claude 读取文件并提出计划，但在您批准前不进行任何编辑。状态栏在 plan mode 激活时显示 `⏸ plan mode on`。
+对于您想先审查的更改，请切换到计划模式。Claude 会在开始工作之前读取文件并提出计划。状态栏在计划模式激活时显示 `⏸ plan mode on`。
 
 ```bash theme={null}
 claude --permission-mode plan

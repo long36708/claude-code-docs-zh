@@ -293,7 +293,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 仅在 `.mcp.json` 中还不足以推送消息：服务器还必须在 `--channels` 中命名。
 
-允许列表也会限制[权限中继](https://code.claude.com/docs/zh-CN/channels-reference.md#relay-permission-prompts)（如果 channel 声明了它）。任何可以通过 channel 回复的人都可以批准或拒绝您会话中的工具使用，因此只允许列表您信任具有该权限的发送者。
+允许列表也会限制[权限中继](https://code.claude.com/docs/zh-CN/channels-reference.md#relay-permission-prompts)（如果 channel 声明了它）。任何可以通过 channel 回复的人都可以批准或拒绝您会话中的工具使用，因此请只将您放心授予该权限的发送者加入允许列表。
 
 ## Enterprise 控制
 

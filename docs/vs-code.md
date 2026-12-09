@@ -6,7 +6,7 @@
 
 > 安装和配置 VS Code 的 Claude Code 扩展。获得 AI 编码协助，包括内联 diff、@-提及、计划审查和快捷键。
 
-![VS Code 编辑器，右侧打开 Claude Code 扩展面板，显示与 Claude 的对话](https://mintcdn.com/claude-code/-YhHHmtSxwr7W8gy/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=-YhHHmtSxwr7W8gy\&q=85\&s=300652d5678c63905e6b0ea9e50835f8)
+![VS Code 编辑器，右侧打开 Claude Code 扩展面板，显示与 Claude 的对话](https://mintcdn.com/claude-code/Ry9w6kNgovhSiIs2/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=Ry9w6kNgovhSiIs2\&q=85\&s=02ae6052a3c5f12ddec42fa651eb2be5)
 
 VS Code 扩展为 Claude Code 提供了原生图形界面，直接集成到您的 IDE 中。这是在 VS Code 中使用 Claude Code 的推荐方式。
 
@@ -64,7 +64,7 @@ Claude Code 还可以在其他编辑器和容器中运行：
 
 打开 Claude 最快的方式是点击**编辑器工具栏**（编辑器右上角）中的 Spark 图标。该图标仅在打开文件时显示。
 
-![VS Code 编辑器，编辑器工具栏中显示 Spark 图标](https://mintcdn.com/claude-code/mfM-EyoZGnQv8JTc/images/vs-code-editor-icon.png?fit=max\&auto=format\&n=mfM-EyoZGnQv8JTc\&q=85\&s=eb4540325d94664c51776dbbfec4cf02)
+![VS Code 编辑器，编辑器工具栏中显示 Spark 图标](https://mintcdn.com/claude-code/Ry9w6kNgovhSiIs2/images/vs-code-editor-icon.png?fit=max\&auto=format\&n=Ry9w6kNgovhSiIs2\&q=85\&s=3b1ee4c4a053a5bdbb49ee85f7207610)
 
 打开 Claude Code 的其他方式：
 
@@ -105,7 +105,7 @@ Claude Code 还可以在其他编辑器和容器中运行：
 * 在 Auto 或 Accept edits 模式下，Claude 会直接编辑工作区中的[大多数文件](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)，而不会询问。
 * 在 Manual 模式下，当 Claude 想要编辑文件时，会并排显示原始内容与建议的更改，然后请求权限。您可以接受、拒绝，或告诉 Claude 改为执行其他操作。如果您在接受之前直接在 diff 视图中编辑了建议的内容，Claude 会被告知您已修改该内容，因此不会假定文件与其原始建议一致。
 
-  ![VS Code 显示 Claude 建议更改的 diff，以及询问是否进行编辑的权限提示](https://mintcdn.com/claude-code/FVYz38sRY-VuoGHA/images/vs-code-edits.png?fit=max\&auto=format\&n=FVYz38sRY-VuoGHA\&q=85\&s=e005f9b41c541c5c7c59c082f7c4841c)
+  ![VS Code 显示 Claude 建议更改的 diff，以及询问是否进行编辑的权限提示](https://mintcdn.com/claude-code/Ry9w6kNgovhSiIs2/images/vs-code-edits.png?fit=max\&auto=format\&n=Ry9w6kNgovhSiIs2\&q=85\&s=b7a9bba493789552742a085e46782274)
 
 如需逐个审查建议的编辑，请使用 diff 中每处更改下方的 **Accept this change** 和 **Reject this change** 按钮。拒绝某处更改会在建议内容中将其还原；接受则会将其标记为已审查。逐处更改审查需要 Claude Code v2.1.275 或更高版本。
 
@@ -165,7 +165,7 @@ Claude Code 还可以在其他编辑器和容器中运行：
   * Settings 部分还包含 **Focus view**，它会将工具调用、工具结果和思考内容隐藏在可展开的行后面，只保留您的提示词和 Claude 的回复。您可以在此处切换，也可以使用 `Ctrl+Option+F`（Mac）/ `Ctrl+Alt+F`（Windows/Linux），或在命令面板中使用 **Claude Code: Toggle Focus View**。更改会应用于所有已打开的会话，并在会话之间保持。需要 Claude Code v2.1.221 或更高版本。
 
     Claude 最新的待办事项列表保持可见，Claude 待回答问题所涉及的文本也保持可见；这需要 Claude Code v2.1.225 或更高版本。当 Claude 运行[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)时，显示其最新活动的实时进度行会出现在启动它们的工具调用组下方。这需要 Claude Code v2.1.269 或更高版本。
-  * 要注销您的 Anthropic 账户，请在命令菜单中选择 **Sign out**，或输入 `/logout`。使用[第三方提供商](#use-third-party-providers)时，菜单不提供这两种方式。需要 Claude Code v2.1.277 或更高版本。
+  * 要从您的 Anthropic 账户注销，请在命令菜单中选择 **Sign out**，或输入 `/logout`。使用[第三方提供商](#use-third-party-providers)时，菜单不提供这两种方式。需要 Claude Code v2.1.277 或更高版本。
   * 要报告错误，请点击菜单底部的 **Report a problem**，或输入 `/bug` 或 `/feedback`，可附带一段描述来预填报告。当您提交报告，且通过第一方连接登录到 Anthropic 时，Claude Code 会将其发送给 Anthropic。需要 Claude Code v2.1.229 或更高版本。
 
     使用第三方提供商或没有 Anthropic 凭据时，不会发送任何内容。对话框会在您撰写之前说明这一点。提交时会将报告保存为[位于 `~/.claude/feedback-bundles/` 下的本地归档文件](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services)，其中已知的 API 密钥和令牌模式会被遮盖。将报告保存到您的计算机需要 Claude Code v2.1.284 或更高版本。
@@ -184,10 +184,10 @@ Claude Code 还可以在其他编辑器和容器中运行：
 
   当文件路径指向某个网络主机时，该文件会显示为无法点击的完整路径，例如 `\\server\share\report.md`。Claude Code 不会为该文件提供链接，因为打开它会连接该主机，并且在 Windows 上[可能会将您的 Windows 凭据发送到该主机](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)。
 * **上下文指示器**：当用量超过 [`contextUsageThreshold`](#extension-settings)（默认为 50%）时，输入框会显示您已使用了多少 Claude 上下文窗口。Claude 会在需要时自动压缩，您也可以手动运行 `/compact`。
-* **提示缓存时钟**：输入框中的时钟图标会估算对话的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)在过期前还剩多少时间。它从缓存的五分钟或一小时[生命周期](https://code.claude.com/docs/zh-CN/prompt-caching.md#cache-lifetime)开始倒计时，每次使用缓存的回复都会重新开始倒计时。除压缩外，[使缓存失效的操作](https://code.claude.com/docs/zh-CN/prompt-caching.md#actions-that-invalidate-the-cache)不会重置该时钟，因此在您切换模型后，它仍可能显示剩余分钟数。
-  * 在倒计时结束之前，图标会显示剩余分钟数，例如 **12m**。
-  * 倒计时结束后，分钟数会消失，图标会变为红色（或您的主题的错误颜色），直到下一次回复。此时缓存很可能已过期，因此在缓存重建期间，对您下一条消息的回复可能会更慢且成本更高。如果五分钟的生命周期总是在您发送消息的间隔中耗尽，请参阅[自行选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
-  * 在对话被[压缩](https://code.claude.com/docs/zh-CN/prompt-caching.md#compacting-the-conversation)后，图标也会立即变为红色且不显示分钟数，直到下一次回复，因为缓存尚未覆盖压缩后的对话。
+* **提示缓存时钟**：输入框中的时钟图标会估算对话的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)在过期前还剩多少时间。它从缓存的五分钟或一小时[生命周期](https://code.claude.com/docs/zh-CN/prompt-caching.md#cache-lifetime)开始倒计时，每次使用缓存的回复都会重新开始倒计时。除压缩外，[使缓存失效的操作](https://code.claude.com/docs/zh-CN/prompt-caching.md#actions-that-invalidate-the-cache)不会重置该时钟。
+  * 当 [**New Look** 设置](#turn-the-new-look-on-or-off)关闭时，图标会在倒计时期间显示剩余分钟数，例如 **12m**。
+  * 当 **New Look** 设置打开时，图标在倒计时期间保持隐藏，因此请将鼠标悬停在输入框中的模型名称上以查看剩余分钟数。在您更改模型、effort 级别、思考或快速模式后，倒计时会继续，但在下一次回复之前您看不到分钟数。
+  * 当倒计时结束时，或在对话刚被[压缩](https://code.claude.com/docs/zh-CN/prompt-caching.md#compacting-the-conversation)之后，您会看到不带分钟数的图标，直到下一次回复。倒计时结束后，缓存很可能已过期，因此在缓存重建期间，对您下一条消息的回复可能会更慢且成本更高。如果五分钟的生命周期总是在您发送消息的间隔中耗尽，请参阅[自行选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 * **Agent 地图**：当对话包含[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)时，输入框底部会出现 Agent 计数，例如 **2 agents**。其圆点表示是否有子代理正在工作或正在等待您授予权限。
 
   点击 Agent 计数即可打开 Agent 地图，它以树状结构在主 Agent 下绘制对话中的子代理，每个子代理都附带其状态、已用时间和 token 数。点击某个子代理即可查看其提示词和工具调用、打开其只读会话记录，或在其运行时将其停止。需要 Claude Code v2.1.269 或更高版本。
@@ -286,7 +286,7 @@ Claude Code 还会从您粘贴到输入框中的文本以及您发送的任何�
 
 ### 回复中的 Mermaid 图表
 
-要在聊天面板中将 Claude 回复中的 `mermaid` 代码块显示为图表，请打开[新外观](#turn-the-new-look-on-or-off)，该功能默认处于关闭状态。图表需要 2.1.334 或更高版本的扩展。
+要在聊天面板中将 Claude 回复中的 `mermaid` 代码块显示为图表，请打开 [**New Look** 设置](#turn-the-new-look-on-or-off)。图表需要 2.1.334 或更高版本的扩展。
 
 如果您看到 `This diagram couldn’t be drawn. Showing its source.`，请让 Claude 修复或缩短该图表，或改用其他图表类型，例如流程图。在 VS Code 的屏幕阅读器模式下，`mermaid` 代码块会显示其源码，直到您点击 **Show diagram**。
 
@@ -378,11 +378,12 @@ Cloud 标签页还会列出您的 [Remote Control](https://code.claude.com/docs/
 
 ### 使用检查点回退
 
-VS Code 扩展支持检查点，它会跟踪 Claude 的文件编辑，并允许您回退到之前的状态。将鼠标悬停在任意消息上即可显示回退按钮，然后从以下三个选项中选择：
+[检查点](https://code.claude.com/docs/zh-CN/checkpointing.md)会跟踪 Claude 的文件编辑，让您可以回退到之前的状态。将鼠标悬停在某条消息上，点击其回退按钮，然后选择一个选项：
 
 * **Fork session from here**：从此消息开始一个新的对话分支，同时保留所有代码更改
 * **Rewind code to here**：将文件更改还原到对话中的此时间点，同时保留完整的对话历史记录
 * **Fork session and rewind code**：开始一个新的对话分支，并将文件更改还原到此时间点
+* **Rewind session to here**：将此会话替换为一个在此消息之前结束的副本，同时保留代码更改。要阅读之后的消息，请在 [**Archived sessions**](#resume-past-conversations) 下打开原始会话。需要 Claude Code v2.1.339 或更高版本，并打开 [**New Look** 设置](#turn-the-new-look-on-or-off)。
 
 要从最新消息分叉，请在 Claude 完成回复后在输入框中输入 `/fork`。您附加的文本（例如 `/fork try the other approach` 中的文本）会以未发送状态留在分叉对话的输入框中。需要 Claude Code v2.1.330 或更高版本。
 
@@ -421,7 +422,7 @@ Claude 面板使用 VS Code 的聊天字体设置，与 VS Code 内置聊天视�
 
 若要将整个 VS Code 与 Claude 面板一起缩放，请在 Mac 上按 `Cmd+=` 或在 Windows 和 Linux 上按 `Ctrl+=` 缩放窗口。
 
-### 开启或关闭新外观
+### 开启或关闭 New Look 设置
 
 若要在 VS Code 中使用 Claude Code 的新外观，或恢复到之前的外观，请更改 New Look 设置并重新加载窗口。需要 Claude Code v2.1.333 或更高版本。
 
@@ -431,11 +432,11 @@ Claude 面板使用 VS Code 的聊天字体设置，与 VS Code 内置聊天视�
 
 **2. 开启或关闭该设置**
 
-勾选该复选框以使用新外观，或取消勾选以使用之前的外观。在 v2.1.335 之前，请从该设置的下拉菜单中选择 **On**（`true`）或 **Off**（`false`）。
+勾选或取消勾选该复选框。在 v2.1.335 之前，请从该设置的下拉菜单中选择 **On**（`true`）或 **Off**（`false`）。
 
 **3. 重新加载窗口**
 
-在每个打开的窗口中，从命令面板运行 **Developer: Reload Window**。随后聊天面板和会话列表会显示您所选的外观。如果新外观未出现，请更新 VS Code 和扩展，然后再次重新加载。
+在每个打开的窗口中，从命令面板运行 **Developer: Reload Window**。随后聊天面板和会话列表会显示您所选的外观。如果您勾选了该复选框但外观未发生变化，请更新 VS Code 和扩展，然后再次重新加载。
 
 ### 重新加载后继续对话
 
@@ -491,9 +492,9 @@ Claude 面板使用 VS Code 的聊天字体设置，与 VS Code 内置聊天视�
 
 ### 筛选会话列表
 
-若要缩小活动栏中较长的会话列表，请使用列表顶部的两个筛选控件。需要 Claude Code v2.1.271 或更高版本。启用任一筛选时，已归档的会话都不会显示。
+若要缩小活动栏中较长的会话列表，请使用列表顶部的筛选控件。需要 Claude Code v2.1.271 或更高版本。启用任一筛选时，已归档的会话都不会显示。
 
-* **Active**：打开此开关后，仅显示需要您输入、正在工作或未读的会话，以及您上次聚焦的 Claude 标签页中的会话。
+* **Active**：打开此开关后，仅显示需要您输入、正在工作或未读的会话，以及您上次聚焦的 Claude 标签页中的会话。如果您没有看到该开关，请改为在 **Filter by status** 菜单中勾选 **Active**。
 * **按状态筛选**：点击漏斗图标，然后勾选 **Needs input**、**Working** 或 **Completed**，以显示处于这些状态中任一状态的会话。勾选 **Open** 或 **Closed**，可按会话是否处于打开状态进行筛选。当会话在此窗口中有标签页，或正在本机上的另一个 Claude Code 进程（例如终端中）运行时，该会话即视为处于打开状态。
 
 当 **Active** 处于打开状态且您勾选了某个状态、**Open** 或 **Closed** 时，列表还会显示与您的勾选项匹配的所有会话。您设置的筛选条件在窗口重新加载后依然保留。
@@ -525,9 +526,9 @@ VS Code 扩展提供了一个图形界面，用于安装和管理[插件](https:
 * **Install for this project**：与项目协作者共享（项目作用域）
 * **Install locally**：仅对您可用，且仅在此仓库中可用（本地作用域）
 
-安装完成后，会出现一个表单，要求填写插件尚未设置的[配置选项](https://code.claude.com/docs/zh-CN/plugins/components.md#user-configuration)。如需稍后查看或更改这些选项，请点击插件所在行的齿轮图标。
+安装完成后，会出现一个表单，要求填写插件尚未设置且没有默认值的必需[配置选项](https://code.claude.com/docs/zh-CN/plugins/components.md#user-configuration)。如需设置或更改任何选项，请点击插件所在行的齿轮图标。
 
-敏感文本字段会被遮盖，之前保存的密钥会显示 **(unchanged)**。将字段留空即可保留已保存的值。保存更改后，已打开的会话会重新加载其插件，对话框会显示 **Restart Claude to apply plugin changes**。
+敏感文本字段会被遮盖，之前保存的密钥会显示 **(unchanged)**。将字段留空即可保留已保存的值。在齿轮图标打开的表单中保存更改后，已打开的会话会重新加载其插件，对话框会显示 **Restart Claude to apply plugin changes**。
 
 ### 卸载插件
 
@@ -671,10 +672,10 @@ Claude Code 使用 [NotebookEdit 工具](https://code.claude.com/docs/zh-CN/tool
 
 #### 子代理下方缺少 Run in background 操作
 
-在 VS Code 中，默认情况下大多数子代理不显示此操作。要了解某个子代理为何不显示，请在 [Agent 地图](#use-the-prompt-box)中打开其卡片并查看 `Spawned by` 行：
+在 VS Code 中，默认情况下大多数子代理不显示此操作。要了解某个子代理为何不显示，请在 [Agent 地图](#use-the-prompt-box)中查看它是从哪个 Agent 分支出来的：
 
-* **`Spawned by the main agent`**：该子代理是在后台启动的，因此 Claude 不会等待它，您无需执行任何操作。如需让 Claude 改为等待子代理，请参阅[让 Claude 等待子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-claude-wait-for-a-subagent)。
-* **`Spawned by` 后为另一个子代理的名称**：该操作仅对主 Agent 生成的子代理显示，而不会对另一个子代理所等待的[嵌套子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-subagents-spawn-their-own-subagents)显示。要提前结束嵌套子代理，请点击其卡片上的 **Stop agent**。等待中的子代理随后会在没有该结果的情况下继续运行。
+* **主 Agent**：该子代理是在后台启动的，因此 Claude 不会等待它，您可以照常继续工作。如需让 Claude 改为等待子代理，请参阅[让 Claude 等待子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-claude-wait-for-a-subagent)。
+* **另一个子代理**：该操作仅对主 Agent 生成的子代理显示。要提前结束[嵌套子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-subagents-spawn-their-own-subagents)，请在地图中点击其所在行，然后点击其卡片上的 **Stop agent**。等待它的子代理随后会继续运行。
 
 ### 监控后台进程
 
@@ -700,15 +701,18 @@ Claude Code 使用 [NotebookEdit 工具](https://code.claude.com/docs/zh-CN/tool
 | - | - | - |
 | Focus Input | `Cmd+Esc` (Mac) / `Alt+Y` (Windows) / `Ctrl+Esc` (Linux) | 在编辑器和 Claude 之间切换焦点。在 Windows 上，请查看[版本要求](#toggle-focus-and-open-tabs-on-windows) |
 | Focus Last Message | - | 将键盘焦点移至对话中的最新消息或正在等待的权限提示，以便您从该位置使用键盘或屏幕阅读器进行阅读。在[终端模式](#switch-to-terminal-mode)下不可用。需要 Claude Code v2.1.268 或更高版本 |
+| Go to Previous Prompt, Go to Next Prompt | `Cmd+Option+Up`, `Cmd+Option+Down` (Mac) / `Ctrl+Alt+Up`, `Ctrl+Alt+Down` (Windows/Linux) | 将对话滚动到您的上一条或下一条提示词。这些快捷键需要 Claude 处于焦点状态。需要 Claude Code v2.1.339 或更高版本，并开启 [**New Look** 设置](#turn-the-new-look-on-or-off) |
 | Open in Side Bar | - | 在侧边栏中打开 Claude。要在 Claude Code v2.1.330 或更高版本中预先填充新对话，请将某个按键绑定到 `claude-vscode.sidebar.open`，并设置 `"args": { "prompt": "Review this file" }` |
 | Open in Terminal | - | 以终端模式打开 Claude |
 | Open in New Tab | `Cmd+Shift+Esc` (Mac) / `Shift+Alt+Y` (Windows) / `Ctrl+Shift+Esc` (Linux) | 以编辑器标签页的形式打开新对话。在 Windows 上，请查看[版本要求](#toggle-focus-and-open-tabs-on-windows) |
 | Open in New Window | - | 在单独的窗口中打开新对话 |
 | New Session | `Cmd+N` (Mac) / `Ctrl+N` (Windows/Linux) | 开始新对话。需要 Claude 处于焦点状态，并将 `enableNewConversationShortcut` 设置为 `true` |
 | Reopen Closed Session | `Cmd+Shift+T` (Mac) / `Ctrl+Shift+T` (Windows/Linux) | 重新打开最近关闭的 Claude 会话标签页。如果最后关闭的标签页不是 Claude 会话，则回退到 VS Code 的常规"重新打开已关闭的编辑器"功能。可通过 `enableReopenClosedSessionShortcut` 禁用 |
+| Next Session, Previous Session | - | 切换到[会话历史记录](#resume-past-conversations)中位于当前会话下方或上方的会话。需要 Claude Code v2.1.339 或更高版本，并开启 [**New Look** 设置](#turn-the-new-look-on-or-off) |
 | Insert @-Mention Reference | `Option+K` (Mac) / `Alt+K` (Windows/Linux) | 插入对当前文件和所选内容的引用（需要编辑器处于焦点状态） |
 | Add Cell to Chat | - | 将笔记本单元格、其文本输出或错误，以及对该笔记本的 @-mention 添加到提示词输入框中。需要 Claude Code v2.1.331 或更高版本 |
 | Resolve Merge Conflicts | - | 在提示词输入框中放入一条冲突解决请求。在存在冲突的文件的 **Editor Toolbar** 中或源代码管理的 **Merge Changes** 上点击此命令的按钮。需要 Claude Code v2.1.331 或更高版本 |
+| Review Session Changes | - | 打开一个只读 diff 标签页，显示 Claude 在本会话中编辑过的文件。该标签页会省略部分文件，例如仅由 shell 命令更改的文件。在[终端模式](#switch-to-terminal-mode)下不可用。需要 Claude Code v2.1.334 或更高版本 |
 | Accept Change at Cursor | - | 在逐个[审阅建议的编辑](#get-started)时，接受光标处的更改。需要 Claude Code v2.1.275 或更高版本 |
 | Reject Change at Cursor | - | 在逐个审阅建议的编辑时，还原光标处的更改。需要 Claude Code v2.1.275 或更高版本 |
 | Toggle Focus View | `Ctrl+Option+F` (Mac) / `Ctrl+Alt+F` (Windows/Linux) | 隐藏或显示对话中的工具活动。在 Claude 面板或侧边栏可见时生效。在 Windows/Linux 上，当焦点位于调试控制台或可搜索列表（例如资源管理器）中时，`Ctrl+Alt+F` 会改为打开 VS Code 的查找功能。请将焦点移至编辑器或 Claude 面板，然后再次按下该快捷键。需要 Claude Code v2.1.221 或更高版本 |
@@ -717,7 +721,7 @@ Claude Code 使用 [NotebookEdit 工具](https://code.claude.com/docs/zh-CN/tool
 | Mark Session as Unread | - | 在会话列表中将当前活动 Claude 标签页中的会话标记为未读。需要 Claude Code v2.1.257 或更高版本 |
 | `claude-vscode.toggleDictation` | `Cmd+D` (Mac) / `Ctrl+D` (Windows/Linux) | 开始或停止[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)。该快捷键需要 Claude 处于焦点状态。此命令不在命令面板中 |
 | Show Logs | - | 查看扩展调试日志 |
-| Logout | - | 注销您的 Anthropic 账户 |
+| Logout | - | 从您的 Anthropic 账户注销 |
 
 ### 在 Windows 上切换焦点和打开标签页
 
@@ -778,7 +782,7 @@ vscode://anthropic.claude-code/open?prompt=review%20my%20changes
 
 您可以在 VS Code 的扩展设置和 Claude Code 设置文件中配置该扩展：
 
-* VS Code 中的**扩展设置**：控制扩展在 VS Code 中的行为。使用 `Cmd+,`（Mac）或 `Ctrl+,`（Windows/Linux）打开，然后转到 **Extensions > Claude Code**。也可以输入 `/` 并选择 **General config** 来打开设置。
+* VS Code 中的**扩展设置**：控制扩展在 VS Code 中的行为。使用 `Cmd+,`（Mac）或 `Ctrl+,`（Windows/Linux）打开，然后转到 **Extensions > Claude Code**。
 * `~/.claude/settings.json` 中的 **Claude Code 设置**：由扩展和 CLI 共享。用于配置允许的命令、环境变量、hook 和 MCP 服务器。在 Claude Code v2.1.283 或更高版本中，它也是决定对话起始权限模式的输入之一；在更早的版本中，仅适用于 Pro、Max、Ultra 和 Team 计划。[切换权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)列出了优先顺序。详情请参阅[设置](https://code.claude.com/docs/zh-CN/settings.md)。
 
 > [!TIP]
@@ -815,7 +819,7 @@ VS Code 从您的用户设置中读取 `initialPermissionMode`，并忽略工作
 | `hideOnboarding` | `false` | 隐藏入门清单（学士帽图标） |
 | `focusView` | `false` | 将工具调用、工具结果和思考内容隐藏在可展开的行中，仅保留您的提示词和 Claude 的回复。Claude 最新的待办事项列表保持可见；这需要 Claude Code v2.1.225 或更高版本。您也可以从命令菜单中切换 Focus view。需要 Claude Code v2.1.221 或更高版本 |
 | `newLook` | `false` | [在 VS Code 中使用 Claude Code 的新外观](#turn-the-new-look-on-or-off)。需要重新加载窗口，并需要 Claude Code v2.1.333 或更高版本 |
-| `respectGitIgnore` | `true` | 在文件搜索和[选区上下文](#selected-text-from-excluded-or-ignored-files)中排除 .gitignore 模式 |
+| `respectGitIgnore` | `true` | 从工作区相对路径的 @-mention 建议以及[选区上下文](#selected-text-from-excluded-or-ignored-files)中排除与 `.gitignore` 模式匹配的文件 |
 | `usePythonEnvironment` | `true` | 运行 Claude 时激活工作区的 Python 环境。需要 Python 扩展。 |
 | `environmentVariables` | `[]` | 为 Claude 进程设置环境变量。如需共享配置，请改用 Claude Code 设置。[`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 条目仅在其值为绝对路径时生效；扩展不会展开 `~`，并会忽略相对路径值。 |
 | `disableLoginPrompt` | `false` | 跳过身份验证提示（用于第三方提供商配置） |
@@ -855,7 +859,7 @@ VS Code 从您的用户设置中读取 `initialPermissionMode`，并忽略工作
 3. 将显示给您的网关 URL 以及任何证书指纹与管理员发布的信息进行比对。如果任一项不一致，请点击 **Cancel sign-in** 并告知您的管理员。否则，针对 URL 点击 **Sign in**，针对指纹点击 **Yes, trust this gateway**。
 4. 在浏览器中打开的页面上，检查代码是否与面板中显示的代码一致。如果一致，请继续并使用您的工作账户登录。如果不一致，请关闭该页面并告知您的管理员。
 
-如果界面显示 `Login is managed by your organization and must be completed in the terminal.`，请更新扩展。如需在不更新的情况下登录，请[安装 CLI](https://code.claude.com/docs/zh-CN/setup.md)，点击 **Run `claude` in terminal**，然后在其中运行 `/login`。
+如果登录界面显示一条以 `managed by your organization and must be completed in the terminal.` 结尾的消息，请更新扩展。如果该消息仍然存在，或者您不想更新，请[安装 CLI](https://code.claude.com/docs/zh-CN/setup.md)，点击 **Run `claude` in terminal**，然后在其中运行 `/login`。
 
 ## 使用屏幕阅读器
 
@@ -1015,7 +1019,7 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 | - | - |
 | 登录后出现 `API Error: 403 Request not allowed` | [登录后出现 403 Forbidden](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#403-forbidden-after-login) |
 | 已经登录后又被要求重新登录 | [未登录或令牌已过期](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#not-logged-in-or-token-expired) |
-| `Login is managed by your organization and must be completed in the terminal.` | [登录到 Claude apps 网关](#sign-in-to-a-claude-apps-gateway) |
+| 以 `managed by your organization and must be completed in the terminal.` 结尾的消息 | [登录到 Claude apps 网关](#sign-in-to-a-claude-apps-gateway) |
 | 云提供商凭据在终端中有效，但在扩展中无效 | [Bedrock、Agent Platform 或 Foundry 凭据未加载](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `SSL certificate verification failed` 或 `Self-signed certificate detected` | [SSL 证书错误](https://code.claude.com/docs/zh-CN/errors.md#ssl-certificate-errors) |
 | 在代理后方出现 `Dictation error: Couldn’t connect to the speech service` | [在执行 TLS 检查的代理后方，听写或 Cloud 标签页失败](#dictation-or-the-web-tab-fails-behind-a-tls-inspecting-proxy) |
@@ -1055,7 +1059,7 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 2. 依次进入键盘、键盘快捷键、游戏控制器
 3. 取消勾选游戏叠加层复选框
 
-或者，将扩展重新绑定到其他按键：打开 VS Code [快捷键编辑器](https://code.visualstudio.com/docs/configure/keybindings)（`Cmd+K Cmd+S`），搜索 `Claude Code: Focus Input`，然后分配新的快捷键。如果该命令在结果中出现两次，请为这两行分配相同的快捷键，使其在编辑器和 VS Code 的欢迎页面上都能生效。
+或者，将扩展重新绑定到其他按键：打开 VS Code [快捷键编辑器](https://code.visualstudio.com/docs/configure/keybindings)（`Cmd+K Cmd+S`），搜索 `Claude Code: Focus Input`，然后分配新的快捷键。如果该命令在结果中出现多次，请为每一行分配相同的快捷键。
 
 ### 按 Ctrl+J 会在输入框中添加新行
 
@@ -1103,7 +1107,7 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
 
 ### 恢复的对话起初显示为空白
 
-当您[恢复过去的对话](#resume-past-conversations)或某个对话[在重新加载后恢复](#continue-conversations-after-a-reload)时，在该对话的 Claude Code 进程启动期间，其消息可能保持空白。大约一秒后，空白区域会显示 `Waiting for your plugins…`。
+当您[恢复过去的对话](#resume-past-conversations)或某个对话[在重新加载后恢复](#continue-conversations-after-a-reload)时，在该对话的 Claude Code 进程启动期间，其消息可能保持空白。大约一秒后，空白区域会显示 `Waiting for your plugins…` 或 `Starting Claude Code…`。
 
 您无需进行任何操作。一旦进程启动并确认没有插件需要先检查这些消息，消息就会显示；如果启动时间较长，则会在 20 秒后显示。
 
@@ -1121,7 +1125,7 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
   * 不只是简单算术，却没有 `=`、`+` 或 `^` 等字符将其标记为数学公式，例如 `$O(n log n)$`
   * 以数字开头且没有此类字符，例如 `$30$` 和 `$1/N$`
   * 美元符号内含空格，例如 `$ x^2 $`
-  * 超过 60 个字符
+  * 在 v2.1.339 或更高版本上超过 1,024 个字符，在更早版本上超过 60 个字符
   * 跨两行。跨两行的 `\(…\)` 公式同样不会被排版。
 * **该公式存在 TeX 语法错误**：请让 Claude 重写该公式并修正错误。
 * **该公式定义了宏**：包含宏定义（例如 `\newcommand` 或 `\def`）的公式会按原样显示。请让 Claude 重写该公式，不使用宏。

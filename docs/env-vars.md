@@ -124,7 +124,6 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 > * `DISABLE_TELEMETRY`
 > * `DISABLE_ERROR_REPORTING`
 > * `CLAUDE_CODE_TMUX_TRUECOLOR`
-> * `IS_DEMO`
 >
 > 每个变量所在行也会说明其自身的规则。
 
@@ -450,7 +449,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_WARN_MEMORY_FREE_GIB` | 在 Linux 和 WSL 上，设置为 GiB 整数（例如 `4`），当可用内存低于该值时，Claude Code 会警告 Claude。该警告是一条说明可用内存量的系统提醒。当变量未设置、为 `0` 或不是纯数字时，该提醒处于关闭状态。请在启动 Claude Code 的环境中设置它，因为 Claude Code 会忽略通过设置中的 `env` 块传入的副本。需要 Claude Code v2.1.304 或更高版本 |
 | `CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS` | 设置为 [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 缓存每个已获取页面的毫秒数。默认值为 `900000`，即 15 分钟。仅接受纯数字；`0`、小数或任何其他写法都会保留默认值。Claude Code 每次启动时读取一次该值，因此设置的 `env` 块中的更改会在您下次启动 `claude` 时生效 |
 | `CLAUDE_CODE_WEBFETCH_DEADLINE_MS` | [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 等待页面下载完成（包括其跟随的任何重定向）的时间上限（毫秒）。到时仍未完成的下载会以截止时间错误失败。默认值为 `300000`，即五分钟。设置为 `0` 可取消该限制。仅接受纯数字；小数或任何其他写法都会保持默认值。需要 Claude Code v2.1.268 或更高版本 |
-| `CLAUDE_CODE_WEBFETCH_SILENCE_MS` | [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 在没有数据到达的情况下等待的时长上限（毫秒），超过后获取会以 `No data for 30s` 之类的消息失败。设置为 `0` 可关闭此限制。设置为 `0` 或大于 `60000` 的值时，获取仍可能在 60 秒没有数据后超时。需要 Claude Code v2.1.333 或更高版本 |
+| `CLAUDE_CODE_WEBFETCH_SILENCE_MS` | [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 在没有数据到达的情况下等待的时间上限（毫秒），超过后获取会以 `No data for 30s` 等消息失败。在 v2.1.336 或更高版本上，默认值为 `30000`。设置为 `0` 可关闭此限制。使用 `0` 或大于 `60000` 的值时，获取仍可能在 60 秒无数据后超时。需要 Claude Code v2.1.333 或更高版本 |
 | `CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR` | 会话的 [WebSearch 限制](https://code.claude.com/docs/zh-CN/tools-reference.md#session-search-limit)的补充速率，单位为每小时调用次数。在交互式终端会话中默认值为 `100`。在[非交互](https://code.claude.com/docs/zh-CN/headless.md)会话中默认值为 `0`，即关闭补充。仅接受纯数字；任何其他写法都视为未设置。需要 Claude Code v2.1.290 或更高版本 |
 | `CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE` | 当 `CLAUDE_AUTO_BACKGROUND_TASKS` 设置为 `1` 时，Claude Code 每次提醒 Claude 检查仍在运行的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)之前等待的时长。接受一个或多个以逗号分隔的等待时间，单位为整秒，范围为 `1` 到 `86400`，例如 `600` 或 `600,1800,3600`。每个值是下一次提醒之前的等待时间，最后一个值会重复使用。仅接受纯数字；任何其他值或写法都视为未设置。未设置时不会有提醒。需要 Claude Code v2.1.283 或更高版本 |
 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` | 单次[工作流](https://code.claude.com/docs/zh-CN/workflows.md)运行同时执行的 Agent 数量，范围为 `1` 到 `256`。默认情况下，一次运行最多同时执行 16 个 Agent，当 Claude Code 可用的 CPU 较少时数量会更少；排队的 `agent()` 调用会等待空闲槽位。每个正在运行的 Agent 的会话记录都保存在 Claude Code 的内存中，因此值越高，内存使用量越大。仅接受纯数字；超出范围的值和其他写法都会保持默认值。需要 Claude Code v2.1.269 或更高版本 |
@@ -502,7 +501,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `FORCE_PROMPT_CACHING_5M` | 设置为 `1` 可强制使用 5 分钟的提示缓存 TTL，即使原本会应用 1 小时 TTL。覆盖 `CLAUDE_CODE_PROMPT_CACHE_TTL`、`CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`、`ENABLE_PROMPT_CACHING_1H` 以及 `promptCacheTtl` 和 `subagentPromptCacheTtl` 设置 |
 | `HTTP_PROXY` | 为网络连接指定 HTTP 代理服务器 |
 | `HTTPS_PROXY` | 为网络连接指定 HTTPS 代理服务器 |
-| `IS_DEMO` | 设置为任意非空值（例如 `1`）可启用演示模式：在标题栏和 `/status` 输出中隐藏您的电子邮件和组织名称，并跳过新手引导。与大多数开/关变量不同，**将其设置为 `0` 或 `false` 仍会启用演示模式**；取消设置该变量即可将其关闭。适用于直播或录制会话 |
+| `IS_DEMO` | 设置为 `1` 可启用演示模式：在标题栏和 `/status` 输出中隐藏您的电子邮件地址和组织名称，并跳过新手引导。适用于直播或录制会话的情况 |
 | `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认：25000）。当输出超过 10,000 个 token 时，Claude Code 会显示警告。声明了 [`anthropic/maxResultSizeChars`](https://code.claude.com/docs/zh-CN/mcp#raise-the-limit-for-a-specific-tool) 的工具会改为对文本内容使用该字符限制，但这些工具返回的图像内容仍受此变量约束。对于没有该注解的工具，超过 50,000 个字符的成功文本结果无论此变量如何设置都会被[保存到文件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-output-limits-and-warnings) |
 | `MAX_STRUCTURED_OUTPUT_RETRIES` | 在使用 `-p` 标志的非交互模式下，模型响应未能通过 [`--json-schema`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 验证时，Claude Code 允许的尝试次数；达到该次数仍未得到有效输出时，运行失败。当[工作流](https://code.claude.com/docs/zh-CN/workflows.md)子代理的结构化输出验证失败时，同样适用此上限。默认为 5，即一次首次尝试加四次重试 |
 | `MAX_THINKING_TOKENS` | [扩展思考](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)的固定 token 预算。Claude Code 将其上限设为比请求的最大输出 token 数少一个 token，且从不低于 1,024。关于该限制如何设置，请参阅 `CLAUDE_CODE_MAX_OUTPUT_TOKENS`。未设置且思考已启用时，支持[自适应推理](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)的模型会自行选择思考深度，其他模型则使用该上限。在 Anthropic API 上设置为 `0` 可禁用思考，但 Opus 5.5、Sonnet 5.5、Haiku 5.5 和 Fable 模型除外，这些模型无法关闭思考。在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上，`0` 会改为省略 `thinking` 参数。在 Anthropic API 上关闭思考时，对于 Claude Code 已知[不接受该组合](https://code.claude.com/docs/zh-CN/errors.md#effort-isnt-available-with-thinking-turned-off)的模型（例如 Opus 5），Claude Code 会发送 effort `high` 而不是更高的级别。对于正值，Claude Code 在自适应推理模型上会忽略该数值本身，除非 `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` 关闭了自适应推理 |

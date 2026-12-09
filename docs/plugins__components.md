@@ -602,7 +602,7 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 要在任何时间打开相同的对话框，用户运行 `/plugin configure <plugin>@<marketplace>`。
 
-VS Code 扩展的[管理插件对话框](https://code.claude.com/docs/zh-CN/vs-code.md#install-plugins)在安装后作为表单请求未设置的选项，插件行上的齿轮图标再次打开包含每个选项的表单。
+用户从 VS Code 扩展的[管理插件对话框](https://code.claude.com/docs/zh-CN/vs-code.md#install-plugins)安装插件后，会出现一个表单，要求用户提供标记为 `required` 且没有 `default` 值的未设置选项。
 
 `claude plugin install` shell 命令从不提示 `userConfig` 值。要从 shell 设置值，在安装时将每个值作为 `--config KEY=VALUE` 传递，或之后将 JSON 对象管道传输到 [`claude plugin configure --values-stdin`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-configure)。
 

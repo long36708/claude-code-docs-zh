@@ -531,18 +531,9 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 推送到您正在处理的仓库的任何分支，以及创建与您的请求相符的 Pull Request，都会在无提示的情况下运行，除非该推送或 Pull Request 属于[阻止列表](#what-the-classifier-blocks-by-default)中的情况，例如密钥或敏感数据离开仓库，或 Pull Request 针对的是其他仓库或组织。如果要在保持自动模式的同时，要求在这些命令执行前进行人工确认，请添加 `permissions.ask` 规则，这些规则按[命令的书写形式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)进行匹配：请参阅[常见边界](https://code.claude.com/docs/zh-CN/auto-mode-config.md#common-boundaries)。
 
-### 首次读取工作目录之外的内容
+### 读取工作目录之外的内容
 
-当 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 关闭时，在自动模式下，除[从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)之外的文件读取无需提示即可运行，包括读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的内容。当 Claude 首次对工作目录之外的路径使用 Read、Grep 或 Glob 工具时，Claude Code 会询问是否允许该读取。
-
-在 `-p` 运行、Agent SDK 会话、后台会话、VS Code 聊天面板或桌面应用中不会出现该提示。在这些情况下，读取会照常运行。
-
-无论您如何回答，Claude 都会继续工作：
-
-* **是，并继续允许读取工作目录之外的任何内容**：读取会运行，之后对工作目录之外内容的读取照常运行，并且 Claude Code 会记录您的回答，使该提示不再出现
-* **否，并从现在起阻止读取工作目录之外的内容**：读取会被拒绝，并且 Claude Code 会在您的用户设置中将 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置为 `true`，这会使文件工具在本会话及之后的每个会话、每种权限模式中拒绝此类读取。要解除该阻止，请从设置了该项的每个[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-files-and-who-they-affect)中移除该设置，然后重启每个正在运行的会话。如果只需在本会话中放开某一个目录，请使用 `/add-dir`。
-* **否，下次再询问**：读取会被拒绝，下一次读取工作目录之外的内容时会再次提示
-* **是，但下次再询问**：读取会运行，不会保存任何内容，下一次读取工作目录之外的内容时会再次提示
+在自动模式下，默认情况下 Claude 会在无提示的情况下读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，但[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)上的文件除外。要让 Claude 的文件工具拒绝读取工作目录之外的内容，请将 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置为 `true`。
 
 ### 您在对话中声明的边界
 
@@ -603,7 +594,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >    * 如果[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)将某次写入解析到受保护路径，而 Claude 请求的路径本身不受保护，则该写入会向您显示提示
 >    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时，即使匹配了允许规则，也会向您显示提示
 >    * 对于从您的计算机向 Google Drive、Gmail 和 Microsoft 365 以外的每个连接器进行的首次[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)，即使匹配了允许规则，您也会看到权限提示
-> 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入以及会显示[首次读取提示](#first-read-outside-the-working-directories)的读取除外。
+> 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入除外。
 >    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑、只读 shell 命令和[沙箱化](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 shell 命令会等待该审查，如果被标记则会被阻止
 >    * 工作目录内的写入如果被[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析到工作目录之外的位置，会向您显示提示
 >    * 当 Claude 读取[他人创建的 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you) 时，适用该部分列出的批准情况

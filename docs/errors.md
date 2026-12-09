@@ -97,6 +97,7 @@
 | `Remote Control didn't finish connecting` | [启动 Remote Control 会话](https://code.claude.com/docs/zh-CN/remote-control.md#start-a-remote-control-session) |
 | `Remote Control is disabled by your organization's policy` | [Troubleshoot Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#remote-control-is-disabled-by-your-organizations-policy) |
 | `Remote Control was turned off by your organization's policy` | [Troubleshoot Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#remote-control-was-turned-off-by-your-organizations-policy) |
+| `Trusted devices now required — run /remote-control to start a new session` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices-now-required) |
 | `Didn't start session <id>` 后跟 `(its folder was picked on claude.ai)`，或以 `Couldn't start —` 开头并提及所选文件夹的会话标题 | 如果消息或标题指明了修复方法，请照做。否则，请在不选择子文件夹的情况下启动新会话。 |
 | `Session failed: working folder not found:` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#working-folder-not-found) |
 | `The program file this Remote Control started from is gone` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
@@ -491,6 +492,7 @@
 | `cannot read file_path (...) — the file could not be examined, and no one can answer the approval card` | [工具错误](#reading-a-local-file-from-outside-the-connected-folders) |
 | `WebFetch cannot fetch localhost or other hostnames without a dot` | [工具错误](#webfetch-cannot-fetch-localhost) |
 | `Claude Code is unable to fetch from ...` | [工具错误](#claude-code-is-unable-to-fetch-from-a-host) |
+| `No data for <n>s. The site or this network isn't answering.` | 如果站点响应较慢，请将 [`CLAUDE_CODE_WEBFETCH_SILENCE_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为更长的时间（以毫秒为单位）。 |
 | `The safety check for domain ... is rate-limited` | [工具错误](#webfetch-domain-safety-check-failed) |
 | `The safety check for domain ... is temporarily rate-limited` | [工具错误](#webfetch-domain-safety-check-failed) |
 | `Unable to verify if domain ... is safe to fetch` | [工具错误](#webfetch-domain-safety-check-failed) |

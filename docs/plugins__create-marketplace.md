@@ -180,7 +180,7 @@ plugin 也可以来自以下源类型之一：
 * `npm`：npm 包
 * `command`：通过在安装 plugin 的机器上运行命令生成的目录
 
-有关每种源类型的字段，以及将基于 git 的源固定到 `ref` 或 `sha`，请参阅[Plugin 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)。
+有关每种源类型的字段，以及将基于 git 的源固定到 `ref` 或 `sha`，请参阅[插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)。
 
 ## 验证和测试
 

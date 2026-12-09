@@ -67,12 +67,12 @@
 >
 > **4. 阅读安装摘要**
 >
-> 摘要的最后一句告诉您插件在此会话中是否已可用：
+> 摘要末尾会告诉您该插件是否已可在当前会话中使用：
 >
 > * **已激活**：`Plugin is now active.`
 > * **已激活，但服务器需要设置**：`Plugin is now active.` 后跟一条以 `Its bundled MCP server needs` 开头的说明。在您设置其选项之前，插件的[捆绑 MCP 服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)无法启动。在 `/plugin` 的 **Installed** 选项卡上选择该插件，然后选择 **Configure**。
 > * **需要重新加载**：`Run /reload-plugins to apply.` 面板会关闭，Claude Code 会为您运行该重新加载。如果重新加载会[使提示缓存失效](https://code.claude.com/docs/zh-CN/prompt-caching.md#enabling-or-disabling-a-plugin)，它会发出警告，并改为让插件保持待处理状态。运行 `/reload-plugins --force` 可强制激活它，这会产生一次未缓存的请求。
-> * **加载失败**：摘要中包含 `The plugin couldn't`。在 `/plugin` 中打开 **Errors** 选项卡查看原因，然后参阅[安装后：插件不工作](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-installed-but-not-working)。
+> * **加载失败**：摘要中包含 `The plugin couldn't` 或 `Part of the plugin didn't load`。在 `/plugin` 中打开 **Errors** 选项卡查看原因，然后参阅[安装后：插件不工作](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-installed-but-not-working)。
 >
 > **5. 确认插件正常工作**
 >
@@ -170,7 +170,7 @@
 在 shell 中运行 `claude plugin install` 以安装插件，而无需启动 Claude Code 会话，例如从设置脚本。
 
 * **Scope**：默认为用户范围。传递 `--scope project` 或 `--scope local` 以更改它。
-* **When the plugins load**：它安装的插件在您下次启动 Claude Code 时加载，或当您在已打开的会话中运行 `/reload-plugins` 时加载。
+* **Loading the plugin**：启动新会话，或在已打开的会话中运行 `/reload-plugins`。
 * **The marketplace on a new machine**：在还没有人打开过交互式 Claude Code 会话的机器上，官方市场未注册，因此从它安装的脚本在安装前运行 `claude plugin marketplace add anthropics/claude-plugins-official`。请参阅[从 shell 添加和安装](#add-and-install-from-your-shell)。
 
 ```bash theme={null}
@@ -234,6 +234,18 @@ shell 命令添加市场时没有确认步骤。您已从该来源添加的市�
 
 如果您尚未添加该市场，您的终端会显示 `Added marketplace: <name> (declared in user settings)`，然后该命令会[安装插件](#install-from-your-shell)。
 
+### 从 git 地址安装
+
+要直接从插件的 git 仓库安装插件，请在终端会话中使用该仓库的地址运行 `/plugin install`。使用 GitHub `owner/repo`、不带用户名的 `https://` 克隆 URL 或 `git@` 地址。Claude Code 安装时没有确认步骤，因此请先克隆该仓库并[阅读插件的源代码](https://code.claude.com/docs/zh-CN/plugins/security.md#review-a-plugin-before-you-install)。需要 Claude Code v2.1.337 或更高版本。
+
+请自行输入 `/plugin install`，然后输入或粘贴地址，如下例所示：
+
+```text theme={null}
+/plugin install your-org/deploy-helper
+```
+
+如果您粘贴整条命令，会看到 [`Marketplace "<name>" not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#marketplace-not-found)。当仓库包含一个插件时，Claude Code 会在[用户作用域](#choose-an-install-scope)安装它并运行 `/reload-plugins`。如果有多个插件，您会看到它们的名称。使用 `/plugin install <plugin>@<marketplace>` 安装其中一个。
+
 ### 添加私有市场
 
 私有市场是您需要凭证才能克隆的存储库中的市场，在 GitHub 或任何其他 git 主机上。您使用与公共市场相同的 `/plugin marketplace add` 或 `claude plugin marketplace add` 命令添加它。Claude Code 使用已在您的机器上的 git 凭证克隆它，从不提示，因此每种连接方式都有要求：
@@ -279,7 +291,7 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 插件的详细信息菜单提供 **Disable plugin** 或 **Enable plugin**、**Update now** 和 **Uninstall**。采用设置的插件还会显示两个更多项目，一个插件可以同时显示两者：
 
-* **Configure options**：当插件的清单声明 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration) 时显示。打开这些选项的对话框
+* **Configure options**：当插件的清单声明您可以更改的 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration)时显示。打开这些选项的对话框
 * **Configure**：当市场插件包含[捆绑的 MCP 服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)时显示。设置该服务器自身的 `user_config` 设置
 
 该选项卡也可以显示 **Managed** 范围的插件。您的组织通过 [managed settings](https://code.claude.com/docs/zh-CN/settings.md#settings-files) 安装了这些，您无法在此处启用、禁用或卸载它们。

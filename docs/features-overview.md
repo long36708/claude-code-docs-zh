@@ -190,14 +190,15 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **将 hook 与 skill 搭配使用。** 使用 `PostToolUse` hook 运行您的 linter 并[将错误发送给 Claude](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-2-behavior-per-event)。要为 Claude 提供您自己的错误修复规则，请编写一个 skill，例如 `/fix-lint`。
 
-### 了解功能如何分层
+### 个人、项目和组织功能之间的优先级
 
-功能可以在多个级别定义：用户范围、每个项目、通过 plugins 或通过托管策略。您还可以在子目录中嵌套 CLAUDE.md 文件或在 monorepo 的特定包中放置 skills。当相同的功能存在于多个级别时，以下是它们的分层方式：
+个人功能仅适用于您，项目功能通过仓库与您的团队共享，组织功能来自您的管理员。如果您在两个位置拥有相同的功能，例如个人和项目中各有一个 `deploy` skill，Claude Code 使用哪一个取决于功能类型：
 
-* **CLAUDE.md 文件** 是累加的：所有级别同时向 Claude 的上下文贡献内容。来自您的工作目录及以上的文件在启动时加载；子目录在您在其中工作时加载。当说明冲突时，Claude 使用判断来协调它们。有关详细信息，请参阅 [CLAUDE.md 文件如何加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)。
-* **Skills 和 subagents** 按名称覆盖：当相同的名称存在于多个级别时，一个定义根据优先级获胜（对于 skills 为托管 > 用户 > 项目；对于 subagents 为托管 > CLI 标志 > 项目 > 用户 > plugin）。Plugin skills 是 [命名空间的](https://code.claude.com/docs/zh-CN/plugins/components.md#skills) 以避免冲突。有关详细信息，请参阅 [skill 发现](https://code.claude.com/docs/zh-CN/skills.md#resolve-skills-that-share-a-name) 和 [subagent 范围](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-the-subagent-scope)。
-* **MCP 服务器** 按名称覆盖：本地 > 项目 > 用户。有关详细信息，请参阅 [MCP 范围](https://code.claude.com/docs/zh-CN/mcp.md#scope-hierarchy-and-precedence)。
-* **Hooks** 合并：所有注册的 hooks 为其匹配的事件触发，无论来源如何。有关详细信息，请参阅 [hooks](https://code.claude.com/docs/zh-CN/hooks.md)。
+* **CLAUDE.md 文件和 hook：** 全部生效。当 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load) 中的说明相互冲突时，Claude 可能遵循其中任何一条，因此请保持它们一致。有关可禁用部分 hook 的设置，请参阅 [hook 位置](https://code.claude.com/docs/zh-CN/hooks.md#hook-locations)。
+* **同名的 skill、子代理和 MCP 服务器：** 仅一个生效。如果您的组织通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署了一个，Claude Code 会使用该项，而不是您为自己或在项目中保存的任何一个。否则，它使用排名第一的那个：
+  * [Skill](https://code.claude.com/docs/zh-CN/skills.md#resolve-skills-that-share-a-name)：您的个人 skill 优先于项目的 skill。[插件 skill](https://code.claude.com/docs/zh-CN/plugins/components.md#skills) 以插件名称为前缀，因此您可以同时使用它和您自己的 skill。
+  * [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-the-subagent-scope)：项目的子代理优先于您个人的子代理。
+  * [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#scope-hierarchy-and-precedence)：首先是您在此项目中为自己添加的服务器，然后是项目共享的服务器，最后是您为所有项目添加的服务器。
 
 ### 组合功能
 
@@ -244,7 +245,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **加载内容：** 在会话开始时加载的每个 CLAUDE.md 文件的内容（托管、用户和项目级别）。
 >
-> **继承：** Claude 从您的工作目录读取 CLAUDE.md 文件直到根目录，并在访问这些文件时发现子目录中的嵌套文件。有关详细信息，请参阅 [CLAUDE.md 文件如何加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)。如果嵌套的 CLAUDE.md 超出其[单文件大小限制](https://code.claude.com/docs/zh-CN/memory.md#claude-ignores-the-end-of-my-subdirectory-claude-md)，Claude 只会收到该文件的开头部分。
+> **继承：** Claude 会读取您的工作目录及其上级目录中的 CLAUDE.md 文件。当 Claude 处理工作目录下的文件时，会发现其中嵌套的 CLAUDE.md 文件。有关详细信息，请参阅 [CLAUDE.md 文件如何加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)。如果嵌套的 CLAUDE.md 超出其[单文件大小限制](https://code.claude.com/docs/zh-CN/memory.md#claude-ignores-the-end-of-my-subdirectory-claude-md)，Claude 只会收到该文件的开头部分。
 >
 > > [!TIP]
 > >

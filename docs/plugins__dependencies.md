@@ -136,7 +136,7 @@ claude --plugin-dir ./my-dependency --plugin-dir ./my-plugin
 
 ## 发布其他人依赖的 plugin
 
-如果你维护其他 plugin 使用版本约束依赖的 plugin，请标记其发布版本，以便这些约束可以解析。约束针对托管 plugin 的存储库上的 git 标签进行解析。标记 plugin 的 [plugin 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources) 在 `marketplace.json` 中指向的存储库：
+如果你维护其他 plugin 使用版本约束依赖的 plugin，请标记其发布版本，以便这些约束可以解析。约束针对托管 plugin 的存储库上的 git 标签进行解析。标记 plugin 的 [插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources) 在 `marketplace.json` 中指向的存储库：
 
 * **`github`、`url` 或 `git-subdir` 源**：plugin 自身的存储库，所以 plugin 的作者创建标签
 * **相对路径，如 `./plugins/secrets-vault`**：市场存储库，所以市场维护者创建标签

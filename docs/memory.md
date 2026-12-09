@@ -37,163 +37,172 @@ Claude 将 CLAUDE.md 文件和自动记忆视为上下文，而不是强制执�
 
 ## CLAUDE.md 文件
 
-CLAUDE.md 文件是 markdown 文件，为 Claude 提供项目、个人工作流或整个组织的持久指令。您用纯文本编写这些文件；Claude 在每个会话开始时读取它们。如果您的仓库改用 `AGENTS.md`，请参阅 [AGENTS.md](#agents-md)。
+CLAUDE.md 文件是 markdown 文件，用于为 Claude 提供针对项目、您的个人工作流或整个组织的持久指令。您以纯文本编写这些文件；Claude 会在每个会话开始时读取它们。如果您的仓库使用的是 `AGENTS.md`，请参阅 [AGENTS.md](#agents-md)。
 
-### 何时添加到 CLAUDE.md
+### 何时向 CLAUDE.md 添加内容
 
-将 CLAUDE.md 视为您写下本来需要重新解释的内容的地方。在以下情况下添加到它：
+将 CLAUDE.md 视为记录那些您原本需要反复解释的内容的地方。在以下情况下向其中添加内容：
 
 * Claude 第二次犯同样的错误
-* 代码审查发现 Claude 应该了解的关于此代码库的内容
-* 您在聊天中输入的相同更正或澄清是您上一个会话中输入的
-* 新队友需要相同的上下文才能提高生产力
+* 代码审查发现了 Claude 本应了解的关于此代码库的内容
+* 您在聊天中输入了与上一个会话相同的更正或说明
+* 新加入的团队成员需要相同的上下文才能高效工作
 
-将其保持为 Claude 应该在每个会话中保留的事实：构建命令、约定、项目布局、"始终执行 X"规则。如果条目是多步骤过程或仅对代码库的一部分重要，请将其移至 [skill](https://code.claude.com/docs/zh-CN/skills.md) 或 [path-scoped rule](#organize-rules-with-claude/rules/) 代替。[扩展概述](https://code.claude.com/docs/zh-CN/features-overview.md#build-your-setup-over-time) 涵盖何时使用每种机制。
+只保留 Claude 在每个会话中都应掌握的事实：构建命令、约定、项目布局、"始终执行 X"之类的规则。如果某个条目是多步骤流程，或者只对代码库的某一部分有意义，请将其移至 [skill](https://code.claude.com/docs/zh-CN/skills.md) 或[限定路径的规则](#organize-rules-with-claude/rules/)中。[扩展概述](https://code.claude.com/docs/zh-CN/features-overview.md#build-your-setup-over-time)介绍了何时使用各种机制。
 
-### 选择 CLAUDE.md 文件的位置
+### 选择 CLAUDE.md 文件的存放位置
 
-CLAUDE.md 文件可以位于多个位置，每个位置具有不同的作用域。下表按加载顺序列出它们，从最广泛的作用域到最具体的作用域，因此项目指令在用户指令之后出现在上下文中。
+CLAUDE.md 文件可以存放在多个位置，每个位置具有不同的作用域。下表按加载顺序列出这些位置，从作用域最广到最具体，因此项目指令在上下文中出现在用户指令之后。
 
-| 作用域 | 位置 | 目的 | 用例示例 | 共享对象 |
+| 作用域 | 位置 | 用途 | 使用场景示例 | 共享对象 |
 | - | - | - | - | - |
-| **托管策略** | • macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md` • Linux 和 WSL: `/etc/claude-code/CLAUDE.md` • Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | 由 IT/DevOps 管理的组织范围指令 | 公司编码标准、安全策略、合规要求 | 组织中的所有用户 |
-| **用户指令** | `~/.claude/CLAUDE.md` | 所有项目的个人偏好 | 代码样式偏好、个人工具快捷方式 | 仅您（所有项目） |
-| **项目指令** | `./CLAUDE.md` 或 `./.claude/CLAUDE.md`。有关何时加载 `./AGENTS.md` 而不是或与它们一起加载，请参阅 [AGENTS.md](#agents-md) | 项目的团队共享指令 | 项目架构、编码标准、常见工作流 | 通过源代码控制的团队成员 |
-| **本地指令** | `./CLAUDE.local.md` | 个人项目特定偏好；添加到 `.gitignore` | 您的沙箱 URL、首选测试数据 | 仅您（当前项目） |
+| **托管策略** | • macOS：`/Library/Application Support/ClaudeCode/CLAUDE.md` • Linux 和 WSL：`/etc/claude-code/CLAUDE.md` • Windows：`C:\Program Files\ClaudeCode\CLAUDE.md` | 由 IT/DevOps 管理的组织级指令 | 公司编码标准、安全策略、合规要求 | 组织中的所有用户 |
+| **用户指令** | `~/.claude/CLAUDE.md` | 适用于所有项目的个人偏好 | 代码风格偏好、个人工具快捷方式 | 仅您自己（所有项目） |
+| **项目指令** | `./CLAUDE.md` 或 `./.claude/CLAUDE.md`。关于 `./AGENTS.md` 何时代替它们加载或与它们一起加载，请参阅 [AGENTS.md](#agents-md) | 团队共享的项目指令 | 项目架构、编码标准、常用工作流 | 通过源代码管理共享给团队成员 |
+| **本地指令** | `./CLAUDE.local.md` | 个人的项目特定偏好；请添加到 `.gitignore` | 您的沙箱 URL、偏好的测试数据 | 仅您自己（当前项目） |
 
-工作目录上方目录层次结构中的 CLAUDE.md 和 CLAUDE.local.md 文件在启动时加载。子目录中的文件按需加载。有关它们何时加载以及完整的解析顺序，请参阅 [CLAUDE.md 文件如何加载](#how-claude-md-files-load)。
+位于工作目录之上的目录层级中的 CLAUDE.md 和 CLAUDE.local.md 文件会在启动时加载。子目录中的文件按需加载。有关它们何时加载以及完整的解析顺序，请参阅 [CLAUDE.md 文件如何加载](#how-claude-md-files-load)。
 
-对于大型项目，您可以使用 [project rules](#organize-rules-with-claude/rules/) 将指令分解为特定主题的文件。规则允许您将指令范围限定为特定文件类型或子目录。
+对于大型项目，您可以使用[项目规则](#organize-rules-with-claude/rules/)将指令拆分为按主题划分的文件。规则允许您将指令限定到特定的文件类型或子目录。
 
 ### 设置项目 CLAUDE.md
 
-项目 CLAUDE.md 可以存储在 `./CLAUDE.md` 或 `./.claude/CLAUDE.md` 中。创建此文件并添加适用于在项目上工作的任何人的指令：构建和测试命令、编码标准、架构决策、命名约定和常见工作流。这些指令通过版本控制共享，因此请关注项目级标准而不是个人偏好。
+项目 CLAUDE.md 可以存放在 `./CLAUDE.md` 或 `./.claude/CLAUDE.md` 中。创建此文件并添加适用于项目所有参与者的指令：构建和测试命令、编码标准、架构决策、命名约定以及常用工作流。这些指令通过版本控制共享，因此请专注于项目级标准，而不是个人偏好。
 
-要确认文件已加载，请在会话中运行 [`/context all`](https://code.claude.com/docs/zh-CN/commands#all-commands) 并检查 **Memory files** 下的列表。在[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下，仅运行 `/context` 会折叠该列表。
+要确认文件已加载，请在会话中运行 [`/context all`](https://code.claude.com/docs/zh-CN/commands#all-commands)，并查看 **Memory files** 下的列表。在[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下，单独运行 `/context` 会折叠该列表。
 
 > [!TIP]
 >
-> 运行 `/init` 自动生成起始 CLAUDE.md。Claude 分析您的代码库并创建一个包含构建命令、测试指令和它发现的项目约定的文件。如果 CLAUDE.md 已存在，`/init` 会建议改进而不是覆盖它。从那里进行细化，添加 Claude 不会自己发现的指令。
+> 运行 `/init` 可自动生成初始 CLAUDE.md。Claude 会分析您的代码库，并创建一个包含其发现的构建命令、测试说明和项目约定的文件。如果 CLAUDE.md 已存在，`/init` 会建议改进，而不是覆盖它。之后再补充 Claude 自己无法发现的指令来完善它。
 >
-> 为了启用交互式多阶段流程，请在运行 `/init` 之前将 `CLAUDE_CODE_NEW_INIT` 环境变量设置为 `1`。在您的 shell 中或在设置文件的 `env` 块中设置它，如 [设置环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#set-environment-variables) 中所示。设置后，`/init` 会询问要设置哪些制品：CLAUDE.md 文件、skill 和 hook。然后它使用子代理探索您的代码库，通过后续问题填补空白，并在写入任何文件之前呈现可审查的提案。该变量仅改变 `/init` 的运行方式，因此您可以保持它的设置。
+> 如果想改用交互式的多阶段流程，请在运行 `/init` 之前将 `CLAUDE_CODE_NEW_INIT` 环境变量设置为 `1`。您可以在 shell 中设置，也可以在设置文件的 `env` 块中设置，如[设置环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#set-environment-variables)所示。设置该变量后，`/init` 会询问要设置哪些内容：CLAUDE.md 文件、skill 和 hook。随后它会使用子代理探索您的代码库，通过后续问题补全缺失信息，并在写入任何文件之前提供一份可供审阅的方案。该变量只改变 `/init` 的运行方式，因此您可以保持其设置状态。
 
 ### 编写有效的指令
 
-Claude 将 CLAUDE.md 文件视为上下文而不是强制配置，因此您编写指令的方式会影响 Claude 遵循它们的可靠性。编写具体到足以验证的指令：
+Claude 将 CLAUDE.md 文件视为上下文，而不是强制执行的配置，因此指令的编写方式会影响 Claude 遵循它们的可靠程度。请编写足够具体、可以验证的指令：
 
-* "使用 2 空格缩进"而不是"正确格式化代码"
-* "在提交前运行 `npm test`"而不是"测试您的更改"
-* "API 处理程序位于 `src/api/handlers/`"而不是"保持文件有组织"
+* 使用"使用 2 个空格缩进"，而不是"正确格式化代码"
+* 使用"提交前运行 `npm test`"，而不是"测试您的更改"
+* 使用"API 处理程序位于 `src/api/handlers/`"，而不是"保持文件井然有序"
 
-保持您的文件简短、有组织和一致：
+保持文件简短、有条理且一致：
 
-* **大小**：每个 CLAUDE.md 文件目标在 200 行以下。较长的文件消耗更多上下文并降低遵守度。将仅对代码库的一部分重要的指令移至 [path-scoped rules](#path-specific-rules)，这样它们仅在 Claude 处理匹配文件时加载。[导入](#import-additional-files) 帮助您组织一个长文件，但不会减少其上下文成本，因为导入的文件会与导入它们的 CLAUDE.md 一起加载。
-* **结构**：使用 markdown 标题和项目符号来分组相关指令。有组织的部分比密集段落更容易让 Claude 遵循。
-* **一致性**：如果两条指令相互矛盾，Claude 可能会任意选择一条。定期审查您的 CLAUDE.md 文件、子目录中的嵌套 CLAUDE.md 文件和 [`.claude/rules/`](#organize-rules-with-claude/rules/)，以删除过时或冲突的指令。要让 Claude 为您找到它们，请 [运行提示词审计](#audit-your-instruction-files)。
+* **大小**：每个 CLAUDE.md 文件的目标是少于 200 行。较长的文件会消耗更多上下文并降低遵循程度。将仅对代码库部分内容有意义的指令移至[限定路径的规则](#path-specific-rules)中，这些规则仅在 Claude 处理匹配的文件时加载。[导入](#import-additional-files)可以帮助您组织较长的文件，但不会降低其上下文开销，因为被导入的文件会与导入它们的 CLAUDE.md 一起加载。
+* **结构**：使用 markdown 标题和项目符号对相关指令进行分组。与密集的段落相比，条理清晰的章节更便于 Claude 遵循。
+* **一致性**：如果两条指令相互矛盾，Claude 可能会任意选择其中一条。请定期检查您的 CLAUDE.md 文件、子目录中嵌套的 CLAUDE.md 文件以及 [`.claude/rules/`](#organize-rules-with-claude/rules/)，删除过时或冲突的指令。如果希望 Claude 帮您找出这些指令，请[运行提示词审计](#audit-your-instruction-files)。
 
 #### 审计您的指令文件
 
-要让 Claude 检查您的指令文件是否有过时或冲突的内容，请在会话中运行 `/doctor prompt-audit`。Claude 查找问题，例如为旧模型编写的指令、对不存在的文件或命令的引用，以及相互矛盾的文件。您会获得一份发现报告和一组建议的编辑，在您要求 Claude 应用它们之前，您的文件中不会有任何更改。
+要让 Claude 检查您的指令文件中是否存在过时或冲突的内容，请在会话中运行 `/doctor prompt-audit`。Claude 会查找诸如为旧模型编写的指令、对不存在的文件或命令的引用，以及相互矛盾的文件等问题。您会获得一份包含发现的问题及建议编辑的报告，在您要求 Claude 应用这些编辑之前，您的文件不会有任何更改。
 
-默认情况下，审计涵盖您的 CLAUDE.md、CLAUDE.local.md 和 AGENTS.md 文件，以及 `.claude/` 和 `~/.claude/` 下的规则、skill、命令、子代理和输出样式。要审计一个文件或目录，请改为传递其路径，例如 `/doctor prompt-audit .claude/skills/deploy`。
+默认情况下，审计涵盖您的 CLAUDE.md、CLAUDE.local.md 和 AGENTS.md 文件，以及 `.claude/` 和 `~/.claude/` 下的规则、skill、命令、子代理和输出样式。如果只想审计某个文件或目录，请传入其路径，例如 `/doctor prompt-audit .claude/skills/deploy`。
 
-审计通过捆绑的 `/claude-api` skill 运行。当该 skill 在 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 中关闭或使用 [`disableBundledSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disablebundledskills) 时，它不可用。`/doctor prompt-audit` 需要 Claude Code v2.1.283 或更高版本。
+审计通过内置的 `/claude-api` skill 运行。当该 skill 在 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 中被关闭，或通过 [`disableBundledSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disablebundledskills) 被关闭时，审计不可用。`/doctor prompt-audit` 需要 Claude Code v2.1.283 或更高版本。
 
 ### 导入其他文件
 
-CLAUDE.md 文件可以使用 `@path/to/import` 语法导入其他文件。导入的文件被展开并加载到上下文中，与引用它们的 CLAUDE.md 一起。
+CLAUDE.md 文件可以使用 `@path/to/import` 语法导入其他文件。被导入的文件会被展开，并与引用它们的 CLAUDE.md 一起加载到上下文中。
 
-允许相对路径和绝对路径。相对路径相对于包含导入的文件解析，而不是工作目录。导入的文件可以递归导入其他文件，最大深度为四跳。
+相对路径和绝对路径均可使用。相对路径相对于包含导入语句的文件进行解析，而不是相对于工作目录。被导入的文件可以递归地导入其他文件，最大深度为四层。
 
-要导入其路径包含空格的文件，请在每个空格前放置反斜杠。没有反斜杠，路径在第一个空格处结束，即使导入在其自己的行上。用引号包装的路径根本不导入，无论是否有反斜杠。此导入从名为 `Design Docs` 的文件夹加载文件：
+要导入路径中包含空格的文件，请在每个空格前加上反斜杠。如果没有反斜杠，路径会在第一个空格处结束，即使导入语句单独占一行也是如此。用引号括起来的路径无论是否带有反斜杠，都根本不会被导入。以下导入会从名为 `Design Docs` 的文件夹中加载一个文件：
 
 ```text theme={null}
-- API conventions @Design\ Docs/api-conventions.md
+- API 约定 @Design\ Docs/api-conventions.md
 ```
 
-导入解析跳过 Markdown 代码跨度和围栏代码块。要在您的 CLAUDE.md 中提及路径而不导入它，请将其包装在反引号中：编写 `` `@README` `` 保持文本字面，而 `@README` 在反引号外导入文件。
+导入解析会跳过 Markdown 代码片段和围栏代码块。如果要在 CLAUDE.md 中提及某个路径而不导入它，请将其用反引号括起来：写成 `` `@README.md` `` 会保持文本原样，而反引号之外的 `@README.md` 会导入该文件。
 
-要引入 README、package.json 和工作流指南，请在 CLAUDE.md 中的任何地方使用 `@` 语法引用它们：
+要引入 README、package.json 和工作流指南，请在 CLAUDE.md 中的任意位置使用 `@` 语法引用它们：
 
 ```text theme={null}
-See @README for project overview and @package.json for available npm commands for this project.
+参阅 @README.md 了解项目概述，参阅 @package.json 了解此项目可用的 npm 命令。
 
-# Additional Instructions
-- git workflow @docs/git-instructions.md
+# 附加说明
+- git 工作流 @docs/git-instructions.md
 ```
 
-对于不应该检入版本控制的私人项目特定偏好，请在项目根目录创建 `CLAUDE.local.md`。它与 `CLAUDE.md` 一起加载并以相同方式处理。将 `CLAUDE.local.md` 添加到您的 `.gitignore` 以便不提交它。设置 `CLAUDE_CODE_NEW_INIT=1` 后，运行 `/init` 并选择个人选项会为您执行此操作。
+对于不应签入版本控制的私有项目偏好，请在项目根目录创建 `CLAUDE.local.md`。它会与 `CLAUDE.md` 一起加载，并以相同方式处理。请将 `CLAUDE.local.md` 添加到 `.gitignore` 中，以免它被提交。设置 `CLAUDE_CODE_NEW_INIT=1` 后，运行 `/init` 并选择个人选项即可自动完成此操作。
 
-如果您在同一仓库的多个 git worktree 中工作，gitignored `CLAUDE.local.md` 仅存在于您创建它的 worktree 中。要在 worktree 之间共享个人指令，请改为从您的主目录导入文件：
+如果您在同一仓库的多个 git worktree 中工作，被 gitignore 的 `CLAUDE.local.md` 只存在于您创建它的那个 worktree 中。要在多个 worktree 之间共享个人指令，请改为从主目录导入文件：
 
 ```text theme={null}
-# Individual Preferences
+# 个人偏好
 - @~/.claude/my-project-instructions.md
 ```
 
 > [!WARNING]
 >
-> 项目级记忆文件中的导入是外部的，当其路径解析到工作目录外时，例如上面的主目录导入。Claude Code 首次在项目中遇到外部导入时，会显示一个批准对话框，列出文件。如果您拒绝，导入保持禁用状态，对话框不会再出现。
+> 当项目级记忆文件中的导入路径解析到工作目录之外时（例如上面的主目录导入），该导入即为外部导入。Claude Code 在某个项目中首次遇到外部导入时，会显示一个列出这些文件的批准对话框。如果您拒绝，这些导入将保持禁用状态，且该对话框不会再次出现。
 >
-> Claude Code 显示对话框以保护您免受其他人提交到共享项目的文件。用户作用域记忆文件，例如 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/`，是您自己编写的文件。除了在您的桌面上的 [Cowork](https://claude.com/product/cowork) 会话中，Claude Code 加载它们的导入而不显示对话框，并像信任您的其余个人配置一样信任它们。
+> Claude Code 显示此对话框是为了保护您免受他人提交到共享项目中的文件的影响。用户作用域的记忆文件（例如 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/`）是您自己编写的文件。除桌面端的 [Cowork](https://claude.com/product/cowork) 会话外，Claude Code 会在不显示对话框的情况下加载其中的导入，并像信任您的其他个人配置一样信任它们。
 >
-> 在您的桌面上的 Cowork 会话中，Claude Code 跳过用户作用域文件中解析到会话工作目录外的路径的任何导入，并加载文件的其余部分。在这些会话中，它也跳过本身是符号链接或硬链接的 `~/.claude/CLAUDE.md`，以及指向工作目录外的符号链接 `~/.claude/rules/` 目录或规则文件。
+> 在桌面端的 Cowork 会话中，对于用户作用域文件中解析到会话工作目录之外路径的任何导入，Claude Code 都会跳过，并加载文件的其余部分。在这些会话中，它还会跳过本身为符号链接或硬链接的 `~/.claude/CLAUDE.md`，以及指向工作目录之外的符号链接 `~/.claude/rules/` 目录或规则文件。
 
 ### CLAUDE.md 文件如何加载
 
-Claude Code 从您的当前工作目录和其上方的每个目录加载 `CLAUDE.md` 和 `CLAUDE.local.md`。在 `foo/bar/` 中运行 Claude Code，它从 `foo/bar/CLAUDE.md`、`foo/CLAUDE.md` 和任何 `CLAUDE.local.md` 文件加载指令。
+Claude Code 会从您当前的工作目录及其上级目录中加载 `CLAUDE.md` 和 `CLAUDE.local.md`。如果您在 `/app` 中启动，请将指令放在 `/app/CLAUDE.md` 而不是 `/CLAUDE.md` 中，因为 Claude Code 在检查父目录时会跳过文件系统根目录。
 
-所有发现的文件被连接到上下文中，而不是相互覆盖。在目录树中，内容从文件系统根目录向下排序到您的工作目录。对于 `foo/bar/` 示例，`foo/CLAUDE.md` 在上下文中出现在 `foo/bar/CLAUDE.md` 之前，因此更接近您启动 Claude 的位置的指令最后读取。在每个目录中，`CLAUDE.local.md` 附加在 `CLAUDE.md` 之后，因此您的个人笔记是 Claude 在该级别读取的最后一件事。
+所有发现的文件都会被拼接到上下文中，而不是相互覆盖。在整个目录树中，内容按从最高层目录到您的工作目录的顺序排列，因此离您启动 Claude 的位置越近的指令越晚被读取。在每个目录内，`CLAUDE.local.md` 会追加在 `CLAUDE.md` 之后，因此您的个人备注是 Claude 在该层级最后读取的内容。
 
-Claude 还发现当前工作目录下子目录中的 `CLAUDE.md` 和 `CLAUDE.local.md` 文件。它们不会在启动时加载，而是在 Claude 读取、写入或编辑该子目录中的其他文件时，由 Claude Code 逐个加载。读取包括使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令查看文件，例如对单个文件使用 `cat` 或 `head`。对于 `.claude/worktrees/` 下 worktree 中的文件，请参阅 [使用 worktree 隔离子代理](https://code.claude.com/docs/zh-CN/worktrees.md#isolate-subagents-with-worktrees)。
+Claude 还会发现当前工作目录下子目录中的 `CLAUDE.md` 和 `CLAUDE.local.md` 文件。Claude Code 不会在启动时加载它们，而是在 Claude 读取、写入或编辑该子目录中的其他文件时加载每个文件。读取包括使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令查看文件，例如对单个文件执行 `cat` 或 `head`。关于 `.claude/worktrees/` 下 worktree 中的文件，请参阅[使用 worktree 隔离子代理](https://code.claude.com/docs/zh-CN/worktrees.md#isolate-subagents-with-worktrees)。
 
-如果您在大型 monorepo 中工作，其中其他团队的 CLAUDE.md 文件被拾取，请使用 [`claudeMdExcludes`](#exclude-specific-claude-md-files) 跳过它们。有关根目录和每目录 CLAUDE.md 文件和规则的完整布局，请参阅 [Monorepos 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md)。
+例如，如果您的仓库是 `shop/`，并且您在 `shop/api/` 中启动 Claude Code，文件会在两个不同的时间加载：
 
-CLAUDE.md 文件中的块级 HTML 注释（`<!-- maintainer notes -->`）在内容注入到 Claude 的上下文之前被剥离。使用它们为人类维护者留下笔记，而不在注释上花费上下文 token。代码块内的注释被保留。当您直接使用 Read 工具打开 CLAUDE.md 文件时，注释保持可见。
+* **启动时**：Claude Code 首先加载仓库级的 `shop/CLAUDE.md`，然后加载 `shop/api/CLAUDE.md`，再加载您在 `shop/api/CLAUDE.local.md` 中的个人备注。
+* **之后**：当 Claude 读取、写入或编辑 `tests/` 中的其他文件时，Claude Code 会加载 `shop/api/tests/CLAUDE.md`。
+
+下图展示了这些文件各自的位置以及加载时间：
+
+![嵌套目录 shop、api 和 tests 的示意图。在 api 中启动时会在启动阶段加载三个文件，先加载顶层目录的文件。tests 中的文件会在 Claude 读取、写入或编辑该目录中的文件时加载。](https://mintcdn.com/claude-code/ZNZmIlCWqdNcjk7m/images/claude-md-load-order.svg?fit=max\&auto=format\&n=ZNZmIlCWqdNcjk7m\&q=85\&s=1536891041de9e323ea3387fe592a716)
+
+如果您在大型 monorepo 中工作，而其他团队的 CLAUDE.md 文件被加载进来，请使用 [`claudeMdExcludes`](#exclude-specific-claude-md-files) 跳过它们。有关根目录和各目录 CLAUDE.md 文件及规则的完整布局，请参阅 [Monorepo 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md)。
+
+CLAUDE.md 文件中的块级 HTML 注释（`<!-- maintainer notes -->`）会在内容注入 Claude 的上下文之前被移除。您可以使用它们为人类维护者留下备注，而无需为此消耗上下文 token。代码块内的注释会被保留。当您使用 Read 工具直接打开 CLAUDE.md 文件时，注释仍然可见。
 
 #### 从其他目录加载
 
-`--add-dir` 标志使 Claude 能够访问主工作目录外的其他目录。默认情况下，这些目录中的 CLAUDE.md 文件不加载。
+`--add-dir` 标志可让 Claude 访问主工作目录之外的其他目录。默认情况下，不会加载这些目录中的 CLAUDE.md 文件。
 
-要也从其他目录加载记忆文件，请设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 环境变量：
+要同时加载其他目录中的记忆文件，请设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 环境变量：
 
 ```bash theme={null}
 CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude --add-dir ../shared-config
 ```
 
-内联形式为该单次启动在 Bash 或 Zsh 中设置变量。要为每个会话保持它，请将其添加到 `~/.claude/settings.json` 中的 `env` 块，如 [设置环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#set-environment-variables) 中所示。
+这种内联形式会在 Bash 或 Zsh 中为该次启动设置该变量。要使其在每个会话中保持开启，请按照[设置环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#set-environment-variables)中所示，将其添加到 `~/.claude/settings.json` 的 `env` 块中。
 
-设置该变量后，Claude Code 会加载其他目录中的 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 和 `.claude/rules/*.md` 文件，但设置了 [`paths` 字段](#path-specific-rules) 的规则除外。如果您从 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 中排除 `local`，则跳过 `CLAUDE.local.md`。
+设置该变量后，Claude Code 会加载其他目录中的 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 和 `.claude/rules/*.md` 文件，但设置了 [`paths` 字段](#path-specific-rules)的规则除外。如果您从 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 中排除了 `local`，则会跳过 `CLAUDE.local.md`。
 
 ### 使用 `.claude/rules/` 组织规则
 
-对于较大的项目，您可以使用 `.claude/rules/` 目录将指令组织到多个文件中。这使指令模块化并更容易让团队维护。规则也可以 [范围限定到特定文件路径](#path-specific-rules)，因此它们仅在 Claude 处理匹配文件时加载到上下文中，减少噪音并节省上下文空间。
+对于较大的项目，您可以使用 `.claude/rules/` 目录将指令组织到多个文件中。这使指令保持模块化，更便于团队维护。规则还可以[限定到特定文件路径](#path-specific-rules)，从而仅在 Claude 处理匹配的文件时才加载到上下文中，减少干扰并节省上下文空间。
 
 > [!NOTE]
 >
-> 规则在每个会话或打开匹配文件时加载到上下文中。对于不需要始终在上下文中的特定任务指令，请改用 [skills](https://code.claude.com/docs/zh-CN/skills.md)，它仅在您调用它们或 Claude 确定它们与您的提示词相关时加载。
+> 规则会在每个会话中或在打开匹配文件时加载到上下文中。对于无需始终保留在上下文中的特定任务指令，请改用 [skill](https://code.claude.com/docs/zh-CN/skills.md)，skill 仅在您调用它们或 Claude 判断它们与您的提示词相关时才会加载。
 
 #### 设置规则
 
-在项目的 `.claude/rules/` 目录中放置 markdown 文件。每个文件应涵盖一个主题，具有描述性文件名，如 `testing.md` 或 `api-design.md`。所有 `.md` 文件被递归发现，因此您可以将规则组织到子目录中，如 `frontend/` 或 `backend/`：
+将 markdown 文件放在项目的 `.claude/rules/` 目录中。每个文件应涵盖一个主题，并使用描述性的文件名，例如 `testing.md` 或 `api-design.md`。所有 `.md` 文件都会被递归发现，因此您可以将规则组织到 `frontend/` 或 `backend/` 等子目录中：
 
 ```text theme={null}
 your-project/
 ├── .claude/
-│   ├── CLAUDE.md           # Main project instructions
+│   ├── CLAUDE.md           # 主要项目指令
 │   └── rules/
-│       ├── code-style.md   # Code style guidelines
-│       ├── testing.md      # Testing conventions
-│       └── security.md     # Security requirements
+│       ├── code-style.md   # 代码风格指南
+│       ├── testing.md      # 测试约定
+│       └── security.md     # 安全要求
 ```
 
-没有 [`paths` frontmatter](#path-specific-rules) 的规则在启动时加载，优先级与 `.claude/CLAUDE.md` 相同。
+没有 [`paths` frontmatter](#path-specific-rules) 的规则会在启动时加载，其优先级与 `.claude/CLAUDE.md` 相同。
 
-如果您从 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 中排除 `project`，项目规则被跳过。在 v2.1.211 之前，加载按需的规则，包括路径范围规则和嵌套 `.claude/rules/` 目录中的规则，即使 `project` 被排除也会加载。
+如果您从 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 中排除了 `project`，则会跳过项目规则。在 v2.1.211 之前，按需加载的规则（包括限定路径的规则和嵌套 `.claude/rules/` 目录中的规则）即使在排除了 `project` 时也会加载。
 
-#### 路径特定规则
+#### 特定路径规则
 
-规则可以使用带有 `paths` 字段的 YAML frontmatter 范围限定到特定文件。这些条件规则仅在 Claude 处理与指定模式匹配的文件时适用。
+可以使用带有 `paths` 字段的 YAML frontmatter 将规则限定到特定文件。这些条件规则仅在 Claude 处理与指定模式匹配的文件时才适用。
 
 ```markdown theme={null}
 ---
@@ -201,23 +210,23 @@ paths:
   - "src/api/**/*.ts"
 ---
 
-# API Development Rules
+# API 开发规则
 
-- All API endpoints must include input validation
-- Use the standard error response format
-- Include OpenAPI documentation comments
+- 所有 API 端点都必须包含输入验证
+- 使用标准的错误响应格式
+- 包含 OpenAPI 文档注释
 ```
 
-当 Claude 对匹配的文件使用 Read、Write 或 Edit 工具时，路径范围规则会加载。当 Claude 使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令查看匹配的文件时（例如对单个文件使用 `cat` 或 `head`），该规则也会加载。当 Claude 通过项目目录的符号链接路径到达文件时，匹配也有效，例如在符号链接检出中。
+当 Claude 对匹配的文件使用 Read、Write 或 Edit 工具时，限定路径的规则会被加载。当 Claude 使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令（例如对单个文件执行 `cat` 或 `head`）查看匹配的文件时，该规则也会加载。当 Claude 通过指向项目目录的符号链接路径访问文件时（例如在符号链接的检出目录中），匹配同样有效。
 
 每个模式都相对于规则的基准目录：
 
 * **项目规则**：包含该规则所在 `.claude` 文件夹的目录
 * **[用户级规则](#user-level-rules)**：会话的[主工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)
 
-要让路径范围规则为同级 git worktree 中的文件加载，请在该 worktree 中启动 Claude Code，或[使用 `/cd` 将会话移至该处](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)。
+要让限定路径的规则对同级 git worktree 中的文件加载，请在该 worktree 中启动 Claude Code，或[使用 `/cd` 将会话移至该处](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)。
 
-在 `paths` 字段中使用 glob 模式按扩展名、目录或任何组合匹配文件：
+在 `paths` 字段中使用 glob 模式，可按扩展名、目录或任意组合匹配文件：
 
 | 模式 | 匹配 |
 | - | - |
@@ -227,9 +236,9 @@ paths:
 | `/*.md` | 直接位于基准目录中的 `.md` 文件，不包括子文件夹中的文件 |
 | `src/components/*.tsx` | 直接位于基准目录的 `src/components/` 中的 `.tsx` 文件，不包括子文件夹中的文件 |
 
-Glob 语法将 `[` 视为括号表达式的开始，例如 `[abc]`。具有无法读作括号表达式的 `[` 的模式，例如 `photos [2024/**`，是无效的：它不匹配任何内容，规则的其他模式继续工作。要匹配文件名中的字面 `[`，请在单引号内将其转义，例如 `'photos \[2024/**'`。
+glob 语法将 `[` 视为方括号表达式（例如 `[abc]`）的开始。如果模式中的 `[` 无法被解读为方括号表达式，例如 `photos [2024/**`，则该模式无效：它不匹配任何内容，而该规则的其他模式仍可正常工作。要匹配文件名中的字面 `[`，请在单引号内对其进行转义，例如 `'photos \[2024/**'`。
 
-您可以指定多个模式并使用大括号扩展在一个模式中匹配多个扩展名：
+您可以指定多个模式，并使用大括号展开在一个模式中匹配多个扩展名：
 
 ```markdown theme={null}
 ---
@@ -240,76 +249,76 @@ paths:
 ---
 ```
 
-每个大括号组将扩展的模式数量相乘：`src/*.{ts,tsx}` 扩展为两个模式，`{a,b}/{c,d}/*.{ts,tsx}` 扩展为八个。为了保持扩展有界，规则的整个 `paths` 列表共享一个 1,000 个扩展模式和 4 MiB 的预算，没有大括号的模式不计入其中。
+每个大括号组都会使展开后的模式数量成倍增加：`src/*.{ts,tsx}` 展开为两个模式，`{a,b}/{c,d}/*.{ts,tsx}` 展开为八个。为了限制展开规模，一条规则的整个 `paths` 列表共享一个预算：1,000 个展开后的模式和 4 MiB，不含大括号的模式不计入该预算。
 
-Claude Code 使用任何会超过预算的未展开模式，其字面大括号不匹配任何文件。
+对于任何会超出预算的模式，Claude Code 会不加展开地使用它，其中的字面大括号不匹配任何文件。
 
 #### 规则 frontmatter 参考
 
-使用 YAML [frontmatter](https://code.claude.com/docs/zh-CN/glossary.md#frontmatter) 在文件顶部的 `---` 标记之间配置规则。`paths` 是 Claude Code 从规则中读取的唯一字段；任何其他字段都被忽略而不出现错误。Claude Code 在将规则加载到上下文之前删除 frontmatter。
+在文件顶部的 `---` 标记之间使用 YAML [frontmatter](https://code.claude.com/docs/zh-CN/glossary.md#frontmatter) 配置规则。`paths` 是 Claude Code 从规则中读取的唯一字段；其他任何字段都会被忽略且不报错。Claude Code 会在将规则加载到上下文之前移除 frontmatter。
 
-| 字段 | 必需 | 描述 |
+| 字段 | 必填 | 描述 |
 | :- | :- | :- |
-| `paths` | 否 | Glob 模式，[将规则范围限定到匹配文件](#path-specific-rules)。接受 YAML 列表或逗号分隔的字符串 |
+| `paths` | 否 | [将规则限定到匹配文件](#path-specific-rules)的 glob 模式。接受 YAML 列表或以逗号分隔的字符串 |
 
-如果标记之间的 YAML 不解析，Claude Code 忽略 frontmatter 并加载规则，就像它没有 `paths` 一样。运行 `claude --debug` 查看解析错误。
+如果标记之间的 YAML 无法解析，Claude Code 会忽略 frontmatter，并将该规则视为没有 `paths` 来加载。运行 `claude --debug` 可查看解析错误。
 
 #### 使用符号链接在项目间共享规则
 
-`.claude/rules/` 目录支持符号链接，因此您可以维护一组共享规则并将它们链接到多个项目中。循环符号链接被检测并妥善处理。
+`.claude/rules/` 目录支持符号链接，因此您可以维护一组共享规则，并将其链接到多个项目中。
 
-Claude Code 将其目标在工作目录外的符号链接视为 [external import](#import-additional-files)。链接的规则不加载，直到您批准项目的外部导入，之后仅加载没有 [`paths` 字段](#path-specific-rules) 的规则。
+Claude Code 会将目标位于工作目录之外的符号链接视为[外部导入](#import-additional-files)。在您为该项目批准外部导入之前，链接的规则不会加载；批准之后，也只有不带 [`paths` 字段](#path-specific-rules)的规则会加载。
 
-Claude Code 会针对每个项目请求一次该批准，方式是在交互式会话开始时显示一个对话框。该对话框会列出链接的规则文件以及任何外部 `@path` 导入。要加载共享规则而不需要该批准，请将它们保存在 [`~/.claude/rules/`](#user-level-rules) 中，它们适用于您机器上的每个项目。
+Claude Code 会针对每个项目请求一次该批准，在交互式会话开始时通过对话框进行。该对话框会列出链接的规则文件以及任何外部 `@path` 导入。如果要在无需该批准的情况下加载共享规则，请将它们保存在 [`~/.claude/rules/`](#user-level-rules) 中，这样它们会适用于您机器上的每个项目。
 
-此示例链接共享目录和单个文件：
+此示例同时链接了一个共享目录和一个单独的文件：
 
 ```bash theme={null}
 ln -s ~/shared-claude-rules .claude/rules/shared
 ln -s ~/company-standards/security.md .claude/rules/security.md
 ```
 
-如果您指向网络路径（如 UNC 共享 `\\server\share` 或 `/net` 或 `/Network` 下的路径）的 `.claude/rules/` 或 `CLAUDE.md` 符号链接，链接的指令不加载。Claude Code 不跟随链接，因为查找此类路径可能会联系它命名的主机。`\\wsl$` 路径不计为网络路径。
+如果您将 `.claude/rules/` 或 `CLAUDE.md` 符号链接指向网络路径，例如 UNC 共享 `\\server\share`，或 `/net` 或 `/Network` 下的路径，则链接的指令不会加载。Claude Code 不会跟随该链接，因为查找此类路径可能会联系其指定的主机。`\\wsl$` 路径不算作网络路径。
 
 #### 用户级规则
 
-`~/.claude/rules/` 中的个人规则适用于您机器上的每个项目。使用它们来处理不是项目特定的偏好：
+`~/.claude/rules/` 中的个人规则适用于您机器上的每个项目。将它们用于非项目特定的偏好：
 
 ```text theme={null}
 ~/.claude/rules/
-├── preferences.md    # Your personal coding preferences
-└── workflows.md      # Your preferred workflows
+├── preferences.md    # 您的个人编码偏好
+└── workflows.md      # 您偏好的工作流
 ```
 
-Claude Code 在项目规则之前加载用户级规则，因此项目规则在 Claude 的上下文中出现在用户规则之后。两个集合都不会覆盖另一个：如果用户规则和项目规则冲突，Claude 可能会遵循任一个，因此保持两者一致。
+Claude Code 会在项目规则之前加载用户级规则，因此项目规则在 Claude 上下文中出现的位置晚于用户规则。两组规则都不会覆盖对方：如果用户规则与项目规则冲突，Claude 可能会遵循其中任意一条，因此请保持两者一致。
 
 ### 为大型团队管理 CLAUDE.md
 
-对于在团队中部署 Claude Code 的组织，您可以集中指令并控制加载哪些 CLAUDE.md 文件。
+对于在多个团队中部署 Claude Code 的组织，您可以集中管理指令，并控制加载哪些 CLAUDE.md 文件。
 
-#### 部署组织范围的 CLAUDE.md
+#### 部署组织级 CLAUDE.md
 
-组织可以部署一个集中管理的 CLAUDE.md，适用于机器上的所有用户。开发者可以使用 `claudeMdExcludes` 设置[排除其他 CLAUDE.md 文件](#exclude-specific-claude-md-files)，但无法排除此文件。如果开发者在完全关闭 CLAUDE.md 加载的情况下启动会话，该会话也不会加载托管内容。请将此文件用于指导，并使用 `permissions.deny` 等[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)来强制执行规则。
+组织可以部署一个集中管理的 CLAUDE.md，适用于机器上的所有用户。开发者可以使用 `claudeMdExcludes` 设置[排除其他 CLAUDE.md 文件](#exclude-specific-claude-md-files)，但不能排除此文件。如果开发者在完全关闭 CLAUDE.md 加载的情况下启动会话，则该会话也不会加载托管内容。请将该文件用于指导，并使用 `permissions.deny` 等[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)来强制执行规则。
 
 **1. 在托管策略位置创建文件**
 
-* macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md`
-* Linux 和 WSL: `/etc/claude-code/CLAUDE.md`
-* Windows: `C:\Program Files\ClaudeCode\CLAUDE.md`
+* macOS：`/Library/Application Support/ClaudeCode/CLAUDE.md`
+* Linux 和 WSL：`/etc/claude-code/CLAUDE.md`
+* Windows：`C:\Program Files\ClaudeCode\CLAUDE.md`
 
-**2. 使用您的配置管理系统部署**
+**2. 使用您的配置管理系统进行部署**
 
-使用 MDM、Group Policy、Ansible 或类似工具在开发者机器中分发文件。有关其他组织范围配置选项，请参阅 [managed settings](https://code.claude.com/docs/zh-CN/managed-settings.md)。
+使用 MDM、组策略、Ansible 或类似工具将文件分发到开发者的机器上。有关其他组织级配置选项，请参阅[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)。
 
-`claudeMd` 键允许您将托管 CLAUDE.md 内容直接放入 `managed-settings.json` 中，而不是部署单独的文件。
+`claudeMd` 键允许您将托管 CLAUDE.md 内容直接放在 `managed-settings.json` 中，而无需部署单独的文件。
 
-**作用域**：机器上的所有用户，在任何仓库中。对于仓库特定的指导，改为提交项目 CLAUDE.md。
+**作用域**：机器上的所有用户，适用于任何仓库。对于特定仓库的指导，请改为提交项目 CLAUDE.md。
 
 **优先级**：与托管 CLAUDE.md 文件相同。在用户和项目 CLAUDE.md 之前加载。
 
-**在哪里被遵守**：仅托管和策略设置。在用户、项目或本地设置中设置 `claudeMd` 无效。
+**生效位置**：仅限托管设置和策略设置。在用户、项目或本地设置中设置 `claudeMd` 不会产生任何效果。
 
-下面的示例直接在托管设置文件中添加行为指令：
+以下示例直接在托管设置文件中添加行为指令：
 
 ```json theme={null}
 {
@@ -317,25 +326,25 @@ Claude Code 在项目规则之前加载用户级规则，因此项目规则在 C
 }
 ```
 
-托管 CLAUDE.md 和 [managed settings](https://code.claude.com/docs/zh-CN/managed-settings.md) 服务于不同的目的。使用设置进行技术强制，使用 CLAUDE.md 进行行为指导：
+托管 CLAUDE.md 和[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的用途不同。请使用设置进行技术性强制执行，使用 CLAUDE.md 提供行为指导：
 
-| 关注点 | 配置在 |
+| 关注点 | 配置位置 |
 | :- | :- |
 | 阻止特定工具、命令或文件路径 | 托管设置：`permissions.deny` |
-| 强制沙箱隔离 | 托管设置：`sandbox.enabled` |
+| 强制执行沙箱隔离 | 托管设置：`sandbox.enabled` |
 | 环境变量和 API 提供商路由 | 托管设置：`env` |
-| 登录方法和组织限制 | 托管设置：`forceLoginMethod`、`forceLoginOrgUUID` |
-| 代码样式和质量指南 | 托管 CLAUDE.md |
+| 登录方式和组织限制 | 托管设置：`forceLoginMethod`、`forceLoginOrgUUID` |
+| 代码风格和质量指南 | 托管 CLAUDE.md |
 | 数据处理和合规提醒 | 托管 CLAUDE.md |
-| Claude 的行为指令 | 托管 CLAUDE.md |
+| 针对 Claude 的行为指令 | 托管 CLAUDE.md |
 
-设置规则由客户端强制执行，无论 Claude 决定做什么。CLAUDE.md 指令塑造 Claude 的行为，但不是硬强制层。
+设置规则由客户端强制执行，无论 Claude 决定做什么。CLAUDE.md 指令会影响 Claude 的行为，但并不是硬性的强制执行层。
 
-#### 排除特定的 CLAUDE.md 文件
+#### 排除特定 CLAUDE.md 文件
 
-在大型 monorepos 中，祖先 CLAUDE.md 文件可能包含与您的工作无关的指令。`claudeMdExcludes` 设置允许您按路径或 glob 模式跳过特定文件。您无法使用 `claudeMdExcludes` 排除[托管 CLAUDE.md 文件](#deploy-organization-wide-claude-md)。
+在大型 monorepo 中，上级目录的 CLAUDE.md 文件可能包含与您的工作无关的指令。`claudeMdExcludes` 设置允许您按路径或 glob 模式跳过特定文件。您无法使用 `claudeMdExcludes` 排除[托管 CLAUDE.md 文件](#deploy-organization-wide-claude-md)。
 
-此示例排除顶级 CLAUDE.md 和来自父文件夹的规则目录。将其添加到 `.claude/settings.local.json` 以使排除保持本地到您的机器：
+此示例排除了父文件夹中的顶层 CLAUDE.md 和一个规则目录。请将其添加到 `.claude/settings.local.json` 中，使排除仅在您的机器上生效：
 
 ```json theme={null}
 {
@@ -346,9 +355,9 @@ Claude Code 在项目规则之前加载用户级规则，因此项目规则在 C
 }
 ```
 
-模式使用 glob 语法与绝对文件路径匹配。您可以在任何 [settings layer](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) 配置 `claudeMdExcludes`：用户、项目、本地或托管策略。数组跨层合并。
+模式使用 glob 语法与绝对文件路径进行匹配。您可以在任何[设置层级](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)中配置 `claudeMdExcludes`：用户、项目、本地或托管策略。数组会在各层级之间合并。
 
-要排除您通过 [symlink](#share-rules-across-projects-with-symlinks) 到达的规则文件，无论文件还是其目录是链接，请针对任一路径编写模式：文件在 `.claude/rules/` 下的路径或其链接目标。匹配任一路径的模式排除文件。在 v2.1.239 之前，仅匹配链接目标的模式排除文件。
+要排除通过[符号链接](#share-rules-across-projects-with-symlinks)访问的规则文件（无论链接的是文件本身还是其所在目录），可以针对以下任一路径编写模式：该文件在 `.claude/rules/` 下的路径，或其链接目标。与任一路径匹配的模式都会排除该文件。在 v2.1.239 之前，只有与链接目标匹配的模式才能排除该文件。
 
 ## AGENTS.md
 
@@ -370,12 +379,12 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 默认情况下，Claude 仅在您的工作目录或其上方没有 `CLAUDE.md` 时才读取 `AGENTS.md`。以下是此检查中计数的文件：
 
-* **计数，因此 Claude 读取它们而不是 `AGENTS.md`**：您的工作目录或其上方任何目录中的 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`
+* **会被计入，因此 Claude 会读取它们而不是 `AGENTS.md`**：位于您的工作目录或其上级目录中的 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`
 * **不计数，并继续与 `AGENTS.md` 一起加载**：您的 `~/.claude/CLAUDE.md`、您组织的托管 `CLAUDE.md` 和 `.claude/rules/` 文件
 
-当没有计数时，以下是 Claude 读取的内容以及您如何判断：
+当没有计数时，以下是 Claude 读取的内容：
 
-* **在会话开始时**：您的工作目录和其上方目录中的每个 `AGENTS.md` 和 `.claude/AGENTS.md`。在交互式会话中，您会看到一行，例如 `no CLAUDE.md found; AGENTS.md loaded: /home/you/repo/AGENTS.md` 在对话中
+* **在会话开始时**：您的工作目录和其上方目录中的每个 `AGENTS.md` 和 `.claude/AGENTS.md`
 * **当 Claude 在子目录中工作时**：当 Claude 使用 Read 工具打开该处的文件且该子目录没有三个 `CLAUDE.md` 文件中的任何一个时，子目录的 `AGENTS.md`
 * **在每个 `AGENTS.md` 内**：[`@path` 导入](#import-additional-files)被展开，[`claudeMdExcludes`](#exclude-specific-claude-md-files) 模式适用，[启动时不带项目说明](https://code.claude.com/docs/zh-CN/sub-agents.md#what-loads-at-startup)的子代理启动时同样不带这些文件
 * **不读取**：`AGENTS.local.md`、`AGENTS.override.md` 或 `.agents/` 目录下的任何内容
@@ -607,7 +616,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 如果您的仓库有 `AGENTS.md` 而 Claude 似乎不知道它说什么，通常原因是项目路径上某处有 `CLAUDE.md`。默认情况下，Claude 仅在您的工作目录或其上方没有 `CLAUDE.md` 或 `CLAUDE.local.md` 时读取 `AGENTS.md`。按顺序检查这些：
 
-1. 在您的工作目录或其上方的任何目录中查找 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`，除了您的 `~/.claude/CLAUDE.md`。如果找到一个，Claude 会读取它而不是 `AGENTS.md`，除非您将 **Project instructions** 设置为 `claude-md-and-agents-md`。
+1. 在您的工作目录或其上级目录中查找 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`（您的 `~/.claude/CLAUDE.md` 除外）。如果找到其中一个，Claude 会读取该文件而不是 `AGENTS.md`，除非您将 **Project instructions** 设置为 `claude-md-and-agents-md`。
 2. 运行 `claude --version` 并确认 v2.1.277 或更高版本。在 v2.1.281 之前，某些会话，例如 Amazon Bedrock 上的会话或禁用遥测的会话，也[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)，因此在这些版本上请更新到 v2.1.281 或更高版本。
 3. 在会话中输入 `/config` 以打开设置面板，并确认 **Project instructions** 未设置为 `claude-md` 或 `managed-only`。如果根本看不到该设置，则您的会话属于[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable) 的会话。
 

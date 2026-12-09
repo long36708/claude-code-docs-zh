@@ -100,6 +100,8 @@ Claude Code 会在接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/
 
 该可视化使用代表性数字。要在任何时刻查看您的实际上下文使用情况，请运行 `/context` 以获取按类别的实时分解和优化建议，包括加载了哪些 CLAUDE.md 和自动内存文件。运行 `/memory` 以打开和编辑这些文件。
 
+在[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下，运行 `/context all` 以查看逐文件列表。
+
 ## 相关资源
 
 有关时间线中显示的功能的更深入覆盖，请参阅这些页面：

@@ -203,19 +203,22 @@ Remote Control 会话处于活动状态后，您可以通过以下几种方式�
 除非开启了自动连接，否则只有在您显式运行 `claude remote-control`、`claude --remote-control` 或 `/remote-control` 时，Remote Control 才会激活。要为每个交互式会话开启自动连接，请在 Claude Code 中运行 `/config` 并设置 **Enable Remote Control for all sessions**。该开关有三个值：
 
 * **`on`**：交互式会话启动时自动连接。
-* **`off`**：关闭自动连接，但[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中的 `true` 优先级更高，因为 Claude Code 会将此选择保存到您的用户设置中。项目或本地设置（`.claude/settings.json`、`.claude/settings.local.json`）中的 `false` 即使在托管设置为 `true` 时也会关闭自动连接。
-* **`default`**：清除您的选择，如果您的组织设置了管理员默认值，则遵循该默认值，否则遵循 Claude Code 的当前默认值。如果您设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，请参阅[设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK` 时的自动连接](#auto-connect-with-disable-telemetry-or-do-not-track)。
+* **`off`**：在您的用户设置中关闭自动连接。
+* **`default`**：清除您的选择，如果您的组织设置了管理员默认值，则遵循该默认值，否则遵循 Claude Code 自身的默认值。当适用于您的默认值为开启时，Claude Code 会先在终端会话中询问您，然后再开启自动连接。如果您设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，请参阅[设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK` 时的自动连接](#auto-connect-with-disable-telemetry-or-do-not-track)。
 
 VS Code 扩展和 Desktop 应用也有自动连接开关：
 
 * **VS Code 扩展**：[命令菜单](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box) Settings 部分中的 **Enable Remote Control for all sessions**。
 * **Desktop 应用**：**Settings > Code** 或 **Settings > Claude Code** 中的 **Connect new sessions to Remote Control**。请参阅[控制哪些会话显示在您的其他设备上](https://code.claude.com/docs/zh-CN/desktop.md#control-which-sessions-appear-on-your-other-devices)。
 
-如果要改为通过设置文件开启自动连接，请在您的用户 `~/.claude/settings.json` 或[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中将 [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) 设为 `true`。在项目或本地设置（`.claude/settings.json`、`.claude/settings.local.json`）中，Claude Code 会遵循 `false` 并为该仓库关闭自动连接。它会忽略 `true`，因此签入仓库的文件无法为每个打开该仓库的人开启 Remote Control。
+如果要改为通过设置开启自动连接，请将 [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) 设为 `true`。对于终端会话，结果取决于您在何处设置该键：
+
+* **用户设置**（`~/.claude/settings.json`）：除非[优先级更高的来源](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)设置了 `false`，否则自动连接会开启。
+* **[Claude Code 所应用的 MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)**：自动连接会开启，即使对于选择了 `off` 的开发者也是如此。
+* **[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)**：如果管理员仅在这些设置中设置了 `true`，选择了 `off` 的开发者将保持自动连接关闭。在开启自动连接之前，Claude Code 会询问尚未选择 `on` 或 `off` 的开发者。需要 Claude Code v2.1.339 或更高版本。
+* **项目或本地设置**（`.claude/settings.json`、`.claude/settings.local.json`）：Claude Code 会忽略 `true`，因此您无法使用签入仓库的文件为每个打开该仓库的人开启 Remote Control。它会遵循 `false` 并为该仓库关闭自动连接，即使托管设置为 `true` 也是如此。
 
 自动连接使用您自己的 claude.ai 账户登录，因此它启动的会话仅显示在您自己账户的 Claude 应用中，不会向任何其他人授予访问权限。
-
-开启此设置后，每个交互式 Claude Code 进程都会注册一个远程会话。如果您运行多个实例，每个实例都会获得自己的远程会话。要从单个进程运行多个并发会话，请改用[服务器模式](#start-a-remote-control-session)。
 
 #### 设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK` 时的自动连接
 
@@ -289,7 +292,7 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 **2. 打开需要受信任的设备**
 
-该设置适用于组织的每个成员以及在您启用它后启动的 Remote Control 会话。在切换打开之前已经运行的会话不会被追溯保护，并继续运行而不需要设备要求，直到它们结束。不提供按团队或按项目的范围。
+该设置适用于组织的每个成员以及在您启用它后启动的 Remote Control 会话。在切换打开之前已经运行的会话不会被追溯保护。不提供按团队或按项目的范围。
 
 **3. 告诉成员期望什么**
 
@@ -554,6 +557,12 @@ Claude Code 无法恢复之前的 Remote Control 会话，而是停止了，而�
 ### "Remote Control got an unexpected server response"
 
 Remote Control 服务器接受了请求但以此版本的 Claude Code 无法读取的形式回复，同时创建远程会话或获取其凭据。在同一版本上重试会以相同方式失败。运行 `claude update`，然后运行 `/remote-control` 以重新连接。
+
+### "Trusted devices now required — run /remote-control to start a new session"
+
+此消息表示您的 Remote Control 会话是在没有[可信设备](#trusted-devices)要求的情况下启动的，而该要求现在适用于您。您的本地会话继续运行而不使用 Remote Control。
+
+如果您设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，请在启动新会话之前查看[针对这些变量的 Remote Control 要求](#requirements)。在终端中的 Claude Code 提示符处，运行 `/remote-control` 以启动新的 Remote Control 会话。然后从您的手机或浏览器[打开新会话](#connect-from-another-device)。新会话具有不同的 URL，您的手机或浏览器可能不会显示对话的早期消息。
 
 ### "Your organization requires Trusted Devices for Remote Control, but this device is not enrolled"
 

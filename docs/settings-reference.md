@@ -73,6 +73,7 @@
 | [`defaultToAgentsView`](#defaulttoagentsview) | 不带参数运行 `claude` 时打开 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)而非新对话 | 全局配置设置 | Global config |
 | [`deniedMcpServers`](#deniedmcpservers) | 按 URL、命令或名称阻止特定的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | MCP | Any file |
 | [`deniedModels`](#deniedmodels) | [阻止特定模型](https://code.claude.com/docs/zh-CN/model-config.md#block-specific-models-or-versions)，即使是 `availableModels` 允许的模型 | 模型与回复 | Managed |
+| [`desktopMcpServersListScope`](#desktopmcpserverslistscope) | 选择托管 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 列表在何处适用于在[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中添加的服务器 | MCP | Managed |
 | [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | 为 [Claude Desktop 和 Cowork 会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)设置以天为单位的保留期限 | 隐私与遥测 | User or managed |
 | [`dialogExpiry`](#dialogexpiry) | 设置 Claude Code 等待 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 或 SDK 宿主响应转发的对话框多长时间后取消该对话框 | 界面与终端 | User or managed |
 | [`diffTool`](#difftool) | 选择 Claude 提议的文件更改是在 [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 或 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md#features) diff 查看器中打开，还是保留在终端中 | 全局配置设置 | Global config |
@@ -1060,8 +1061,6 @@ Claude Code 不会以同样的方式拒绝 shell 命令：
 
 shell 解析器无法追踪的 Bash 命令（例如多次切换目录或运行子 shell 的命令），即使在自动模式和 `bypassPermissions` 模式下也会向您发出提示。即使命令未指明工作目录之外的任何路径，也会出现该提示。当命令在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)中运行且沙箱强制执行该阻止时，此提示不适用。
 
-当您在[自动模式首次读取工作目录之外内容前的提示](https://code.claude.com/docs/zh-CN/permission-modes.md#first-read-outside-the-working-directories)中选择阻止此类读取时，Claude Code 也会在此处写入 `true`。
-
 * **作用域**：[`Any file`](#scopes)。任何文件中的 `true` 都会生效，因此仓库可以为自身开启阻止，但无法解除您设置的阻止。
 * **类型**：Boolean
   * `true`：Claude 的文件工具拒绝读取工作目录之外的内容
@@ -1416,7 +1415,10 @@ no approval surface in this session; permission request denied automatically
 
 被排除的命令仍会走常规权限流程。排除只是一种便利措施，而不是安全边界：当某个工具只需要写入特定位置时，[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) 可以让它保持沙箱化。
 
-来自会话加载的各设置作用域的条目会合并为一个列表，除非沙箱是[管理员强制要求的](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)。在这种情况下，Claude Code 会忽略 `.claude/settings.json` 和 `.claude/settings.local.json` 中的条目，因此克隆的仓库无法将命令移出沙箱。托管设置、`--settings` 和您的 `~/.claude/settings.json` 中的条目仍然适用，并且没有仅限托管设置的锁定覆盖此列表。
+默认情况下，哪些 `excludedCommands` 条目生效取决于沙箱是否为[管理员强制要求](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)：
+
+* **非管理员强制要求**：来自会话加载的各个设置作用域的条目合并为一个列表。
+* **管理员强制要求**：Claude Code 会忽略 `.claude/settings.json` 和 `.claude/settings.local.json` 中的条目，因此克隆的仓库无法将命令移出沙箱。托管设置、`--settings` 以及您的 `~/.claude/settings.json` 中的条目仍然适用。
 
 ### `sandbox.allowUnsandboxedCommands`
 
@@ -4014,7 +4016,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 ### `pluginTrustMessage`
 
-在 Claude Code 安装前显示的插件信任警告中添加您组织自己的文本，例如确认来自您内部市场的插件已经过审查。
+在 `/plugin` 详情窗格的插件信任警告中添加您组织自己的文本，例如确认来自您内部市场的插件已经过审查。[从 git 地址安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)的用户会在安装成功后看到您的文本。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：字符串
@@ -4553,6 +4555,28 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 拒绝列表优先于 [`allowedMcpServers`](#allowedmcpservers)，因此同时出现在两个列表中的服务器会被阻止。请参阅[基于策略的允许列表和拒绝列表控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
 
+### `desktopMcpServersListScope`
+
+选择桌面应用在哪些场景中根据您的托管 [`allowedMcpServers`](#allowedmcpservers) 和 [`deniedMcpServers`](#deniedmcpservers) 列表检查[用户添加到桌面应用的 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#local-servers-in-claude-desktop)。需要 Claude Desktop v6.28899.2 或更高版本。
+
+* **作用域**：[`Managed`](#scopes)。在保存这些列表的每个来源中以相同的值设置此项（[Claude apps 网关策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#what-goes-in-cli)除外），且不要在其他任何地方设置
+* **类型**：字符串
+  * `"code"`：在本地 Code 标签页会话中应用两个列表
+  * `"all"`：在本地 Code 标签页会话中应用两个列表。在 Chat 和 Cowork 中也会应用于 `claude_desktop_config.json` 中的服务器，但不应用于桌面扩展。在 Claude Desktop v7.37095.0 或更高版本中，也会应用于 SSH 会话
+  * `"off"`：仅在本地 Code 标签页会话中应用拒绝列表
+* **默认值**：未设置，视为 `"code"`
+
+如需使用 `"off"`，请在服务器托管设置或 MDM 或操作系统级策略中设置。仅在没有 MDM 或操作系统级策略、且 [HKCU 注册表中没有 Claude Code 值](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)的设备上使用托管设置文件。如果您在其他位置设置，或在任何托管来源中将 [`managedSourcesBehavior`](#managedsourcesbehavior) 设置为 `"merge"`，Claude Desktop 可能会将 `"off"` 读取为 `"all"`。
+
+此示例还会在 Chat 和 Cowork 中根据您的允许列表检查 `claude_desktop_config.json` 中的服务器：
+
+```json managed-settings.json theme={null}
+{
+  "allowedMcpServers": [{ "serverName": "tickets" }],
+  "desktopMcpServersListScope": "all"
+}
+```
+
 ### `disableDirectMcpSkills`
 
 为您的组织启用或关闭[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。此键涵盖除 claude.ai 连接器之外的所有服务器。对于连接器，改由 Owner 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中使用 **Skills over MCP** 开关进行控制。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本。
@@ -5012,10 +5036,10 @@ Claude Desktop 会向 Code 会话提供从您的桌面配置派生的策略，�
 
 关闭 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：Claude Code 随后会拒绝 `claude remote-control`、`--remote-control` 标志、自动启动以及会话内开关。将其放在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，可实现按设备的 MDM 强制执行。
 
-* **作用域**：[`Any file`](#scopes)
+* **作用域**：[`Any file`](#scopes)。在 Claude Code v2.1.339 或更高版本中，来自任何作用域的 `true` 都会生效，即使更高的作用域设置了 `false`。
 * **类型**：Boolean
   * `true`：Claude Code 拒绝 `claude remote-control`、`--remote-control` 标志、自动启动以及会话内开关
-  * `false`：Remote Control 保持可用
+  * `false`：Remote Control 保持可用，除非其他设置来源将其关闭
 * **默认值**：`false`
 
 ```json settings.json theme={null}
@@ -5130,7 +5154,7 @@ Claude Desktop 会向 Code 会话提供从您的桌面配置派生的策略，�
 
 * **作用域**：[`Any file`](#scopes)。Claude Code 也会读取旧版本遗留在 `~/.claude.json` 中的值。
 * **类型**：Boolean
-  * `true`：Claude Code 在每个交互式会话启动时自动连接 Remote Control
+  * `true`：Claude Code 在每个交互式会话启动时自动连接 Remote Control，具体取决于[您在何处设置此设置项](https://code.claude.com/docs/zh-CN/remote-control.md#enable-remote-control-for-all-sessions)
   * `false`：Claude Code 等待 `/remote-control`
 * **默认值**：未设置，因此适用[自动连接默认值](https://code.claude.com/docs/zh-CN/remote-control.md#enable-remote-control-for-all-sessions)
 * **单会话覆盖**：即使此设置项为 `false`，`--remote-control` 也会为单个会话开启 Remote Control，而没有任何标志可以为单个会话关闭它

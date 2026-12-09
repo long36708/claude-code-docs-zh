@@ -52,6 +52,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `Settings` | 设置菜单 |
 | `Confirmation` | 权限和确认对话框 |
 | `Tabs` | 选项卡导航组件 |
+| `PermissionPrompt` | 您可以[报告为不需要](#permission-actions)的权限提示 |
 | `Help` | 帮助菜单可见 |
 | `Transcript` | 记录查看器 |
 | `HistorySearch` | 历史记录搜索模式 (Ctrl+R) |
@@ -61,7 +62,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `Footer` | 页脚指示器导航（任务、团队、差异、工件） |
 | `MessageSelector` | 回退和总结对话框消息选择 |
 | `DiffDialog` | [diff 查看器](#diff-actions)导航 |
-| `DiffPanel` | [差异面板](https://code.claude.com/docs/zh-CN/interactive-mode.md#diff-panel)打开 |
+| `DiffPanel` | [diff 面板](https://code.claude.com/docs/zh-CN/interactive-mode.md#diff-panel)打开 |
 | `ModelPicker` | 模型选择器工作量级别 |
 | `EffortSlider` | 由 `/effort` 打开的工作量滑块 |
 | `Select` | 通用选择/列表组件 |
@@ -184,11 +185,12 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 
 ### 权限操作
 
-`Confirmation` 上下文中可用于权限对话框的操作：
+用于权限对话框的操作：
 
 | 操作 | 默认 | 描述 |
 | :- | :- | :- |
 | `permission:toggleDebug` | （未绑定） | Claude Code 不响应此操作，引用它的 `keybindings.json` 仍然有效 |
+| `permissionPrompt:reportUnwanted` | Ctrl+X R, Ctrl+X Ctrl+R | 当权限提示显示 `report unwanted prompt` 提示时，将该权限提示报告为不需要的提示。该提示仍会等待您的回答。如需重新绑定此操作，请使用 `PermissionPrompt` 上下文，并且只使用字母键，第一个键需带有 Ctrl 或 Alt。需要 v2.1.335 或更高版本。默认绑定 Ctrl+X Ctrl+R 需要 v2.1.337 或更高版本 |
 
 ### 会话记录操作
 
@@ -583,6 +585,7 @@ Claude Code 在 `ctrl+x` 前缀上按上下文绑定以下默认和弦：
 
 * `Chat`：`ctrl+x ctrl+k`、`ctrl+x ctrl+e`、`ctrl+x enter`、`ctrl+x ctrl+a`、`ctrl+x ctrl+s`、`ctrl+x tab`、`ctrl+x ctrl+=`、`ctrl+x ctrl+-`、`ctrl+x ctrl+_`、`ctrl+x =` 和 `ctrl+x -`
 * `Task`：`ctrl+x ctrl+b`
+* `PermissionPrompt`：`ctrl+x r`（v2.1.335 或更高版本），以及 `ctrl+x ctrl+r`（v2.1.337 或更高版本）
 * `DiffPanel`：`ctrl+x b`
 * `Pane`：`ctrl+x left`、`ctrl+x right`、`ctrl+x up`、`ctrl+x down` 和 `ctrl+x x`
 * `PaneField`：`ctrl+x x`
@@ -598,6 +601,13 @@ Claude Code 在 `ctrl+x` 前缀上按上下文绑定以下默认和弦：
       "context": "Task",
       "bindings": {
         "ctrl+x ctrl+b": null
+      }
+    },
+    {
+      "context": "PermissionPrompt",
+      "bindings": {
+        "ctrl+x r": null,
+        "ctrl+x ctrl+r": null
       }
     },
     {

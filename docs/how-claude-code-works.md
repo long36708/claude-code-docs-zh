@@ -61,7 +61,7 @@ Claude 根据您的提示和沿途学到的内容选择使用哪些工具。当�
 
 当您在目录中运行 `claude` 时，Claude Code 可以访问：
 
-* **您的项目。** 您目录和子目录中的文件，以及其他地方有您许可的文件。
+* **您的项目。** 您目录和子目录中的文件，以及其他位置的文件，具体取决于您的[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。
 * **您的终端。** 您可以运行的任何命令：构建工具、git、包管理器、系统实用程序、脚本。如果您可以从命令行做到，Claude 也可以。
 * **您的 git 状态。** 当前分支、未提交的更改和最近的提交历史。
 * **您的 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md)。** 一个 markdown 文件，您可以在其中存储项目特定的说明、约定和 Claude 应该在每个会话中了解的上下文。如果您的仓库有用于其他编码 Agent 的 AGENTS.md，Claude [可以读取它](https://code.claude.com/docs/zh-CN/memory.md#agents-md)来代替 CLAUDE.md。
@@ -72,7 +72,7 @@ Claude 根据您的提示和沿途学到的内容选择使用哪些工具。当�
 
 ## 环境和界面
 
-[代理循环](#the-agentic-loop)、[工具](#tools) 和功能在您使用 Claude Code 的任何地方都是相同的。改变的是代码执行的位置以及您与它交互的方式。
+执行环境是 Claude 编辑文件和运行命令的机器。界面是您向 Claude 发送提示词并查看其工作的地方，例如终端或桌面应用。
 
 ### 执行环境
 
@@ -86,7 +86,7 @@ Claude Code 在三个环境中运行，每个环境对代码执行位置有不�
 
 ### 界面
 
-您可以通过终端、[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)、[IDE 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)、[claude.ai/code](https://claude.ai/code)、[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和 [CI/CD 管道](https://code.claude.com/docs/zh-CN/github-actions.md)访问 Claude Code。界面决定了您如何看到和与 Claude 交互，但底层的智能体循环是相同的。有关列表，请参阅[在任何地方使用 Claude Code](https://code.claude.com/docs/zh-CN/overview.md#use-claude-code-everywhere)。
+您可以通过终端、[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)、[IDE 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)、[claude.ai/code](https://claude.ai/code)、[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和 [CI/CD 管道](https://code.claude.com/docs/zh-CN/github-actions.md)访问 Claude Code。有关列表，请参阅[在任何地方使用 Claude Code](https://code.claude.com/docs/zh-CN/overview.md#use-claude-code-everywhere)。
 
 ## 使用会话
 
@@ -106,7 +106,7 @@ Claude 看到您当前分支的文件。当您切换分支时，Claude 看到新
 
 使用 `claude --continue` 或 `claude --resume` 恢复会话会在相同的会话 ID 下重新打开它，并将新消息附加到现有对话。使用 `--fork-session` 或 `/branch` 分叉会将历史复制到新的会话 ID 中，保持原始会话不变。
 
-![Diagram of session continuity: resume continues the same session, fork creates a new branch with a new ID.](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/session-continuity.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=04ed0984a58e4127e05b3640265241a3)
+![会话连续性示意图：恢复会继续同一个会话，分叉会创建一个带有新 ID 的新分支。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/session-continuity.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=04ed0984a58e4127e05b3640265241a3)
 
 有关恢复标志、`/resume` 选择器、命名以及当相同会话在两个终端中打开时会发生什么，请参阅[管理会话](https://code.claude.com/docs/zh-CN/sessions.md)。
 
@@ -164,7 +164,7 @@ Checkpoints 独立于 git，在您恢复对话时仍然可用。它们仅涵盖�
 * **Auto**：分类器在后台审查大多数操作，并阻止风险操作而不是询问您。在 Claude Code v2.1.283 或更高版本中，它是交互式终端和 VS Code 会话的[内置起始权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)。在早期版本中，它仅在 Pro、Max、Ultra 和 Team 计划上是内置起始权限模式。
 * **Manual**：Claude 在文件编辑和 shell 命令之前询问
 * **Accept edits**：Claude 编辑文件并运行常见的文件系统命令（如 `mkdir` 和 `mv`）而不询问；在云端会话之外，对于其他非只读命令仍会询问
-* **Plan**：Claude 探索并提出计划而不编辑您的源文件
+* **Plan**：Claude 在开始工作之前进行探索并提出计划
 
 您也可以在 `.claude/settings.json` 中允许特定命令，以便 Claude 不会每次都询问。这对于受信任的命令（如 `npm test` 或 `git status`）很有用。设置可以从组织范围的策略范围到个人偏好。有关详细信息，请参阅[权限](https://code.claude.com/docs/zh-CN/permissions.md)。
 

@@ -25,9 +25,9 @@ async def main():
     async for message in query(
         prompt="Help me refactor the auth module",
         options=ClaudeAgentOptions(
-            # "user" loads from ~/.claude/, "project" loads from ./.claude/ in cwd.
-            # Together they give the agent access to CLAUDE.md, skills, hooks, and
-            # permissions from both locations.
+            # "user" 从 ~/.claude/ 加载，"project" 从 cwd 中的 ./.claude/ 加载。
+            # 两者结合，使 Agent 能够访问这两个位置的 CLAUDE.md、skill、hook 和
+            # 权限。
             setting_sources=["user", "project"],
             allowed_tools=["Read", "Edit", "Bash"],
         ),
@@ -49,9 +49,9 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 for await (const message of query({
   prompt: "Help me refactor the auth module",
   options: {
-    // "user" loads from ~/.claude/, "project" loads from ./.claude/ in cwd.
-    // Together they give the agent access to CLAUDE.md, skills, hooks, and
-    // permissions from both locations.
+    // "user" 从 ~/.claude/ 加载，"project" 从 cwd 中的 ./.claude/ 加载。
+    // 两者结合，使 Agent 能够访问这两个位置的 CLAUDE.md、skill、hook 和
+    // 权限。
     settingSources: ["user", "project"],
     allowedTools: ["Read", "Edit", "Bash"]
   }
@@ -73,9 +73,9 @@ for await (const message of query({
 
 | 源 | 加载的内容 | 位置 |
 | :- | :- | :- |
-| `"project"` | 项目 `settings.json` 和 hooks；项目 CLAUDE.md 和 `.claude/rules/*.md`；项目 skills、commands 和 subagents | `<cwd>/.claude/` 用于 `settings.json` 和 hooks；`<cwd>` 和每个父目录用于 CLAUDE.md 和规则；`<cwd>` 和每个父目录直到存储库根目录用于 skills、commands 和 subagents，加上您通过 `additionalDirectories` 或 `add_dirs` 选项传递的每个目录的 `.claude/skills/`、`.claude/commands/` 和 `.claude/agents/` 文件夹，SDK 将其作为 [`--add-dir`](https://code.claude.com/docs/zh-CN/permissions#additional-directories-grant-file-access-not-configuration) 传递给 Claude Code |
+| `"project"` | 项目 `settings.json` 和 hook；项目 CLAUDE.md 和 `.claude/rules/*.md`；项目 skill、命令和子代理 | `<cwd>/.claude/` 用于 `settings.json` 和 hook。`<cwd>` 及其[父目录](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)用于 CLAUDE.md 和规则。`<cwd>` 及直到仓库根目录的每个父目录用于 skill、命令和子代理。此外还包括您通过 `additionalDirectories` 或 `add_dirs` 选项传递的每个目录的 `.claude/skills/`、`.claude/commands/` 和 `.claude/agents/` 文件夹，SDK 将这些目录作为 [`--add-dir`](https://code.claude.com/docs/zh-CN/permissions#additional-directories-grant-file-access-not-configuration) 传递给 Claude Code |
 | `"user"` | 用户 `settings.json`；用户 CLAUDE.md 和 `~/.claude/rules/*.md`；用户 skills、commands 和 subagents | `~/.claude/` 用于 `settings.json`、CLAUDE.md 和规则；`~/.claude/skills/`、`~/.claude/commands/` 和 `~/.claude/agents/` 用于 skills、commands 和 subagents |
-| `"local"` | CLAUDE.local.md、`.claude/settings.local.json` | `<cwd>/.claude/` 用于 `settings.local.json`，当 `<cwd>` 位于 git 仓库内时，该文件[也可以从仓库根目录加载](https://code.claude.com/docs/zh-CN/settings.md#where-claude-code-keeps-the-local-file-in-a-git-repository)；`<cwd>` 和每个父目录用于 CLAUDE.local.md |
+| `"local"` | CLAUDE.local.md、`.claude/settings.local.json` | `<cwd>/.claude/` 用于 `settings.local.json`，当 `<cwd>` 位于 git 仓库内时，该文件[也可以从仓库根目录加载](https://code.claude.com/docs/zh-CN/settings.md#where-claude-code-keeps-the-local-file-in-a-git-repository)；`<cwd>` 及其父目录用于 CLAUDE.local.md |
 
 省略 `settingSources` 等同于 `["user", "project", "local"]`。
 
@@ -106,10 +106,10 @@ for await (const message of query({
 | 级别 | 位置 | 加载时间 |
 | :- | :- | :- |
 | 项目（根） | `<cwd>/CLAUDE.md` 或 `<cwd>/.claude/CLAUDE.md` | `settingSources` 包含 `"project"` |
-| 项目规则 | `<cwd>/.claude/rules/*.md` 和 `.claude/rules/*.md` 在每个父目录中 | `settingSources` 包含 `"project"` |
+| 项目规则 | `<cwd>/.claude/rules/*.md` 以及父目录中的 `.claude/rules/*.md` | `settingSources` 包含 `"project"` |
 | 项目（父目录） | `cwd` 上方目录中的 `CLAUDE.md` 文件 | `settingSources` 包含 `"project"`，在会话开始时加载 |
 | 项目（子目录） | `cwd` 子目录中的 `CLAUDE.md` 文件 | `settingSources` 包含 `"project"`，[按需](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)加载 |
-| 本地 | `<cwd>/CLAUDE.local.md` 和 `CLAUDE.local.md` 在每个父目录中 | `settingSources` 包含 `"local"` |
+| 本地 | `<cwd>/CLAUDE.local.md` 以及父目录中的 `CLAUDE.local.md` | `settingSources` 包含 `"local"` |
 | 用户 | `~/.claude/CLAUDE.md` | `settingSources` 包含 `"user"` |
 | 用户规则 | `~/.claude/rules/*.md` | `settingSources` 包含 `"user"` |
 

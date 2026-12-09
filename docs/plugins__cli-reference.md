@@ -339,7 +339,7 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `projectPath` | string | 该安装所属的项目。仅限 `project` 和 `local` 作用域 |
 | `mcpServers` | object | 插件的 MCP 服务器定义，当市场安装的插件有此定义时出现 |
 | `mcpServerNamespace` | string | 每个 [`plugin:<plugin-name>:<server-name>` 服务器名称](https://code.claude.com/docs/zh-CN/mcp#plugin-provided-mcp-servers)中的 `<plugin-name>` 部分。与 `mcpServers` 字段一起出现。需要 Claude Code v2.1.335 或更高版本 |
-| `errors` | array of strings | 加载错误，当插件加载失败时出现 |
+| `errors` | array of strings | 加载错误 |
 | `notes` | array of strings | 非加载错误的警告，例如编写问题或[未安装的包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-fails-or-is-skipped) |
 | `errorDetails` | array of objects | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本 |
 | `noteDetails` | array of objects | 每个 `notes` 条目对应的相同详情对象。需要 Claude Code v2.1.268 或更高版本 |
@@ -883,10 +883,11 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | 命令 | 别名 | 它做什么 |
 | :- | :- | :- |
 | `/plugin` | | 在 **Discover** 选项卡上打开面板 |
+| `/plugin help` | | 内联打印 `/plugin` 子命令列表。需要 Claude Code v2.1.337 或更高版本 |
 | `/plugin list [--enabled\|--disabled]` | `ls` | 内联打印您从市场安装的插件，带有版本、作用域和状态。过滤标志仅显示该状态。启用状态尚未应用的插件标记为 `run /reload-plugins to apply` |
 | `/plugin install` | `i` | 打开 **Discover** 选项卡 |
 | `/plugin install <plugin>` | `i` | 在 **Discover** 选项卡中打开 plugin 的详细信息。使用 `name@marketplace`，在该市场的列表中打开它们 |
-| `/plugin install <source>` | `i` | 当目标是路径、URL 或 `owner/repo` 时报告 [marketplace not found](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#marketplace-not-found) 错误并不安装任何内容，即使是您已经添加的源。要从源安装，请参阅 [在一个命令中添加市场和安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command) |
+| `/plugin install <git address>` | `i` | 当您[输入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)时，在用户作用域安装该仓库的插件。如果仓库中有多个插件，则改为列出它们的名称。如果您传递路径或粘贴整个命令，您会看到 [`Marketplace "<name>" not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#marketplace-not-found)。需要 Claude Code v2.1.337 或更高版本 |
 | `/plugin install <plugin> --marketplace <source>` | `i` | 当您尚未添加时添加 `<source>` 处的市场，要求您首先确认，然后打开 plugin 的详细信息。请参阅 [在一个命令中添加市场和安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。需要 Claude Code v2.1.275 或更高版本 |
 | `/plugin manage` | | 打开 **Installed** 选项卡 |
 | `/plugin stats` | | 打开 **Stats** 选项卡，在 [`/skill-doctor`](https://code.claude.com/docs/zh-CN/skills#find-unused-skills) 可用的会话中。其他任何地方它在 **Discover** 选项卡上打开面板 |

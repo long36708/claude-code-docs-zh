@@ -289,7 +289,16 @@ Claude Desktop 和 claude.ai 还会将对话中的某些工具结果呈现为交
 
 从 [Google Fonts](https://code.claude.com/docs/zh-CN/artifacts.md#improve-the-visual-design) 加载字体的 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 也会请求 `fonts.googleapis.com` 和 `fonts.gstatic.com`。两个主机都是可选的。如果您阻止它们，Artifact 会以备用字体呈现。使用快速拒绝而不是静默丢弃来阻止，以便字体请求立即失败，而不是延迟页面的首次呈现。
 
-Artifact 还可以从 `cdnjs.cloudflare.com`、`cdn.jsdelivr.net`、`cdn.tailwindcss.com`、`code.jquery.com` 和 `unpkg.com` 加载 JavaScript 库（如 React 或图表包），而不能从其他外部主机加载。如果您阻止这些主机，Artifact 中依赖库的部分将无法工作，与阻止的字体不同，阻止的库没有备用。也在这里使用快速拒绝，以便阻止的库请求立即失败，而不是挂起直到超时。
+Artifact 还可以从以下主机加载 JavaScript 库（如 React 或图表包），而不能从其他外部主机加载：
+
+* `cdnjs.cloudflare.com`
+* `cdn.jsdelivr.net`
+* `cdn.tailwindcss.com`
+* `code.jquery.com`
+* `unpkg.com`
+* `cdn.plot.ly`
+
+如果您阻止这些主机，Artifact 中依赖库的部分将无法工作，并且与被阻止的字体不同，被阻止的库没有备用方案。这里同样使用快速拒绝来阻止，以便被阻止的库请求立即失败。
 
 ## 其他资源
 

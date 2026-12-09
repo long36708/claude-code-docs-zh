@@ -548,6 +548,7 @@ function matchDeniedModels(
 | `agentProgressSummaries` | `boolean` | `false` | 为 `true` 时，为子代理生成单行进度摘要，并通过 `summary` 字段在 [`task_progress`](#sdktaskprogressmessage) 事件中转发。适用于前台和后台子代理 |
 | `allowDangerouslySkipPermissions` | `boolean` | `false` | 通过 `setPermissionMode()` 将以其他权限模式启动的会话切换到 `bypassPermissions` 模式时必需。有关它与 `permissionMode: 'plan'` 的交互方式，请参阅[计划模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#plan-mode-plan) |
 | `allowedTools` | `string[]` | `[]` | 无需提示即可自动批准的工具，从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取的操作除外。这并不会将 Claude 限制为仅使用这些工具。如果您在此处指定了某个[任务跟踪工具](https://code.claude.com/docs/zh-CN/agent-sdk/todo-tracking.md#model-availability)，Claude Code 也会为该会话启用它。其他未列出的工具将交由 `permissionMode` 和 `canUseTool` 处理。使用 `disallowedTools` 来阻止工具。请参阅[权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#allow-and-deny-rules) |
+| `askWhenAutoModeCannotCheck` | `boolean` | `false` | 当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)的安全检查未针对该会话运行时，将工具调用发送到您的 `canUseTool` 回调，而不是拒绝它们。仅当有人负责应答该回调时才设置此选项，因为被允许的调用将不经检查地运行。如果您或您的管理员添加了[自动模式阻止规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#override-the-block-and-allow-rules)，工具调用仍会被拒绝。需要 Agent SDK v0.3.339 或更高版本 |
 | `betas` | [`SdkBeta`](#sdkbeta)`[]` | `[]` | 启用 beta 功能 |
 | `canUseTool` | [`CanUseTool`](#canusetool) | `undefined` | 自定义权限函数，仅在[权限流程](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)落到提示环节时调用。对于由 `allowedTools`、允许规则或 `permissionMode` 自动批准的调用，不会调用此函数。允许规则不会预先批准[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。详情请参阅 [`CanUseTool`](#canusetool) |
 | `continue` | `boolean` | `false` | 继续最近的对话 |
@@ -1414,6 +1415,7 @@ type CanUseTool = (
     mcpServer?: { name: string; source: string };
     decisionReason?: string;
     defaultToNo?: boolean;
+    autoModeUnchecked?: true;
     suppressAlwaysAllowRule?: boolean;
     toolUseID: string;
     agentID?: string;
@@ -1430,6 +1432,7 @@ type CanUseTool = (
 | `mcpServer` | `{ name: string; source: string }` | 对于 `mcp__*` 工具，表示提供该工具的 MCP 服务器以及该服务器定义的来源，字段与 [`McpServerProvenance`](#mcpserverprovenance) 相同。其他工具不包含此项。需要 Agent SDK v0.3.274 或更高版本 |
 | `decisionReason` | `string` | 说明触发此权限请求的原因 |
 | `defaultToNo` | `boolean` | 为 `true` 时，一次误按键不得批准此请求：打开提示时应定位在拒绝选项上，不要预先选中批准，也不要提供单键批准快捷方式。需要 Agent SDK v0.3.268 或更高版本 |
+| `autoModeUnchecked` | `true` | 当 Claude Code 代替自动模式的安全检查向您的应用询问时存在。请将该请求展示给人工处理。请参阅 [`askWhenAutoModeCannotCheck`](#options)。需要 Agent SDK v0.3.339 或更高版本 |
 | `suppressAlwaysAllowRule` | `boolean` | 为 `true` 时，不要为此请求提供持久的"始终允许"选项。需要 Agent SDK v0.3.268 或更高版本 |
 | `toolUseID` | `string` | 此特定工具调用在助手消息中的唯一标识符 |
 | `agentID` | `string` | 如果在子代理中运行，则为该子代理的 ID |
@@ -1450,14 +1453,24 @@ type PermissionResult =
       updatedInput?: Record<string, unknown>;
       updatedPermissions?: PermissionUpdate[];
       toolUseID?: string;
+      decisionClassification?: PermissionDecisionClassification;
     }
   | {
       behavior: "deny";
       message: string;
       interrupt?: boolean;
       toolUseID?: string;
+      decisionClassification?: PermissionDecisionClassification;
     };
+
+type PermissionDecisionClassification =
+  | "user_temporary"
+  | "user_permanent"
+  | "user_reject"
+  | "config";
 ```
+
+要选择 [`tool_decision` 事件](https://code.claude.com/docs/zh-CN/monitoring-usage#tool-decision-event)针对您返回的结果所报告的 `source` 值，请设置 `decisionClassification` 字段。当您的应用在未提示用户的情况下作出决定时，请将该字段设为 `"config"`。`"config"` 值需要 Agent SDK v0.3.336 或更高版本。
 
 如果您返回 `allow` 且 `updatedPermissions` 中的项超过 4,096 个，Claude Code 会将该结果视为无效并拒绝工具调用。每个更新计为一项，其 `rules` 或 `directories` 列表中的每个条目也各计为一项。拒绝消息以 `updatedPermissions may hold at most 4096 updates, rules and directories in all.` 结尾。要使调用被允许，请返回不超过 4,096 项。
 
@@ -4184,6 +4197,7 @@ type AgentOutput =
         } | null;
         fallback_credit?: unknown;
       };
+      toolsUsed?: string[];
       toolStats?: {
         readCount: number;
         searchCount: number;
@@ -4369,7 +4383,7 @@ type FileReadOutput =
         numLines: number;
         startLine: number;
         totalLines: number;
-        /** True when a whole-file read was auto-paginated because it exceeded the token cap (the content is a partial first page). */
+        /** 当整文件读取因超出 token 上限而被自动分页时为 True（内容为部分的第一页）。 */
         truncatedByTokenCap?: boolean;
       };
     }
@@ -4410,9 +4424,9 @@ type FileReadOutput =
         count: number;
         outputDir: string;
       };
-      /** Document page number of the first extracted page; labels the page images in the tool_result content. */
+      /** 第一个提取页面的文档页码；用于标注 tool_result 内容中的页面图像。 */
       firstPage?: number;
-      /** In-process only: the page-image bytes are delivered as image blocks in the tool_result content and aren't retained on the emitted tool_use_result, so this key is absent there. */
+      /** 仅限进程内：页面图像字节以图像块的形式在 tool_result 内容中传递，不会保留在发出的 tool_use_result 上，因此该处不存在此键。 */
       pages?: {
         base64: string;
         mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
@@ -4619,7 +4633,7 @@ type WorkflowOutput = {
   summary?: string;
   transcriptDir?: string;
   scriptPath?: string;
-  sessionUrl?: string; // set when the workflow launched as a cloud session
+  sessionUrl?: string; // 当工作流作为云端会话启动时设置
   warning?: string;
   error?: string;
 };
@@ -4855,9 +4869,9 @@ type CronCreateOutput = {
   id: string;
   humanSchedule: string;
   recurring: boolean;
-  durable?: boolean; // true when persisted to .claude/scheduled_tasks.json; false when session-only
+  durable?: boolean; // 持久化到 .claude/scheduled_tasks.json 时为 true；仅限会话时为 false
   nextFireAt?: number;
-  maxAgeMs?: number; // age at which a recurring job ends; requires Claude Code v2.1.330 or later
+  maxAgeMs?: number; // 重复作业结束时所达到的时长；需要 Claude Code v2.1.330 或更高版本
 };
 ```
 
@@ -4992,6 +5006,7 @@ type ArtifactOutput =
         title: string;
         url: string;
         updatedAt?: string;
+        lastViewedAt?: string;
         rel?: "mine" | "shared";
       }>;
       truncated?: boolean;
@@ -5092,10 +5107,10 @@ type ReadMcpResourceDirOutput = {
 type RefreshMcpToolsOutput = Array<{
   server: string;
   status: "refreshed" | "error" | "not_connected";
-  toolCount?: number; // tools now available from this server
-  added?: string[]; // tool names this refresh added
-  removed?: string[]; // tool names this refresh removed
-  error?: string; // why the refresh failed or the server was unavailable
+  toolCount?: number; // 此服务器当前可用的工具数
+  added?: string[]; // 此次刷新添加的工具名称
+  removed?: string[]; // 此次刷新移除的工具名称
+  error?: string; // 刷新失败或服务器不可用的原因
 }>;
 ```
 
@@ -5856,10 +5871,13 @@ type SDKTaskStartedMessage = {
   run_id?: string;
   tool_use_id?: string;
   description: string;
+  subagent_type?: string;
   task_type?: string;
   is_backgrounded?: boolean;
   spawn_depth?: number;
   parent_task_id?: string;
+  workflow_name?: string;
+  prompt?: string;
   ambient?: boolean;
   uuid: UUID;
   session_id: string;
@@ -5881,8 +5899,6 @@ type SDKTaskStartedMessage = {
 ```
 
 对于不属于会话工作的任务（例如 Claude Code 为其自身运行而执行的任务），`ambient` 为 `true`。实时更新监视器也属于 ambient，包括用户要求的监视器。请将 ambient 任务从活动指示器中排除。该字段需要 Agent SDK v0.3.247 或更高版本。
-
-`ambient` 也出现在 [`SDKTaskNotificationMessage`](#sdktasknotificationmessage) 以及 [`SDKBackgroundTasksChangedMessage`](#sdkbackgroundtaskschangedmessage) 的条目上。
 
 `is_backgrounded` 和 `spawn_depth` 描述 Claude Code 如何启动该任务。这两个字段都需要 Agent SDK v0.3.238 或更高版本。
 
@@ -5951,7 +5967,7 @@ type SDKTaskUpdatedMessage = {
 
 ### `SDKBackgroundTasksChangedMessage`
 
-每当活动后台任务集合发生变化时发出：任务启动、完成、被终止、前台 Agent 被移到后台，或任务的 `description`、`ambient` 或 `parent_task_id` 字段发生变化。有关每个条目上的 `run_id` 和 `parent_task_id` 字段，请参阅 [`SDKTaskStartedMessage`](#sdktaskstartedmessage)，其中定义了这些字段及其版本要求。
+每当活动后台任务集合发生变化时发出：任务启动、完成、被终止、前台 Agent 被移到后台，或任务的 `description`、`ambient` 或 `parent_task_id` 字段发生变化。有关每个条目上的 `run_id`、`ambient` 和 `parent_task_id` 字段，请参阅 [`SDKTaskStartedMessage`](#sdktaskstartedmessage)，其中定义了这些字段及其版本要求。
 
 `tasks` 数组是完整的活动集合。请用每次的负载替换任何缓存的集合，而不是对 `task_started` 和 `task_notification` 事件进行配对，这样下一次成员变化就会纠正您错过的任何事件。
 

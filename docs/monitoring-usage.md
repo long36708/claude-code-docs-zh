@@ -1059,10 +1059,11 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
     * 用户个人设置中的允许或拒绝规则
     * 企业托管策略
     * `--allowedTools` 或 `--disallowedTools` 标志
-    * 当前活动的权限模式
-    * 自动模式分类器，其判定结果记录在同一事件的 `classifier_verdict` 中
-    * 在同一交互式 CLI 会话中，于先前某次权限提示时授予的、在会话剩余时间内有效的访问权限
+    * 当前的权限模式
+    * 自动模式分类器，同一事件会在 `classifier_verdict` 中记录其判定结果
+    * 在同一交互式 CLI 会话中，较早的权限提示中授予的、在会话剩余时间内有效的授权
     * 工具本身是安全的
+    * 以 [`decisionClassification: "config"`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#permissionresult) 作答的 Agent SDK [`canUseTool`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#canusetool) 回调或 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 工具。需要 Claude Code v2.1.336 或更高版本
 
     `source` 值并不表明匹配的是上述哪个来源。当存在 `classifier_verdict` 时，它给出决定该调用的分类器结果。没有任何 `tool_decision` 属性会指出拒绝该调用的权限规则或设置。
 

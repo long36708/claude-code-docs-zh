@@ -321,7 +321,7 @@ Claude 在构建 Artifact 时，会先查找您项目中是否存在现有设计
 
 Claude 将您的设计系统视为比其自己的选择更高的优先级，您的提示比两者都更高的优先级。上面的标题和格式是一个示例；任何清晰的颜色、字体和间距列表都可以。
 
-对于排版，Claude 可以从 Google Fonts 加载字体，这是工件页面可以加载的唯一外部字体源。Claude 将任何其他字体内联为 `@font-face` 数据 URI，并为每个字体提供后备堆栈，因此即使字体未加载，页面仍会呈现。要使用特定字体，请在提示或设计系统中命名它。
+对于排版，Claude 可以从 Google Fonts 加载字体。Claude 将任何其他字体内联为 `@font-face` 数据 URI，并为每个字体提供备用字体堆栈，因此即使字体未加载，页面仍会呈现。要使用特定字体，请在提示或设计系统中命名它。
 
 ## 从模板开始创建 Artifact
 
@@ -413,7 +413,8 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 
 | 约束 | 效果 |
 | :- | :- |
-| 外部请求 | 页面可以从 Google Fonts 加载字体，以及从[五个公共 CDN 主机](#allowlist-the-viewer-domain)加载脚本：cdnjs、unpkg、Tailwind 和 jQuery CDN，以及 jsDelivr 上的选定路径，例如 `/npm/`。CSP 阻止所有外部图像和所有其他外部脚本、样式表和字体，并让 `fetch`、XHR 和 WebSocket 调用仅到达页面自身的源和 Google Fonts 主机。因此，Claude 从这些 CDN 之一加载页面需要的任何库，内联所有其他 CSS 和 JavaScript，并将图像嵌入为数据 URI。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
+| 外部字体和脚本 | 页面可以从 Google Fonts 加载字体。它可以从[六个公共 CDN 主机](https://code.claude.com/docs/zh-CN/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)加载脚本：cdnjs、Tailwind、jQuery、unpkg、Plotly，以及 jsDelivr 上的选定路径，例如 `/npm/`。 |
+| 其他外部请求 | CSP 阻止所有其他第三方脚本。来自您服务器的图像，或对您 API 的 `fetch`、XHR 或 WebSocket 调用都会失败。因此，Claude 从允许的 CDN 之一加载页面需要的任何库，内联所有其他 CSS 和 JavaScript，并将图像嵌入为数据 URI。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
 | 无后端 | 工件是一个静态页面。它无法自行对查看者进行身份验证。 |
 | 下载 | 页面无法自行启动下载。为了让查看者保存页面生成的文件，Claude 声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
 | 源文件类型 | 发布的文件必须是 `.html`、`.htm` 或 `.md`，并且必须解码为 UTF-8，或通过其字节顺序标记解码为小端 UTF-16。Markdown 文件呈现为样式化的文档页面，带有语法突出显示的代码。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝并显示要修复的行和列](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
@@ -487,9 +488,7 @@ Team 和 Enterprise 计划的所有者可以在 [claude.ai 管理设置](https:/
 
 claude.ai 上的查看器会从沙盒化的 `*.claudeusercontent.com` 源加载每个 Artifact。如果您的组织限制出站网络访问，请将该域名与 `claude.ai` 一起添加到允许列表中。有关完整列表，请参阅[网络访问要求](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)。
 
-从 [Google Fonts](#improve-the-visual-design) 加载字体的 Artifact 还会请求 `fonts.googleapis.com` 和 `fonts.gstatic.com`。这两个主机都是可选的。如果您阻止它们，Artifact 将使用备用字体进行渲染。请采用快速拒绝而非静默丢弃的方式进行阻止，以便字体请求立即失败，而不会延迟页面的首次渲染。
-
-Artifact 还可以从 `cdnjs.cloudflare.com`、`cdn.jsdelivr.net`、`cdn.tailwindcss.com`、`code.jquery.com` 和 `unpkg.com` 加载 JavaScript 库（例如 React 或图表库），且不会从其他任何外部主机加载。如果您阻止这些主机，Artifact 中依赖库的部分将无法正常工作；与被阻止的字体不同，被阻止的库没有备用方案。此处同样请采用快速拒绝的方式进行阻止，以便被阻止的库请求立即失败，而不会一直挂起直至超时。
+Artifact 还可以从[第三方主机](https://code.claude.com/docs/zh-CN/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)加载字体和 JavaScript 库。
 
 ### 使用 Compliance API 列出和删除 Artifact
 

@@ -61,7 +61,7 @@ monorepo/
 | 从以下位置启动 | 文件访问 | 启动时加载的 CLAUDE.md | 使用场景 |
 | :- | :- | :- | :- |
 | 仓库根目录 | 每个文件 | 仅根目录；子目录文件按需加载 | 任务跨越多个包或子系统 |
-| 子目录 | 仅该子树，直到你授予更多权限 | 该目录的加上每个祖先的 | 工作范围限于一个包或子系统 |
+| 子目录 | 仅该子树，直到您授予更多权限 | 该目录及其父目录中的文件 | 工作范围限于一个包或子系统 |
 
 `.claude/settings.json` 中的项目设置不像 CLAUDE.md 文件那样从父目录继承。关于会话读取哪个目录的 `.claude/settings.json`，请参阅 [Claude Code 查找每个文件的位置](https://code.claude.com/docs/zh-CN/settings.md#where-claude-code-looks-for-each-file)。
 
@@ -71,7 +71,7 @@ monorepo/
 
 在大型代码库中，存储库根目录的单个 CLAUDE.md 往往要么增长到覆盖每个子系统的约定，在与当前任务无关的指令上浪费上下文，要么保持太通用而无用。将指令分散在按目录的文件中意味着 Claude 加载存储库范围的规则加上仅你正在处理的代码的约定。
 
-Claude Code 在启动时从您的工作目录和每个父目录加载每个 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 文件，然后[按需](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)加载每个子目录的文件。根文件设置仓库范围的规则，每个子目录添加自己的规则。
+Claude Code 在启动时从您的工作目录及其父目录加载 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 文件，然后[按需](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)加载每个子目录的文件。根文件设置仓库范围的规则，每个子目录添加自己的规则。
 
 常见的分割是两个级别：
 

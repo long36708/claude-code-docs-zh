@@ -45,7 +45,7 @@ mod 作为插件从市场安装。给出插件的名称、一个 `@` 和市场�
 
 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)涵盖市场、作用域、VS Code 扩展和桌面应用，以及[保持插件更新](https://code.claude.com/docs/zh-CN/plugins/install.md#keep-plugins-updated)。
 
-如果在会话打开时从 shell 安装或更新 mod，请在该会话中运行 `/reload-plugins` 以加载它。否则，它将在下次启动 Claude Code 时加载。
+如果在会话打开时从 shell 安装或更新 mod，请在该会话中运行 `/reload-plugins` 以加载它。
 
 ### 试用示例 mod
 

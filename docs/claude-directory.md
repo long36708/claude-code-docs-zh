@@ -6,15 +6,11 @@
 
 > Claude Code 读取 CLAUDE.md、settings.json、hooks、skills、commands、subagents、workflows、rules 和自动内存的位置。探索项目中的 .claude 目录和主目录中的 ~/.claude。
 
-Claude Code 从您的项目目录和主目录中的 `~/.claude` 读取指令、设置、skill、子代理和记忆。将项目文件提交到 git 即可共享它们；`~/.claude` 中的文件是个人配置，适用于您的所有项目。
-
-在 Windows 上，`~/.claude` 解析为 `%USERPROFILE%\.claude`。如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars)，此页面上的每个 `~/.claude` 路径都将位于该目录下。这同样适用于 `.claude.json`，否则它位于 `~/.claude.json`。
-
-大多数用户只编辑 `CLAUDE.md` 和 `settings.json`。如果您的仓库已经有一个供其他编码 Agent 使用的 `AGENTS.md`，Claude Code [可以读取它](https://code.claude.com/docs/zh-CN/memory.md#agents-md)来代替 `CLAUDE.md`。目录的其余部分是可选的：根据需要添加 skill、规则或子代理。
+`.claude` 是用于存放 Claude Code 配置的目录，例如指令、设置、skill 和子代理。
 
 ## 探索目录
 
-单击树中的文件以查看每个文件的作用、何时加载以及示例。
+此文件树展示了您项目的 `.claude` 目录、主目录中的 [`~/.claude` 目录](#directory-locations)，以及它们旁边的相关文件，例如 `CLAUDE.md`。单击树中的文件以查看每个文件的作用、何时加载以及示例。
 
 Configuration files
 
@@ -215,6 +211,15 @@ Configuration files
 
 `~/.claude` 还保存 Claude Code 在您工作时写入的数据：记录、提示历史、文件快照、缓存和日志。请参阅下面的[应用数据](#application-data)。
 
+## 目录位置
+
+`.claude` 目录适用于单个项目还是所有项目，取决于您将其放置的位置：
+
+* **在项目中**：`.claude/` 适用于[该项目](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)。如果您使用 git，请提交[其中的大部分文件](#file-reference)以便共享。
+* **在主目录中**：`~/.claude` 适用于此计算机上的所有项目。在 Windows 上，路径为 `%USERPROFILE%\.claude`。
+
+要让 Claude Code 为您的个人设置、会话历史记录、插件和 `.claude.json` 文件使用其他目录，请设置 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量。
+
 ## 选择正确的文件
 
 不同类型的自定义位于不同的文件中。
@@ -312,8 +317,9 @@ Claude Code 删除下面路径中的文件，一旦它们的年龄超过 [`clean
 | `file-history/<session>/` | Claude 更改的文件的编辑前快照，用于 [checkpoint 恢复](https://code.claude.com/docs/zh-CN/checkpointing.md)。保存最近 100 个 checkpoint 的快照；没有保留 checkpoint 引用的快照文件被删除，除了每个文件的第一个快照 |
 | `plans/` | 在 [Plan Mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) 期间写入的计划文件 |
 | `debug/` | 每个会话的调试日志，在启用调试日志时写入，例如当您使用 [`--debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动或运行 `/debug` 时 |
+| `child-logs/` | 来自 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) 的每个会话的日志。即使您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 变量，此目录也仍位于 `~/.claude` 中。 |
 | `paste-cache/` | 大型粘贴的内容 |
-| `image-cache/<session>/` | Claude Code v2.1.274 及更早版本保存的附加图像。更高版本将粘贴和附加的图像保存在 `~/.claude` 之外，在 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars) 控制的临时目录下每个会话的 `images/` 目录中。扫描会删除其他会话在此处留下的目录，无论其年龄如何。 |
+| `image-cache/<session>/` | Claude Code v2.1.274 及更早版本保存的附加图像。更高版本将粘贴和附加的图像保存在 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars) 控制的临时目录下每个会话的 `images/` 目录中。扫描会删除其他会话在 `image-cache/` 中留下的目录，无需等待达到 `cleanupPeriodDays` 截止值。 |
 | `uploads/<session>/` | 您从网络或移动应用附加的文件，以及从移动应用附加的照片，当向 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话发送消息时。对 [cloud session](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 的附件保存在该会话自己的云环境中，而不是在您的机器上。 |
 | `dev-mods/<session>/` | [Claude 在会话期间编写的 Mods](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#ask-claude-for-a-mod) |
 | `session-env/` | 每个会话的环境元数据 |
@@ -354,15 +360,15 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 
 暂存是 Claude Code 为 Claude 提供的每个会话目录，用于临时文件：中间结果、辅助脚本和不属于您的项目的草稿。当 Claude 说它将某些内容保存"到暂存"时，该文件就在那里。Claude 使用它而不是 `/tmp`，可以在其中创建、编辑和读取文件而无需权限提示。
 
-暂存区位于 Claude Code 的临时目录下，而不是 `~/.claude`。各平台上的路径如下：
+要获取暂存区的确切路径，请询问 Claude。Claude Code 在其临时目录中创建暂存区。以下是各平台上临时目录的路径：
 
-* **macOS**：`/private/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`
-* **Linux**：`/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`，或当您的系统设置 `$TMPDIR` 时在其下的相同形状
-* **Windows**：`%TEMP%\claude\<project>\<session-id>\scratchpad\`
+* **macOS**：`/private/tmp/claude-<uid>/`
+* **Linux**：`/tmp/claude-<uid>/`，或在设置了 `$TMPDIR` 时为 `$TMPDIR/claude-<uid>/`
+* **Windows**：`%TEMP%\claude\`
 
-`<project>` 是您的工作目录路径，其中除字母和数字外的每个字符都被替换为 `-`，例如 `-Users-you-my-project`。在 Windows 上，`<project>` 是该字符串的 16 个字符的哈希值，例如 `73295dabccd14c56`。在 Desktop 应用会话中，它可以是该字符串本身。要获取确切路径，请询问 Claude。如果您设置了 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars)，树会改为移动到该目录下。hook 接收当前会话的路径作为 [`scratchpad_dir`](https://code.claude.com/docs/zh-CN/hooks#common-input-fields)。
+要移动临时目录，请设置 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量。hook 会在 [`scratchpad_dir`](https://code.claude.com/docs/zh-CN/hooks#common-input-fields) 字段中接收当前会话的暂存区路径。
 
-暂存文件的生命周期与会话的会话记录相同：[保留扫描](#cleaned-up-automatically)在删除会话记录时删除该目录，而 [`claude purge`](#clear-local-data) 不会触及临时目录。由于该目录位于系统临时位置下，您的操作系统也可能清除它，例如在重启时。要保留 Claude 在那里写入的内容，请让 Claude 将其移动到您的项目中。
+暂存区文件的生命周期与会话的会话记录相同：[保留扫描](#cleaned-up-automatically)在删除会话记录时删除暂存区，而 [`claude purge`](#clear-local-data) 不会触及临时目录。由于暂存区位于系统临时位置下，您的操作系统也可能清除它，例如在重启时。要保留 Claude 在那里写入的内容，请让 Claude 将其移动到您的项目中。
 
 会话仅在以下所有条件成立时才有暂存：
 
@@ -446,7 +452,7 @@ Dry run: 3 item(s) would be deleted.
 claude purge ~/work/my-repo
 ```
 
-该命令打印相同的计划，然后询问 `Delete 3 item(s) for /home/user/work/my-repo? This cannot be undone. [y/N]` 并仅在您回答 `y` 时删除。
+该命令打印相同的计划，然后询问 `Delete 3 item(s) for /home/user/work/my-repo from this computer? This can't be undone. [y/N]` 并仅在您回答 `y` 时删除。
 
 省略路径以从交互式列表中选择项目。
 
@@ -482,7 +488,8 @@ claude purge ~/work/my-repo --yes
 | `~/.claude/tasks/` | 您的[任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)，包括仍在使用中的列表 |
 | `~/.claude/skills/.trash/`、`~/.claude/plugins/.trash/` | 恢复 [synced skills](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和 [synced plugins](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins) 的机会，Claude Code 已删除 |
 | `~/.claude/plugins/installed_plugins.set-aside.<date>.<hash>.json`、`~/.claude/plugins/installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code 删除的 plugin 安装记录副本或无法读取的文件副本。没有任何内容读取它们 |
-| `~/.claude/debug/`、`~/.claude/plans/`、`~/.claude/session-env/`、`~/.claude/shell-snapshots/` | 没有面向用户的内容 |
+| `~/.claude/session-env/` | hook 通过 [`CLAUDE_ENV_FILE`](https://code.claude.com/docs/zh-CN/hooks#persist-environment-variables) 为每个会话保存的环境变量 |
+| `~/.claude/debug/`、`~/.claude/plans/`、`~/.claude/shell-snapshots/` | 没有面向用户的内容 |
 | `~/.claude/backups/` | 可用于[恢复 `~/.claude.json`](https://code.claude.com/docs/zh-CN/errors#configuration-error-in-claude-json) 的早期副本 |
 | `~/.claude/todos/`、`~/.claude/statsig/`、`~/.claude/logs/`、`~/.claude/image-cache/` | 无。旧版目录不由当前版本写入。 |
 

@@ -124,7 +124,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 * **`archive`**：通过 HTTPS 下载的 zip。用户既不需要 `git` 也不需要账户，只需能够通过网络访问该 URL。请使用 `sha256` 固定每个存档，以便 Claude Code 拒绝被更改的下载内容。要在下载时发送凭据，请参阅[对存档下载进行身份验证](#authenticate-archive-downloads)。
 * **公共 git 仓库**：当条目给出 `https://` URL 时，Claude Code 会通过 HTTPS 克隆公共 `url` 或 `git-subdir` 源，无需凭据。对于 `github` 源，或写成 `owner/repo` 形式的 `git-subdir` 源，请告知没有 GitHub SSH 密钥的用户设置 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`。
 
-即使在没有 SSH 密钥的机器上从 shell 运行 `claude plugin install` 不设置该变量也能成功，也请在您的说明中保留 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`。对于 `github` 源，该命令可能会自行回退到 HTTPS，并输出 `SSH not configured, cloning via HTTPS`。在会话内通过 `/plugin` 进行的安装以及插件更新不会回退，因此如果不设置该变量，没有 GitHub SSH 密钥的用户会遇到失败。
+即使在没有 SSH 密钥的机器上从 shell 运行 `claude plugin install` 不设置该变量也能成功，也请在您的说明中保留 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`。对于 `github` 源，该命令可能会自行回退到 HTTPS，并输出 `SSH not configured, cloning via HTTPS`。在会话内通过 `/plugin` 进行的安装和更新不会回退，因此如果不设置该变量，没有 GitHub SSH 密钥的用户会遇到失败。
 
 对于一个网络上的团队，共享文件系统上的 `directory` marketplace 也可以在没有 git 账户的情况下工作。用户只需要对路径的读取访问权限。
 
@@ -158,7 +158,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 | :- | :- | :- |
 | 你，marketplace 所有者 | 将目录保留在只有公司可以读取的仓库中，发送你的主机的添加命令，并说明每个人的机器上需要什么 | [托管你的 marketplace](#host-your-marketplace) 和 [授予对私有 marketplace 的访问权限](#grant-access-to-a-private-marketplace) |
 | 管理员 | 使用托管设置中的 `extraKnownMarketplaces` 和 `enabledPlugins` 为每个人注册 marketplace 并打开其插件，并在那里设置 `autoUpdate` | [要求一个 marketplace 及其插件](https://code.claude.com/docs/zh-CN/plugins/org.md#require-a-marketplace-and-its-plugins) 和 [设置更新策略](https://code.claude.com/docs/zh-CN/plugins/org.md#set-update-policy) |
-| 每个人 | 需要对私有 git 仓库的读取访问权限，凭证已经存储在他们的机器上。没有管理员，他们也运行添加和安装命令 | [添加私有 marketplace](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-private-marketplace) |
+| 每个人 | 需要对私有 git 仓库的读取访问权限，凭证已经存储在他们的机器上。没有管理员，他们也运行添加和安装命令 | [添加私有市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-private-marketplace) |
 
 对于没有 git 主机账户的人，这些部分各覆盖一种到达他们的方式：
 

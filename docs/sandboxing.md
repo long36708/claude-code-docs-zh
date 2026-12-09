@@ -573,12 +573,6 @@ AWS 请求携带基于请求内容的 SigV4 签名，因此请同时对 `AWS_ACC
 
 如果沙箱上次构建其配置时存在 `HEAD` 文件或符号链接，那么较新的 `objects` 或 `refs` 文件夹会改为被重命名为 `<name>.claude-sandbox-quarantine-<hex>`，其内容保持完好。要保留某个文件夹或恢复已重命名的文件夹，请参阅[命令执行后名为 `objects` 或 `refs` 的文件夹消失](#a-folder-named-objects-or-refs-disappears-after-a-command)。
 
-#### 经过符号链接的被拒绝路径
-
-在 macOS 上，当被拒绝的路径经过符号链接时（例如 `~/.claude` 是一个指向 dotfiles 仓库的链接），沙箱也会拒绝该路径的真实位置。这涵盖沙箱自身的拒绝，以及您按字面写出的 `denyWrite` 和 `denyRead` 条目。
-
-对于包含 `*`、`?` 或 `[` 的 `denyWrite` 条目，当这些字符中第一个出现之前的某个文件夹是符号链接时，同样适用。例如，`~/.claude/*.json` 在 `~/.claude` 的真实位置下也会被拒绝。
-
 ### 网络隔离
 
 沙箱化的命令没有直接通往网络的路径：
@@ -790,7 +784,7 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 当沙箱为管理员强制要求时，以下设置仍然生效：
 
 * **在仓库的文件中**：拒绝条目和 `autoAllowBashIfSandboxed` 值。在托管设置中设置该设置项可防止仓库更改它
-* **在开发者自己的设置中**：表中的设置在 `~/.claude/settings.json` 或 `--settings` 中仍然生效，除非有仅托管锁定（例如 `allowManagedDomainsOnly`）覆盖它们。其中大多数（例如 `excludedCommands` 和 `filesystem.allowWrite`）没有仅托管锁定
+* **在开发者自己的设置中**：表中的设置在 `~/.claude/settings.json` 或 `--settings` 中仍然生效，除非有仅托管锁定（例如 `allowManagedDomainsOnly`）覆盖它们。其中大多数（例如 `filesystem.allowWrite`）没有仅托管锁定
 
 [使用托管设置强制执行沙箱隔离](#enforce-sandboxing-with-managed-settings)下的配置会使沙箱成为管理员强制要求的。请将您批准的工具所需的 `excludedCommands`、`allowWrite` 和套接字条目添加到托管设置中，因为仓库无法提供它们。
 
