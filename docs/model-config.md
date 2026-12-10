@@ -32,8 +32,8 @@
 | **`default`** | 与 `--model` 标志或 `/model` 命令一起使用时，恢复到[您账户的运行时默认值](#default-model-setting) |
 | **`best`** | 使用与 `opus` 相同的模型 |
 | **`fable`** | 为您最困难和运行时间最长的任务使用[您的提供商的 Fable 模型](#fable-alias-resolution) |
-| **`sonnet`** | 为日常编码任务使用最新的 Sonnet 模型 |
-| **`opus`** | 为复杂推理任务使用最新的 Opus 模型 |
+| **`sonnet`** | 使用 Sonnet，适合较轻量、范围明确的任务 |
+| **`opus`** | 使用 Opus，这是大多数编码及其他复杂、多步骤工作的推荐起点 |
 | **`haiku`** | 为简单任务使用快速高效的 Haiku 模型 |
 | **`sonnet[1m]`** | 为长会话使用具有 [100 万 token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) 的 Sonnet。当 `sonnet` 已解析到具有原生 1M 窗口的 Sonnet 5.5 或 Sonnet 5 时无效 |
 | **`opus[1m]`** | 为长会话使用具有 [100 万 token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model) 的 Opus。当 `opus` 已解析到具有原生 1M 窗口的 Opus 4.7 或更高版本时无效 |
@@ -932,6 +932,17 @@ Claude Code 无法检测网关或其后面的服务器强制的更低限制。�
 
 无论您以哪种方式设置窗口，Claude Code 都会将其限制在模型的上下文窗口内。
 
+#### 为云端会话保存自动压缩窗口
+
+要为您的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)设置自动压缩窗口，请在终端、VS Code、[Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)或 claude.ai/code 会话中运行带大小的 [`/autocompact`](#set-the-auto-compact-window)。如果您使用 claude.ai 订阅登录，Claude Code 会将该大小保存到您的账户中，用于当前模型。
+
+请在[项目线程](https://code.claude.com/docs/zh-CN/claude-projects.md)之外、未设置 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 环境变量的会话中运行该命令。在终端或 VS Code 中，请使用 Claude Code v2.1.340 或更高版本，并启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。要清除当前模型已保存的大小，请运行 `/autocompact auto`。
+
+云端会话是否使用保存到您账户中的大小取决于会话类型：
+
+* **您启动的大多数云端会话，例如从 claude.ai/code 启动的会话**：这些会话使用保存到您账户中的大小，除非该大小被覆盖，例如在仓库的 `.claude/settings.json` 中，或通过[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 变量
+* **[项目线程](https://code.claude.com/docs/zh-CN/claude-projects.md)、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)和[自托管会话](https://code.claude.com/docs/zh-CN/self-hosted-environments)**：这些会话不使用保存到您账户中的大小
+
 #### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 的值和警告
 
 如果警告中引用了您的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 值，则表示您的会话并未按您设置的方式使用该值。要消除该警告，请设置一个数字，例如 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`。在 Claude Code v2.1.304 或更高版本上，您也可以用 `k` 表示千、用 `M` 表示百万来书写该数字，例如 `200k` 或 `1M`。
@@ -977,7 +988,7 @@ This session is on auto, which now autocompacts near 400k tokens instead of 1m t
 
   如果运行 Desktop 应用的计算机尚无托管设置，还需将 [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) 设置为 `"merge"`，以便 [Desktop 自身的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)仍然适用。如果 Windows 上的 Desktop 用户在 WSL 中工作，还需[允许 WSL 会话](https://code.claude.com/docs/zh-CN/admin-setup.md#wsl-sessions-in-claude-code-desktop)，Desktop 会在托管设备上将其关闭。
 
-* **在云端会话中使用完整的 1M**：为当前[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)运行 `/autocompact 1M`。对于某个仓库上的后续会话，将相同的 `modelSettings` 条目提交到其 `.claude/settings.json`。或者将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` 添加到您云环境的[变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，这适用于所有模型。[项目的线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)会保留自己的窗口。
+* **在云端会话中使用完整的 1M**：在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)中运行 `/autocompact 1M`。请参阅[该命令何时还会为后续云端会话保存该大小](#save-a-window-for-cloud-sessions)。对于某个仓库上的后续会话，将相同的 `modelSettings` 条目提交到其 `.claude/settings.json`。您也可以将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` 添加到您云环境的[变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，这适用于所有模型。[项目的线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)会保留自己的窗口。
 
 * **为所有模型或在脚本中设置大小**：请参阅[设置自动压缩窗口](#set-the-auto-compact-window)。
 
@@ -995,7 +1006,9 @@ This session is on auto, which now autocompacts near 400k tokens instead of 1m t
 | 仅为当前模型选择 **Apply** | 该模型切换到 `auto`。其他模型保留其已保存的大小；如果它们原本处于 `auto`，则会保存为 1M。 |
 | **Keep** | 您保存的大小保持不变，`/model` 选择器中原本处于 `auto` 的模型会保存为 1M。当您切换到之后发布的模型版本时，您没有为其保存的大小。 |
 
-如果您关闭该提示，不会更改任何设置，因此处于 `auto` 的模型会在接近 400K 时进行压缩。在云端会话中，您的回答仅在该会话中有效。要稍后更改您的回答，请为您正在使用的模型运行 `/autocompact 1M` 或 `/autocompact auto`。
+如果您关闭该提示，不会更改任何设置，因此处于 `auto` 的模型会在接近 400K 时进行压缩。要稍后更改您的回答，请为您正在使用的模型运行 `/autocompact 1M` 或 `/autocompact auto`。
+
+如果您使用 claude.ai 订阅登录，您的 **Apply** 或 **Keep** 回答可以沿用到您的云端会话。如果新的云端会话没有遵循您的回答，请[为云端会话保存或清除自动压缩窗口](#save-a-window-for-cloud-sessions)。
 
 #### 默认情况下超过 400K 的会话
 

@@ -29,14 +29,20 @@
 
 > [tab] Terminal
 >
-> 在您的项目中使用 `claude` 启动 Claude Code，然后：
->
-> **1. 使用安装命令打开插件的详细信息**
->
-> 使用插件的名称和市场运行 `/plugin install`。在会话中，此命令不会立即安装：它在该插件的详细信息上打开 `/plugin` 面板，以便您可以查看它并首先选择范围。
+> 在您的项目中使用 `claude` 启动 Claude Code。要在[用户作用域](#choose-an-install-scope)安装且无需确认步骤，请输入 `/plugin install` 并附上插件的名称和市场，或从该命令的建议列表中选择插件。需要 Claude Code v2.1.339 或更高版本。
 >
 > ```text theme={null}
 > /plugin install commit-commands@claude-plugins-official
+> ```
+>
+> 如果安装插件会运行命令，请参阅[该命令何时在无提示的情况下运行](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#how-users-accept-a-headershelper-command)。要先查看插件并选择作用域，请按照以下步骤操作：
+>
+> **1. 使用安装命令打开插件的详细信息**
+>
+> 仅使用插件名称运行 `/plugin install`，不选择任何建议。如果多个市场列出了该名称，请检查详细信息窗格中的 **Marketplace** 行。
+>
+> ```text theme={null}
+> /plugin install commit-commands
 > ```
 >
 > 要浏览，请运行不带插件名称的 `/plugin`：面板在 **Discover** 选项卡上打开，该选项卡列出您的市场中的插件，您可以输入搜索，然后在插件上按 **Enter** 打开其详细信息。
@@ -47,7 +53,7 @@
 >
 > * **Will install**：插件添加的命令、agents、skills、hooks 和 MCP 及 LSP servers。
 > * **Last updated**：为 Anthropic 官方市场中的插件显示。
-> * **Context cost**：对于 Anthropic 官方市场中的插件，有两个令牌估计。**Every turn** 是插件添加到您发送的每条消息的内容，**When invoked** 是其 skills 和 agents 在 Claude 加载它们后添加的内容。当您通过命名其市场打开插件时（如第 1 步命令所做的那样）或从 **Marketplaces** 选项卡打开时，估计会出现。从 **Discover** 列表到达的详细信息窗格不显示它们。
+> * **Context cost**：对于 Anthropic 官方市场中的插件，有两个 token 估计。**Every turn** 是插件添加到您发送的每条消息的内容，**When invoked** 是其 skills 和 agents 在 Claude 加载它们后添加的内容。要查看这些估计，请从 `/plugin` 中的 **Marketplaces** 选项卡打开该插件。
 >
 > 来自本地或自定义市场的插件可以改为显示 `Components will be discovered at installation`。
 >
@@ -119,7 +125,7 @@
 >
 > 选择 [作用域](#choose-an-install-scope)：**Install for you**、**Install for this project** 或 **Install locally**。
 >
-> 您的更改无需重新启动即可应用于已打开的会话。请参阅[在 VS Code 中管理插件](https://code.claude.com/docs/zh-CN/vs-code.md#manage-plugins)。
+> 要稍后配置、关闭或卸载插件，请参阅[在 VS Code 中管理插件](#manage-plugins-in-vs-code)。
 
 > [tab] Cloud session
 >
@@ -160,7 +166,7 @@
 您的 claude.ai 账户是插件的单独来源，与您安装的市场并列：
 
 * **What arrives**：您为 claude.ai 账户打开的每个插件，以及您的组织为其成员打开的每个插件。在终端会话中，每次您在使用该账户登录时启动 Claude Code 时，它们在后台同步；在 Cowork 会话中，它们在会话启动时下载。
-* **Where you see them**：在 `/plugin` 和 `claude plugin list` 中，ID 为 `<name>@synced`。您可以在自己的范围关闭一个，除非您的组织要求它。
+* **在哪里查看**：在 `/plugin` 中，以及在 `claude plugin list` 中 ID 为 `<name>@synced` 的条目下。您可以在自己的作用域中将其关闭，除非您的组织要求启用它。
 * **What doesn't go the other way**：您使用 `/plugin` 或 `claude plugin install` 安装的插件保留在此机器上，不会添加到您的 claude.ai 账户。
 
 有关同步时间、登录要求和关闭同步，请参阅 [Plugins synced from claude.ai](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。
@@ -179,7 +185,7 @@ claude plugin install formatter@your-org --scope project
 
 在终端中，命令完成时打印 `Installed plugin: formatter@your-org (scope: project)`。
 
-某些插件通过运行其市场命名的命令来安装，称为 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)。Claude Code 向您显示该命令并要求您在运行前接受它。脚本没有人来回答该提示，因此在那里传递 `--yes` 以接受它。
+某些插件通过运行其市场命名的命令来安装，称为 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)。`claude plugin install` 会向您显示该命令，并要求您在其运行前接受它。脚本没有人来回答该提示，因此在那里传递 `--yes` 以接受它。
 
 有关其他 `claude plugin install` 标志，请参阅 [plugin install](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-install)。
 
@@ -220,7 +226,7 @@ claude plugin install formatter@your-org --scope project
 /plugin install deploy-helper --marketplace your-org/plugins
 ```
 
-如果您尚未添加该市场，Claude Code 显示它解析的来源并要求您在添加前确认。一旦添加了市场，插件的详细信息打开，您选择 [安装作用域](#install-a-plugin)。如果来源与您已添加的市场匹配，Claude Code 跳过确认并在该市场中打开插件的详细信息。
+在 v2.1.339 或更高版本上，如果您输入的命令使用 `owner/repo` 之类的 git 地址，插件会在用户作用域安装，无需确认步骤。在更早的版本上，或者使用本地路径或托管的 `marketplace.json` URL 时，您需要确认尚未添加的市场。然后您在插件的详细信息中选择[安装作用域](#choose-an-install-scope)。
 
 #### 从 shell 添加和安装
 
@@ -244,7 +250,7 @@ shell 命令添加市场时没有确认步骤。您已从该来源添加的市�
 /plugin install your-org/deploy-helper
 ```
 
-如果您粘贴整条命令，会看到 [`Marketplace "<name>" not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#marketplace-not-found)。当仓库包含一个插件时，Claude Code 会在[用户作用域](#choose-an-install-scope)安装它并运行 `/reload-plugins`。如果有多个插件，您会看到它们的名称。使用 `/plugin install <plugin>@<marketplace>` 安装其中一个。
+当仓库包含一个插件时，Claude Code 会在[用户作用域](#choose-an-install-scope)安装它并运行 `/reload-plugins`。如果有多个插件，您会看到它们的名称。使用 `/plugin install <plugin>@<marketplace>` 安装其中一个。
 
 ### 添加私有市场
 
@@ -302,7 +308,7 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 ### 管理从 claude.ai 同步的插件
 
-`/plugin` 中的 **Installed** 选项卡也列出 [plugins synced from your claude.ai account](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，其来源为 `synced`。同步插件在 Claude Code v2.1.273 或更高版本的终端会话中出现。
+`/plugin` 中的 **Installed** 选项卡也列出[从您的 claude.ai 账户同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。同步插件在 Claude Code v2.1.273 或更高版本的终端会话中出现。
 
 * **Enable or disable**：使用 **Installed** 选项卡，除非您的组织将插件标记为必需。
 * **Remove**：在 claude.ai 上关闭插件。
@@ -392,6 +398,33 @@ claude plugin uninstall formatter@your-org --scope project
 | 删除市场 | `claude plugin marketplace remove <name>` | `/plugin marketplace remove <name>` |
 
 删除市场可能会[卸载您从中安装的插件](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-remove)。**Marketplaces** 选项卡中的 **Remove marketplace** 选项会在您确认前列出这些插件。
+
+## 在 VS Code 中管理插件
+
+要在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)中管理插件，请在输入框中输入 `/plugins` 以打开插件对话框。您在其中所做的更改将应用于该 VS Code 窗口中打开的会话。
+
+### 在 VS Code 中配置插件
+
+安装完成后，会出现一个表单，要求您填写插件中尚未设置且没有默认值的必需[配置选项](https://code.claude.com/docs/zh-CN/plugins/components.md#user-configuration)。要设置或更改任何选项，请点击插件所在行上的 **Configure options** 齿轮图标。如果该行显示的是 **More actions**（三个点）按钮，请从其菜单中选择 **Configure options**。
+
+敏感文本字段会被遮盖，您之前保存的密钥会显示 **(unchanged)**。将字段留空即可保留已保存的值。在 **Configure options** 打开的表单中保存更改后，打开的会话会重新加载其插件，插件对话框会显示 **Restart Claude to apply plugin changes**。
+
+### 在 VS Code 中关闭或卸载插件
+
+要关闭某个插件，请输入 `/plugins`，然后使用 **Plugins** 标签页中该插件所在行上的开关。如果您项目中共享的 `.claude/settings.json` 启用了该插件，VS Code 扩展会先进行询问。选择 **Disable for me** 仅为您自己关闭它，或选择 **Disable for everyone** 以更改该文件。
+
+从插件所在行上显示的[作用域](#choose-an-install-scope)卸载插件的方式取决于 [**New Look** 设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#turn-the-new-look-on-or-off)：
+
+* **设置开启**：在该行上选择 **More actions > Uninstall**
+* **设置关闭**：点击该行上的垃圾桶图标
+
+### 在 VS Code 中管理市场
+
+要添加、更新或移除市场，请输入 `/plugins` 并打开 **Marketplaces** 标签页：
+
+* 输入 GitHub 仓库、URL 或本地路径以添加市场
+* 点击刷新图标以更新市场的插件列表
+* 点击垃圾桶图标以移除市场。在确认之前，请检查提示中列出的已安装插件，因为移除市场可能会[卸载它们](#manage-marketplaces)
 
 ## 后续步骤
 

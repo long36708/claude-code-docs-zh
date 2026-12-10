@@ -33,7 +33,7 @@
 >
 > 另有两项功能会在您的计算机上而非云端安排工作：[Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)和 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks)。要在这三者之间进行选择，请参阅[比较调度选项](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#compare-scheduling-options)。
 
-Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 中的 **Scheduled tasks (Was Routines)** 或 **Routines** 开关为所有成员关闭定时任务。关闭该开关后，现有定时任务将停止运行，成员也无法创建新的定时任务。
+Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 中的 **Scheduled tasks** 开关为所有成员关闭定时任务。关闭该开关后，现有定时任务将停止运行，成员也无法创建新的定时任务。
 
 如果您的 Enterprise 组织通过[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，您还需要一个包含定时任务权限的角色。Owner 可以在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中角色的 **Remote sessions** 部分添加该权限。
 
@@ -50,7 +50,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 ## 创建定时任务
 
-您可以在 Web 端的 [claude.ai/code/routines](https://claude.ai/code/routines)、Desktop 应用或 CLI 中创建定时任务。这三个使用入口都写入同一个云端账户，因此您在其中一处创建的定时任务会立即显示在其他位置。在 Desktop 应用的 **Code** 标签页中，点击侧边栏中或侧边栏 **More** 菜单中的 **Scheduled**，然后点击 **New task**，并继续按照[从 Web 创建](#create-from-the-web)进行操作。
+您可以在 Web 端的 [claude.ai/code/routines](https://claude.ai/code/routines)、Desktop 应用或 CLI 中创建定时任务。这三个使用入口都写入同一个云端账户，因此您在其中一处创建的定时任务会立即显示在其他位置。在 Desktop 应用的 **Code** 标签页中，点击侧边栏中或侧边栏 **More** 菜单中的 **Scheduled**，然后点击 **New task** 或 **New**，并继续按照[从 Web 创建](#create-from-the-web)进行操作。
 
 定时任务作为完整的 Claude Code 云端会话自主运行。会话会运行 shell 命令、使用 [skill](https://code.claude.com/docs/zh-CN/skills.md)，并调用您包含的任何连接器。这些 skill 包括提交到所克隆仓库中的 skill。对于项目中的任务，请查看[哪些线程会加载它们](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。创建任务时无需选择权限模式：有关运行何时会停下来等待您，请参阅[运行期间的权限提示](#permission-prompts-during-a-run)。
 
@@ -68,10 +68,10 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 **1. 打开创建对话框**
 
-访问 [claude.ai/code/routines](https://claude.ai/code/routines) 并点击 **New task**，以打开 **New scheduled task** 对话框。继续之前，请留意以下界面：
+访问 [claude.ai/code/routines](https://claude.ai/code/routines) 并点击 **New task** 或 **New**，以打开 **New scheduled task** 对话框。继续之前，请留意以下界面：
 
 * 在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请转到[完整页面表单](#full-page-form)。
-* 如果打开了包含 **Create with Claude** 和 **Set up manually** 的菜单，请选择 **Set up manually** 以打开对话框。**Create with Claude** 则允许您在聊天中描述任务，由 Claude 为您创建。
+* 如果打开了包含 **Set up manually** 的菜单，请选择 **Set up manually** 以打开对话框。
 * 如果打开的是完整页面而不是对话框，请转到[完整页面表单](#full-page-form)。
 
 如果对话框打开时已显示 **Repositories** 和 **Environment**，请参阅[该对话框有何不同](#dialog-with-repositories-and-environment-in-the-main-view)。
@@ -341,7 +341,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 ### 查看运行并与之交互
 
-点击任意运行即可将其作为完整会话打开。在那里，您可以查看 Claude 执行了哪些操作、审查更改、创建 Pull Request 或继续对话。每个运行会话的用法与其他会话相同：使用会话标题旁边的下拉菜单对其进行重命名、归档或删除。
+点击任意运行即可将其作为完整会话打开。在那里，您可以查看 Claude 执行了哪些操作、审查更改、创建 Pull Request 或继续对话。要重命名、归档或删除该运行的会话，请使用会话标题旁边的 **⋯** 菜单。
 
 在任务详情页的 **History** 下，每个已结束运行所在行的末尾会显示其结果：运行失败时显示 **Error**，运行被取消时显示 **Cancelled**，运行成功时则两者都不显示。**Status** 筛选器将这三种结果分别称为 **Failed**、**Cancelled** 和 **Succeeded**。这些结果表示会话是如何结束的，而不表示 Claude 是否完成了提示词中描述的工作，因此请打开该运行并阅读其会话记录，以了解实际发生了什么。
 
@@ -490,7 +490,6 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 * **网址**：`claude.ai/code/routines`
 * **CLI**：`/schedule` 的别名 `/routines`
 * **API**：`/fire` 端点路径、其 beta 标头、其响应中的 `type`、`<routine-fire-payload>` 标签，以及 [Trigger a routine through the API](https://platform.claude.com/docs/en/api/claude-code/routines-fire) 参考页面
-* **组织设置**：**Scheduled tasks (Was Routines)** 或 **Routines** 开关
 
 ## 故障排除
 
@@ -505,7 +504,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
   如果您的 shell 中设置了 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN`，或者 `settings.json` 中设置了 `apiKeyHelper`，请将其移除，因为它优先于 claude.ai 登录。如果您使用 profile 或联合凭据，也请将其关闭
 * 您已完全退出登录，没有 API 密钥或其他凭据。启用功能标志获取时，提交 `/schedule` 会显示 `/schedule requires a claude.ai subscription. Run /login to sign in with your claude.ai account.` 在 v2.1.268 之前，已退出登录的会话会显示与 Console API 密钥相同的 Claude for Enterprise 消息
 * 您处于云端会话中，此时提交 `/schedule` 会回复该命令在该环境中不可用。请改为在 [Web UI](https://claude.ai/code/routines) 中管理定时任务
-* 您组织的策略禁用了定时任务所需的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。在这种情况下，提交 `/schedule` 会改为回复 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，它会返回 `Unknown command: /schedule`
+* 您组织的策略禁用了 `/schedule` 所需的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。在这种情况下，提交 `/schedule` 会改为回复 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，它会返回 `Unknown command: /schedule`
 * Owner 为您的 Team 或 Enterprise 组织[关闭了定时任务](#routines-are-disabled-by-your-organizations-policy)。在 v2.1.227 之前，这种情况下命令仍会显示，而当 Claude 尝试创建或运行任务时，claude.ai 会拒绝该任务
 * 您的 Enterprise 组织通过[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，而您的所有角色都不包含 **Remote sessions** 下的定时任务权限。请联系 Owner 将该权限添加到您的某个角色中
 
@@ -513,7 +512,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 ### 您的组织已关闭定时任务
 
-您的组织已关闭云端定时任务，且您无法通过本地配置更改这一点。请询问您 Team 或 Enterprise 组织的 Owner 能否在 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 打开 **Scheduled tasks (Was Routines)** 或 **Routines** 开关。
+您的组织已关闭云端定时任务，且您无法通过本地配置更改这一点。请询问您 Team 或 Enterprise 组织的 Owner 能否在 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 打开 **Scheduled tasks** 开关。
 
 ### 定时任务因使用额度通知而被关闭
 

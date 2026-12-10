@@ -255,7 +255,10 @@ hook 成功执行时，Claude Code 不会在对话中显示任何内容。要确
 # protect-files.sh
 
 INPUT=$(cat)
-FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
+
+# 如果 jq 无法读取输入，则以退出码 2 退出。
+# 缺失的 file_path 会变为空字符串，因此脚本不会阻止该调用。
+FILE_PATH=$(echo "$INPUT" | jq -er '.tool_input.file_path // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 # 规范化 Windows 反斜杠分隔符，以便下面的模式能够匹配
 FILE_PATH="${FILE_PATH//\\//}"
@@ -304,7 +307,7 @@ chmod +x .claude/hooks/protect-files.sh
 
 **4. 测试 hook**
 
-让 Claude 向您的 `.env` 文件添加一条注释。Claude Code 会在编辑执行前将其阻止，并将脚本的 `Blocked:` 消息作为反馈传递给 Claude。
+让 Claude 向您的 `.env` 文件添加一条注释。Claude Code 会在编辑执行前将其阻止，并将脚本的 `matches protected pattern` 消息作为反馈传递给 Claude。
 
 Claude 仍然可以通过 shell 命令更改受保护的文件。若要阻止其中部分命令，请在 `.claude/settings.json` 的 `permissions.deny` 下为每个路径添加一条 [`Edit` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如针对项目根目录下 `.env` 的 `Edit(/.env)`。
 
@@ -580,14 +583,17 @@ Hooks 通过 stdin、stdout、stderr 和退出代码与 Claude Code 通信。当
 ```bash theme={null}
 #!/bin/bash
 INPUT=$(cat)
-COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command')
+
+# 如果 jq 无法读取输入，则以 2 退出。
+# 缺失的命令会变为空字符串，因此脚本不做任何决策。
+COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if echo "$COMMAND" | grep -q "drop table"; then
-  echo "Blocked: dropping tables is not allowed" >&2  # stderr becomes Claude's feedback
-  exit 2 # exit 2 = block the action
+  echo "Blocked: dropping tables is not allowed" >&2  # stderr 会成为 Claude 的反馈
+  exit 2 # exit 2 = 阻止该操作
 fi
 
-exit 0  # exit 0 = no decision; the normal permission flow applies
+exit 0  # exit 0 = 不做决策；适用正常的权限流程
 ```
 
 当退出码既不是 0 也不是 2，且没有有效的 JSON 输出时，对于大多数事件，操作会继续进行，除非该 hook 属于 [失败时会阻止操作](https://code.claude.com/docs/zh-CN/hooks.md#block-the-action-when-a-hook-fails) 的 hook。将 `onFailure` 设置为 `"block"` 的 hook 就是一个例子。以 0 退出表示没有异议，以 2 退出则阻止操作：

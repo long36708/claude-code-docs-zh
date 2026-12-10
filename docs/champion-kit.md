@@ -75,7 +75,7 @@
 
 ```text theme={null}
 计划模式是我放心在重要代码上使用它的原因。按 Shift+Tab 直到看到 "plan"；
-它会列出拟议的更改，而不会编辑您的源代码。
+Claude 会在开始工作之前列出它拟议的更改。
 ```
 
 ## 成为人们提问的对象
@@ -87,10 +87,10 @@
 当同事问你如何完成某事时，最有用的回应是你实际使用的提示。他们会从针对自己的问题运行该提示中学到更多，而不是从你能写的任何描述中学到，它给了他们可以立即采取行动的东西。
 
 ```text theme={null}
-同事：你是如何找到那个竞态条件的？
+同事：您是如何让它找到那个竞态条件的？
 
 倡导者：我问，"@tests/scheduler.test.ts 中的测试不稳定，找出原因，"
-它追踪了调度程序中的两个未加入的承诺。在你的测试上尝试相同的措辞。
+它追踪到了调度程序中两个未被等待的 promise。在您的测试上尝试相同的措辞。
 ```
 
 ### 指向功能而不是文档
@@ -102,7 +102,7 @@
 | 问题 | 建议的回应 | 后续资源 |
 | - | - | - |
 | "我应该首先在什么上尝试它？" | 推荐一个真实但有限的任务，最好是一个你一直在推迟的错误或琐事，因为它很繁琐而不是困难。 | [Common workflows](https://code.claude.com/docs/zh-CN/common-workflows.md) |
-| "我怎么能放心让它处理我的代码？" | 介绍计划模式：按 `Shift+Tab` 循环切换进入该模式，Claude 会进行研究并提出更改建议，而不会编辑您的源代码。 | [Permissions](https://code.claude.com/docs/zh-CN/permissions.md) |
+| "我怎么能放心让它处理我的代码？" | 介绍计划模式：按 `Shift+Tab` 循环切换进入该模式，Claude 会先进行研究并提出更改建议，然后再开始工作。 | [Permissions](https://code.claude.com/docs/zh-CN/permissions.md) |
 | "设置值得付出努力吗？" | 安装大约需要两分钟，在终端中运行，不需要 IDE 扩展。运行一次 `/init` 足以开始工作。 | [Quickstart](https://code.claude.com/docs/zh-CN/quickstart.md) |
 | "它产生了不正确的结果。" | 鼓励他们将失败提供给 Claude。粘贴错误消息或失败的测试远比重新表述原始请求更有效。 | [Common workflows](https://code.claude.com/docs/zh-CN/common-workflows.md) |
 | "它不理解我们的代码库约定。" | 建议运行 `/init` 生成 `CLAUDE.md` 文件，然后添加团队的约定、测试命令和任何应该避免的目录。 | [Memory](https://code.claude.com/docs/zh-CN/memory.md) |
@@ -175,7 +175,7 @@
 | 技术 | 如何应用它 |
 | - | - |
 | 提供正确的上下文 | 使用 `@file` 或 `@directory/` 引用，或直接粘贴错误或日志输出。提供相关上下文比精心设计的提示更有效。 |
-| 在编辑前审查计划 | 按 `Shift+Tab` 进入计划模式。Claude 会进行调研并提出更改建议，而不会编辑您的源代码。 |
+| 在编辑前审查计划 | 按 `Shift+Tab` 进入计划模式。Claude 会在开始工作之前进行调研并提出更改建议。 |
 | 教它你的存储库 | 运行 `/init` 生成 `CLAUDE.md` 文件，然后添加你的约定、测试命令和任何不应该修改的目录。参见 [Memory](https://code.claude.com/docs/zh-CN/memory.md)。 |
 | 重用工作流 | 在 `.claude/skills/<name>/` 中保存 `SKILL.md` 文件以创建整个团队可以使用的 `/name` 技能。参见 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。 |
 | 在长任务期间保持知情 | 配置一个 Stop hook 以在长时间运行的任务完成时收到桌面通知。参见 [Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)。 |

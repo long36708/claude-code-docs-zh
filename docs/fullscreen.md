@@ -66,7 +66,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 如果您在经典渲染器中启动并且尚未保存 `tui` 设置，Claude Code 可能会在启动时打开一个对话框，提供切换选项：
 
 * 如果您接受，Claude Code 会以与 `/tui fullscreen` 相同的方式重新启动，保留相同的会话状态，并在重新启动的会话[成功启动](#fullscreen-renderer-didnt-finish-starting)后保存该设置。
-* 如果您选择**稍后**，Claude Code 不会在此机器上再次提供。
+* 如果您选择 **Not now**，Claude Code 不会在此机器上再次提供。
 * Claude Code 在显示对话框三次启动后停止提供，无论是否回答。
 
 ## 变化内容
@@ -107,9 +107,9 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词、文件路径或 URL。三击选择该行。
 * **用鼠标滚轮滚动**以在对话中移动。
 
-选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"选择时复制"。
+选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"Copy on select"。
 
-关闭"选择时复制"后，按 `Ctrl+Shift+c` 手动复制。在支持 kitty 键盘协议的终端上，例如 kitty、WezTerm、Ghostty 和 iTerm2，`Cmd+c` 也有效。如果您有活动选择，`Ctrl+c` 会复制而不是取消。
+关闭"Copy on select"后，按 `Ctrl+Shift+c` 手动复制。在支持 kitty 键盘协议的终端上，例如 kitty、WezTerm、Ghostty 和 iTerm2，`Cmd+c` 也有效。如果您有活动选择，`Ctrl+c` 会复制而不是取消。
 
 选择活动时，按住 `Shift` 并按箭头键从键盘扩展它。`Shift+↑` 和 `Shift+↓` 在选择到达顶部或底部边缘时滚动视口。`Shift+Home` 和 `Shift+End` 扩展到当前行的开始或结束。
 

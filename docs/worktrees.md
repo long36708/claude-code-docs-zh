@@ -101,6 +101,10 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 >
 > 在 v2.1.212 之前，非交互式恢复停留在启动目录中，`ExitWorktree` 报告没有活跃的 worktree 会话可以退出。
 
+### 在 VS Code 中恢复 worktree 会话
+
+要在 VS Code 扩展中恢复 worktree 会话，请[重新打开对话](https://code.claude.com/docs/zh-CN/vs-code-guide.md#resume-past-conversations)。当您重新打开它，或扩展[在窗口重新加载后重新打开它](https://code.claude.com/docs/zh-CN/vs-code-guide.md#continue-conversations-after-a-reload)时，如果该 worktree 是 Claude Code 在 `.claude/worktrees/` 下创建的且仍然存在，会话将在该 worktree 中恢复。要在新的 VS Code 窗口中打开该 worktree，请点击聊天面板中 worktree 横幅上的 **Open** 或 **Open worktree** 按钮。
+
 ### 会话记录位置
 
 当 Claude 进入或退出 Claude Code 使用 git 创建的 worktree 时，会话记录会随之移动。Claude Code 在会话的新工作目录下记录会话，与 [`/cd`](https://code.claude.com/docs/zh-CN/commands) 的方式相同，因此 `/desktop` 和 `--resume` 会在那里找到它。退出时以相同的方式将其移回。由 [`WorktreeCreate` hook](#non-git-version-control) 创建的 worktree 会在启动目录保留其会话记录。

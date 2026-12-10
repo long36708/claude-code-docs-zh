@@ -369,9 +369,7 @@ Shell 模式：
 
 在 Claude 工作时输入消息并按 `Enter`。Claude Code 会将消息排队而不是中断当前轮次，并在对话中列出排队的条目，直到发送它们。您可以以相同的方式排队 `!` [shell 命令](#shell-mode-with-prefix)和大多数[命令](https://code.claude.com/docs/zh-CN/commands.md)，除了 `/status` 等 Claude Code 在您发送时立即运行的命令。
 
-已发送和排队的消息在 Claude 开始响应之前以灰色显示，因此您可以看出 Claude 还没有开始处理哪些消息。
-
-如果您排队的消息附带了来自[连接的 IDE](https://code.claude.com/docs/zh-CN/vs-code.md#the-built-in-ide-mcp-server)的选择，它会保留您按 `Enter` 时的选择，无论您之后选择什么。
+已发送和排队的消息在 Claude 开始响应之前以灰色显示，因此您可以看出 Claude 还没有开始处理哪些消息。如果您排队的消息附带了来自[连接的 IDE](https://code.claude.com/docs/zh-CN/vs-code-settings.md#the-built-in-ide-mcp-server)的选择，它会保留您按 `Enter` 时的选择。
 
 ### Claude Code 何时发送您排队的内容
 
@@ -401,7 +399,7 @@ Claude Code 在您发送某些命令时立即运行它们，而不是排队它�
 
 当您[按 `←`](https://code.claude.com/docs/zh-CN/agent-view#switch-sessions-without-leaving-the-terminal) 后会话移到后台时，您排队的消息会随之移动。Claude 会在那里按您发送的顺序读取它们。
 
-命令和 `!` shell 命令无法移动，某些消息也无法移动，例如附带了 [IDE 选择](https://code.claude.com/docs/zh-CN/vs-code.md#the-built-in-ide-mcp-server)的消息。如果您在其中任何一项处于排队状态时按 `←`，会话会保留在前台，并出现一条以 `Cannot open agents` 开头的通知。要将会话转入后台，请将该条目移出队列，然后再次按 `←`：
+命令和 `!` shell 命令无法移动，某些消息也无法移动，例如附带了 [IDE 选择](https://code.claude.com/docs/zh-CN/vs-code-settings.md#the-built-in-ide-mcp-server)的消息。如果您在其中任何一项处于排队状态时按 `←`，会话会保留在前台，并出现一条以 `Cannot open agents` 开头的通知。要将会话转入后台，请将该条目移出队列，然后再次按 `←`：
 
 * **命令和 `!` shell 命令**：等待它们在轮次结束时运行，或[将其取回](#take-back-what-you-queued)并清除输入框。当有其他任何内容排队时，您无法取回 `!` shell 命令，因此请等待它们运行。
 * **无法移动的消息**：等待 Claude 读取它们
@@ -685,7 +683,7 @@ diff 对话框以带边框的区块形式在输入框上方打开，列出您更
 
 Claude 从对话中已有的内容回答附加问题：你的消息、它的回复以及它收集的工具结果。你可以询问 Claude 已经读过的代码、它之前做出的决定，或会话中的任何其他内容。后来的附加问题也会看到你之前的附加问题：Claude Code 在每次提问时重放最新的 20 个交换，直到你清除它们。问题和答案永远不会进入对话历史记录。在终端中，它们以可关闭的覆盖层形式出现。终端将线程保存在内存中：按 `x` 清除之前的交换，退出 Claude Code 时它就消失了。
 
-在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)的聊天面板中，`/btw` 打开一个面板而不是本节描述的覆盖层，你可以直接在面板中提出后续问题。该面板的线程在窗口重新加载后仍然存在，遵循该页面描述的保留计划。你需要 v2.1.227 或更高版本的扩展。早期的扩展版本不提供 `/btw`。
+有关 VS Code 扩展，请参阅 [VS Code 中的附加问题](#side-questions-in-vs-code)。
 
 * **Claude 工作时可用**：即使 Claude 正在处理回复，您也可以运行 `/btw`。附加问题独立运行，不会中断主要轮次。它可以看到到目前为止对话中的所有内容，除了 Claude 仍在编写的回复。
 * **无工具访问**：附加问题仅从上下文中已有的内容回答。
@@ -717,6 +715,12 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 
 在 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友的会话记录中，Claude 会根据主对话进行回答。
 
+### VS Code 中的附加问题
+
+在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#work-with-responses)的聊天面板中，`/btw` 打开的是附加问题面板而不是覆盖层，您可以在其中提出后续问题。您需要 v2.1.227 或更高版本的扩展。
+
+您的附加问题构成一个线程。该线程在窗口重新加载后仍然保留。Claude Code 保留最新的 20 个交换，并按照 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划使已存储的线程过期，前提是 Claude Code 能够[安全地确定保留期限](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)。要清除线程，请点击附加问题面板中的垃圾桶图标。
+
 ## 任务列表
 
 任务列表是 Claude 的待办事项清单：Claude 创建的用于规划多步骤工作的项目，带有指示器显示待处理、进行中或已完成的状态。它与后台任务视图分开。要查看运行中的 shell 和子代理，请改用 [`/tasks`](https://code.claude.com/docs/zh-CN/commands)。
@@ -735,7 +739,7 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 
 运行 `/recap` 可按需生成摘要。它仅在您亲自请求时运行。当它出现在从 Slack、Teams 或项目线程转发的消息中时，您会收到一条[通知](https://code.claude.com/docs/zh-CN/errors.md#recap-only-runs-when-you-ask-for-it-yourself)，而不是回顾。当 `/recap` 出现在云端定时任务发送的提示词中时，您也会收到该通知。
 
-会话回顾在所有计划和提供商上默认启用。要关闭自动回顾，请打开 `/config` 并关闭**会话回顾**。自动回顾永远不会在非交互模式下出现。Claude Code 将自动回顾和 `/recap` 输出都限制在 400 个字符以内。
+会话回顾在所有计划和提供商上默认启用。要关闭自动回顾，请打开 `/config` 并关闭 **Session recap**。自动回顾永远不会在非交互模式下出现。Claude Code 将自动回顾和 `/recap` 输出都限制在 400 个字符以内。
 
 ## 在达到用量限制后短暂继续工作
 

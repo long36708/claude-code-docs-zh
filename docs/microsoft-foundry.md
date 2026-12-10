@@ -166,7 +166,7 @@ Claude Code 从环境中读取 `CLAUDE_CODE_USE_FOUNDRY` 和其他 Microsoft Fou
 
 ## 1M token 上下文窗口
 
-在 Microsoft Foundry 上，Fable 模型、Sonnet 5 及更高版本以及 Opus 4.7 及更高版本默认使用 [1M token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)。只要 Claude Code 能够识别您的部署所服务的模型，就无需添加 `[1m]` 后缀。
+在 Microsoft Foundry 上，Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 以及 Opus 4.7 及更高版本默认使用 [1M token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)。对于这些模型，如果 Claude Code 能够将部署名称匹配到其模型，则可以省略该部署名称中的 `[1m]` 后缀。
 
 > [!NOTE]
 >

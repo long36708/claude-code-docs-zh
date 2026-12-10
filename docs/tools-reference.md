@@ -465,7 +465,7 @@ NotebookEdit 会拒绝更改某些[非 UTF-8 文件](#non-utf-8-files)，例如 
 
 ### 替换单元格会清除文件中已保存的输出
 
-当 NotebookEdit 替换代码单元格时，其执行计数和已保存的输出会被清除。要恢复输出，请重新运行该单元格以及所有使用其定义的函数或变量的单元格。有关 VS Code 工作流，请参阅[使用 Jupyter notebooks](https://code.claude.com/docs/zh-CN/vs-code.md#work-with-jupyter-notebooks)。
+当 NotebookEdit 替换代码单元格时，其执行计数和已保存的输出会被清除。要恢复输出，请重新运行该单元格以及所有使用其定义的函数或变量的单元格。有关 VS Code 工作流，请参阅[编辑 Jupyter notebooks](https://code.claude.com/docs/zh-CN/vs-code-guide.md#work-with-jupyter-notebooks)。
 
 ## PowerShell 工具
 

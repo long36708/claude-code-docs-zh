@@ -105,7 +105,7 @@
 >
 > 团队，
 >
-> 我们已为所有工程部门启用了 Claude Code。这是一个直接在您的终端中工作、在您的实际代码库上工作的 AI 代理，已经使用它的团队的早期结果足够强劲，我希望每个人本周都使用它。
+> 我们已为所有工程部门启用了 Claude Code。这是一个直接在您的终端中工作、在您的实际代码库上工作的 AI Agent，已经使用它的团队的早期结果足够强劲，我希望每个人本周都使用它。
 >
 > 我要求十分钟：
 >
@@ -149,7 +149,7 @@
 
 [继续标准公告中的"在两分钟内开始运行"]
 
-试点的一个额外事项：在您的第一个多文件更改时，按 Shift+Tab 直到您看到"plan"。Claude 将在不编辑您源代码的情况下列出它打算做什么。这是校准您应该信任多少的最快方式。
+试点的一个额外事项：在您的第一个多文件更改时，按 Shift+Tab 直到您看到"plan"。Claude 会在开始工作之前列出它打算做什么。阅读该计划是校准您应在多大程度上信任 Claude 的最快方式。
 ```
 
 ### 冠军招募直接消息
@@ -176,9 +176,11 @@
 使用 Opus 修复打字错误会浪费计算。使用 Haiku 进行 12 文件重构
 是在要求重做。
 
-Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中间切换。*Sonnet* 是日常功能工作、错误、测试和审查的主力默认值。在大型重构、复杂调试或任何高风险的事情上使用 *Opus*。对于快速问题、格式化和速度获胜的机械编辑，降低到 *Haiku*。*Fable* 是您最困难、最长时间运行任务的最强大模型；它不是默认值，所以使用 `/model fable` 选择它，请注意网络安全和生物学内容会自动回退到 Opus。Opus 5.5、Sonnet 5.5 和 Opus 5 运行自己的检查：标记的内容会切换到同一系列中的较早模型，除了 Opus 5 或 Sonnet 5.5 上标记的生物学内容被拒绝。
+Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中间切换。从 *Opus* 开始，这是 Anthropic 推荐用于大多数编码以及其他复杂、多步骤工作的模型。对于最困难的工作，向上切换到 *Fable*；对于较轻量、范围明确的任务，向下切换到 *Sonnet*。对于快速问题、格式化和速度获胜的机械编辑，降低到 *Haiku*。
 
-*现在尝试：* 输入 `/model` 并选择 Sonnet（如果您还没有的话）。它是大多数任务的正确默认值。
+*Fable* 是您最困难、最长时间运行任务的最强大模型；它不是默认值，所以使用 `/model fable` 选择它，请注意网络安全和生物学内容会自动回退到 Opus。Opus 5.5、Sonnet 5.5 和 Opus 5 也会运行自己的检查：标记的内容会切换到同一系列中的较早模型，但 Opus 5 或 Sonnet 5.5 上标记的生物学内容会被拒绝。
+
+*现在尝试：* 输入 `/model` 查看您当前使用的是哪个模型。
 
 📖 Model configuration → https://code.claude.com/docs/zh-CN/model-config
 ```
@@ -186,8 +188,8 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 | 模型 | 最适合 |
 | - | - |
 | Fable | 最困难、最长时间运行的任务。仅选择加入：使用 `/model fable` 选择它。网络安全或生物学内容触发[自动模型回退到 Opus](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback) |
-| Opus | 大规模重构、复杂调试、架构决策、高风险更改。在 Opus 5.5 和 Opus 5 上，网络安全或生物学内容触发[自动模型回退或拒绝](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback) |
-| Sonnet | 日常功能工作、错误修复、测试、文档、代码审查。推荐默认值。在 Sonnet 5.5 上，网络安全或生物学内容触发[自动模型回退或拒绝](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback) |
+| Opus | 大多数编码以及其他复杂、多步骤工作：功能开发、调试、大规模重构、架构决策、高风险更改。推荐的起点。在 Opus 5.5 和 Opus 5 上，网络安全或生物学内容触发[自动模型回退或拒绝](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback) |
+| Sonnet | 较轻量、范围明确的任务，例如文档。在 Sonnet 5.5 上，网络安全或生物学内容触发[自动模型回退或拒绝](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback) |
 | Haiku | 快速问题、格式化、机械编辑、快速迭代 |
 
 **快速赢得尝试首先**
@@ -249,7 +251,7 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 
 有时您希望 Claude 在每次编辑之前先询问。有时您只是希望它直接交付。您不应该永远只选择一种。
 
-*Shift+Tab* 循环切换 Claude 无需询问即可执行的操作范围：*Manual*（`default` 设置值）在文件编辑和大多数 shell 命令之前询问，*acceptEdits* 让文件编辑和常见文件系统命令直接通过，同时仍在其他 shell 命令之前检查，*plan* 进行研究并提出更改建议，而不编辑您的源代码。计划模式是建立信任的方式，所以对于任何触及多个文件的工作，从那里开始。
+*Shift+Tab* 循环切换 Claude 无需询问即可执行的操作范围：*Manual*（`default` 设置值）在文件编辑和大多数 shell 命令之前询问，*acceptEdits* 让文件编辑和常见文件系统命令直接通过，同时仍在其他 shell 命令之前检查，*plan* 进行研究并在开始工作之前提出更改建议。计划模式是建立信任的方式，所以对于任何触及多个文件的工作，从那里开始。
 
 *现在尝试：* 在您的下一个重构上，按 Shift+Tab 直到您看到"plan"，然后描述更改。您将获得一份完整的提议供您审查。
 

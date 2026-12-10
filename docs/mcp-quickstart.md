@@ -276,7 +276,7 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 
 * **Claude Code 桌面应用**：通过[连接器 UI](https://code.claude.com/docs/zh-CN/desktop.md#connect-external-tools)添加服务器。
 * **Claude 桌面聊天应用**：与 Claude Code 不同的应用。要将其 `claude_desktop_config.json` 中的服务器复制到 CLI，请在 macOS 或 WSL 上运行 `claude mcp add-from-claude-desktop`。
-* **VS Code**：请参阅[使用 MCP 连接到外部工具](https://code.claude.com/docs/zh-CN/vs-code.md#connect-to-external-tools-with-mcp)。
+* **VS Code**：请参阅[使用 MCP 连接到外部工具](https://code.claude.com/docs/zh-CN/vs-code-guide.md#connect-to-external-tools-with-mcp)。
 * **云端会话**：在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)的线程之外，将 `.mcp.json` 提交到您的仓库；包含一个仓库的会话会加载它。项目中的云端线程则改用您的 claude.ai 连接器。请参阅[直接编辑 .mcp.json](#edit-mcp-json-directly) 和[您的设置中保留的内容](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
 * **Claude.ai**：您在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 添加的连接器在您使用该帐户登录 CLI 时自动加载。请参阅[从 Claude.ai 使用 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。
 
@@ -289,7 +289,7 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 > Claude Code 没有为当前目录找到任何服务器。最常见的原因：
 >
 > * 您从不同的项目运行了 `claude mcp add`。本地范围的服务器与您添加它们的项目相关联：存储库根目录，或如果您不在 git 存储库中，则为确切目录。从您现在所在的项目重新添加服务器，或使用 `--scope user` 添加它，以便它不与项目相关联。
-> * 您在错误的路径编辑了配置文件。正确的文件是 `~/.claude.json` 和 `<project>/.mcp.json`。Claude Code 不读取 `~/.claude/.mcp.json`、`~/.claude/config/mcp.json`、`~/.claude/mcp.json` 或 `%APPDATA%\Claude\mcp.json` 等路径。对于用户范围的服务器，运行 `claude mcp add --scope user`，它会写入 `~/.claude.json` 中的 `mcpServers` 密钥；对于项目范围的服务器，编辑项目根目录中的 `.mcp.json`。
+> * 您在错误的路径编辑了配置文件。正确的文件是 `~/.claude.json` 和 `<project>/.mcp.json`。Claude Code 不读取 `~/.claude/.mcp.json`、`~/.claude/config/mcp.json`、`~/.claude/mcp.json` 或 `%APPDATA%\Claude\mcp.json` 等路径。对于用户范围的服务器，运行 `claude mcp add --scope user`，它会写入 `~/.claude.json` 中的 `mcpServers` 键；对于项目范围的服务器，编辑项目根目录中的 `.mcp.json`。
 > * 您在 `.mcp.json` 中写入了格式错误的条目。Claude Code 跳过该条目并仍然加载其他条目。从 shell 运行 `claude mcp list` 并查找解析警告，该警告会命名有问题的字段。
 
 > [accordion] 状态显示连接失败或连接错误

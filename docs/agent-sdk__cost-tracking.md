@@ -318,10 +318,10 @@ API 在响应结束时报告真实输出计数，Claude Code 将其添加到结�
 
 当 Claude Code 进程崩溃时，它会发出最终的 `error_during_execution` 结果并退出，在单次和流式输入模式中都是如此。该结果可能携带清零的 `usage`、`total_cost_usd` 和 `modelUsage`，因此从崩溃前到达的内容恢复调用的总计。步骤 1 在存在较早结果时恢复完整总计；步骤 2 中的回退仅恢复主循环的输入和缓存令牌。
 
-1. 使用崩溃前的转换结果。在流式输入模式中，它保存 [在流式输入模式下跟踪成本](#track-costs-in-streaming-input-mode) 中描述的运行总计。当该结果无法帮助您时，改为转到步骤 2：
+1. 使用崩溃前那一轮的结果。在流式输入模式中，它保存 [在流式输入模式下跟踪成本](#track-costs-in-streaming-input-mode) 中描述的运行总计。当该结果无法帮助您时，改为转到步骤 2：
    * 调用是单次的，因此不存在较早的结果。
    * 崩溃发生在第一个转换上。
-   * 崩溃前的转换是 `/clear` 本身，因此其结果仅涵盖重置。
+   * 崩溃前的那一轮是 `/clear` 本身，因此其结果仅涵盖重置。
 2. 改为对助手消息上的 `usage` 求和，每个 API 响应计数一次，如 [跟踪每步使用情况](#track-per-step-usage) 示例所示。在单次模式中，对所有消息求和；在流式输入模式中，对最后一个结果之后到达的消息求和。这给您主循环的输入和缓存令牌。子代理使用情况无法通过这种方式恢复，输出令牌或美元成本也无法恢复，因为 [每步 `output_tokens` 是占位符](#read-output-tokens-from-the-result-message)。
 
 ### 跟踪缓存令牌
@@ -335,9 +335,9 @@ Agent SDK 自动使用 [prompt caching](https://platform.claude.com/docs/en/buil
 
 ### 将 prompt cache TTL 扩展到一小时
 
-您自己的转换落在 [主对话 TTL 存储桶](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets) 中，与 Claude Code 与它们内联运行的助手一起。Claude Code 在该对话之外进行的请求，例如 [子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，有 [单独的 TTL 控制](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
+您自己的轮次落在 [主对话 TTL 存储桶](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets) 中，与 Claude Code 与它们内联运行的助手一起。Claude Code 在该对话之外进行的请求，例如 [子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，有 [单独的 TTL 控制](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 
-当您使用 API 密钥进行身份验证或在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上运行时，您自己的转换的缓存条目默认使用 5 分钟 TTL。如果您的工作负载针对相同的系统提示和上下文运行许多短会话，且会话之间的间隔超过 5 分钟，缓存会在会话之间过期，每个新会话都需要支付完整的输入价格。
+当您使用 API 密钥进行身份验证或在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上运行时，您自己的轮次的缓存条目默认使用 5 分钟 TTL。如果您的工作负载针对相同的系统提示和上下文运行许多短会话，且会话之间的间隔超过 5 分钟，缓存会在会话之间过期，每个新会话都需要支付完整的输入价格。
 
 要请求缓存写入的 1 小时 TTL，请设置 [`ENABLE_PROMPT_CACHING_1H`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量。您可以在 shell 或容器环境中导出它，或通过 `options.env` 传递它。
 
@@ -379,7 +379,7 @@ for await (const message of query({ prompt: "Summarize this project", options })
 }
 ```
 
-具有 1 小时 TTL 的缓存写入按比 5 分钟写入更高的费率计费，因此启用此功能会用更高的写入成本换取更多缓存读取。有关详细信息，请参阅 [prompt caching 定价](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)。在您计划内包含的使用范围内的 Claude 订阅上，您可以在自己的转换上获得 1 小时 TTL，以及在 Claude Code 在其旁边进行的某些助手请求上，无需设置此变量，一旦您开始使用 [使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，Claude Code 会将这些转换降低到 5 分钟 TTL。
+具有 1 小时 TTL 的缓存写入按比 5 分钟写入更高的费率计费，因此启用此功能会用更高的写入成本换取更多缓存读取。有关详细信息，请参阅 [prompt caching 定价](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)。在您计划内包含的使用范围内的 Claude 订阅上，您可以在自己的轮次上获得 1 小时 TTL，以及在 Claude Code 在其旁边进行的某些助手请求上，无需设置此变量，一旦您开始使用 [使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，Claude Code 会将这些轮次降低到 5 分钟 TTL。
 
 `ENABLE_PROMPT_CACHING_1H` 要求在两个存储桶中的每个请求上使用 1 小时 TTL。要为每个存储桶分别选择 TTL，请改用这些控制。每个接受 `5m` 或 `1h` 并优先于 `ENABLE_PROMPT_CACHING_1H`：
 

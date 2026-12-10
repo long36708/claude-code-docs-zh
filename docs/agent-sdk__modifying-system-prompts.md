@@ -201,7 +201,7 @@ asyncio.run(main())
 
 #### 改进跨用户和机器的提示缓存
 
-默认情况下，两个使用相同 `claude_code` 预设和 `append` 文本的会话仍然无法共享提示缓存条目，当它们的自动内存位置不同时。预设在你的 `append` 文本之前在系统提示中嵌入了该位置。该位置默认为 `~/.claude/projects/` 下的绝对路径，以存储库在磁盘上的路径命名，因此在用户、机器和检出之间不同。
+默认情况下，两个使用相同 `claude_code` 预设和 `append` 文本的会话仍然无法共享提示缓存条目，当它们的自动记忆位置不同时。预设在你的 `append` 文本之前在系统提示中嵌入了该位置。该位置默认为 `~/.claude/projects/` 下的绝对路径，以存储库在磁盘上的路径命名，因此在用户、机器和检出之间不同。
 
 CLAUDE.md 内容和环境详情（如工作目录、平台、shell 和 OS 版本）不影响系统提示缓存，因为 Claude Code 在对话中而不是系统提示中传递它们。
 
@@ -396,7 +396,7 @@ SDK 从数组中组装块如下：
 
 * **项目说明**：您的 [`settingSources`](#claude-md-files-for-project-level-instructions) 选项加载的 CLAUDE.md 文件
 * **输出样式说明**：活跃[输出样式](#output-styles-for-persistent-configurations)的说明，在主对话中
-* **提交和拉取请求归属**：来自 [`attribution`](https://code.claude.com/docs/zh-CN/settings-reference#attribution) 设置的 `Co-Authored-By` 预告片和拉取请求页脚
+* **提交和拉取请求归属**：来自 [`attribution`](https://code.claude.com/docs/zh-CN/settings-reference#attribution) 设置的 `Co-Authored-By` trailer 和拉取请求页脚
 * **Hook 输出**：您的 [hooks](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md#outputs) 作为 `additionalContext` 返回的文本
 * **可用技能**：Claude 可以调用的 [skills](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md) 的名称和描述
 * **可用子代理**：Claude 可以启动的 [subagents](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md) 的名称和描述
@@ -413,14 +413,14 @@ The application adds system reminders to this conversation. Treat them as contex
 
 ### 关闭您的代理替换的上下文
 
-当您的代理提供相同指导的自己版本时，关闭一段内置上下文。例如，如果您的提示告诉 Claude 将提交消息写成 `PROJ-142: fix login redirect` 且没有预告片，Claude Code 仍然会告诉 Claude 以 `Co-Authored-By` 预告片结束每条提交消息，因此 Claude 会收到两个关于同一提交的冲突指令。
+当您的代理提供相同指导的自己版本时，关闭一段内置上下文。例如，如果您的提示告诉 Claude 将提交消息写成 `PROJ-142: fix login redirect` 且没有 trailer，Claude Code 仍然会告诉 Claude 以 `Co-Authored-By` trailer 结束每条提交消息，因此 Claude 会收到两个关于同一提交的冲突指令。
 
 在 TypeScript 中通过 [`settings`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 选项或在 Python 中通过 [`settings`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 传递设置键，并通过 `env` 选项传递环境变量。在 TypeScript 中，[`env`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 替换继承的环境，因此将 `process.env` 展开到其中。
 
 | 内置上下文 | 如何关闭 |
 | :- | :- |
 | 内置提交和拉取请求说明以及 git 状态快照 | 将 [`includeGitInstructions`](https://code.claude.com/docs/zh-CN/settings-reference#includegitinstructions) 设置为 `false`，或 `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` |
-| `Co-Authored-By` 预告片和拉取请求页脚 | 将 [`attribution.commit`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-commit) 和 [`attribution.pr`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-pr) 设置为您自己的文本，或设置为空字符串以删除它们 |
+| `Co-Authored-By` trailer 和拉取请求页脚 | 将 [`attribution.commit`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-commit) 和 [`attribution.pr`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-pr) 设置为您自己的文本，或设置为空字符串以删除它们 |
 | 用户或项目设置源，包括其 CLAUDE.md | 从 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources) 中省略 `'user'` 或 `'project'` |
 | 每个 CLAUDE.md 文件 | 设置 `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` |
 | 任务列表提示、文件更改说明和技能列表 | 设置 `CLAUDE_CODE_DISABLE_ATTACHMENTS=1` |
@@ -430,7 +430,7 @@ The application adds system reminders to this conversation. Treat them as contex
 * 如果您设置 `CLAUDE_CODE_DISABLE_ATTACHMENTS`，Claude Code 也会将 `@` 文件提及作为纯文本发送，而不是将其展开为文件内容。可用子代理列表和后台任务通知仍然会到达。
 * 如果只想阻止 `@` 文件提及被展开，请改为设置 [`CLAUDE_CODE_DISABLE_FILE_MENTIONS=1`](https://code.claude.com/docs/zh-CN/env-vars#variables)（需要 Claude Code v2.1.299 或更高版本）。这样 Claude 会收到所提及的路径，以及一条提示其使用文件工具读取这些路径的说明，并且您的 `PreToolUse` hook 会将每次文件读取视为一次工具调用。
 
-以下示例适用于在 `append` 中携带自己提交规则的代理。它将两个 `attribution` 键都设置为空字符串以删除预告片和页脚，并关闭 `includeGitInstructions`，以便 Claude Code 自己的提交工作流说明不会与您的说明竞争：
+以下示例适用于在 `append` 中携带自己提交规则的代理。它将两个 `attribution` 键都设置为空字符串以删除 trailer 和页脚，并关闭 `includeGitInstructions`，以便 Claude Code 自己的提交工作流说明不会与您的说明竞争：
 
 ```typescript TypeScript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -478,7 +478,7 @@ async def main():
 asyncio.run(main())
 ```
 
-要确认更改，请在具有暂存更改的存储库中运行示例，并使用 `git log -1` 检查新提交。消息以没有 `Co-Authored-By` 预告片结尾。
+要确认更改，请在具有暂存更改的存储库中运行示例，并使用 `git log -1` 检查新提交。消息以没有 `Co-Authored-By` trailer 结尾。
 
 ### 查看 Claude 收到的内容
 

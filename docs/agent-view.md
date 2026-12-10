@@ -368,7 +368,7 @@ agent view 对会话进行分组，使需要输入的会话位于顶部，`Ready
 
 在 Agent 视图底部的输入框中输入提示词，然后按 `Enter` 启动新的后台会话。会话会根据提示词自动命名；稍后可以使用 `Ctrl+R` 重命名。
 
-自动名称是由 [Haiku 级模型](https://code.claude.com/docs/zh-CN/model-config.md) 生成的简短标签。会话稍后获得的名称也会显示在其行上，包括当您在该会话中 [接受计划](https://code.claude.com/docs/zh-CN/permission-modes.md#review-and-approve-a-plan) 时会话获得的 [生成的标题](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)。
+自动名称是由 [Haiku 级模型](https://code.claude.com/docs/zh-CN/model-config.md) 生成的简短标签。如果您稍后 [重命名会话](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)，新名称会显示在其行上。
 
 将图像粘贴到提示词中，即可随任务附上屏幕截图或图表。
 

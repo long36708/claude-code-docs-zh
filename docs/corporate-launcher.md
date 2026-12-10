@@ -14,7 +14,7 @@
 
 > [!NOTE]
 >
-> `CLAUDE_CODE_PROCESS_WRAPPER` 需要 Claude Code v2.1.208 或更高版本。早期版本忽略该变量并启动每个未包装的进程。等效的 [`processWrapper` 设置](https://code.claude.com/docs/zh-CN/settings-reference#processwrapper) 需要 v2.1.210 或更高版本。早期版本将其忽略为未知密钥，不应用启动器，并且不报告错误。
+> `CLAUDE_CODE_PROCESS_WRAPPER` 需要 Claude Code v2.1.208 或更高版本。早期版本忽略该变量，并以未包装的方式启动每个进程。等效的 [`processWrapper` 设置](https://code.claude.com/docs/zh-CN/settings-reference#processwrapper) 需要 v2.1.210 或更高版本。早期版本将其忽略为未知键，不应用启动器，并且不报告错误。
 >
 > 部署任一形式后，使用 [验证步骤](#set-up-the-launcher) 来确认运行的版本应用了它。
 
@@ -29,7 +29,7 @@
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 启动的会话进程。需要 Claude Code v2.1.210 或更高版本。
 * [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 在 tmux 或 iTerm2 中启动的分割窗格队友会话。队友窗格是交互式的而不是后台进程，但 Claude Code 从其自身二进制文件启动它们，所以启动器覆盖它们。需要 Claude Code v2.1.210 或更高版本。
 
-在 Windows 上，该变量被忽略：启动器契约取决于 `exec`，Windows 不支持。设置了该变量的 Windows 机器运行每个未包装的进程并继续工作，唯一的信号是 [debug log](https://code.claude.com/docs/zh-CN/troubleshooting.md) 中的警告。如果您的启动器策略涵盖 Windows，该变量在那里不满足它：在规划推出时将 Windows 机器计为未包装。
+在 Windows 上，该变量被忽略：启动器契约取决于 `exec`，Windows 不支持。设置了该变量的 Windows 机器以未包装的方式运行每个进程并继续工作，唯一的信号是 [debug log](https://code.claude.com/docs/zh-CN/troubleshooting.md) 中的警告。如果您的启动器策略涵盖 Windows，该变量在那里不满足它：在规划推出时将 Windows 机器计为未包装。
 
 ### 在启动器外启动的进程
 

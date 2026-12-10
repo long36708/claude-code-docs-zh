@@ -51,6 +51,8 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CODE_OAUTH_TOKEN` | 子进程用于模型推理的短期 OAuth 访问令牌，生命周期约为 30 分钟。运行器在过期前重新生成它，并通过子进程的 stdin 交付轮换，因此不 [keep stdin attached](#keep-stdin-and-file-descriptor-3-attached) 的包装脚本只看到初始值。不要依赖您的组织 IP 允许列表来限制此令牌的使用：将其视为持有者凭据，如果泄露，大约 30 分钟内仍可使用，不要记录它、写入磁盘或在会话容器外转发它。 |
 | `CLAUDE_RUNNER_ALIVE_EVERY_MS` | 当[轮次在子进程初始化之前开始](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-startup-timeout)时，运行器通过此变量设置子进程报告自身存活的频率（以毫秒为单位）。如果您的包装脚本重建子进程的环境，请携带此变量，否则运行器可能会在该轮次期间释放会话并记录 `no child output for <n> — releasing`。需要运行器和子进程均为 v2.1.309 或更高版本。 |
 | `CLAUDE_RUNNER_REPORT_READY_IDLE` | 运行器将此变量设置为 `1`，以便子进程在会话已加载且没有需要运行的内容时进行报告。如果您的包装脚本重建子进程的环境，请携带此变量，否则 `ready_idle_sessions` [指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)会一直保持为 `0`。需要运行器和子进程均为 v2.1.337 或更高版本。 |
+| `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | 用于会话作用域调用的 Anthropic API 地址。如果您的包装脚本重建子进程的环境，请携带这两个变量。v2.1.339 或更高版本上的运行器会向包装脚本传递 `CLAUDE_RUNNER_API_BASE_URL`。 |
+| `CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN` | 设置时，为运行器的[代理授权监听器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#what-the-runner-changes-while-a-proxy-authorization-flag-is-set)的地址。如果您的包装脚本重建子进程的环境，请携带此变量。需要运行器和子进程均为 v2.1.339 或更高版本。 |
 
 包装脚本还继承子进程的其余托管环境，包括任何服务器提供的环境变量。`exec` 自动传播所有内容；如果您的包装脚本以其他方式生成子进程，请转发完整环境。
 
@@ -58,7 +60,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 ### 为可能未设置的变量提供默认值
 
-如果您的脚本使用 `set -u`，请使用默认值展开 `CCR_SESSION_ACCOUNT_EMAIL`、`CLAUDE_RUNNER_CLIENT_PLATFORM`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` 和 `CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID`，例如 `"${CCR_SESSION_ACCOUNT_EMAIL:-}"`。它们都可能未设置，而在 `set -u` 下，Bash 在展开未设置的变量时会以 `unbound variable` 停止。
+如果您的脚本使用 `set -u`，请使用默认值展开 `CCR_SESSION_ACCOUNT_EMAIL`、`CLAUDE_RUNNER_CLIENT_PLATFORM`、`CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` 和 `CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID`，例如 `"${CCR_SESSION_ACCOUNT_EMAIL:-}"`。它们都可能未设置，而在 `set -u` 下，Bash 在展开未设置的变量时会以 `unbound variable` 停止。
 
 ### 为脚本展开的参数和变量加引号
 
@@ -325,13 +327,13 @@ claude self-hosted-runner orchestrator \
 | 变量 | 描述 |
 | :- | :- |
 | `CLAUDE_RUNNER_WORK_ORDER_FILE` | 包含新运行器注册所用的已签名工作单 JWT 的临时文件的路径。hook 退出后删除。不要记录文件的内容。 |
-| `CLAUDE_RUNNER_ORDER_ID` | 不透明的幂等性密钥，每个生成请求唯一，对 Kubernetes 资源名称安全。仅将订单 ID 用作您的配置器的去重密钥。 |
-| `CLAUDE_RUNNER_SESSION_ID` | 此请求所针对的会话，采用会话 URL 中的 `session_...` ID 形式。该会话的每次重新请求都会重复此值，因此请将其用于日志记录和路由，而不要用作去重密钥。对于预热请求为空，预热请求在设置 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 时于任何特定会话之前启动待命运行器。 |
+| `CLAUDE_RUNNER_ORDER_ID` | 不透明的幂等性键，每个生成请求唯一，对 Kubernetes 资源名称安全。仅将订单 ID 用作您的配置器的去重键。 |
+| `CLAUDE_RUNNER_SESSION_ID` | 此请求所针对的会话，采用会话 URL 中的 `session_...` ID 形式。该会话的每次重新请求都会重复此值，因此请将其用于日志记录和路由，而不要用作去重键。对于预热请求为空，预热请求在设置 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 时于任何特定会话之前启动待命运行器。 |
 | `CLAUDE_RUNNER_SESSION_UUID` | 相同的会话 ID，采用规范 UUID 形式。对于预热请求为空。 |
 | `CLAUDE_RUNNER_ATTEMPT` | 用于日志记录的按会话计数器。它不是重试次数，也不是请求次数。对于预热请求为 `0`，但针对某个会话的请求也可能携带 `0`。 |
 | `CLAUDE_RUNNER_ORDER_SERVER_TIME` | 来自轮询响应的 HTTP `Date` 标头的服务器时间。当 hook 验证工作单 JWT 的 `exp` 时，与此值进行比较而不是本地时钟，以容忍时钟偏差。当网关省略标头时为空。 |
 | `CLAUDE_RUNNER_POOL_ID` | 新运行器应加入的环境的 ID，采用 `ccpool_...` 形式 |
-| `CLAUDE_RUNNER_ACCOUNT_ID` | 排队会话的帐户的标记 ID。请将其用于按帐户路由、配额或费用分摊，而不要用作去重密钥。当不可用时为空。 |
+| `CLAUDE_RUNNER_ACCOUNT_ID` | 排队会话的帐户的标记 ID。请将其用于按帐户路由、配额或费用分摊，而不要用作去重键。当不可用时为空。 |
 | `CLAUDE_RUNNER_ACCOUNT_EMAIL` | 排队会话的帐户的电子邮件。当不可用时为空。将电子邮件视为个人可识别信息，不要记录它。 |
 | `CLAUDE_RUNNER_PRIMARY_REPO_URL` | 会话的第一个 git 源的 URL，用于路由到已预热该仓库的运行器。当会话没有 git 源时为空。 |
 | `CLAUDE_RUNNER_PRIMARY_REPO_REVISION` | 会话的第一个 git 源的修订版本：分支、SHA、标签或完整引用名称。当未指定时为空。 |

@@ -275,7 +275,7 @@ When you are using compact, please focus on test output and code changes
 
 ### 选择正确的模型
 
-Sonnet 处理大多数编码任务效果很好，成本低于 Opus。为复杂的架构决策或多步推理保留 Opus。使用 `/model` 在会话中途切换模型，或在 `/config` 中设置默认值。对 Opus 的切换也适用于[继承您会话模型的子代理](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。对于简单的子代理任务，在您的[子代理配置](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)中指定 `model: haiku`。
+对于大多数编码和其他复杂的多步骤工作，请从 Opus 开始；对于较轻量、范围明确的任务，请切换到成本低于 Opus 的 Sonnet。使用 `/model` 在会话中途切换模型，或在 `/config` 中设置默认值。对 Opus 的切换也适用于[继承您会话模型的子代理](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。对于简单的子代理任务，在您的[子代理配置](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)中指定 `model: haiku`。
 
 ### 减少 MCP 服务器开销
 
@@ -325,7 +325,7 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 > input=$(cat)
 > cmd=$(echo "$input" | jq -r '.tool_input.command')
 >
-> # If running tests, keep only the last 100 lines
+> # 如果正在运行测试，则仅保留最后 100 行
 > pattern='^(npm test|pytest|go test)( [^;&|<>`$#\\[:cntrl:]]*)?$'
 > if [[ "$cmd" =~ $pattern ]]; then
 >   filtered_cmd="$cmd 2>&1 | tail -n 100"

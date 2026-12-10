@@ -75,7 +75,7 @@
 
 在 **Steward** 开关下方，使用 **Runs for** 设置 PR Steward 处理哪些人的 Pull Request。选择 **All eligible authors**，或者选择 **Listed users only** 以先在少数人中试点，并输入他们的 GitHub 用户名。
 
-在 GitHub Enterprise Server 上，请选择 **All eligible authors**，因为在那里使用列表时 PR Steward 不会启动。
+如果您的仓库位于 GitHub Enterprise Server 实例上，请输入每个人在该实例上的用户名。如果某人也在您的 github.com 仓库中打开 Pull Request，请输入其两个用户名。
 
 **3. 为组织启用 PR Steward**
 

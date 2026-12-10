@@ -574,10 +574,10 @@ MCP 任务可以在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.
   * **VS Code**：您无法回答，因此 Claude Code 会请求服务器取消该任务
   * **桌面应用**：如果任务在 Claude 仍在回复您的消息时提问，可能会打开一个请求您回答的提示。如果没有打开提示或您拒绝回答，Claude Code 会请求服务器取消该任务。
 
-一旦服务器接受了作业，您就可以在 VS Code 的 [`/tasks`](https://code.claude.com/docs/zh-CN/vs-code#monitor-background-processes) 或桌面应用的 [**Background tasks** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#watch-background-tasks)中查看或停止该任务。如果 Claude 等待该调用时没有出现任何行，或者工具失败，请检查以下原因：
+服务器接受作业后，您可以在 VS Code 的 [`/tasks`](https://code.claude.com/docs/zh-CN/vs-code-guide#monitor-background-processes) 或桌面应用的 [**Background tasks** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#watch-background-tasks)中查看或停止该任务。如果在 Claude 等待该调用时没有出现任何行，或者工具失败，请检查以下原因：
 
 * **`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 为 `0` 或 `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND` 为 `1`**：将其删除（例如从 [`settings.json`](https://code.claude.com/docs/zh-CN/settings) 的 `env` 中删除），然后启动新会话
-* **Claude Code 早于 v2.1.331**：在 [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#install-the-extension) 或[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)中检查版本，然后更新扩展或应用并启动新会话。如果最新更新仍附带较早的版本，请使用终端会话，直到某次更新带来 v2.1.331 或更高版本。
+* **Claude Code 早于 v2.1.331**：在 [VS Code](https://code.claude.com/docs/zh-CN/vs-code-troubleshooting.md#a-button-or-command-is-missing) 或[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)中检查版本，然后更新扩展或应用并启动新会话。如果最新更新附带的仍是较早版本，请使用终端会话，直到有更新带来 v2.1.331 或更高版本。
 * **更新后的第一个会话**：MCP 任务[可能在该会话中缺失](https://code.claude.com/docs/zh-CN/env-vars.md#first-session-after-an-install-or-upgrade)，因此请再启动一个会话
 
 如果完成这些检查后调用仍未成为任务，请使用终端会话。如果在终端会话中也未成为任务，请参阅[调用成为 MCP 任务所需的条件](#requirements-for-mcp-tasks)。
@@ -1577,7 +1577,7 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 | `works without a sign-in, but claude.ai hasn't marked it as connected` | Claude Code 不会加载该连接器的工具。使用 `--transport http` 将服务器添加到您的 Claude Code 配置中。 |
 | `claude.ai didn't say whether` | 在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 检查该连接器是否已连接，然后运行 `/reload-plugins` |
 | `Claude Code can't tell if` | 在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 检查该连接器是否已连接，然后运行 `/reload-plugins` |
-| `Claude Code couldn't check the claude.ai connector directory` | 命令会继续。命令打印的链接会打开自定义连接器表单，即使对于已列出的服务器也是如此。在添加之前请检查名称和地址。 |
+| `Claude Code couldn't check the claude.ai connector directory` | 命令将继续执行。即使服务器已列在目录中，命令也会打印一个链接，用于打开自定义连接器表单。请在添加之前检查名称和地址。 |
 | `Your claude.ai account already has a connector` | 命令会继续。如果 claude.ai 提示该地址已添加，请改为连接该连接器。 |
 | `MCP server has the same address` | 命令会继续。交互式会话会继续使用您 Claude Code 配置中的服务器，因此要使用该连接器，请删除该服务器或[将其关闭](#disable-a-server-without-removing-it)。 |
 | `isn't connected yet` | 除非消息以 `Stopped waiting` 开头，否则命令会继续。请使用 Claude Code 登录时的账户和组织在 claude.ai 上完成操作。 |
@@ -2002,7 +2002,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 Anthropic 会扫描来自部分连接器的 skill，但存在[例外和限制](#limitations-of-mcp-skills)。对于以下连接器，某个版本只有在通过扫描后才会加载：
 
 * 您在 claude.ai 上添加的第三方 [Directory](https://claude.ai/directory) 连接器
-* 自定义连接器，前提是您的 Enterprise 组织在 [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy) 中保持 **Skill and plugin security scanning** 处于开启状态。在新版布局中，该设置为 **Organization settings > Policy** 中的 **Plugin security scanning**
+* 自定义连接器，前提是您的 Enterprise 组织在 [**Organization settings** 的 **Policy** 标签页或页面](https://claude.ai/admin-settings/skills?tab=policy)中保持安全扫描处于开启状态。该设置名为 **Plugin security scanning** 或 **Skill and plugin security scanning**。
 
 Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 `claude mcp add` 添加的 Directory 服务器。
 

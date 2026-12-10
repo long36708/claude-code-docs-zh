@@ -179,8 +179,8 @@ Claude Code 永远不会自己安装具有 `command` 源的依赖，所以用户
 除了 `claude plugin install`，以下操作也会安装缺失的已声明依赖，[`command` 和 `headersHelper` 的限制](#constrain-a-dependency-that-has-a-non-git-source)同样适用于它们：
 
 * `/reload-plugins`
-* 依赖 plugin 市场的自动更新
-* 在依赖 plugin 上重新运行 `claude plugin install`
+* 依赖方插件市场的自动更新
+* 在依赖方插件上重新运行 `claude plugin install`
 * 使用 `claude plugin update` 或 `/plugin` 中的 **Update now** 更新依赖方插件，除非[已关闭非必要流量](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#dependency-errors)。需要 Claude Code v2.1.319 或更高版本
 * `claude plugin marketplace add`
 
@@ -215,9 +215,9 @@ Claude Code 永远不会自己安装具有 `command` 源的依赖，所以用户
 | :- | :- | :- |
 | `^2.0` | `>=2.1` | 位于或高于 `2.1.0` 的 `2.x` 版本同时满足两个插件。 |
 | `~2.1` | `~3.0` | 安装 plugin B 失败，消息为 `has conflicting version requirements`。Plugin A 和依赖保持原样。 |
-| `=2.1.0` | 无 | 依赖保持在 `2.1.0`。自动更新在 plugin A 安装时跳过较新版本。 |
+| `=2.1.0` | 无 | 依赖保持在 `2.1.0`。自动更新在 plugin A 保持安装期间跳过较新版本。 |
 
-如果已安装插件的范围不重叠，自动更新将该依赖保持在其当前版本，`/plugin` **Errors** 标签页显示命名约束插件的条目。如果它们重叠但没有标签落在范围内，自动更新会回退到市场的当前副本。当该副本的 `version` 落在任何已安装插件的范围之外时，它会跳过更新。
+如果已安装插件的范围不重叠，自动更新将该依赖保持在其当前版本，`/plugin` **Errors** 标签页显示一个指明施加约束的插件的条目。如果它们重叠但没有标签落在范围内，自动更新会回退到市场的当前副本。当该副本的 `version` 落在任何已安装插件的范围之外时，它会跳过更新。
 
 当用户卸载最后一个约束依赖的 plugin 时，依赖不再被约束到版本范围，并在下一次更新时恢复跟踪其市场条目。
 

@@ -8,7 +8,7 @@
 
 Bash 沙箱是操作系统围绕 Claude 在您的计算机上运行的 shell 命令强制执行的边界。您可以设置这些命令可以访问哪些文件和网络域，这些限制适用于 Bash、PowerShell 和 Monitor 命令及其启动的进程。沙箱化命令仍会经过常规的权限流程，除非您选择[自动允许模式](#sandbox-modes)，该模式可以在不询问您的情况下运行这些命令。
 
-沙箱仅涵盖 shell 命令。Claude 的文件工具、MCP 服务器和 hook [在沙箱之外运行](#what-runs-outside-the-sandbox)。
+沙箱仅涵盖 shell 命令。Claude 的文件工具、MCP 服务器和命令 hook [在沙箱之外运行](#what-runs-outside-the-sandbox)。
 
 沙箱可在 macOS、Linux 和 WSL2 上运行。在原生 Windows 上，Claude Code 以非沙箱方式运行命令。要在 Windows 计算机上使用沙箱，请在 WSL2 发行版中运行 Claude Code。
 
@@ -29,7 +29,7 @@ Bash 沙箱是操作系统围绕 Claude 在您的计算机上运行的 shell 命
 | 访问 | 默认值 | 更改方式 |
 | :- | :- | :- |
 | 写入 | 工作目录、每个用户独立的临时目录，以及[您添加的目录](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration)。[受保护路径](#protected-paths)始终禁止写入 | [`filesystem.allowWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowwrite)、[`filesystem.denyWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denywrite) |
-| 读取 | 机器上的大部分内容，包括 `~/.ssh` 和 `~/.aws/credentials` 等凭据文件 | [`filesystem.denyRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denyread)、[`credentials`](#protect-credentials) |
+| 读取 | 机器上的大部分内容，但 `~/.ssh` 和 `~/.aws` 等[常见凭据位置](#credentials-hidden-by-default)除外 | [`filesystem.denyRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denyread)、[`filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)、[`credentials`](#protect-credentials) |
 | 网络 | 没有直接的出站路由。连接会经过您机器上的代理，该代理会根据您允许的域名检查每个主机，允许的域名列表初始为空。您的权限模式决定了[其他主机的处理方式](#hosts-outside-your-allowed-domains) | [`network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains)、[`network.deniedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-denieddomains) |
 | 环境变量 | 继承自 Claude Code，包括其环境中的任何机密信息 | [`credentials`](#protect-credentials)、[`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/zh-CN/env-vars) |
 
@@ -293,8 +293,8 @@ Claude Code 提供两种沙箱模式。在这两种模式下，沙箱都会强�
 | 示例规则 | 结果 |
 | :- | :- |
 | `"denyRead": ["~/"]` 搭配 `"allowRead": ["~/projects"]` | `~/projects` 可读，主目录的其余部分仍被阻止。范围更窄的允许规则重新开放了被拒绝区域中的这一部分 |
-| `"allowRead": ["~/"]` 搭配 `"denyRead": ["~/.env"]` | `~/.env` 仍被阻止，主目录的其余部分可读。拒绝规则在更宽的允许规则内依然有效，因此宽泛的允许规则不会悄无声息地重新暴露机密 |
-| `"allowRead": ["~/"]` 搭配 `"denyRead": ["~/**/.env"]` | 主目录下的每个 `.env` 都仍被阻止，其余部分可读。[通配符拒绝规则](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-path-prefixes)在更宽的允许规则内的效果与精确路径相同 |
+| `"allowRead": ["~/"]` 搭配 `"denyRead": ["~/.env"]` | `~/.env` 仍被阻止。拒绝规则在更宽的允许规则内依然有效，因此宽泛的允许规则不会悄无声息地重新暴露机密 |
+| `"allowRead": ["~/"]` 搭配 `"denyRead": ["~/**/.env"]` | 主目录下的每个 `.env` 都仍被阻止。[通配符拒绝规则](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-path-prefixes)在更宽的允许规则内的效果与精确路径相同 |
 
 下面的示例阻止读取整个主目录，同时仍允许读取当前项目。请将其放在项目的 `.claude/settings.json` 中，因为只有当配置位于项目设置中时，相对路径 `.` 才会解析为项目根目录：
 
@@ -381,7 +381,7 @@ Claude Code 会将您的条目与每次 Bash 和 Monitor 调用进行比对。�
 由于关闭文件系统隔离会扩大沙箱命令的能力范围，Claude Code 仅接受来自以下设置来源的 `filesystem.disabled`：
 
 * 用户设置、托管设置和 `--settings` CLI 标志可以设置它。`.claude/settings.json` 和 `.claude/settings.local.json` 中的项目设置不能设置它。
-* 当托管设置配置了任何 `sandbox.filesystem` 内容，或列出了任何 `"mode": "deny"` 的 `sandbox.credentials.files` 条目时，只有托管设置可以设置该键。要为所有人关闭文件系统隔离，请在托管设置中设置 `"disabled": true`。
+* 当托管设置配置了任何 `sandbox.filesystem` 内容，或列出了任何 `"mode": "deny"` 的 `sandbox.credentials.files` 条目，或将 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 设置为 `"standard"` 时，只有托管设置可以设置该键。要为所有人关闭文件系统隔离，请在托管设置中设置 `"disabled": true`。
 * 当设置了 [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/zh-CN/env-vars) 时，Claude Code 会忽略来自所有来源（包括托管设置）的 `filesystem.disabled`。
 
 [有效的](https://code.claude.com/docs/zh-CN/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` 条目不会锁定该键，即使 Claude Code 在启动时对其[回退为 `deny`](#mask-credential-files) 也是如此。请将无法掩码的路径（例如凭据目录）在托管设置中列为显式的 `deny` 条目，这样会锁定该键。
@@ -392,7 +392,7 @@ Claude Code 会将您的条目与每次 Bash 和 Monitor 调用进行比对。�
 
 | 保护 | 文件系统隔离关闭时 |
 | - | - |
-| `filesystem.denyRead` 和 [`credentials.files`](#protect-credentials) `deny` 读取阻止 | 不强制执行。两者都由文件系统层应用 |
+| `filesystem.denyRead` 和 [`credentials.files`](#protect-credentials) `deny` 读取阻止，以及[默认隐藏的位置](#credentials-hidden-by-default) | 不强制执行。它们由文件系统层应用 |
 | `credentials.envVars` `deny` 和 `mask` 条目 | 强制执行。环境变量清除独立于文件系统层 |
 | 以掩码方式应用的 [`credentials.files` `mask` 条目](#mask-credential-files) | 强制执行：掩码独立于文件系统层。[已回退为 `deny`](#mask-credential-files) 的条目与任何 `deny` 条目一样不强制执行 |
 
@@ -402,11 +402,70 @@ Claude Code 会将您的条目与每次 Bash 和 Monitor 调用进行比对。�
 
 ### 保护凭据
 
+沙箱默认会隐藏常见的凭据位置，您还可以为其他凭据[添加自己的条目](#add-your-own-credential-entries)。
+
+#### 默认隐藏的凭据
+
+在 macOS、Linux 和 WSL2 上，沙箱默认会对沙箱命令隐藏以下凭据位置。这包括在[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments)上运行的沙箱命令。需要 Claude Code v2.1.341 或更高版本。[某些 Claude Desktop 会话](#hidden-credentials-in-claude-desktop)会让这些位置保持可读。
+
+| 凭据 | 隐藏的位置 |
+| :- | :- |
+| SSH | `~/.ssh`，但 `known_hosts`、`allowed_signers` 以及最多 100 个 `*.pub` 文件除外 |
+| AWS | `~/.aws` |
+| Google Cloud | `~/.config/gcloud` |
+| Azure | `~/.azure` |
+| Okta | `~/.okta` |
+| Vault | `~/.vault-token` |
+| Terraform | `~/.terraform.d/credentials.tfrc.json` 和 `~/.terraformrc` |
+| GnuPG | `~/.gnupg` |
+| Claude Code | 其登录令牌文件 |
+
+> [!WARNING]
+>
+> 该列表仅适用于沙箱命令。Claude 的 Read 工具、非沙箱重试以及[其他在沙箱外运行的内容](#what-runs-outside-the-sandbox)仍然可以读取这些位置。要阻止 Read 工具，请添加一条[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md)，例如 `Read(~/.aws/**)`。
+
+npm、GitHub CLI、基于 HTTPS 的 Git、Docker 和 Kubernetes 的凭据仍然可读，因为日常命令会使用它们。环境变量、macOS 钥匙串、保存在 `~/.claude.json` 中的 API 密钥以及存储在其他位置的凭据不在覆盖范围内。在 WSL2 上，Windows 配置文件中的凭据也不在覆盖范围内。要保护其他文件或环境变量，请[添加您自己的条目](#add-your-own-credential-entries)。
+
+要让沙箱命令重新读取某个位置，请在用户设置中将其确切路径添加到 [`filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)：
+
+```json ~/.claude/settings.json theme={null}
+{
+  "sandbox": {
+    "filesystem": {
+      "allowRead": ["~/.aws"]
+    }
+  }
+}
+```
+
+要关闭整个列表，请将 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 设置为 `"none"`。Claude Code 仅接受来自用户设置、托管设置和 `--settings` 标志的 `preset` 以及针对这些位置之一的 `allowRead` 条目。如果您的组织[将 `allowRead` 限制为仅托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请让管理员进行更改。
+
+该列表属于文件系统层，因此如果您[禁用文件系统隔离](#disable-filesystem-isolation)，它将不再生效。如果您在某个位置内启动 Claude Code，或授予对该位置的写入权限（例如通过 `filesystem.allowWrite` 或 `--add-dir`），该位置也会变为可读。在 Linux 和 WSL2 上，该列表的其他限制包括：
+
+* **环境清除**：如果您设置了 [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/zh-CN/env-vars#what-the-subprocess-environment-scrub-removes)，该列表将不再生效
+* **已掩码的文件**：如果您对隐藏目录中的某个文件进行[掩码](#mask-credential-files)，该目录的其余部分可能会变为可读
+* **已在运行的命令**：命令可以读取在其启动之后创建或替换的位置
+
+#### Claude Desktop 中的隐藏凭据
+
+在 Claude Desktop **Code** 标签页的某些会话中，即使您将 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 设置为 `"standard"`，沙箱命令也可以读取[默认隐藏的凭据位置](#credentials-hidden-by-default)。
+
+哪些 Desktop 会话会隐藏这些位置可能会发生变化，因此即使您的沙箱命令已经正常工作，也请对每个需要隐藏或需要可读的位置进行配置。要在 Desktop 和终端会话中选择沙箱命令可以读取的内容，请在运行会话的计算机上编辑 `~/.claude/settings.json`：
+
+* **要隐藏某个位置**：为其路径（例如 `~/.aws` 或 `~/.claude/.credentials.json`）在 [`sandbox.credentials.files`](#add-your-own-credential-entries) 中添加一个 `deny` 条目
+* **要让命令读取会话默认隐藏的位置**：将其确切路径添加到 [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)。如果您的组织设置了 Claude Desktop 的 [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) 策略或 [`allowManagedReadPathsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) 设置，请让管理员在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中添加该 `allowRead` 条目。
+
+如果您是管理员，请在添加托管设置之前查看 [Claude Code 何时应用 Desktop 传递给它的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)。除非您的[最高优先级托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)将 [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) 设置为 `"merge"`，否则 Claude Code 可能会丢弃该策略；如果沙箱仅由 Desktop 启用，这会导致沙箱被关闭。在 Windows 上，如果您创建了托管设置文件，用户还会失去 WSL 会话，直到您[允许它们](https://code.claude.com/docs/zh-CN/admin-setup.md#wsl-sessions-in-claude-code-desktop)。
+
+如果您在现有托管设置中将 `parentSettingsBehavior` 设置为 `"merge"`，Claude Code 会开始[应用之前丢弃的所有 Desktop 策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)，其中可能包括文件夹限制、网络限制和允许规则。
+
+#### 添加您自己的凭据条目
+
 `sandbox.credentials` 设置声明需要防范沙箱命令访问的凭据文件和环境变量。每个条目指定一个文件路径或一个环境变量以及一个 `mode`。专用的 `credentials` 块使凭据规则集中在一起，并与通用文件系统规则分开。
 
 对于 `"mode": "deny"` 的条目，文件路径在沙箱内被拒绝读取（与 `filesystem.denyRead` 施加的限制相同），环境变量则在每条沙箱命令运行前被取消设置。文件保护属于文件系统层，因此如果您[禁用文件系统隔离](#disable-filesystem-isolation)，它将不再生效；而环境变量保护仍然有效。
 
-下面的示例阻止读取 AWS 凭据文件和 SSH 目录，并从沙箱命令的环境中移除 `GITHUB_TOKEN` 和 `NPM_TOKEN`：
+下面的示例阻止读取 `~/.npmrc` 和 `~/.kube` 目录，并从沙箱命令的环境中移除 `GITHUB_TOKEN` 和 `NPM_TOKEN`：
 
 ```json theme={null}
 {
@@ -414,8 +473,8 @@ Claude Code 会将您的条目与每次 Bash 和 Monitor 调用进行比对。�
     "enabled": true,
     "credentials": {
       "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
-        { "path": "~/.ssh", "mode": "deny" }
+        { "path": "~/.npmrc", "mode": "deny" },
+        { "path": "~/.kube", "mode": "deny" }
       ],
       "envVars": [
         { "name": "GITHUB_TOKEN", "mode": "deny" },
@@ -437,9 +496,9 @@ Claude Code 会合并会话所加载的每个[设置作用域](https://code.clau
 * **项目或本地设置**：Claude Code 不会应用其中的任何 `credentials` 条目。需要 Claude Code v2.1.246 或更高版本。
 * **用户设置**：Claude Code 仍会应用 `~/.claude/settings.json` 中的 `deny` 条目，并将其[文件 `mask` 条目](#mask-credential-files)作为限制保留（这些限制不再授权代理替换为真实值），但会丢弃其[环境变量 `mask` 条目](#mask-environment-variables)。
 
-没有内置的凭据拒绝列表，因此只有您列出的文件和变量会受到限制。
+除[默认隐藏的位置](#credentials-hidden-by-default)之外，只有您列出的文件和变量会受到限制。
 
-`sandbox.credentials` 仅影响沙箱中的 Bash 命令。要从所有子进程中清除凭据（无论是否使用沙箱），请设置 [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/zh-CN/env-vars)。
+`sandbox.credentials` 仅影响沙箱中的 Bash 命令。要从所有子进程中清除凭据（无论是否使用沙箱），请设置 [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/zh-CN/env-vars)。在 Linux 和 WSL2 上，设置该变量会关闭[默认隐藏的位置](#credentials-hidden-by-default)列表。
 
 ### 掩码凭据
 
@@ -496,7 +555,7 @@ AWS 请求携带基于请求内容的 SigV4 签名，因此请同时对 `AWS_ACC
 
 要对凭据文件进行掩码，请在其 `credentials.files` 条目上设置 `"mode": "mask"`。掩码文件需要 Claude Code v2.1.221 或更高版本。沙箱命令看到的内容取决于平台：
 
-* **Linux 和 WSL2**：沙箱命令读取的是该文件的[哨兵](#mask-credentials)副本，代理会在出站请求中替换为真实值。
+* **Linux 和 WSL2**：沙箱命令读取的是该文件的[哨兵](#mask-credentials)副本，代理会在出站请求中替换为真实值。如果您对[默认隐藏](#credentials-hidden-by-default)的目录中的某个文件进行掩码，该目录的其余部分可能会变为可读。
 * **macOS**：沙箱命令完全无法读取该文件。Claude Code 不会构建哨兵副本，因此使用该文件进行身份验证的工具无法在沙箱内工作，效果与 `deny` 相同。即使您[禁用文件系统隔离](#disable-filesystem-isolation)，该读取阻止仍然有效。
 
 下面的示例对存储在 `~/.config/gh/hosts.yml` 中的 GitHub 令牌进行掩码。`extract` 模式标记文件的哪一部分是机密，因此在 Linux 和 WSL2 上，`gh` 仍能解析其配置的其余部分：
@@ -540,7 +599,7 @@ AWS 请求携带基于请求内容的 SigV4 签名，因此请同时对 `AWS_ACC
 沙箱化的 Bash 工具将文件系统访问限制在特定目录内：
 
 * **默认写入行为**：对当前工作目录及其子目录、通过 `--add-dir`、`/add-dir` 或 [`permissions.additionalDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-additionaldirectories) 添加的任何目录，以及 `$TMPDIR` 所指向的每用户临时目录拥有读写权限
-* **默认读取行为**：对整台计算机拥有读取权限，但某些被拒绝的目录除外。此默认设置仍允许读取凭据文件，因此请[保护凭据](#protect-credentials)，防止命令读取您不希望其读取的凭据。
+* **默认读取行为**：对整台计算机拥有读取权限，但某些被拒绝的目录除外。常见的凭据位置[默认处于隐藏状态](#credentials-hidden-by-default)。请[保护其他任何凭据](#protect-credentials)，防止命令读取您不希望其读取的凭据。
 * **读取阻止**：启用 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 后，沙箱化的命令也会失去对您的主目录以及其他存放用户文件的目录的读取权限，[阻止状态下的沙箱化命令](https://code.claude.com/docs/zh-CN/settings-reference.md#sandboxed-commands-under-the-block)中列出的路径除外。该部分还说明了此部分阻止在何种情况下不适用。
 * **Git worktree**：当工作目录是[链接的 git worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 时，沙箱还允许写入主仓库共享的 `.git` 目录，以便 `git commit` 等命令能够更新 ref 和索引。对该目录内 `hooks/` 和 `config` 的写入仍被拒绝。
 
@@ -683,7 +742,7 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 | :- | :- |
 | `sandbox.filesystem.allowWrite` | 授予子进程对工作目录外路径的写入访问权限 |
 | `sandbox.filesystem.denyWrite` 和 `sandbox.filesystem.denyRead` | 阻止子进程访问特定路径 |
-| `sandbox.filesystem.allowRead` | 重新允许读取 `denyRead` 区域内的特定路径 |
+| `sandbox.filesystem.allowRead` | 重新允许读取 `denyRead` 区域内的特定路径或[默认隐藏](#credentials-hidden-by-default)的位置 |
 | [`sandbox.filesystem.disabled`](#disable-filesystem-isolation) | 完全关闭文件系统层，同时保持网络隔离 |
 | `Edit` 允许规则 | 授予对特定路径的写入访问权限，与 `sandbox.filesystem.allowWrite` 的方式相同 |
 | `Read` 和 `Edit` 拒绝规则 | 阻止访问特定文件或目录 |
@@ -735,7 +794,7 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 请考虑同时添加以下内容：
 
 * 为任何必须在没有隔离的情况下运行的组织批准的工具添加 `excludedCommands`，因为此配置会[阻止仓库的设置将命令移出沙箱](#repository-settings-under-an-admin-required-sandbox)
-* 为凭据目录（例如 `~/.aws` 和 `~/.ssh`）以及机密环境变量添加 [`sandbox.credentials`](#protect-credentials) 条目，因为默认读取策略仍允许访问这些内容
+* 为机密环境变量以及凭据目录（例如 `~/.aws` 和 `~/.ssh`）添加 [`sandbox.credentials`](#protect-credentials) 条目。开发者可以开放[默认隐藏](#credentials-hidden-by-default)的位置，且该列表需要 Claude Code v2.1.341 或更高版本。无论 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 如何设置，某些 Claude Desktop 会话都会忽略该列表。请查看[托管设置如何影响 Desktop](#hidden-credentials-in-claude-desktop)，然后为要隐藏的位置添加托管的 [`deny` 条目](#add-your-own-credential-entries)。
 
 此配置对 Claude 运行的命令进行沙箱化。开发者仍然可以在 [`!` shell 模式提示符](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)处键入命令并在沙箱外运行，其访问权限与他们在 Claude Code 之外的任何终端中已有的权限相同。有关键入的命令也在沙箱中运行的会话，请参阅[严格沙箱模式](#turn-off-the-retry-with-strict-sandbox-mode)。
 
@@ -759,7 +818,7 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 
 在托管设置中将 `allowManagedReadPathsOnly` 设置为 `true`，以便仅采用来自托管设置的 `allowRead` 条目。要以相同的方式将网络域锁定为托管值，请设置 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly)。启用 `allowManagedDomainsOnly` 后，只有托管设置可以设置[代理端口](#custom-proxy-configuration)。
 
-当托管设置配置了 `sandbox.filesystem` 或列出任何带有 `"mode": "deny"` 的 `sandbox.credentials.files` 条目时，仅托管设置可以设置 [`filesystem.disabled`](#disable-filesystem-isolation)，因此开发者无法使用该设置项关闭文件系统隔离。[有效的](https://code.claude.com/docs/zh-CN/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` 条目不会锁定该设置项。请参阅[哪些设置可以禁用它](#which-settings-can-disable-it)。
+当托管设置配置了 `sandbox.filesystem`、列出任何带有 `"mode": "deny"` 的 `sandbox.credentials.files` 条目，或将 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 设置为 `"standard"` 时，仅托管设置可以设置 [`filesystem.disabled`](#disable-filesystem-isolation)。这样开发者就无法使用该设置项关闭文件系统隔离。[有效的](https://code.claude.com/docs/zh-CN/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` 条目不会锁定该设置项。请参阅[哪些设置可以禁用它](#which-settings-can-disable-it)。
 
 #### 管理员强制要求沙箱时的仓库设置
 
@@ -922,6 +981,16 @@ Claude Code 会忽略在其他任何位置设置的端口。在 v2.1.285 之前�
 
 在 v2.1.315 之前，文件夹可能会连同其内容一起被删除。如果您使用的是更早的版本，请[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)。
 
+### 当您的主目录位于符号链接之后时，写入允许的路径失败
+
+如果您的主目录路径经过符号链接，沙箱化命令将无法写入您通过 [`allowWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowwrite)、[`permissions.additionalDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-additionaldirectories) 或 [`Edit` 规则](https://code.claude.com/docs/zh-CN/permissions#read-and-edit)允许的 `~/` 路径。在 Claude Code v2.1.341 或更高版本上，CLI 会发出警告 `Sandboxed commands can't write through your symlinked home folder`。要列出受影响的路径，请在 CLI 会话中运行 `/status`。
+
+要允许这些写入，请保留您的 `~/` 允许和拒绝条目，并添加它们的真实路径。如果由管理员管理您的沙箱设置，请让他们按照以下步骤操作。请先更新拒绝条目，再更新允许的路径：
+
+1. 在您的 shell 中运行 `cd ~ && /bin/pwd -P`，以查找主目录的真实路径，例如 `/data/you`。
+2. 对于每个与允许路径匹配、包含允许路径或位于允许路径内的拒绝条目，在其旁边添加该条目的真实路径。否则沙箱可能不会强制执行该条目。请检查每个[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中的 [`denyRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denyread)、[`denyWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denywrite)、[`credentials.files`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-files) 以及 `Read` 和 `Edit` 拒绝规则。在权限规则中，真实路径以 `//` 开头，如 `Read(//data/you/work/secrets/**)`。
+3. 添加每个允许的 `~/` 路径的真实路径。例如，在 `allowWrite` 中的 `~/work` 旁边添加 `/data/you/work`，或在 `Edit(~/work/**)` 旁边添加 `Edit(//data/you/work/**)`。对这些路径内的 [`allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread) 条目执行相同操作。
+
 ### Bubblewrap 在容器内启动失败
 
 在无特权容器中，[bubblewrap](#os-level-enforcement) 无法挂载新的 `/proc` 文件系统，因此沙箱化命令会因 `bwrap` 错误（如 `Can't mount proc on /newroot/proc: Operation not permitted`）而失败。将 [`enableWeakerNestedSandbox`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-enableweakernestedsandbox) 设置为 `true`，以便沙箱改为绑定挂载容器现有的 `/proc`。仅当外部容器已提供您需要的隔离边界时才使用此设置，因为该设置会向沙箱化命令公开进程信息，而新的 `/proc` 挂载会隐藏这些信息。
@@ -965,13 +1034,15 @@ Claude Code 会忽略在其他任何位置设置的端口。在 v2.1.285 之前�
 
 在 macOS 上，即使主机已被允许，针对 SSH 远程仓库的 `git fetch`、`git pull` 和 `git push` 在沙箱内也可能失败。
 
-在 Linux 和 WSL2 上，只要主机被允许，它们就能正常工作。如果连接仍然失败，请检查以下几点：
+在 Linux 和 WSL2 上，如果连接失败，请检查以下几点：
 
 * **主机在端口 22 上被允许**：不带端口的 `allowedDomains` 条目（例如 `"git.example.com"`）即可涵盖
 * **您的企业代理允许端口 22**：如果您的网络需要上游代理，连接也会经过该代理
-* **密钥可以作为文件读取**：沙箱可能会阻止 `ssh-agent` 套接字，而针对 `~/.ssh` 的 `denyRead` 或 `credentials` 条目会隐藏您的密钥文件
+* **密钥可以作为文件读取**：沙箱可能会阻止 `ssh-agent` 套接字，而 `~/.ssh` [默认处于隐藏状态](#credentials-hidden-by-default)，其公开文件除外。要让 Git 使用密钥文件，请将该文件（如果您使用 `~/.ssh/config`，也包括它）添加到用户设置中的 `filesystem.allowRead`。这样任何沙箱化命令都可以读取该密钥。如果您的组织[将 `allowRead` 限制为托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请联系您的管理员。
 
-在 macOS 上，将远程仓库切换为 HTTPS，这需要 HTTPS 凭据，例如个人访问令牌：
+在 macOS 上，由于 `~/.ssh` [默认处于隐藏状态](#credentials-hidden-by-default)，Git 可能会报告 `Permission denied (publickey)`。如果您看到该错误，请将您的密钥文件和 `~/.ssh/config` 添加到用户设置中的 [`filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)。这样任何沙箱化命令都可以读取该密钥。如果您的组织[将 `allowRead` 限制为托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请联系您的管理员。
+
+如果在 macOS 上连接仍然失败，请移除这些 `allowRead` 条目，并将远程仓库切换为 HTTPS，这需要 HTTPS 凭据，例如个人访问令牌：
 
 ```bash theme={null}
 git remote set-url origin https://git.example.com/example-org/example-repo.git
@@ -990,6 +1061,26 @@ git remote set-url origin https://git.example.com/example-org/example-repo.git
 这些条目匹配 `git push origin main`。添加了 `cd`、使用 `git -C` 或包含命令替换的调用仍会留在沙箱中。被排除的 git 命令可以访问任何主机，而不仅仅是 `allowedDomains` 中的主机。
 
 通过 SSH 使用的普通 `ssh`、`scp` 和 `rsync` 会失败，原因见[数据库客户端条目](#a-database-client-or-other-non-http-tool-fails-to-reach-an-allowed-host)。
+
+### 命令提示您未登录
+
+`aws`、`gcloud`、`az` 和 `vault` 等命令在您已登录的情况下，仍可能在沙箱内报告缺少凭据。沙箱[默认隐藏它们保存的凭据](#credentials-hidden-by-default)，因此重新登录无济于事。在 macOS 上，`gcloud` 可能出于同样的原因因 `gcloud failed to load` 而失败。
+
+将[该工具的位置](#credentials-hidden-by-default)添加到用户设置中的 [`filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)，这会让任何沙箱化命令都能读取它。如果您的组织[将 `allowRead` 限制为托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请联系您的管理员。某些命令需要的不止于此，或需要不同的条目：
+
+* **`gcloud` 和 `az`**：将您需要的命令（例如 `gcloud projects list` 或 `az account show`）添加到 [`excludedCommands`](#run-commands-outside-the-sandbox-with-excludedcommands)，这会以您的完整访问权限运行它们。不要允许写入 `~/.config/gcloud` 或 `~/.azure`，因为沙箱化命令可能会在那里留下代码，而该工具之后会在沙箱外运行这些代码。
+* **担任角色或使用 SSO 的 AWS 配置文件**：还需创建 `~/.aws/cli/cache` 并将其添加到 [`filesystem.allowWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowwrite)。对于 SSO，还需添加 `~/.aws/sso/cache`。这样任何沙箱化命令都可以替换缓存的凭据，或在那里留下符号链接，之后让 `aws` 在沙箱外写入文件。
+* **使用 SSH 密钥文件签名的提交**：这些提交会失败并显示消息 `No private key found`。请将私钥文件添加到 `filesystem.allowRead`。
+
+您也可以将命令添加到 [`excludedCommands`](#run-commands-outside-the-sandbox-with-excludedcommands)，以在沙箱外运行它。带有 `--profile` 或 `AWS_PROFILE=` 前缀的 `aws` 命令在 `aws *` 模式下仍会留在沙箱中，因此请对其使用 `allowRead` 和 `allowWrite`。对于 `git push`，请参阅[通过 SSH 使用 `git` 失败](#git-over-ssh-fails-with-the-sandbox-on)。
+
+> [!WARNING]
+>
+> 在 Linux 和 WSL2 上，沙箱化命令写入[隐藏文件夹](#credentials-hidden-by-default)的文件会被丢弃，且不会报错。请在沙箱外运行登录命令。如果某个 Git 仓库跟踪该文件夹中的文件，沙箱化的 `git` 会将它们显示为已删除，而 `git commit -a` 会提交该删除。
+
+### GPG 签名的提交因 `No secret key` 失败
+
+由于 `~/.gnupg` [默认处于隐藏状态](#credentials-hidden-by-default)，GPG 签名的提交可能会因 `gpg: signing failed: No secret key` 失败。请在沙箱外进行提交：在您自己的终端中运行 `git commit`，或者如果 Claude 提议[在沙箱外重试](#the-unsandboxed-retry-escape-hatch)，请批准该重试。
 
 ### 数据库客户端或其他非 HTTP 工具无法访问允许的主机
 

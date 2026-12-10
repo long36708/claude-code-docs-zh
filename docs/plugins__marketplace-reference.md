@@ -313,7 +313,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 
 一个 `command` 源采用这些字段：
 
-* `command`：一个 shell 命令，打印插件目录的绝对路径作为一行并退出 0。Claude Code 在运行前向用户显示整个字符串以供审查。将其写为可打印的 ASCII，最多 500 个字符，没有四个或更多空格的连续。
+* `command`：一个 shell 命令，打印插件目录的绝对路径作为一行并退出 0。将其写为可打印的 ASCII，最多 500 个字符，没有四个或更多空格的连续。
 * `timeout`：从 1 到 600 的整数秒数。默认为 60。
 * `mode`：`copy`（默认）或 `link`。参见 [复制模式和链接模式](#copy-mode-and-link-mode)。
 
@@ -328,7 +328,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 }
 ```
 
-有关用户如何接受命令的信息，请参阅 [从 shell 安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-your-shell)。有关你更改它后用户看到的内容，请参阅 [更改命令源的命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#change-the-command-of-a-command-source)。管理员使用 [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) 关闭命令源。
+有关何时要求用户接受该命令，请参阅 [从 shell 安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-your-shell) 和 [用户如何接受 headersHelper 命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#how-users-accept-a-headershelper-command)。有关您更改它后用户看到的内容，请参阅 [更改命令源的命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#change-the-command-of-a-command-source)。管理员使用 [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) 关闭命令源。
 
 #### 命令必须执行的操作
 

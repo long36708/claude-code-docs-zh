@@ -181,7 +181,7 @@ https://claude.ai/code?prompt=Fix%20the%20login%20bug&repositories=acme/webapp
 
 Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡片会显示整个会话中添加和删除的行，例如 `+42 -18`。点击这些计数以打开差异视图。
 
-* 若面板处于隐藏状态，要显示它，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**，或标题栏 **⋮** 菜单中的 **Show session rail**。
+* 若面板处于隐藏状态，要显示它，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。如果这两个按钮都看不到，请在标题栏 **⋯** 菜单的 **View options** 下选择 **Show session rail**。
 * 您也可以[将 **Changes** 作为窗格打开](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)。
 
 差异默认将会话的更改与其基础分支进行比较。要与不同的分支进行比较，选择**Compare against**并选择一个。与基础分支比较时，diff 可能会[遗漏尚未推送的更改](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view)。

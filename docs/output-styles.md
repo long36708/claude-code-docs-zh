@@ -95,8 +95,8 @@ Claude 然后停止并等待。在 `TODO(human)` 注释处编写你的代码，�
 * **`/output-style` 命令**：运行 `/output-style <style>` 来切换，例如 `/output-style concise`。不带参数时，该命令列出你可以选择的样式并标记当前样式。
 
   该命令也适用于[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 会话，以及来自移动应用或网页的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)；通过 Remote Control 时，你只能列出和选择[内置样式](#built-in-output-styles)。需要 Claude Code v2.1.269 或更高版本。
-* **Terminal 菜单**：运行 `/config` 并选择**输出样式**从菜单中选择一种样式。
-* **VS Code extension**：使用 `/` 打开[命令菜单](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)并选择**输出样式**来选择一种样式，包括你的自定义样式。需要 Claude Code v2.1.257 或更高版本。
+* **Terminal 菜单**：运行 `/config` 并选择 **Output style** 从菜单中选择一种样式。
+* **VS Code 扩展**：使用 `/` 打开[命令菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)并选择**输出样式**来选择一种样式，包括您的自定义样式。需要 Claude Code v2.1.257 或更高版本。
 * **桌面应用**：在设置文件中设置 `outputStyle` 字段，例如 `.claude/settings.local.json`，这是终端菜单写入的文件。当您在桌面应用中运行 `/config` 时，Claude Code 会[打开**设置 > Code** 或**设置 > Claude Code**](https://code.claude.com/docs/zh-CN/desktop.md#what’s-not-available-in-desktop)，而不是菜单。
 
 要在不使用菜单的情况下设置样式，直接编辑设置文件中的 `outputStyle` 字段：
@@ -117,7 +117,7 @@ Claude 然后停止并等待。在 `TODO(human)` 注释处编写你的代码，�
 
 自定义输出样式是一个 Markdown 文件：frontmatter 用于元数据，然后是 Claude 的说明。
 
-在 VS Code 扩展中，你也可以从[**输出样式**菜单](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)创建文件，而不是手动编写。这需要 Claude Code v2.1.261 或更高版本。
+在 VS Code 扩展中，您也可以从[**输出样式**菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)创建文件，而不是手动编写。这需要 Claude Code v2.1.261 或更高版本。
 
 **1. 创建一个 Markdown 文件**
 
@@ -151,7 +151,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 **3. 切换到你的样式**
 
-在终端中运行 `/output-style <style>`，或运行 `/config` 并在**输出样式**下选择你的样式。Claude 从你的下一条消息开始使用新样式。在终端中，Claude Code 在启动时读取样式文件，所以如果你在运行会话期间创建或编辑一个样式文件，请重启 Claude Code 以获取更改。
+在终端中运行 `/output-style <style>`，或运行 `/config` 并在 **Output style** 下选择你的样式。Claude 从你的下一条消息开始使用新样式。在终端中，Claude Code 在启动时读取样式文件，所以如果你在运行会话期间创建或编辑一个样式文件，请重启 Claude Code 以获取更改。
 
 [Plugins](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md) 也可以在 `output-styles/` 目录中提供输出样式。
 

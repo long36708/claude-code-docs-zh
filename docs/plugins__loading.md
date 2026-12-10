@@ -52,7 +52,7 @@
 | `@<marketplace>` | 您从添加的市场安装了它 | 在设置文件中的 `enabledPlugins` 下设置 `"<name>@<marketplace>": true` 或 `false` |
 | `@inline` | 您使用 `--plugin-dir` 或 `--plugin-url` 启动了 Claude Code，设置了 [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/zh-CN/env-vars#variables)，或 Agent SDK 应用传递了 `plugins` 选项。它仅为该会话加载 | 除非清单设置 `defaultEnabled: false` 或设置文件设置 `"<name>@inline": false`，否则为会话打开 |
 | `@skills-dir` | 您在 `~/.claude/skills/` 或项目的 `.claude/skills/` 下保存了具有 `.claude-plugin/plugin.json` 的插件目录 | 清单的 `defaultEnabled`，除非设置文件将 `"<name>@skills-dir"` 设置为 `true` 或 `false` |
-| `@synced` | 您或您的组织为您的 claude.ai 账户打开了它，Claude Code [下载了它](#synced-plugins) | 除非清单在[适用的情况下](#control-which-synced-plugins-load)设置 `defaultEnabled: false`，或设置文件设置 `"<name>@synced": false`，否则打开。您的组织标记为必需的插件无论如何都会加载 |
+| `@synced` | 您或您的组织为您的 claude.ai 账户打开了它，Claude Code [下载了它](#synced-plugins) | 除非清单在[适用的情况下](#control-which-synced-plugins-load)设置 `defaultEnabled: false`，或设置文件设置 `"<name>@synced": false`，否则打开。如果您的组织将某个插件标记为必需，您自行禁用它不会产生任何效果 |
 
 对于市场插件，`<name>` 是 `marketplace.json` 中的条目名称；对于 `@inline` 和 `@skills-dir`，它是插件清单中的 `name`。
 
@@ -62,7 +62,7 @@
 
 市场插件有两个名称，它们可能不同：
 
-* **`marketplace.json` 中的条目名称**：安装和启用密钥。这是您在 `enabledPlugins` 中写入的内容，缓存目录的命名依据，以及 `claude plugin list` 显示的内容
+* **`marketplace.json` 中的条目名称**：安装和启用所用的键。这是您在 `enabledPlugins` 中写入的内容，缓存目录的命名依据，以及 `claude plugin list` 显示的内容
 * **清单中的 `name`**：插件组件命名空间所在的位置，以及[名称冲突](#name-conflicts)比较的内容
 
 ### 通过存储库共享的插件
@@ -137,7 +137,7 @@
 Claude Code 在这些终端会话中既不下载也不加载同步插件，即使您使用 `/login` 登录后也是如此：
 
 * 一个会话，其中 `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN` 或 `apiKeyHelper` 脚本提供凭证来代替该登录
-* 一个不[从 Anthropic 获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话，例如您设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话
+* 一个不[从 Anthropic 获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话，例如您设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话。如果您只设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，插件在 v2.1.341 或更高版本上仍可同步。如果您还将 `ANTHROPIC_BASE_URL` 指向 Anthropic 以外的主机，插件不会同步
 * 一个处于[裸模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)的会话或您使用 `--safe-mode` 启动的会话
 * 一个您使用[`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)列表启动的会话，该列表遗漏了 `user`
 
@@ -147,7 +147,7 @@ Claude Code 在这些终端会话中既不下载也不加载同步插件，即�
 
 您可以逐个关闭同步插件，除了您的组织要求的插件，或关闭机器上的每个同步插件：
 
-* **一个插件**：在您的 shell 中运行 `claude plugin disable <name>@synced`，会话中 `/plugin` **Installed** 选项卡都在您的用户级[`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins)中保存 `"<name>@synced": false`。要在每个环境中将插件排除在项目之外，请在项目的已提交 `.claude/settings.json` 中设置相同的密钥
+* **一个插件**：在您的 shell 中运行 `claude plugin disable <name>@synced`，会话中 `/plugin` **Installed** 选项卡都在您的用户级[`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins)中保存 `"<name>@synced": false`。要在每个环境中将插件排除在项目之外，请在项目的已提交 `.claude/settings.json` 中设置相同的键
 * **机器上的每个同步插件**：在您的用户设置中设置 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins) 为 `false`，或您的组织在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置它。Claude Code 停止下载，下次启动时，它将已同步的插件移到 `~/.claude/plugins/.trash/`，不再加载它们。如果您的组织在 claude.ai 上关闭技能，插件也会停止同步
 * **您的组织要求的插件**：您的组织在 claude.ai 上标记为必需的插件即使您之前禁用了它也会加载。`claude plugin disable` 拒绝它，显示 `Plugin "<name>@synced" is required by your organization and can't be disabled here. Contact your admin to change it.`，`claude plugin list` 将其标记为 `required by your org`
 
@@ -168,7 +168,7 @@ Claude Code 在这些终端会话中既不下载也不加载同步插件，即�
 | `flag` | 您在启动时传递的 `--settings` 值 | 仅此会话 |
 | `managed` | [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) | 策略覆盖的每个用户。`true` 强制启用，`false` 阻止，没有其他源覆盖它们 |
 
-这些源逐个密钥合并。对于每个插件 id，应用的值来自提及该 id 的最高优先级源。不提及该 id 的源将较低优先级源的值保留在有效状态。
+这些源逐个键合并。对于每个插件 id，应用的值来自提及该 id 的最高优先级源。不提及该 id 的源将较低优先级源的值保留在有效状态。
 
 ### 在用户设置中禁用但仍然加载
 
@@ -249,7 +249,7 @@ Claude Code 根据插件的来源，从您保存它们的位置就地加载某�
 
 * **`--plugin-dir` 和技能目录插件**：在您的机器上，目录就地加载。`--plugin-url` 存档或 `--plugin-dir` `.zip` 首先被提取到会话临时目录中
 * **您从本地路径添加的市场中的相对路径插件**：插件从市场文件夹内的其路径就地加载。您对源目录的编辑在下次会话启动或 `/reload-plugins` 时生效，您不需要增加版本。插件的 hook 进程以及 MCP 和 LSP 服务器接收指向源目录的 `CLAUDE_PLUGIN_ROOT`。有关其 Node.js 包依赖项，请参阅[依赖项安装何时运行](#when-the-dependency-install-runs)
-* **[链接模式](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#command-plugin-source)中的 `command` 源插件**：命令打印的目录通过缓存条目中的链接就地加载
+* **[链接模式](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#command-plugin-source)下的 `command` 来源插件**：该命令输出的目录通过缓存条目中的链接原地加载
 * **每个其他市场插件**：Claude Code 在安装时将插件复制到 `cache/<marketplace>/<plugin>/<version>/` 中，并从该副本加载。插件目录外的文件不会被复制，因此当复制的插件内的脚本读取插件根目录上方的路径（如 `../shared`）时，它找不到它们
 
 ### 逃逸插件目录的路径
@@ -409,7 +409,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 ### 何时命令源重新运行
 
-具有 `command` 源的插件不等待[自动更新传递](#when-auto-update-runs)。打印的目录反映工具在命令运行时的状态，因此 Claude Code 在以下时间再次运行[您接受的命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#change-the-command-of-a-command-source)：
+具有 `command` 源的插件不等待[自动更新传递](#when-auto-update-runs)。打印的目录反映工具在命令运行时的状态，因此 Claude Code 在以下时间再次运行[命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#change-the-command-of-a-command-source)：
 
 * 每次安装或更新插件时
 * 每个已启用的命令源插件每个会话一次，在会话启动后不久在后台。此运行不取决于市场的自动更新设置或 `DISABLE_AUTOUPDATER`

@@ -842,7 +842,7 @@ class ClaudeAgentOptions:
     env: dict[str, str] = field(default_factory=dict)
     extra_args: dict[str, str | None] = field(default_factory=dict)
     max_buffer_size: int | None = None
-    debug_stderr: Any = sys.stderr  # Deprecated
+    debug_stderr: Any = sys.stderr  # 已弃用
     stderr: Callable[[str], None] | None = None
     can_use_tool: CanUseTool | None = None
     hooks: dict[HookEvent, list[HookMatcher]] | None = None
@@ -859,7 +859,7 @@ class ClaudeAgentOptions:
     skills: list[str] | Literal["all"] | None = None
     sandbox: SandboxSettings | None = None
     plugins: list[SdkPluginConfig] = field(default_factory=list)
-    max_thinking_tokens: int | None = None  # Deprecated: use thinking instead
+    max_thinking_tokens: int | None = None  # 已弃用：请改用 thinking
     thinking: ThinkingConfig | None = None
     effort: EffortLevel | None = None
     enable_file_checkpointing: bool = False
@@ -893,7 +893,7 @@ class ClaudeAgentOptions:
 | `cli_path` | `str \| Path \| None` | `None` | Claude Code CLI 可执行文件的自定义路径 |
 | `settings` | `str \| None` | `None` | 设置文件的路径或内联 JSON 字符串 |
 | `add_dirs` | `list[str \| Path]` | `[]` | Claude 可以访问的其他目录。SDK 将每个条目作为 `--add-dir` 传递给 Claude Code，因此使用 `project` 设置源时，Claude Code 也会[加载目录的 skill、命令和子代理](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration) |
-| `env` | `dict[str, str]` | `{}` | 合并到继承的进程环境之上的环境变量。见 [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) 了解底层 CLI 读取的变量，以及 [处理缓慢或停滞的 API 响应](#handle-slow-or-stalled-api-responses) 了解超时相关变量。设置 `CLAUDE_AGENT_SDK_CLIENT_APP` 以在 User-Agent 标头中标识您的应用 |
+| `env` | `dict[str, str]` | `{}` | 合并到继承的进程环境之上的环境变量。见 [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) 了解底层 CLI 读取的变量，以及 [处理缓慢或停滞的 API 响应](#handle-slow-or-stalled-api-responses) 了解超时相关变量。设置文件的 [`env` 块](https://code.claude.com/docs/zh-CN/settings-reference#env)可能会覆盖您的值；见 [`setting_sources`](#settingsource) 选项。设置 `CLAUDE_AGENT_SDK_CLIENT_APP` 以在 User-Agent 标头中标识您的应用 |
 | `extra_args` | `dict[str, str \| None]` | `{}` | 直接传递给 CLI 的其他 CLI 参数 |
 | `max_buffer_size` | `int \| None` | `None` | SDK 从 CLI 接受的单条消息的最大长度，以字符为单位。`None` 使用 1,048,576。更长的消息会引发 [`CLIJSONDecodeError`](#clijsondecodeerror) |
 | `debug_stderr` | `Any` | `sys.stderr` | *已弃用* - SDK 忽略此值。使用 `stderr` 回调获取 CLI stderr 输出 |
@@ -953,10 +953,10 @@ options = ClaudeAgentOptions(
 结构化输出验证的配置。将其作为 `dict` 传递给 `ClaudeAgentOptions` 上的 `output_format` 字段：
 
 ```python theme={null}
-# Expected dict shape for output_format
+# output_format 预期的字典结构
 {
     "type": "json_schema",
-    "schema": {...},  # Your JSON Schema definition
+    "schema": {...},  # 您的 JSON Schema 定义
 }
 ```
 
@@ -1041,7 +1041,7 @@ SettingSource = Literal["user", "project", "local"]
 **禁用文件系统设置：**
 
 ```python theme={null}
-# Do not load user, project, or local settings from disk
+# 不从磁盘加载用户、项目或本地设置
 import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions
 
@@ -1066,7 +1066,7 @@ asyncio.run(main())
 **仅加载特定设置源：**
 
 ```python theme={null}
-# Load only project settings, ignore user and local
+# 仅加载项目设置，忽略用户和本地设置
 import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions
 
@@ -1075,7 +1075,7 @@ async def main():
     async for message in query(
         prompt="Run CI checks",
         options=ClaudeAgentOptions(
-            setting_sources=["project"]  # Only .claude/settings.json
+            setting_sources=["project"]  # 仅 .claude/settings.json
         ),
     ):
         print(message)
@@ -1087,8 +1087,8 @@ asyncio.run(main())
 **仅 SDK 应用程序：**
 
 ```python theme={null}
-# Define everything programmatically.
-# Pass [] to opt out of filesystem setting sources.
+# 以编程方式定义所有内容。
+# 传递 [] 以不使用文件系统设置源。
 import asyncio
 from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, query
 
@@ -1173,12 +1173,12 @@ class AgentDefinition:
 
 ```python theme={null}
 PermissionMode = Literal[
-    "default",  # Standard permission behavior
-    "acceptEdits",  # Auto-accept file edits
-    "plan",  # Planning mode - Claude explores and plans
-    "dontAsk",  # Deny calls that would otherwise prompt
-    "bypassPermissions",  # Bypass permission checks; explicit ask rules still prompt (use with caution)
-    "auto",  # A model classifier reviews actions such as shell commands and network requests
+    "default",  # 标准权限行为
+    "acceptEdits",  # 自动接受文件编辑
+    "plan",  # 规划模式 - Claude 进行探索和规划
+    "dontAsk",  # 拒绝原本会提示的调用
+    "bypassPermissions",  # 绕过权限检查；显式 ask 规则仍会提示（请谨慎使用）
+    "auto",  # 由模型分类器审查 shell 命令和网络请求等操作
 ]
 ```
 
@@ -1188,11 +1188,11 @@ PermissionMode = Literal[
 
 ```python theme={null}
 EffortLevel = Literal[
-    "low",  # Minimal thinking, fastest responses
-    "medium",  # Moderate thinking
-    "high",  # Deep reasoning
-    "xhigh",  # Extended reasoning; falls back to "high" on models that don't support it
-    "max",  # Maximum effort
+    "low",  # 最少思考，响应最快
+    "medium",  # 适度思考
+    "high",  # 深度推理
+    "xhigh",  # 扩展推理；在不支持它的模型上回退到 "high"
+    "max",  # 最大 effort
 ]
 ```
 
@@ -1230,7 +1230,7 @@ CanUseTool = Callable[
 ```python theme={null}
 @dataclass
 class ToolPermissionContext:
-    signal: Any | None = None  # Future: abort signal support
+    signal: Any | None = None  # 未来：中止信号支持
     suggestions: list[PermissionUpdate] = field(default_factory=list)
     tool_use_id: str | None = None
     agent_id: str | None = None
@@ -1392,13 +1392,13 @@ ThinkingConfig = ThinkingConfigAdaptive | ThinkingConfigEnabled | ThinkingConfig
 ```python theme={null}
 from claude_agent_sdk import ClaudeAgentOptions, ThinkingConfigEnabled
 
-# Option 1: dict literal (recommended, no import needed)
+# 选项 1：字典字面量（推荐，无需导入）
 options = ClaudeAgentOptions(thinking={"type": "enabled", "budget_tokens": 20000})
 
-# Option 2: constructor-style (returns a plain dict)
+# 选项 2：构造函数风格（返回普通字典）
 config = ThinkingConfigEnabled(type="enabled", budget_tokens=20000)
 print(config["budget_tokens"])  # 20000
-# config.budget_tokens would raise AttributeError
+# config.budget_tokens 会引发 AttributeError
 ```
 
 ### `TaskBudget`
@@ -1438,7 +1438,7 @@ SdkBeta = Literal["context-1m-2025-08-07"]
 class McpSdkServerConfig(TypedDict):
     type: Literal["sdk"]
     name: str
-    instance: Any  # MCP Server instance
+    instance: Any  # MCP 服务器实例
 ```
 
 ### `McpServerConfig`
@@ -1455,7 +1455,7 @@ McpServerConfig = (
 
 ```python theme={null}
 class McpStdioServerConfig(TypedDict):
-    type: NotRequired[Literal["stdio"]]  # Optional for backwards compatibility
+    type: NotRequired[Literal["stdio"]]  # 为向后兼容而设为可选
     command: str
     args: NotRequired[list[str]]
     env: NotRequired[dict[str, str]]
@@ -1553,8 +1553,8 @@ class ContextUsageResponse(TypedDict):
     systemTools: NotRequired[list[dict[str, Any]]]
     systemPromptSections: NotRequired[list[dict[str, Any]]]
     slashCommands: NotRequired[dict[str, Any]]
-    skills: NotRequired[dict[str, Any]]  # skill usage with frontmatter breakdown
-    messageBreakdown: NotRequired[dict[str, Any]]  # message tokens by type
+    skills: NotRequired[dict[str, Any]]  # 包含 frontmatter 细分的 skill 使用情况
+    messageBreakdown: NotRequired[dict[str, Any]]  # 按类型划分的消息 token
     apiUsage: NotRequired[dict[str, Any] | None]
 ```
 

@@ -83,7 +83,7 @@ Claude 根据您输入的提示词发布的新 Artifact 可以直接通过，无
 Add a per-region breakdown below the summary chart and republish.
 ```
 
-要从不同的会话更新 artifact，请给 Claude 其 URL，或使用 [`/artifacts`](#find-an-artifact-again) 附加它。如果两者都没有，新会话会创建新的 artifact 而不是更新现有的。
+要从不同的会话更新 artifact，请给 Claude 其 URL，或使用 [`/artifacts`](#find-an-artifact-again) 附加它。
 
 ```text wrap theme={null}
 Update https://claude.ai/code/artifact/5fbea6f3-... with today's numbers.

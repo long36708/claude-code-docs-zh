@@ -156,9 +156,7 @@ Claude Code 永远不会因插件的 skill、命令、Agent、hook、监视器�
 
 当 `/reload-plugins` 运行且重新加载会触发完整重新读取时，Claude Code 会显示警告且不应用重新加载。运行 `/reload-plugins --force` 可强制应用。
 
-当您直接在会话中输入 `/reload-plugins` 时，它也可以在没有交互式终端的会话中运行，例如桌面应用、Agent SDK 以及使用 `-p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)。需要 Claude Code v2.1.260 或更高版本。
-
-在这些会话中，重新加载会应用除插件 MCP 服务器更改之外的所有内容，插件 MCP 服务器更改会[在您的下一个会话中生效](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)，因此永远不会在会话中途导致完整重新读取的成本。
+当您直接在会话中输入 `/reload-plugins` 时，它也可以在没有交互式终端的会话中运行，例如桌面应用、Agent SDK 以及使用 `-p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)。需要 Claude Code v2.1.260 或更高版本。在这些会话中，重新加载会应用除[插件 MCP 服务器更改](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)之外的所有内容。
 
 #### 您在一个会话中启用然后禁用的插件
 
@@ -335,6 +333,19 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 当 Claude Code 能够识别时，`Prompt cache (main)` 行还会命名最后一次未命中的可能原因，例如 `likely cause: tool definitions changed`。可能原因文本需要 Claude Code v2.1.260 或更高版本。
 
 为了在整个组织中获得可见性，OpenTelemetry 导出器报告每个用户和会话的缓存读取和创建令牌。有关指标和事件属性参考，请参阅[监控使用](https://code.claude.com/docs/zh-CN/monitoring-usage.md)。
+
+### 在 VS Code 中检查提示词缓存
+
+在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)中，聊天面板的输入框会跟踪提示词缓存的剩余时间。
+
+**提示词缓存时钟**：输入框中的时钟图标会估算对话的[提示词缓存](#how-the-cache-is-organized)在过期前还剩多少时间。它从缓存的五分钟或一小时[生命周期](#cache-lifetime)开始倒计时，每个使用缓存的回复都会重新开始倒计时。除压缩外，[使缓存失效的操作](#actions-that-invalidate-the-cache)不会重置时钟。
+
+在何处查看倒计时的剩余分钟数取决于 **New Look** 设置：
+
+* 关闭 [**New Look** 设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#turn-the-new-look-on-or-off)时，图标会在倒计时期间显示剩余分钟数，例如 **12m**。
+* 开启 **New Look** 设置时，图标在倒计时期间保持隐藏，因此请将鼠标悬停在输入框中的模型名称上以查看剩余分钟数。在您更改模型、effort 级别、思考或快速模式后，倒计时会继续，但在下一个回复之前您不会看到分钟数。
+
+当倒计时结束时，或者在对话刚被[压缩](#compacting-the-conversation)之后，您会看到不带分钟数的图标，直到下一个回复。倒计时结束后，缓存很可能已过期，因此在缓存重建期间，对您下一条消息的回复可能会更慢且成本更高。如果五分钟的生命周期总是在您发送消息的间隔中耗尽，请参阅[自行选择 TTL](#choose-the-ttl-yourself)。
 
 ## 子代理和缓存
 

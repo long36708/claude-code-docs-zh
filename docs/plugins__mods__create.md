@@ -77,7 +77,7 @@ Claude 编写的 mod 仅在创建它的会话中加载，一旦 Claude Code 的�
 
 这个录制显示了完成的 mod。微调器计算工具调用，`/tally` 打印计数，对代码的编辑在会话运行时生效：
 
-<video autoPlay muted loop playsInline controls src="https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-first-mod-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=eb561134afa90375777408453ba51c77" aria-label="In a Claude Code session, the prompt 'list the files here and read the README' is typed and sent. The spinner reads 'Thinking · tool calls: 1' and the count rises as Claude works. The /tally command prints 'first-mod: Claude has made 3 tool calls since this mod loaded'. A line says first-mod reloaded and lists its four hooks. On the next prompt the spinner reads 'Thinking · tools used: 1'." />
+<video autoPlay muted loop playsInline controls src="https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-first-mod-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=eb561134afa90375777408453ba51c77" aria-label="在 Claude Code 会话中，输入并发送提示词“list the files here and read the README”。微调器显示“Thinking · tool calls: 1”，计数随着 Claude 工作而增加。/tally 命令打印“first-mod: Claude has made 3 tool calls since this mod loaded”。有一行显示 first-mod 已重新加载，并列出它的四个 hook。发送下一条提示词时，微调器显示“Thinking · tools used: 1”。" />
 
 你编写三个文件：
 

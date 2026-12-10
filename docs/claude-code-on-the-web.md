@@ -115,7 +115,9 @@ claude --cloud "Fix the authentication bug in src/auth/login.ts"
 claude --permission-mode plan
 ```
 
-在规划模式下，Claude 读取文件、运行命令进行探索，并提出计划而不编辑源代码。一旦您满意，将计划保存到存储库、提交并推送，以便云 VM 可以克隆它。然后启动云会话以进行自主执行：
+在计划模式下，Claude 读取文件、运行命令进行探索，并在开始工作之前提出计划。一旦您满意，将计划保存到仓库、提交并推送，以便云 VM 可以克隆它。
+
+然后启动云端会话以进行自主执行：
 
 ```bash theme={null}
 claude --cloud "Execute the migration plan in docs/migration-plan.md"
@@ -179,7 +181,7 @@ claude -p "your message" --cloud <session-id>
 
 CLI 将消息排队到会话中并退出，无需等待回复。使用它来引导长时间运行的会话、在当前步骤仍在完成时排队下一步，或从 [CI 脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop) 发送后续消息。您也可以在 stdin 上管道消息，而不是将其作为参数传递：`echo "your message" | claude -p --cloud <session-id>`。
 
-对于 `<session-id>`，传递裸 ID，例如 `session_...` 或 `cse_...`，或会话的 `claude.ai/code/<id>` URL，带或不带方案或查询字符串。在 claude.ai/code 的会话列表中找到 ID。
+对于 `<session-id>`，传递裸 ID，例如 `session_...` 或 `cse_...`，或会话的 `claude.ai/code/<id>` URL，带或不带方案或查询字符串。要复制 ID，请在 claude.ai/code 的侧边栏中将鼠标悬停在该会话上，打开其 **⋯** 菜单，然后选择 **Copy > Session ID**。
 
 > [!NOTE]
 >
@@ -287,7 +289,7 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 Claude 将其更改推送到分支后，聊天旁面板中的 **Changes** 卡片会显示添加和删除的行数，例如 `+42 -18`。点击 **Changes** 卡片上的行数即可打开 diff 视图。
 
-* 面板隐藏时，要显示面板，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**，或标题栏 **⋮** 菜单中的 **Show session rail**。
+* 面板隐藏时，要显示面板，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。如果这两个按钮都看不到，请在标题栏的 **⋯** 菜单中，于 **View options** 下选择 **Show session rail**。
 * 您也可以[将 **Changes** 作为窗格打开](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)。
 
 在 diff 视图中，您可以对行添加评论，并与其他分支进行比较：
@@ -376,15 +378,15 @@ Claude 可以使用 Agent 工具生成[子代理](https://code.claude.com/docs/z
 
 #### 查找已归档的会话
 
-要查看已归档的会话，请前往 [claude.ai/code/sessions](https://claude.ai/code/sessions) 并打开 **Archived** 标签页。要将某个会话放回侧边栏的会话列表，请在该标签页上将鼠标悬停在该会话上，打开其 **⋮** 菜单，然后选择 **Unarchive**。
+要查看已归档的会话，请前往 claude.ai/code 上的[已归档会话列表](https://claude.ai/code/sessions?surface=archived)。要将某个会话放回侧边栏的会话列表，请将鼠标悬停在该会话上，打开其 **⋯** 菜单，然后选择 **Unarchive**。
 
 ### 删除会话
 
 删除会话会永久删除会话及其数据。此操作无法撤销。您可以从侧边栏、会话菜单删除会话；如果会话已归档，也可以从 **Archived** 标签页删除：
 
 * **从侧边栏**：将鼠标悬停在会话上，打开其 **⋯** 菜单，然后选择 **Delete**
-* **从会话菜单**：打开会话，选择会话标题旁的下拉菜单，然后选择**删除**
-* **从 Archived 标签页**：在 [**Archived** 标签页](#find-an-archived-session)上将鼠标悬停在会话上，打开其 **⋮** 菜单，然后选择 **Delete**
+* **从会话菜单**：打开会话，打开会话标题旁的 **⋯** 菜单，然后选择 **Delete**
+* **从 Archived**：[找到已归档的会话](#find-an-archived-session)，将鼠标悬停在该会话上，打开其 **⋯** 菜单，然后选择 **Delete**
 
 删除会话前会要求你确认。
 
@@ -398,12 +400,12 @@ Claude 可以监视拉取请求并自动响应 CI 失败和审查评论。
 
 根据 PR 来自何处以及你使用的设备，有几种方法可以打开自动修复：
 
-* **在云端会话中创建的 PR**：打开 claude.ai/code 处的会话，在 [**Changes** 卡片](#review-changes)中找到该拉取请求。打开拉取请求标题旁边的 **⋮** 菜单并启用 **Auto-fix**
+* **在云端会话中创建的 PR**：打开 claude.ai/code 处的会话，在 [**Changes** 卡片](#review-changes)中找到该拉取请求。打开拉取请求标题旁边的 **⋯** 菜单并启用 **Auto-fix**
 * **从终端**：在 PR 的分支上运行 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/commands)。Claude Code 使用 `gh` 检测打开的 PR，生成云会话，并一步启用自动修复
 * **从移动应用**：告诉 Claude 自动修复 PR，例如"watch this PR and fix any CI failures or review comments"
 * **任何现有 PR**：将 PR URL 粘贴到会话中并告诉 Claude 自动修复它
 
-要停止监视，请在会话的 [**Changes** 卡片](#review-changes)中，通过拉取请求的 **⋮** 菜单关闭 **Auto-fix**，或告诉 Claude 停止监视该 PR。
+要停止监视，请在会话的 [**Changes** 卡片](#review-changes)中，通过拉取请求的 **⋯** 菜单关闭 **Auto-fix**，或告诉 Claude 停止监视该 PR。
 
 在由 PR Steward 处理您的拉取请求的仓库中，**Auto-fix** 开关不可用。对 PR Steward 正在监视的拉取请求发出的自动修复请求会失败。请参阅[自动修复不可用](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#auto-fix-is-unavailable)。
 

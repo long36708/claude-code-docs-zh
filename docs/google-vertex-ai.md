@@ -121,15 +121,15 @@ Claude Code 向您显示命令的输出，但无法向命令发送交互式输�
 设置以下环境变量：
 
 ```bash theme={null}
-# Enable Agent Platform integration
+# 启用 Agent Platform 集成
 export CLAUDE_CODE_USE_VERTEX=1
 export CLOUD_ML_REGION=global
 export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 
-# Optional: Override the Agent Platform endpoint URL for custom endpoints or gateways
+# 可选：为自定义端点或网关覆盖 Agent Platform 端点 URL
 # export ANTHROPIC_VERTEX_BASE_URL=https://aiplatform.googleapis.com
 
-# When CLOUD_ML_REGION=global, override region for models that don't support global endpoints
+# 当 CLOUD_ML_REGION=global 时，为不支持全局端点的模型覆盖区域
 # export VERTEX_REGION_CLAUDE_HAIKU_4_5=us-east5
 # export VERTEX_REGION_CLAUDE_4_6_SONNET=europe-west1
 ```
@@ -160,7 +160,7 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 
 将这些环境变量设置为特定的 Google Cloud 的 Agent Platform 模型 ID。
 
-如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 5.5。
+如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 5.5。如果没有 `ANTHROPIC_DEFAULT_HAIKU_MODEL`，`haiku` 别名会解析为 Haiku 4.5。要使用 Haiku 5.5，请在 v2.1.293 或更高版本上从您的 shell 运行 `claude --model claude-haiku-5-5`。
 
 此示例将每个别名固定到特定版本：
 
@@ -274,7 +274,14 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 ## 1M token 上下文窗口
 
-Fable 模型、Sonnet 5 及更高版本以及 Opus 4.7 及更高版本在 Google Cloud 的 Agent Platform 上默认以 [1M token 上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-window-sizes-by-model)运行，无需 `[1m]` 后缀。如需改为保留 200K 窗口，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/model-config#turn-off-1m-context)。
+以下模型在 Google Cloud 的 Agent Platform 上默认以 [1M token 上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-window-sizes-by-model)运行，无需 `[1m]` 后缀：
+
+* Fable 模型
+* Sonnet 5 及更高版本
+* Haiku 5.5
+* Opus 4.7 及更高版本
+
+如需改为保留 200K 窗口，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/model-config#turn-off-1m-context)。
 
 Opus 4.6 和 Sonnet 4.6 在您选择其 `[1m]` 变体时可使用 1M 窗口。[设置向导](#sign-in-with-agent-platform)在固定模型时提供 1M 上下文选项。如需改为为手动固定的模型启用它，请在模型 ID 后附加 `[1m]`。有关详细信息，请参阅[为第三方部署固定模型](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)，包括如何在不更改固定的情况下使用 1M 窗口。
 

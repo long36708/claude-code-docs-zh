@@ -371,7 +371,7 @@ Show me the data from @github:repos/owner/repo/issues
 >
 > * 文件路径可以是相对的或绝对的
 > * 键入 `@` 打开建议菜单，然后按 Tab 补全路径
-> * @ 文件引用在文件的目录和父目录中添加 `CLAUDE.md` 到上下文
+> * @ 文件引用会将该文件所在目录及其上方目录中的 `CLAUDE.md` 添加到上下文
 > * 目录引用显示文件列表，而不是内容
 > * 您可以在单个消息中引用多个文件（例如，"@file1.js and @file2.js"）
 

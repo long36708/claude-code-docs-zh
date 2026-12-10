@@ -272,7 +272,7 @@ options = ClaudeAgentOptions(
 
 ### 发送其他标头
 
-某些网关使用除凭证外的自定义标头来路由或标记请求，例如租户标识符或路由密钥。要发送一个，请设置 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars)，每行一个 `Name: Value` 对。下面的示例添加了一个名为 `X-Org-Route` 的路由标头：
+某些网关使用除凭证外的自定义标头来路由或标记请求，例如租户标识符或路由键。要发送一个，请设置 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars)，每行一个 `Name: Value` 对。下面的示例添加了一个名为 `X-Org-Route` 的路由标头：
 
 > [tab] Bash 或 Zsh
 >
@@ -297,6 +297,8 @@ options = ClaudeAgentOptions(
 ```
 
 像这样的路由和租户标头名称计为[需要批准的标头](https://code.claude.com/docs/zh-CN/server-managed-settings.md#environment-variables-and-the-approval-dialog)。当标头来自项目设置文件时，Claude Code 在[应用 `env` 值的规则](https://code.claude.com/docs/zh-CN/settings-reference#when-claude-code-applies-env-values)下应用它们。
+
+要在额外的标头中发送短期令牌，请将 [`customHeadersHelper`](https://code.claude.com/docs/zh-CN/settings-reference#customheadershelper) 设置项设为一个以 JSON 格式打印该标头的命令。对于 `Authorization` 或 `x-api-key` 中的凭据，请使用 [`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) 键。
 
 ### 将网关模型添加到模型选择器
 

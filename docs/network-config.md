@@ -81,7 +81,7 @@ export CLAUDE_CODE_CERT_STORE=system
 
 > [!NOTE]
 >
-> `CLAUDE_CODE_CERT_STORE` 没有专用的 `settings.json` 架构密钥。通过 `~/.claude/settings.json` 中的 `env` 块或直接在进程环境中设置它。
+> `CLAUDE_CODE_CERT_STORE` 没有专用的 `settings.json` 架构键。通过 `~/.claude/settings.json` 中的 `env` 块或直接在进程环境中设置它。
 
 ## 自定义 CA 证书
 
@@ -138,7 +138,7 @@ Claude Code 根据失败的请求重新读取文件，而不是通过监视文�
 * `NODE_TLS_REJECT_UNAUTHORIZED`
 * `CLAUDE_CODE_OAUTH_SCOPES`
 
-Claude Code 在会话的调试日志中记录每个被忽略的密钥。
+Claude Code 在会话的调试日志中记录每个被忽略的键。
 
 在由应用管理提供商连接的 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 会话中（例如[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上的 Code 选项卡以及 Cowork 会话），Claude Code 仅从[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)和 `~/.claude/settings.json` 读取这些变量（`CLAUDE_CODE_OAUTH_SCOPES` 除外）以及代理变量 `HTTP_PROXY`、`HTTPS_PROXY` 和 `NO_PROXY`。它会忽略仓库自身设置文件中的这些变量，因此已检出的仓库无法重定向凭据来自应用的会话的 TLS 或代理路径。在 v2.1.217 之前，当应用管理连接时，Claude Code 会忽略每个设置文件中的这些变量。
 

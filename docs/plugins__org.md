@@ -17,7 +17,7 @@
 > * **为自己安装插件**：从[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)开始
 > * **控制成员在 claude.ai 和 Cowork 中可以使用的插件**：请参阅 claude.com 上的[为您的组织管理插件](https://claude.com/docs/plugins/admin)
 > * **将一个插件同时推出到 claude.ai、Cowork 和 Claude Code**：请参阅 claude.com 上的[选择推出路线](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route)
-> * **claude.ai 管理员设置中的插件页面**：您可以在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)（或新版布局中的 **Plugins** 页面）为成员的 claude.ai 账户启用插件。这些插件会作为[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code
+> * **claude.ai 管理员设置中的插件页面**：您可以在[**Organization settings** 中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)为成员的 claude.ai 账户启用插件。这些插件会作为[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code
 
 这些部分遵循大多数推出采取的顺序：为所有人或按存储库[要求 plugins](#pre-install-and-require-plugins)，[为容器和 CI 提供种子](#seed-containers-and-ci)，[限制](#restrict-what-users-can-install)用户可以自己添加的内容，[设置更新策略](#set-update-policy)，然后[审计](#audit-and-review)已安装的内容。要在一个地方查看每个策略键，请参阅[控制矩阵](#control-matrix)。
 
@@ -32,7 +32,7 @@
 托管设置通过以下三种交付机制之一到达机器：
 
 * **服务器托管设置**：在[**组织设置 > Claude Code > 托管设置**](https://claude.ai/admin-settings/claude-code)处将插件键设置为 JSON。需要在您的 Claude 组织中具有[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。云会话在安装插件之前获取这些设置。
-* **MDM 策略**：在 macOS 上，交付一个 plist，其顶级键是设置键。在 Windows 上，将整个 JSON 文档作为字符串存储在注册表值中。plist 域和注册表键在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中。
+* **MDM 策略**：在 macOS 上，交付一个 plist，其顶级键是设置键。在 Windows 上，将整个 JSON 文档作为字符串存储在注册表值中。plist 域和注册表项在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中。
 * **托管设置文件**：在平台的系统路径处放置 `managed-settings.json`。您也可以将文件添加到其旁边的 `managed-settings.d/` 放入目录。每个平台的文件路径在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中，放入合并规则在[跨团队拆分基于文件的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#split-a-file-based-policy-across-teams)中。
 
 如果您在 claude.ai 上有 Claude for Teams 或 Enterprise 组织，并且您的设备不都在 MDM 下，请使用服务器托管设置。否则使用 MDM 策略或托管设置文件。有关权衡，请参阅[在服务器托管和端点托管设置之间选择](https://code.claude.com/docs/zh-CN/server-managed-settings.md#choose-between-server-managed-and-endpoint-managed-settings)。
@@ -191,7 +191,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 | [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) | 忽略插件 skill 和命令中的 `allowed-tools` 字段，[豁免源](#exempt-plugins-from-managed-only-rules)除外 | 不会阻止插件加载 |
 | `strictPluginOnlyCustomization` | 阻止来自用户和项目源的 skill、Agent、hook 和 MCP 服务器。它还会阻止 [skill 目录插件](#keep-skills-directory-plugins-loading)加载。设置 `true` 以覆盖所有四种类型，或设置 `skills`、`agents`、`hooks` 和 `mcp` 值的数组（例如 `["skills", "hooks"]`）以覆盖其中部分类型 | 不限制用户安装哪些插件，也不拒绝旁加载插件、Agent 和 MCP 服务器的 CLI 标志。将其与 `strictKnownMarketplaces` 和 `disableSideloadFlags` 配对 |
 | `pluginSuggestionMarketplaces` | 其插件可能在终端中显示为安装建议的市场。请参阅[推荐插件](#recommend-plugins) | 不影响内置提示 |
-| `pluginTrustMessage` | 将您的文本附加到 `/plugin` 详情窗格中的[信任警告](https://code.claude.com/docs/zh-CN/plugins/security.md#trust-warning-before-you-install)。[从 git 地址安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)的用户会在安装后看到您的文本 | 不改变警告的文本 |
+| `pluginTrustMessage` | 将您的文本附加到 `/plugin` 详情窗格中的[信任警告](https://code.claude.com/docs/zh-CN/plugins/security.md#trust-warning-before-you-install)。在 v2.1.339 或更高版本上，使用 `name@marketplace` 或 [git 地址](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)[输入 `/plugin install`](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin) 的用户会在安装后看到您的文本 | 不改变警告的文本 |
 | `allowedChannelPlugins` | 替换允许推送频道消息的默认插件列表。需要 `channelsEnabled: true` | 请参阅[限制哪些频道插件可以运行](https://code.claude.com/docs/zh-CN/channels.md#restrict-which-channel-plugins-can-run) |
 | [`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL=1`](https://code.claude.com/docs/zh-CN/env-vars) | 停止交互式终端会话自动注册官方市场 | 不删除已注册的市场。允许列表和阻止列表在没有它的情况下门控相同的自动注册。在设置它的情况下启动一次的机器在您取消设置它后不会恢复自动注册 |
 | [`allowManagedModsOnly`](https://code.claude.com/docs/zh-CN/plugins/mods/admin#stop-user-installed-mods-from-loading) | 阻止每个不[算作您组织所有](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)的已安装 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 运行其 hook | 不停止包含 mod 的插件安装。为此，使用此表中的市场键 |
@@ -410,7 +410,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的车队安装和运行什么
 * **限制允许市场内的条目**：允许列表匹配市场源。要从允许的市场阻止一个插件，在托管 `enabledPlugins` 中将其设置为 `false`。
 * **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅命名您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
 * **通过允许列表门控 `--plugin-dir`**：允许列表不覆盖 `--plugin-dir`。`disableSideloadFlags` 覆盖。
-* **通过这些键执行 claude.ai 插件切换**：您无法从[**组织设置 > 插件和 skill**](https://claude.ai/admin-settings/skills?tab=inventory)或新版布局中的**插件**页面设置此页面上的键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
+* **通过这些键执行 claude.ai 插件切换**：您无法从[**组织设置**中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)设置这些键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
 
 ## 策略故障排除
 

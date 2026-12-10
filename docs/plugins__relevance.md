@@ -36,7 +36,7 @@ Claude Code 可以在用户的会话与您为该插件定义的信号匹配时�
 
 [预览用户看到的内容](#preview-what-the-user-sees) 显示每个的确切文本以及它们重复的频率。
 
-Claude Code 永远不会自动安装插件。用户始终需要确认。
+Claude Code 不会自动安装插件。
 
 当用户或项目将 [`spinnerTipsEnabled`](https://code.claude.com/docs/zh-CN/settings-reference#spinnertipsenabled) 设置为 `false`，或当 [`spinnerTipsOverride`](https://code.claude.com/docs/zh-CN/settings-reference#spinnertipsoverride) 带有 `excludeDefault` 替换内置提示时，spinner 提示和会话启动通知都会停止出现。Discover 标签页的固定不受这两个设置的影响。
 

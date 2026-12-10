@@ -54,7 +54,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 /plugin install claude-security@claude-plugins-official
 ```
 
-该命令会打开插件的详细信息，您可以在其中选择一个[安装作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)以开始安装。选择用户作用域可使该插件在每个项目中可用。
+如果系统要求您选择[安装作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)，请选择用户作用域，以使该插件在每个项目中可用。
 
 如果安装失败，请根据 Claude Code 报告的消息进行处理：
 

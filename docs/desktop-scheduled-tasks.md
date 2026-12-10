@@ -53,9 +53,9 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 **2. 开始新任务**
 
-单击 **New task** 以打开 **New scheduled task** 对话框。在继续之前，请检查是否出现以下界面：
+单击 **New task** 或 **New** 以打开 **New scheduled task** 对话框。在继续之前，请检查是否出现以下界面：
 
-* 如果弹出包含 **Create with Claude** 和 **Set up manually** 的菜单，请选择 **Set up manually** 以打开该对话框。
+* 如果弹出包含 **Set up manually** 的菜单，请选择 **Set up manually** 以打开该对话框。
 * 如果 **Only on this computer** 位于对话框顶部，请在输入任何内容之前，转到[顶部带有 Only on this computer 的对话框](#dialog-with-only-on-this-computer-at-the-top)。
 * 如果弹出包含 **Local** 和 **Cloud** 的菜单，或者打开的是整个页面而不是对话框，请转到[整页表单](#full-page-form)。
 

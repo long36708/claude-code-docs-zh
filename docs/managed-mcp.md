@@ -111,14 +111,12 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 
 ### 允许列表和拒绝列表如何应用于托管集合
 
-拒绝列表可以进一步过滤 `managed-mcp.json` 中的服务器：
+要阻止某个 `managed-mcp.json` 服务器加载，请在托管设置或用户设置中添加匹配的 `deniedMcpServers` 条目。该文件中的服务器仅在其于 `env` 之外使用 [`${VAR}` 扩展](https://code.claude.com/docs/zh-CN/mcp#environment-variable-expansion-in-mcp-json)时才需要 `allowedMcpServers` 条目。
 
-* `deniedMcpServers` 也适用于托管服务器，因此与条目匹配的托管服务器将不会加载。
-* 用户自己的 `deniedMcpServers` 从他们的设置中合并，因此用户可以为自己阻止托管服务器。
+在用户从 v2.1.304 或更早版本升级之前，请找出被您的 `allowedMcpServers` 列表阻止的 `managed-mcp.json` 服务器。将这些服务器添加到托管设置中的 `deniedMcpServers` 列表，或为每个用户组部署单独的 `managed-mcp.json` 文件。否则，这些服务器会在没有任何通知的情况下加载：
 
-`managed-mcp.json` 中的服务器不需要 `allowedMcpServers` 条目，但有一个例外：当服务器在 `env` 之外使用 [`${VAR}` 扩展](https://code.claude.com/docs/zh-CN/mcp#environment-variable-expansion-in-mcp-json)时，Claude Code 会针对允许列表检查该服务器。在 v2.1.305 之前，它还会检查仅在 `env` 中使用 `${VAR}` 扩展的服务器；在 v2.1.259 之前，只要设置了允许列表，它就会检查每个托管服务器。有关哪些字段触发 `${VAR}` 检查和完整检查顺序，请参阅[如何评估服务器](#how-a-server-is-evaluated)。
-
-如果您使用 `allowedMcpServers` 来防止某些 `managed-mcp.json` 服务器加载，请在用户升级之前为它们添加 `deniedMcpServers` 条目，或为每个组部署单独的 `managed-mcp.json`。除非这些服务器在 `env` 之外使用 `${VAR}` 扩展，否则它们将在每个用户首次启动不检查它们的版本时开始加载，且没有任何提示或通知。
+* **从 v2.1.259 起**：未使用 `${VAR}` 扩展的服务器
+* **从 v2.1.305 起**：仅在 `env` 中使用扩展的服务器
 
 ### 验证配置
 
@@ -206,7 +204,7 @@ Claude apps 网关在启动时会执行相同的检查；请参阅[策略中的 
 * 所提供的服务器优先于本地、项目或用户作用域中的同名服务器，也优先于指向相同 URL 的插件服务器或 claude.ai 连接器。
 * 如果您同时部署了 `managed-mcp.json`，Claude Code 会同时加载其中的服务器和所提供的服务器；当两者定义了相同名称时，以该文件中的条目为准。
 * 当 [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 锁定 `mcp` 使用入口时，所提供的服务器仍会继续加载。
-* `deniedMcpServers` 适用于所提供的服务器，包括来自用户自身设置的条目，因此用户可以为自己屏蔽某个服务器。所提供的服务器无需 `allowedMcpServers` 条目。
+* 若要屏蔽所提供的服务器，请在托管设置或用户设置中添加匹配的 `deniedMcpServers` 条目。所提供的服务器会跳过 `allowedMcpServers` 检查。
 
 当您未同时部署 `managed-mcp.json` 时，单次运行的标志保持其原有含义：
 
@@ -248,19 +246,9 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 ## 使用允许列表和拒绝列表进行基于策略的控制
 
-允许列表和拒绝列表过滤哪些已配置的服务器可以加载。它们不是注册表：服务器仍然必须由用户、插件或您的组织添加，然后任一列表才能应用于它。
+`allowedMcpServers` 和 `deniedMcpServers` 列表过滤哪些已配置的服务器可以加载。[某些服务器会跳过允许列表](#servers-that-skip-the-allowlist-check)。两个列表也会过滤用户通过 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标志传递的服务器，进程内 `type: "sdk"` 条目除外。`--strict-mcp-config` 标志不会绕过任一列表。
 
-您的组织通过 `managedMcpServers` 提供的服务器无需允许列表条目即可加载，[跳过允许列表检查的服务器](#servers-that-skip-the-allowlist-check)涵盖 `managed-mcp.json` 服务器。拒绝列表适用于每个服务器，无论它来自何处，除了进程内 `type: "sdk"` 条目。
-
-要将服务器部署给用户，请使用 [`managed-mcp.json`](#exclusive-control-with-managed-mcp-json) 或 [`managedMcpServers`](#provide-servers-through-managed-settings)。两个列表也过滤通过 [`--mcp-config` CLI 标志](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)传递的服务器，除了进程内 `type: "sdk"` 条目；`--strict-mcp-config` 限制哪些配置文件加载，不会绕过任一列表。
-
-要使允许列表具有权威性，请在[托管设置源](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)（如服务器托管设置或已部署的 `managed-settings.json` 文件）中同时设置 `allowedMcpServers` 和 `allowManagedMcpServersOnly: true`。
-
-该锁定从每个管理员控制的托管源应用，因此已部署文件中的锁定在同时使用不提及 MCP 的服务器托管设置时仍然适用。当锁定打开时，托管允许列表来自设置该列表的最高排名管理员源。跨源读取锁定和允许列表需要 Claude Code v2.1.273 或更高版本。
-
-[将允许列表限制为仅托管设置](#restrict-the-allowlist-to-managed-settings-only)显示配置。
-
-如果没有 `allowManagedMcpServersOnly`，来自每个设置范围的允许列表会合并，包括用户自己的 `~/.claude/settings.json`，因此用户可以扩展您的允许列表允许的内容。拒绝列表无论如何都会从每个范围合并。
+要使允许列表具有权威性，请在[托管设置源](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)中同时设置 `allowedMcpServers` 和 `allowManagedMcpServersOnly: true`。如果不启用 `allowManagedMcpServersOnly` 设置，用户可以通过任何设置文件（包括 `~/.claude/settings.json`）扩展您的允许列表。请参阅[将允许列表限制为仅托管设置](#restrict-the-allowlist-to-managed-settings-only)。
 
 > [!NOTE]
 >
@@ -295,7 +283,7 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 `serverName` 验证在两个列表之间有所不同：
 
-* 在 `deniedMcpServers` 中，`serverName` 接受任何非空字符串，因此您可以按显示名称阻止 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。例如，`{ "serverName": "claude.ai Slack" }` 阻止 Slack 连接器。当您需要拒绝对重命名具有鲁棒性时，或当连接器名称冲突并获得 ` (N)` 后缀时，更倾向于使用 `serverUrl` 条目。
+* 在 `deniedMcpServers` 中，`serverName` 接受任何首尾不含空白字符的非空字符串，因此您可以按显示名称阻止 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。例如，`{ "serverName": "claude.ai Slack" }` 阻止 Slack 连接器。当您需要拒绝对重命名具有鲁棒性时，或当连接器名称冲突并获得 ` (N)` 后缀时，更倾向于使用 `serverUrl` 条目。
 * 在 `allowedMcpServers` 中，`serverName` 仅限于字母、数字、连字符和下划线。使用 `serverUrl` 将 Claude Code 自身获取的 claude.ai 连接器列入允许列表；对于云主机提供给自托管会话的连接器，请改用[连接器流量离开您的网络](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#connector-traffic-leaves-your-network)下列出的条目。
 
 要关闭 Claude Code 自身获取的所有 claude.ai 连接器，请参阅 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/mcp#disable-claude-ai-connectors)。
@@ -360,8 +348,8 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 在加载服务器之前，包括来自 `managed-mcp.json` 的服务器，Claude Code 按顺序运行以下三个检查。当用户重新连接服务器或在 `/mcp` 中打开已禁用的服务器时，它会再次运行它们。进程内 `type: "sdk"` 服务器（[启动会话的应用程序注册](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)）跳过全部三个。
 
-1. **合并列表。** 来自每个设置作用域的允许列表和拒绝列表条目合并为一个允许列表和一个拒绝列表。当 `allowManagedMcpServersOnly` 为 `true` 时，仅保留托管允许列表；拒绝列表始终从每个作用域合并。当存在多个托管源时，[从每个管理员源读取的键](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)说明其中哪些提供托管作用域的列表。
-2. **检查拒绝列表。** 与任何拒绝列表条目匹配的服务器（按 URL、命令或名称）被阻止。没有任何东西可以覆盖拒绝列表匹配。
+1. **合并列表。** 来自每个设置作用域的允许列表条目合并。如果您在托管设置中将 `allowManagedMcpServersOnly` 设置为 `true`，则托管设置之外的允许列表不计入。如果您使用多个托管源，请参阅[从每个管理员源读取的键](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)，了解哪些源提供托管允许列表和拒绝列表。
+2. **检查拒绝列表。** 与托管设置、用户设置或 `--settings` 标志中的 `deniedMcpServers` 条目匹配的服务器会被阻止。即使它在允许列表中，也仍然会被阻止。
 3. **检查允许列表。** [某些服务器跳过此检查](#servers-that-skip-the-allowlist-check)。如果设置了 `allowedMcpServers` 列表，服务器必须匹配的内容取决于其类型，如下表所示。
 
 | 服务器类型 | 匹配时允许 |
@@ -378,7 +366,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 * [Claude Tag](https://code.claude.com/docs/zh-CN/claude-tag.md) 会话的 Slack 工具：它用来读取线程和发布回复的服务器无需允许列表条目即可加载。
 * 在自托管运行器上的 `claude-code-remote` 服务器：当没有条目与其匹配时，它会以[仅包含其仓库工具](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)的方式加载。
 
-在其命令、参数、URL 或标头中使用 `${VAR}` 展开的 `managed-mcp.json` 服务器仍会被检查。Claude Code 还会检查用户、插件或 claude.ai 添加的每个服务器，以及用户通过 `--mcp-config` 传递的每个服务器。有关哪些版本改变了 `managed-mcp.json` 服务器的检查范围，以及如何阻止某个服务器加载，请参阅[允许列表和拒绝列表如何应用于托管集](#how-allowlists-and-denylists-apply-to-the-managed-set)。
+有关哪些版本改变了 `managed-mcp.json` 服务器的检查范围，以及如何阻止某个服务器加载，请参阅[允许列表和拒绝列表如何应用于托管集](#how-allowlists-and-denylists-apply-to-the-managed-set)。
 
 ### 示例配置
 
@@ -404,7 +392,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 * **第 3 行**：第一个 `serverUrl` 条目。一旦存在，每个远程服务器必须匹配 URL 模式，因此用户无法通过给它一个允许的名称来获得未列出的远程服务器。
 * **第 5 行**：第一个 `serverCommand` 条目。对 stdio 服务器的效果相同，因此每个本地服务器必须精确匹配列出的命令。
-* **第 11 行**：拒绝列表中的 `serverName` 条目。拒绝列表条目始终适用，因此任何名为 `dangerous-server` 的服务器都被阻止，无论其 URL 或命令如何。
+* **第 11 行**：拒绝列表中的 `serverName` 条目。当该条目位于托管设置中时，名为 `dangerous-server` 的服务器仅凭其名称就会被阻止。
 
 此允许列表中的 `serverName` 条目永远不会匹配任何内容，因为两种传输类型都已有更严格的条目。
 
@@ -515,7 +503,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 }
 ```
 
-当 `allowManagedMcpServersOnly` 为 `true` 时，来自用户、项目和本地设置的允许列表被忽略。拒绝列表仍然从每个设置范围合并，因此用户总是可以为自己阻止服务器。
+用户仍然可以通过其用户设置中的 `deniedMcpServers` 条目阻止服务器。
 
 ### 托管列表如何应用于用户添加到 Claude Desktop 的服务器
 
@@ -565,7 +553,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 | `managedMcpServers` | 提供给每个用户的远程服务器，与他们自己的服务器一起 | 仅托管设置源；该设置在其他地方无效 | 一个[托管设置源](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)：服务器管理的设置、网关策略、`managed-settings.json`、MDM 配置文件或 HKLM 注册表 |
 | `allowedMcpServers` | 允许的服务器允许列表 | 任何[设置范围](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)；[服务器如何被评估](#how-a-server-is-evaluated)说明来自多个范围和托管源的列表如何组合 | 为了强制执行，一个[托管设置源](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)：服务器管理的设置、`managed-settings.json`、MDM 配置文件或注册表 |
 | `deniedMcpServers` | 被阻止的服务器拒绝列表 | 任何设置范围；[服务器如何被评估](#how-a-server-is-evaluated)说明来自多个范围和托管源的列表如何组合 | 与 `allowedMcpServers` 相同 |
-| `allowManagedMcpServersOnly` | 将允许列表锁定为仅托管源 | 仅托管设置源；[从每个管理源读取的密钥](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)说明哪些托管源可以打开它。该设置在其他范围中无效 | 与 `allowedMcpServers` 相同 |
+| `allowManagedMcpServersOnly` | 将允许列表锁定为仅托管源 | 仅托管设置源；[从每个管理源读取的键](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)说明哪些托管源可以打开它。该设置在其他范围中无效 | 与 `allowedMcpServers` 相同 |
 | `desktopMcpServersListScope` | 这两个列表对用户添加到 Claude Desktop 的服务器[在何处适用](#local-servers-in-claude-desktop) | 仅托管设置源；其[参考条目](https://code.claude.com/docs/zh-CN/settings-reference.md#desktopmcpserverslistscope)说明是哪些 | 与 `allowedMcpServers` 相同 |
 | `allowClaudeInChromeWithManagedMcp` | 让内置的 Chrome 中的 Claude 服务器与 `managed-mcp.json` 一起运行 | 设备上的托管设置：MDM 配置文件、HKLM 注册表或 `managed-settings.json`。服务器管理的设置和用户可写源无效 | MDM、GPO、舰队管理或任何具有管理员权限的进程 |
 | `allowAllClaudeAiMcps` | 加载 claude.ai 连接器，Claude Code 自身与 `managed-mcp.json` 一起获取。[在运行云会话的主机上的 `managed-mcp.json` 仍然会抑制该会话的连接器](#allow-claude-ai-connectors-alongside-the-managed-set) | 仅托管设置源；该设置在其他地方无效 | 与 `allowedMcpServers` 相同 |

@@ -235,7 +235,7 @@ export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 
 这对于在用户运行多个并发会话的组织中控制成本很有用。用户的快速模式偏好仍然被保存，因此删除此设置会恢复默认的持久行为。
 
-当托管设置设置该密钥时，`/fast on` 仅在交互式终端会话中有效。在其他任何地方，包括[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)和[云会话](#use-fast-mode-in-cloud-sessions)，它会被拒绝，显示您的组织已禁用快速模式的消息。
+当托管设置设置该键时，`/fast on` 仅在交互式终端会话中有效。在其他任何地方，包括[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)和[云会话](#use-fast-mode-in-cloud-sessions)，它会被拒绝，显示您的组织已禁用快速模式的消息。
 
 ## 处理速率限制
 

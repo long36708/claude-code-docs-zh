@@ -674,7 +674,7 @@ npm uninstall -g @anthropic-ai/claude-code
 >
 > 删除配置文件将删除您的所有设置、允许的工具、MCP 服务器配置和会话历史记录。
 
-VS Code 扩展、JetBrains 插件和桌面应用也会写入 `~/.claude/`。如果其中任何一个仍然安装，下次运行时目录会被重新创建。要完全删除 Claude Code，请在删除这些文件之前卸载 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#uninstall-the-extension)、JetBrains 插件和桌面应用。
+VS Code 扩展、JetBrains 插件和桌面应用也会写入 `~/.claude/`。如果其中任何一个仍然安装，下次运行时目录会被重新创建。要完全删除 Claude Code，请在删除这些文件之前卸载 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-settings.md#uninstall-the-extension)、JetBrains 插件和桌面应用。
 
 要删除 Claude Code 设置和缓存数据：
 

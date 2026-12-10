@@ -49,7 +49,7 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 
 ### 启动和监控云会话
 
-云会话在云基础设施上运行任务，默认由 Anthropic 托管，因此会话在您放下手机后继续进行。从 Code 选项卡中，选择一个存储库和分支，描述任务，然后提交。会话在设备之间持久化：您在笔记本电脑上启动的任务已准备好从您的手机进行审查，您从手机启动的任务在您回到办公桌时正在等待。
+云端会话在云基础设施上运行任务，默认由 Anthropic 托管，因此会话在您放下手机后继续进行。[连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github) 后，从 Code 选项卡中选择一个仓库和分支，然后描述任务并提交。您在笔记本电脑上启动的云端会话可以随时在手机上审查，而您从手机启动的会话会在您回到办公桌时等着您。
 
 在应用程序中打开会话以检查进度、回答 Claude 的问题或将其引导到新的方向。您也可以告诉 Claude [监视拉取请求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests)并在 CI 失败或审查评论到达时修复它们。要连接 GitHub 并设置您的环境，请按照[云快速入门](https://code.claude.com/docs/zh-CN/web-quickstart.md)进行操作，并查看[在云中使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 了解云会话可以执行的所有操作。
 

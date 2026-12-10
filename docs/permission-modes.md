@@ -54,7 +54,7 @@ Claude Code 也不会自动批准被标记为 `could not fully check your permis
 | :- | :- | :- | :- |
 | 亲自回应权限提示 | 手动模式：`claude --permission-mode default` | 无 | 敏感工作、不熟悉的代码 |
 | 在本地迭代，减少提示，且不使用分类器 | 手动模式加上处于[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 Bash 沙箱：`claude --permission-mode default`，然后运行 `/sandbox` 并选择自动允许 | 内置 Bash 沙箱，适用于 macOS、Linux 和 WSL2 | 拒绝规则仍然适用，指定了命令的询问规则（例如 `Bash(git push *)`）仍会提示。[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#auto-allow-mode)介绍了其他可能触发提示的命令。若要改为通过设置文件启用沙箱，请将 [`sandbox.enabled`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-enabled) 和 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设为 `true` |
-| 在进行任何更改之前先探索 | `claude --permission-mode plan` | 无 | 在您[批准计划](#review-and-approve-a-plan)之前，Claude Code 会阻止编辑 |
+| 在进行任何更改之前先探索 | `claude --permission-mode plan` | 无 | 请参阅[审阅并批准计划](#review-and-approve-a-plan) |
 | 在自动模式下免干预工作 | `claude --permission-mode auto`，即 v2.1.283 或更高版本的[内置起始权限模式](#which-mode-a-session-starts-in) | 无；沙箱或容器可提供纵深防御 | 需要[受支持的模型](#eliminate-prompts-with-auto-mode)，并且您的组织可以[关闭自动模式](#eliminate-prompts-with-auto-mode) |
 | 在 CI 中使用精确的允许列表运行 | `claude -p "run the test suite" --permission-mode dontAsk --allowedTools "Bash(npm test)" "Read"` | 除 CI 运行器所提供的隔离外无需其他隔离 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)会忽略来自设置文件的 `dontAsk` |
 | 在容器内完全无人值守地运行 | `claude -p "<prompt>" --dangerously-skip-permissions` | 必需：容器、虚拟机或[沙箱运行时](https://code.claude.com/docs/zh-CN/sandbox-environments.md#sandbox-runtime)；在 Linux 和 macOS 上，请以[非 root 用户](#skip-all-checks-with-bypasspermissions-mode)身份运行 | 云端会话会忽略来自设置文件的此模式。在此 `-p` 运行中，[本来仍会触发提示的少数调用](#skip-all-checks-with-bypasspermissions-mode)会改为直接被拒绝，而不会提示 |
@@ -210,7 +210,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 > | Auto | `auto` |
 > | Bypass permissions | `bypassPermissions` |
 >
-> **作为默认值**：要固定对话启动的权限模式，请在您的 VS Code 用户设置中将 `claudeCode.initialPermissionMode` 设置为 `default`、`manual`、`acceptEdits`、`plan` 或 `bypassPermissions`。该设置不接受 `auto`；要以 Auto 启动，请将其保留未设置并从模式指示器中选择**Auto**一次，如下面的第 2 项所述。扩展在以下第一个适用的中启动每个新对话：
+> **作为默认值**：要固定对话启动的权限模式，请在您的 VS Code [用户或远程设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#permission-and-context-settings)中将 `claudeCode.initialPermissionMode` 设置为 `default`、`manual`、`acceptEdits`、`plan` 或 `bypassPermissions`。该设置不接受 `auto`；要以 Auto 启动，请将其保留未设置并从模式指示器中选择**Auto**一次，如下面的第 2 项所述。扩展在以下第一个适用的中启动每个新对话：
 >
 > 1. `claudeCode.initialPermissionMode`
 > 2. 您从模式指示器最后选择的模式，如果它是 Manual、Accept edits 或 Auto。选择 Plan 或 Bypass permissions 仅适用于该对话
@@ -225,7 +225,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 >
 > Bypass permissions 需要扩展设置中的**Allow dangerously skip permissions**切换。没有它，权限模式不会出现在指示器中，来自第 1 或第 3 项的 `bypassPermissions` 值以 Manual 启动对话。来自任何项的 Auto 同样在自动模式不可用时以 Manual 启动对话。
 >
-> 有关扩展特定的详细信息，请参阅 [VS Code 指南](https://code.claude.com/docs/zh-CN/vs-code.md)。
+> 有关扩展特定的详细信息，请参阅 [VS Code 指南](https://code.claude.com/docs/zh-CN/vs-code-guide.md#switch-permission-modes)。
 
 > [tab] JetBrains
 >
@@ -291,7 +291,7 @@ claude --permission-mode acceptEdits
 
 ## 使用计划模式在编辑前进行分析
 
-计划模式让 Claude 研究并提出更改方案，但不实际执行更改。Claude 会读取文件、运行 shell 命令进行探索并编写计划，但不会编辑您的源代码。除了在[可使用绕过权限](#skip-all-checks-with-bypasspermissions-mode)的交互式终端会话中之外，在您批准计划之前，编辑操作始终处于阻止状态。
+计划模式让 Claude 在开始工作之前先研究并提出更改方案。Claude 会读取文件、运行 shell 命令进行探索并编写计划。在您批准编辑或计划之前，通过 Claude 文件工具进行的编辑通常会被阻止，但规划期间运行的 shell 命令可能会更改您的文件。
 
 规划期间 shell 命令的处理方式取决于会话，以下情况中第一个匹配的情况适用：
 
@@ -323,7 +323,7 @@ claude --permission-mode plan
 
 ### 将计划模式设为默认
 
-要将计划模式设为项目终端会话的默认模式，请在 `.claude/settings.json` 中将 `defaultMode` 设置为 `plan`，放置方式参见[以其他权限模式启动](#start-in-a-different-mode)下的示例。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)启动的对话不会从项目设置中读取初始权限模式。在该扩展中，请改为在 VS Code 用户设置中将 `claudeCode.initialPermissionMode` 设置为 `plan`。
+要将计划模式设为项目终端会话的默认模式，请在 `.claude/settings.json` 中将 `defaultMode` 设置为 `plan`，放置方式参见[以其他权限模式启动](#start-in-a-different-mode)下的示例。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)启动的对话不会从项目设置中读取初始权限模式。在该扩展中，请改为在 VS Code [用户设置或远程设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#permission-and-context-settings)中将 `claudeCode.initialPermissionMode` 设置为 `plan`。
 
 ## 使用自动模式消除权限提示
 
@@ -798,6 +798,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
   * 在未使用 `--restricted` 启动的会话中，项目[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#storage-location)目录（例如 `~/.claude/projects/<project>/memory/`）中的 markdown 文件
   * 在未使用 `--restricted` 启动的会话中，[子代理记忆](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory)目录（例如 `.claude/agent-memory/`）中的 markdown 文件
 * 使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/plugins/mods/create#change-a-mod-with-claude) 加载的目录，因为当文件发生更改时，Claude Code 会从该目录重新加载并运行 mod 的代码
+* 从本地市场[就地加载](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)的已启用插件的文件夹，或者当您在该文件夹内启动 Claude Code 时该插件的[组件](https://code.claude.com/docs/zh-CN/plugins/components.md)。当 `plan` 模式将受保护路径写入路由到分类器时，对该插件文件的编辑可能会改为提示您。需要 Claude Code v2.1.339 或更高版本
 * `~/.claude/dev-mods/`，或 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 所指向目录中的 `dev-mods/`，Claude 会将[为您编写的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#ask-claude-for-a-mod) 保存在此处
 
 受保护的文件包括以下内容：
@@ -994,7 +995,9 @@ Claude Code 对关键路径移除的处理取决于您的权限模式：
 * **`bypassPermissions`**：终端提示没有时间限制，VS Code 聊天面板会询问您
 * **`auto`**：由[分类器](#eliminate-prompts-with-auto-mode)决定，适用于终端、VS Code 聊天面板、`-p` 运行和 Agent SDK 会话
 
-请在启动 Claude Code 的环境中设置它，例如您的 shell 或 SDK 的 `env` 选项，而不是在 Claude Code 设置文件中设置。对于聊天面板，请将其添加到 VS Code 自身用户 `settings.json` 中的 [`claudeCode.environmentVariables`](https://code.claude.com/docs/zh-CN/vs-code#extension-settings)，然后开始新的对话：
+请在启动 Claude Code 的环境中设置它，例如您的 shell 或 SDK 的 `env` 选项，而不是在 Claude Code 设置文件中设置。
+
+对于聊天面板，请将该变量添加到 VS Code 自身用户 `settings.json` 中的 [`claudeCode.environmentVariables`](https://code.claude.com/docs/zh-CN/vs-code-settings#extension-settings)，然后开始新的对话：
 
 ```json theme={null}
 {

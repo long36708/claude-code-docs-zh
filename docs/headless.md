@@ -124,6 +124,12 @@ bare 模式还会限制会话运行期间发生的事情：
 
 如果 `claude -p` 或 Agent SDK 会话的工作目录在会话进行中被删除，会话会继续运行。当某个轮次在目录缺失时开始，Claude Code 会在 `stream-json` 输出中发出 [警告消息](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#sdkinformationalmessage)，并且 shell 命令会失败，直到该目录重新存在。
 
+### 如果沙箱中的命令找不到您的凭据
+
+启用 [Bash 沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 后，`aws` 或使用 SSH 签名的 `git commit` 等命令可能会在 `claude -p` 运行中失败。在 Claude Code v2.1.341 或更高版本中，沙箱 [默认隐藏常见的凭据位置](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)。如果 [在沙箱外重试该命令](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch) 需要批准而无人在场给予批准，则该重试会被拒绝。
+
+要让任何沙箱中的命令读取 `~/.aws` 等位置，请在运行脚本的机器上，将其添加到 `~/.claude/settings.json` 中的 [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)。某些工具需要不同的条目，并且您的组织可能会锁定此设置。请参阅 [命令提示您未登录](https://code.claude.com/docs/zh-CN/sandboxing.md#a-command-says-you-aren’t-logged-in)。
+
 ## 示例
 
 这些示例突出了常见的 CLI 模式。对于命名文件（如 `auth.py` 或 `build-error.txt`）的命令，请替换为您自己项目中的文件。在 CI 或其他脚本环境中，添加 [`--bare`](#start-faster-with-bare-mode)，以便 Claude Code 启动时不加载您的 hook、自动记忆或 `CLAUDE.md`。

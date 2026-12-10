@@ -208,7 +208,7 @@ Remote Control 会话处于活动状态后，您可以通过以下几种方式�
 
 VS Code 扩展和 Desktop 应用也有自动连接开关：
 
-* **VS Code 扩展**：[命令菜单](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box) Settings 部分中的 **Enable Remote Control for all sessions**。
+* **VS Code 扩展**：[命令菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu) Settings 部分中的 **Enable Remote Control for all sessions**。
 * **Desktop 应用**：**Settings > Code** 或 **Settings > Claude Code** 中的 **Connect new sessions to Remote Control**。请参阅[控制哪些会话显示在您的其他设备上](https://code.claude.com/docs/zh-CN/desktop.md#control-which-sessions-appear-on-your-other-devices)。
 
 如果要改为通过设置开启自动连接，请将 [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) 设为 `true`。对于终端会话，结果取决于您在何处设置该键：

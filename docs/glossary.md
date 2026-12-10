@@ -24,19 +24,19 @@
 
 ### Agentic coding
 
-一种工作流程，其中 AI 可以自主读取文件、运行命令和进行更改，而您可以观看、重定向或离开，与只能用文本响应的基于聊天的助手相反，您必须自己应用这些响应。Claude Code 是 agentic 的，因为它拥有允许它采取行动而不仅仅是建议的[工具](#tool)。
+一种工作流程，其中 AI 可以自主读取文件、运行命令和进行更改，而您可以观看、调整方向或离开，与只能用文本响应、需要您自己应用这些响应的基于聊天的助手相反。Claude Code 是 agentic 的，因为它拥有允许它采取行动而不仅仅是建议的[工具](#tool)。
 
 了解更多：[Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md)
 
 ### Agentic harness
 
-将语言模型转变为能力强大的编码代理的工具、上下文管理和执行环境。Claude Code 是 harness；Claude 是其中的模型。Harness 提供文件访问、shell 执行、权限控制、内存加载以及链接操作的循环。
+将语言模型转变为能力强大的编码代理的工具、上下文管理和执行环境。Claude Code 是 harness；Claude 是其中的模型。Harness 提供文件访问、shell 执行、权限控制、记忆加载以及链接操作的循环。
 
 了解更多：[Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md)
 
 ### Agentic loop
 
-Claude 为每个任务所经历的循环：收集上下文、采取行动、验证结果并重复直到完成。每个工具使用都会返回信息，为下一步提供信息。您可以随时中断循环进行重定向。大多数扩展点，包括 [hooks](#hook)、[skills](#skill) 和 [MCP](#mcp-model-context-protocol)，都插入到此循环的特定阶段。
+Claude 为每个任务所经历的循环：收集上下文、采取行动、验证结果并重复直到完成。每个工具使用都会返回信息，为下一步提供信息。您可以随时中断循环以调整方向。大多数扩展点，包括 [hooks](#hook)、[skills](#skill) 和 [MCP](#mcp-model-context-protocol)，都插入到此循环的特定阶段。
 
 了解更多：[Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#the-agentic-loop)
 
@@ -143,7 +143,7 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Dispatch
 
-一个电话启动的任务路由器，当您从 Claude 移动应用发送编码任务时，在 Desktop 应用中生成 Claude Code 会话。您的提示词自动路由到正确的工具。正在停用，不向新用户开放。
+一个由手机发起的任务路由器，当您从 Claude 移动应用发送编码任务时，在 Desktop 应用中生成 Claude Code 会话。您的提示词自动路由到正确的工具。正在停用，不向新用户开放。
 
 了解更多：[来自 Dispatch 的会话](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)
 
@@ -187,7 +187,7 @@ Hook 配置有三个级别：
 
 ### Managed settings
 
-由 IT 或 DevOps 在组织范围内强制执行的设置，通过管理员控制台从 Anthropic 的服务器交付，或部署到 `~/.claude` 之外的操作系统级路径。用户和项目设置无法覆盖托管设置。服务器管理的交付适用于[符合条件的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)；请参阅[安全考虑](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。使用此功能可实现安全策略、合规要求或跨一个群体的标准化工具。
+由 IT 或 DevOps 在组织范围内强制执行的设置，通过管理员控制台从 Anthropic 的服务器交付，或部署到 `~/.claude` 之外的操作系统级路径。用户和项目设置无法覆盖托管设置。服务器管理的交付适用于[符合条件的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)；请参阅[安全考虑](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。使用此功能可实现安全策略、合规要求或跨所有设备的标准化工具。
 
 了解更多：[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) · [设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)
 
@@ -213,7 +213,7 @@ Hook 配置有三个级别：
 
 ### Non-interactive mode
 
-一种执行单个提示并退出而不进行对话会话的模式，使用 `-p` 或 `--print` 调用。用于 CI、脚本和管道。该运行仍然保存为可恢复的会话，除非您传递 `--no-session-persistence`。[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 是 Python 和 TypeScript 等效项。以前称为 headless mode。
+一种执行单个提示并退出而不显示交互式提示的模式，使用 `-p` 或 `--print` 调用。用于 CI、脚本和管道。该运行仍然保存为可恢复的会话，除非您传递 `--no-session-persistence`。[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 是 Python 和 TypeScript 等效项。以前称为 headless mode。
 
 了解更多：[以编程方式运行 Claude Code](https://code.claude.com/docs/zh-CN/headless.md)
 
@@ -243,7 +243,7 @@ Hook 配置有三个级别：
 
 ### Plan mode
 
-一种 [permission mode](#permission-mode)，其中 Claude 研究并提议更改而不编辑您的源文件。它可以读取、搜索和运行探索命令，然后在触及任何内容之前提出批准计划。使用 `/plan` 或按 `Shift+Tab` 进入 plan mode。
+一种 [permission mode](#permission-mode)，其中 Claude 研究并提议更改。它可以读取、搜索和运行探索命令，然后在开始工作之前提出计划供您批准。使用 `/plan` 或按 `Shift+Tab` 进入 plan mode。
 
 了解更多：[使用 plan mode 分析后再编辑](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
 
@@ -323,7 +323,7 @@ Skills 是自定义命令的推荐后继。`.claude/commands/deploy.md` 处的�
 
 ### System prompt
 
-Claude Code 在每个请求之前发送给您的对话的指令，涵盖 Claude 如何使用工具、安全行为和格式化回复。您可以使用 `--append-system-prompt` 添加到系统提示词或使用 `--system-prompt` 替换它。系统提示词是 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md#how-the-cache-is-organized) 的第一层。
+Claude Code 在每个请求中置于您的对话之前发送的指令，涵盖 Claude 如何使用工具、安全行为和格式化回复。您可以使用 `--append-system-prompt` 添加到系统提示词或使用 `--system-prompt` 替换它。系统提示词是 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md#how-the-cache-is-organized) 的第一层。
 
 您的 [CLAUDE.md](#claude-md) 文件和您的 [output style](#output-style) 的指令不是系统提示词的一部分。Claude Code 在对话中将它们作为 [system reminders](#system-reminder) 传递。
 

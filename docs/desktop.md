@@ -12,15 +12,15 @@
 >
 > 适用于 Intel 和 Apple Silicon 的通用版本
 
-> [card] [下载 Windows 版本](https://claude.ai/claude-code/desktop-download?platform=win-x64\&utm_source=claude_code\&utm_medium=docs)
+> [card] [下载 Windows 版本](https://claude.ai/claude-code/desktop-download?platform=win\&utm_source=claude_code\&utm_medium=docs)
 >
-> 适用于 x64 处理器
+> 适用于 x64 处理器，以及 Windows 11 上的 ARM64
 
 > [card] [获取 Claude for Linux（测试版）](https://code.claude.com/docs/zh-CN/desktop-linux.md)
 >
 > Ubuntu 和 Debian 的 apt 或 .deb
 
-对于 Windows ARM64，请下载 [ARM64 安装程序](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)。在 Linux 上，使用 apt 安装；请参阅 [Claude Desktop on Linux](https://code.claude.com/docs/zh-CN/desktop-linux.md)。
+要在配备 ARM64 处理器的 Windows 10 上安装，请下载 [ARM64 安装程序](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)。在 Linux 上，使用 apt 安装；请参阅 [Claude Desktop on Linux](https://code.claude.com/docs/zh-CN/desktop-linux.md)。
 
 安装后，启动 Claude，登录，然后点击 **Code** 选项卡。有关首次会话的演练，请参阅[快速开始指南](https://code.claude.com/docs/zh-CN/desktop-quickstart.md)。
 
@@ -90,7 +90,7 @@ Claude 回复后，Code 选项卡可能会在空的输入框中以灰色文本�
 | - | - | - |
 | **Manual** | `default` | Claude 在编辑文件或运行命令之前询问。您会看到 diff，可以接受或拒绝每项更改。 |
 | **Accept edits** | `acceptEdits` | Claude 自动接受文件编辑和常见的文件系统命令，如 `mkdir`、`touch` 和 `mv`，但在云端会话之外，运行其他非只读的终端命令之前仍会询问。当您信任文件更改并希望更快迭代时，请使用此选项。 |
-| **Plan** | `plan` | Claude 读取文件并运行命令进行探索，然后提出计划而不编辑您的源代码。适合复杂任务，您想先审查方法。 |
+| **Plan** | `plan` | Claude 读取文件并运行命令进行探索，然后在开始工作之前提出计划。适合复杂任务，您想先审查方法。 |
 | **Auto** | `auto` | Claude 运行时不需要常规提示；在执行 shell 命令和网络请求等操作之前，后台分类器会检查它们是否与您的请求一致。当[自动模式可用](#auto-mode-availability)时出现；没有单独的设置切换。 |
 | **Bypass permissions** | `bypassPermissions` | Claude 运行时不需要权限提示，除了[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)、当 Claude [在外部网站上操作](#browse-external-sites)时的安全分类器，或删除会话等桌面操作（但[归档会话](#work-across-sessions)不在此列）。等同于 CLI 中的 `--dangerously-skip-permissions`。在 Pro、Max 和 Ultra 计划上，请在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"。在 Team 和 Enterprise 计划上没有设置切换，而是由组织策略控制它。仅在沙箱容器或虚拟机中使用。 |
 
@@ -129,13 +129,11 @@ Claude 可以启动开发服务器并在浏览器窗格中打开它以验证其�
 * 直接在浏览器窗格中与运行的应用交互
 * 观看 Claude 验证其自己的更改：它拍摄屏幕截图、检查 DOM、点击元素、填充表单，并修复它发现的问题
 * 从浏览器窗格标题栏中的 **Dev servers** 菜单启动或停止服务器，或一次停止所有服务器
-* 通过浏览器窗格 **⋮** 菜单中的 **Keep cookies**，选择浏览器在您退出应用后是否保留 cookie，这样您就不必在开发期间重新登录
-
-在 SSH 会话中，退出 Desktop 时会丢失该窗格的 cookie。您无法通过 **Keep cookies** 更改这一点。
+* 通过浏览器窗格 **⋯** 菜单中的 **Keep cookies**，选择浏览器在您退出 Desktop 后是否保留 cookie。在 SSH 会话中，无论您选择哪个选项，都会丢失这些 cookie。
 
 Claude 根据您的项目创建初始服务器配置。如果您的应用使用自定义开发命令，编辑 `.claude/launch.json` 以匹配您的设置。有关完整参考，请参阅[配置预览服务器](#configure-preview-servers)。
 
-要清除浏览器保存的数据，请在浏览器窗格的 **⋮** 菜单中选择 **Clear browsing data**。要完全关闭浏览器，请在 **Settings > Code** 或 **Settings > Claude Code** 中关闭 **Browser tools**。
+要清除浏览器保存的数据，请在浏览器窗格的 **⋯** 菜单中选择 **Clear browsing data**。要打开或关闭 **Browser tools**，请前往 **Settings > Code**。
 
 #### 在 SSH 和 WSL 会话中预览 HTML 文件
 
@@ -179,7 +177,7 @@ Claude 根据您的项目创建初始服务器配置。如果您的应用使用�
 
 浏览器窗格是一个选项卡式浏览器，因此您可以在运行的应用旁边打开文档、问题跟踪器或任何其他网站。要打开浏览器，在 macOS 上按 **Cmd+Shift+B** 或在 Windows 上按 **Ctrl+Shift+B**，或[选择 **Browser**](#arrange-your-workspace)。您可以在窗格中登录网站，包括弹出式登录流程，例如 Google OAuth。
 
-您第一次点击聊天中的外部链接时，会出现一个对话框，询问链接是在浏览器窗格中打开还是在您的默认浏览器中打开。要在之后更改您的选择，请使用浏览器窗格 **⋮** 菜单中的 **Open links in built-in browser**。如果该选项不在其中，请在该菜单中打开 **More settings**。在 macOS 上 **Cmd** 点击或在 Windows 上 **Ctrl** 点击会直接在您的默认浏览器中打开链接。
+您第一次点击聊天中的外部链接时，会出现一个对话框，询问链接是在浏览器窗格中打开还是在您的默认浏览器中打开。要在之后更改您的选择，请使用浏览器窗格 **⋯** 菜单中的 **Open links in built-in browser**。如果该选项不在其中，请在该菜单中打开 **More settings**。在 macOS 上 **Cmd** 点击或在 Windows 上 **Ctrl** 点击会直接在您的默认浏览器中打开链接。
 
 Claude 可以使用与[验证您的应用](#preview-your-app)相同的工具读取和交互外部页面，并进行两项额外的安全检查：
 
@@ -243,7 +241,7 @@ Claude 读取您的评论并进行请求的更改，这些更改显示为您可�
 
 ### 监控 Pull Request 状态
 
-要让 Claude 修复失败的检查，或让 GitHub 合并 Pull Request，请打开 **Auto-fix** 或 **Merge when ready**。打开 Pull Request 后，它会连同其 CI 检查状态一起显示在[会话详情面板](#see-session-details)的 **Changes** 卡片中。打开其标题旁边的 **⋮** 菜单：
+要让 Claude 修复失败的检查，或让 GitHub 合并 Pull Request，请打开 **Auto-fix** 或 **Merge when ready**。打开 Pull Request 后，它会连同其 CI 检查状态一起显示在[会话详情面板](#see-session-details)的 **Changes** 卡片中。打开其标题旁边的 **⋯** 菜单：
 
 * **Auto-fix**：在本地会话中，Claude 还会处理除您之外的其他人留下的新审查评论。评论作者必须是仓库所有者、组织成员、协作者或 GitHub App。
 * **Merge when ready**：为该 PR 启用 GitHub 的自动合并。在本地会话中，除非基础分支使用合并队列，否则 Desktop 会请求 squash 合并。
@@ -266,9 +264,9 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 要打开其他窗格，请将鼠标悬停在会话顶部的图标上，查看每个按钮的名称，例如 **Terminal** 或 **Show side panel**。然后按照您所看到的按钮执行相应步骤：
 
 * **Show side panel** 或 **Hide side panel**：如果面板处于隐藏状态，请先显示它，然后从面板的列表或 **+** 菜单中选择一个窗格。
-* **Terminal**、用于 diff 视图的 **Changes**、**Browser** 和 **Files**：点击该窗格的按钮。如果该窗格没有按钮，请从按钮旁的 **⋮** 菜单中选择它。
+* **Terminal**、用于 diff 视图的 **Changes**、**Browser** 和 **Files**：点击该窗格的按钮。如果该窗格没有按钮，请在会话标题后的 **⋯** 菜单中，从 **View options** 里选择它。
 
-要打开 **Background tasks** 或 **Plan**，请在会话有内容可在其中显示后，从侧边面板或 **⋮** 菜单中选择它。
+要打开 **Background tasks** 或 **Plan**，请在会话有内容可在其中显示后，从侧边面板或 **View options** 中选择它。
 
 要在多个屏幕上工作，可以将 diff 或终端等窗格弹出到其自己的窗口中，完成后再停靠回来。Claude 继续在主窗口中工作。
 
@@ -284,7 +282,7 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 #### 隐藏或显示会话详细信息面板
 
-要隐藏或显示该面板，请点击会话标题栏中或标题栏 **⋮** 菜单中的 **Hide session rail** 或 **Show session rail**。如果这两个名称都看不到，请点击标题栏中的 **Activity panel**。如果仍然看不到该面板，请[检查您使用的是哪种 Code 选项卡布局](#check-which-layout-you-have)。
+要隐藏或显示该面板，请点击会话标题栏中的 **Hide session rail** 或 **Show session rail**，或在标题栏 **⋯** 菜单的 **View options** 下点击它们。如果标题栏显示的是 **Activity panel** 按钮，请点击该按钮。如果仍然看不到该面板，请[检查您使用的是哪种 Code 选项卡布局](#check-which-layout-you-have)。
 
 如果在 mod 的[背景](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#put-a-backdrop-behind-the-conversation)显示时面板消失，请点击 **Show session rail** 或 **Activity panel** 将其恢复。
 
@@ -318,7 +316,7 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 #### 在文件窗格中保存编辑
 
-默认情况下，您在文件窗格中的编辑会自动保存，因此窗格中不显示 **Save** 按钮。要自行保存编辑，请在窗格的 **⋮** 菜单中取消勾选 **Auto save**。关闭 **Auto save** 后，更改文件后点击 **Save** 来写入您的编辑，或点击 **Cancel** 来撤销编辑。
+默认情况下，您在文件窗格中的编辑会自动保存，因此窗格中不显示 **Save** 按钮。要自行保存编辑，请在窗格的 **⋯** 菜单中取消勾选 **Auto save**。关闭 **Auto save** 后，更改文件后点击 **Save** 来写入您的编辑，或点击 **Cancel** 来撤销编辑。
 
 如果窗格警告文件已在磁盘上更改，请在该警告中选择是用您的编辑覆盖该版本，还是放弃您的编辑。
 
@@ -333,7 +331,9 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 ### 切换视图模式
 
-视图模式控制聊天会话记录中显示的详细程度。要切换视图模式，请从会话标题旁的插入符号打开会话菜单并选择 **Transcript view**，或在 macOS 或 Windows 上按 **Ctrl+O** 循环切换。只有在 Claude 于您正在查看的会话中产生思考后，Thinking 模式才会出现在菜单中。
+视图模式控制聊天会话记录中显示的详细程度。要切换视图模式，请打开会话标题后的 **⋯** 菜单，选择 **Transcript view**，然后选择一种模式。如果菜单中显示的是 **View options**，请选择它，然后在 **Transcript view** 下选择一种模式。
+
+要循环切换模式，请在 macOS 或 Windows 上按 **Ctrl+O**。只有在 Claude 于您正在查看的会话中产生思考后，Thinking 模式才会出现在菜单中。
 
 | 模式 | 显示内容 |
 | - | - |
@@ -544,13 +544,13 @@ Worktree 默认存储在 `<project-root>/.claude/worktrees/` 中。要改为将�
 * **如果您需要被 Git 忽略的文件（例如 `.env`）**：请在会话被存档之前将它们复制到 worktree 之外的文件夹中。它们不算作更改，因此 Desktop 可能会删除该 worktree
 * **如果 Desktop 询问未提交的更改**：选择 **Archive anyway** 以丢弃它们，或取消并提交它们
 * **如果更改仅为未跟踪的文件**：请在 Claude 于该会话中创建的 Pull Request 合并之前，提交您想保留的文件，因为届时 Desktop 可能会在不询问的情况下删除它们
-* **存在未提交更改的其他任何情况**：worktree 及其更改会保留在磁盘上。对于本地会话，Desktop 会在会话被存档或您最后一次打开它（以较晚者为准）约 30 天后将两者一并删除。要保留这些更改，请从 [**Archived** 选项卡](#organize-and-find-sessions)打开该会话并选择 **Unarchive**
+* **存在未提交更改的其他任何情况**：worktree 及其更改会保留在磁盘上。对于本地会话，Desktop 会在会话被存档或您最后一次打开它（以较晚者为准）约 30 天后将两者一并删除。要保留这些更改，请从您的[已存档会话](#organize-and-find-sessions)中打开该会话并选择 **Unarchive**
 
 ### 整理和查找会话
 
 您可以通过侧边栏会话列表中的图标对会话进行分组、排序和查找：
 
-* **当前布局**：将鼠标悬停在会话列表中的标题上以显示 **Group and sort** 图标，然后点击它。要查找已存档的会话，请选择菜单最后一行的 **View all**，然后打开 **Archived** 选项卡。
+* **当前布局**：将鼠标悬停在会话列表中的标题上以显示 **Group and sort** 图标，然后点击它。要查找已存档的会话，请选择菜单最后一行的 **View all**，然后打开 **Archived** 选项卡。如果您没有看到 **Archived** 选项卡，请打开 **Active** 菜单并选择 **Archived**。
 * **[早期布局](#check-which-layout-you-have)**：**Filter** 图标无需悬停即会显示。点击它可使用 **Group by** 或 **Sort by** 排列列表。要显示已存档的会话，请选择 **Status**，然后选择 **Archived**。
 
 要重命名会话，请打开该会话并点击标题栏中的会话标题。
@@ -622,7 +622,7 @@ Claude Code 在跨会话时应用三项安全行为：
 
 ### 在另一个使用入口继续
 
-要在其他地方继续会话，请通过会话标题旁边的下拉箭头或侧边栏中该会话所在的行打开会话菜单：
+要在其他地方继续会话，请打开会话标题后面或侧边栏中该会话所在行上的 **⋯** 菜单：
 
 * 选择 **Continue in cloud** 可启动一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，您的对话会以摘要形式带过去。在您确认之前，对话框会说明您的文件是否也会一并移动，以及云端会话就绪后此会话是否会被存档。通过 [SSH](#ssh-sessions) 或在 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 中运行的会话无法以这种方式移动。
 * 选择 **Open in**，然后选择已安装的编辑器或文件管理器，即可在该应用中打开该会话的文件夹
@@ -747,7 +747,7 @@ Claude 自动检测你的开发服务器设置并将配置存储在启动会话�
 
 启用 `autoVerify` 时，Claude 在编辑文件后自动验证代码更改。它拍摄屏幕截图、检查错误并在完成响应之前确认更改有效。
 
-自动验证默认开启。可通过在 `.claude/launch.json` 中添加 `"autoVerify": false` 来按项目禁用它，或在 Browser 窗格的 **⋮** 菜单中关闭 **Auto-verify changes**。如果该选项不在其中，请在该菜单中打开 **More settings**。
+自动验证默认开启。可通过在 `.claude/launch.json` 中添加 `"autoVerify": false` 来按项目禁用它，或在 Browser 窗格的 **⋯** 菜单中关闭 **Auto-verify changes**。如果该选项不在其中，请在该菜单中打开 **More settings**。
 
 ```json theme={null}
 {

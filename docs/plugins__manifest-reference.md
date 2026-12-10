@@ -560,7 +560,7 @@ Claude Code 为 plugin 组件提供三个路径变量。在[每个变量解析�
 
 `${CLAUDE_PLUGIN_ROOT}` 在 plugin 更新时改变，因此不要在那里写入状态。有关根目录移动的位置和旧目录何时被清理，参见[加载页面](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
 
-默认情况下，当您从最后一个安装它的地方卸载 plugin 时，Claude Code 会删除 `${CLAUDE_PLUGIN_DATA}` 目录。有关 `--keep-data` 和其他保留它的情况，参见 [plugin 卸载](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
+默认情况下，当您从 plugin 仅剩的最后一个安装位置卸载它时，Claude Code 会删除 `${CLAUDE_PLUGIN_DATA}` 目录。有关 `--keep-data` 和其他保留它的情况，参见 [plugin 卸载](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
 
 ### 每个变量解析的位置
 

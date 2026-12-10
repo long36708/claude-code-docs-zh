@@ -278,7 +278,7 @@ claude plugin init my-tool
 
 ### `userConfig` 对话框从不出现
 
-您的插件的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/components#user-configuration) 选项的对话框是通过会话中的 `/plugin` 安装的一部分。使用 `--plugin-dir` 加载不会显示它，`claude plugin install` 在 shell 中也不会。加载插件后，在会话中运行 `/plugin configure <plugin-name>` 以打开它。请参阅[`userConfig` 对话框从不出现](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#the-userconfig-dialog-never-appears)。
+当您使用 `--plugin-dir` 加载插件或在 shell 中运行 `claude plugin install` 时，插件的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/components#user-configuration) 选项对话框不会打开。加载插件后，在会话中运行 `/plugin configure <plugin-name>` 以打开该对话框。请参阅[`userConfig` 对话框的故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#the-userconfig-dialog-never-appears)。
 
 ### 检查插件是否改变了 Claude 的行为
 

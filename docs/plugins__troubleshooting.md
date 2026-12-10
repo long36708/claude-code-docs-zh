@@ -127,7 +127,7 @@ claude
 您在会话中运行了 `/plugin install`，Claude Code 报告它没有该名称的市场。以下这些形式的命令都可能出现此消息：
 
 * **`/plugin install <plugin>@<name>`**：安装行，通常是某人发送给您的，命名了您未添加的市场。本条目的其余部分涵盖了查找和添加它。
-* **`/plugin install <git address>`，例如 `owner/repo`**：在 Claude 空闲时[键入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)，并省略 `https://` 地址中的任何用户名。如果您粘贴整个命令或从历史记录中调出该命令，就会看到此消息。在 v2.1.337 之前，键入该命令时也会看到此消息。对于这些版本，请参阅 [添加市场并在一个命令中安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。
+* **`/plugin install <git address>`，例如 `owner/repo`**：在 Claude 空闲时[键入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)，并省略 `https://` 地址中的任何用户名。在 v2.1.337 之前，键入该命令时也会看到此消息。对于这些版本，请参阅 [添加市场并在一个命令中安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。
 * **`/plugin install <path>`**：指定插件名称，并[使用 `--marketplace` 传递路径](https://code.claude.com/docs/zh-CN/plugins/install#add-a-marketplace-and-install-in-one-command)。
 
 如果名称以 `claudeai-` 开头，市场托管在 claude.ai 上，您可以从 shell 中使用 `claude plugin marketplace add --claudeai <name>` 按名称添加它。请参阅 [从 claude.ai 添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)。
@@ -665,8 +665,6 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 
 `/plugin` 中的安装摘要以 `Run /reload-plugins to apply.` 结尾，而不是 `Plugin is now active.`。同时，输入框上方可能会出现 `Plugins changed. Run /reload-plugins to activate.` 通知。
 
-Claude Code 在安装期间没有激活插件，要么是因为激活它会 [使提示缓存失效](https://code.claude.com/docs/zh-CN/prompt-caching.md#enabling-or-disabling-a-plugin)，要么是因为激活尝试失败。
-
 您不需要键入命令。面板关闭，Claude Code 为您运行 `/reload-plugins`，或将其排队直到流式传输的响应完成。
 
 阅读该重新加载打印的内容：
@@ -1049,9 +1047,11 @@ skill 从插件根目录的 `skills/` 加载，command 从插件根目录的 `co
 
 安装时是否询问这些值取决于运行安装的位置：
 
-* **在会话中运行 `/plugin install <plugin>`，或使用 `/plugin` 中的 Discover 选项卡**：对话框是此交互式安装的一部分
-* **VS Code 扩展的 Manage plugins 对话框**：安装插件后，会以表单形式询问标记为 `required` 且没有 `default` 值的未设置选项。要设置其他选项，请点击插件所在行上的齿轮图标。在 v2.1.285 之前，在此处安装不会显示选项表单，因此请在终端会话中使用 `/plugin configure <plugin>@<marketplace>` 设置这些值
+* **在会话中运行 `/plugin install <plugin>`，或使用 `/plugin` 中的 Discover 选项卡**：当标记为 `required` 的选项没有 `default` 值且尚未设置时，会打开对话框
+* **VS Code 扩展的 Manage plugins 对话框**：安装插件后，会以表单形式询问标记为 `required` 且没有 `default` 值的未设置选项。要设置其他选项，请[打开插件的选项表单](https://code.claude.com/docs/zh-CN/plugins/install.md#configure-a-plugin-in-vs-code)。在 v2.1.285 之前，在此处安装不会显示选项表单，因此请在终端会话中使用 `/plugin configure <plugin>@<marketplace>` 设置这些值
 * **在 shell 中运行 `claude plugin install`**：从不提示输入 `userConfig` 值。它会保存您传递的任何 `--config KEY=VALUE` 值，当仍有选项未设置时，它会打印 `N userConfig options not yet set — run /plugin configure <plugin>@<marketplace> in Claude Code, or pass --config KEY=VALUE.` 当任何未设置的选项为必需项时，`not yet set` 后面会跟上 `(M required)`。
+
+#### 设置 `userConfig` 值
 
 如果您从 shell 安装，请使用 `--config` 传递值，每个选项一个标志：
 

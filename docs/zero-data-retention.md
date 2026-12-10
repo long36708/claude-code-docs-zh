@@ -33,7 +33,7 @@ ZDR 涵盖 Claude for Enterprise 上的 Claude Code 推理。
 
 ### 将 Claude Code 流量路由到您的 ZDR 组织
 
-ZDR 适用于向启用了 ZDR 的组织进行身份验证的请求。如果开发人员使用个人账户或来自不同组织的 API 密钥登录 Claude Code，这些会话不受保护。要求开发人员的 claude.ai 登录属于您的 ZDR 组织，请部署 `forceLoginMethod` 和 `forceLoginOrgUUID` 托管设置；请参阅[限制登录到您的组织](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)，其中也解释了这些密钥如何处理 Claude Console 登录。
+ZDR 适用于向启用了 ZDR 的组织进行身份验证的请求。如果开发人员使用个人账户或来自不同组织的 API 密钥登录 Claude Code，这些会话不受保护。要求开发人员的 claude.ai 登录属于您的 ZDR 组织，请部署 `forceLoginMethod` 和 `forceLoginOrgUUID` 托管设置；请参阅[限制登录到您的组织](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)，其中也解释了这些键如何处理 Claude Console 登录。
 
 ### ZDR 涵盖的内容
 

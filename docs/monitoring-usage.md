@@ -159,7 +159,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 以下环境变量控制指标和事件中包含哪些属性以管理基数：
 
-| 环境变量 | 描述 | 默认值 | 禁用示例 |
+| 环境变量 | 描述 | 默认值 | 覆盖默认值的值 |
 | - | - | - | - |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | 在指标和事件中包含 session.id 和云端会话的 ccr.session.id 属性 | `true` | `false` |
 | `OTEL_METRICS_INCLUDE_VERSION` | 在指标和事件中包含 app.version 属性 | `false` | `true` |
@@ -254,7 +254,7 @@ claude_code.interaction
 
 在 Agent SDK 和 `claude -p` 会话中，当在环境中设置 `TRACEPARENT` 时，`claude_code.interaction` 本身成为调用者跨度的子级。
 
-当 `PreToolUse` 钩子[延迟工具调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)时，Claude Code 保存延迟它的转向的跟踪上下文。当您恢复会话并且工具重新运行时，工具的跨度加入该较早转向的跟踪作为转向的 `claude_code.interaction` 跨度的子级。
+当 `PreToolUse` 钩子[延迟工具调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)时，Claude Code 保存延迟它的轮次的跟踪上下文。当您恢复会话并且工具重新运行时，工具的跨度加入该较早轮次的跟踪作为该轮次的 `claude_code.interaction` 跨度的子级。
 
 #### 跨度属性
 
@@ -268,7 +268,7 @@ claude_code.interaction
 | `user_prompt_length` | 提示长度（字符） | |
 | `interaction.sequence` | 交互的 1 基计数器，按 Claude Code 进程而不是按会话计数，如 [`event.sequence`](#event-correlation-attributes) 所述 | |
 | `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none`。需要 Claude Code v2.1.268 或更高版本 | |
-| `interaction.duration_ms` | 转向的挂钟持续时间 | |
+| `interaction.duration_ms` | 轮次的挂钟持续时间 | |
 
 **`claude_code.llm_request`**
 
@@ -604,7 +604,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)（包括 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道会话）在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，而不是在用户的设备上运行，因此设备上的托管设置文件或 shell 配置文件不会配置其遥测。对于在 Anthropic 托管环境中的会话，本部分介绍了在何处设置遥测变量、如何使收集器可从环境访问，以及如何在导出的数据中区分云会话和 Claude Tag 会话。
 
-要从这些会话导出遥测，请使用与[管理员配置](#administrator-configuration)示例相同的密钥，在以下两个位置之一中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量：
+要从这些会话导出遥测，请使用与[管理员配置](#administrator-configuration)示例相同的键，在以下两个位置之一中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量：
 
 * **服务器管理的设置**：将它们添加到您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 `env` 块中。Claude Code 在启动时会在[服务器管理的设置适用](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)的任何地方获取这些设置，这包括您用户的机器和除 Claude Tag 频道会话外的云会话。Claude Tag 会话不会接收您的服务器管理的设置，因此此路由不会配置它们。
 * **环境的变量**：将它们添加到云环境的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，以仅配置在该环境中运行的会话。这是到达 Claude Tag 会话的路由。
@@ -620,7 +620,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 ### 将遥测属性分配给云会话
 
-默认情况下，来自云会话的指标和事件携带[标准属性](#standard-attributes)，包括 `session.id`、`ccr.session.id` 和 `organization.id`，因此您可以按会话或组织进行筛选，无需额外配置。`ccr.session.id` 值是会话的 `CLAUDE_CODE_REMOTE_SESSION_ID`。要将其转换为会话的成绩单 URL，请参阅[将输出链接回会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#link-output-back-to-the-session)。
+默认情况下，来自云会话的指标和事件携带[标准属性](#standard-attributes)，包括 `session.id`、`ccr.session.id` 和 `organization.id`，因此您可以按会话或组织进行筛选，无需额外配置。`ccr.session.id` 值是会话的 `CLAUDE_CODE_REMOTE_SESSION_ID`。要将其转换为会话记录 URL，请参阅[将输出链接回会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#link-output-back-to-the-session)。
 
 要区分不同的云端会话，请按 `ccr.session.id`（而不是 `session.id`）进行分组或筛选。
 
@@ -1121,7 +1121,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 
 要查看被拒绝的工具调用，请查询 [`tool_decision`](#tool-decision-event) 事件，这些事件会显示调用被拒绝，但并不总是显示是哪项检查拒绝了它。
 
-此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下[情况](#safety-event-categories)：
+此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下这类[情况](#safety-event-categories)：
 
 * 某项检查拒绝了工具调用或要求显示权限提示，[无安全事件的调用](#calls-without-a-safety-event)除外
 * [沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)拒绝了某个连接或请求
@@ -1200,7 +1200,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 
 要查找因无人能回答[无类别的提示](#prompts-with-no-category)而被拒绝的调用，请查找报告 `"reject"`、`source` 为 `"config"`，且没有任何安全事件与其共享 `tool_use_id` 的 [`tool_decision`](#tool-decision-event) 事件。此类拒绝发生在既没有 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 也没有 `--permission-prompts none` 的 `-p` 运行中。
 
-对于以下调用，请检查 `tool_decision` 事件，因为除了在调用运行后发送的 [`"sandbox_network"`、`"sandbox_other"` 或 `"hook_review"` 事件](#safety-event-categories)之外，它们没有安全事件：
+对于以下这类调用，请检查 `tool_decision` 事件，因为除了在调用运行后发送的 [`"sandbox_network"`、`"sandbox_other"` 或 `"hook_review"` 事件](#safety-event-categories)之外，它们没有安全事件：
 
 * 在无类别的提示中被批准的调用
 * 在仅由 `PreToolUse` hook 要求的提示中，由 `canUseTool` 回调或 `--permission-prompt-tool` 工具批准的调用
@@ -1318,7 +1318,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `marketplace.name`：安装插件所用的市场（如已知）。在与 `plugin.name` 相同的条件下脱敏为 `"third-party"`
 * `plugin.version`：插件清单中的版本。仅当名称未脱敏且清单声明了版本时才包含
 * `plugin.scope`：插件的来源类别：`"official"`、`"community"`、`"org"`、`"user-local"` 或 `"default-bundle"`
-* `enabled_via`：插件的启用方式：`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"` 或 `"user-install"`。`"admin-install"` 值表示该插件在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) 中，或在新版布局的 **Plugins** 或 **Marketplaces** 页面中被设置为必需或自动安装。在 v2.1.246 之前，Claude Code 将这些插件报告为 `"user-install"` 或 `"seed-mount"`
+* `enabled_via`：插件的启用方式：`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"` 或 `"user-install"`。`"admin-install"` 值表示该插件在 [**Organization settings**](https://claude.ai/admin-settings/skills?tab=inventory) 中被设置为必需或自动安装。在 v2.1.246 之前，Claude Code 将这些插件报告为 `"user-install"` 或 `"seed-mount"`
 * `plugin_id_hash`：插件名称和市场的确定性哈希值，仅发送到您配置的导出器。可让您在不记录名称的情况下统计整个设备群中加载的不同第三方插件数量。对于[从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，Claude Code 会将插件名称与 claude.ai 为该插件报告的市场名称一起进行哈希，若无则与 `synced` 一起哈希。在 v2.1.246 之前，Claude Code 在哈希中不使用 claude.ai 报告的市场名称
 * `has_hooks`：插件是否通过 [hook 配置](https://code.claude.com/docs/zh-CN/plugins/components.md#hooks)或作为 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#how-a-mod-works) 提供 hook
 * `has_mcp`：插件是否提供 MCP 服务器
@@ -1802,7 +1802,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 | `files_past_cutoff` 大于零 | 清理未能删除超过保留期的文件，或发现了过期的已同步 skill 和插件文件夹。请结合 `error_count` 解读 |
 | 没有事件 | 本身并不代表失败 |
 
-按预期工作的机器也可能因以下原因没有事件：
+按预期工作的机器也可能因以下这类原因没有事件：
 
 * **没有人启动 Claude Code**：不会运行清理，机器会保留其数据直到下次启动
 * **会话保持打开**：Claude Code 每个会话最多运行一次清理

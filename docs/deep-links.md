@@ -165,7 +165,7 @@ Check recent commits to main and the last successful build.
 
 ## 打开 VS Code 标签页而不是终端
 
-VS Code 扩展在 `vscode://anthropic.claude-code/open` 注册自己的处理程序，它打开一个 Claude Code 编辑器标签页而不是终端窗口。请参阅[从其他工具启动 VS Code 标签页](https://code.claude.com/docs/zh-CN/vs-code.md#launch-a-vs-code-tab-from-other-tools)了解该 URL 的参数。
+VS Code 扩展在 `vscode://anthropic.claude-code/open` 注册自己的处理程序，它打开一个 Claude Code 编辑器标签页而不是终端窗口。请参阅[从其他工具打开 Claude Code 标签页](https://code.claude.com/docs/zh-CN/vs-code-settings.md#launch-a-vs-code-tab-from-other-tools)了解该 URL 的参数。
 
 ## 在 SSH 连接上打开 Claude Desktop 会话
 

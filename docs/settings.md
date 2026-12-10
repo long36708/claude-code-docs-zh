@@ -115,7 +115,7 @@ Claude Code 的系统提示未发布。要给 Claude 常设指令，使用 [`CLA
 
 ### 使用 /config 菜单
 
-在 Claude Code 内运行 `/config` 并打开**配置**选项卡。它列出了一小组个人选项，如主题、编辑器模式和详细输出，而不是每个设置键。选择一个选项来更改它；Claude Code 为您保存它：
+在 Claude Code 内运行 `/config` 并打开 **Config** 选项卡。它列出了一小组个人选项，如主题、编辑器模式和详细输出，而不是每个设置键。选择一个选项来更改它；Claude Code 为您保存它：
 
 * **大多数选项**：`~/.claude/settings.json`
 * **输出样式**：`.claude/settings.local.json`

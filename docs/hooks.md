@@ -98,7 +98,13 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 > ```bash theme={null}
 > #!/bin/bash
 > # .claude/hooks/block-rm.sh
-> COMMAND=$(jq -r '.tool_input.command')
+>
+> # 如果 jq 无法读取输入，则拒绝该工具调用。
+> # 缺失的命令会变为空字符串，因此脚本不做任何决定。
+> COMMAND=$(jq -er '.tool_input.command // ""') || {
+>   echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
 >
 > if echo "$COMMAND" | grep -q 'rm -rf'; then
 >   jq -n '{
@@ -109,7 +115,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >     }
 >   }'
 > else
->   exit 0  # no decision; normal permission flow applies
+>   exit 0  # 无决定；适用正常的权限流程
 > fi
 > ```
 >
@@ -163,7 +169,15 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
-> $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+>
+> # 如果 PowerShell 无法读取输入，则拒绝该工具调用。
+> $callInput = $null
+> try { $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $callInput) {
+>   '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
+>
 > $command = $callInput.tool_input.command
 >
 > if ($command -match 'rm -rf|Remove-Item.*-Recurse') {
@@ -175,7 +189,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >     }
 >   } | ConvertTo-Json
 > } else {
->   exit 0  # no decision; normal permission flow applies
+>   exit 0  # 无决定；适用正常的权限流程
 > }
 > ```
 
@@ -358,7 +372,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 * `mcp__brave-search__.*` 匹配来自名称包含连字符的服务器的所有工具
 * `mcp__.*__write.*` 匹配来自任何服务器的名称以 `write` 开头的任何工具
 
-来自 [插件捆绑的 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 的工具使用包含插件名称的范围服务器段：`mcp__plugin_<plugin-name>_<server-name>__<tool>`。针对裸服务器密钥编写的匹配器永远不会对这些工具触发。对于名为 `my-plugin` 的插件，在密钥 `db` 下捆绑服务器，`query` 工具显示为 `mcp__plugin_my-plugin_db__query`，因此来自该服务器的每个工具的匹配器是 `mcp__plugin_my-plugin_db__.*`。在处理程序的 [`if` 字段](#common-fields) 中使用相同的范围工具名称。请参阅 [插件提供的 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 了解范围名称如何构建。
+来自 [插件捆绑的 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 的工具使用包含插件名称的范围服务器段：`mcp__plugin_<plugin-name>_<server-name>__<tool>`。针对裸服务器键编写的匹配器永远不会对这些工具触发。对于名为 `my-plugin` 的插件，在键 `db` 下捆绑服务器，`query` 工具显示为 `mcp__plugin_my-plugin_db__query`，因此来自该服务器的每个工具的匹配器是 `mcp__plugin_my-plugin_db__.*`。在处理程序的 [`if` 字段](#common-fields) 中使用相同的范围工具名称。请参阅 [插件提供的 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 了解范围名称如何构建。
 
 此示例记录所有内存服务器操作并验证来自任何 MCP 服务器的写入操作：
 
@@ -506,7 +520,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
-| `url` | 是 | 发送 POST 请求的 URL |
+| `url` | 是 | 发送 POST 请求的 URL。如果 [Bash 沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 已开启，请将该 URL 的主机添加到 [`sandbox.network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) |
 | `headers` | 否 | 其他 HTTP 标头作为键值对。值支持使用 `$VAR_NAME` 或 `${VAR_NAME}` 语法的环境变量插值。仅解析 `allowedEnvVars` 中列出的变量 |
 | `allowedEnvVars` | 否 | 可能被插值到标头值中的环境变量名称列表。对未列出变量的引用被替换为空字符串。任何环境变量插值都需要 |
 | `onFailure` | 否 | hook 失败时触发该 hook 的操作是否继续进行：`"continue"` 或 `"block"`。有关 `"block"` 以及不设置该字段时的行为，请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails)。需要 Claude Code v2.1.295 或更高版本 |
@@ -546,7 +560,7 @@ Claude Code 将 hook 的 [JSON 输入](#hook-input-and-output) 作为 POST 请�
 
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
-| `server` | 是 | 配置的 MCP 服务器的名称。对于 [插件捆绑的服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)，这是范围名称 `plugin:<plugin-name>:<server-name>`，如 `plugin:my-plugin:db`，不是裸服务器密钥 |
+| `server` | 是 | 配置的 MCP 服务器的名称。对于 [插件捆绑的服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)，这是范围名称 `plugin:<plugin-name>:<server-name>`，如 `plugin:my-plugin:db`，不是裸服务器键 |
 | `tool` | 是 | 该服务器上要调用的工具的名称 |
 | `input` | 否 | 传递给工具的参数。字符串值支持来自 hook 的 [JSON 输入](#hook-input-and-output) 的 `${path}` 替换，如 `"${tool_input.file_path}"` |
 | `onFailure` | 否 | `"continue"` 或 `"block"`。请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails) |
@@ -857,13 +871,16 @@ Claude 从不看到以 0 退出的 hook 的 stderr。要在 `PreToolUse` 等事�
 * **其他通过 schema 验证的 JSON**：Claude Code 仍读取 [JSON 输出](#json-output)字段。即使 `permissionDecision` 为 `"allow"`，也不会放行操作。在 `Elicitation` 和 `ElicitationResult` 上，以 2 退出的 hook 的 `hookSpecificOutput` 被忽略。
 * **未通过 schema 验证的 JSON**：hook 仍然阻止。Claude Code 使用您的 stderr 作为阻止原因，并在调试日志中记录验证失败。
 
-此脚本通过退出 2 阻止 `rm` 命令，并将所有其他命令留给正常权限流程：
+此脚本通过退出 2 阻止以 `rm` 开头的命令以及任何无法用 `jq` 读取的输入，并将所有其他命令留给正常权限流程：
 
 ```bash theme={null}
 #!/bin/bash
 # 从 stdin 读取 JSON 输入，检查命令
 input=$(cat)
-command=$(jq -r '.tool_input.command' <<<"$input")
+
+# 如果 jq 无法读取输入，则以 2 退出。
+# 缺失的命令会变为空字符串，因此脚本不做任何决策。
+command=$(jq -er '.tool_input.command // ""' <<<"$input") || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if [[ "$command" == rm* ]]; then
   echo "Blocked: rm commands are not allowed" >&2
@@ -3572,11 +3589,17 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 
 当 Claude Code 无法确定目标的规范名称时（例如只有您的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)知道的自定义模型 ID），它会运行所有 PreModelSwitch hook，而不考虑匹配器。因此，执行阻止的 hook 应检查其输入中的 `to_model`，而不是仅依赖匹配器。
 
-将匹配器写成精确名称、以 `|` 分隔的列表（例如 `claude-opus-4-6|claude-opus-5`）或正则表达式（例如 `.*opus.*`）。此示例使用精确名称匹配器，同时检查 hook 输入中的 `to_model`，因此它会以退出码 2 退出来拒绝切换到 Opus 4.6，并放行其他任何目标：
+请使用以下形式之一编写匹配器：
+
+* 精确名称
+* 以 `|` 分隔的列表，例如 `claude-opus-4-6|claude-opus-5`
+* 正则表达式，例如 `.*opus.*`
+
+此示例使用精确名称匹配器，同时检查 hook 输入中的 `to_model`，因此它会通过以退出码 2 退出来拒绝切换到包含 `opus-4-6` 的模型 ID：
 
 > [tab] macOS/Linux
 >
-> 该命令使用 `jq` 检查 `to_model`：
+> 该命令使用 `jq` 读取 `to_model`，如果 `jq` 无法读取输入，则阻止切换：
 >
 > ```json theme={null}
 > {
@@ -3587,7 +3610,7 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "jq -e '.to_model | test(\"opus-4-6\")' > /dev/null && { echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2; }; exit 0"
+>             "command": "TO_MODEL=$(jq -er '.to_model // \"\"') || { echo \"Blocked: can't read hook input\" >&2; exit 2; }; case \"$TO_MODEL\" in *opus-4-6*) echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2;; esac"
 >           }
 >         ]
 >       }
@@ -3628,7 +3651,14 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 > 将此脚本保存到项目中的 `.claude/hooks/block-opus-46.ps1`：
 >
 > ```powershell theme={null}
-> $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+> # 如果 PowerShell 无法读取输入，则以 2 退出。
+> $hookInput = $null
+> try { $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $hookInput) {
+>   [Console]::Error.WriteLine("Blocked: can't read hook input")
+>   exit 2
+> }
+>
 > if ($hookInput.to_model -match 'opus-4-6') {
 >   [Console]::Error.WriteLine('Opus 4.6 is retired for this project. Use a newer model.')
 >   exit 2
@@ -3903,14 +3933,20 @@ Elicitation hook 可以代替用户回答请求、拒绝或取消请求，或将
 
 当多个 hook 匹配同一请求时，其中一个的拒绝会覆盖另一个的 `accept` 或 `cancel`。
 
-此脚本拒绝 URL 模式的请求，并将表单请求交给对话框处理：
+此脚本会拒绝 URL 模式的请求以及任何它无法读取的请求，并将表单请求留给对话框处理：
 
 ```bash theme={null}
 #!/bin/bash
-if [ "$(jq -r '.mode')" = "url" ]; then
+# 如果 jq 无法读取输入，则以 2 退出。
+# 缺失的 mode 会变为空字符串，因此脚本会将请求留给对话框处理。
+MODE=$(jq -er '.mode // ""') || exit 2
+
+if [ "$MODE" = "url" ]; then
   exit 2
 fi
 ```
+
+使用此脚本之前，请先安装 `jq`。没有它，该脚本会拒绝收到的每个请求。
 
 用户和服务器都看不到您的 hook 拒绝的原因，因为 Claude Code 不会显示您的 stderr 或 `reason`。
 
@@ -4165,7 +4201,7 @@ fi
 | `prompt` | 是 | 要发送给 LLM 的提示文本。使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符。如果 `$ARGUMENTS` 不存在，输入 JSON 被追加到提示 |
 | `model` | 否 | 用于评估的模型。默认为 Claude Code 用于[后台功能](https://code.claude.com/docs/zh-CN/model-config.md#environment-variables)的模型 |
 | `timeout` | 否 | 超时（秒）。默认值：30 |
-| `continueOnBlock` | 否 | 在适用的事件上，`true` 将 `ok: false` 原因反馈给 Claude 并继续而不是结束转轮。默认值：`false`。有关每个事件的行为，请参阅[响应架构](#response-schema) |
+| `continueOnBlock` | 否 | 在适用的事件上，`true` 将 `ok: false` 原因反馈给 Claude 并继续而不是结束轮次。默认值：`false`。有关每个事件的行为，请参阅[响应架构](#response-schema) |
 
 ### 响应架构
 
@@ -4183,15 +4219,15 @@ LLM 必须使用包含以下内容的 JSON 响应：
 | :- | :- |
 | `ok` | 为 `true` 时，Claude Code 会像没有此 hook 时一样处理该操作，因此权限提示仍然适用。对于 `false`，请参阅下面的每个事件行为 |
 | `reason` | 当 `ok` 为 `false` 时必需 |
-| `impossible` | 可选。当模型判断条件永远无法满足时，模型使用 `ok: false` 返回它。在 `Stop` 和 `SubagentStop` 上，Claude Code 随后让转轮结束而不是反馈原因。代理 hooks 和其他事件忽略它 |
+| `impossible` | 可选。当模型判断条件永远无法满足时，模型使用 `ok: false` 返回它。在 `Stop` 和 `SubagentStop` 上，Claude Code 随后让轮次结束而不是反馈原因。代理 hooks 和其他事件忽略它 |
 
 `ok: false` 时发生的情况取决于事件：
 
 * `Stop` 和 `SubagentStop`：原因被反馈给 Claude，轮次继续。如果响应还设置了 `impossible: true`，Claude Code 则允许停止，轮次结束
 * `PreToolUse`：工具调用被拒绝；默认情况下轮次结束，拒绝原因在聊天中显示为警告行。设置 `continueOnBlock: true` 以改为将原因返回给 Claude 作为工具错误，以便它可以调整并继续，等同于命令 hook 的 `permissionDecision: "deny"`
-* `PostToolUse`：默认情况下转轮结束，原因在聊天中显示为警告行。设置 `continueOnBlock: true` 以将原因反馈给 Claude 并继续转轮
-* `PostToolBatch`、`UserPromptSubmit` 和 `UserPromptExpansion`：转轮结束，原因显示为警告行。这些事件在 `decision: "block"` 上结束转轮，无论 `continue` 如何
-* `PostToolUseFailure` 和 `TaskCreated`：原因作为工具错误返回给 Claude，转轮继续，无论 `continueOnBlock` 如何
+* `PostToolUse`：默认情况下轮次结束，原因在聊天中显示为警告行。设置 `continueOnBlock: true` 以将原因反馈给 Claude 并继续该轮次
+* `PostToolBatch`、`UserPromptSubmit` 和 `UserPromptExpansion`：轮次结束，原因显示为警告行。这些事件在 `decision: "block"` 上结束轮次，无论 `continue` 如何
+* `PostToolUseFailure` 和 `TaskCreated`：原因作为工具错误返回给 Claude，轮次继续，无论 `continueOnBlock` 如何
 * 在 `TaskUpdate` 调用上触发的 `TaskCompleted`：Claude 将原因作为工具结果接收，轮次继续，无论 `continueOnBlock` 如何
 * `TeammateIdle`，以及在队友轮次结束时触发的 `TaskCompleted`：默认情况下队友进入空闲状态，原因显示在其会话记录中。设置 `continueOnBlock: true` 以将原因发送给队友并使其继续工作
 * `PermissionRequest`：`ok: false` 不会拒绝该请求。要从 hook 拒绝批准，请使用[命令 hook](#command-hook-fields)，返回 `hookSpecificOutput.decision.behavior: "deny"`

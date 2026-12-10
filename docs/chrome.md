@@ -6,7 +6,7 @@
 
 > 将 Claude Code 连接到 Chrome 浏览器，以测试网络应用、使用控制台日志进行调试、自动填充表单以及从网页中提取数据。
 
-Claude Code 与 [Claude in Chrome 浏览器扩展程序](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) 集成，为您提供从 CLI 或 [VS Code 扩展程序](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome) 进行浏览器自动化的功能。构建您的代码，然后在浏览器中测试和调试，无需切换上下文。
+Claude Code 与 [Claude in Chrome 浏览器扩展程序](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) 集成，为您提供从 CLI 或 [VS Code 扩展程序](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome) 进行浏览器自动化的功能。构建您的代码，然后在浏览器中测试和调试，无需切换上下文。
 
 Claude 为浏览器任务打开新标签页，并共享您浏览器的登录状态，因此它可以访问您已登录的任何网站。浏览器操作在实时可见的 Chrome 窗口中运行。当 Claude 遇到登录页面或 CAPTCHA 时，它会暂停并要求您手动处理。
 
@@ -78,11 +78,9 @@ type "hooks", and tell me what results appear
 
 如果 Claude Code 在执行浏览器操作前请求权限，请批准。该对话框以 `Claude in Chrome wants to` 开头，并提供在本次会话中允许该站点上所有操作的选项。Claude 会打开一个新标签页并开始执行任务。
 
-随时运行 `/chrome` 可检查连接状态、管理权限、重新连接扩展程序，或选择要使用的已连接浏览器。
+随时运行 `/chrome` 可检查连接状态、管理权限、重新连接扩展程序，或选择要使用的已连接浏览器。对于 VS Code，请参阅 [VS Code 中的浏览器自动化](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)。
 
 如果连接了多个浏览器，您可以选择 Claude 使用哪一个。如果在您做出选择之前就开始了浏览器操作，Claude 会提示您选择一个。如需之后切换浏览器，请运行 `/chrome` 并选择其他浏览器。即使有其他浏览器连接，Claude 也会继续使用您选择的浏览器。
-
-对于 VS Code，请参阅 [VS Code 中的浏览器自动化](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome)。
 
 ### 在 Claude 询问时安装扩展程序
 
@@ -101,7 +99,7 @@ type "hooks", and tell me what results appear
 
 ### 默认启用 Chrome
 
-如需无需每次传递 `--chrome` 即可连接 Chrome，请在 CLI 会话中运行 `/chrome` 并选择默认启用 Chrome 的选项。在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome)中，在输入框中输入 `/chrome` 并打开**默认启用**开关。CLI 和 VS Code 共享同一个设置。
+如需无需每次传递 `--chrome` 即可连接 Chrome，请在 CLI 会话中运行 `/chrome` 并选择默认启用 Chrome 的选项。在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)中，在输入框中输入 `/chrome` 并打开**默认启用**开关。CLI 和 VS Code 共享同一个设置。
 
 启用该设置并使用 Claude Code v2.1.287 或更高版本时，每个 VS Code 会话都会在启动时连接到您的浏览器，因此 Claude 无需您输入 `@browser` 即可使用浏览器。在更早的版本中，或者关闭该设置时，VS Code 会话会在您输入 `@browser` 时连接。
 
@@ -109,7 +107,7 @@ Chrome 未运行时，Claude Code 会正常启动。
 
 > [!NOTE]
 >
-> 默认启用 Chrome 会增加上下文使用量，因为浏览器工具及其说明会始终被加载。如果您注意到上下文消耗增加，请关闭该设置，仅在需要时连接：在 CLI 中使用 `--chrome`，或在 VS Code 输入框中输入 [`@browser`](https://code.claude.com/docs/zh-CN/vs-code#automate-browser-tasks-with-chrome)。
+> 默认启用 Chrome 会增加上下文使用量，因为浏览器工具及其说明会始终被加载。如果您注意到上下文消耗增加，请关闭该设置，仅在需要时连接：在 CLI 中使用 `--chrome`，或在 VS Code 输入框中输入 [`@browser`](https://code.claude.com/docs/zh-CN/vs-code-guide#automate-browser-tasks-with-chrome)。
 
 如需在保持该设置开启的同时启动单个不使用 Chrome 的 CLI 会话，请在终端中运行 [`claude --no-chrome`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)。
 
@@ -349,7 +347,7 @@ Chrome 扩展程序的 service worker 在长时间会话期间可能会进入空
 ## 另请参阅
 
 * [计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)：当任务无法在浏览器中完成时控制本机 macOS 应用
-* [在 VS Code 中使用 Claude Code](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome)：VS Code 扩展程序中的浏览器自动化
+* [在 VS Code 中使用 Claude Code](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)：VS Code 扩展程序中的浏览器自动化
 * [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md)：命令行标志，包括 `--chrome`
 * [常见工作流](https://code.claude.com/docs/zh-CN/common-workflows.md)：更多使用 Claude Code 的方式
 * [数据和隐私](https://code.claude.com/docs/zh-CN/data-usage.md)：Claude Code 如何处理您的数据

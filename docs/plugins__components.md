@@ -580,11 +580,13 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
     "api_url": {
       "type": "string",
       "title": "API URL",
+      "required": true,
       "description": "Base URL of your team's API"
     },
     "api_token": {
       "type": "string",
       "title": "API token",
+      "required": true,
       "description": "Token for your team's API",
       "sensitive": true
     }
@@ -594,15 +596,14 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 ### 配置对话框何时出现
 
-对话框是交互式 `/plugin` 界面的一部分。当用户执行以下任何操作时，它为任何尚未设置的选项打开：
+当用户在会话中执行以下任一操作时，配置对话框会打开：
 
-* 在 `/plugin` 中安装插件
-* 在会话内运行 `/plugin install <plugin>@<marketplace>`
-* 从 `/plugin` 中的 **Installed** 标签启用插件
+* 使用 `/plugin` 或 `/plugin install` 安装插件，且某个标记为 `required` 的选项没有 `default` 值并且尚未设置
+* 从 `/plugin` 中的 **Installed** 标签启用插件，且有任何选项尚未设置
 
 要在任何时间打开相同的对话框，用户运行 `/plugin configure <plugin>@<marketplace>`。
 
-用户从 VS Code 扩展的[管理插件对话框](https://code.claude.com/docs/zh-CN/vs-code.md#install-plugins)安装插件后，会出现一个表单，要求用户提供标记为 `required` 且没有 `default` 值的未设置选项。
+用户从 VS Code 扩展的[插件对话框](https://code.claude.com/docs/zh-CN/plugins/install.md#configure-a-plugin-in-vs-code)安装插件后，会出现一个表单，要求用户提供标记为 `required` 且没有 `default` 值的未设置选项。
 
 `claude plugin install` shell 命令从不提示 `userConfig` 值。要从 shell 设置值，在安装时将每个值作为 `--config KEY=VALUE` 传递，或之后将 JSON 对象管道传输到 [`claude plugin configure --values-stdin`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-configure)。
 

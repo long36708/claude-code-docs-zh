@@ -69,6 +69,7 @@
 | [`copyFullResponse`](#copyfullresponse) | 使 [`/copy`](https://code.claude.com/docs/zh-CN/commands) 复制完整回复而不显示选择器 | 全局配置设置 | Global config |
 | [`copyOnSelect`](#copyonselect) | 在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md#use-the-mouse)和 Agent 视图中关闭对鼠标所选文本的自动复制 | 全局配置设置 | Global config |
 | [`crossSessionInbound`](#crosssessioninbound) | 选择 Claude Code 是投递[来自您其他会话的消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)、仅显示通知而不投递，还是拒绝这些消息 | Agent、会话与 worktree | Any file |
+| [`customHeadersHelper`](#customheadershelper) | 使用您自己的命令为[网关](https://code.claude.com/docs/zh-CN/llm-gateway)生成轮换的 HTTP 请求头 | 身份验证与提供商 | User or managed |
 | [`defaultShell`](#defaultshell) | 选择由 Bash 还是 PowerShell 运行您以 [`!` 前缀](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)输入的 shell 命令 | 界面与终端 | Any file |
 | [`defaultToAgentsView`](#defaulttoagentsview) | 不带参数运行 `claude` 时打开 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)而非新对话 | 全局配置设置 | Global config |
 | [`deniedMcpServers`](#deniedmcpservers) | 按 URL、命令或名称阻止特定的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | MCP | Any file |
@@ -190,6 +191,7 @@
 | [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs) | 将自定义命名的 AWS 密钥变量关联为一个凭据，以便[重新签名](https://code.claude.com/docs/zh-CN/sandboxing.md#re-sign-aws-requests) | 沙箱设置 | User or managed |
 | [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) | 在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#mask-environment-variables)内取消设置或掩码处理某个环境变量 | 沙箱设置 | Any file |
 | [`sandbox.credentials.files`](#sandbox-credentials-files) | 在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#mask-credential-files)内阻止或掩码处理对凭据文件的读取 | 沙箱设置 | Any file |
+| [`sandbox.credentials.preset`](#sandbox-credentials-preset) | 选择[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#protect-credentials)是否隐藏 `~/.ssh` 和 `~/.aws` 等常见凭据位置 | 沙箱设置 | User or managed |
 | [`sandbox.credentials.sigv4`](#sandbox-credentials-sigv4) | 选择流式、预签名或 [SigV4A AWS 请求](https://code.claude.com/docs/zh-CN/sandboxing.md#re-sign-aws-requests)是失败还是直接放行 | 沙箱设置 | User or managed |
 | [`sandbox.enabled`](#sandbox-enabled) | 在 macOS、Linux 和 WSL2 上开启 [Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#get-started) | 沙箱设置 | Any file |
 | [`sandbox.enableWeakerNestedSandbox`](#sandbox-enableweakernestedsandbox) | 在非特权容器内运行 Linux [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) | 沙箱设置 | Any file |
@@ -198,7 +200,7 @@
 | [`sandbox.failIfUnavailable`](#sandbox-failifunavailable) | 当[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)无法启动时拒绝启动，而不是在无沙箱的情况下运行；Anthropic 托管的环境除外 | 沙箱设置 | Any file |
 | [`sandbox.filesystem`](#sandbox-filesystem) | 控制[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)的命令可以读取和写入哪些路径 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | 仅接受来自[托管设置](https://code.claude.com/docs/zh-CN/sandboxing.md#keep-developers-from-widening-the-policy)的 `allowRead` 条目 | 沙箱设置 | Managed |
-| [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | 在 [`denyRead`](#sandbox-filesystem-denyread) 阻止的区域内重新开放读取 | 沙箱设置 | Any file |
+| [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | 在 [`denyRead`](#sandbox-filesystem-denyread) 阻止的区域或默认隐藏的区域内重新开放读取 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.allowWrite`](#sandbox-filesystem-allowwrite) | 添加[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令可以写入的路径 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) | 阻止[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令读取特定路径 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.denyWrite`](#sandbox-filesystem-denywrite) | 阻止[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令写入特定路径 | 沙箱设置 | Any file |
@@ -1154,7 +1156,7 @@ Claude Code 自身的部分文件仍可写入，例如计划文件、[草稿区]
 * **类型**：字符串，取值之一：
   * `"default"`：Claude Code 无需询问即可执行工作目录内的文件读取以及[其他一些操作](https://code.claude.com/docs/zh-CN/permission-modes.md#available-modes)
   * `"acceptEdits"`：Claude Code 还会无需询问即执行文件编辑和常见的文件系统命令，例如 `mkdir` 和 `mv`
-  * `"plan"`：Claude Code 会进行读取和规划，但在您批准计划之前阻止编辑
+  * `"plan"`：Claude Code 会进行读取和规划；有关规划期间会运行哪些操作，请参阅[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
   * `"auto"`：Claude Code 运行时不会出现常规提示；在 shell 命令和网络请求等操作运行之前，后台分类器会检查这些操作是否与您的请求一致
   * `"dontAsk"`：Claude Code 自动拒绝所有原本会发出提示的调用，不过您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准[其中部分调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。工作目录内的文件读取、其他无需批准的操作以及预先批准的工具仍会运行，但从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)进行的读取除外
   * `"bypassPermissions"`：Claude Code 无需询问即执行所有操作
@@ -1295,7 +1297,7 @@ no approval surface in this session; permission request denied automatically
 * **类型**：包含 `enabled`、`failIfUnavailable`、`autoAllowBashIfSandboxed`、`excludedCommands`、`allowUnsandboxedCommands`、`enableWeakerNestedSandbox`、`enableWeakerNetworkIsolation`、`allowAppleEvents`、`allowNestedUserNamespaces`、`bwrapPath`、`socatPath`、`ignoreViolations` 和 `ripgrep` 的对象，外加 `filesystem`、`network` 和 `credentials` 对象
 * **默认值**：未设置，因此 Claude Code 在没有沙箱的情况下运行命令
 
-以下配置启用沙箱，对沙箱化命令跳过权限提示，在沙箱外运行 `docker`，开放两个额外的写入路径，隐藏您的 AWS 凭据文件，并预先允许 GitHub 和 npm：
+以下示例启用沙箱，对沙箱化命令跳过权限提示，在沙箱外运行 `docker`，开放两个额外的写入路径，隐藏您的 PostgreSQL 密码文件，并预先允许 GitHub 和 npm：
 
 ```json settings.json theme={null}
 {
@@ -1305,7 +1307,7 @@ no approval surface in this session; permission request denied automatically
     "excludedCommands": ["docker *"],
     "filesystem": {
       "allowWrite": ["/tmp/build", "~/.kube"],
-      "denyRead": ["~/.aws/credentials"]
+      "denyRead": ["~/.pgpass"]
     },
     "network": {
       "allowedDomains": ["github.com", "*.npmjs.org"]
@@ -1449,20 +1451,22 @@ no approval surface in this session; permission request denied automatically
 
 ### `sandbox.filesystem`
 
-控制沙箱化命令可以读取和写入哪些路径。默认情况下，它们可以写入工作目录、每用户临时目录，以及您通过 `--add-dir`、`/add-dir` 或 `permissions.additionalDirectories` 添加的目录，并可以读取文件系统的其余部分，包括凭据文件。使用四个路径列表来放宽或收窄这些范围，或使用 `disabled` 关闭文件系统层。有关默认边界，请参阅[文件系统隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)。
+控制沙箱化命令可以读取和写入哪些路径。默认情况下，它们可以写入工作目录、每用户临时目录，以及您通过 `--add-dir`、`/add-dir` 或 `permissions.additionalDirectories` 添加的目录。它们可以读取文件系统的大部分内容，包括未被[默认隐藏](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)的凭据文件。
+
+使用四个路径列表来放宽或收窄上述范围，或使用 `disabled` 关闭文件系统层。有关默认边界，请参阅[文件系统隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：包含 `allowWrite`、`denyWrite`、`denyRead` 和 `allowRead` 数组，以及 `allowManagedReadPathsOnly` 和 `disabled` 布尔值的对象
 * **默认值**：未设置，因此适用默认的读写边界
 
-以下配置允许沙箱化命令写入构建目录和您的 kubeconfig，并隐藏您的 AWS 凭据文件：
+以下示例允许沙箱化命令写入构建目录和您的 kubeconfig，并隐藏您的 PostgreSQL 密码文件：
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "filesystem": {
       "allowWrite": ["/tmp/build", "~/.kube"],
-      "denyRead": ["~/.aws/credentials"]
+      "denyRead": ["~/.pgpass"]
     }
   }
 }
@@ -1575,13 +1579,13 @@ Claude Code 会在会话加载的所有设置作用域之间合并条目，并�
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：路径字符串数组，使用[沙箱路径前缀](#sandbox-path-prefixes)
-* **默认值**：未设置，因此沙箱化命令保留[默认读取权限](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)，其中包括 `~/.aws/credentials` 等凭据文件
+* **默认值**：未设置，因此沙箱化命令保留[默认读取权限](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)，其中不包括[常见凭据位置](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "filesystem": {
-      "denyRead": ["~/.aws/credentials"]
+      "denyRead": ["~/.pgpass"]
     }
   }
 }
@@ -1591,9 +1595,11 @@ Claude Code 会在会话加载的所有设置作用域之间合并条目，并�
 
 ### `sandbox.filesystem.allowRead`
 
-在 [`denyRead`](#sandbox-filesystem-denyread) 阻止的区域内重新开放特定路径的读取权限，以构建仅限工作区的读取访问。精确或通配符 `denyRead` 条目在更宽泛的 `allowRead` 中仍保持阻止，如[重叠表](https://code.claude.com/docs/zh-CN/sandboxing.md#configure-sandboxing)所示。当 `~/**/.env` 等通配符 `denyRead` 条目匹配某个目录时，Claude Code 也会阻止读取其内容。在 v2.1.236 之前的 macOS 上，只要更宽泛的 `allowRead` 条目覆盖了通配符 `denyRead` 条目匹配的路径，Claude Code 就会重新开放这些路径，并使被匹配目录的内容保持可读。
+在 [`denyRead`](#sandbox-filesystem-denyread) 阻止的区域或[默认隐藏](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)的区域内，重新开放特定路径的读取，例如用于构建仅限工作区的读取权限。如[重叠表](https://code.claude.com/docs/zh-CN/sandboxing.md#configure-sandboxing)所示，在更宽泛的 `allowRead` 内部，精确或通配符形式的 `denyRead` 条目仍保持阻止。
 
-* **作用域**：[`Any file`](#scopes)，[对项目设置和本地设置有限制](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+当 `~/**/.env` 等通配符 `denyRead` 条目匹配某个目录时，Claude Code 也会阻止读取该目录的内容。在 v2.1.236 之前，在 macOS 上，只要有更宽泛的 `allowRead` 条目覆盖，Claude Code 就会重新开放通配符 `denyRead` 条目所匹配的路径，并使被匹配目录的内容保持可读。
+
+* **作用域**：[`Any file`](#scopes)，但[对项目设置和本地设置有限制](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)。在项目设置或本地设置中，Claude Code 会忽略针对[默认隐藏](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)的凭据位置或其中路径的条目。
 * **类型**：路径字符串数组，使用[沙箱路径前缀](#sandbox-path-prefixes)
 * **默认值**：未设置
 
@@ -1614,7 +1620,7 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
-仅采用来自托管设置的 [`allowRead`](#sandbox-filesystem-allowread) 条目。Claude Code 仍会合并会话加载的每个设置作用域中的 `denyRead` 条目。
+仅采用来自托管设置的 [`allowRead`](#sandbox-filesystem-allowread) 条目。Claude Code 仍会合并来自会话加载的每个设置作用域的 `denyRead` 条目。如果您的组织设置了 Claude Desktop 的 [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) 策略，Desktop 会在[其传递给 Claude Code 的设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)中开启此键。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：布尔值
@@ -1642,7 +1648,7 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 
 跳过文件系统隔离，同时保留网络隔离。沙箱化命令将获得对主机文件系统不受限制的读写权限。
 
-* **作用域**：[`User or managed`](#scopes)。当托管设置配置了任何 `sandbox.filesystem` 内容，或列出了带有 `"mode": "deny"` 的 `sandbox.credentials.files` 条目时，只有托管设置可以设置它。
+* **作用域**：[`User or managed`](#scopes)。当托管设置以任何方式配置了 `sandbox.filesystem`，或列出了带有 `"mode": "deny"` 的 `sandbox.credentials.files` 条目，或将 [`sandbox.credentials.preset`](#sandbox-credentials-preset) 设置为 `"standard"` 时，只有托管设置可以设置它。
 * **类型**：布尔值
   * `true`：Claude Code 跳过文件系统隔离并保留网络隔离
   * `false`：文件系统隔离保持启用
@@ -1664,7 +1670,7 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 }
 ```
 
-关闭该层后，Claude Code 不会强制执行 `denyRead` 或 `credentials.files` 的 `deny` 条目，而 `credentials.envVars` 条目和已应用的 `mask` 条目仍然有效。有关可以设置它的完整来源列表以及关闭隔离后的变化，请参阅[禁用文件系统隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#disable-filesystem-isolation)。
+关闭该层后，Claude Code 不会强制执行 `denyRead`、`credentials.files` 的 `deny` 条目或[默认隐藏的位置](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)列表，而 `credentials.envVars` 条目和已应用的 `mask` 条目仍然有效。有关可以设置它的来源以及关闭隔离后的变化，请参阅[禁用文件系统隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#disable-filesystem-isolation)。
 
 ### `sandbox.ignoreViolations`
 
@@ -1828,19 +1834,21 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 
 ### `sandbox.credentials`
 
-声明要[对沙箱化命令进行保护](https://code.claude.com/docs/zh-CN/sandboxing.md#protect-credentials)的凭据文件和环境变量。每个条目指定一个文件 `path` 或变量 `name` 以及一个 `mode`：`deny` 在沙箱内隐藏凭据，`mask` 向沙箱化命令显示一个占位符，同时由[沙箱代理](https://code.claude.com/docs/zh-CN/sandboxing.md#mask-credentials)在出站请求中替换为真实值。Claude Code 仅保护您列出的条目；没有内置的凭据拒绝列表。
+声明要[防止沙箱化命令访问](https://code.claude.com/docs/zh-CN/sandboxing.md#protect-credentials)的凭据文件和环境变量。每个条目指定一个文件 `path` 或变量 `name`，以及一个 `mode`。`deny` 在沙箱内隐藏凭据，`mask` 向沙箱化命令显示占位符，而[沙箱代理](https://code.claude.com/docs/zh-CN/sandboxing.md#mask-credentials)会在出站请求中将其替换为真实值。
 
-* **作用域**：[`Any file`](#scopes)。Claude Code 仅从用户设置、托管设置和 `--settings` 标志中遵循 `mask` 条目、`allowPlaintextInject`、`awsPairs` 和 `sigv4`。
-* **类型**：包含 `files`、`envVars`、`allowPlaintextInject`、`awsPairs` 和 `sigv4` 的对象
-* **默认值**：未设置，因此不保护任何凭据
+Claude Code 还会默认隐藏常见的凭据位置。[`preset`](#sandbox-credentials-preset) 键控制该列表。
 
-以下配置隐藏您的 AWS 凭据文件，并从沙箱化命令中移除 `GITHUB_TOKEN`：
+* **作用域**：[`Any file`](#scopes)。Claude Code 仅采用来自用户设置、托管设置和 `--settings` 标志的 `mask` 条目、`preset`、`allowPlaintextInject`、`awsPairs` 和 `sigv4`。
+* **类型**：对象，包含 `preset`、`files`、`envVars`、`allowPlaintextInject`、`awsPairs` 和 `sigv4`
+* **默认值**：未设置，因此仅保护[默认隐藏的位置](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)
+
+以下示例隐藏您的 PostgreSQL 密码文件，并从沙箱化命令中移除 `GITHUB_TOKEN`：
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "credentials": {
-      "files": [{ "path": "~/.aws/credentials", "mode": "deny" }],
+      "files": [{ "path": "~/.pgpass", "mode": "deny" }],
       "envVars": [{ "name": "GITHUB_TOKEN", "mode": "deny" }]
     }
   }
@@ -1859,22 +1867,46 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 
 适用于 v2.1.191 及更高版本；在 v2.1.221 之前，每个无效条目都会被移除。有关其他按字段处理的托管键，请参阅[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)。
 
+### `sandbox.credentials.preset`
+
+选择沙箱化命令是否可以读取常见凭据位置，例如 `~/.ssh` 和 `~/.aws`。沙箱隔离页面上的[默认隐藏的凭据](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)列出了这些位置。需要 Claude Code v2.1.341 或更高版本。
+
+* **作用域**：[`User or managed`](#scopes)
+* **类型**：字符串
+  * `"standard"`：隐藏这些位置。[`filesystem.allowRead`](#sandbox-filesystem-allowread) 可以重新开放其中之一
+  * `"none"`：使这些位置保持可读
+* **默认值**：`"standard"`。即使您设置了 `"standard"`，[某些 Claude Desktop 会话](https://code.claude.com/docs/zh-CN/sandboxing.md#hidden-credentials-in-claude-desktop)仍会使这些位置保持可读。
+
+以下示例使这些位置保持可读，包括 Claude Code 的登录令牌文件：
+
+```json ~/.claude/settings.json theme={null}
+{
+  "sandbox": {
+    "credentials": {
+      "preset": "none"
+    }
+  }
+}
+```
+
+当托管设置设置为 `"standard"` 时，只有托管设置可以设置 [`filesystem.disabled`](#sandbox-filesystem-disabled)。当 [`filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) 设置开启时，Claude Code 仅采用来自托管设置的 `"none"`。
+
 ### `sandbox.credentials.files`
 
 保护凭据文件或目录免受沙箱化命令访问。使用 `"mode": "deny"` 时，Claude Code 会在沙箱内阻止读取该路径，与 [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) 的读取阻止相同。使用 `"mode": "mask"` 时，Linux 和 WSL2 上的沙箱化命令读取的是该文件的哨兵副本，沙箱代理会在发往该条目 `injectHosts` 的出站请求中替换为真实值；在 macOS 上，该文件在沙箱内则不可读。`"mode": "mask"` 需要 Claude Code v2.1.221 或更高版本。
 
 * **作用域**：[`Any file`](#scopes)。Claude Code 会丢弃来自项目 `.claude/settings.json` 和本地 `.claude/settings.local.json` 的 `mask` 条目。
 * **类型**：对象数组，每个对象包含 `path` 和值为 `"deny"` 或 `"mask"` 的 `mode`，外加可选的[文件掩码字段](#mask-fields-for-files)
-* **默认值**：未设置，因此不保护任何凭据文件
+* **默认值**：未设置
 
-以下配置隐藏您的 AWS 凭据文件并掩码 `gh` 主机文件，仅在发往 `api.github.com` 的请求中替换为真实值：
+以下示例隐藏您的 PostgreSQL 密码文件并遮蔽 `gh` 主机文件，仅在发往 `api.github.com` 的请求中将其替换为真实值：
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "credentials": {
       "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
+        { "path": "~/.pgpass", "mode": "deny" },
         { "path": "~/.config/gh/hosts.yml", "mode": "mask", "injectHosts": ["api.github.com"] }
       ]
     }
@@ -2098,7 +2130,7 @@ Claude Code 会在各设置作用域之间合并数组子键，因此除非适�
 {
   "sandbox": {
     "network": {
-      "allowUnixSockets": ["~/.ssh/agent-socket"]
+      "allowUnixSockets": ["~/.ssh-agent.sock"]
     }
   }
 }
@@ -3650,6 +3682,15 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 设置此键后，[`/goal`](https://code.claude.com/docs/zh-CN/goal) 命令无法运行，因为它依赖于 hook。
 
+#### 让强制启用的插件 hook 更难被编辑
+
+如果您的托管设置强制启用了某个插件，那么当 Claude Code 从[开发者 `~/.claude/plugins` 目录中的副本](https://code.claude.com/docs/zh-CN/plugins/loading#in-place-and-copied-plugins)运行该插件时，开发者可以编辑其 hook。来自远程市场的插件会从该副本运行。要让 hook 更难被编辑，请选择以下设置方式之一：
+
+* **将 hook 移到您设置 `allowManagedHooksOnly` 的托管设置中**：这样它就与这些设置一样难以编辑，不过在该机器上拥有管理员权限的开发者[仍然可以更改](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)这些设置。如果该 hook 运行脚本，请将脚本放在每台机器上只有管理员才能写入的目录中，父目录也须如此。
+* **将 hook 保留在插件中**：在每台机器上，将插件的市场部署到只有管理员才能写入的目录中，父目录也须如此。在托管的 [`extraKnownMarketplaces`](#extraknownmarketplaces) 设置中按绝对路径[声明该目录](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)，并在市场中按相对路径列出该插件，以便 Claude Code 从该位置运行它。
+
+如果您将 hook 保留在需要 [Node.js 包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-runs)的插件中，请自行将这些包安装到市场目录内该插件的文件夹中。如果您还使用 [`strictKnownMarketplaces`](#strictknownmarketplaces) 限制市场，请将该市场目录添加到该列表中，否则 Claude Code 会拒绝注册该市场。
+
 ### `disableAllHooks`
 
 关闭 [hook](https://code.claude.com/docs/zh-CN/hooks.md#disable-or-remove-hooks)、任何自定义[状态栏](https://code.claude.com/docs/zh-CN/statusline.md)以及任何自定义[文件建议](#filesuggestion)命令。可以使用它临时关闭所有这些功能，而无需将它们从设置中删除。
@@ -4016,7 +4057,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 ### `pluginTrustMessage`
 
-在 `/plugin` 详情窗格的插件信任警告中添加您组织自己的文本，例如确认来自您内部市场的插件已经过审查。[从 git 地址安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)的用户会在安装成功后看到您的文本。
+在 `/plugin` 详情窗格的插件信任警告中添加您组织自己的文本，例如确认来自您内部市场的插件已经过审查。在 v2.1.339 或更高版本中，用户[输入 `/plugin install`](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin) 并指定 `name@marketplace` 或 [git 地址](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)时，会在安装成功后看到您的文本。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：字符串
@@ -4512,17 +4553,17 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 }
 ```
 
-[`deniedMcpServers`](#deniedmcpservers) 条目优先，因此同时出现在两个列表中的服务器会被阻止。一旦列表中包含任何 `serverCommand` 条目，stdio 服务器就必须匹配某个 `serverCommand` 条目；一旦列表中包含任何 `serverUrl` 条目，远程服务器就必须匹配某个 `serverUrl` 条目：此时 `serverName` 匹配将不再放行该类服务器。请参阅[基于策略的允许列表和拒绝列表控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
+一旦允许列表中包含任何 `serverCommand` 条目，stdio 服务器就必须匹配某个 `serverCommand` 条目。一旦允许列表中包含任何 `serverUrl` 条目，远程服务器就必须匹配某个 `serverUrl` 条目。请参阅[基于策略的允许列表和拒绝列表控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
 
 ### `allowManagedMcpServersOnly`
 
-使托管允许列表成为唯一生效的允许列表。启用后，Claude Code 仅从托管设置中读取 [`allowedMcpServers`](#allowedmcpservers)，并忽略用户、项目和本地设置中的允许列表；[`deniedMcpServers`](#deniedmcpservers) 仍会从所有设置作用域合并，因此用户仍可为自己阻止服务器。管理员设置此项，可确保用户自己的设置无法扩大托管允许列表所允许的范围。
+使托管允许列表成为唯一生效的允许列表。用户仍可通过其用户设置中的 [`deniedMcpServers`](#deniedmcpservers) 条目阻止服务器。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：Boolean
   * `true`：Claude Code 仅从托管设置中读取 `allowedMcpServers`，并忽略用户、项目和本地设置中的允许列表
   * `false`：所有设置作用域中的允许列表会合并
-* **默认值**：`false`，因此所有设置作用域中的允许列表会合并
+* **默认值**：`false`
 
 此示例将允许列表锁定为托管设置，并仅允许名为 `github` 的服务器：
 
@@ -4539,10 +4580,10 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 ### `deniedMcpServers`
 
-阻止特定的 MCP 服务器。无论匹配的服务器在何处定义，Claude Code 都会拒绝加载，包括插件服务器、通过 `--mcp-config` 传入的服务器、来自 `managed-mcp.json` 的服务器、来自 [`managedMcpServers`](#managedmcpservers) 的服务器，以及[它自行获取](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)的 claude.ai 连接器。进程内的 `type: "sdk"` 服务器不受限制；它们由启动会话的应用注册。
+阻止特定的 MCP 服务器。托管设置或用户设置中的条目会阻止匹配的服务器，无论其在何处定义，但进程内的 `type: "sdk"` 服务器除外。该条目可以阻止来自 `managed-mcp.json` 或 [`managedMcpServers`](#managedmcpservers) 的服务器，以及 [Claude Code 自行获取](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)的 claude.ai 连接器。
 
-* **作用域**：[`Any file`](#scopes)。所有文件中的条目会合并为一个拒绝列表，[`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) 不会改变这一点。将其部署在托管设置中即可强制执行。
-* **类型**：对象数组，每个对象恰好包含一个键：`serverName`（字符串，因此可以使用 claude.ai 连接器的显示名称，例如 `"claude.ai Slack"`）；`serverCommand`（由命令及其参数组成的数组，需完全匹配）；或 `serverUrl`（带 `*` 通配符的 URL 模式）
+* **作用域**：[`Any file`](#scopes)。对于用户添加的服务器，所有文件中的条目会合并为一个拒绝列表。将条目部署在托管设置中即可强制执行。
+* **类型**：对象数组，每个对象恰好包含[一个键](https://code.claude.com/docs/zh-CN/managed-mcp.md#match-servers-by-url-command-or-name)：`serverName`、`serverCommand` 或 `serverUrl`。拒绝列表中的 `serverName` 条目也接受 claude.ai 连接器的显示名称，例如 `"claude.ai Slack"`
 * **默认值**：未设置，因此不阻止任何服务器；空数组同样不阻止任何服务器
 
 ```json settings.json theme={null}
@@ -4553,7 +4594,7 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 }
 ```
 
-拒绝列表优先于 [`allowedMcpServers`](#allowedmcpservers)，因此同时出现在两个列表中的服务器会被阻止。请参阅[基于策略的允许列表和拒绝列表控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
+即使被拒绝的服务器与 [`allowedMcpServers`](#allowedmcpservers) 条目匹配，它仍会保持被阻止状态。请参阅[基于策略的允许列表和拒绝列表控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
 
 ### `desktopMcpServersListScope`
 
@@ -4563,7 +4604,7 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 * **类型**：字符串
   * `"code"`：在本地 Code 标签页会话中应用两个列表
   * `"all"`：在本地 Code 标签页会话中应用两个列表。在 Chat 和 Cowork 中也会应用于 `claude_desktop_config.json` 中的服务器，但不应用于桌面扩展。在 Claude Desktop v7.37095.0 或更高版本中，也会应用于 SSH 会话
-  * `"off"`：仅在本地 Code 标签页会话中应用拒绝列表
+  * `"off"`：在本地 Code 标签页会话中仅应用拒绝列表
 * **默认值**：未设置，视为 `"code"`
 
 如需使用 `"off"`，请在服务器托管设置或 MDM 或操作系统级策略中设置。仅在没有 MDM 或操作系统级策略、且 [HKCU 注册表中没有 Claude Code 值](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)的设备上使用托管设置文件。如果您在其他位置设置，或在任何托管来源中将 [`managedSourcesBehavior`](#managedsourcesbehavior) 设置为 `"merge"`，Claude Desktop 可能会将 `"off"` 读取为 `"all"`。
@@ -5362,6 +5403,39 @@ Claude Code 会缓存该值，并在以下情况下重新运行命令：
 
 与 [`awsAuthRefresh`](#awsauthrefresh) 不同，只要设置了此命令，Claude Code 就会始终运行它，而不会先检查环境凭据。请参阅[高级凭据配置](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#advanced-credential-configuration)。
 
+### `customHeadersHelper`
+
+运行您自己的命令来生成 HTTP 标头，适用于要求在额外标头中携带短期令牌的网关。该命令必须打印一个由字符串值组成的 JSON 对象，例如 `{"X-Workspace-Token": "abc123"}`。从 [Claude Desktop 的配置](https://claude.com/docs/third-party/claude-desktop/configuration)或 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 获取提供商的会话会忽略此项。需要 Claude Code v2.1.341 或更高版本。
+
+Claude Code 会将这些标头添加到模型请求中，包括不发往您网关的请求。如果您在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)中设置此项，这些标头还会随 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway#send-a-short-lived-token-in-an-extra-header) 请求（例如登录）一起发送。其他流量，例如 MCP、WebFetch、插件市场和遥测请求，不会携带这些标头。携带这些标头的请求不会跟随重定向。
+
+* **作用域**：[`User or managed`](#scopes)。如果托管设置设置了 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars)，Claude Code 会忽略托管设置之外的此项。在与 [`forceLoginGatewayUrl`](#forcelogingatewayurl) 相同的托管设置文件或 MDM 策略中设置的命令优先于[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#settings-precedence)。
+* **类型**：字符串，绝对可执行文件路径或一条 shell 命令行
+* **默认值**：未设置
+
+```json settings.json theme={null}
+{
+  "customHeadersHelper": "/usr/local/bin/gateway-headers.sh"
+}
+```
+
+#### `customHeadersHelper` 命令何时重新运行
+
+Claude Code 会缓存这些标头，并在以下情况下为请求重新运行命令：
+
+* 标头已超过五分钟，或超过您通过 [`CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量设置的间隔
+* 标头中的 JSON Web Token (JWT) 将在 30 秒内过期，且命令打印它时剩余时间超过 30 秒
+* 请求以 `401` 或 `403` 失败。如果新标头有所不同，Claude Code 会重新发送该请求一次。
+
+#### `customHeadersHelper` 命令失败时
+
+例如，如果您的命令以非零代码退出、耗时超过 30 秒，或设置了 `Authorization`、`Host`、`x-api-key`、`If-*` 或 `anthropic-*` 标头，则该命令失败。
+
+请求会如何处理取决于命令运行的原因：
+
+* **五分钟后或[您设置的间隔](#when-the-customheadershelper-command-reruns)后的重新运行**：请求沿用之前的标头
+* **首次运行，或因 JWT 即将过期、`401` 或 `403` 而重新运行**：请求在不带该命令所生成标头的情况下发出，`/status` 会显示错误
+
 ### `enforceAnthropicSignIn`
 
 要求在 Anthropic 的 API 上使用 claude.ai 登录，或使用 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 登录。仅当您在 [`forceLoginOrgUUID`](#forceloginorguuid) 或 [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) 中列出了您的组织且未设置 [`policyHelper`](#policyhelper) 时，Enterprise Admin Console 登录才满足此要求。需要 Claude Code v2.1.329 或更高版本。
@@ -5905,7 +5979,7 @@ Claude Code 仅检查值的格式，因此如果该行显示的是 UUID，请将
 | 限制类允许列表 | 从设置了该列表的最高来源整体采用该列表，不添加较低来源中的条目。当最高来源未设置时，从下一个来源整体采用 | [`availableModels`](#availablemodels)、[`allowedMcpServers`](#allowedmcpservers)、[`allowedProviders`](#allowedproviders)、[`strictKnownMarketplaces`](#strictknownmarketplaces)、[`allowedChannelPlugins`](#allowedchannelplugins) 以及 [`fallbackModel`](#fallbackmodel) 链 |
 | 整体采用的值 | 从设置了该值的最高来源整体采用该值，不合并较低来源中的条目或字段。当最高来源未设置时，从下一个来源整体采用 | [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs)、[`sandbox.ripgrep`](#sandbox-ripgrep) |
 | 提供的 MCP 服务器 | 合并所有来源中的服务器名称。当两个来源设置了相同的名称时，应用较高来源的完整条目 | [`managedMcpServers`](#managedmcpservers) |
-| 仅从最高优先级来源读取 | 仅从包含策略键的最高优先级来源读取该键，因此即使最高来源未设置该键，较低来源的值也会被忽略 | [`apiKeyHelper`](#apikeyhelper)、[`awsAuthRefresh`](#awsauthrefresh)、[`awsCredentialExport`](#awscredentialexport)、[`gcpAuthRefresh`](#gcpauthrefresh)、[`otelHeadersHelper`](#otelheadershelper)、`proxyAuthHelper`、[`parentSettingsBehavior`](#parentsettingsbehavior)、[`modelPicker`](#modelpicker)、[`policyHelper`](#policyhelper)、[`permissions.defaultMode`](#permissions-defaultmode) |
+| 仅从最高优先级来源读取 | 仅从包含策略键的最高优先级来源读取该键，因此即使最高来源未设置该键，较低来源的值也会被忽略 | [`apiKeyHelper`](#apikeyhelper)、[`awsAuthRefresh`](#awsauthrefresh)、[`awsCredentialExport`](#awscredentialexport)、[`gcpAuthRefresh`](#gcpauthrefresh)、[`otelHeadersHelper`](#otelheadershelper)、`proxyAuthHelper`、[`parentSettingsBehavior`](#parentsettingsbehavior)、[`modelPicker`](#modelpicker)、[`policyHelper`](#policyhelper)、[`permissions.defaultMode`](#permissions-defaultmode)、`customHeadersHelper`。[`customHeadersHelper` 作用域说明](#customheadershelper)给出了一个例外，适用于与 `forceLoginGatewayUrl` 设置在同一来源中的命令。 |
 | `env` | 在 `"first-wins"` 和 `"merge"` 下均[按变量跨管理员来源合并](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source) | [`env`](#env) |
 | 其他字符串、数字和布尔值 | 从设置了该值的最高来源采用该值 | [`cleanupPeriodDays`](#cleanupperioddays)、[`model`](#model) |
 
@@ -6129,7 +6203,7 @@ Claude Code 会忽略 `settings.json` 中的此键。
 
 ### `claudeInChromeDefaultEnabled`
 
-在每个交互式 CLI 会话启动时开启 [Chrome 集成](https://code.claude.com/docs/zh-CN/chrome.md)，无需每次都传入 `--chrome`。如果您运行 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control)，它为您的某个[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程启动的会话也会遵循此键，`bypassPermissions` 模式除外。在 Claude Code v2.1.287 或更高版本中，此键也适用于 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome)中的会话：请参阅[默认启用 Chrome](https://code.claude.com/docs/zh-CN/chrome.md#enable-chrome-by-default)。
+在每个交互式 CLI 会话启动时开启 [Chrome 集成](https://code.claude.com/docs/zh-CN/chrome.md)，无需每次都传入 `--chrome`。如果您运行 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control)，它为您的某个[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程启动的会话也会遵循此键，`bypassPermissions` 模式除外。在 Claude Code v2.1.287 或更高版本中，此键也适用于 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)中的会话：请参阅[默认启用 Chrome](https://code.claude.com/docs/zh-CN/chrome.md#enable-chrome-by-default)。
 
 当您通过 `/chrome` 将 Chrome 设为默认开启，或回应 [“Claude in Chrome extension detected” 对话框](https://code.claude.com/docs/zh-CN/chrome.md#answer-the-startup-dialog)时，即会设置此键。此项在 `/config` 中显示为 **Claude in Chrome enabled by default**。
 

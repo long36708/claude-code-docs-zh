@@ -67,6 +67,7 @@
 | 消息 | 处理方法 |
 | :- | :- |
 | `GitHub CLI (gh) isn't installed` 或 `GitHub CLI (gh) isn't signed in` | 安装它，在 shell 中运行 `gh auth login`，然后再次运行该命令 |
+| `Claude Code can't find GitHub CLI (gh)`，在[原生 Windows](https://code.claude.com/docs/zh-CN/setup.md#install-on-native-windows) 上 | 如果尚未安装 GitHub CLI，请先安装。退出 Claude Code 以及运行它的终端、编辑器或应用。在新终端中运行 `gh auth login`，然后启动 Claude Code 并再次运行该命令 |
 | `gh couldn't tell me about a pull request here` | 括号中的文字说明了失败的内容。要查看 `gh` 自身的错误，请在 shell 中运行 `gh pr view`。一个原因是您检出的仓库的所有远程都不在 `gh` 已登录的 GitHub 主机上。对于 GitHub Enterprise，请在 shell 中运行 `gh auth login --hostname HOST` |
 | `I can't watch the branch with git alone` | 您检出的仓库的所有远程都不在 `gh` 已登录的 GitHub 主机上。对于 GitHub Enterprise，请在 shell 中运行 `gh auth login --hostname HOST`，然后再次运行该命令。在其他主机上，冒号后面的文字会说明需要修复的内容，例如先推送分支。请参阅[监视其他主机上的分支](https://code.claude.com/docs/zh-CN/ship-command.md#watch-a-branch-on-another-host) |
 

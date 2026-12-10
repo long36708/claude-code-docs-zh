@@ -615,7 +615,7 @@ evals/
 | `regex` | `pattern`, `flags`, `match`, `target` | JavaScript 正则表达式 `pattern` 在目标中找到。设置 `match: not_contains` 以要求缺失或 `match: "count:N"` 以要求恰好 N 个匹配。将大小写不敏感放在 `flags: i` 中；不支持内联 `(?i)` |
 | `tool_used` | `tool`, `input_match`, `min`, `max` | 对 `tool` 的调用数，其 JSON 编码的输入匹配可选的 `input_match` 正则表达式，在 `min`（默认 1）和 `max`（默认无限）之间。要断言工具从未被调用，设置 `min: 0` 和 `max: 0` |
 | `tool_order` | `before`, `after` | 两个工具都被调用，第一个匹配的 `before` 调用先于第一个匹配的 `after` 调用。每个是工具名称或 `{ tool, input_match }` |
-| `file_exists` | `path`, `exists` | Claude 创建的文件匹配 `path` glob，或没有匹配 `exists: false`。仅在运行期间创建的文件计数 |
+| `file_exists` | `path`, `exists` | Claude 创建的某个文件匹配 `path` glob，或在 `exists: false` 时没有任何文件匹配。仅计入运行期间创建的文件 |
 | `llm` | `criteria`, `focus` | 评判模型在至少三次投票中的两次投票 PASS 评分标准。在 `.md` 布局中，文件正文是标准 |
 | `baseline` | `baseline_file`, `criteria` | 评判发现运行至少与 `baseline_file`（用例目录中的 `.jsonl`）处的参考记录一样满足标准 |
 

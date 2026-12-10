@@ -61,7 +61,7 @@ Anthropic 为 Claude Code 发布了两个通用插件市场：[官方](https://g
 你可以在 Claude Code、网络或 GitHub 上搜索 Anthropic 的市场中的插件：
 
 * **在 Claude Code 中，通过浏览**：在交互式会话中运行 `/plugin`。其 **Discover** 选项卡列出了你的市场中的插件。
-* **在 Claude Code 中，按名称**：在会话中运行 `/plugin install <name>`，它会在你的市场中查找该名称。如果插件在其中一个中，其详细信息会在 `/plugin` 面板中打开，在你选择[安装范围](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)并在那里确认之前，不会安装任何内容。如果不在，你会看到 `Plugin "<name>" not found in any marketplace`。
+* **在 Claude Code 中，按名称**：在会话中运行 `/plugin install <name>`，它会在您的市场中查找该名称。如果插件在其中某个市场中，则会在 `/plugin` 面板中[打开其详细信息](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)。如果不在，您会看到 `Plugin "<name>" not found in any marketplace`。
 * **在网络上**：在 [Claude Marketplace](https://claude.com/marketplace/plugins) 上搜索完整目录，它显示安装计数并标记一些插件为 **Anthropic verified**。
 * **在 GitHub 上**：打开市场存储库中的 `.claude-plugin/marketplace.json`，例如 [`anthropics/claude-plugins-official`](https://github.com/anthropics/claude-plugins-official)。该文件就是目录本身。
 

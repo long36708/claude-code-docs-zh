@@ -390,7 +390,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 在以下等情况下，云线程不会加载其仓库的 skill、Agent 或命令：
 
 * **较旧的线程**：如果线程在 2026 年 10 月 1 日之前启动，请让 Claude 启动一个新线程
-* **以点开头的仓库名称**：如果线程的任何仓库具有这样的名称，例如 `.github`，请[将线程作为 Remote Control 会话运行](#run-a-thread-on-your-own-computer)。对于 skill，您也可以[为您的 claude.ai 账户启用它们](#get-skills-plugins-connectors-and-tools-into-threads)。
+* **以点开头的仓库名称**：如果线程在 2026 年 12 月 8 日之前启动，并且除 `.github` 或 `.permissions` 以外的某个仓库名称以点开头，请让 Claude 启动一个新线程
 * **自托管环境**：[将您的 skill、Agent 和命令添加到运行器镜像中](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled)
 
 ### 为线程选择环境

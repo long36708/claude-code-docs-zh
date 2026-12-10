@@ -179,7 +179,7 @@ export function register(on) {
 
 要选择 `ui.render` hook 在哪个渲染位置绘制，请将一个过滤器（称为[匹配器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)）作为第二个参数传递给 `on`。`{ component: 'Pane' }` 仅为窗格运行该 hook。在 hook 中，`e.component` 指明位置名称，`e.surface` 说明哪个应用在绘制，`e.props` 保存该位置自己的数据。对于窗格，`e.requestId` 是您打开它时使用的 `id`。
 
-窗格和条带在 mod 填充之前都是空的。选择一个选项卡，查看每个站点是什么以及如何在其中绘制：
+窗格和条带在 mod 填充之前都是空的。选择一个选项卡，查看它们各自是什么以及如何在其中绘制：
 
 > [tab] 窗格
 >
@@ -203,7 +203,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 
 要更改 Claude Code 绘制的某个部分，请让您的 `ui.render` hook 按此表中的某个渲染位置进行过滤：
 
-| 站点 | 它是什么 |
+| 位置 | 它是什么 |
 | :- | :- |
 | `UserMessage`, `AssistantMessage` | 会话记录中的一条消息 |
 | `ToolUse`, `ToolResult`, `ToolGroup` | 工具调用的行、其结果，以及折叠起来的一组调用 |
@@ -217,7 +217,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 
 选择一个选项卡，查看 hook 如何更改加载指示器的某个细节、替换加载指示器，或保持其不变。这些示例读取由另一个 hook 计数的 `calls` 变量，如[教程 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself) 中所示。
 
-> [tab] Change a detail
+> [tab] 更改细节
 >
 > 要保留 Claude Code 的绘制内容并更改其中一部分，请向 `next` 传递一个更改了 `props` 的事件副本。此 hook 更改加载指示器单词后面的文本：
 >
@@ -234,7 +234,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 > Thinking · tool calls: 2…
 > ```
 
-> [tab] Replace the drawing
+> [tab] 替换绘制内容
 >
 > 要在站点的位置绘制您自己的内容，请返回一棵树，并且不要调用 `next`。此 hook 在加载指示器所在的位置绘制一行文本：
 >
@@ -252,7 +252,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 > Claude has made 2 tool calls
 > ```
 
-> [tab] Leave it alone
+> [tab] 保持不变
 >
 > 要让站点保持 Claude Code 绘制的样子，请返回 `next(e)`。hook 通常对某些事件这样做，而对其他事件不这样做。此 hook 在出现可计数的调用之前保持加载指示器不变：
 >
@@ -270,7 +270,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 > Thinking…
 > ```
 
-在这些站点上，`next(e)` 会返回对 Claude Code 绘制内容的引用 `{ type: 'engine', ref }`，除非在您之后运行的某个 mod 返回了它自己的树。要更改该绘制内容中的内容，请向 `next` 传递一个具有不同 props 的事件副本，就像 **Change a detail** 选项卡所做的那样。您可以原样返回该引用，也可以将其与您自己的元素一起放在一个 `Box` 中：
+在这些渲染位置上，`next(e)` 会返回对 Claude Code 绘制内容的引用 `{ type: 'engine', ref }`，除非在您之后运行的某个 mod 返回了它自己的树。要更改该绘制内容中的内容，请向 `next` 传递一个具有不同 props 的事件副本，就像 **更改细节** 选项卡所做的那样。您可以原样返回该引用，也可以将其与您自己的元素一起放在一个 `Box` 中：
 
 ```javascript theme={null}
 on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
@@ -958,7 +958,7 @@ my-mod: ui.render hook skipped: returned the wrong shape (a tree Pane refuses: T
 
 在终端中，当 `Client` 运行的文件失败时，一行暗色文本（例如 `my-mod: Client client/spinner.js: boom`）会取代 `Client` 的位置，而您绘制的其余部分仍会显示。
 
-如果您的 mod 处理 `ui.fault`，Claude Code 随后会[再次绘制该站点](#when-claude-code-redraws-without-being-asked)。该事件需要 Claude Code v2.1.289 或更高版本。
+如果您的 mod 处理 `ui.fault`，Claude Code 随后会[再次绘制该渲染位置](#when-claude-code-redraws-without-being-asked)。该事件需要 Claude Code v2.1.289 或更高版本。
 
 ### 绘制彩色单元格网格
 
@@ -1183,17 +1183,17 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 
 提交 `Input` 不会启动轮次，除非您的回调调用 [`$.prompt.submit`](https://code.claude.com/docs/zh-CN/plugins/mods/api#start-a-turn-from-a-background-job)。
 
-## 重绘站点
+## 重绘渲染位置
 
 绘制是一个快照：它显示您的 `ui.render` hook 上次运行时返回的内容。要显示新内容，hook 必须再次运行。Claude Code 会针对某些更改再次运行它，其余情况则由您的 mod 发起请求。
 
 ### 当 Claude Code 在不被要求时重绘
 
-当站点的 prop 更改或终端的宽度更改时，Claude Code 会再次运行您的 `ui.render` hook。当站点中的某个 `Client` 失败且您的 mod 处理 [`ui.fault`](#when-a-client-fails) 时，Claude Code 会在您的 `ui.fault` hook 返回后再运行一次该 hook，以便您的 `ui.render` hook 可以省略该 `Client`。它不会按计时器运行 hook，也无法判断您的模块中的变量何时更改。
+当渲染位置的 prop 更改或终端的宽度更改时，Claude Code 会再次运行您的 `ui.render` hook。当该位置中的某个 `Client` 失败且您的 mod 处理 [`ui.fault`](#when-a-client-fails) 时，Claude Code 会在您的 `ui.fault` hook 返回后再运行一次该 hook，以便您的 `ui.render` hook 可以省略该 `Client`。它不会按计时器运行 hook，也无法判断您的模块中的变量何时更改。
 
 ### 当您的数据更改时重绘
 
-要在您自己的数据更改后再次绘制您的站点，请调用 `$.ui.invalidate('ui.render')`。此窗格统计按键次数。按钮的回调更改 `count`，然后请求重绘：
+要在您自己的数据更改后再次绘制您的渲染位置，请调用 `$.ui.invalidate('ui.render')`。此窗格统计按键次数。按钮的回调更改 `count`，然后请求重绘：
 
 ```javascript theme={null}
 let count = 0
@@ -1222,7 +1222,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 
 每次按键都会使窗格中的数字增加。[`hello-tabs` 示例](#build-a-pane-with-tabs) 将相同的调用包装在其 `redraw` 函数中。
 
-您在 [`$.state`](#keep-a-value-in-\$-state) 中保存的值不需要此调用，因为写入值会重绘读取它的站点。
+您在 [`$.state`](#keep-a-value-in-\$-state) 中保存的值不需要此调用，因为写入值会重绘读取它的渲染位置。
 
 ### 按计时器重绘
 
@@ -1230,7 +1230,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 
 ```javascript theme={null}
 on('session.start', async ($, e, next) => {
-  // 每 1000 毫秒，要求 Claude Code 再次绘制您的站点
+  // 每 1000 毫秒，要求 Claude Code 再次绘制您的渲染位置
   $.clock.every(1000, () => $.ui.invalidate('ui.render'))
   return next(e)
 })
@@ -1238,9 +1238,9 @@ on('session.start', async ($, e, next) => {
 
 Claude Code 现在每秒运行您的 `ui.render` hook 一次。模块重新加载后计时器停止，模块的新实例会启动其自己的计时器。
 
-### 站点可以重绘的频率
+### 渲染位置可以重绘的频率
 
-Claude Code 会限制站点的重绘频率，因此您的 mod 可以在数据每次更改时调用 `$.ui.invalidate`。有关每个站点可以重绘的频率，请参阅[限制表](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)。
+Claude Code 会限制渲染位置的重绘频率，因此您的 mod 可以在数据每次更改时调用 `$.ui.invalidate`。有关每个位置可以重绘的频率，请参阅[限制表](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)。
 
 快于该限制的调用会被合并为一次重绘。该重绘只运行您的 hook 一次，hook 读取的是您的数据在那一刻的状态，因此显示的是最新值，而中间的值不会显示。动画的运行速度无法超过该限制。
 
@@ -1265,7 +1265,7 @@ mod 将值保存在何处，决定了该值持续多长时间：直到模块重�
 
 ### 在 `$.state` 中保存值
 
-`$.state` 在会话期间保存值，并为您重绘。它是反应式状态：读取值的 `ui.render` hook 会订阅该值，因此每次您写入该值时，Claude Code 都会重绘该站点，您无需调用 `$.ui.invalidate`。`$.state` 中的值也会在模块重新加载后存活，而变量不会。
+`$.state` 在会话期间保存值，并为您重绘。它是反应式状态：读取值的 `ui.render` hook 会订阅该值，因此每次您写入该值时，Claude Code 都会重绘该渲染位置，您无需调用 `$.ui.invalidate`。`$.state` 中的值也会在模块重新加载后存活，而变量不会。
 
 要设置它，请声明您的值，将您的清单指向该声明，然后定义和使用每个值。示例将 `count` 从 `hello-tabs` 移到 `$.state`。
 
@@ -1395,4 +1395,4 @@ onPress: async () => {
 * [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：从工具调用和轮次提供你的绘制
 * [使用 mod API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：从计时器和模型调用提供你的绘制
 * [测试绘制](https://code.claude.com/docs/zh-CN/plugins/mods/test.md#test-a-drawing)：从测试按下你的按钮，在多个表面上
-* [mod 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找 prop、每个站点由哪个应用绘制，以及各项限制
+* [mod 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找 prop、每个渲染位置由哪个应用绘制，以及各项限制

@@ -94,7 +94,7 @@ claude plugin install my-first-plugin@my-marketplace
 
 在终端中，该命令会打印 `✔ Installed plugin: my-first-plugin@my-marketplace (scope: user)`。
 
-在会话内，`/plugin marketplace add ./my-marketplace` 以相同的方式注册 marketplace。`/plugin install my-first-plugin@my-marketplace` 在 `/plugin` 面板中打开 plugin 的详细信息，你可以在其中安装它。有关该流程，请参阅[安装和管理 plugins](https://code.claude.com/docs/zh-CN/plugins/install.md)。
+如需在会话内添加市场并安装插件，请参阅[安装和管理插件](https://code.claude.com/docs/zh-CN/plugins/install.md)。
 
 **5. 确认 plugin 已加载**
 

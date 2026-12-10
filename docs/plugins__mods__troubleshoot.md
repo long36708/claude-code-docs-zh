@@ -339,7 +339,7 @@ hooks: ui.render (AbovePrompt) refused: a row past the limits of the band; nothi
 要么该应用不绘制该位置或元素，要么该会话属于 VS Code 扩展不为 mod 绘制任何内容的会话。该 mod 的其他 hook 仍会运行。请检查以下原因：
 
 * **该位置或元素在该应用中不会被绘制**：在[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表中查找您的位置，并在[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表中查找您的元素。对于该应用不具备的元素，请在 hook 中检查 `e.surface`，并返回该应用可以绘制的树。
-* **VS Code 扩展版本低于 2.1.299**：从[扩展版本](https://code.claude.com/docs/zh-CN/vs-code.md#install-the-extension) 2.1.299 起，聊天面板才会为 mod 进行绘制。请在 VS Code 的扩展视图中检查版本，并在该处更新扩展。
+* **VS Code 扩展版本低于 2.1.299**：从扩展版本 2.1.299 起，聊天面板才会为 mod 进行绘制。请在 VS Code 的扩展视图中检查版本，并在该处更新扩展。
 * **扩展版本低于 2.1.304，且该会话不获取功能标志**：请更新扩展，或改为在 VS Code 的集成终端中运行 `claude`。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的会话会跳过此获取步骤。对于跳过此步骤的其他会话，例如 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话，请参阅[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
 
 ## 音频片段无法播放

@@ -8,7 +8,7 @@
 
 [会话](https://code.claude.com/docs/zh-CN/glossary.md#session)是与项目目录关联的已保存对话。Claude Code 在您工作时将其本地存储，因此您可以从中断处恢复、分支以尝试不同的方法，或在任务之间切换。
 
-[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)、[claude.ai/code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#resume-past-conversations)各自维护自己的会话列表，桌面应用还可以[恢复 CLI 会话](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。本页涵盖 CLI。
+[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)、[claude.ai/code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#resume-past-conversations)各自维护自己的会话列表，桌面应用还可以[恢复 CLI 会话](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。本页涵盖 CLI。
 
 ## 恢复会话
 
@@ -76,7 +76,7 @@ Claude Code 以何种权限模式启动恢复的会话取决于您如何恢复�
 
 * 终端：`claude --continue`、`claude --resume <session-id>` 或 `claude --resume <name>`（当名称与一个会话匹配时），不带 `-p`。Claude Code 恢复会话所在的权限模式，表中的情况除外。传递 `--permission-mode` 或 `--dangerously-skip-permissions` 以覆盖恢复的模式。
 * 非交互式：`claude -p --resume` 或 `claude -p --continue`。Claude Code 以新的 `claude -p` 运行会启动的权限模式启动该运行，但在[下面的条件](#resume-in-plan-mode-with-p)下，以计划模式结束的会话会以计划模式恢复。
-* VS Code：扩展的对话面板。该表仅涵盖以计划模式结束的对话；其余情况请参阅[恢复过去的对话](https://code.claude.com/docs/zh-CN/vs-code.md#resume-past-conversations)。
+* VS Code：扩展的对话面板。该表仅涵盖以计划模式结束的对话；其余情况请参阅[恢复过去的对话](https://code.claude.com/docs/zh-CN/vs-code-guide.md#resume-past-conversations)。
 * 启动时的会话选择器：您从[会话选择器](#use-the-session-picker)中选择的会话，无论您是单独使用 `claude --resume`、使用 `claude --from-pr`，还是使用与多个会话匹配的名称打开它。Claude Code 以从同一命令行启动新会话时的权限模式启动该会话，但以计划模式结束的会话会以计划模式恢复。如果您传递 `--permission-mode`、`--dangerously-skip-permissions` 或 `--fork-session`，Claude Code 不会恢复计划模式。不会恢复其他存储的权限模式。
 * 会话内的 `/resume`，带或不带参数：您切换到的对话继续使用您当前会话所在的权限模式，但以计划模式结束的对话会以计划模式恢复，即使您使用 `--permission-mode` 或 `--dangerously-skip-permissions` 启动了 Claude Code。如果该对话在本次运行 Claude Code 期间已经打开过，例如您开始时的对话，或您通过 `/clear` 或 `/resume` 离开的对话，则它会改为继续使用您当前的权限模式。
 
@@ -96,7 +96,7 @@ Claude Code 以何种权限模式启动恢复的会话取决于您如何恢复�
 | Manual | 终端 | 当新会话会因[内置默认值](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)以自动模式启动时，为手动模式。当来自设置文件的 `defaultMode` [生效](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)时，Claude Code 改为以该模式启动恢复的会话 |
 | `plan` | 非交互式，在[下面的条件](#resume-in-plan-mode-with-p)下 | 计划模式 |
 | 任何模式 | 非交互式，在任何其他情况下 | 新的 `claude -p` 运行会启动的权限模式 |
-| `plan` | VS Code | 计划模式，[VS Code 页面上的例外](https://code.claude.com/docs/zh-CN/vs-code.md#resume-past-conversations)除外 |
+| `plan` | VS Code | 计划模式，[VS Code 的例外情况](https://code.claude.com/docs/zh-CN/vs-code-troubleshooting.md#plan-mode-is-off-after-you-resume)除外 |
 
 ##### 使用 `-p` 在计划模式中恢复
 

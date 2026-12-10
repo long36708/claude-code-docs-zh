@@ -75,7 +75,7 @@ Claude Code 支持多种权限模式来控制工具调用的批准方式。请�
 | :- | :- |
 | `default` | 在大多数编辑、shell 命令和网络请求之前进行提示。在 CLI、VS Code 和 JetBrains 扩展以及桌面应用中标记为 Manual，Claude Code 接受 `manual` 作为别名 |
 | `acceptEdits` | 自动接受工作目录或 `additionalDirectories` 中路径的文件编辑和常见文件系统命令，例如 `mkdir`、`touch`、`mv` 和 `cp` |
-| `plan` | Claude 读取文件并运行只读 shell 命令来探索，但不编辑您的源文件；在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)可用的情况下，分类器批准的命令也会运行。在 CLI 和 VS Code 扩展中标记为 Plan |
+| `plan` | Claude 在[您的会话允许的范围内](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)读取文件并运行 shell 命令来探索。在 CLI 和 VS Code 扩展中标记为 Plan |
 | `auto` | 无需常规提示即可运行；在 shell 命令和网络请求等操作运行之前，后台[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)会检查它们是否与您的请求一致 |
 | `dontAsk` | 自动拒绝每个会导致提示的调用，但在[某些设置情形](#precedence-among-rules-hooks-and-mods)下，您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可以批准其中的部分调用。您的工作目录中的文件读取和其他不需要批准的操作仍会运行，通过 `/permissions` 或 `permissions.allow` 规则预先批准的工具也会运行。`AskUserQuestion` 和[其他一些调用](https://code.claude.com/docs/zh-CN/permission-modes.md#allow-only-pre-approved-tools-with-dontask-mode)即使您已允许它们也会被拒绝 |
 | `bypassPermissions` | 跳过权限提示，除了[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves) |
@@ -249,11 +249,14 @@ Deny 和 ask 规则在任何子命令匹配它们时适用，包括嵌套在子 
 
 在匹配 Bash 规则之前，Claude Code 会剥离一组固定的包装器，因此像 `Bash(npm test *)` 这样的规则也匹配 `timeout 30 npm test`。被剥离的包装器是 `timeout`、`time`、`nice`、`nohup` 和 `stdbuf`，加上 shell 内置命令 `command` 和 `builtin`，以及 zsh 的 `noglob`。每个都将其参数作为实际命令运行。两个相关的形式不被剥离：查询形式 `command -v`，它查找命令而不是运行命令，以及 zsh 的 `nocorrect`。
 
-Claude Code 也会剥离某些已知安全的环境变量的前导赋值，因此 `Bash(npm test *)` 匹配 `NODE_ENV=test npm test`。Allow 规则不会匹配超过任何其他变量的赋值。Deny 或 ask 规则匹配超过任何前导赋值，因此 deny 中的 `Bash(rm *)` 仍然匹配 `FOO=bar rm -rf tmp/`。
+Claude Code 还会剥离以下前缀：
 
-裸 `xargs` 也被剥离，所以 `Bash(grep *)` 匹配 `xargs grep pattern`。剥离仅在 `xargs` 没有标志时适用：像 `xargs -n1 grep pattern` 这样的调用被匹配为 `xargs` 命令，因此为内部命令编写的规则不涵盖它。
+* **环境变量赋值**：allow 规则仅会越过某些已知安全的变量进行匹配，因此 `Bash(npm test *)` 匹配 `NODE_ENV=test npm test`。Deny 或 ask 规则会越过任何前导赋值进行匹配，因此 deny 中的 `Bash(rm *)` 仍然匹配 `FOO=bar rm -rf tmp/`。
+* **不带标志的 `xargs`**：像 `Bash(grep *)` 这样的 allow 规则匹配 `xargs grep pattern`，但不匹配 `xargs -n1 grep pattern`。
 
-此包装器列表是内置的，不可配置。开发环境运行器，如 `direnv exec`、`devbox run`、`mise exec`、`npx` 和 `docker exec` 不在列表中。因为这些工具将其参数作为命令执行，像 `Bash(devbox run *)` 这样的规则匹配 `run` 之后的任何内容，包括 `devbox run rm -rf .`。要批准环境运行器内的工作，请编写一个包含运行器和内部命令的特定规则，如 `Bash(devbox run npm test)`。为您想要允许的每个内部命令添加一个规则。
+Claude Code 不会剥离开发环境运行器，如 `direnv exec`、`devbox run`、`mise exec`、`npx` 和 `docker exec`。因为这些工具将其参数作为命令执行，像 `Bash(devbox run *)` 这样的规则匹配 `run` 之后的任何内容，包括 `devbox run rm -rf .`。
+
+要批准环境运行器内的工作，请编写一个同时包含运行器和内部命令的特定规则，如 `Bash(devbox run npm test)`。
 
 #### Exec 包装器和 `find` 操作
 
@@ -358,7 +361,7 @@ Claude Code 解析 PowerShell AST 并独立检查复合命令中的每个命令�
 
 #### `Read` 和 `Edit` 规则涵盖的范围
 
-`Edit` 规则适用于所有编辑文件的内置工具。Claude 尽力将 `Read(path)` deny 规则应用于所有读取文件的内置工具，如 Grep 和 Glob。它也会同样尽力将 `Read(path)` deny 规则应用于您提示词中的 `@file` 提及，以及连接的 [IDE](https://code.claude.com/docs/zh-CN/vs-code.md#the-built-in-ide-mcp-server) 与 Claude 共享的选择和打开文件上下文。
+`Edit` 规则适用于所有编辑文件的内置工具。Claude 尽力将 `Read(path)` deny 规则应用于所有读取文件的内置工具，如 Grep 和 Glob。它也会同样尽力将 `Read(path)` deny 规则应用于您提示词中的 `@file` 提及，以及连接的 [IDE](https://code.claude.com/docs/zh-CN/vs-code-settings.md#the-built-in-ide-mcp-server) 与 Claude 共享的选择和打开文件上下文。
 
 `Read(path)` deny 规则也适用于您粘贴到提示词中的图片路径以及您 @ 提及的目录：
 
@@ -791,9 +794,9 @@ Claude Code 从当前工作目录及其父目录、您在 `~/.claude/` 的用户
 
 ## 托管设置
 
-对于需要集中控制的组织，管理员部署托管设置，用户和项目设置无法覆盖，除了少数[安全敏感的密钥](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的密钥](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
+对于需要集中控制的组织，管理员部署托管设置，用户和项目设置无法覆盖，除了少数[安全敏感的键](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
 
-其中一个密钥[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
+其中一个键[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
 
 `disableBypassPermissionsMode`通常放在托管设置中以强制执行组织策略，但它可以从任何范围工作。用户可以在自己的设置中设置它以将自己锁定在绕过模式之外。
 

@@ -51,7 +51,7 @@
 
 在 [claude.ai/code](https://claude.ai/code) 上启动新会话的页面中，通过消息框下方的环境选择器添加、编辑和归档环境。要进入该页面，请完成[网页入门引导](https://code.claude.com/docs/zh-CN/web-quickstart.md)。对于桌面应用，请参阅[云端会话](https://code.claude.com/docs/zh-CN/desktop.md#cloud-sessions)。您创建的环境是您账户的个人环境；由所有者创建的[共享环境](#organization-shared-environments)会与它们一起出现在选择器中。查看[已安装的工具](#installed-tools)，了解无需任何配置即可使用的工具。
 
-选择器仅在您发送新会话的第一条消息之前显示。要编辑您自己正在运行的云端会话的环境，请选择顶部会话标题后的插入符号，然后选择 **Edit cloud environment**。
+选择器仅在您发送新会话的第一条消息之前显示。要编辑您自己正在运行的云端会话的环境，请打开顶部会话标题后的 **⋯** 菜单，然后选择 **Edit environment**。
 
 **1. 打开环境选择器**
 
@@ -459,7 +459,12 @@ apt update && apt install -y shellcheck
 
 缓存是文件系统快照，因此它会保留设置脚本写入磁盘的内容，并丢失任何仅在运行中的内容。您安装的包、您拉取的 Docker 镜像和您写入的文件都会保留。脚本启动的数据库、`docker compose up` 堆栈或任何其他后台进程不会保留；请通过询问 Claude 或使用 [SessionStart hook](#setup-scripts-vs-sessionstart-hooks) 在每个会话中启动这些。
 
-当您更改环境的设置脚本或允许的网络主机时，以及当缓存在大约七天后到期时，设置脚本会再次运行以重建缓存。在 Anthropic 托管环境中，当会话的 VM 在[空闲后恢复](#set-environment-variables)时，设置脚本不会运行，因此对脚本的更改仅在其 VM 被[回收](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)并重建时才会到达现有会话。要立即应用更改，请在会话中运行命令或启动新会话。
+设置脚本会再次运行以重建缓存，例如在以下情况下：
+
+* 您更改了环境的设置脚本或允许的网络主机
+* 缓存在大约两天后到期
+
+在 Anthropic 托管环境中，当会话的 VM 在[空闲后恢复](#set-environment-variables)时，设置脚本不会运行。对脚本的更改仅在现有托管会话的 VM 被[回收](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)并重建时才会到达该会话。要立即应用更改，请在会话中运行命令或启动新会话。
 
 您不需要自己启用缓存或管理快照。
 
@@ -519,14 +524,14 @@ cd "$CLAUDE_PROJECT_DIR" || exit 1
 hashes=node_modules/.install_pkgs.sha256
 
 if ! sha256sum --check --status "$hashes" 2>/dev/null; then
-  # Delete the old hashes first, so a failed install runs again next time
+  # 先删除旧的哈希值，这样安装失败时下次会再次运行
   rm -f "$hashes"
   if npm install; then
     sha256sum scripts/install_pkgs.sh package.json package-lock.json > "$hashes" || rm -f "$hashes"
   fi
 fi
 
-# pip skips requirements that are already satisfied
+# pip 会跳过已满足的依赖要求
 pip install -r requirements.txt
 exit 0
 ```

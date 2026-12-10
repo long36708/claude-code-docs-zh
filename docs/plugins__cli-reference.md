@@ -182,7 +182,7 @@ Claude Code 会打印 `Successfully uninstalled plugin: formatter (scope: projec
 
 #### 卸载会删除和保留的内容
 
-当您从插件安装的最后一个作用域卸载该插件时，Claude Code 还会删除该插件存储的[选项和密钥](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)以及其数据目录 `~/.claude/plugins/data/<id>/`。其中部分或全部内容可能会保留，例如在以下情况下：
+当您从该插件仅剩的最后一个安装作用域卸载它时，Claude Code 还会删除该插件存储的[选项和密钥](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)以及其数据目录 `~/.claude/plugins/data/<id>/`。其中部分或全部内容可能会保留，例如在以下情况下：
 
 * 使用 `--keep-data` 时，数据目录会保留
 * 当另一个已安装的插件使用同一文件夹时（例如 ID 与此插件仅在字母大小写上不同的插件），数据目录会保留
@@ -823,7 +823,7 @@ Claude Code 打印 `Configured marketplaces:` 和每个市场一行 `Source:`，
 
 > [!WARNING]
 >
-> 当您从最后一个声明市场的作用域中移除市场时，Claude Code 也会删除其缓存并卸载您从中安装的每个插件。它也会删除它们保存的[选项和密钥](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)和[数据](https://code.claude.com/docs/zh-CN/plugins/components.md#path-variables-and-persistent-data)（如果可以的话）。
+> 当您从仅剩的最后一个声明市场的作用域中移除市场时，Claude Code 也会删除其缓存并卸载您从中安装的每个插件。它也会删除它们保存的[选项和密钥](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)和[数据](https://code.claude.com/docs/zh-CN/plugins/components.md#path-variables-and-persistent-data)（如果可以的话）。
 >
 > 要在不丢失其插件的情况下刷新市场，请改为运行 `plugin marketplace update`。
 
@@ -886,9 +886,9 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | `/plugin help` | | 内联打印 `/plugin` 子命令列表。需要 Claude Code v2.1.337 或更高版本 |
 | `/plugin list [--enabled\|--disabled]` | `ls` | 内联打印您从市场安装的插件，带有版本、作用域和状态。过滤标志仅显示该状态。启用状态尚未应用的插件标记为 `run /reload-plugins to apply` |
 | `/plugin install` | `i` | 打开 **Discover** 选项卡 |
-| `/plugin install <plugin>` | `i` | 在 **Discover** 选项卡中打开 plugin 的详细信息。使用 `name@marketplace`，在该市场的列表中打开它们 |
-| `/plugin install <git address>` | `i` | 当您[输入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)时，在用户作用域安装该仓库的插件。如果仓库中有多个插件，则改为列出它们的名称。如果您传递路径或粘贴整个命令，您会看到 [`Marketplace "<name>" not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#marketplace-not-found)。需要 Claude Code v2.1.337 或更高版本 |
-| `/plugin install <plugin> --marketplace <source>` | `i` | 当您尚未添加时添加 `<source>` 处的市场，要求您首先确认，然后打开 plugin 的详细信息。请参阅 [在一个命令中添加市场和安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。需要 Claude Code v2.1.275 或更高版本 |
+| `/plugin install <plugin>` | `i` | 仅使用 `name` 时，在 **Discover** 选项卡中打开该插件的详细信息。如果您输入 `name@marketplace`，在 v2.1.339 或更高版本上，该插件会[在用户作用域安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) |
+| `/plugin install <git address>` | `i` | 当您[输入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)时，在用户作用域安装该仓库的插件。如果仓库中有多个插件，则改为列出它们的名称。如果您传递路径，您会看到 [`Marketplace "<name>" not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#marketplace-not-found)。需要 Claude Code v2.1.337 或更高版本 |
+| `/plugin install <plugin> --marketplace <source>` | `i` | 如果您尚未添加 `<source>` 处的市场，则先添加它，然后安装该插件或打开其详细信息。请参阅[在一个命令中添加市场和安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。需要 Claude Code v2.1.275 或更高版本 |
 | `/plugin manage` | | 打开 **Installed** 选项卡 |
 | `/plugin stats` | | 打开 **Stats** 选项卡，在 [`/skill-doctor`](https://code.claude.com/docs/zh-CN/skills#find-unused-skills) 可用的会话中。其他任何地方它在 **Discover** 选项卡上打开面板 |
 | `/plugin enable <plugin>` | | 在 **Installed** 或 **Built-in** 选项卡上打开该插件并启用它 |

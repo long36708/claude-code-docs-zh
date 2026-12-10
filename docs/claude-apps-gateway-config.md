@@ -890,19 +890,19 @@ login_notice: This gateway is for Example Corp staff. For access questions, emai
 
 ```yaml theme={null}
 admin:
-  # Named static API keys for the admin endpoints, sent as x-api-key.
-  # The id appears in the audit log as admin-key:<id> so each key is
-  # attributable. Array for rotation: add the new key, roll clients,
-  # remove the old.
+  # 用于管理端点的具名静态 API 密钥，以 x-api-key 发送。
+  # id 在审计日志中显示为 admin-key:<id>，因此每个密钥
+  # 都可追溯。使用数组便于轮换：添加新密钥，更新客户端，
+  # 然后移除旧密钥。
   write_keys:
     - { id: terraform, key: "${GATEWAY_ADMIN_WRITE_KEY_TF}" }
     - { id: ci,        key: "${GATEWAY_ADMIN_WRITE_KEY_CI}" }
   read_keys:
     - { id: reporting, key: "${GATEWAY_ADMIN_READ_KEY}" }
-  # IdP groups granted full admin via the normal gateway JWT (no API key).
+  # 通过常规网关 JWT 授予完整管理员权限的 IdP 组（无需 API 密钥）。
   admin_groups: [platform-finops]
   blocked_message: request an increase at https://go.example.com/claude-limits
-  # Try eng-platform's pooled budget first, then eng-all's, then any other group's.
+  # 先尝试 eng-platform 的共享预算，然后是 eng-all 的，再然后是其他任意组的。
   pooled_conflict_rule: priority_list
   pooled_priority_order: [eng-platform, eng-all]
 ```
@@ -915,7 +915,7 @@ admin:
 | `blocked_message` | 否 | 原样附加到被阻止的开发者看到的 `429 billing_error` 中。请写出完整的说明，例如 URL 或 Slack 频道。未设置时，网关仅发送默认消息。请参阅[执行方式](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md#how-enforcement-works)。 |
 | `audit_retention_days` | 否 | 默认值 `365`。更早的 `admin_audit` 行会被清除。 |
 | `spend_retention_months` | 否 | 默认值 `13`。早于此时间的 `spend` 计数器行会被清除。默认值保留完整一年加上当前未满的月份，以便进行同比报告。 |
-| `identity_retention_days` | 否 | 默认值 `90`。`principal_emails` 行的最后活跃 TTL，这些行保存每位开发者的电子邮件、显示名称和组（PII）。有意设置得比支出保留期短，以便已取消配置的身份过期，而其匿名支出计数器仍然保留。 |
+| `identity_retention_days` | 否 | 默认 `90`。`principal_emails` 行的最后访问 TTL，这些行保存每位开发者的电子邮件、显示名称和组（PII）。特意设置得比支出保留期短，以便已取消配置的身份过期，而其支出计数器仍会保留。 |
 | `group_limit_mode` | 否 | `min`（默认）或 `max`。当开发者属于多个设有上限的组时，`min` 执行最严格的上限，`max` 执行最宽松的上限。执行和 `/effective` 都使用此设置。 |
 | `pooled_conflict_rule` | 否 | `default_order`（默认）或 `priority_list`。网关尝试开发者共享预算的顺序。请参阅[共享预算顺序](#pooled-budget-order)。需要 v2.1.319 或更高版本。 |
 | `pooled_priority_order` | 使用 `priority_list` 时必需 | 最多 50 个组名，每个只列出一次，拼写与您的 IdP 发送的一致。网关会优先尝试这些组的共享预算。请参阅[共享预算顺序](#pooled-budget-order)。需要 v2.1.319 或更高版本。 |
@@ -1008,14 +1008,14 @@ pricing:
 `models` 块是一个可选的、由管理员维护的模型列表，在 `/v1/models` 提供，并用于按上游转换模型 ID。对于非美国 Amazon Bedrock 区域、Amazon Bedrock 预置吞吐量 ARN 和 Microsoft Foundry 部署名称，此块是必需的。
 
 ```yaml theme={null}
-auto_include_builtin_models: true   # false: expose only the list below
+auto_include_builtin_models: true   # false：仅公开下面的列表
 models:
   - id: claude-opus-4-8
     label: Claude Opus 4.8
     # description: optional text shown in clients that surface it
     upstream_model:
       anthropic: claude-opus-4-8
-      bedrock: us.anthropic.claude-opus-4-8   # or an inference-profile ARN
+      bedrock: us.anthropic.claude-opus-4-8   # 或推理配置文件 ARN
       foundry: your-opus-deployment-name
 ```
 
@@ -1030,17 +1030,17 @@ models:
 ```yaml theme={null}
 managed:
   policies:
-    # Specific groups first.
+    # 特定组放在前面。
     - match: { groups: [eng-contractors] }
       cli:
         availableModels: [claude-sonnet-4-6]
         permissions: { deny: ["WebFetch", "WebSearch"] }
-    # Default catch-all last: matches everyone who authenticated.
+    # 默认兜底策略放在最后：匹配所有已通过身份验证的用户。
     - match: {}
       cli:
         availableModels: [claude-opus-4-8, claude-sonnet-4-6, claude-haiku-4-5]
-        # Make the Default option in /model resolve inside each policy's
-        # list. The eng-contractors policy inherits enforceAvailableModels.
+        # 使 /model 中的 Default 选项在每个策略的
+        # 列表内解析。eng-contractors 策略继承 enforceAvailableModels。
         enforceAvailableModels: true
 ```
 
@@ -1151,7 +1151,7 @@ managed:
         enforceAvailableModels: true
         model: restricted-claude-opus-4-8
         env:
-          ANTHROPIC_DEFAULT_OPUS_MODEL: restricted-claude-opus-4-8   # opus and Default resolve to the ID too
+          ANTHROPIC_DEFAULT_OPUS_MODEL: restricted-claude-opus-4-8   # opus 和 Default 也解析为该 ID
 ```
 
 #### 会导致网关在启动时停止的匹配器值
@@ -1221,27 +1221,27 @@ managed:
   policies:
     - match: {}
       cli:
-        # Model access (also enforced server-side at /v1/messages)
+        # 模型访问（也会在服务器端的 /v1/messages 处执行）
         availableModels: [claude-opus-4-8, claude-sonnet-4-6, claude-haiku-4-5]
-        enforceAvailableModels: true              # Default resolves inside the list
+        enforceAvailableModels: true              # Default 在列表内解析
 
-        # Permission policy
+        # 权限策略
         permissions:
           deny:
             - "WebFetch"
             - "Read(./.env)"
             - "Read(./secrets/**)"
-          disableBypassPermissionsMode: disable   # blocks --dangerously-skip-permissions
-        allowManagedPermissionRulesOnly: true     # ignore user/project permission rules
+          disableBypassPermissionsMode: disable   # 阻止 --dangerously-skip-permissions
+        allowManagedPermissionRulesOnly: true     # 忽略用户/项目权限规则
 
-        # Environment pushed into the CLI process. DISABLE_UPDATES blocks
-        # background and manual updates; DISABLE_AUTOUPDATER stops only
-        # background updates.
+        # 推送到 CLI 进程中的环境。DISABLE_UPDATES 会阻止
+        # 后台更新和手动更新；DISABLE_AUTOUPDATER 仅阻止
+        # 后台更新。
         env:
-          DISABLE_UPDATES: "1"                    # pin versions via your own distribution
+          DISABLE_UPDATES: "1"                    # 通过您自己的分发渠道固定版本
 
-        # Org-wide hooks. Hook commands run on developer machines, not the
-        # gateway, so the path must exist on every client OS in the policy.
+        # 组织范围的 hook。hook 命令在开发者计算机上运行，而不是在
+        # 网关上运行，因此路径必须存在于该策略涵盖的每个客户端操作系统上。
         hooks:
           PostToolUse:
             - matcher: "Edit|Write"
@@ -1538,7 +1538,7 @@ telemetry:
     - url: https://otel-collector.internal.example.com
       headers:
         Authorization: ${OTLP_TOKEN}
-      # Per-signal opt-in. Default: metrics only.
+      # 按信号选择启用。默认：仅指标。
       metrics: true
       logs: false
       traces: false
@@ -1724,8 +1724,8 @@ Claude Code 在直接导出信号之前会检查端点，检查失败时该信�
 ```yaml theme={null}
 load_test_mode:
   enabled: true
-  reply_tokens: 750     # roughly how many tokens of text each canned reply carries
-  reply_seconds: 9.5    # how long a streamed reply takes
+  reply_tokens: 750     # 每个预设回复大约携带多少个 token 的文本
+  reply_seconds: 9.5    # 一个流式回复需要多长时间
 ```
 
 | 字段 | 必需 | 说明 |
@@ -1916,9 +1916,9 @@ telemetry:
 
 ## 客户端托管设置
 
-上面的所有内容配置网关服务器。将开发者机器指向网关是在每个设备上单独配置的，通过 Claude Code 的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)。网关无法自己推送登录密钥，因为这些密钥是告诉客户端网关在哪里的内容。
+上面的所有内容配置网关服务器。将开发者机器指向网关是在每个设备上单独配置的，通过 Claude Code 的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)。网关无法自己推送登录键，因为这些键是告诉客户端网关在哪里的内容。
 
-对于 CLI，在每个 OS 的 `managed-settings.json` 中设置这些密钥。这两个登录密钥将每个开发者的 `/login` 路由到你的网关：
+对于 CLI，在每个 OS 的 `managed-settings.json` 中设置这些键。这两个登录键将每个开发者的 `/login` 路由到你的网关：
 
 ```json theme={null}
 {
@@ -1930,17 +1930,17 @@ telemetry:
 
 `parentSettingsBehavior: "merge"` 保持 Claude Desktop 向其嵌入式 Claude Code 会话传递出站允许列表的功能；[向 Claude Desktop 会话传递策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway#deliver-policy-to-claude-desktop-sessions)解释了该机制以及选择加入必须位于的位置。
 
-为了防止开发者通过云提供商变量或他们自己的 `ANTHROPIC_BASE_URL` 绕过网关，请在同一文件中添加 `"allowedProviders": ["gateway"]`。Claude Code 随后会拒绝机器上未设置为云网关的每个会话，并仅允许网关在它是 `forceLoginGatewayUrl` 命名的网关或文件的 `env` 块将其 URL 设置为 `ANTHROPIC_BASE_URL` 的网关时。`claude gateway` 拒绝在设置该列表的机器上运行，因此请在网关主机上保持该密钥关闭。请参阅设置参考中的 [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 条目。需要 Claude Code v2.1.285 或更高版本。
+为了防止开发者通过云提供商变量或他们自己的 `ANTHROPIC_BASE_URL` 绕过网关，请在同一文件中添加 `"allowedProviders": ["gateway"]`。Claude Code 随后会拒绝机器上未设置为云网关的每个会话，并仅允许网关在它是 `forceLoginGatewayUrl` 命名的网关或文件的 `env` 块将其 URL 设置为 `ANTHROPIC_BASE_URL` 的网关时。`claude gateway` 拒绝在设置该列表的机器上运行，因此请勿在网关主机上设置该键。请参阅设置参考中的 [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 条目。需要 Claude Code v2.1.285 或更高版本。
 
 将 `managed-settings.json` 文件部署到每个设备，通常通过你的 MDM 平台。文件路径因平台而异。请参阅[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)。
 
-默认情况下，Windows 上的注册表策略或 macOS 上的托管首选项 plist 会替换 `managed-settings.json` 文件而不是与其合并，除了[上面的例外密钥和跨源检查](#precedence-with-other-managed-sources)。此代码片段中的所有三个密钥都遵循最高优先级源规则，因此通过组策略或配置文件传递策略的团队必须改为将所有三个密钥放在该机制中。
+默认情况下，Windows 上的注册表策略或 macOS 上的托管首选项 plist 会替换 `managed-settings.json` 文件而不是与其合并，除了[上面的例外键和跨源检查](#precedence-with-other-managed-sources)。此代码片段中的所有三个键都遵循最高优先级源规则，因此通过组策略或配置文件传递策略的团队必须改为将所有三个键放在该机制中。
 
-对于 Claude Desktop，在 Claude Desktop 自己的[托管配置](https://claude.com/docs/third-party/claude-desktop/configuration)中设置 `bootstrapUrl` 密钥为 `<listen.public_url>/user/bootstrap`。登录流程和每组策略随后与 CLI 的匹配，一旦策略通过 `desktop` 密钥在服务器端选择加入；没有选择加入，`/user/bootstrap` 返回 404。有关服务器端部分，请参阅 [Claude Desktop 覆盖层](#claude-desktop-overlay)。
+对于 Claude Desktop，在 Claude Desktop 自己的[托管配置](https://claude.com/docs/third-party/claude-desktop/configuration)中设置 `bootstrapUrl` 键为 `<listen.public_url>/user/bootstrap`。登录流程和每组策略随后与 CLI 的匹配，一旦策略通过 `desktop` 键在服务器端选择加入；没有选择加入，`/user/bootstrap` 返回 404。有关服务器端部分，请参阅 [Claude Desktop 覆盖层](#claude-desktop-overlay)。
 
 Claude Code 从机器上的托管源读取并遵循 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值：`managed-settings.json`、macOS plist 或 Windows HKLM 注册表，或策略助手。在网关负载中设置它们不会配置网关登录。关于开发者自己的 `~/.claude/settings.json`，请参阅[在用户设置中设置网关 URL](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-gateway-url-in-user-settings)。
 
-不要在有效负载中包含 `forceLoginMethod` 和 `forceLoginOrgUUID`。Claude Code 仍然从有效负载中读取这两个密钥以进行启动凭证检查，因此在机器上保留 Anthropic 颁发的凭证的开发者会获得[管理员策略需要云网关登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)下描述的启动退出，即使他们已经登录。
+不要在有效负载中包含 `forceLoginMethod` 和 `forceLoginOrgUUID`。Claude Code 仍然从有效负载中读取这两个键以进行启动凭证检查，因此在机器上保留 Anthropic 颁发的凭证的开发者会获得[管理员策略需要云网关登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)下描述的启动退出，即使他们已经登录。
 
 ## 相关
 

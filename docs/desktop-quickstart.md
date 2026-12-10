@@ -14,15 +14,15 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 >
 > 适用于 Intel 和 Apple Silicon 的通用版本
 
-> [card] [下载 Windows 版本](https://claude.ai/claude-code/desktop-download?platform=win-x64\&utm_source=claude_code\&utm_medium=docs)
+> [card] [下载 Windows 版本](https://claude.ai/claude-code/desktop-download?platform=win\&utm_source=claude_code\&utm_medium=docs)
 >
-> 适用于 x64 处理器
+> 适用于 x64 处理器，以及 Windows 11 上的 ARM64
 
 > [card] [获取 Claude for Linux（测试版）](https://code.claude.com/docs/zh-CN/desktop-linux.md)
 >
 > Ubuntu 和 Debian 的 apt 或 .deb
 
-对于 Windows ARM64，请下载 [ARM64 安装程序](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)。在 Linux 上，使用 apt 安装；请参阅 [Claude Desktop on Linux](https://code.claude.com/docs/zh-CN/desktop-linux.md)。
+要在配备 ARM64 处理器的 Windows 10 上安装，请下载 [ARM64 安装程序](https://claude.ai/claude-code/desktop-download?platform=win-arm64\&utm_source=claude_code\&utm_medium=docs)。在 Linux 上，使用 apt 安装；请参阅 [Claude Desktop on Linux](https://code.claude.com/docs/zh-CN/desktop-linux.md)。
 
 > [!NOTE]
 >
@@ -113,7 +113,7 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 * **Auto**：分类器在后台审查操作，并阻止风险操作，而不是询问您。
 * **Manual**：Claude 在编辑文件或运行命令前询问。
 * **Accept edits**：Claude 自动接受文件编辑以加快迭代。
-* **Plan**：Claude 提出一种方法而不编辑任何文件，这在大型重构前很有用。
+* **Plan**：Claude 在开始工作之前提出一种方法，这在大型重构前很有用。
 
 **添加插件以获得更多功能。** 安装 [插件](https://code.claude.com/docs/zh-CN/desktop.md#install-plugins)，这些插件可添加 skills、Agent、MCP 服务器等。
 

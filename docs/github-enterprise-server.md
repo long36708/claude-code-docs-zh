@@ -67,7 +67,7 @@ GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理�
 | Checks | 读写 | 发布 Code Review 检查运行 |
 | Actions | 读 | 读取 CI 状态以进行自动修复 |
 | Commit statuses | 读 | 从报告提交状态而非检查运行的提供商读取 CI 状态 |
-| Repository hooks | 读写 | 当在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces)（或较新布局中的 **Marketplaces** 页面）中为某个市场开启 **Sync automatically** 设置时，在插件市场仓库上创建 webhook |
+| Repository hooks | 读写 | 当在 [claude.ai 的 **Organization settings** 中的 **Marketplaces** 标签页或页面](https://claude.ai/admin-settings/skills?tab=marketplaces)上为某个市场开启 **Sync automatically** 设置时，在插件市场仓库上创建 webhook |
 | Merge queues | 读 | 读取合并队列中的提交并接收 `merge_group` 事件 |
 | Metadata | 读 | GitHub 对所有应用的要求 |
 | Organization members | 读 | 与 github.com 上的 Claude GitHub App 保持一致，该应用使用此权限在链接安装时检查连接用户的组织角色 |

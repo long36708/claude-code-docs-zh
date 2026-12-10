@@ -118,17 +118,17 @@ Claude Code 发送两种操作遥测：使用指标和错误报告。您可以�
 
 ## 按 API 提供商的默认行为
 
-默认情况下，当使用 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS 时，错误报告、遥测和错误报告被禁用。会话质量调查和 WebFetch 域安全检查是例外，无论提供商如何都会运行。在已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上，使用分析、错误报告和向 Anthropic 的调查评分由网关凭证本身禁用，没有重新启用的设置。您可以通过设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 一次选择退出所有非必需的流量，包括调查。此变量不影响 WebFetch 检查或官方插件市场自动安装；每个都有自己的选择退出选项：[settings](https://code.claude.com/docs/zh-CN/settings.md) 中的 `skipWebFetchPreflight` 用于 WebFetch，`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` 用于市场。以下是完整的默认行为：
+默认情况下，当使用 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS 时，错误报告、遥测和 Bug 报告被禁用。会话质量调查和 WebFetch 域安全检查是例外，无论提供商如何都会运行。在已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上，使用分析、错误报告和向 Anthropic 的调查评分由网关凭证本身禁用，没有重新启用的设置。您可以通过设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 一次选择退出所有非必需的流量，包括调查。此变量不影响 WebFetch 检查或官方插件市场自动安装；每个都有自己的选择退出选项：[settings](https://code.claude.com/docs/zh-CN/settings.md) 中的 `skipWebFetchPreflight` 用于 WebFetch，`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` 用于市场。以下是完整的默认行为：
 
 | 服务 | Claude API | Google Cloud 的 Agent Platform API | Amazon Bedrock API | Microsoft Foundry API | Claude Platform on AWS |
 | - | - | - | - | - | - |
-| **Metrics** | 默认开启。 `DISABLE_TELEMETRY=1` 禁用。 | 默认关闭。 `CLAUDE_CODE_USE_VERTEX` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_BEDROCK` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_FOUNDRY` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 必须为 1。 |
-| **Error reports** | v2.1.198+ 上 Pro、Max 和 Ultra 登录默认开启，否则关闭。 `DISABLE_ERROR_REPORTING=1` 禁用。 | 默认关闭。 `CLAUDE_CODE_USE_VERTEX` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_BEDROCK` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_FOUNDRY` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 必须为 1。 |
+| **指标** | 默认开启。 `DISABLE_TELEMETRY=1` 禁用。 | 默认关闭。 `CLAUDE_CODE_USE_VERTEX` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_BEDROCK` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_FOUNDRY` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 必须为 1。 |
+| **错误报告** | v2.1.198+ 上 Pro、Max 和 Ultra 登录默认开启，否则关闭。 `DISABLE_ERROR_REPORTING=1` 禁用。 | 默认关闭。 `CLAUDE_CODE_USE_VERTEX` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_BEDROCK` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_FOUNDRY` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 必须为 1。 |
 | **Claude API（`/feedback` 报告）** | 默认开启。 `DISABLE_FEEDBACK_COMMAND=1` 禁用。 | 默认关闭。 `CLAUDE_CODE_USE_VERTEX` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_BEDROCK` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_FOUNDRY` 必须为 1。 | 默认关闭。 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 必须为 1。 |
 | **会话质量调查** | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 |
 | **WebFetch 域安全检查** | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 |
 
-所有环境变量都可以检查到 `settings.json`（请参阅 [settings 参考](https://code.claude.com/docs/zh-CN/settings-reference.md)）。
+所有环境变量都可以提交到 `settings.json`（请参阅 [settings 参考](https://code.claude.com/docs/zh-CN/settings-reference.md)）。
 
 当主机平台设置 `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` 时，Google Cloud 的 Agent Platform、Amazon Bedrock、Microsoft Foundry 和 Claude Platform on AWS 的指标默认开启，并遵循标准的 `DISABLE_TELEMETRY` 选择退出。错误报告和 `/feedback` 报告在这些提供商上仍然默认关闭。
 

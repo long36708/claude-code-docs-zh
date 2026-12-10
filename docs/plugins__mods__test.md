@@ -278,7 +278,7 @@ test('the countdown ends with a toast', async ($, on) => {
 
 ## 测试绘图
 
-测试可以绘制您的 mod 的 [render sites](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites) 之一，然后按下、输入和查找它绘制的元素。`$.ui.mount` 通过您的 mod 的 `ui.render` hook 绘制站点，并返回一个带有每个方法的句柄。要在一个测试中覆盖多个应用，请将 `surface` 设置为要绘制的应用。此测试打开来自 [Build a pane with tabs](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-pane-with-tabs) 的窗格，切换选项卡，按下按钮，并检查终端和桌面应用中的计数：
+测试可以绘制您的 mod 的[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)之一，然后按下、输入和查找它绘制的元素。`$.ui.mount` 通过您的 mod 的 `ui.render` hook 绘制该位置，并返回一个句柄，其中上述每种操作各有一个对应的方法。要在一个测试中覆盖多个应用，请将 `surface` 设置为要绘制的应用。此测试打开来自 [Build a pane with tabs](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-pane-with-tabs) 的窗格，切换选项卡，按下按钮，并检查终端和桌面应用中的计数：
 
 ```typescript hello-tabs/tests/hello-tabs.test.ts theme={null}
 import { expect, test } from 'claude-code/testing'

@@ -90,7 +90,7 @@
 
 ## IDE 安全性
 
-有关在 IDE 中运行 Claude Code 的更多信息，请参阅[内置 IDE MCP 服务器](https://code.claude.com/docs/zh-CN/vs-code.md#the-built-in-ide-mcp-server)。
+有关在 IDE 中运行 Claude Code 的更多信息，请参阅[内置 IDE MCP 服务器](https://code.claude.com/docs/zh-CN/vs-code-settings.md#the-built-in-ide-mcp-server)。
 
 ## 云执行安全性
 
