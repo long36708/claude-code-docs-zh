@@ -229,7 +229,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
   * 运行器的轮询在进程退出之前发现了存档或删除操作。
   * 运行器正在排空。
   * 会话超过了其 [`--kill-session-after-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 限制。
-* `abandoned`：为另一个运行器声称的会话保留。钩子目前在这种情况下不触发。
+* `abandoned`：为另一个运行器认领的会话保留。钩子目前在这种情况下不触发。
 
 hook 报告为 `interrupted` 的某些会话在[会话生命周期计数器](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)中计为 `completed`。计数器会将释放、启动超时、服务器移动，以及运行器轮询先发现的存档或删除计为 `completed`。
 
@@ -306,9 +306,9 @@ hook 中的 git 仍会从每个配置文件（包括会话可以写入的配置�
 
 ## 按需运行器
 
-您可以为每个会话启动一个运行器，而不是运行固定的队列。编排器是一个单独的、无状态的子命令，它轮询 Anthropic 以获取生成请求（每个没有可用运行器的排队会话一个），并为每个请求运行您的 `spawn-runner` hook。您的 hook 向您的平台提交工作负载：Kubernetes Job、EC2 实例、Nomad dispatch。
+您可以为每个会话启动一个运行器，而不是运行固定的机群。编排器是一个单独的、无状态的子命令，它轮询 Anthropic 以获取生成请求（每个没有可用运行器的排队会话一个），并为每个请求运行您的 `spawn-runner` hook。您的 hook 向您的平台提交工作负载：Kubernetes Job、EC2 实例、Nomad dispatch。
 
-按需运行器改进了凭据卫生。在固定队列上，环境密钥存在于每个运行器主机上，这是运行用户会话的同一主机。使用编排器，环境密钥仅保留在编排器主机上，该主机从不运行用户代码；每个生成的运行器接收一个单次使用的工作单，恰好注册一个运行器，然后过期。
+按需运行器改进了凭据卫生。在固定机群上，环境密钥存在于每个运行器主机上，这是运行用户会话的同一主机。使用编排器，环境密钥仅保留在编排器主机上，该主机从不运行用户代码；每个生成的运行器接收一个单次使用的工作单，恰好注册一个运行器，然后过期。
 
 要启动编排器，请传递环境密钥和包含可执行 `spawn-runner` 脚本的 hook 目录：
 
@@ -318,7 +318,7 @@ claude self-hosted-runner orchestrator \
   --hooks-dir /etc/claude/hooks
 ```
 
-编排器在轮询之间保持无状态，因此您可以针对同一环境运行两个或多个副本以实现可用性。每个生成请求由服务器端的恰好一个副本声称。所有副本必须使用相同的 `--expected-spawn-seconds` 值；请参阅 [hook 约定](#the-spawn-runner-hook)。
+编排器在轮询之间保持无状态，因此您可以针对同一环境运行两个或多个副本以实现可用性。每个生成请求由服务器端的恰好一个副本认领。所有副本必须使用相同的 `--expected-spawn-seconds` 值；请参阅 [hook 约定](#the-spawn-runner-hook)。
 
 ### spawn-runner hook
 
@@ -337,7 +337,7 @@ claude self-hosted-runner orchestrator \
 | `CLAUDE_RUNNER_ACCOUNT_EMAIL` | 排队会话的帐户的电子邮件。当不可用时为空。将电子邮件视为个人可识别信息，不要记录它。 |
 | `CLAUDE_RUNNER_PRIMARY_REPO_URL` | 会话的第一个 git 源的 URL，用于路由到已预热该仓库的运行器。当会话没有 git 源时为空。 |
 | `CLAUDE_RUNNER_PRIMARY_REPO_REVISION` | 会话的第一个 git 源的修订版本：分支、SHA、标签或完整引用名称。当未指定时为空。 |
-| `CLAUDE_RUNNER_REPO_SOURCES` | 所有会话的 git 源的 `{url, revision}` 的 JSON 数组，用于根据辅助仓库进行路由的 hook。当没有源时为空。 |
+| `CLAUDE_RUNNER_REPO_SOURCES` | 会话的所有 git 源的 `{url, revision}` 的 JSON 数组，用于根据辅助仓库进行路由的 hook。当没有源时为空。 |
 | `CLAUDE_RUNNER_CORRELATION_ID` | 在会话创建时提供的关联 ID，回显以便 hook 可以将此工作单映射到创建会话的请求。当会话没有时为空。 |
 | `CLAUDE_RUNNER_META_<LABEL>` | 会话中您通过 [`--hook-label`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 命名的标签的值。可能未设置。请以 `"${CLAUDE_RUNNER_META_SIZE:-}"` 形式读取标签 `size`。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app`、`ios` 或 `scheduled_trigger`，用于采用分析。当会话没有记录或识别的使用入口时未设置，对于预热请求也未设置；使用 `[ -n "${CLAUDE_RUNNER_CLIENT_PLATFORM:-}" ]` 检查它，这在 `set -u` 下保持安全。 |
@@ -348,7 +348,7 @@ claude self-hosted-runner orchestrator \
 * **使用工作单启动它**：将 [`--environment-secret-file`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 指向包含工作单 JWT 的文件，或将 `SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET` 设置为 JWT 值。
 * **在 hook 退出前复制 JWT**：编排器在 hook 退出后删除工作单文件，因此将 JWT 复制到您提交的工作负载中，例如生成的 Job 上的 Kubernetes Secret，而不是传递文件路径。
 * **在生成的运行器上使用 `--capacity 1`**：会话绑定的工作单恰好注册一个绑定到该会话的运行器，因此更高的容量添加永远不会接收工作的插槽，运行器在启动时记录警告。
-* **预热工作单注册未绑定**：待命运行器未绑定到会话，并像固定队列运行器一样声称排队的工作。
+* **预热工作单注册未绑定**：待命运行器未绑定到会话，并像固定机群运行器一样认领排队的工作。
 
 无论您的 hook 在哪个平台上配置资源，约定都有四条规则：
 
@@ -502,7 +502,7 @@ trap 'rc=$?; [ "$rc" -eq 0 ] || [ -n "${PERMANENT:-}" ] || exit 1' EXIT
 
 | 值 | 发生了什么 | 检查什么 |
 | :- | :- | :- |
-| `session_created` | 这是新会话的第一次生成请求 | 无需检查。不要依赖它来识别会话的第一次请求，因为在固定队列运行器或待命运行器持有过该会话之后，您的 hook 看到的第一次请求可能携带 `runner_lost`。 |
+| `session_created` | 这是新会话的第一次生成请求 | 无需检查。不要依赖它来识别会话的第一次请求，因为在固定机群运行器或待命运行器持有过该会话之后，您的 hook 看到的第一次请求可能携带 `runner_lost`。 |
 | `no_runner_registered` | 在 `--expected-spawn-seconds` 内没有运行器为上一次请求注册，且 Anthropic 没有为其记录任何失败报告 | 该会话较早的日志行中出现 `stop: no nack for session=` 或 `nack failed session=`，表示未记录任何失败报告。请查看其之前的任何 hook 错误；如果编排器当时正在停止，请参阅[停止或重启编排器](#stop-or-restart-the-orchestrator)。在出现 `ok session=` 行之后，请检查其运行器是否已启动并在 `--expected-spawn-seconds` 内注册。如果没有任何副本记录该请求，请检查您的编排器是否发生重启以及是否有 `poll failed` 行。 |
 | `hook_failed` | 您的编排器报告上一次请求失败且可以重试，例如因为您的 hook 以 1 退出，或在 `--hook-timeout` 结束时仍在运行。当您的编排器未运行 hook 就将请求交还给 Anthropic 时（例如编排器正在停止时），该值也相同。 | 找到此请求之前该会话的最后一行 `[runner:orchestrator] nack session=` 或 `stop: handing back session=`。编排器发送的生成错误位于 `reason=` 值之后，并可能延续到后续几行。`handing back session=` 行表示编排器当时正在停止且未运行 hook，因此 hook 无需修复。 |
 | `runner_lost` | 持有该会话的运行器停止向 Anthropic 报告、已注销或已被删除 | 查找是什么停止了运行器或切断了它与 Anthropic 的连接，例如节点驱逐、内存不足终止、竞价实例回收，或您自己的发布或缩容 |

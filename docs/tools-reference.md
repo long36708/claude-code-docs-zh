@@ -134,7 +134,7 @@ Agent tool 在单独的上下文窗口中生成一个子代理。子代理自主
 
 ## AskUserQuestion 工具行为
 
-Claude 使用 `AskUserQuestion` 在需要决策或澄清时向您提出多选题。通过选择一个选项来回答，或通过 `Other` 行或备注字段输入您自己的文本。
+Claude 使用 `AskUserQuestion` 在需要决策或澄清时向您提出多选题。通过选择一个选项来回答，或通过 `Other` 行输入您自己的文本。
 
 ### 问题自动继续超时
 

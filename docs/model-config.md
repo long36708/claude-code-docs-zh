@@ -286,14 +286,14 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 * **顾问模型**：配置的 [`advisorModel`](https://code.claude.com/docs/zh-CN/advisor) 设置和 `--advisor` 标志
 * **后台 Agent 模型**：在 [Dispatch 选择器](https://code.claude.com/docs/zh-CN/agent-view.md)中选择的模型
 
-在 Anthropic API 和 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上，当允许列表允许该模型时，模型系列别名 `opus`、`sonnet`、`haiku` 或 `fable` 解析为其通常的模型。当允许列表阻止该模型时，Claude Code 替换允许列表允许的该系列的最新版本，并显示一条通知，命名请求的和替换的模型。例如，使用 `["sonnet", "claude-opus-4-6"]`，`/model opus` 和 `--model opus` 都选择 Claude Opus 4.6，这是允许的最新 Opus。在 v2.1.205 之前，最新发布版本在列表外的别名被拒绝或替换，就像任何其他被阻止的选择一样，即使列表允许较旧版本。
+在 Anthropic API 和 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上，当允许列表允许该模型时，模型系列别名 `opus`、`sonnet`、`haiku` 或 `fable` 解析为其通常的模型。当允许列表阻止该模型时，Claude Code 改用允许列表允许的该系列的最新版本，并显示一条通知，指明请求的模型和替换后的模型。例如，使用 `["sonnet", "claude-opus-4-6"]`，`/model opus` 和 `--model opus` 都选择 Claude Opus 4.6，这是允许的最新 Opus。在 v2.1.205 之前，最新发布版本在列表外的别名被拒绝或替换，就像任何其他被阻止的选择一样，即使列表允许较旧版本。
 
 替换需要一个允许的版本来落地：当允许列表不允许别名系列的任何版本时，别名遵循下面的拒绝和替换行为，就像任何其他被阻止的值一样。
 
 当选择仍被阻止时，Claude Code 根据模型的设置位置进行处理：
 
 * **`/model`**：Claude Code 以错误拒绝切换
-* **`--model` 标志、`ANTHROPIC_MODEL` 或 `model` 设置**：Claude Code 在启动时用警告替换该值，命名请求的和替换的模型，会话在默认模型上启动
+* **`--model` 标志、`ANTHROPIC_MODEL` 或 `model` 设置**：Claude Code 在启动时替换该值并发出警告，指明请求的模型和替换后的模型，会话在默认模型上启动
 * **[`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions)**：Claude Code 忽略该变量
 * **子代理或队友覆盖**：Claude Code 在备用模型上运行子代理或队友，而不是使请求失败。有关子代理回退，请参阅[当允许列表阻止子代理模型时](https://code.claude.com/docs/zh-CN/sub-agents.md#when-an-allowlist-blocks-a-subagent-model)，有关队友回退，请参阅[指定队友和模型](https://code.claude.com/docs/zh-CN/agent-teams.md#specify-teammates-and-models)。
 
@@ -420,7 +420,7 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 
 ### 阻止特定模型或版本
 
-`availableModels` 条目（如 `claude-opus-5`）也允许扩展它的后续版本（如 Opus 5.5），一旦 Claude Code 支持它们。两个托管设置让您保留一个版本，两者都需要 Claude Code v2.1.283 或更高版本：
+`availableModels` 条目（如 `claude-opus-5`）也允许扩展它的后续版本（如 Opus 5.5），一旦 Claude Code 支持它们。两个托管设置让您暂缓采用一个版本，两者都需要 Claude Code v2.1.283 或更高版本：
 
 * [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels)：列出要阻止的模型。即使 `availableModels` 允许，列出的模型也被阻止，该键也适用于根本没有允许列表的情况。没有条目阻止的版本保持允许
 * [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch)：将其设置为 `"exact"`，以便 `availableModels` 中的每个模型 ID 仅允许它命名的版本。列出的模型 ID 的较新版本然后保持被阻止，直到您将其添加到列表中
@@ -458,7 +458,7 @@ Claude Console 没有模型限制控制。没有 Claude Enterprise 计划的组�
 
 受限模型从 `/model` 选择器中隐藏。用 `--model`、`ANTHROPIC_MODEL` 环境变量或 `model` 设置按名称选择它显示通知 `Model "<name>" is restricted by your organization's settings. Using <model> instead.`，会话在允许的模型上启动。为受限模型键入 `/model <name>` 被拒绝，显示 `Model '<name>' is restricted by your organization's settings. Run /model to choose a different model.`，会话保持其当前模型。
 
-[模型系列别名](#restrict-model-selection)（如 `opus`）当组织允许它时解析为其通常的模型。当组织限制该模型时，Claude Code 替换组织允许的该系列的最新版本，显示相同的替换通知。`/model <alias>` 仅当其系列的每个版本都被限制时才被拒绝；用 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置的别名在这种情况下仍在启动时被替换。在 v2.1.205 之前，系列别名基于其最新发布版本单独被替换或拒绝，即使允许较旧版本。
+[模型系列别名](#restrict-model-selection)（如 `opus`）当组织允许它时解析为其通常的模型。当组织限制该模型时，Claude Code 改用组织允许的该系列的最新版本，显示相同的替换通知。`/model <alias>` 仅当其系列的每个版本都被限制时才被拒绝；用 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置的别名在这种情况下仍在启动时被替换。在 v2.1.205 之前，系列别名基于其最新发布版本单独被替换或拒绝，即使允许较旧版本。
 
 限制适用于组织范围或按角色：
 

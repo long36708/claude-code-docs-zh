@@ -27,7 +27,7 @@ AWS 上的 Claude Platform 是 Anthropic 运营的 Claude API，支持 AWS 身�
 
 ## 设置
 
-### 配置 AWS 凭证
+### 1. 配置 AWS 凭证
 
 Claude Code 支持两种 AWS 上的 Claude Platform 身份验证方法。请根据您的团队管理访问的方式选择合适的方法：
 
@@ -75,7 +75,7 @@ export ANTHROPIC_AWS_API_KEY=your-workspace-api-key
 >
 > `/login` 和 `/logout` 命令不会将您登录到 Claude Platform on AWS 的 claude.ai 订阅。身份验证通过您的 AWS 凭证或工作区 API 密钥运行。
 
-### 配置 Claude Code
+### 2. 配置 Claude Code
 
 设置环境变量，将 Claude Code 路由通过 AWS 上的 Claude Platform，而不是默认的 Anthropic API。
 
@@ -91,7 +91,7 @@ Claude Code 从 AWS 区域计算基础 URL 为 `https://aws-external-anthropic.{
 
 即使您的环境中存在 AWS 凭证，AWS 上的 Claude Platform 也是可选的。Amazon Bedrock 和 Microsoft Foundry 在提供程序路由中优先，因此如果设置了 `CLAUDE_CODE_USE_BEDROCK` 和 `CLAUDE_CODE_USE_FOUNDRY`，请取消设置它们。
 
-### 固定模型版本
+### 3. 固定模型版本
 
 AWS 上的 Claude Platform 使用与直接 Claude API 相同的模型 ID。
 
@@ -112,7 +112,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-4-5
 
 要为您的主对话和 Claude Code 在其外部进行的请求设置不同的 TTL，请[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 
-### 启动并验证
+### 4. 启动并验证
 
 启动 Claude Code 并确认路由：
 

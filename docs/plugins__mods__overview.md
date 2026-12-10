@@ -20,7 +20,7 @@ Mod 是一个[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，
 * **重新绘制 Claude Code 的界面**：替换 Claude Code 自己绘制的部分或重新设置其样式，例如工具调用的行或加载指示器。请参阅[更改 Claude Code 已经绘制的内容](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#change-what-claude-code-already-draws)。
 * **进入工具调用或请求**：例如，在向用户提出问题时保持工具调用，在不运行工具的情况下回答问题，或将一个请求发送到不同的模型。请参阅[保护或更改工具调用](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#guard-or-change-a-tool-call)和[跟随一个转折](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#follow-a-turn)。
 * **在命令上运行自己的代码**：一个 `/command`，立即运行你的函数，没有 Claude 转折，即使 Claude 正在工作。请参阅[添加命令或工具](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#add-a-command-or-a-tool)。
-* **在 hooks 之间共享数据**：mod 的 hooks 共享其文件中的变量，所以一个 hook 记录的内容，另一个可以显示。例如，一个 hook 可以计算工具调用，而另一个在微调器旁边显示计数，或者一个可以读取每个请求的令牌使用情况，而另一个在窗格中绘制它。请参阅[对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)。
+* **在 hooks 之间共享数据**：mod 的 hooks 共享其文件中的变量，所以一个 hook 记录的内容，另一个可以显示。例如，一个 hook 可以计算工具调用，而另一个在加载指示器旁边显示计数，或者一个可以读取每个请求的 token 使用情况，而另一个在窗格中绘制它。请参阅[对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)。
 
 mod 可在 Claude Code CLI、Claude Desktop 应用的 Code 选项卡以及 VS Code 扩展中工作。请参阅[mod 在哪里运行](#where-mods-run)以了解它们在其他地方的行为，例如在 `claude -p` 和云端会话中。如果设置 hook、skill 或 MCP 服务器已经能满足您的需要，请在编写 mod 之前先[比较它们](#compare-mods-settings-hooks-skills-and-mcp-servers)。要为组织管理 mod，请参阅[为您的组织管理 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md)。
 
@@ -124,7 +124,7 @@ mod 默认处于打开状态。在终端中，请使用 Claude Code v2.1.287 或
 
 ## Mod 如何工作
 
-Mod 是一个[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，其代码注册事件处理程序，称为 hook。Claude Code 在相应事件发生时运行 hook，例如当 Claude 调用工具或绘制微调器时。一个小 mod 有三个文件：
+Mod 是一个[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，其代码注册事件处理程序，称为 hook。Claude Code 在相应事件发生时运行 hook，例如当 Claude 调用工具时，或当加载指示器被绘制时。一个小 mod 有三个文件：
 
 ```text theme={null}
 first-mod/
@@ -139,7 +139,7 @@ first-mod/
 * **`hooks.json`**：[指向您的代码文件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files)
 * **`register.js`**：[您的代码](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself)，称为 hooks 模块。它告诉 Claude Code 在哪些事件上运行您的函数。
 
-这是一个完整的 `register.js`。它统计 Claude 进行的工具调用次数，并在 Claude 工作时在微调器旁边显示计数，如 `Thinking · tool calls: 3…`。
+这是一个完整的 `register.js`。它统计 Claude 进行的工具调用次数，并在 Claude 工作时在加载指示器旁边显示计数，如 `Thinking · tool calls: 3…`。
 
 ```javascript hooks/register.js theme={null}
 // 计数，由下面的两个 hook 共享
@@ -156,9 +156,9 @@ export function register(on) {
     return next(e)
   })
 
-  // 每次 Claude Code 绘制微调器时运行
+  // 每次 Claude Code 绘制加载指示器时运行
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
-    // 保留 Claude Code 的微调器，并在其文字后添加计数
+    // 保留 Claude Code 的加载指示器，并在其文字后添加计数
     return next({ ...e, props: { ...e.props, suffix: ' · tool calls: ' + calls + '…' } })
   })
 }
@@ -167,18 +167,18 @@ export function register(on) {
 该文件注册了两个 hook，两者都使用顶部的 `calls` 变量：
 
 * **[`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call) hook** 在 Claude 每次即将使用工具时运行。它将 `calls` 加一，要求 Claude Code 再次绘制界面，并让工具照常运行。
-* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw) hook** 在 Claude Code 每次绘制微调器时运行。它保留 Claude Code 自己的微调器，并在其文字后添加计数。
+* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw) hook** 在 Claude Code 每次绘制加载指示器时运行。它保留 Claude Code 自己的加载指示器，并在其文字后添加计数。
 
-这段录屏展示了 mod 的工作过程。请观察输入框上方的微调器行：当 Claude 列出目录并读取两个文件时，它显示 `Thinking · tool calls: 1…`，然后是 `2…`，然后是 `3…`。
+这段录屏展示了 mod 的工作过程。请观察输入框上方的加载指示器行：当 Claude 列出目录并读取两个文件时，它显示 `Thinking · tool calls: 1…`，然后是 `2…`，然后是 `3…`。
 
-<video autoPlay muted loop playsInline controls src="https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-overview-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=00a18aa0743b59a700f0275ce226e6d1" aria-label="在 Claude Code 会话中，输入并发送提示词'列出此处的文件并读取 README'。当 Claude 工作时，微调器显示'Thinking · tool calls: 1'，然后是 2，然后是 3，此时 Claude 列出文件并读取其中两个。" />
+<video autoPlay muted loop playsInline controls src="https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-overview-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=00a18aa0743b59a700f0275ce226e6d1" aria-label="在 Claude Code 会话中，输入并发送提示词“list the files here and read the README”。当 Claude 工作时，随着 Claude 列出文件并读取其中两个，加载指示器显示“Thinking · tool calls: 1”，然后是 2，然后是 3。" />
 
 ### Hook 可以对事件做什么
 
 当事件触发时，您的 hook 可以观察、重写或回答该事件：
 
 * **观察**：记录正在发生的事情并让其不变地继续，就像示例中的 `tool.call` hook 一样
-* **重写**：在事件继续之前更改事件，就像 `ui.render` hook 在向微调器添加计数时所做的那样
+* **重写**：在事件继续之前更改事件，就像 `ui.render` hook 在向加载指示器添加计数时所做的那样
 * **回答**：自己处理事件，使通常的行为不会运行，例如拒绝某个命令
 
 要做任何超出其自身代码的事情，例如绘制、添加命令、调用模型、读取文件、启动进程或发出网络请求，hook 需要调用 mods API。Hook 没有其他方式来做这些事情，这就是为什么 Claude Code 可以在您安装之前[列出 mod 会做什么](#list-what-a-mod-does-before-you-install-one)。
@@ -259,7 +259,7 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 
 ## 后续步骤
 
-* [创建 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)：构建一个计算工具调用、在微调器旁边显示计数并添加命令的 mod，并学习编辑和重新加载循环
+* [创建 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)：构建一个计算工具调用、在加载指示器旁边显示计数并添加命令的 mod，并学习编辑和重新加载循环
 * [在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)：窗格、输入框上方的带状区域、按钮、文本字段和状态
 * [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：工具调用、提示词、轮次和 mods 运行的顺序
 * [使用 mods API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：命令、工具、模型调用、计时器和文件

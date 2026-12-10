@@ -73,11 +73,11 @@ Claude 编写的 mod 仅在创建它的会话中加载，一旦 Claude Code 的�
 
 ## 自己编写一个 mod
 
-在本教程中，你构建一个名为 `first-mod` 的 mod，它计算 Claude 进行的工具调用，在 Claude 工作时在微调器旁边显示计数，并添加一个 `/tally` 命令来打印它。然后你读取 Claude Code 在你的 mod 旁边写入的类型声明，并运行 `claude plugin validate`。它们一起向你展示你的版本提供的事件和方法，以及 Claude Code 从你的代码中读取的内容。
+在本教程中，你构建一个名为 `first-mod` 的 mod，它计算 Claude 进行的工具调用，在 Claude 工作时在加载指示器旁边显示计数，并添加一个 `/tally` 命令来打印它。然后你读取 Claude Code 在你的 mod 旁边写入的类型声明，并运行 `claude plugin validate`。它们一起向你展示你的版本提供的事件和方法，以及 Claude Code 从你的代码中读取的内容。
 
-这个录制显示了完成的 mod。微调器计算工具调用，`/tally` 打印计数，对代码的编辑在会话运行时生效：
+这个录制显示了完成的 mod。加载指示器计算工具调用，`/tally` 打印计数，对代码的编辑在会话运行时生效：
 
-<video autoPlay muted loop playsInline controls src="https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-first-mod-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=eb561134afa90375777408453ba51c77" aria-label="在 Claude Code 会话中，输入并发送提示词“list the files here and read the README”。微调器显示“Thinking · tool calls: 1”，计数随着 Claude 工作而增加。/tally 命令打印“first-mod: Claude has made 3 tool calls since this mod loaded”。有一行显示 first-mod 已重新加载，并列出它的四个 hook。发送下一条提示词时，微调器显示“Thinking · tools used: 1”。" />
+<video autoPlay muted loop playsInline controls src="https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-first-mod-light.mp4?fit=max&auto=format&n=dgiVO_Od1X1faduV&q=85&s=eb561134afa90375777408453ba51c77" aria-label="在 Claude Code 会话中，输入并发送提示词“list the files here and read the README”。加载指示器显示“Thinking · tool calls: 1”，计数随着 Claude 工作而增加。/tally 命令打印“first-mod: Claude has made 3 tool calls since this mod loaded”。有一行显示 first-mod 已重新加载，并列出它的四个 hook。发送下一条提示词时，加载指示器显示“Thinking · tools used: 1”。" />
 
 你编写三个文件：
 
@@ -187,7 +187,7 @@ export function register(on) {
 * **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command-or-a-tool)** 在会话启动时（在您的第一个提示词之前）运行，并在每次 mod 重新加载时再次运行。它将 `/tally` 命令添加到 Claude Code。
 * **[`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call)** 在 Claude 每次即将使用工具时运行。它将 `calls` 加一，并请求 Claude Code 重新绘制界面。
 * **[`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command)** 在您键入 `/tally` 时运行。它返回要打印的文本。
-* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw)** 在 Claude Code 每次绘制微调器时运行。它在微调器的文字后面添加计数。
+* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw)** 在 Claude Code 每次绘制加载指示器时运行。它在加载指示器的文字后面添加计数。
 
 [示例 mod 如何工作](#how-the-example-mod-works)解释了每个 hook 采用的三个参数以及每个参数返回的内容。
 
@@ -201,7 +201,7 @@ claude --plugin-dir ./first-mod
 
 **6. 尝试 mod**
 
-要求 Claude 做一些需要几个工具调用的事情，例如 `list the files here and read the README`。当 Claude 工作时，微调器的单词后跟一个上升的计数，如 `Thinking · tool calls: 2…`。当 Claude 完成时，键入 `/tally` 并按 Enter。转录显示 `first-mod: Claude has made 2 tool calls since this mod loaded`，带有你自己的计数。Claude Code 将插件的名称放在命令的文本前面。
+要求 Claude 做一些需要几个工具调用的事情，例如 `list the files here and read the README`。当 Claude 工作时，加载指示器的单词后跟一个上升的计数，如 `Thinking · tool calls: 2…`。当 Claude 完成时，键入 `/tally` 并按 Enter。会话记录显示 `first-mod: Claude has made 2 tool calls since this mod loaded`，带有你自己的计数。Claude Code 将插件的名称放在命令的文本前面。
 
 要在非交互模式下检查命令，请运行它：
 
@@ -227,7 +227,7 @@ first-mod: Claude has made 0 tool calls since this mod loaded
   })
 ```
 
-转录中的一行说 `first-mod` 重新加载并列出其 hook，下一个微调器使用新文本，如 `Thinking · tools used: 1…`。
+会话记录中的一行说 `first-mod` 重新加载并列出其 hook，下一个加载指示器使用新文本，如 `Thinking · tools used: 1…`。
 
 ### 示例 mod 如何工作
 
@@ -241,7 +241,7 @@ first-mod: Claude has made 0 tool calls since this mod loaded
 
 * **观察**：`session.start` hook 注册命令，`tool.call` hook 计算调用并要求重新绘制。两者都返回 `next(e)`，所以会话启动，工具照常运行。
 * **回答**：`command.run` hook 返回自己的结果，从不调用 `next`。`on` 的第二个参数 `{ command: 'tally' }` 是一个过滤器，称为[匹配器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)，所以 hook 仅对 `/tally` 运行。
-* **重写**：`ui.render` hook 使用 `e` 的副本调用 `next`，其 `suffix` 保持计数，所以 Claude Code 绘制其通常的微调器，你的文本在单词后面
+* **重写**：`ui.render` hook 使用 `e` 的副本调用 `next`，其 `suffix` 保持计数，所以 Claude Code 绘制其通常的加载指示器，你的文本在单词后面
 
 当您在交互式 `--plugin-dir` 会话期间更改 hook 模块的代码时，Claude Code 会热重新加载该模块。每次重新加载都会再次运行 `register`，因此 `calls` 重置为 `0`，`/tally` 重新开始计数。要在重新加载之间保留值，请参阅[保持状态](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#keep-state)。
 

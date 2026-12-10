@@ -693,11 +693,11 @@ VS Code 扩展、JetBrains 插件和桌面应用也会写入 `~/.claude/`。如�
 > [tab] Windows PowerShell
 >
 > ```powershell theme={null}
-> # 删除用户设置和状态
+> # Remove user settings and state
 > Remove-Item -Path "$env:USERPROFILE\.claude" -Recurse -Force
 > Remove-Item -Path "$env:USERPROFILE\.claude.json" -Force
 >
-> # 删除特定于项目的设置（从您的项目目录运行）
+> # Remove project-specific settings (run from your project directory)
 > Remove-Item -Path ".claude" -Recurse -Force
 > Remove-Item -Path ".mcp.json" -Force
 > ```

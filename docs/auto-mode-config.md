@@ -59,7 +59,7 @@
 
 ## 分类器读取配置的位置
 
-分类器读取与 Claude 本身加载的相同 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 内容，因此项目的 CLAUDE.md 中的指令（如"从不强制推送"）会同时引导 Claude 和分类器。从那里开始了解项目约定和行为规则。
+分类器读取启动时加载的 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 内容。[按需加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)的文件（例如工作目录子目录中的 CLAUDE.md 或[路径限定规则](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)）在加载时不会被添加到该内容中。请将"从不强制推送"之类的指令放在项目根目录的 CLAUDE.md 中，以同时引导 Claude 和分类器。
 
 对于跨项目应用的规则，例如受信任的基础设施或组织范围的拒绝规则，请使用 `autoMode` 设置块。分类器从以下范围读取 `autoMode`：
 

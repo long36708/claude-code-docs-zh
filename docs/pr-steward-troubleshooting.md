@@ -30,7 +30,7 @@
 | 该 Pull Request 是草稿 | 将其标记为可供审查。如需在草稿上工作，请参阅[**Include my draft PRs**](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) |
 | 该 Pull Request 来自 fork、由 bot 创建，或其作者没有该仓库的写入权限 | 自行修复失败的检查并回复审查评论 |
 | 描述中包含 `<!-- claude-pr-steward-disable -->` | 从描述中删除该标记，然后评论 `@claude steward` |
-| 另一个 Claude 会话已在监视该 Pull Request，例如启用了 [auto-fix](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests) 的云端会话 | 在该会话中关闭 auto-fix，然后再次评论 `@claude steward` |
+| 您的 Claude 组织中的另一个 Claude 会话已在监视该 Pull Request，例如启用了 [auto-fix](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests) 的云端会话 | 在该会话中关闭 auto-fix，然后再次评论 `@claude steward` |
 
 ### 某项设置阻止 PR Steward 启动
 

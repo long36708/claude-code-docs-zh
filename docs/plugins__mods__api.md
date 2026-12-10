@@ -81,7 +81,7 @@ on('tool.call', { tool: 'mcp__my-mod__ticket' }, async ($, e) => {
 
 mod 可以向模型发送自己的请求，用于分类或总结文本等小任务。`$.model.complete` 单独发送您的提示词，而 `$.model.fork({ prompt })` 发送当前对话，并将您的提示词附加在末尾。
 
-下表比较了每种请求包含的内容：
+下表比较了在向 `$.model.complete` 传入文本 `prompt` 且不带 [`tools` 或 `from` 选项](https://code.claude.com/docs/zh-CN/plugins/mods/create#get-the-types-for-your-build)时，每种请求包含的内容：
 
 | 请求中的内容 | `$.model.complete` | `$.model.fork` |
 | :- | :- | :- |
@@ -181,13 +181,13 @@ TTL 和断点数量有以下限制：
 
 ### `model.complete` hook 接收的内容
 
-如果您通过 hook 监听 [`model.complete`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-calls) 事件来检查或更改其他 mod 的请求，请从以下字段读取文本：
+要检查或更改其他 mod 的请求，请通过 hook 监听 [`model.complete`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-calls) 事件。对于带有文本 `prompt` 且不带 [`tools` 或 `from` 选项](https://code.claude.com/docs/zh-CN/plugins/mods/create#get-the-types-for-your-build)的请求，请从以下字段读取文本：
 
 * **`e.prompt`**：始终是字符串。当调用方传入数组时，它是各块文本按顺序拼接的结果。
 * **`e.system`**：以相同方式构建的字符串，当调用方未传入 `system` 时则不存在
 * **`e.promptBlocks` 和 `e.systemBlocks`**：调用方的数组，当调用方为相应字段传入数组时才存在
 
-Claude Code 会发送您的 hook 传给 `next` 的字符串，并使用您随之传入的数组来放置[缓存断点](#use-prompt-caching)。它会保留仍与字符串开头匹配的前导块及其断点，并以不带断点的方式发送字符串的其余部分。例如，`next({ ...e, prompt: e.prompt + NOTE })` 会保留调用方的断点，而更改 `prompt` 开头的 hook 会移除这些断点。
+要更改文本，请使用带有新 `prompt` 或 `system` 的事件副本调用 `next`。要保留调用方的[缓存断点](#use-prompt-caching)，请将您的文本添加到末尾，例如 `next({ ...e, prompt: e.prompt + NOTE })`。
 
 ## 在后台运行工作
 
@@ -423,11 +423,11 @@ mod 通过 mods API 访问文件系统、进程和网络，具有与运行 Claud
 | `$.process` | `run(['git', 'status'])` 启动命令并在其退出时解析。`spawn` 流式传输长时间运行命令的输出。`open({ argv: ['cat'] })` 启动一个您可以向其写入和从中读取的进程。它解析为一个包含 `token` 字段的结果，您将该字段传给 `send`、`read`、`signal`、`end` 和 `close`，例如 `read({ token })`。`open` 需要 Claude Code v2.1.336 或更高版本。 |
 | `$.http` | `fetch(url, init)` 通过 `http` 或 `https`。它在读取体后解析为 `{ status, ok, headers, text }`。 |
 | `$.store` | 您的插件自己的 JSON 键值存储，在同一台机器上的本地会话之间保留。有关值在本地以及在 Anthropic 托管的云端会话中能保留多长时间，请参阅[保留状态](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#keep-state)。 |
-| `$.env` | `get` 和 `set` 环境变量。将名称写为文字字符串。 |
+| `$.env` | `get` 和 `set` 环境变量。将名称写为字面字符串。 |
 | `$.settings` | `read()` 解析为合并成一个对象的全部设置。传入 `{ source }` 或 `{ key }` 时，它改为解析为[单个来源的设置或单个键的值](#read-one-source-or-one-key)。 |
 | `$.session` | `messages()` 将会话记录作为 `{ role, text, toolUses }` 列表返回。还有工作目录、模型等。[`usage()`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-methods) 返回上下文窗口使用和计划限制。 |
 | `$.mcp` | `call` 连接的 MCP 服务器上的工具 |
-| `$.wasm` | `compile('./engine.wasm')` 将最大 64 MiB 的文件转换为可传给 `WebAssembly.instantiate` 的模块。将路径写为文字字符串，相对于调用文件。需要 Claude Code v2.1.326 或更高版本。 |
+| `$.wasm` | `compile('./engine.wasm')` 将最大 64 MiB 的文件转换为可传给 `WebAssembly.instantiate` 的模块。将路径写为字面字符串，相对于调用文件。需要 Claude Code v2.1.326 或更高版本。 |
 
 文件、进程和请求有一些自己的规则：
 

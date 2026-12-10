@@ -1749,7 +1749,7 @@ class ResultMessage:
 | `cache_creation_input_tokens` | `int` | 用于创建新缓存条目的 token。 |
 | `cache_read_input_tokens` | `int` | 从现有缓存条目读取的 token。 |
 
-`model_usage` 字典将模型名称映射到每个模型的使用情况。它涵盖通过查询管道进行的每个模型调用：主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的辅助调用（如权限分类器和 token 计数请求）从 `model_usage` 中排除。将 `model_usage` 视为估计值，而不是计费声明。
+`model_usage` 字典将模型名称映射到每个模型的使用情况。它涵盖通过查询管道进行的每个模型调用：主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的某些辅助调用（如 token 计数请求）从 `model_usage` 中排除。请将 `model_usage` 视为[估计值](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#estimates-not-billing)。如需权威的计费信息，请参阅[管理组织的成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization)。
 
 在[流式输入模式](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-vs-single-mode.md)中，`model_usage` 和 `total_cost_usd` 在轮次间是累积的，因此读取最新结果而不是跨结果求和。调用恢复会话时，也会计算[从会话早期调用恢复的总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。有关重置，请参阅[在流式输入模式中跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)，有关清零结果，请参阅[在会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)。
 
@@ -3111,7 +3111,7 @@ Grep 在每种输出模式下都返回这种 dict 形状。存在哪些可选键
     "cell_type": "code" | "markdown",  # 单元格类型
     "language": str,  # notebook 的编程语言
     "edit_mode": str,  # 所使用的编辑模式
-    "error": str | None,  # 操作失败时的错误消息
+    "error": str | None,  # 空字符串；请检查 ToolResultBlock.is_error 以了解是否失败
     "notebook_path": str,  # notebook 文件
     "original_file": str,  # 编辑前的 notebook 内容
     "updated_file": str,  # 编辑后的 notebook 内容

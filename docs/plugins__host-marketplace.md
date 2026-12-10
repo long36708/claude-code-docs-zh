@@ -300,7 +300,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 * **Marketplace 的 `url` 源**：你注册 marketplace 的 `url` 源，如 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 条目。
 * **插件的条目**：在 Claude Code v2.1.238 或更高版本上，你可以改为在插件的 `marketplace.json` 条目上设置它，在 `source` 旁边。
 
-在任一位置，当值是短期的（如你的注册表生成的令牌）时，设置 `headersHelper` 命令而不是 `headers`。Claude Code 运行命令并将其打印的 JSON 对象作为该位置的标头发送。需要 Claude Code v2.1.238 或更高版本。
+在任一位置，当值是短期的（如你的注册表按请求生成的令牌）时，设置 `headersHelper` 命令而不是 `headers`。Claude Code 运行命令并将其打印的 JSON 对象作为该位置的标头发送。需要 Claude Code v2.1.238 或更高版本。
 
 [marketplace 参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-entries) 列出 `headers` 和 `headersHelper` 条目字段。
 

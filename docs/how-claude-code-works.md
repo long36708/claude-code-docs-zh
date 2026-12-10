@@ -163,7 +163,7 @@ Checkpoints 独立于 git，在您恢复对话时仍然可用。它们仅涵盖�
 
 * **Auto**：分类器在后台审查大多数操作，并阻止风险操作而不是询问您。在 Claude Code v2.1.283 或更高版本中，它是交互式终端和 VS Code 会话的[内置起始权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)。在早期版本中，它仅在 Pro、Max、Ultra 和 Team 计划上是内置起始权限模式。
 * **Manual**：Claude 在文件编辑和 shell 命令之前询问
-* **Accept edits**：Claude 编辑文件并运行常见的文件系统命令（如 `mkdir` 和 `mv`）而不询问；在云端会话之外，对于其他非只读命令仍会询问
+* **Accept edits**：Claude 编辑文件并运行常见的文件系统命令（如 `mkdir`）而不询问；在云端会话之外，对于其他非只读命令仍会询问
 * **Plan**：Claude 在开始工作之前进行探索并提出计划
 
 您也可以在 `.claude/settings.json` 中允许特定命令，以便 Claude 不会每次都询问。这对于受信任的命令（如 `npm test` 或 `git status`）很有用。设置可以从组织范围的策略范围到个人偏好。有关详细信息，请参阅[权限](https://code.claude.com/docs/zh-CN/permissions.md)。

@@ -415,7 +415,7 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 * `history.jsonl` 中的匹配提示行
 * `~/.claude.json` 中的项目条目
 
-您在项目会话中粘贴或附加的图像以及每个会话的 [暂存](#session-scratchpad-directory) 存储在 Claude Code 的临时目录下，而不是 `~/.claude`，因此清除不会删除它们。[保留扫描](#cleaned-up-automatically) 仍会在它们的年龄超过 `cleanupPeriodDays` 时删除图像；清除的会话的暂存会保留，直到您删除它或您的操作系统清除临时目录。
+您在项目会话中粘贴或附加的图像以及每个会话的[暂存区](#session-scratchpad-directory)位于 Claude Code 的[临时目录](#session-scratchpad-directory)中，因此清除不会删除它们。[保留扫描](#cleaned-up-automatically)会在图像的年龄超过 `cleanupPeriodDays` 时删除它们。
 
 该命令打印完整的删除计划，并在删除任何内容之前要求确认。
 

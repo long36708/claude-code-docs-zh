@@ -593,7 +593,7 @@ process.stdin.on('end', () => {
 
 ### 成本和持续时间跟踪
 
-跟踪你的会话的 API 成本和经过的时间。`cost.total_cost_usd` 字段累积当前会话中所有 API 调用的估计成本。`cost.total_duration_ms` 字段测量自会话开始以来的总经过时间，而 `cost.total_api_duration_ms` 仅跟踪等待 API 响应的时间。
+跟踪你的会话的 API 成本和经过的时间。`cost.total_cost_usd` 字段累积当前会话中所有 API 调用的估计成本。`cost.total_duration_ms` 字段测量会话运行的总时间，而 `cost.total_api_duration_ms` 仅跟踪等待 API 响应的时间。
 
 每个脚本将成本格式化为货币并将毫秒转换为分钟和秒：
 

@@ -14,13 +14,13 @@
 
 每个文件都是该读者的合理文件，因此你可以看到其结构并复制你想要的部分。它们都不是推荐的基线。每个值都来自 [settings reference](https://code.claude.com/docs/zh-CN/settings-reference.md) 上的键条目，该条目包含其类型、默认值和可以设置的位置。
 
-每个示例有两个选项卡。**Copyable settings file** 是你保存的文件。**What each key does** 是同一个文件，每个键上方都有注释；Claude Code 不接受设置文件中的注释，因此请从第一个选项卡复制。
+每个示例有两个选项卡。**可复制的设置文件**是你保存的文件。**每个键的作用**是同一个文件，每个键上方都有注释；Claude Code 不接受设置文件中的注释，因此请从第一个选项卡复制。
 
 ## 你自己的设置
 
 一个开发者的个人设置。它选择一个模型和工作量级别，调整终端，并预先批准一个只读命令和一个文件读取。未列出的所有内容都保持其默认值。这样的文件放在 `~/.claude/settings.json` 中，它适用于你打开的每个项目。
 
-> [tab] Copyable settings file
+> [tab] 可复制的设置文件
 >
 > 将其保存为 `~/.claude/settings.json`。这是有效的 JSON，没有注释，因此你可以按原样粘贴它并删除你不想要的键。
 >
@@ -50,7 +50,7 @@
 > }
 > ```
 
-> [tab] What each key does
+> [tab] 每个键的作用
 >
 > 同一个文件，每个键上方都有注释。在这里阅读；从另一个选项卡复制，因为 Claude Code 不接受设置文件中的注释。
 >
@@ -72,7 +72,7 @@
 >     "command": "jq -r '\"[\\(.model.display_name)] \\(.context_window.used_percentage // 0)% context\"'",
 >     "padding": 2
 >   },
->   // 隐藏在加载器下旋转的提示
+>   // 隐藏在加载指示器下轮播的提示
 >   "spinnerTipsEnabled": false,
 >   // 为通知（例如完成的任务或等待的权限提示）响铃终端铃声
 >   "preferredNotifChannel": "terminal_bell",
@@ -100,7 +100,7 @@
 * **hook 是仓库中的脚本。** 此文件的 hook 运行 `.claude/hooks/block-rm.sh`；[How a hook resolves](https://code.claude.com/docs/zh-CN/hooks.md#how-a-hook-resolves) 介绍了如何编写它。
 * **规则按书写的命令和路径进行匹配。** `Bash(git push *)` 不匹配 [`git -C . push`](https://code.claude.com/docs/zh-CN/permissions#bash-rule-limits)。在沙箱之外，某些 Bash 命令[仍然可以读取 `Read` deny 规则所覆盖的文件](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如从包含该文件的目录运行的 `grep -r`。
 
-> [tab] Copyable settings file
+> [tab] 可复制的设置文件
 >
 > 将其保存为仓库顶部的 `.claude/settings.json` 并提交。这是有效的 JSON，没有注释，因此你可以按原样粘贴它并删除你不想要的键。
 >
@@ -161,7 +161,7 @@
 > }
 > ```
 
-> [tab] What each key does
+> [tab] 每个键的作用
 >
 > 同一个文件，每个键上方都有注释。在这里阅读；从另一个选项卡复制，因为 Claude Code 不接受设置文件中的注释。
 >
@@ -247,7 +247,7 @@
 
 管理员将这样的文件部署为 `managed-settings.json`，或通过 MDM 或 [server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 部署相同的 JSON。一个部署的文件适用于它到达的每台机器或帐户。要为一个组提供不同的值，请将不同的文件或配置文件部署到该组。在 Enterprise 计划中，您也可以改为在 server-managed settings 中[为该组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。
 
-> [tab] Copyable settings file
+> [tab] 可复制的设置文件
 >
 > 将其部署为 `managed-settings.json`，或通过 MDM 或 claude.ai 控制台部署相同的 JSON。这是有效的 JSON，没有注释；将示例组织 UUID、服务器 URL 和市场替换为你自己的，并删除你不想要的键。
 >
@@ -303,7 +303,7 @@
 > }
 > ```
 
-> [tab] What each key does
+> [tab] 每个键的作用
 >
 > 同一个文件，每个键上方都有注释。在这里阅读；从另一个选项卡复制，因为 Claude Code 不接受设置文件中的注释。
 >

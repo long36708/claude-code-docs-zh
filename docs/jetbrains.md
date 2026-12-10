@@ -194,7 +194,7 @@ networkingMode=mirrored
 在 JetBrains IDE 中运行时，请考虑：
 
 * 对编辑使用手动模式，因为 `acceptEdits` 和自动模式都会批准您工作目录内的编辑而不询问，除了在[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)中会询问
-* 特别小心确保 Claude 仅与受信任的提示一起使用
+* 特别小心确保 Claude 仅与受信任的提示词一起使用
 * 了解 Claude Code 有权修改哪些文件
 
 对于 IDE 外的 Claude Code 安装或登录问题，请参阅[排查安装和登录问题](https://code.claude.com/docs/zh-CN/troubleshoot-install.md)。
@@ -205,7 +205,9 @@ networkingMode=mirrored
 
 服务器名为 `ide`，从 `/mcp` 中隐藏，因为没有什么需要配置。但是，如果您的组织使用 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/hooks#pretooluse) 来允许列表 MCP 工具，您需要知道它的存在。
 
-**选择和打开文件上下文。** 连接时，CLI 会在您发送的每个提示中包含您当前的编辑器选择和活动文件的路径作为上下文。当发生这种情况时，记录会显示一行 `⧉ Selected N lines from <file>`。如果您[在 Claude 工作时排队消息](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)，它会保留您按下 `Enter` 时的选择，无论您之后选择什么。
+**选择和打开文件上下文。** 连接时，CLI 会在您发送的每个提示词中包含您当前的编辑器选择和活动文件的路径作为上下文。当发生这种情况时，会话记录会显示一行 `⧉ Selected N lines from <file>`。
+
+如果您[在 Claude 工作时排队消息](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)，它会保留您按下 `Enter` 时的选择，无论您之后选择什么。
 
 要排除敏感文件（如 `.env`），请为其路径添加 [`Read` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#read-and-edit)。匹配的拒绝规则可防止该文件的选定文本和打开文件通知都到达 Claude。
 
@@ -223,4 +225,6 @@ JetBrains 插件不向模型公开代码执行工具。
 
 > [!WARNING]
 >
-> 启用**接受来自所有网络接口的连接**会使 IDE MCP 端口可从您的本地网络访问。连接仍然需要来自锁文件的身份验证令牌，但由于传输是未加密的 `ws://`，当设置打开时，会话流量和该令牌都以明文形式跨网络传输。仅在环回无法工作时才打开它。对于 WSL2，更倾向于[镜像网络](#switch-wsl2-to-mirrored-networking)，以便 Windows 环回接口与 Linux VM 共享，套接字可以保持在环回上。
+> **接受来自所有网络接口的连接**设置在 Windows 上默认开启，因此该端口可从您的本地网络访问。当 Claude Code 通过网络连接时，会话流量和身份验证令牌以明文形式传输。
+>
+> 除非 Claude Code 无法通过环回访问 IDE（例如使用 WSL2 的默认 NAT 网络时），否则请关闭该设置并重启 IDE。要在 WSL2 上关闭该设置，请先切换到[镜像网络](#switch-wsl2-to-mirrored-networking)。

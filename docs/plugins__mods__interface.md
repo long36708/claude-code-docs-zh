@@ -236,7 +236,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 
 > [tab] 替换绘制内容
 >
-> 要在站点的位置绘制您自己的内容，请返回一棵树，并且不要调用 `next`。此 hook 在加载指示器所在的位置绘制一行文本：
+> 要在该渲染位置改为绘制您自己的内容，请返回一棵树，并且不要调用 `next`。此 hook 在加载指示器所在的位置绘制一行文本：
 >
 > ```javascript theme={null}
 > on('ui.render', { component: 'Spinner' }, async ($, e) => {
@@ -254,7 +254,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 
 > [tab] 保持不变
 >
-> 要让站点保持 Claude Code 绘制的样子，请返回 `next(e)`。hook 通常对某些事件这样做，而对其他事件不这样做。此 hook 在出现可计数的调用之前保持加载指示器不变：
+> 要让渲染位置保持 Claude Code 绘制的样子，请返回 `next(e)`。hook 通常对某些事件这样做，而对其他事件不这样做。此 hook 在出现可计数的调用之前保持加载指示器不变：
 >
 > ```javascript theme={null}
 > on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
@@ -1064,8 +1064,8 @@ Claude Code 仅在输入框为空且没有其他内容拥有键盘焦点时授�
 
 | 按钮 | 在终端中 | 在桌面应用中 | 在 VS Code 扩展中 |
 | :- | :- | :- | :- |
-| 带括号（默认） | `[ Add one ]`，不显示快捷键 | 标签，旁边有一个小键 | 标签，快捷键不起作用 |
-| 使用 `plain: true` | `1: One` | 标签，旁边有一个小键 | 标签，快捷键不起作用 |
+| 带括号（默认） | `[ Add one ]`，不显示快捷键 | 标签旁边有一个小键；如果按钮有[子元素](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#button-children)，则在子元素旁边 | 标签，快捷键不起作用 |
+| 使用 `plain: true` | `1: One` | 标签旁边有一个小键；如果按钮有子元素，则在子元素旁边 | 标签，快捷键不起作用 |
 
 在终端中，请在带括号按钮的标签中写明按键，或使用 `plain: true`，以便用户知道要按什么。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)包含其他 `Button` 规则：`action`、条带上的数字快捷键，以及同一快捷键上的两个按钮。
 

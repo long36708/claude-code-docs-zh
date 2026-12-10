@@ -102,7 +102,7 @@ claude
 
 您在会话中运行了 `/plugin install <plugin>@claude-plugins-official`，Claude Code 报告它没有该名称的市场。
 
-官方市场在此机器上尚未注册。Claude Code 通常在您第一次启动交互式终端会话时自动注册它。如果您仅通过 VS Code 扩展使用 Claude Code，它还没有运行，并且它会跳过或延迟该步骤：
+官方市场在此机器上尚未注册。Claude Code 通常在您第一次启动交互式终端会话时自动注册它。如果您仅通过 VS Code 扩展使用 Claude Code，则注册尚未进行；此外，Claude Code 在以下情况下会跳过或延迟该步骤：
 
 * 当策略阻止源时
 * 当设置了 `CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` 时
@@ -434,7 +434,7 @@ Plugin archive integrity check failed for https://artifacts.example.com/claude-p
 修复因发布者和安装程序而异：
 
 * **您发布插件**：重新计算 URL 提供的确切文件的摘要，并更新市场条目中的 `sha256`。使用 `shasum -a 256 my-plugin.zip`，或在 PowerShell 中使用 `Get-FileHash -Algorithm SHA256 my-plugin.zip`
-* **您安装插件**：在会话中运行 `/plugin marketplace update <name>` 以刷新目录以防条目已更正，然后重试安装。如果刷新后摘要仍然不同，请在安装前询问市场所有者他们引脚了哪个文件
+* **您安装插件**：在会话中运行 `/plugin marketplace update <name>` 以刷新目录以防条目已更正，然后重试安装。如果刷新后摘要仍然不同，请在安装前询问市场所有者他们固定了哪个文件
 
 ### `An npm plugin source must name a registry package`
 
@@ -625,7 +625,7 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 | `"<name>@synced" is loaded from your claude.ai account but meets a marketplace dependency only for other claude.ai plugins`，位于 `is not installed` 消息中 | 该依赖项指定了一个市场，而同名插件是从您的 claude.ai 账户加载的。声明该依赖项的插件不是从 claude.ai 加载的，因此该 claude.ai 插件无法满足它。 | 在您的 shell 中运行 `claude plugin install <dep>@<marketplace>`，从其市场安装该依赖项。之后将加载市场副本，而不是 claude.ai 副本。 |
 | `Dependency "<dep>" is disabled` | 依赖项已安装但关闭。 | 启用依赖项，或卸载需要它的插件。 |
 | `Requires "<dep>" <range>, installed <version>` | 已安装的依赖项的版本在插件的声明范围之外。 | 将依赖项更新到范围内的版本，或卸载插件。 |
-| `<Plugin or Dependency> "<name>" has conflicting version requirements` | 没有版本满足每个引脚它的范围。消息列出范围。 | 卸载或更新其中一个冲突的插件，或要求上游作者扩大其约束。 |
+| `<Plugin or Dependency> "<name>" has conflicting version requirements` | 没有版本满足每个固定它的范围。消息列出范围。 | 卸载或更新其中一个冲突的插件，或要求上游作者扩大其约束。 |
 | `... has version requirements too complex to intersect` 或 `has an invalid version requirement` | 范围不是有效的 semver，或组合范围无法相交。 | 修复无效范围或简化长 `\|\|` 链。 |
 | `... has no git tag satisfying <range>` | 依赖项的仓库在范围内没有 `<name>--v*` 标签。 | 检查上游是否使用该约定标记发布，或放宽范围。 |
 | `Dependency "<dep>" (required by <plugin>) is in marketplace "<marketplace>", which is not in the allowlist` | 依赖项在不同的市场中，默认情况下跨市场解析已关闭。 | 自己在相同的作用域安装依赖项，在您的 shell 中使用 `claude plugin install <dep>@<marketplace>` 加上您安装插件的 `--scope`，然后重试。 |
@@ -951,7 +951,7 @@ Claude Code 将已安装的插件复制到其缓存中，因此仅从源目录�
 
 #### 语言服务器不启动
 
-插件连接到您单独安装的语言服务器二进制文件，Claude Code 从您的 `PATH` 按命令名称生成它。
+插件连接到您单独安装的语言服务器二进制文件，Claude Code 从您的 `PATH` 按命令名称启动它。
 
 `/plugin` **Errors** 选项卡显示失败及其原因，例如 `Executable not found in $PATH: "<binary>"`，`claude --debug` 将其记录为 `LSP server <name> failed to start: <reason>`。
 
@@ -1012,7 +1012,7 @@ Claude Code 将已安装的插件复制到其缓存中并从那里加载，因�
 
 如果您的脚本需要反斜杠，请将 hook 切换到保留本机路径的形式之一，如[执行形式和 shell 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)下所述：
 
-* 执行形式的 hook，它使用 `args` 数组直接生成进程
+* 执行形式的 hook，它使用 `args` 数组直接启动进程
 * 带有 `"shell": "powershell"` 的 hook
 
 ### 插件已加载但其 skill 缺失

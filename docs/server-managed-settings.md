@@ -192,11 +192,12 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 服务器管理的设置有以下限制：
 
-* 在 Team 计划中，设置统一应用于组织中的所有用户。[组配置](#give-groups-different-settings)需要 Enterprise 计划。
+* 在 Team 计划中，设置统一应用于组织中的所有用户。[组配置](#give-groups-different-settings)需要 Enterprise 计划。在从 Enterprise 转到 Team 之前，请将成员所需的设置复制到您的[组织范围配置](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)中，然后[切换到组织范围模式](#give-groups-different-settings)以将其应用于所有人。
 * 您无法通过服务器管理的设置分发 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp) 文件。改为在那里传递 `allowedMcpServers` 和 `deniedMcpServers` 策略键。在 Claude Code v2.1.259 或更高版本上，您还可以通过 [`managedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp#provide-servers-through-managed-settings) 提供远程服务器，它仅接受 `http` 和 `sse` 服务器，并且不会像文件那样获得独占控制。
 
   Claude Code 在其[系统路径](https://code.claude.com/docs/zh-CN/managed-mcp.md#exclusive-control-with-managed-mcp-json)处部署的 `managed-mcp.json` 与托管设置层分开读取，因此当服务器管理的设置生效时，该文件仍然适用。
 * 限制于操作系统级别策略源的设置，如 `policyHelper` 和 `wslInheritsWindowsSettings`，不被遵守。改为通过 MDM 或系统 `managed-settings.json` 文件部署它们。在[托管层内的优先级](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)下选择的源是该源时，以这种方式部署的 `policyHelper` 仅运行。
+* 如果您替换了 SCIM 目录，其各组的配置不会沿用到新目录的组，因此请[重新添加它们](#give-groups-different-settings)。
 
 ## 设置分发
 
@@ -425,7 +426,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 ## 平台可用性
 
-服务器管理的设置需要直接连接到 `api.anthropic.com`。交付还需要会话使用以下凭证之一进行身份验证：
+服务器管理的设置需要连接到 `api.anthropic.com`。交付还需要以下凭据之一：
 
 * Team 或 Enterprise OAuth 登录
 * 通过 `CLAUDE_CODE_OAUTH_TOKEN` 提供的 OAuth 令牌
@@ -438,6 +439,8 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 * **OAuth 令牌**：使用 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 生成令牌，为您的 Team 或 Enterprise 组织授权该令牌，并在作业环境中将其设置为 `CLAUDE_CODE_OAUTH_TOKEN`。从该环境中删除任何[优先于](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence)该令牌的凭据，例如 `ANTHROPIC_API_KEY`。
 * **端点管理的设置**：将[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署到运行该作业的机器上。
+
+使用[组织服务密钥](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)（不与任何成员绑定）的会话不会接收服务器管理的设置。例如，Slack 频道中的 [Claude Tag 会话](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)不会接收这些设置。
 
 在 Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 会话中，即使用户使用 Team 或 Enterprise 账户登录，Claude Code 也不会从 claude.ai 管理控制台获取服务器管理的设置。[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies) 涵盖了哪些策略到达用户机器上的 Cowork 会话和远程 Cowork 会话。当 Cowork 用户从 claude.ai 上的 git 仓库或从 Cowork 中的**自定义**添加市场时，claude.ai 仍会自行应用您的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) 描述了该检查。
 

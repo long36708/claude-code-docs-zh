@@ -4,9 +4,11 @@
 
 # 自动模式分类器请求费用
 
-> 解决 Claude Code 通知说此会话不符合自动模式免费分类器请求条件的问题：它的含义、为什么出现，以及该怎么做。
+> 解决 Claude Code 自动模式通知提示此会话不符合条件的问题：它的含义、为什么出现，以及该怎么做。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，分类器会在 shell 命令和网络请求等操作运行之前对其进行检查。在[已启用服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的情况下，服务器会将这些检查作为会话自身模型请求的一部分来执行，且不收取费用。此通知表示服务器的检查未能作用于您的会话，因此 Claude Code 改为自行发起分类器请求：
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，分类器会在 shell 命令和网络请求等操作运行之前对其进行检查。在[已启用服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的情况下，服务器会将这些检查作为会话自身模型请求的一部分来执行。
+
+此通知表示服务器的检查未能作用于您的会话，因此 Claude Code 改为自行发起分类器请求：
 
 ```text theme={null}
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.

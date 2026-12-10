@@ -438,7 +438,7 @@ npm、GitHub CLI、基于 HTTPS 的 Git、Docker 和 Kubernetes 的凭据仍然�
 }
 ```
 
-要关闭整个列表，请将 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 设置为 `"none"`。Claude Code 仅接受来自用户设置、托管设置和 `--settings` 标志的 `preset` 以及针对这些位置之一的 `allowRead` 条目。如果您的组织[将 `allowRead` 限制为仅托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请让管理员进行更改。
+要关闭整个列表，请将 [`sandbox.credentials.preset`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-preset) 设置为 `"none"`。对于 `preset` 以及针对这些位置之一的 `allowRead` 条目，Claude Code 仅接受来自用户设置、托管设置和 `--settings` 标志的值。如果您的组织[将 `allowRead` 限制为仅托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请让管理员进行更改。
 
 该列表属于文件系统层，因此如果您[禁用文件系统隔离](#disable-filesystem-isolation)，它将不再生效。如果您在某个位置内启动 Claude Code，或授予对该位置的写入权限（例如通过 `filesystem.allowWrite` 或 `--add-dir`），该位置也会变为可读。在 Linux 和 WSL2 上，该列表的其他限制包括：
 

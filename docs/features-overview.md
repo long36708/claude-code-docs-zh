@@ -125,7 +125,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **它们可以结合。** Claude 将两者都作为说明来遵循，所以两者都不是强制执行的。对于必须每次都发生的任何事情，使用 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md)。
 
-> [tab] CLAUDE.md vs Rules vs Skills
+> [tab] CLAUDE.md vs 规则 vs Skill
 >
 > 所有三者都存储说明，但它们的加载方式不同：
 >

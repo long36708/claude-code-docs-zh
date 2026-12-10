@@ -31,9 +31,9 @@
 
 artifact 是工作的捕获：一个自包含的页面，没有后端，因此无法提供多个路由。对于具有后端的托管内部工具，请改为在您自己的基础设施上部署它。有关完整的限制集，请参阅[页面约束](#page-constraints)。
 
-## 创建工件
+## 创建 Artifact
 
-Claude 可能会在输出适合作为页面时自动发布工件，或者你可以直接请求创建一个。要请求创建，请用简洁的语言命名该功能或描述你想要的视觉输出。任何比以文本形式阅读更容易看到的内容都是很好的候选，例如带有内联注释的 diff、图表或一组选项的比较。下面的提示是两个示例；有关更多模式，请参阅[你可以构建的内容](#what-you-can-build)。
+Claude 可能会在输出适合作为页面时自动发布 Artifact，或者你可以直接请求创建一个。要请求创建，请用简洁的语言说出该功能的名称或描述你想要的视觉输出。任何比以文本形式阅读更容易看到的内容都是很好的候选，例如带有内联注释的 diff、图表或一组选项的比较。下面的提示是两个示例；有关更多模式，请参阅[你可以构建的内容](#what-you-can-build)。
 
 ```text wrap theme={null}
 Make an artifact that walks through this PR with the diff annotated inline.
@@ -148,9 +148,9 @@ Give me a link to each tab of the deploy failures dashboard.
 
 如果编辑者发布时Claude持有的是该页面的旧副本，Claude Code会拒绝基于该副本的发布。随后Claude会将其更改合并到较新的版本上并再次发布。
 
-## 阅读与你共享的工件
+## 阅读与你共享的 Artifact
 
-当有人与你共享一个工件时，你可以让 Claude 阅读它：给 Claude 提供其 URL，或从 [`/artifacts`](#find-an-artifact-again) 附加它。
+当有人与你共享一个 Artifact 时，你可以让 Claude 阅读它：给 Claude 提供其 URL，或从 [`/artifacts`](#find-an-artifact-again) 附加它。
 
 Claude Code 可以将页面的完整源代码保存到本地文件，Claude 可以打开该文件。
 
@@ -163,7 +163,7 @@ Claude Code 可以将页面的完整源代码保存到本地文件，Claude 可�
 
 当 Claude 使用 WebFetch 读取 Artifact 时，WebFetch 自身的[提示规则](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior)仍然适用。
 
-## 收集工件上的评论
+## 收集 Artifact 上的评论
 
 要让组织中的人员对 Artifact 发表评论，请打开[共享对话框](#share-an-artifact)并为他们分配 **Commenter** 角色。您可以让 Claude 读取他们的评论并进行回复。您需要 Claude Code v2.1.221 或更高版本。要让 Claude 读取评论，请执行以下操作之一：
 
@@ -172,7 +172,7 @@ Claude Code 可以将页面的完整源代码保存到本地文件，Claude 可�
 
 Claude 只能回复或解决您激活的线程。无人激活的线程会保持打开状态，直到有人在页面上解决它们。阅读线程的人会在来自您会话的回复上看到您的名字，显示为 `Claude · via <your name>`。
 
-如果您公开共享工件，只有其公开链接访问权限的人看不到其评论，也无法添加任何评论。现有评论线程保留在工件上，您和其编辑者仍然可以读取和回复它们。
+如果您公开共享 Artifact，只有其公开链接访问权限的人看不到其评论，也无法添加任何评论。现有评论线程保留在 Artifact 上，您和其编辑者仍然可以读取和回复它们。
 
 要自己要求查看评论，请向 Claude 提供 URL：
 
@@ -204,7 +204,7 @@ Read the comments on https://claude.ai/code/artifact/5fbea6f3-... and make the c
 
 * **在空闲且为空的输入框处按一次 Ctrl+C**：Claude 暂停回复您的会话正在监视的每个 Artifact。在您发送下一条消息后，回复会重新开始。
 * **在 `/tasks` 中停止任务**：Claude 停止回复该 Artifact。重新发布 Artifact 不会再次启动回复，当您稍后恢复会话时，停止仍然适用。您可以要求 Claude 恢复对该 Artifact 的回复，但 Claude 并非总能做到。
-* **在 3 秒内按两次 `Ctrl+X Ctrl+K`**：[停止每个运行的后台子代理](https://code.claude.com/docs/zh-CN/interactive-mode.md#general-controls)的和弦也会停止 Claude 为会话的其余部分回复每个工件。要求 Claude 恢复回复不会撤销此停止。
+* **在 3 秒内按两次 `Ctrl+X Ctrl+K`**：[停止每个运行的后台子代理](https://code.claude.com/docs/zh-CN/interactive-mode.md#general-controls)的组合键也会让 Claude 在会话的剩余时间内不再回复任何 Artifact。要求 Claude 恢复回复不会撤销此停止。
 
 如果您看到 `Stopped watching Artifact: <name>` 后跟 `(idle)`、`(connection lost)` 或 `(made room for a newer watch)`，请要求 Claude 重新发布该 Artifact 以重新启动监视。由 Claude Code 自行启动的监视可能会在数小时无活动后结束。
 
@@ -341,17 +341,17 @@ Claude 将您的设计系统视为比其自己的选择更高的优先级，您�
 
 ### 草拟设计画布
 
-要模拟 UI、屏幕流、登陆页面或海报，而不是构建页面，请运行 `/design` 并提供简要说明。Claude 将设计作为一个画布上的画板草拟，并将画布发布为一个 Claude Design 工件。简要说明命名您想要绘制的内容：
+要模拟 UI、屏幕流、登陆页面或海报，而不是构建页面，请运行 `/design` 并提供简要说明。Claude 将设计作为一个画布上的画板草拟，并将画布发布为一个 Claude Design Artifact。简要说明写明您想要绘制的内容：
 
 ```text wrap theme={null}
 /design a settings screen for a mobile banking app
 ```
 
-在桌面浏览器中打开已发布的工件以查看画板。在画板上选择一个元素并更改它，您的编辑会自动保存。您可以将每个画板导出为 PNG 或 PDF。
+在桌面浏览器中打开已发布的 Artifact 以查看画板。在画板上选择一个元素并更改它，您的编辑会自动保存。您可以将每个画板导出为 PNG 或 PDF。
 
 ### 使用 Claude Docs 编写文档
 
-Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)而不是命令到达 Claude Code。连接后，`/mcp` 将其列为 `claude.ai Claude Docs`。针对供其他人使用的文档的请求随后转到 Claude Docs 而不是工件页面：规范、提案或您在会话中完成的计划的写入。Claude 在草拟文档时给您文档的链接。
+Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)而不是命令到达 Claude Code。连接后，`/mcp` 将其列为 `claude.ai Claude Docs`。针对供其他人使用的文档的请求随后转到 Claude Docs 而不是 Artifact 页面：规范、提案或您在会话中完成的计划的书面总结。Claude 在文档草拟完成后给您文档的链接。
 
 属于代码库的文档（例如 README）保持为文件。要为 Claude 否则会放在 Claude Docs 中的内容获取文件，请命名格式，例如 `.docx` 或仓库中的 Markdown 文件。要仅关闭 `claude.ai Claude Docs` 连接器，请参阅[禁用 claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#disable-claude-ai-connectors)。如果您使用 Sheets 模板，请保持该连接器启用，因为 Sheets 模板也需要它。
 
@@ -415,13 +415,13 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | :- | :- |
 | 外部字体和脚本 | 页面可以从 Google Fonts 加载字体。它可以从[六个公共 CDN 主机](https://code.claude.com/docs/zh-CN/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)加载脚本：cdnjs、Tailwind、jQuery、unpkg、Plotly，以及 jsDelivr 上的选定路径，例如 `/npm/`。 |
 | 其他外部请求 | CSP 阻止所有其他第三方脚本。来自您服务器的图像，或对您 API 的 `fetch`、XHR 或 WebSocket 调用都会失败。因此，Claude 从允许的 CDN 之一加载页面需要的任何库，内联所有其他 CSS 和 JavaScript，并将图像嵌入为数据 URI。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
-| 无后端 | 工件是一个静态页面。它无法自行对查看者进行身份验证。 |
+| 无后端 | Artifact 是一个静态页面。它无法自行对查看者进行身份验证。 |
 | 下载 | 页面无法自行启动下载。为了让查看者保存页面生成的文件，Claude 声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
 | 源文件类型 | 发布的文件必须是 `.html`、`.htm` 或 `.md`，并且必须解码为 UTF-8，或通过其字节顺序标记解码为小端 UTF-16。Markdown 文件呈现为样式化的文档页面，带有语法突出显示的代码。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝并显示要修复的行和列](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
 | 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅[未发布：该文件位于网络共享上](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
 | 呈现大小 | 呈现的页面必须为 16 MiB 或更小。大型嵌入图像通常是发布因大小而失败的原因。 |
 
-生成工件使用输出令牌，就像任何其他响应一样，样式化页面比相同内容作为终端文本更耗费令牌。内联 CSS、用于交互控制的 JavaScript，尤其是嵌入为数据 URI 的图像是主要贡献者。要减少工件的令牌成本：
+生成 Artifact 使用输出 token，就像任何其他响应一样，样式化页面比相同内容作为终端文本更耗费 token。内联 CSS、用于交互控制的 JavaScript，尤其是嵌入为数据 URI 的图像是主要贡献者。要减少 Artifact 的 token 成本：
 
 * 对于图表，优先使用 SVG 或 HTML 和 CSS，而不是嵌入的光栅图像
 * 省略您不需要的交互性

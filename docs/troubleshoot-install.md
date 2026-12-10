@@ -1242,6 +1242,11 @@ claude
 
 运行 `/login` 重新身份验证。如果这经常发生，检查您的系统时钟是否准确，因为令牌验证取决于正确的时间戳。
 
+如果您反复看到 `Login expired · Please run /login`，请检查还有什么在使用您已保存的登录：
+
+* **复制的登录**：如果您将已保存的登录（例如 [`.credentials.json` 文件](https://code.claude.com/docs/zh-CN/authentication#credential-management)）复制到了另一台机器，请在每台机器上运行 `/login`，并且不要再次复制它。
+* **其他程序**：如果您运行了 Claude Code 以外可以使用您已保存登录的程序，例如显示您用量的工具，请退出该程序并运行 `/login`。如果不再被注销，请阻止该程序再次启动。
+
 一台机器上的并行会话共享已保存的登录并协调其续期，以便只有一个进程一次刷新令牌。有关在其中一个会话中重新登录后其他会话的行为，请参阅[未登录](https://code.claude.com/docs/zh-CN/errors.md#not-logged-in)。
 
 在 v2.1.211 之前，从睡眠状态唤醒机器可能导致两个会话使用相同令牌续期，这会撤销已保存的登录并提示每个打开的会话立即再次登录。

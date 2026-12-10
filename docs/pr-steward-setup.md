@@ -56,7 +56,7 @@
 
 该页面上的 **Repositories** 表列出了每个仓库及其 **Steward** 设置：
 
-![Claude Ship 页面上的 Repositories 表，包含一个 Add 按钮和三个仓库，其 Steward 设置分别为 Manual、Off 和 On。每一行都有一个 Edit 按钮。](https://mintcdn.com/claude-code/cMjxXVBUSLLh9iVu/images/pr-steward-setup-repositories.png?fit=max\&auto=format\&n=cMjxXVBUSLLh9iVu\&q=85\&s=a76bbd05275c5a96053cbbe7e6f1a547)
+![Claude Ship 页面上的 Repositories 表，包含一个 Add 按钮和三个仓库，其 Steward 设置分别为 Manual、Off 和 On。每一行都有一个 Edit 按钮。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-setup-repositories.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=260950e9b8090a8295c678097002de9c)
 
 > [!WARNING]
 >
@@ -103,7 +103,7 @@
 
 在 **Claude Ship** 页面上，点击某个仓库旁边的 **Edit**，然后打开 **Steward** 菜单：
 
-![仓库 Edit 对话框中的 Steward 菜单，列出了 Off、On、On (including drafts) 和 Manual (@claude steward)，其中 Manual (@claude steward) 已被选中。](https://mintcdn.com/claude-code/cMjxXVBUSLLh9iVu/images/pr-steward-setup-edit-options-light.png?fit=max\&auto=format\&n=cMjxXVBUSLLh9iVu\&q=85\&s=6dd7aaf84aa00b6893b9e7533b1089d7)
+![仓库 Edit 对话框中的 Steward 菜单，列出了 Off、On、On (including drafts) 和 Manual (@claude steward)，其中 Manual (@claude steward) 已被选中。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-setup-edit-options-light.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=2566eeee961b793ea64817c39f600b35)
 
 选择您希望 PR Steward 何时启动：
 
@@ -158,6 +158,12 @@
 > 在自托管环境中，Claude 可以使用[会话能够读取的任何 GitHub 凭据](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)直接访问 GitHub。Anthropic 的服务无法拒绝以这种方式做出的审批。GitHub 可能会将其计入您要求的审批数量。
 
 在自托管环境中，PR Steward 不会从运行器或运行器检出的 Pull Request 中加载 `CLAUDE.md` 或规则文件。它也不会加载[托管的 `CLAUDE.md`](https://code.claude.com/docs/zh-CN/memory#deploy-organization-wide-claude-md)。请将 PR Steward 应遵循的内容放在[仓库的默认分支上](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository)。
+
+> [!NOTE]
+>
+> 为使运行器保持在 PR Steward 的最低版本或更高版本，请在新的 Claude Code 版本发布时[升级您的运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
+>
+> 如果您的运行器将 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0`，请确保任何代理或网关都[放行自动模式的服务器审查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)，然后删除该变量。这是一个临时设置。
 
 ### 通过 Claude Tag 捆绑包为 PR Steward 提供凭据
 

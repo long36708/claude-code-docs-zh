@@ -246,7 +246,7 @@ claude mcp add --transport http notion https://mcp.notion.com/mcp
 
 * 在提示词中：`run the auth tests after, and keep going until they pass`。由 Claude 自行决定何时满意。这适用于任何任务，今天就能用，无需设置。
 * 作为目标：[`/goal all tests in tests/auth pass and lint is clean`](https://code.claude.com/docs/zh-CN/goal) 会设置一个条件，由一个单独的模型在每个轮次之后对照对话进行检查，Claude 会一直工作直到条件满足。您在会话中很少需要亲自使用它。它对长时间的后台运行很重要，在这类运行中，Claude 有时会在仍有未完成事项时以进度总结结束一个轮次，而目标会把它送回去继续工作。
-* 作为 Stop hook：[`Stop` hook](https://code.claude.com/docs/zh-CN/hooks#stop) 会在 Claude 每次尝试结束其轮次时运行您的脚本，如果脚本以退出码 2 退出，就让 Claude 回去继续工作。这一种由 Claude Code（harness）强制执行，因此在类型检查通过或达到[阻止上限](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)之前，轮次不会结束。[下文有一个示例](#enforce-the-check-with-a-stop-hook)。
+* 作为 Stop hook：[`Stop` hook](https://code.claude.com/docs/zh-CN/hooks#stop) 会在 Claude 每次尝试结束其轮次时运行您的脚本，如果脚本以退出码 2 退出，就让 Claude 回去继续工作。这一种由 Claude Code（harness）强制执行，但也有例外，例如[阻止上限](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)和[与您的 schema 匹配的结构化输出](https://code.claude.com/docs/zh-CN/hooks.md#stop-decision-control)。[下文有一个示例](#enforce-the-check-with-a-stop-hook)。
 * 由没有编写代码的人检查：在终端中，[`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) 会在一个从未见过您对话的新子代理中审查 diff。
 
 无论使用哪种方案，都要向 Claude 索要*证据*：它运行的命令及其输出，或屏幕截图。单独一句"所有测试都通过了"能告诉您的信息很少，而阅读输出比自己重新运行检查更快。对于您没有盯着的会话，这也是您唯一的证据。
@@ -323,9 +323,9 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 }
 ```
 
-要检验该 hook，请让 Claude 在一个由 Prettier 格式化的文件中添加一行缩进错误的代码。保存后的文件会恢复正确的缩进。
+要检验该 hook，请让 Claude 在一个由 Prettier 格式化的文件中添加一行缩进错误的代码。保存后的文件会恢复正确的缩进。如果还要格式化 Claude 通过 `sed -i` 等 shell 命令更改的文件，请[添加一个扫描工作树的 hook](https://code.claude.com/docs/zh-CN/hooks-guide.md#filter-hooks-with-matchers) 来查找已更改的文件。
 
-迁移规则则变成一个 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/hooks-guide#block-edits-to-protected-files)，对 `migrations/` 下的任何路径以退出码 2 退出。您不必自己编写它：`write a hook that blocks edits to the migrations folder` 作为提示词就能奏效，`/hooks` 会显示结果。不过不要过度使用：hook 是给*零*例外的规则用的，而 `Prefer named exports` 有很多例外，所以那一条应留在 `CLAUDE.md` 中。
+迁移规则则变成一个 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/hooks-guide#block-edits-to-protected-files)，对 `migrations/` 下的路径以退出码 2 退出。请让 Claude `write a hook that blocks edits to the migrations folder`，然后查看 `/hooks`。如果还要阻止某些 shell 命令进行的编辑，请添加一条 [`Edit(./migrations/**)` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)。不过不要过度使用：hook 是给*零*例外的规则用的，而 `Prefer named exports` 有很多例外，所以那一条应留在 `CLAUDE.md` 中。
 
 ### 用权限规则和沙箱限制访问
 
@@ -437,7 +437,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 
 * 当做对事情取决于容易被忽略的情况时，使用 `/effort high` 或 `/effort xhigh` 调高。比如您没写过的代码中的错误、不稳定的测试，或者 Claude 必须找到旧 schema 的每一个读取方的 schema 变更。Claude 随后会在回答前检查更多边界情况并验证更多工作，额外的时间和 token 就花在这里。
 * 当您快速来回交流并且无论如何都会审查每个结果时，使用 `/effort low` 调低：头脑风暴、初步草图、跨几个文件的重命名。Claude 会更快地给您一个起点，而且由于您在引导每一步，额外的深思熟虑除了让您多等之外不会改变太多。
-* 将 `max` 留给您希望 Claude 在没有您参与的情况下攻克的难题，比如寻找安全漏洞。在普通任务上它往往会过度思考，所以您付出更多，得到的答案却可能并不比 `high` 更好。
+* 将 `max` 留给您希望 Claude 在无需您参与的情况下独立解决的难题，例如排查安全漏洞。在普通任务上，它往往会过度思考，因此答案成本更高，而且效果可能并不比 `high` 更好。
 * 当只有下一条消息需要它时，比如在一系列常规工作中间出现一个棘手的问题，请在那条提示词中加入 [`ultrathink`](https://code.claude.com/docs/zh-CN/model-config#use-ultrathink-for-one-off-deep-reasoning)，而不是更改设置。
 
 至于模型本身，默认的 Opus 5.5 能很好地处理大多数编码工作，而 Sonnet 在常规工作上成本更低。要使用 [Claude Fable 5.2](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)，请运行 `/model fable`。Haiku 很适合执行简单任务的子代理。[模型配置](https://code.claude.com/docs/zh-CN/model-config.md)列出了各套餐和提供商的完整列表。

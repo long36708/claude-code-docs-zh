@@ -129,7 +129,7 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 
 选中 **Customize** 后，设置如下所示：
 
-![选中 Customize 后的 PR Steward 设置，显示针对失败的 CI 和合并冲突、审查机器人发现的问题、人工审查者评论、回复审查者以及草稿 PR 的开关，以及一个用于从基础分支更新的菜单。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-customize.png?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=10695821d6e7766ee94cdb5706c1319f)
+![选中 Customize 后的 PR Steward 设置，显示针对失败的 CI 和合并冲突、审查机器人发现的问题、人工审查者评论、回复审查者以及草稿 PR 的开关，以及一个用于从基础分支更新的菜单。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-customize.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=fdcc3c276c5cfafe0bdc2a7bb3bc3bf6)
 
 > [!NOTE]
 >

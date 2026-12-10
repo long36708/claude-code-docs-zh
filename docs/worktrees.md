@@ -240,6 +240,10 @@ config/secrets.json
 
 如果与您传递给 `--worktree` 的名称相同的 worktree 已存在，Claude Code 会打开它而不是创建一个新的。如果 Claude Code 因包含 `belongs to a different repository` 或 `is a leftover worktree` 的错误而停止，请参阅[worktree 目录 `belongs to a different repository`](#belongs-to-a-different-repository)。
 
+> [!WARNING]
+>
+> 如果您使用 `git worktree remove` 删除了某个 worktree，之后又重用其名称，Claude Code 会覆盖 `worktree-<name>` 分支，而不检查是否存在未合并的提交。请先推送或合并这些提交。如果您已经丢失了提交，请让 Claude 使用 `git fsck --no-reflogs` 查找它们。
+
 Claude Code 会在 worktree 原来的顶端重新打开它，或将其重置为仓库的默认分支。重置需要使用默认的 `"fresh"` [基础](#choose-the-base-branch)，并满足以下所有条件：
 
 * [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)未在您的会话中限制文件写入，并且 worktree 和主检出的 `.claude` 设置文件均未启用沙箱。

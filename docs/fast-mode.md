@@ -92,7 +92,9 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 快速模式定价在整个 1M token 上下文窗口中是固定的。有关要比较的标准费率，请参阅 [Claude 定价参考](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 
-在对话中首次启用快速模式时，您需要为整个对话上下文支付完整的快速模式未缓存输入 token 价格。对话进行得越深入，成本就越高，因此在对话开始时启用快速模式的费用最低。快速模式和标准速度使用[各自独立的缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，因此之后的每次切换都会再次以未缓存方式读取部分或全部对话。
+> [!NOTE]
+>
+> 在对话中首次启用快速模式时，截至当时的对话会按快速模式定价作为[缓存写入](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)计费。在对话开始时启用，此项费用最低。由于快速模式和标准速度使用[各自独立的缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，之后的每次切换都会再次对部分或全部对话计费。
 
 ### 查看快速模式支出出现的位置
 

@@ -64,7 +64,7 @@ Claude Code 支持 Google Cloud 的 Agent Platform [全局](https://cloud.google
 
 要通过环境变量而不是向导配置 Google Cloud 的 Agent Platform，例如在 CI 或脚本化企业推出中，请按照下面的步骤进行。
 
-### 启用 Agent Platform API
+### 1. 启用 Agent Platform API
 
 在您的 GCP 项目中启用 Google Cloud 的 Agent Platform API。将 `YOUR-PROJECT-ID` 替换为您的 GCP 项目 ID，并在下面的配置步骤中使用：
 
@@ -76,7 +76,7 @@ gcloud config set project YOUR-PROJECT-ID
 gcloud services enable aiplatform.googleapis.com
 ```
 
-### 请求模型访问权限
+### 2. 请求模型访问权限
 
 请求访问 Google Cloud 的 Agent Platform 中的 Claude 模型：
 
@@ -85,7 +85,7 @@ gcloud services enable aiplatform.googleapis.com
 3. 请求访问所需的 Claude 模型（例如，Claude Sonnet 4.6）
 4. 等待批准（可能需要 24-48 小时）
 
-### 配置 GCP 凭证
+### 3. 配置 GCP 凭证
 
 Claude Code 使用标准的 Google Cloud 身份验证。
 
@@ -116,7 +116,7 @@ Claude Code 通过 `gcpAuthRefresh` 设置支持 GCP 的自动凭证刷新。将
 
 Claude Code 向您显示命令的输出，但无法向命令发送交互式输入。这对于基于浏览器的身份验证流程效果很好，其中 CLI 显示 URL，您在浏览器中完成身份验证。如果身份验证未在三分钟内完成，刷新命令将超时。如果您在项目设置（如 `.claude/settings.json`）中设置 `gcpAuthRefresh`，Claude Code 会在与[设置文件中的 hooks 相同的工作区信任规则](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)下运行它，其中包括您从未信任的文件夹中的 `-p` 会话。
 
-### 配置 Claude Code
+### 4. 配置 Claude Code
 
 设置以下环境变量：
 
@@ -152,7 +152,7 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 
 设置 `ENABLE_TOOL_SEARCH=false` 以在每个模型上禁用工具搜索。
 
-### 固定模型版本
+### 5. 固定模型版本
 
 > [!WARNING]
 >
@@ -199,7 +199,7 @@ export ANTHROPIC_MODEL='claude-opus-4-8'
 export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 ```
 
-### 验证您的配置
+### 6. 验证您的配置
 
 启动 Claude Code 并运行 `/status` 以确认设置。`API provider` 行显示 `Google Vertex AI`，`GCP project`、`Default region` 和 `Model` 行显示您的项目 ID、区域和解析的模型。如果提供程序行缺失，环境变量未到达该进程。确认它们在您启动 `claude` 的 shell 中已导出，或在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置它们。
 

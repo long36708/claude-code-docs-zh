@@ -137,8 +137,6 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 | `Ctrl+End` | 跳转到最新消息并重新启用自动跟随 |
 | 鼠标滚轮 | 一次滚动几行 |
 
-如果您关闭一个已[压缩](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)的会话并[恢复](https://code.claude.com/docs/zh-CN/sessions.md#what-a-resumed-session-restores)它，向上滚动会停在 `Conversation compacted` 行，而您较早的消息仍保存在磁盘上的[会话记录文件](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)中。要获取这些消息中的某个细节，请让 Claude 在该文件中查找。
-
 在没有专用 `PgUp`、`PgDn`、`Home` 或 `End` 键的键盘上，例如 MacBook 键盘，按住 `Fn` 并使用箭头键：`Fn+↑` 发送 `PgUp`，`Fn+↓` 发送 `PgDn`，`Fn+←` 发送 `Home`，`Fn+→` 发送 `End`。`Ctrl+Fn+→` 在 macOS 上无法到达 Claude Code，因此 MacBook 键盘默认没有有效的跳转到底部快捷键。相反，使用以下选项之一：
 
 * 点击[跳转到底部按钮](#auto-follow)。

@@ -114,13 +114,13 @@ on('tool.call', { tool: /^mcp__github__/ }, hook)
 以下 hook 会拒绝执行强制推送的 Bash 命令，并告诉 Claude 原因：
 
 ```javascript theme={null}
-// The matcher limits the hook to Bash calls, so e.command is the shell command
+// 匹配器将该 hook 限制为 Bash 调用，因此 e.command 是 shell 命令
 on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
   if (/git push .*--force/.test(e.command)) {
-    // Returning without calling next answers the event, so the command never runs
+    // 不调用 next 直接返回即可响应该事件，因此命令永远不会运行
     return { deny: 'Force pushes are not allowed in this repository. Push to a new branch instead.' }
   }
-  // Every other command goes on to the permission check and then to Bash
+  // 其他所有命令会先进入权限检查，然后交给 Bash
   return next(e)
 })
 ```
@@ -133,12 +133,12 @@ on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
 
 ```javascript theme={null}
 on('tool.call', { tool: ['Edit', 'Write'] }, async ($, e, next) => {
-  // Wait for the permission check and the tool, and keep what they produced
+  // 等待权限检查和工具完成，并保留它们的产出
   const result = await next(e)
-  // A refused or failed call has deny or isError set
+  // 被拒绝或失败的调用会设置 deny 或 isError
   const changed = !result.deny && !result.isError
   if (changed && e.file_path.endsWith('.mdx')) $.ui.log('Claude changed ' + e.file_path)
-  // Return the result as it came, so Claude reads what the tool returned
+  // 按原样返回结果，让 Claude 读取工具返回的内容
   return result
 })
 ```
@@ -156,7 +156,7 @@ on('tool.call', { tool: ['Edit', 'Write'] }, async ($, e, next) => {
 
 #### 暂缓工具调用，直到用户做出决定
 
-hook 可以暂停工具调用，并在其继续之前询问用户如何处理。`tool.call` hook 可以在调用 `next` 或返回之前执行 `await`，在此之前工具调用会一直处于挂起状态。要向用户提出问题，请调用 `$.ui.ask`。它会在 Claude 向您提问时使用的对话框中，将您的问题显示在您的选项编号列表上方，并解析为用户选择的标签。在您的选项之后，对话框会添加一行用于输入其他答案，以及一行 **Chat about this**。
+要在工具运行之前向用户提问，请在 `tool.call` hook 中调用 `$.ui.ask` 方法并等待回答。
 
 此示例中的 `RISKY` 模式匹配 `rm -r`、`rm -rf`、`git reset --hard` 以及带有 `--force` 的 `git push`，但不匹配其他写法，例如 `git push -f`。此模块会在运行与该模式匹配的 Bash 命令之前进行询问：
 
@@ -189,7 +189,7 @@ export function register(on) {
 * **用户选择 Run it**：hook 调用 `next(e)`，之后仍会运行常规的权限检查
 * **用户选择 Refuse**：命令不会运行，Claude 会读取 `deny` 文本
 * **用户输入答案**：`$.ui.ask` 解析为输入的文本。hook 会将其与 `Run it` 比较，因此任何其他文本都会拒绝该命令。
-* **无人回答**：当用户关闭问题或选择 **Chat about this** 时，以及在 `claude -p` 运行中，`$.ui.ask` 会 reject，因此 `catch` 块会将答案保留为 `Refuse`
+* **无人回答**：在 `claude -p` 运行中或用户关闭问题时，`$.ui.ask` 会 reject，因此 `catch` 块会将答案保留为 `Refuse`
 
 请将等待保持在 `$.ui.ask` 内部，因为这段时间不计入 hook 的[时间限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)。等待您自己的 promise 所花费的时间则会计入。
 
@@ -210,7 +210,7 @@ Claude Code 会跳过超时的 hook，因此被暂缓的命令将会运行。若
 
 ```javascript theme={null}
 on('tool.check', { tool: 'Bash' }, async ($, e, next) => {
-  // Claude Code's own decision
+  // Claude Code 自身的决定
   const decided = await next(e)
   if (!e.input.command.includes('git push')) return decided
   const branch = await $.process.run(['git', 'branch', '--show-current'])
@@ -247,7 +247,7 @@ on('tool.check', { tool: 'Bash' }, async ($, e, next) => {
 ```javascript theme={null}
 on('tool.check', { tool: /^mcp__github__/ }, async ($, e, next) => {
   const decided = await next(e)
-  // Read-only calls and denied calls pass through unchanged
+  // 只读调用和已被拒绝的调用原样通过
   if (e.isReadOnly || decided.decision === 'deny') return decided
   return { decision: 'ask', reason: 'This tool can change the GitHub repository' }
 })
@@ -274,12 +274,12 @@ on('tool.check', { tool: /^mcp__github__/ }, async ($, e, next) => {
 
 ```javascript theme={null}
 on('prompt.submit', async ($, e, next) => {
-  // Pass on a prompt that doesn't mention a pull request as it is
+  // 未提及 Pull Request 的提示词原样传递
   if (!/\bPR\b|pull request/i.test(e.text)) return next(e)
   const git = await $.process.run(['git', 'branch', '--show-current'])
-  // Outside a git repository the command fails, so there's no branch to add
+  // 在 git 仓库之外该命令会失败，因此没有可添加的分支
   if (git.exitCode !== 0) return next(e)
-  // Keep any context an earlier hook added, and add one more line for Claude
+  // 保留之前的 hook 添加的所有上下文，并为 Claude 再添加一行
   return next({ ...e, context: [...(e.context ?? []), 'Current branch: ' + git.stdout.trim()] })
 })
 ```
@@ -321,15 +321,15 @@ on('prompt.submit', async ($, e, next) => {
 请将 `turn.step` hook 编写为异步生成器，因为该事件是流式的。`yield* next(e)` 会在响应流式传输时将其转发，并求值为完成后的结果。以下 hook 会记录 Claude API 从[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)中为每个请求提供了多少内容：
 
 ```javascript theme={null}
-// function* makes the hook a generator, which can pass the response on piece by piece
+// function* 使该 hook 成为生成器，可以逐段传递响应
 on('turn.step', async function* ($, e, next) {
-  // Send the request, forward each piece as it arrives, and keep the finished result
+  // 发送请求，在每段到达时转发，并保留完成后的结果
   const result = yield* next(e)
-  // Skip a result that reports no token counts
+  // 跳过未报告 token 计数的结果
   if (result.usage) {
     $.ui.log('cache read ' + result.usage.cache_read_input_tokens + ' · wrote ' + result.usage.cache_creation_input_tokens)
   }
-  // Return the result unchanged, so the turn continues as usual
+  // 原样返回结果，使轮次照常继续
   return result
 })
 ```
@@ -401,10 +401,10 @@ Claude 的回复会像没有该 mod 时一样以流式方式显示在屏幕上�
 ```javascript theme={null}
 on('settings.read', async ($, e, next) => {
   const read = await next(e)
-  // Pass through a read of one source, so that only the merged settings change.
-  // Pass through a { deny } from a later hook too: it has no value.
+  // 放行对单个来源的读取，使只有合并后的设置发生变化。
+  // 同样放行来自后续 hook 的 { deny }：它没有 value。
   if (e.source || !read.value) return read
-  // Keep every other key and change this one
+  // 保留其他所有键，只更改这一个
   return { value: { ...read.value, spinnerTipsEnabled: false } }
 })
 ```
@@ -421,9 +421,9 @@ on('settings.read', async ($, e, next) => {
 
 ```javascript theme={null}
 on('classic.Stop', async ($, e, next) => {
-  // e has the same fields a Stop hook in a settings file reads from stdin
+  // e 具有与设置文件中 Stop hook 从 stdin 读取的相同字段
   $.ui.log('Transcript saved at ' + e.transcript_path)
-  // Pass the event on, so Stop hooks in your settings files still run
+  // 继续传递该事件，使设置文件中的 Stop hook 仍会运行
   return next(e)
 })
 ```

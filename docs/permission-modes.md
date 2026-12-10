@@ -21,7 +21,7 @@
 | [`plan`](#analyze-before-you-edit-with-plan-mode) | 读取，加上当 [auto 模式](#eliminate-prompts-with-auto-mode) 可用时分类器批准的命令 | 在更改代码库之前探索它 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | 一切，带有后台安全检查 | 长任务，减少提示疲劳 |
 | [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | 工作目录内的文件读取和预批准的工具；任何会提示的内容都被拒绝，但您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准其中的部分调用 | 锁定的 CI 和脚本 |
-| [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | 一切 | 仅限隔离容器和虚拟机 |
+| [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | 一切，但有少数例外 | 仅限隔离容器和虚拟机 |
 
 CLI 在您输入值的任何地方接受 `manual` 作为 `default` 的别名，例如 `claude --permission-mode manual` 或 `"defaultMode": "manual"`。
 
@@ -376,7 +376,7 @@ claude --permission-mode plan
   * 从 v2.1.282 起，[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如因为您关闭了遥测）在任何类型的会话中都会默认请求服务器审查
 * **云提供商，或 LLM 网关或代理**：在 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry 上，以及每当您将 `ANTHROPIC_BASE_URL` 指向 [LLM 网关或代理](https://code.claude.com/docs/zh-CN/llm-gateway)时，无论您的计划如何。默认请求服务器审查需要 Claude Code v2.1.278 或更高版本。
 * **已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话**：需要 Claude Code v2.1.280 或更高版本
-* **Anthropic 托管环境中的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：无论您的计划如何，当您在选择了 **Cloud** 的情况下从网页、移动应用或桌面应用启动该会话时。由[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)启动的会话会随 Anthropic 逐步推出而请求服务器审查。
+* **Anthropic 托管环境中的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：无论您的计划如何，当您从网页、移动应用，或在选择了 **Cloud** 的情况下从桌面应用启动该会话时。由[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)启动的会话会随 Anthropic 逐步推出而请求服务器审查。
 
 当服务器审查这些操作时，由服务器的裁决决定结果。也可能出现其他结果：
 
@@ -681,7 +681,7 @@ claude --permission-mode dontAsk
 
 ## 使用 bypassPermissions 模式跳过所有检查
 
-`bypassPermissions` 模式禁用权限提示和安全检查，以便工具调用立即执行，包括对[受保护路径](#protected-paths)的写入。
+`bypassPermissions` 模式禁用大多数权限提示和安全检查，以便工具调用立即执行，包括对[受保护路径](#protected-paths)的写入。
 
 即使在 `bypassPermissions` 模式下，每项[任何模式都不会自动批准的操作](#actions-no-mode-auto-approves)也会触发提示或被拒绝，不过您可以[关闭针对危险 `rm` 命令的提示](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。Artifact 工具无法读取您未在此对话中批准的[其他组织的公开 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you)。[PowerShell 中的 Remove-Item](#remove-item-in-powershell) 拒绝也适用于此模式。
 
@@ -737,7 +737,7 @@ claude --permission-mode bypassPermissions
 
 > [!WARNING]
 >
-> `bypassPermissions` 不提供针对提示词注入或意外操作的保护。对于权限提示少得多的后台安全检查，请改用[自动模式](#eliminate-prompts-with-auto-mode)。管理员可以通过在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"` 来阻止此模式。
+> 在 `bypassPermissions` 模式下，大多数工具调用未经审查即会运行，因此提示词注入或意外操作可能不会被发现。对于权限提示少得多的后台安全检查，请改用[自动模式](#eliminate-prompts-with-auto-mode)。管理员可以通过在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"` 来阻止此模式。
 
 ### 受限模式拒绝 bypassPermissions
 
@@ -885,7 +885,7 @@ Claude Code 也查看这些构造内部：
 
 * **变量下的 glob 或尾部斜杠，如 `$DIR`**：保护每个扩展，以便当变量未设置或为空时 shell 停止出错，如 `rm -rf "${DIR:?}"/*`，或使用文字路径。其扩展都以这种方式保护的移除通过此检查，因此在 `bypassPermissions` 模式下它运行而不提示，除非另一个[关键路径](#critical-paths)检查标记它。
 * **通常设置的变量下的 glob 或尾部斜杠，如 `$HOME`**：使用文字路径。
-* **从目录打印替换分配的变量**：使用文字路径。`"${D:?}"` 保护不会清除此检查，因为变量不为空。
+* **从目录打印替换分配的变量**：使用文字路径。`"${D:?}"` 保护无法通过此检查，因为变量不为空。
 * **仅命令替换输出的目标**：首先自己运行替换，然后移除它打印的文字路径。提示告诉 Claude 做同样的事情。
 
 对于变量下的 glob 或尾部斜杠，提示命名被标记的 `rm` 并说明如何重写它以便检查通过。
@@ -976,7 +976,7 @@ Claude Code 对关键路径移除的处理取决于您的权限模式：
 
 * 如果倒计时在您回答之前用完，Claude Code 拒绝命令并告诉 Claude 改为做什么，以便无人值守的会话继续工作。
 * 在提示打开时按任何键停止倒计时并保持提示等待您的回答。
-* 在一个会话中这样的提示运行完三次后无人回答，Claude Code 停止显示它们并立即拒绝进一步的关键路径移除。发送新消息会重新开始计数。
+* 在一个会话中有三次这样的提示倒计时结束仍无人回答后，Claude Code 停止显示它们并立即拒绝进一步的关键路径移除。发送新消息会重新开始计数。
 
 时间限制适用于 Claude Code v2.1.281 及更高版本，终端之外的 `auto` 模式拒绝同样如此。
 

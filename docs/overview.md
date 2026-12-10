@@ -115,7 +115,7 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 > * [Windows ARM64](https://claude.ai/api/desktop/win32/arm64/setup/latest/redirect?utm_source=claude_code\&utm_medium=docs)
 > * 在 Ubuntu 或 Debian 上，该应用处于测试阶段，可通过 apt 安装，请按照 [Linux 安装说明](https://code.claude.com/docs/zh-CN/desktop-linux.md) 进行操作
 >
-> 安装后，启动 Claude，登录，然后点击**代码**标签开始编码。该应用包含 Claude Code，因此你无需单独安装 CLI。需要[付费订阅](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_desktop_pricing)。
+> 安装后，启动 Claude，登录，然后点击**代码**标签开始编码。该应用包含 Claude Code。如果您使用 claude.ai 账户登录，则需要[付费订阅](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_desktop_pricing)才能使用**代码**标签。
 >
 > [了解更多关于桌面应用的信息 →](https://code.claude.com/docs/zh-CN/desktop-quickstart.md)
 

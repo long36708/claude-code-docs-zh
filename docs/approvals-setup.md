@@ -141,7 +141,7 @@ Approvals 稍后会评估部分您未重新运行的 Pull Request，这可能会
 
 ## 控制 Approvals 的花费
 
-Approvals 会针对策略启动的模型运行扣除您组织的使用额度，且观察模式也会计费。计费可以启动，并且[在使用额度关闭时仍会继续](https://code.claude.com/docs/zh-CN/claude-ship.md#how-each-claude-ship-agent-is-billed)。要阻止任何策略文件启动计费，Owner 可以为整个组织[关闭 Approvals](#turn-off-approvals)。
+Approvals 会针对策略启动的模型运行扣除您组织的使用额度，且观察模式也会计费。[即使使用额度已关闭，计费也可能开始，并且会持续](https://code.claude.com/docs/zh-CN/claude-ship.md#how-each-claude-ship-agent-is-billed)。要阻止任何策略文件启动计费，Owner 可以为整个组织[关闭 Approvals](#turn-off-approvals)。
 
 您可以通过以下方式停止策略启动的计费运行：
 

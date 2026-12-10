@@ -180,7 +180,7 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 | :- | :- | :- |
 | 平台 | macOS 和 Windows | 仅 macOS |
 | 启用 | [设置](https://code.claude.com/docs/zh-CN/desktop.md#enable-computer-use) 中的切换 | 在 `/mcp` 中启用 `computer-use` |
-| 个人拒绝应用列表 | 在设置中可配置 | 不可用 |
+| 您拒绝的应用 | 在[设置](https://code.claude.com/docs/zh-CN/desktop.md#app-permissions)中的 **Denied apps** 下设置 | 使用 Desktop 应用的列表。需要 Claude Code v2.1.339 或更高版本。 |
 | 自动取消隐藏切换 | 可选 | 始终开启 |
 | Dispatch 集成 | 在 Pro、Max 和 Ultra 计划中，Dispatch 生成的会话可以使用 computer use | 不适用 |
 

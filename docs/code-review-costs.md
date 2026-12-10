@@ -45,7 +45,7 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 
 ## 限制您的支出
 
-要为 Code Review 设置每月支出上限，请前往 [claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage)，为 Claude Code Review 服务配置上限。该上限适用于整个组织。
+在设置支出上限之前，Code Review 本身没有每月支出上限，包括在您的套餐试用期间。要为 Code Review 设置每月支出上限，请前往 [claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage)，为 Claude Code Review 服务配置上限。该上限适用于整个组织。
 
 当以下任一项用尽时，Code Review 会跳过审查：
 

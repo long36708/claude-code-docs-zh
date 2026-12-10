@@ -61,24 +61,27 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 | 机制 | 压缩后 |
 | :- | :- |
 | 系统提示词和输出样式 | 两者仍然适用 |
-| 项目根目录 CLAUDE.md 和无范围规则 | 从磁盘重新注入 |
-| 自动记忆 | 从磁盘重新注入 |
-| skill 描述 | 根据您当前的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 重新构建并重新注入。需要 Claude Code v2.1.304 或更高版本 |
+| 项目根目录 CLAUDE.md 和无范围规则 | 从磁盘重新加载 |
+| 自动记忆 | 从磁盘重新加载 |
+| skill 描述 | 根据您当前的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 重新构建并重新加载。需要 Claude Code v2.1.304 或更高版本 |
 | [Git 状态快照](https://code.claude.com/docs/zh-CN/settings-reference.md#includegitinstructions) | 如果会话开始时包含快照，Claude Code 会从您的仓库读取一个新的 |
-| Claude 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中编写的计划 | 从磁盘重新注入 |
+| Claude 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中编写的计划 | 从磁盘重新加载 |
 | 带有 `paths:` frontmatter 的规则 | Claude Code [按需](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)重新加载它们 |
 | 子目录中的嵌套 CLAUDE.md | Claude Code [按需](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)重新加载它们 |
-| Claude 读取或编辑的文件 | Claude Code 重新读取最多五个，最近修改的优先 |
-| 调用的 skill 主体 | 重新注入，每个 skill 上限为 5,000 个 token，总计 25,000 个 token；最旧的首先删除 |
+| Claude 读取或编辑的文件 | Claude 最多取回五个最近修改的文件。它会获得文件的文本，或者文件的路径以便再次读取该文件 |
+| 调用的 skill 主体 | 在每个 skill 的上限和总 [token 上限](https://code.claude.com/docs/zh-CN/skills.md#skill-content-lifecycle)内重新添加；最旧的首先删除 |
 | [后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)和后台[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background) | 继续运行。Claude Code 提醒 Claude 哪些仍在运行，以便它不会启动重复的 |
 | hook 先前添加的上下文 | 与对话的其余部分一起总结 |
 | 匹配 `compact` 源的 [SessionStart hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md#re-inject-context-after-compaction) | Claude Code 运行它们并将其输出添加到压缩的上下文中 |
 
-压缩后立即，Claude Code 重新读取最多五个 Claude 在会话中读取或编辑的文件，选择最近修改的文件。超过 5,000 个 token 的文件作为路径引用返回，不包含其内容，显示为 `Referenced file` 而不是 `Read`。
+当 Claude 取回它读取或编辑过的文件时，终端会在以下两个标签之一后显示该文件的名称：
+
+* **`Read`**：Claude 拥有文件的文本。
+* **`Referenced file`**：Claude 只有文件的路径。例如，超过 5,000 个 token 的文件就会出现这种情况。
 
 路径范围的规则和嵌套的 CLAUDE.md 文件在 Claude 读取、写入或编辑其触发文件时加载到消息历史中，因此压缩会将它们与其他所有内容一起总结。如果规则必须在压缩过程中保持不变，请删除 `paths:` frontmatter 或将其移动到项目根目录 CLAUDE.md。
 
-skill 主体在压缩后重新注入，但大型 skill 会被截断以适应每个 skill 的上限，一旦超过总预算，最旧的已调用 skill 就会被删除。截断保留文件的开头，因此请将最重要的指令放在 `SKILL.md` 的顶部附近。
+skill 主体在压缩后会重新添加，但大型 skill 会被截断以适应每个 skill 的上限，一旦超过总预算，最旧的已调用 skill 就会被删除。截断保留文件的开头，因此请将最重要的指令放在 `SKILL.md` 的顶部附近。
 
 ## 当上下文填满时
 

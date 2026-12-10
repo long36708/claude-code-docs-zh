@@ -24,7 +24,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 * 每轮一次：`UserPromptSubmit`、`Stop` 和 `StopFailure`
 * 代理循环内的每个工具调用：`PreToolUse` 和 `PostToolUse`，但 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 调用除外，这类调用会跳过两者
 
-![Hook 生命周期图，显示可选的 Setup 流入 SessionStart，然后是每轮循环，包含 UserPromptSubmit、用于斜杠命令的 UserPromptExpansion、嵌套的智能体循环（PreToolUse、PermissionRequest、PostToolUse、PostToolUseFailure、PostToolBatch、SubagentStart/Stop、TaskCreated、TaskCompleted）和 Stop 或 StopFailure，然后是 TeammateIdle、PreCompact、PostCompact 和 SessionEnd，Elicitation 和 ElicitationResult 嵌套在 MCP 工具执行内，PermissionDenied 作为 PermissionRequest 的副分支用于自动模式拒绝，WorktreeCreate、WorktreeRemove、Notification、ConfigChange、InstructionsLoaded、CwdChanged、FileChanged 和 DirectoryAdded 作为独立异步事件，PreSkillShellCommand 作为独立阻塞事件，在正在加载的 skill 中的 shell 命令之前运行，PreModelSwitch 作为独立顺序事件，在请求的模型切换之前运行，PostModelSwitch 作为独立异步事件，在会话的模型更改后运行，MessageDisplay 作为仅显示事件，在助手消息文本流式传输时运行](https://mintcdn.com/claude-code/IWhl7FXSx6ARoVoo/images/hooks-lifecycle.svg?fit=max\&auto=format\&n=IWhl7FXSx6ARoVoo\&q=85\&s=a8adf56a3d13b8a8ba9c446bbd7171f8)
+![Hook 生命周期图，显示可选的 Setup 流入 SessionStart，然后是每轮循环，包含 UserPromptSubmit、用于斜杠命令的 UserPromptExpansion、嵌套的智能体循环（PreToolUse、PermissionRequest、PostToolUse、PostToolUseFailure、PostToolBatch、SubagentStart/Stop、TaskCreated、TaskCompleted）和 Stop 或 StopFailure，然后是 TeammateIdle、PreCompact、PostCompact 和 SessionEnd，Elicitation 和 ElicitationResult 嵌套在 MCP 工具执行内，PermissionDenied 作为 PermissionRequest 的副分支用于自动模式拒绝，WorktreeCreate、WorktreeRemove、Notification、ConfigChange、InstructionsLoaded、CwdChanged、FileChanged 和 DirectoryAdded 作为独立异步事件，PreSkillShellCommand 作为独立阻塞事件，在正在加载的 skill 中的 shell 命令之前运行，PreModelSwitch 作为独立顺序事件，在请求的模型切换之前运行，PostModelSwitch 作为独立异步事件，在会话的模型更改后运行，MessageDisplay 作为仅显示事件，在助手消息文本流式传输时运行](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/hooks-lifecycle.svg?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=35596bd7aeb6de06d551ede2a595919c)
 
 下表总结了每个事件何时触发。[Hook 事件](#hook-events)部分记录了每个事件的完整输入架构和决定控制选项。
 
@@ -170,7 +170,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
 >
-> # 如果 PowerShell 无法读取输入，则拒绝该工具调用。
+> # Deny the tool call if PowerShell can't read the input.
 > $callInput = $null
 > try { $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
 > if ($null -eq $callInput) {
@@ -189,7 +189,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >     }
 >   } | ConvertTo-Json
 > } else {
->   exit 0  # 无决定；适用正常的权限流程
+>   exit 0  # no decision; normal permission flow applies
 > }
 > ```
 
@@ -439,7 +439,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | `type` | 是 | `"command"`、`"http"`、`"mcp_tool"`、`"prompt"` 或 `"agent"` |
 | `if` | 否 | 用于过滤此 hook 何时运行的 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)，如 `"Bash(git *)"` 或 `"Edit(*.ts)"`。请参阅 [哪些工具接受模式](https://code.claude.com/docs/zh-CN/hooks-guide.md#filter-by-tool-name-and-arguments-with-the-if-field)。请参阅 [Bash 匹配表](#bash-if-matching) 了解 Bash 模式如何针对子命令、`$()` 和反引号进行评估。仅在 `PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PermissionRequest`、`PermissionDenied` 和 `PreSkillShellCommand` 上评估。在其他事件上，设置了 `if` 的 hook 不会运行 |
 | `timeout` | 否 | 取消前的秒数。Claude Code 不在您使用 [`async: true`](#run-hooks-in-the-background) 运行的命令 hook 上强制执行。默认值：`command`、`http` 和 `mcp_tool` 为 600；`prompt` 为 30；`agent` 为 60。Claude Code 在 [`UserPromptSubmit`](#userpromptsubmit)、[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch) 上将默认值降低到 30，在 [`MessageDisplay`](#messagedisplay) 上降低到 10。[`SessionEnd`](#sessionend) hooks 共享 1.5 秒的预算；如果您的设置设置了更长的每个 hook `timeout`，Claude Code 会提高预算以匹配，最多 60 秒 |
-| `statusMessage` | 否 | hook 运行时显示的自定义微调消息 |
+| `statusMessage` | 否 | hook 运行时显示的自定义加载指示器消息 |
 | `once` | 否 | 如果为 `true`，Claude Code 在第一次成功运行后删除 hook。失败、以退出代码 2 阻止或超时的运行会将 hook 保留在原位，因此它在下一个匹配事件上再次运行。仅在 [技能 frontmatter](#hooks-in-skills-and-agents) 中声明的 hooks 上受尊重；在设置文件和代理 frontmatter 中被忽略 |
 
 `if` 字段恰好包含一个权限规则。没有 `&&`、`||` 或列表语法来组合规则；要应用多个条件，为每个定义一个单独的 hook 处理程序。
@@ -3055,6 +3055,8 @@ Claude Code 设有连续 8 次继续的上限：在 stop hook 连续八次让轮
 }
 ```
 
+当 Claude 返回与您的 JSON schema 匹配的[结构化输出](https://code.claude.com/docs/zh-CN/headless.md#get-structured-output)时，该轮次结束。您的 `Stop` hook 会运行，但无法让 Claude 继续工作。
+
 ### StopFailure
 
 当轮次因 API 错误而结束时，代替 [Stop](#stop) 运行。除 [`terminalSequence`](#emit-terminal-notifications) 外，Claude Code 会忽略该 hook 的输出和退出码。可用于记录失败、发送警报或执行恢复操作。
@@ -3651,7 +3653,7 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 > 将此脚本保存到项目中的 `.claude/hooks/block-opus-46.ps1`：
 >
 > ```powershell theme={null}
-> # 如果 PowerShell 无法读取输入，则以 2 退出。
+> # Exit 2 if PowerShell can't read the input.
 > $hookInput = $null
 > try { $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
 > if ($null -eq $hookInput) {

@@ -260,7 +260,7 @@ Claude 会完全按照您编写的内容接收正文。其中的 `@path` 提及�
 每次运行都在空工作区中开始。当用例需要的不仅仅是提示时，在 `prompt.md` 旁边添加一个 `case.yaml`，带有 `context` 块：
 
 * **Fixture 文件或 git 存储库**：在用例目录中编写 Bash 脚本并在 `context.scaffold_script` 中命名它。脚本作为你在代理沙箱外运行，仅当你传递 `--scaffold` 时，所以仅对你或你的组织编写的套件传递该标志。
-* **要继续的早期对话**：将记录保存为 `.jsonl` 文件并在 `context.history_file` 中命名它，用例的提示成为下一个用户轮次。当目标是一个路径时，这样的用例默认[不运行基线 arm](#compare-against-a-no-plugin-baseline)。
+* **要继续的早期对话**：将会话记录保存为 `.jsonl` 文件并在 `context.history_file` 中命名它，用例的提示成为下一个用户轮次。当目标是一个路径时，这样的用例默认[不运行基线 arm](#compare-against-a-no-plugin-baseline)。
 * **Claude 在运行期间可以读取的 Fixture 目录**：在 `context.add_dirs` 中列出它们。
 
 `case.yaml` 也需要 `schema_version: "1.1"` 和 `name`；[case.yaml 字段](#case-yaml-fields)参考有完整列表。
@@ -282,7 +282,7 @@ scaffold 脚本在空工作区中启动，具有小的固定环境：你的 shel
 
 你可以评估一个插件，其 skills 调用 MCP 工具，而不需要它们后面的真实服务。在 `evals/mocks/<server>/<tool>.md` 下为整个套件放置一个 Markdown 文件，或在用例自己的 `mocks/` 目录下为一个用例，其中 `<server>` 是你的插件的 [MCP 配置](https://code.claude.com/docs/zh-CN/plugins/components.md#mcp-servers)中服务器的名称。
 
-运行永远不会启动你的插件的真实 MCP 服务器，除非你要求。Claude Code 在每个服务器自己的名称下注册一个替代服务器。带有 mock 文件的工具从它回答，并且无需 `--allow-tools` 授予即可允许，没有 mock 文件的工具对 Claude 不可用。完全没有 mocks 的服务器在用例的 `mocked:` 进度行中显示为 `plugin_<plugin>_<server>[not started: no mock]`。
+默认情况下，Claude Code 会以您的插件的服务器名称注册替代服务器。在替代服务器上，带有 mock 文件的工具从该文件回答，并且无需 `--allow-tools` 授予即可允许；没有 mock 文件的工具对 Claude 不可用。没有任何 mocks 的替代服务器在用例的 `mocked:` 进度行中显示为 `plugin_<plugin>_<server>[not started: no mock]`。替代服务器不会将插件置于沙箱中，插件[以您的身份运行](#security)。
 
 文件的正文是工具返回给 Claude 的内容。这个 mock 代替了名为 `tracker` 的服务器上的 `create_issue` 工具，检查 Claude 发送的输入，并回显标题。将其保存为 `evals/mocks/tracker/create_issue.md`：
 
@@ -350,7 +350,12 @@ mock 文件的正文和 frontmatter 接受这些选项：
 claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
 ```
 
-当用例请求您没有授予的工具时，进度输出会将其列为 `not granted`。[模拟](#mock-mcp-servers) MCP 服务器上的工具不需要授予。真实插件 MCP 服务器上的工具需要服务器启动（使用 `--allow-real-servers` 或 `--mocks off`）和按名称授予，例如 `--allow-tools "mcp__plugin_my-plugin_github__*"`；插件的 MCP 工具命名为 `mcp__plugin_<plugin>_<server>__<tool>`。
+当用例请求您没有授予的工具时，进度输出会将其列为 `not granted`。
+
+Claude 无需授予即可调用[模拟](#mock-mcp-servers)的 MCP 工具。要让 Claude 调用真实服务器，请同时执行以下两项操作：
+
+* 传递 `--allow-real-servers` 以启动没有模拟文件的服务器，或传递 `--mocks off` 以启动所有服务器。
+* 按名称授予其工具，格式为 `mcp__plugin_<plugin>_<server>__<tool>`，例如 `--allow-tools "mcp__plugin_my-plugin_github__*"`。
 
 #### 预先批准从其他路径读取
 
@@ -402,7 +407,7 @@ claude plugin eval . --disallow-tools Agent TaskStop
 | `--disallow-tools <tools...>` | 无 | 从每个用例中移除内置工具。请参阅 [从运行中移除内置工具](#disallow-tools) |
 | `--scaffold` | 关闭 | 运行每个用例的 [`scaffold_script`](#add-setup-or-history-with-case-yaml) |
 | `--trust-plugin` | 关闭 | 对于您愿意自行运行其代码和套件的插件，跳过首次运行信任提示。在 CI 中传递它，以便作业永远不会被该提示拒绝或卡在该提示处等待。请参阅 [运行可以访问什么](#security) |
-| `--mocks <mode>` | `record` | `record` 从 [模拟](#mock-mcp-servers) 回答 MCP 工具调用，不启动插件的真实服务器，并保存 Agent 模拟答案以供重放。`off` 忽略模拟并启动插件的真实 MCP 服务器 |
+| `--mocks <mode>` | `record` | `record` 从[模拟](#mock-mcp-servers)回答 MCP 工具调用，并保存 Agent 模拟答案以供重放。`off` 忽略模拟并启动插件的真实 MCP 服务器 |
 | `--allow-real-servers` | 关闭 | 使用 `--mocks record` 时，也为没有模拟的服务器启动插件的真实 MCP 服务器 |
 | `--json [path]` | 关闭 | 将 [结果文档](#json-result) 打印到 stdout，或将其写入以 `.json` 结尾的路径。运行是静默的：没有进度行或摘要表 |
 | `--output-dir <dir>` | `<eval dir>/results/<timestamp>/` | `aggregate-result.json` 和 `report.html` 的输出位置 |
@@ -449,7 +454,7 @@ CI 运行器还需要具备以下条件：
 
 ## 读取结果
 
-每次至少有一个用例的运行都在 eval 目录内写入 `results/<timestamp>/` 目录，包含 `aggregate-result.json` 和 `report.html`。对于在插件下的路径目标；对于你命名的插件，它在你的当前目录下，如[目标表](#choose-what-to-evaluate)所示。摘要表、JSON 和报告都呈现相同的结果数据。
+每次至少有一个用例的运行都在 eval 目录内写入 `results/<timestamp>/` 目录，包含 `aggregate-result.json` 和 `report.html`。对于路径目标，它在插件下；对于你指定的插件，它在你的当前目录下，如[目标表](#choose-what-to-evaluate)所示。摘要表、JSON 和报告都呈现相同的结果数据。
 
 ### HTML 报告
 
@@ -482,7 +487,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 | `aggregates.meanDelta` | 用例中的平均 `Δ`，在两个 arm 模式下 |
 | `cases[].name` | 用例名称 |
 | `cases[].aggregates.score` | 用例的平均 with-arm 运行分数 |
-| `cases[].aggregates.delta` | With-arm 分数减去 without-arm 分数。当 arm 不可比较时省略 |
+| `cases[].aggregates.delta` | With-arm 分数减去 without-arm 分数。当用例只运行了一个 arm 或 arm 不可比较时省略 |
 | `cases[].arms.with[].error` | `null`，或运行异常结束的原因，例如 `timed out after 300s`。其中部分运行仍会根据其生成的内容进行评分，因此非空错误并不意味着分数为 0。[因 API 错误而结束](#runs-ended-on-an-api-error)的运行不经评分直接记为 0 分 |
 | `cases[].arms.with[].aborted` | 当 [mock](#mock-mcp-servers) 通过 `expect:`、`abort_when` 或 [agent-mock 调用预算](#mock-call-budget-exceeded)停止运行时出现，带有 `server`、`tool` 和 `reason`。运行分数为 0，`error` 保持 `null` |
 | `cases[].arms.with[].skippedPaidGraders` | `true` 当成本上限跳过此运行的评判评分器时，所以其分数不可比较 |
@@ -502,11 +507,10 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 * 案例的 [`scaffold_script`](#add-setup-or-history-with-case-yaml)，需使用 `--scaffold`
 * [超出只读集合的工具](#grant-tools)，需使用 `--allow-tools`
-* 插件的[真实 MCP 服务器](#mock-mcp-servers)，需使用 `--allow-real-servers` 或 `--mocks off`
 
 案例的 `allowed_tools` 和 skill 自身的 `allowed-tools` frontmatter 都无法扩展其中任何一项。
 
-当插件包含并非由您编写的 hook，或您启动了其真实 MCP 服务器时，除非您在隔离环境（如容器或 CI 运行器）中运行，否则请将其分数仅视为参考，因为 hook 和服务器在 Agent 的沙箱之外运行，可能会修改评分器读取的文件。
+如果插件的任何部分由他人编写，或您启动了其[真实 MCP 服务器](#mock-mcp-servers)，请将其分数仅视为参考。hook 和服务器在 Agent 的沙箱之外运行，可能会修改评分器读取的文件。
 
 ### 运行如何被隔离
 
@@ -519,7 +523,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 * **托管策略仍然可以限制运行。** 管理员部署到机器上的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中的限制在运行内部同样适用，因此托管机器上的结果可能因该策略而与非托管机器不同。
 * **Artifact 工具已关闭。** 发布 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的 skill 只能根据其在该步骤之前产生的内容进行评分。
 * **案例定义对 Agent 隐藏。** 运行无法读取 eval 目录，因此 Claude 看不到案例的提示词、其评分器或同级案例。
-* **shell 命令之外没有网络沙箱。** 您授予的 shell 命令在沙箱的网络规则下运行。`WebFetch(domain:…)` 授权会直接访问该域，而插件自身的 hook 和您启动的任何真实 MCP 服务器可以访问任何主机。
+* **shell 命令之外没有网络沙箱。** 您授予的 shell 命令在沙箱的网络规则下运行。`WebFetch(domain:…)` 授权会直接访问该域，而插件自身的 hook 和真实 MCP 服务器可以访问任何主机。
 
 ## Eval 套件参考
 
@@ -566,7 +570,7 @@ evals/
 | `allowed_tools` | `[]` | 用例需要的工具，例如 `[Read, Glob, Grep, Skill]`。参见[授予工具](#grant-tools) |
 | `disallowed_tools` | | 要[从此用例中移除](#disallow-tools)的确切内置工具名称，例如 `[Agent, TaskStop]` |
 | `append_system_prompt` | | 附加到子会话系统提示的文本 |
-| `env` | `{}` | 子会话的额外环境变量。键必须匹配 `EVAL_[A-Z0-9_]*`；任何其他键使运行失败。运行仅从你的 shell 继承允许列表：基础知识如 `PATH` 和区域设置、代理和证书设置、选择和验证你的模型提供商的变量、大多数 `ANTHROPIC_*` 和 `CLAUDE_CODE_*` 配置，以及 `EVAL_*`。要将插件传递任何其他内容，例如工具链设置，将其导出为 `EVAL_*` 变量 |
+| `env` | `{}` | 子会话的额外环境变量。键必须匹配 `EVAL_[A-Z0-9_]*`；任何其他键使运行失败。运行仅从你的 shell 继承允许列表：基础项如 `PATH` 和区域设置、代理和证书设置、选择和验证你的模型提供商的变量、大多数 `ANTHROPIC_*` 和 `CLAUDE_CODE_*` 配置，以及 `EVAL_*`。要将任何其他内容传递给插件，例如工具链设置，将其导出为 `EVAL_*` 变量 |
 
 ### case.yaml 字段
 
@@ -579,7 +583,7 @@ evals/
 | 字段 | 目的 |
 | :- | :- |
 | `context.scaffold_script` | 用例目录中的 Bash 脚本，在 Claude 启动前在空工作区中运行，以创建 fixture 文件或 git 存储库。仅当你传递 [`--scaffold`](#add-setup-or-history-with-case-yaml) 时运行，具有最小环境和 120 秒限制，非零退出使运行失败 |
-| `context.history_file` | 用例目录中的 `.jsonl` 记录以恢复。用例的提示成为下一个用户轮次 |
+| `context.history_file` | 用例目录中的 `.jsonl` 会话记录以恢复。用例的提示成为下一个用户轮次 |
 | `context.add_dirs` | 用例目录内 Claude 可能在运行期间读取的目录，授予只读 |
 | `execution.prompt` | 提示，当你将整个用例保留在 `case.yaml` 中并省略 `prompt.md` 时 |
 | `graders` | 评分器列表，每个带有 `name` 加上 `graders/*.md` 文件在 frontmatter 中采用的相同键。对于 `llm` 评分器，将评分标准放在 `criteria` 中 |
@@ -616,8 +620,8 @@ evals/
 | `tool_used` | `tool`, `input_match`, `min`, `max` | 对 `tool` 的调用数，其 JSON 编码的输入匹配可选的 `input_match` 正则表达式，在 `min`（默认 1）和 `max`（默认无限）之间。要断言工具从未被调用，设置 `min: 0` 和 `max: 0` |
 | `tool_order` | `before`, `after` | 两个工具都被调用，第一个匹配的 `before` 调用先于第一个匹配的 `after` 调用。每个是工具名称或 `{ tool, input_match }` |
 | `file_exists` | `path`, `exists` | Claude 创建的某个文件匹配 `path` glob，或在 `exists: false` 时没有任何文件匹配。仅计入运行期间创建的文件 |
-| `llm` | `criteria`, `focus` | 评判模型在至少三次投票中的两次投票 PASS 评分标准。在 `.md` 布局中，文件正文是标准 |
-| `baseline` | `baseline_file`, `criteria` | 评判发现运行至少与 `baseline_file`（用例目录中的 `.jsonl`）处的参考记录一样满足标准 |
+| `llm` | `criteria`, `focus` | 在三次投票中，评判模型至少有两次对评分标准投 PASS。在 `.md` 布局中，文件正文是标准 |
+| `baseline` | `baseline_file`, `criteria` | 评判发现运行至少与 `baseline_file`（用例目录中的 `.jsonl`）处的参考会话记录一样满足标准 |
 
 ### Mock 文件
 
@@ -724,7 +728,9 @@ eval 目录下不存在 `<case>/prompt.md` 或 `<case>/case.yaml`，或你的 `-
 
 ### 工具被拒绝、MCP 工具缺失或 Bash 无法运行
 
-超出只读集合的任何内容都需要你的授权，例如 `--allow-tools Bash Write`。你的个人 MCP 服务器永远不会在运行中加载。插件自己的服务器不会启动，除非你[选择加入](#mock-mcp-servers)，它们的工具也需要 `--allow-tools "mcp__plugin_<plugin>_<server>__*"` 授权；模拟工具两者都不需要。
+超出只读集合的内置工具需要您的授权，例如 `--allow-tools Bash Write`。
+
+您的个人 MCP 服务器不会在运行中加载。运行默认使用[模拟](#mock-mcp-servers)，因此请为缺失的插件 MCP 工具添加模拟文件。要使用插件的真实服务器而不是模拟，请按照[授权工具](#grant-tools)操作。在存在 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#exclusive-control-with-managed-mcp-json) 文件的机器上，使用模拟的案例会失败，因此请在没有该文件的机器上运行套件。
 
 如果您已授权 Bash，但运行仍被拒绝，请阅读完整的错误信息，每次运行的进度行会将其截断。完整错误位于摘要表的 `NOTES` 列中，或在 `--json` 下位于该运行的 `error` 字段中。如果完整错误指明了某个托管设置，请参阅[在托管机器上 shell 授权被拒绝](#shell-grants-refused-on-a-managed-machine)；否则请参阅[shell 授权需要沙箱](#shell-grants-need-a-sandbox)。
 

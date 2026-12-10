@@ -957,7 +957,7 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 * **作用域**：[`Any file`](#scopes)
 * **类型**：权限规则字符串数组
 * **默认值**：未设置
-* **按会话覆盖**：`--allowedTools` 为单个会话添加允许规则，而任何设置文件中的拒绝规则仍会阻止其所指定的工具
+* **单会话覆盖**：`--allowedTools` 为单个会话添加允许规则，而任何设置文件中的拒绝规则仍会阻止其所指定的工具
 
 此示例批准 `git diff`，并允许 Claude Code 无需询问即可读取您的 `.zshrc`：
 
@@ -1013,7 +1013,7 @@ Read 和 Edit 拒绝规则适用于 Claude 的内置文件工具以及[部分 Ba
 * **作用域**：[`Any file`](#scopes)
 * **类型**：权限规则字符串数组
 * **默认值**：未设置
-* **按会话覆盖**：`--disallowedTools` 会在此键之外为单个会话添加拒绝规则
+* **单会话覆盖**：`--disallowedTools` 会在此键之外为单个会话添加拒绝规则
 
 此示例拒绝读取 `.env` 文件、`secrets` 目录和一个凭据文件，并阻止 `curl` 命令：
 
@@ -1040,7 +1040,7 @@ Read 和 Edit 拒绝规则适用于 Claude 的内置文件工具以及[部分 Ba
 * **作用域**：[`Any file`](#scopes)，但项目和本地条目所授予的[沙箱写入访问权限受到限制](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
 * **类型**：目录路径数组
 * **默认值**：未设置
-* **按会话覆盖**：`--add-dir` 和 `/add-dir` 会在此键之外为单个会话添加目录
+* **单会话覆盖**：`--add-dir` 和 `/add-dir` 会在此键之外为单个会话添加目录
 
 ```json settings.json theme={null}
 {
@@ -1162,7 +1162,7 @@ Claude Code 自身的部分文件仍可写入，例如计划文件、[草稿区]
   * `"bypassPermissions"`：Claude Code 无需询问即执行所有操作
   * `"manual"`：`"default"` 的别名
 * **默认值**：未设置
-* **按会话覆盖**：`--permission-mode` 及其在 `bypassPermissions` 方面的等效项 `--dangerously-skip-permissions` 在单个会话中优先于此键
+* **单会话覆盖**：`--permission-mode` 及其在 `bypassPermissions` 方面的等效项 `--dangerously-skip-permissions` 在单个会话中优先于此键
 
 ```json settings.json theme={null}
 {
@@ -1241,7 +1241,7 @@ no approval surface in this session; permission request denied automatically
 * **作用域**：[`Any file`](#scopes)。通常在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置，以强制执行组织策略。
 * **类型**：字符串 `"disable"`
 * **默认值**：未设置
-* **按会话覆盖**：此键优先于 `--dangerously-skip-permissions`，设置此键期间 Claude Code 会忽略该标志
+* **单会话覆盖**：此键优先于 `--dangerously-skip-permissions`，设置此键期间 Claude Code 会忽略该标志
 
 ```json settings.json theme={null}
 {
@@ -1889,7 +1889,7 @@ Claude Code 还会默认隐藏常见的凭据位置。[`preset`](#sandbox-creden
 }
 ```
 
-当托管设置设置为 `"standard"` 时，只有托管设置可以设置 [`filesystem.disabled`](#sandbox-filesystem-disabled)。当 [`filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) 设置开启时，Claude Code 仅采用来自托管设置的 `"none"`。
+当托管设置设置为 `"standard"` 时，只有托管设置可以设置 [`filesystem.disabled`](#sandbox-filesystem-disabled)。当 [`filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) 设置开启时，Claude Code 仅在 `"none"` 来自托管设置时才采用它。
 
 ### `sandbox.credentials.files`
 
@@ -3545,7 +3545,7 @@ Claude Code 会向 Claude 提供两项与 git 相关的上下文：一是 Bash �
   * `true`：Claude Code 包含其内置的提交和 Pull Request 工作流指令以及 git 状态快照。云端会话从不包含该快照
   * `false`：Claude Code 省略这两项
 * **默认值**：`true`
-* **按会话覆盖**：[`CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS`](https://code.claude.com/docs/zh-CN/env-vars) 在单个会话中优先于此键
+* **单会话覆盖**：[`CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS`](https://code.claude.com/docs/zh-CN/env-vars) 在单个会话中优先于此键
 
 ```json settings.json theme={null}
 {
@@ -3686,8 +3686,8 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 如果您的托管设置强制启用了某个插件，那么当 Claude Code 从[开发者 `~/.claude/plugins` 目录中的副本](https://code.claude.com/docs/zh-CN/plugins/loading#in-place-and-copied-plugins)运行该插件时，开发者可以编辑其 hook。来自远程市场的插件会从该副本运行。要让 hook 更难被编辑，请选择以下设置方式之一：
 
-* **将 hook 移到您设置 `allowManagedHooksOnly` 的托管设置中**：这样它就与这些设置一样难以编辑，不过在该机器上拥有管理员权限的开发者[仍然可以更改](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)这些设置。如果该 hook 运行脚本，请将脚本放在每台机器上只有管理员才能写入的目录中，父目录也须如此。
-* **将 hook 保留在插件中**：在每台机器上，将插件的市场部署到只有管理员才能写入的目录中，父目录也须如此。在托管的 [`extraKnownMarketplaces`](#extraknownmarketplaces) 设置中按绝对路径[声明该目录](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)，并在市场中按相对路径列出该插件，以便 Claude Code 从该位置运行它。
+* **将 hook 移到您设置 `allowManagedHooksOnly` 的托管设置中**：这样它就与这些设置一样难以编辑，不过在该机器上拥有管理员权限的开发者[仍然可以更改](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)这些设置。如果该 hook 运行脚本，请将脚本放在每台机器上只有管理员才能写入的目录中，所有上级目录也须如此。
+* **将 hook 保留在插件中**：在每台机器上，将插件的市场部署到只有管理员才能写入的目录中，所有上级目录也须如此。在托管的 [`extraKnownMarketplaces`](#extraknownmarketplaces) 设置中按绝对路径[声明该目录](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)，并在市场中按相对路径列出该插件，以便 Claude Code 从该位置运行它。
 
 如果您将 hook 保留在需要 [Node.js 包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-runs)的插件中，请自行将这些包安装到市场目录内该插件的文件夹中。如果您还使用 [`strictKnownMarketplaces`](#strictknownmarketplaces) 限制市场，请将该市场目录添加到该列表中，否则 Claude Code 会拒绝注册该市场。
 
@@ -3742,7 +3742,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
   * `true`：Claude Code 为您的设置所覆盖的所有人关闭动态工作流和内置的工作流命令
   * `false`：与未设置相同；此时工作流是否开启取决于 [`enableWorkflows`](#enableworkflows) 和您套餐的默认值
 * **默认值**：`false`
-* **按会话覆盖**：[`CLAUDE_CODE_DISABLE_WORKFLOWS`](https://code.claude.com/docs/zh-CN/env-vars) 可在单个会话中关闭工作流；无论二者中哪一个关闭了工作流，另一个都无法将其重新开启
+* **单会话覆盖**：[`CLAUDE_CODE_DISABLE_WORKFLOWS`](https://code.claude.com/docs/zh-CN/env-vars) 可在单个会话中关闭工作流；无论二者中哪一个关闭了工作流，另一个都无法将其重新开启
 
 ```json settings.json theme={null}
 {
@@ -3759,7 +3759,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
   * `true`：Claude Code 为您开启动态工作流
   * `false`：Claude Code 为您关闭动态工作流
 * **默认值**：未设置，因此工作流处于开启状态，除非您使用的是 Pro 套餐，此时工作流处于关闭状态
-* **按会话覆盖**：[`CLAUDE_CODE_DISABLE_WORKFLOWS`](https://code.claude.com/docs/zh-CN/env-vars) 可在单个会话中关闭工作流，设置该变量期间，此处的 `true` 无法将其重新开启
+* **单会话覆盖**：[`CLAUDE_CODE_DISABLE_WORKFLOWS`](https://code.claude.com/docs/zh-CN/env-vars) 可在单个会话中关闭工作流，设置该变量期间，此处的 `true` 无法将其重新开启
 
 ```json settings.json theme={null}
 {
@@ -3865,7 +3865,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
   * `true`：Claude Code 移除随附 skill 和工作流，并对模型隐藏 `/init` 等内置命令
   * `false`：加载随附 skill
 * **默认值**：未设置，因此加载随附 skill
-* **按会话覆盖**：将 [`CLAUDE_CODE_DISABLE_BUNDLED_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1` 可在单个会话中关闭随附 skill；两者中任何一个将其关闭后，另一个都无法重新开启
+* **单会话覆盖**：将 [`CLAUDE_CODE_DISABLE_BUNDLED_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1` 可在单个会话中关闭随附 skill；两者中任何一个将其关闭后，另一个都无法重新开启
 
 ```json settings.json theme={null}
 {
@@ -4649,7 +4649,7 @@ Anthropic 不会扫描这些 skill。它们可能包含导致 Claude 执行意�
   * `true`：Claude Code 关闭这些连接器
   * `false`：与未设置相同；除非其他设置文件或 `ENABLE_CLAUDEAI_MCP_SERVERS` 将其关闭，否则 Claude Code 会获取您的连接器
 * **默认值**：`false`，因此 Claude Code 会获取您的连接器
-* **按会话覆盖**：将 [`ENABLE_CLAUDEAI_MCP_SERVERS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `false` 可在单个会话中关闭连接器；无论由两者中的哪一个关闭，另一个都无法将其重新打开
+* **单会话覆盖**：将 [`ENABLE_CLAUDEAI_MCP_SERVERS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `false` 可在单个会话中关闭连接器；无论由两者中的哪一个关闭，另一个都无法将其重新打开
 
 ```json settings.json theme={null}
 {

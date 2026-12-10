@@ -229,7 +229,7 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 相同提供商的多个上游必须设置不同的 `name:`。
 
-Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform 和 Microsoft Foundry 客户端在启动时构建一次，其 SDK 在内部刷新凭据，因此轮换云凭据不需要重启。静态 Anthropic API 密钥和持有者在启动时读取；请参阅 [Anthropic API](#anthropic-api)。
+Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform 和 Microsoft Foundry 客户端在启动时构建一次，其 SDK 在内部刷新凭据，因此轮换云凭据不需要重启。静态 Anthropic API 密钥和持有者令牌在启动时读取；请参阅 [Anthropic API](#anthropic-api)。
 
 #### 上游错误消息
 
@@ -259,7 +259,7 @@ upstreams:
   - provider: anthropic
     auth:
       api_key: ${ANTHROPIC_API_KEY}
-    # 或 OAuth 持有者（例如 Workload-Identity-Federation 交换的令牌）：
+    # 或 OAuth 持有者令牌（例如 Workload-Identity-Federation 交换的令牌）：
     #   oauth_token: ${file:/var/run/secrets/anthropic-oauth-token}
     # base_url: https://api.anthropic.com   # 默认；为前向代理覆盖
 ```
@@ -267,9 +267,9 @@ upstreams:
 两种凭据形式在它们发送的标头中有所不同：
 
 * **`api_key`**：发送 `x-api-key`。在 Claude Console 中轮换它并更新环境变量。
-* **`oauth_token`**：发送 `Authorization: Bearer`。当您的组织发出短期令牌而不是长期 API 密钥时使用持有者形式。持有者在启动时读取一次，因此通过重新挂载秘密和重启来刷新。
+* **`oauth_token`**：发送 `Authorization: Bearer`。当您的组织发出短期令牌而不是长期 API 密钥时使用持有者令牌形式。持有者令牌在启动时读取一次，因此通过重新挂载秘密和重启来刷新。
 
-您可以使用 Workload Identity Federation 而不是静态密钥或持有者。按照 [Workload Identity Federation 指南](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)创建联合规则，然后将您的工作负载的 OIDC JWT 挂载为文件，如 Kubernetes 投影服务帐户令牌或 CI 平台的 id-token。网关将 JWT 交换为短期持有者并自动刷新它。令牌文件在每次交换时重新读取，因此轮换的投影令牌被拾取而无需重启。
+您可以使用 Workload Identity Federation 而不是静态密钥或持有者令牌。按照 [Workload Identity Federation 指南](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)创建联合规则，然后将您的工作负载的 OIDC JWT 挂载为文件，如 Kubernetes 投影服务帐户令牌或 CI 平台的 id-token。网关将 JWT 交换为短期持有者令牌并自动刷新它。令牌文件在每次交换时重新读取，因此轮换的投影令牌被拾取而无需重启。
 
 ```yaml theme={null}
 upstreams:

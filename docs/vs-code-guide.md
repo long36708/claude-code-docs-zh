@@ -61,7 +61,7 @@ VS Code 扩展添加了一个用于与 Claude 交谈的聊天面板、一个会�
 
 ### 为提示词添加上下文
 
-默认情况下，Claude 可以看到您打开的文件以及您选中的文本。您可以通过以下方式添加文件、代码行、终端输出或附件：
+默认情况下，Claude 可以看到您打开的是哪个文件以及您选中的文本。您可以通过以下方式添加文件、代码行、终端输出或附件：
 
 * **文件或文件夹**：在输入框中输入 `@` 和其名称的一部分，然后选择一个匹配项。例如，`@auth` 会匹配 `auth.js` 和 `AuthService.ts`。您也可以在 VS Code 的资源管理器中右键点击文件或文件夹，然后选择 **Claude Code: Add to Chat**。
 * **特定行**：在编辑器中选中这些行，然后按 `Option+K`（Mac）或 `Alt+K`（Windows/Linux）插入引用，例如 `@app.ts#5-10`
@@ -133,7 +133,7 @@ VS Code 扩展从与 Claude Code CLI 相同的位置读取[权限规则](https:/
 * **Effort**：选择一个 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)。`max` 级别仅在本次会话中有效，其他任何级别都会成为该模型的默认级别。
 * **Ultracode**：打开此开关后，Claude 会为本次会话中的每个实质性任务规划一个多 Agent [工作流](https://code.claude.com/docs/zh-CN/workflows.md#let-claude-decide-with-ultracode)。需要[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)。
 
-[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)让 Claude 可以花更多时间推理复杂问题。要在允许的模型上关闭扩展思考，请在输入框中输入 `/` 并关闭 **Thinking** 开关。
+[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)让 Claude 可以花更多时间推理复杂问题。要在允许关闭的模型上关闭扩展思考，请在输入框中输入 `/` 并关闭 **Thinking** 开关。
 
 ### 处理 Claude 的回复
 

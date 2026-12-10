@@ -52,10 +52,15 @@ for await (const message of query({
 
 如果您的应用程序将 Agent SDK 与其自己的依赖项一起捆绑，请从 `@anthropic-ai/claude-agent-sdk/core` 而不是包根目录导入。`/core` 入口需要 TypeScript Agent SDK v0.3.282 或更高版本，其类型需要 TypeScript 5.0 或更高版本。
 
-为了保持应用程序加载的代码较小，`/core` 入口省略了一些根导出：
+您可以从 `/core` 导入以下导出：
 
-* **导出**：与根入口相同的 `query()`、`startup()`、[`prewarm()`](#prewarm)、`tool()`、`createSdkMcpServer()` 和 `resolveSettings()`，以及重命名、标记和删除会话的函数、`AbortError`、运行时常量和每种类型。从 `/core` 导入 alpha 版 `prewarm()` 需要 Agent SDK v0.3.314 或更高版本。
-* **省略**：包括 `InMemorySessionStore` 类以及列出、读取、分叉、导入和总结会话的辅助函数在内的根导出。如果您需要其中之一，请改用根入口。
+* 与根入口相同的 `query()`、`startup()`、`tool()`、`createSdkMcpServer()`、`resolveSettings()` 和 `matchDeniedModels()` 函数
+* alpha 版 [`prewarm()`](#prewarm) 函数，需要 Agent SDK v0.3.314 或更高版本
+* [`getSessionInfo()`](#getsessioninfo) 函数，需要 Agent SDK v0.3.326 或更高版本
+* 重命名、标记、归档和删除会话的函数
+* `AbortError` 类、运行时常量和每种类型
+
+如果您需要 `/core` 排除的导出，例如 `getSessionMessages()` 函数或 `InMemorySessionStore` 类，请改用根入口。
 
 根入口内联了自己的 `zod` 和 `@modelcontextprotocol/sdk` 副本。`/core` 入口从您的 `node_modules` 按照 Agent SDK 的 `peerDependencies` 声明的范围导入它们，因此已经包含它们的捆绑包不会携带第二个副本。在给定的进程中从根或 `/core` 导入，而不是两者：它们是单独的捆绑包，加载两者会给您两个 Agent SDK 类和状态的副本。
 
@@ -1618,18 +1623,23 @@ type McpServerToolPolicy = {
 
 ##### `permission_policy` 值
 
-选择 `always_ask` 以亲自批准每个调用，或选择 `always_deny` 以直接阻止该工具：
+选择 `always_ask` 可要求 Claude 对该工具的调用需经批准，选择 `always_deny` 则阻止这些调用：
 
-* **`always_ask`**：对该工具的每个调用都[需要批准](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，即使有 `allowedTools` 条目或 allow 规则覆盖它。该调用会转到您的 `canUseTool` 回调或 [`permissionPromptToolName`](#options) 工具，除非它已先被处理。您加载的插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) [可以先批准它](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。否则，在 `dontAsk` 模式下它会被拒绝，而在 [`auto`、`plan` 和 `bypassPermissions` 模式](#permission-modes-that-can-approve-an-always_ask-call)下，它可能在到达您的回调之前就被批准
+* **`always_ask`**：Claude 对该工具的每次调用都[需要批准](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，即使有 `allowedTools` 条目或 allow 规则覆盖它。除非该调用先被批准或拒绝，否则它会交给您的 `canUseTool` 回调或 [`permissionPromptToolName`](#options) 工具：
+  * 您加载的插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) [可以批准该调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)
+  * 在 `dontAsk` 模式下，除非有 mod 已批准该调用，否则该调用会被拒绝
+  * 在 [`auto`、`plan` 和 `bypassPermissions` 模式](#permission-modes-that-can-approve-an-always_ask-call)下，该调用可能在到达您的回调之前就被批准
 * **`always_deny`**：在所有权限模式（包括 `bypassPermissions`）下，Claude Code 都会从 Claude 的上下文中移除该工具。移除功能需要 Claude Code v2.1.324 或更高版本
 
-如果您既未传入 `canUseTool` 也未传入 `permissionPromptToolName`，或将 [`permissionPrompts`](#options) 设为 `'none'`，则未被先行处理的 `always_ask` 调用会被拒绝，除非 [`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) 允许它。
+无论采用哪个值，[mod 自身对该工具的调用](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)都可以在未经您批准的情况下运行。
+
+如果您同时省略了 `canUseTool` 和 `permissionPromptToolName`，或将 [`permissionPrompts`](#options) 设置为 `'none'`，那么仍需批准的 `always_ask` 调用会被拒绝，除非 [`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) 允许它。
 
 ##### 可以批准 `always_ask` 调用的权限模式
 
 在 `auto`、`plan` 和 `bypassPermissions` 模式下，对标记为 [`always_ask`](#permission-policy-values) 的工具的调用可能在到达您的 `canUseTool` 回调之前被批准。
 
-* **`auto`**：自动模式[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)会审查该调用并可能允许它。要让每个调用在 `auto` 模式下都到达您的回调，请在工具的[注解](#toolannotations)中设置 `destructiveHint: true`
+* **`auto`**：自动模式[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)会审查该调用，并可能允许它。要让 Claude 的调用在 `auto` 模式下到达您的回调，请在该工具的[注解](#toolannotations)中设置 `destructiveHint: true`
 * **`plan`**：当会话可使用[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)时，对注解为 `readOnlyHint: true` 的 `always_ask` 工具的调用会转到自动模式分类器，分类器可能允许它们。对其他 `always_ask` 工具的调用会到达您的回调。要让只读工具的调用也到达您的回调，请在该工具的注解中于 `readOnlyHint: true` 之外添加 `destructiveHint: true`。或者，将 [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan) 设为 `false`，这会在规划期间关闭分类器
 * **`bypassPermissions`**：当 [`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量为 `true` 时（在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中即是如此），无论工具的注解如何，该调用都会在不经过您回调的情况下被批准。在其他任何地方，该调用都会到达您的回调。要让它在云端会话中也到达您的回调，请改为在 `default` 或 `acceptEdits` 模式下运行会话
 
@@ -1969,7 +1979,9 @@ type SDKResultMessage =
 * `first_content_frame_ms`：直到第一个 `content_block_start` 或 `content_block_delta` 流事件的时间（毫秒），思考块也计为内容。仅出现在成功分支上。需要 Agent SDK v0.3.260 或更高版本。
 * `first_stream_post_ms`、`first_stream_post_ack_ms`、`first_stream_post_wall_ms`：上传轮的第一个流事件的时间。Claude Code 仅在它流式传输到 claude.ai 的会话中记录它们，例如[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，`query()` 产生的结果不携带它们。需要 Agent SDK v0.3.260 或更高版本。
 * `usage`：仅主 Agent 循环。排除子代理和辅助模型调用，在流式输入会话中按轮计算。对于 token/成本核算，优先使用 `modelUsage`。
-* `modelUsage`：在此 `query()` 调用期间通过查询管道进行的每个模型调用的每模型总计，包括主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的辅助调用（如权限分类器和 token 计数请求）被排除。恢复会话的调用也计算[从会话早期调用恢复的每模型总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。在流式输入会话中，总计会跨轮次累积，因此读取最新结果而不是跨结果求和。请参阅[在流式输入模式中跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)了解重置，以及[在会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)了解零化结果。
+* `modelUsage`：在此 `query()` 调用期间通过查询管道进行的每次模型调用的按模型汇总，包括主循环、子代理以及压缩和 Workflow Agent 等内部调用。该管道之外的某些辅助调用（例如 token 计数请求）不包括在内。
+
+  恢复会话的调用还会计入[从会话先前调用中恢复的按模型汇总](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。在流式输入会话中，汇总值跨轮次累计，因此请读取最新的结果，而不是对各结果求和。有关重置，请参阅[在流式输入模式下跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)；有关归零的结果，请参阅[在会话崩溃后恢复汇总](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)。
 * `total_cost_usd`：累积估计成本（美元），涵盖与 `modelUsage` 相同的调用并在相同点重置。恢复会话的调用也计算[从会话早期调用恢复的总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。这是一个估计值，不是账单声明。请参阅[跟踪成本和使用情况](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)了解准确性注意事项。
 * `queued_turn_count`：您发送的带有 `origin: { kind: "human" }` 的消息数，在 Claude Code 产生结果时仍在等待。请参阅 [`queued_turn_count`](#queued_turn_count) 了解 `0` 和缺失字段告诉您什么。
 * `result_index`：此结果在运行的传递顺序中的位置，从 0 开始计算，跨越进程写入的每个结果。在两个分支上存在。写入失败的结果仍然消耗其编号，因此序列中的间隙意味着结果丢失。需要 Agent SDK v0.3.268 或更高版本。
@@ -5672,7 +5684,7 @@ type RewindFilesResult = {
 };
 ```
 
-`skippedLinks` 统计回退出于链接安全考虑而拒绝恢复或删除的被跟踪路径：被跟踪路径上的符号链接、硬链接或其他非常规文件，不再解析到创建检查点时所指向位置的父目录，或无法安全读取的备份。该字段需要 Claude Code v2.1.216 或更高版本。使用 `rewindFiles(userMessageId, { dryRun: true })` 的预览调用永远不会设置它。
+`skippedLinks` 统计回退[出于链接安全考虑而跳过](https://code.claude.com/docs/zh-CN/errors.md#restored-the-code-but-skipped-files)的被跟踪路径，例如符号链接。该字段需要 Claude Code v2.1.216 或更高版本。
 
 ### `SDKStatusMessage`
 

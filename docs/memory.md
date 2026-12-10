@@ -369,7 +369,7 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 | 一个 `AGENTS.md` 和一个 `CLAUDE.md` 或 `CLAUDE.local.md` 在您的工作目录或其上方 | 仅您的 `CLAUDE.md` 文件 |
 | 一个已[导入 `AGENTS.md`](#share-one-file-with-other-coding-tools)的 `CLAUDE.md` | 您的 `CLAUDE.md`，通过导入包含 `AGENTS.md` |
 
-要更改默认值，例如让 Claude 始终读取两个文件、仅读取 `CLAUDE.md` 或仅读取您组织的托管说明，请[更改**项目说明**设置](#choose-which-instruction-files-load)。
+要更改默认值，例如让 Claude 始终读取两个文件、仅读取 `CLAUDE.md` 或仅读取您组织的托管说明，请[更改 **Project instructions** 设置](#choose-which-instruction-files-load)。
 
 > [!NOTE]
 >
@@ -391,11 +391,11 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 > [!NOTE]
 >
-> 因为 `CLAUDE.local.md` 计数，在依赖 `AGENTS.md` 的项目中添加一个来保留您自己的未提交说明会停止 Claude 为您读取 `AGENTS.md`。要保留您的 `CLAUDE.local.md` 并仍然让 Claude 读取 `AGENTS.md`，请将**项目说明**设置为 [`claude-md-and-agents-md`](#choose-which-instruction-files-load)。
+> 因为 `CLAUDE.local.md` 计数，在依赖 `AGENTS.md` 的项目中添加一个来保留您自己的未提交说明会停止 Claude 为您读取 `AGENTS.md`。要保留您的 `CLAUDE.local.md` 并仍然让 Claude 读取 `AGENTS.md`，请将 **Project instructions** 设置为 [`claude-md-and-agents-md`](#choose-which-instruction-files-load)。
 
 ### 选择加载哪些说明文件
 
-要更改 Claude 读取的文件，请在 Claude Code 会话中键入 `/config` 以打开设置面板，然后将**项目说明**设置为以下值之一：
+要更改 Claude 读取的文件，请在 Claude Code 会话中键入 `/config` 以打开设置面板，然后将 **Project instructions** 设置为以下值之一：
 
 | 值 | Claude 读取的内容 |
 | :- | :- |
@@ -422,7 +422,7 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 ### 当 AGENTS.md 支持不可用时
 
-在这些会话中，Claude 仅读取 `CLAUDE.md` 文件，**项目说明**不会出现在 `/config` 设置面板中：
+在这些会话中，Claude 仅读取 `CLAUDE.md` 文件，**Project instructions** 不会出现在 `/config` 设置面板中：
 
 * 您使用的是 v2.1.277 之前的 Claude Code 版本
 * 您使用 `/plugin` 禁用了读取 `AGENTS.md` 的内置插件
@@ -432,7 +432,7 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 ### AGENTS.md 与 CLAUDE.md 的区别
 
-通过**项目说明**设置读取的 `AGENTS.md` 与 `CLAUDE.md` 在以下方面有所不同：
+通过 **Project instructions** 设置读取的 `AGENTS.md` 与 `CLAUDE.md` 在以下方面有所不同：
 
 | | `CLAUDE.md` | 通过设置读取的 `AGENTS.md` |
 | :- | :- | :- |
@@ -444,14 +444,14 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 如果您在 Claude Code 自行读取 `AGENTS.md` 之前设置它来读取 `AGENTS.md`，以下是对每个常见设置的处理方法：
 
-* **包含 `@AGENTS.md` 的 `CLAUDE.md`**：您可以保留它。保留导入永远不会让 Claude 读取 `AGENTS.md` 两次，无论您使用哪个**项目说明**值。如果 `CLAUDE.md` 不包含其他内容，请删除它，或如果您的某些会话[无法直接加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)，请保留它。
+* **包含 `@AGENTS.md` 的 `CLAUDE.md`**：您可以保留它。保留导入永远不会让 Claude 读取 `AGENTS.md` 两次，无论您使用哪个 **Project instructions** 值。如果 `CLAUDE.md` 不包含其他内容，请删除它，或如果您的某些会话[无法直接加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)，请保留它。
 * **告诉 Claude 用词语读取 `AGENTS.md` 的 `CLAUDE.md`**：仅当 Claude 决定打开文件时，它才会看到 `AGENTS.md`。删除 `CLAUDE.md` 以便 Claude 直接读取 `AGENTS.md`，或用 `@AGENTS.md` 导入替换该句子。
 * **符号链接到 `AGENTS.md` 的 `CLAUDE.md`**：无，或删除符号链接。无论哪种方式，Claude 都会读取内容一次。
 * **打印 `AGENTS.md` 的 `SessionStart` hook**：删除它。一旦 Claude 直接读取 `AGENTS.md`，该 hook 会向上下文添加第二个副本。
 
 ### 与其他编码工具共享一个文件
 
-当 Claude 不直接读取您的 `AGENTS.md` 时，您仍然可以通过在其旁边的 `CLAUDE.md` 中放置 `@AGENTS.md` 导入来将其保留为每个工具共享的一个文件。当您的项目也有 `CLAUDE.md` 时、当您已将**项目说明**设置为 `claude-md` 时，或在[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)的会话中执行此操作。
+当 Claude 不直接读取您的 `AGENTS.md` 时，您仍然可以通过在其旁边的 `CLAUDE.md` 中放置 `@AGENTS.md` 导入来将其保留为每个工具共享的一个文件。当您的项目也有 `CLAUDE.md` 时、当您已将 **Project instructions** 设置为 `claude-md` 时，或在[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)的会话中执行此操作。
 
 在导入下方添加任何 Claude 特定的说明：
 

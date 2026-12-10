@@ -733,7 +733,7 @@ Claude Opus 5 比早期模型更容易委派给子代理，因此[深度、并�
 
 Claude Code 监视 `~/.claude/agents/` 和 `.claude/agents/`，并在几秒内拾取新的或编辑的代理文件，无需重启。如果定义从未出现，请排查这些原因：
 
-* **新的 `agents` 目录**：监视程序仅覆盖会话启动时存在的目录，因此新目录中的第一个文件需要会话重启。这是最常见的原因。
+* **新的 `agents` 目录**：在 Claude Code v2.1.329 之前，如果您在会话中途创建了 `agents` 目录，请重启会话。
 * **无效的 frontmatter 或重复的 `name`**：检查文件的 YAML，以及现有代理是否已使用该 `name`。
 * **`--disable-slash-commands`**：使用此标志启动的会话不监视这些目录，始终需要重启以加载新文件。
 * **添加的目录下的文件**：Claude Code 从使用 `add_dirs`（Python）或 `additionalDirectories`（TypeScript）选项或 CLI 的 `--add-dir` 或 `/add-dir` 添加的目录加载 `.claude/agents/`，但不监视它们，因此那里的新文件或编辑文件需要会话重启。

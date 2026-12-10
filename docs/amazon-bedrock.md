@@ -53,7 +53,7 @@ Contact sales
 
 要通过环境变量而不是向导来配置 Amazon Bedrock，例如在 CI 或脚本化企业部署中，请按照以下步骤操作。
 
-### 提交用例详情
+### 1. 提交用例详情
 
 在首次调用 Anthropic 模型之前，请提交用例详情。每个 AWS 账户只需执行一次。
 
@@ -64,7 +64,7 @@ Contact sales
 
 如果您使用 AWS Organizations，可以使用 [`PutUseCaseForModelAccess` API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_PutUseCaseForModelAccess.html) 从管理账户提交一次表单。此调用需要 `bedrock:PutUseCaseForModelAccess` IAM 权限。批准会自动扩展到子账户。
 
-### 配置 AWS 凭证
+### 2. 配置 AWS 凭证
 
 Claude Code 使用默认 AWS SDK 凭据链。如果机器已经向该链提供凭据，例如 Amazon EC2 实例配置文件或 Amazon ECS 任务凭据，请直接跳到[第 3 步](#3-configure-claude-code)。
 
@@ -190,7 +190,7 @@ Claude Code 支持 AWS SSO 和企业身份提供程序的自动凭证刷新。�
 
 当您配置 `awsCredentialExport` 而不配置 `awsAuthRefresh` 时，Claude Code 直接使用导出的凭据，不在启动时重新解析 AWS 默认凭据提供程序链。
 
-### 配置 Claude Code
+### 3. 配置 Claude Code
 
 设置以下环境变量以启用 Amazon Bedrock：
 
@@ -226,7 +226,7 @@ export ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION=us-west-2
 * WebSearch 工具在 Amazon Bedrock 上不可用。请参阅 [WebSearch 工具行为](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)。
 * 您可以对不想泄露给其他进程的环境变量（如 `AWS_PROFILE`）使用设置文件。有关更多信息，请参阅[设置](https://code.claude.com/docs/zh-CN/settings.md)。
 
-### 固定模型版本
+### 4. 固定模型版本
 
 > [!WARNING]
 >

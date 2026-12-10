@@ -717,7 +717,7 @@ Dispatch 启动的会话会与您的其他会话一起出现在 Code 选项卡�
 
 > [!NOTE]
 >
-> 您在计算机上以用户作用域或本地作用域安装的插件在云端会话中不可用。要在云端会话中使用插件，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的 **Cloud session** 选项卡。插件在 WSL 会话中不可用。
+> 您在计算机上以用户作用域或本地作用域安装的插件在云端会话中不可用。要在云端会话中使用插件，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的**云端会话**选项卡。插件在 WSL 会话中不可用。
 
 有关完整的插件参考，包括创建您自己的插件，请参阅[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)。
 
@@ -2326,7 +2326,7 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 | `sshHostCommands` | 为用户提供[主机来自命令的 SSH 连接](#distribute-commands-to-your-team)，与用户自己的连接并存。Desktop 从计算机上的托管设置文件或 MDM 策略中读取它，并在[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中忽略它。需要 macOS 或 Linux 上的 Claude Desktop v3.6556.0 或更高版本，或 Windows 上的 v4.16336.0 或更高版本，并使用 Claude 帐户登录。在 Windows 上，Desktop 还必须[通过 OpenSSH 客户端连接](#use-your-ssh-configuration)。 |
 | `sshHostAllowlist` | 将 [SSH 会话](#restrict-which-ssh-hosts-users-can-connect-to)限制为只能连接到已解析主机名与这些模式之一匹配的主机。仅从托管设置中读取。使用服务器管理的设置时，请[在两处设置相同的列表](#which-ssh-host-allowlists-apply)。 |
 | `disableDesktopLocalSessions` | 设置为 `true` 以关闭[在设备上运行的 Code 会话](#local-sessions-on-managed-devices)，仅保留到其他主机的 SSH 会话和云端会话可用。请使用 JSON 布尔值 `true`。仅从托管设置中读取。需要 Claude Desktop v1.37937.0 或更高版本。使用服务器管理的设置时，请[在两处都设置它](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
-| `disableSshSavedPasswords` | 设置为 JSON 布尔值 `true` 以阻止 Desktop 提供记住 SSH 密码的选项，并阻止其使用或显示之前保存的密码。启用此设置不会删除这些密码。仅从托管设置中读取。需要 Claude Desktop v1.49585.0 或更高版本。使用服务器管理的设置时，请[在两处都设置它](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
+| `disableSshSavedPasswords` | 设置为 JSON 布尔值 `true` 以阻止 Desktop 提供记住 SSH 密码的选项，并阻止其在连接时使用已保存的密码。启用此设置不会删除这些密码。仅从托管设置中读取。需要 Claude Desktop v1.49585.0 或更高版本。使用服务器管理的设置时，请[在两处都设置它](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `desktopMcpServersListScope` | 选择您托管的 `allowedMcpServers` 和 `deniedMcpServers` 列表在何处应用于[用户添加到桌面应用的 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#local-servers-in-claude-desktop)。需要 Claude Desktop v6.28899.2 或更高版本。 |
 | `managedMcpServers` | 将 MCP 服务器配置推送到所有用户。仅在第三方 (3P) Desktop 部署中可用。在每个条目中，设置 `"http"`、`"sse"` 或 `"stdio"` 的传输、连接详细信息，以及可选的 `toolPolicy` 映射，该映射限制该服务器中用户可以调用的工具。通过托管设置文件、MDM 或 Claude apps gateway 策略的 [`desktop` 块](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#claude-desktop-overlay)提供它，因为 3P 部署不接收管理员控制台设置。要通过网关提供它，您需要网关服务器上的 Claude Code v2.1.232 或更高版本。这是桌面应用自己的键；Claude Code 读取自己的[同名托管设置](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)，具有不同的条目形状。 |
 
@@ -2370,7 +2370,7 @@ Claude Desktop v3.1623.0 或更高版本会同时从[服务器管理的设置](h
 
 ##### 哪些 SSH 主机允许列表适用
 
-请在服务器管理的设置和每台计算机上设置相同的列表，因为在以下情况下，用户并不会同时受两个列表的约束：
+请在服务器管理的设置和每台计算机上设置相同的列表，因为在以下这类情况下，用户并不会同时受两个列表的约束：
 
 * **每次启动后，直到 Desktop 获取服务器管理的设置之前**：请在计算机上保留一个列表，因为没有它，Desktop 可能允许任何主机。Claude Desktop v4.16336.0 或更高版本还会根据早先获取的服务器管理列表副本检查主机（前提是存在不足 30 天的副本）。请勿依赖该副本，因为用户可以删除或编辑它。
 * **用户登录到其他组织或个人帐户**：请在计算机上保留一个列表，因为此时 Desktop 不会获取您的服务器管理列表。
@@ -2524,7 +2524,10 @@ sso.claude.com
 *.claudemcpcontent.com
 ```
 
-无论使用哪个列表，还需允许 `hcaptcha.com` 和 `*.hcaptcha.com`，用于登录时的 [hCaptcha](https://www.hcaptcha.com) 检查。如果您阻止 hCaptcha 主机，登录可能会失败，并显示 "couldn't verify your browser" 消息。
+无论使用哪个列表，还需允许以下用于浏览器检查的第三方主机：
+
+* **`hcaptcha.com` 和 `*.hcaptcha.com`**：登录时的 [hCaptcha](https://www.hcaptcha.com) 检查。如果您阻止这些主机，登录可能会失败，并显示 "couldn't verify your browser" 消息。
+* **`challenges.cloudflare.com`**：claude.ai 可能在页面加载之前显示的 Cloudflare 检查，包括登录页面。如果您阻止此主机，该检查将无法完成。
 
 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 还可以从[第三方主机](https://code.claude.com/docs/zh-CN/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)加载字体和 JavaScript 库。
 
@@ -2642,7 +2645,7 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 
 > [!NOTE]
 >
-> 独立 CLI 不读取 `claude_desktop_config.json`。在 macOS 和 WSL 上，运行 `claude mcp add-from-claude-desktop` 将这些服务器复制到 `~/.claude.json`。请参阅[从 Claude Desktop 导入 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#import-mcp-servers-from-claude-desktop)了解导入流程和作用域选项。
+> 独立 CLI 不会从 `claude_desktop_config.json` 加载 MCP 服务器。在 macOS 和 WSL 上，运行 `claude mcp add-from-claude-desktop` 将这些服务器复制到 `~/.claude.json`。请参阅[从 Claude Desktop 导入 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#import-mcp-servers-from-claude-desktop)了解导入流程和作用域选项。
 
 ### 功能比较
 

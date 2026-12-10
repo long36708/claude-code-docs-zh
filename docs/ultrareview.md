@@ -114,12 +114,12 @@ Ultrareview 会在任何审查工作运行之前检查 diff，并在无法按原
 
 ## 定价和免费运行
 
-Ultrareview 是一项高级功能，按额外使用量而不是您计划的包含使用量计费。
+Ultrareview 是一项高级功能，按使用额度而不是您计划的包含使用量计费。
 
 | 计划 | 包含的免费运行 | 免费运行后 |
 | - | - | - |
-| Pro | 3 次免费运行 | 按 [额外使用量](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
-| Max | 3 次免费运行 | 按 [额外使用量](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
+| Pro | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
+| Max | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
 | Ultra | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
 
 * **免费运行**：Pro、Max 和 Ultra 的三次运行是每个账户的一次性分配，不会刷新。

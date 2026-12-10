@@ -142,7 +142,12 @@ mod 是一个包含以下文件的插件目录：
 
 ### Desktop 应用和 VS Code 中带有子元素的按钮
 
-对于包含 `children` 的 `Button`，Desktop 应用和 VS Code 扩展会绘制其 `label` 来代替子元素。要选择该文本，请设置 `label`，否则它默认为子元素的文本。子元素不是单个字符串的 `Button` 需要 Claude Code v2.1.295 或更高版本。
+对于带有 `children` prop 的 `Button`，Desktop 应用和 VS Code 扩展绘制的文本不同：
+
+* **Desktop 应用**：子元素
+* **VS Code 扩展**：按钮的 `label` prop，用于代替子元素
+
+在这两个应用中，屏幕阅读器都会通过按钮的 `label` prop 来播报该按钮，因此请将 `label` 设置为适合作为按钮名称的文本。如果您未设置它，`label` 默认为子元素内的文本。子元素不是单个字符串的 `Button` 需要 Claude Code v2.1.295 或更高版本。
 
 ### VS Code 扩展忽略的 prop
 
@@ -182,9 +187,9 @@ hook 和 mods API 调用受时间和大小限制。Claude Code 会跳过超出�
 
 | 限制 | 值 |
 | :- | :- |
-| 单个事件中 hook 自身的执行时间，不计入在 `next` 内或在除 `$.clock.sleep` 之外的 mods API 调用中花费的时间 | 10 秒；对于 `prompt.edit` hook 为 50 毫秒 |
+| 单个事件中 hook 自身的执行时间，不计入在 `next` 内或在除 `$.clock.sleep` 之外的 mods API 调用中花费的时间 | 在 v2.1.339 或更高版本中为 40 秒，在更早的版本中为 10 秒。对于 `prompt.edit` hook 为 50 毫秒。 |
 | 单次按键中所有 `ui.key` hook 的合计执行时间，包括 mods API 调用 | 50 毫秒。`ui.key` 事件需要 Claude Code v2.1.333 或更高版本。 |
-| `.catch` 处理程序的执行时间 | 1 秒 |
+| `.catch` 处理程序的执行时间 | 在 v2.1.339 或更高版本中为 15 秒，在更早的版本中为 1 秒 |
 | 单个事件中 `ui.render` 或 `plugin.register` hook 等待 mods API 调用的时间 | `ui.render` 为 30 秒。`plugin.register` 为 10 秒，不计入 `$.ui.ask`。`ui.render` 的限制和 `$.ui.ask` 的豁免需要 Claude Code v2.1.326 或更高版本。 |
 | 所有 `session.end` hook 合计 | 与 [SessionEnd hook 预算](https://code.claude.com/docs/zh-CN/hooks.md#sessionend-input)相同，除非您更改，否则为 1.5 秒，从您设置中的 `SessionEnd` hook 完成时开始计算 |
 | `$.process.run` 超时时间 | 默认 30 秒，最长 10 分钟 |

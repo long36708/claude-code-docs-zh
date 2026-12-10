@@ -8,7 +8,7 @@
 
 桌面应用为您提供具有图形界面的 Claude Code。您可以要求 Claude 处理计算机上文件夹中的代码，然后自行查看更改，而无需使用终端。
 
-Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将指导您安装应用并在其中开始您的第一个会话。Claude Code 需要 [Pro、Max、Ultra、Team 或 Enterprise 订阅](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=desktop_quickstart_pricing)。
+Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将指导您安装应用并在其中开始您的第一个会话。您需要 [Pro、Max、Ultra、Team 或 Enterprise 订阅](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=desktop_quickstart_pricing)才能按照本页操作。
 
 > [card] [下载 macOS 版本](https://claude.ai/claude-code/desktop-download?platform=mac\&utm_source=claude_code\&utm_medium=docs)
 >
@@ -30,6 +30,7 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 >
 > * **已经设置完成**：请参阅[使用 Claude Code Desktop](https://code.claude.com/docs/zh-CN/desktop.md)了解 Code 选项卡可以执行的所有操作
 > * **想在您的终端中使用 `claude`**：[单独安装 CLI](https://code.claude.com/docs/zh-CN/quickstart.md)
+> * **使用 Anthropic Console API 密钥或第三方提供商**：请参阅"需要 Claude 订阅的功能"中[桌面应用的例外情况](https://code.claude.com/docs/zh-CN/feature-availability.md#features-that-require-a-claude-subscription)
 > * **使用 Chat 或 Cowork**：请参阅 [Claude 帮助中心](https://support.claude.com/)
 > * **需要了解有关安装或部署桌面应用的更多信息**：请参阅 [Claude Desktop 支持文章](https://support.claude.com/en/collections/16163169-claude-desktop)
 
@@ -81,7 +82,7 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 * `Add tests for the main function`
 * `Create a CLAUDE.md with instructions for this codebase`
 
-[会话](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions) 是与 Claude 关于您的代码的对话。每个会话跟踪自己的上下文和更改。
+[会话](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions) 是与 Claude 关于您的代码的对话。
 
 **4. 审查并接受更改**
 

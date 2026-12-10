@@ -456,43 +456,32 @@ Claude Code 默认会向 stdio 服务器请求该修订版。要让 stdio 频道
 
 ### MCP 工具调用的时间限制
 
-要限制 MCP 工具调用可以运行的时长：
+要限制 MCP 工具调用可以运行的时长，请设置一个以毫秒为单位的值：
 
-* **按服务器**：在该服务器的配置条目中添加以毫秒为单位的 `timeout` 字段
-* **跨服务器**：设置 [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars)
+* **按服务器**：在该服务器的配置条目中添加至少为 1000 的 `timeout`。它限制整个调用的时长（即使服务器正在报告进度），并覆盖 `MCP_TOOL_TIMEOUT`
+* **跨服务器**：设置 [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars)。如果未设置该变量，限制约为 28 小时
+* **空闲调用**：设置 [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars)，或使用 `0` 表示不限制空闲时间。默认情况下，没有响应或进度的调用在 stdio 服务器上 30 分钟后失败，在 HTTP、SSE、WebSocket 和 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)服务器上 5 分钟后失败。如果您为某个服务器设置了更长的 `timeout`，其调用可以空闲那么长时间。IDE 和 SDK 进程内服务器没有空闲限制
 
-按服务器设置的 `timeout` 是每次工具调用的硬性实际时间限制，来自服务器的进度通知不会延长它。低于 1000 的值会被忽略，并回退到 `MCP_TOOL_TIMEOUT`，如果未设置该变量，则回退到其默认值（约 28 小时）。对于 HTTP、SSE 或 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)服务器，还有第二个按请求计时的计时器，覆盖每个请求直到收到服务器响应的第一个字节。Claude Code 将该计时器设置为三个值中的最大值：60 秒、适用于该服务器的工具超时时间，以及 `MCP_TIMEOUT`。未设置 `MCP_TOOL_TIMEOUT` 时的 28 小时默认值不参与该比较，低于 60 秒的值也不会缩短该计时器。Stdio 和 WebSocket 服务器没有按请求计时的计时器。
-
-至少为 1000 的按服务器 `timeout` 还会作为下文所述空闲超时的下限：Claude Code 绝不会早于按服务器 `timeout` 因空闲而中止该服务器的工具调用。
-
-如果对 MCP 服务器的工具调用在空闲窗口期内既没有响应也没有进度通知，它会以错误中止，而不是等待实际时间限制。空闲超时适用于除 IDE 服务器和 SDK 进程内服务器之外的所有服务器类型。对于 HTTP、SSE、WebSocket 和 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)服务器，空闲窗口默认为五分钟；对于 stdio 服务器，默认为 30 分钟。
-
-以毫秒为单位设置 [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量可更改空闲窗口，将其设置为 `0` 可禁用该检查。
-
-这些超时限制的是调用可以运行的时长，而不一定是它阻塞会话的时长：主对话中运行超过两分钟的调用会先转为后台任务。请参阅[长时间工具调用的自动后台化](#automatic-backgrounding-of-long-tool-calls)。
+要让 HTTP、SSE 或 claude.ai 连接器服务器在开始响应每个请求时拥有超过默认 60 秒的时间，请将 [`MCP_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 或该服务器的 `timeout` 字段设置为大于 `60000` 的值。
 
 ### 长时间工具调用的自动后台化
 
-如果 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands) 中某个后台调用的详情视图显示该调用在您退出后仍会继续运行，请参阅[在服务器上运行的 MCP 任务](#mcp-tasks-that-run-on-the-server)。
+主对话中运行超过两分钟的 MCP 工具调用会转为后台任务。Claude 会继续工作，并在调用结束时获得结果。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 中，来自代码的调用会等待最多十分钟才转为后台任务，以便代码能够获得结果。
 
-主对话中运行两分钟后仍未结束的 MCP 工具调用会转为后台任务，而不是阻塞会话。Claude 会立即收到任务 ID 并继续工作，结果会在调用结束时作为任务通知到达。
-
-该任务会出现在 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands) 中，您也可以在那里停止它，并且它不会在退出会话后保留。任务条目会显示服务器报告的最新进度。如果您停止该任务，Claude Code 会取消该调用并告知 Claude 不会有结果。停止并不能保证服务器也停止：它可能已经完成了部分工作，或者仍可能完成它。
-
-调用在后台运行时，按调用的限制仍然适用：由按服务器 `timeout` 或 [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 设置的实际时间限制，以及由 [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 设置的空闲超时。
+要跟踪或停止该任务，请运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)。如果您停止它，Claude 将不会获得结果，而服务器可能仍会完成该工作。该任务在您退出会话时结束。远程服务器上的 [MCP 任务](#mcp-tasks-that-run-on-the-server)会继续运行。
 
 您可以使用以下环境变量更改或关闭自动后台化：
 
-* 以毫秒为单位设置 [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量可更改阈值，将其设置为 `0` 可关闭自动后台化。设置为 `0` 时，Claude 还会在交互式终端会话中[等待 MCP 任务](#make-claude-wait-for-the-result-of-an-mcp-task)
-* 将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1` 可关闭自动后台化和[后台命令](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)
+* **更改阈值**：以毫秒为单位设置 [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/zh-CN/env-vars)。如果您降低该值，Code Mode 中来自代码的调用仍会等待最多十分钟
+* **关闭它**：将该变量设置为 `0`
+* **连同[后台命令](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)一起关闭**：将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`
 
-某些调用永远不会转到后台：
+以下调用不会转入后台：
 
 * 来自[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的调用，但[云端的 MCP 任务](#mcp-tasks-in-the-cloud)除外
 * 对 IDE 服务器的调用
-* [非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中的调用，除非 `CLAUDE_AUTO_BACKGROUND_TASKS` 设置为 `1`，因为一次性运行可能在结果到达之前就结束
-
-在打开的[征询对话框](#respond-to-mcp-elicitation-requests)上等待的调用，在对话框打开期间不会被后台化；服务器是在等待您的输入，而不是运行缓慢，因此 Claude Code 会将转移推迟到对话框关闭之后。
+* [非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中的调用，除非 `CLAUDE_AUTO_BACKGROUND_TASKS` 设置为 `1`
+* 带有已打开的 [elicitation 对话框](#respond-to-mcp-elicitation-requests)的调用，直到您关闭该对话框
 
 ### 在服务器上运行的 MCP 任务
 
@@ -570,9 +559,9 @@ MCP 任务可以在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.
 
 * **桌面应用中的 claude.ai 连接器**：它在本地会话中无法获得任务
 * **来自 `claude_desktop_config.json` 的服务器**：它同样无法获得任务，因此请先[将其添加到 CLI](#installing-mcp-servers)
-* **会提出问题的任务**：除非您设置了接受该请求的 [`Elicitation` hook](https://code.claude.com/docs/zh-CN/hooks#elicitation)，否则任务在提问时可能会结束：
-  * **VS Code**：您无法回答，因此 Claude Code 会请求服务器取消该任务
-  * **桌面应用**：如果任务在 Claude 仍在回复您的消息时提问，可能会打开一个请求您回答的提示。如果没有打开提示或您拒绝回答，Claude Code 会请求服务器取消该任务。
+* **会提出问题的任务**：除非您设置了接受该请求的 [`Elicitation` hook](https://code.claude.com/docs/zh-CN/hooks#elicitation)，否则当您拒绝或没有表单或提示打开时，Claude Code 会请求服务器取消该任务。在以下情况下，您无需终端即可回答：
+  * **VS Code**：在 Claude Code v2.1.339 或更高版本上，且开启了 [**New Look** 设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#turn-the-new-look-on-or-off)时，可以打开表单
+  * **桌面应用**：如果任务在 Claude 仍在回复您的消息时提问，可以打开提示
 
 服务器接受作业后，您可以在 VS Code 的 [`/tasks`](https://code.claude.com/docs/zh-CN/vs-code-guide#monitor-background-processes) 或桌面应用的 [**Background tasks** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#watch-background-tasks)中查看或停止该任务。如果在 Claude 等待该调用时没有出现任何行，或者工具失败，请检查以下原因：
 

@@ -117,7 +117,7 @@ Claude 会在开始工作之前列出它拟议的更改。
 
 | 模式 | 如何运行它 | 所需的努力 |
 | - | - | - |
-| 专用频道 | 创建一个 `#claude-code` 频道（或现有频道中的定期线程），固定 [Quickstart](https://code.claude.com/docs/zh-CN/quickstart.md) 链接和一个强大的例子，并公开回答问题，以便每个答案都能使观看的每个人受益。 | 大约五分钟的设置，然后是环境 |
+| 专用频道 | 创建一个 `#claude-code` 频道（或现有频道中的定期线程），固定 [Quickstart](https://code.claude.com/docs/zh-CN/quickstart.md) 链接和一个强大的例子，并公开回答问题，以便每个答案都能使观看的每个人受益。 | 大约五分钟的设置，之后只需偶尔关注 |
 | 每周展示和讲述线程 | 每个星期五，发布"Claude 本周帮助你做了什么？"不需要准备、幻灯片或会议；截图和简短描述就足够了。 | 每周约两分钟 |
 | 分享自定义 skill | 发布您最有用的 `.claude/skills/<name>/SKILL.md` 文件，例如一个在提交前运行测试和 lint 的 `/precommit` skill，并附上一行描述。由于 skill 是纯 Markdown，同事可以立即采用。 | 每个 skill 约五分钟 |
 | 从你自己的使用生成设置指南 | 在你花费了真实时间的项目中运行 `/team-onboarding`。Claude 扫描你最近的会话、命令和 MCP 服务器，然后生成一个新队友可以粘贴为他们的第一条消息以重放你的设置的指南。在频道中固定它。 | 约两分钟 |

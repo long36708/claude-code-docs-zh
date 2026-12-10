@@ -217,7 +217,7 @@ Claude 回复后，聊天面板可以在空输入框中以灰色斜体文本显�
 | Add Session Tab to Group | - | 将活动 Claude 标签页中的会话添加到您选择或创建的[会话分组](https://code.claude.com/docs/zh-CN/vs-code-guide.md#organize-sessions-into-groups) | v2.1.257 |
 | Mark Session as Unread | - | 在会话列表中将活动 Claude 标签页中的会话标记为未读 | v2.1.257 |
 | Show Logs | - | 查看扩展调试日志 | - |
-| Logout | - | 注销您的 Anthropic 账户 | - |
+| Logout | - | 从您的 Anthropic 账户注销 | - |
 
 ## 使用屏幕阅读器
 

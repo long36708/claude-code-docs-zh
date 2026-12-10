@@ -102,9 +102,9 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https
 
 ### 启用快速模式
 
-[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)和标准速度各自保留独立的缓存，因此在您启用或关闭快速模式后，下一个请求无法使用另一种速度所缓存的内容。在一个对话中第一次启用快速模式时，下一个请求会以未缓存的方式读取到目前为止的整个对话，并按[快速模式费率](https://code.claude.com/docs/zh-CN/fast-mode.md#understand-the-cost-tradeoff)计费。为了使该成本保持较小，请在会话开始时启用它。
+[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)和标准速度各自保留独立的缓存，因此在您启用或关闭快速模式后，下一个请求无法使用另一种速度所缓存的内容。在一个对话中第一次启用快速模式时，到目前为止的整个对话会按[快速模式定价](https://code.claude.com/docs/zh-CN/fast-mode.md#understand-the-cost-tradeoff)作为[缓存写入](https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching)计费。为了使该成本保持较小，请在会话开始时启用它。
 
-* 如果您在 Claude 工作时启用它，该轮次会以标准速度完成，任何未缓存读取的费用会在您下一轮次的第一个请求上产生。
+* 如果您在 Claude 工作时启用它，该轮次会以标准速度完成，该费用会在您下一轮次的第一个请求上产生。
 * 如果运行 `/fast` 也会[切换您的模型](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode)，该[模型切换](#switching-models)本身会从当前运行轮次中的下一个请求开始启动新的缓存。
 
 之后的每次切换都会以未缓存的方式读取您所切换到的速度尚未缓存的内容。Claude Code 自行进行的速度更改，例如[速率限制后回退到标准速度](https://code.claude.com/docs/zh-CN/fast-mode.md#handle-rate-limits)以及稍后返回快速模式，也算作切换。
@@ -114,9 +114,7 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https
 工具定义位于系统提示词层，因此当请求中的工具定义集在轮次之间发生变化时，缓存会失效。切换[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)是一个例外：其定义位于缓存断点之后，因此启用或禁用 `/advisor` 会保持缓存的前缀完整。[MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)的更改是否会导致缓存失效，取决于[工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)是否延迟加载会话的 MCP 工具，这是受支持模型上的默认行为：
 
 * **工具延迟加载**：Claude Code 在整个对话中保持对话第一个请求中的工具列表，因此服务器在会话中途连接或断开连接不会干扰任何已缓存的内容。在第一个请求之后才完成连接的服务器会将其工具作为延迟定义提供，由 Claude 按需加载。
-* **工具预先加载**：添加定义会使缓存失效，有意移除定义也会。这适用于[工具搜索被关闭或不可用](https://code.claude.com/docs/zh-CN/mcp.md#configure-tool-search)的情况，例如：
-  * Google Cloud 的 Agent Platform 上早于 Opus 4.5、Sonnet 4.5 和 Haiku 4.5 的模型
-  * Microsoft Foundry [托管于 Azure 的部署](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options)，且 Claude Code 检测到该部署拒绝工具搜索时
+* **工具预先加载**：添加定义会使缓存失效，有意移除定义也会。这适用于[工具搜索被关闭或不可用](https://code.claude.com/docs/zh-CN/mcp.md#configure-tool-search)的情况，例如 Google Cloud 的 Agent Platform 上早于 Opus 4.5、Sonnet 4.5 和 Haiku 4.5 的模型。
 
 没有工具搜索时，会话中途的服务器更改是否使缓存失效取决于更改的内容。对于每种更改，下表给出缓存是否保持以及下一个请求中工具定义的变化情况。
 
@@ -147,7 +145,7 @@ Claude Code 永远不会因插件的 skill、命令、Agent、hook、监视器�
 
 #### 插件更改何时应用
 
-您在 `/plugin` 菜单中所做的更改会通过 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins) 应用，Claude Code 会在您关闭菜单时为您运行它。无论是附加公告还是完整重新读取，您都会在更改应用后的第一个轮次中支付该成本。Claude Code 也可以自行应用更改：
+您在 `/plugin` 菜单中所做的更改会通过 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins) 应用，Claude Code 会在您关闭菜单时为您运行它。任何成本都会在更改应用后的第一个轮次中产生。Claude Code 也可以自行应用更改：
 
 * 对于具有 `command` 源的插件，Claude Code [可以自行重新加载插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-a-command-source-re-runs)。
 * 当您[从 `/plugin` 界面安装插件](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin)时，Claude Code 可以在安装期间激活它。安装摘要会告诉您是否已激活。
@@ -271,7 +269,7 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 
 除非您自己选择 TTL，否则 Claude Code 仅在您计划包含的使用范围内的 Claude 订阅上请求一小时 TTL。在那里，它为主对话请求一小时，加上 Anthropic 在服务器端控制的一小组助手请求。此表给出了两种计费方式下每个桶的默认 TTL。
 
-| 请求桶 | Claude 订阅，在计划使用范围内 | 使用额度、API 密钥或云提供商 |
+| 请求桶 | Claude 订阅，在计划使用范围内 | 超出套餐限制后的使用额度、API 密钥或云提供商 |
 | - | - | - |
 | 主对话 | 一小时 | 五分钟 |
 | 其他所有内容 | 五分钟，除了服务器控制的助手请求获得一小时 | 五分钟 |
@@ -375,8 +373,6 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 | `DISABLE_PROMPT_CACHING_FABLE` | 仅对 Fable 禁用 |
 
 `DISABLE_PROMPT_CACHING_HAIKU` 适用于默认 Haiku 模型，即 `haiku` 别名解析到的模型。它在该模型运行的任何地方禁用缓存，包括当它是您的主模型时的主对话。覆盖主对话需要 Claude Code v2.1.283 或更高版本。
-
-该变量还涵盖您使用已弃用的 `ANTHROPIC_SMALL_FAST_MODEL` 变量设置的后台模型，当该模型与您的主模型不同时。
 
 您固定为主模型的不同 Haiku 版本保持缓存；设置 `DISABLE_PROMPT_CACHING` 以禁用其缓存。
 

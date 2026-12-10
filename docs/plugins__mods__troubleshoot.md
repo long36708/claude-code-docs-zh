@@ -157,14 +157,14 @@ Claude 收到的返回内容可能包含 `could not be given to a hook that chec
 
 如果该行包含 `could not be given its argument`，说明您的 hook 没有运行，因此保持其原样即可。如果该行包含 `is not plain data: nesting deeper than 28000 levels`，请减少您的 hook 返回或传递的值中的嵌套层级。
 
-### `no command.run hook answered it`
+### `no command.run hook answered it` 或 `no answer came back`
 
-您运行了 mod 添加的命令，回复命名了 mod 和命令，如 `first-mod registered /tally but no command.run hook answered it`，然后告诉您添加一个 hook。当命令到达链的末尾而没有答案时，Claude Code 会打印该回复，这发生在两种情况下：
+如果您运行了 mod 添加的命令，并看到类似 `first-mod registered /tally but no answer came back` 的回复，请检查以下原因：
 
 * **没有 hook 回答命令**：模块没有 `command.run` hook，hook 的 [filter](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles) 命名了不同的命令，或 hook 返回了 `next(e)`
 * **Claude Code 跳过了 hook**：[`hook skipped`](#hook-skipped) 列出了原因。将 `focus: false` 传递给 [`$.ui.open`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#open-a-pane-at-the-right-time) 是到达那里的一种方式。
 
-如果模块已经有回复描述的 hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行命令的 [test](https://code.claude.com/docs/zh-CN/plugins/mods/test.md) 失败，原因相同。
+如果模块已经有针对该命令的 `command.run` hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行该命令的 [test](https://code.claude.com/docs/zh-CN/plugins/mods/test.md) 会以相同的原因失败。
 
 ### `it crashed the hooks worker`
 
