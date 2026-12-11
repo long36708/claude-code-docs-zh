@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -21,10 +29,10 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 事件分为三种频率：
 
 * 每个会话一次：`SessionStart` 和 `SessionEnd`
-* 每轮一次：`UserPromptSubmit`、`Stop` 和 `StopFailure`
+* 每轮一次：`UserPromptSubmit`、`Stop`、`StopFailure` 和 `Interrupt`
 * 代理循环内的每个工具调用：`PreToolUse` 和 `PostToolUse`，但 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 调用除外，这类调用会跳过两者
 
-![Hook 生命周期图，显示可选的 Setup 流入 SessionStart，然后是每轮循环，包含 UserPromptSubmit、用于斜杠命令的 UserPromptExpansion、嵌套的智能体循环（PreToolUse、PermissionRequest、PostToolUse、PostToolUseFailure、PostToolBatch、SubagentStart/Stop、TaskCreated、TaskCompleted）和 Stop 或 StopFailure，然后是 TeammateIdle、PreCompact、PostCompact 和 SessionEnd，Elicitation 和 ElicitationResult 嵌套在 MCP 工具执行内，PermissionDenied 作为 PermissionRequest 的副分支用于自动模式拒绝，WorktreeCreate、WorktreeRemove、Notification、ConfigChange、InstructionsLoaded、CwdChanged、FileChanged 和 DirectoryAdded 作为独立异步事件，PreSkillShellCommand 作为独立阻塞事件，在正在加载的 skill 中的 shell 命令之前运行，PreModelSwitch 作为独立顺序事件，在请求的模型切换之前运行，PostModelSwitch 作为独立异步事件，在会话的模型更改后运行，MessageDisplay 作为仅显示事件，在助手消息文本流式传输时运行](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/hooks-lifecycle.svg?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=35596bd7aeb6de06d551ede2a595919c)
+![Hook 生命周期图，显示可选的 Setup 流入 SessionStart，然后是每轮循环，包含 UserPromptSubmit、用于斜杠命令的 UserPromptExpansion、嵌套的智能体循环（PreToolUse、PermissionRequest、PostToolUse、PostToolUseFailure、PostToolBatch、SubagentStart/Stop、TaskCreated、TaskCompleted）以及 Stop、StopFailure 或 Interrupt，然后是 TeammateIdle、PreCompact、PostCompact 和 SessionEnd，Elicitation 和 ElicitationResult 嵌套在 MCP 工具执行内，PermissionDenied 作为 PermissionRequest 的副分支用于自动模式拒绝，WorktreeCreate、WorktreeRemove、Notification、ConfigChange、InstructionsLoaded、CwdChanged、FileChanged 和 DirectoryAdded 作为独立异步事件，PreSkillShellCommand 作为独立阻塞事件，在正在加载的 skill 中的 shell 命令之前运行，PreModelSwitch 作为独立顺序事件，在请求的模型切换之前运行，PostModelSwitch 作为独立异步事件，在会话的模型更改后运行，MessageDisplay 作为仅显示事件，在助手消息文本流式传输时运行](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/hooks-lifecycle.svg?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=35596bd7aeb6de06d551ede2a595919c)
 
 下表总结了每个事件何时触发。[Hook 事件](#hook-events)部分记录了每个事件的完整输入架构和决定控制选项。
 
@@ -49,6 +57,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 | `TaskCompleted` | 当任务被标记为已完成时 |
 | `Stop` | 当 Claude 完成响应时 |
 | `StopFailure` | 当轮次因 API 错误而结束时 |
+| `Interrupt` | 当中断结束主对话的轮次时 |
 | `TeammateIdle` | 当[代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md)队友即将空闲时 |
 | `InstructionsLoaded` | 当 CLAUDE.md 或 `.claude/rules/*.md` 文件被加载到上下文中时。在会话开始时和文件在会话期间被延迟加载时触发 |
 | `ConfigChange` | 当配置文件在会话期间更改时 |
@@ -321,6 +330,7 @@ Hook 条目在设置级别之间合并而不是相互替换：用户、项目和
 | `DirectoryAdded` | 目录如何添加 | `slash_command`、`register_repo_root` |
 | `FileChanged` | 要监视的文字文件名（请参阅 [FileChanged](#filechanged)） | `.envrc\|.env` |
 | `StopFailure` | 错误类型 | `rate_limit`、`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error`、`unknown` |
+| `Interrupt` | 中断来源 | `user`、`session`、`system` |
 | `InstructionsLoaded` | 加载原因 | `session_start`、`nested_traversal`、`path_glob_match`、`include`、`compact` |
 | `UserPromptExpansion` | 命令名称 | 您的技能或命令名称 |
 | `PreSkillShellCommand` | 运行该命令的工具 | `Bash`、`PowerShell` |
@@ -438,7 +448,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | :- | :- | :- |
 | `type` | 是 | `"command"`、`"http"`、`"mcp_tool"`、`"prompt"` 或 `"agent"` |
 | `if` | 否 | 用于过滤此 hook 何时运行的 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)，如 `"Bash(git *)"` 或 `"Edit(*.ts)"`。请参阅 [哪些工具接受模式](https://code.claude.com/docs/zh-CN/hooks-guide.md#filter-by-tool-name-and-arguments-with-the-if-field)。请参阅 [Bash 匹配表](#bash-if-matching) 了解 Bash 模式如何针对子命令、`$()` 和反引号进行评估。仅在 `PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PermissionRequest`、`PermissionDenied` 和 `PreSkillShellCommand` 上评估。在其他事件上，设置了 `if` 的 hook 不会运行 |
-| `timeout` | 否 | 取消前的秒数。Claude Code 不在您使用 [`async: true`](#run-hooks-in-the-background) 运行的命令 hook 上强制执行。默认值：`command`、`http` 和 `mcp_tool` 为 600；`prompt` 为 30；`agent` 为 60。Claude Code 在 [`UserPromptSubmit`](#userpromptsubmit)、[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch) 上将默认值降低到 30，在 [`MessageDisplay`](#messagedisplay) 上降低到 10。[`SessionEnd`](#sessionend) hooks 共享 1.5 秒的预算；如果您的设置设置了更长的每个 hook `timeout`，Claude Code 会提高预算以匹配，最多 60 秒 |
+| `timeout` | 否 | 取消前的秒数。有关默认值以及异步 hook 的情况，请参阅 [超时](#timeouts) |
 | `statusMessage` | 否 | hook 运行时显示的自定义加载指示器消息 |
 | `once` | 否 | 如果为 `true`，Claude Code 在第一次成功运行后删除 hook。失败、以退出代码 2 阻止或超时的运行会将 hook 保留在原位，因此它在下一个匹配事件上再次运行。仅在 [技能 frontmatter](#hooks-in-skills-and-agents) 中声明的 hooks 上受尊重；在设置文件和代理 frontmatter 中被忽略 |
 
@@ -468,8 +478,8 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | :- | :- | :- |
 | `command` | 是 | 要执行的 shell 命令。使用 `args` 时，直接生成的可执行文件。请参阅 [Exec 形式和 shell 形式](#exec-form-and-shell-form) |
 | `args` | 否 | 参数列表。存在时，`command` 被解析为可执行文件并直接使用 `args` 作为参数向量生成，不涉及 shell。请参阅 [Exec 形式和 shell 形式](#exec-form-and-shell-form) |
-| `async` | 否 | 如果为 `true`，在后台运行而不阻止。请参阅 [在后台运行 hooks](#run-hooks-in-the-background) |
-| `asyncRewake` | 否 | 如果为 `true`，在后台运行并在退出代码 2 时唤醒 Claude。hook 的 stderr 或 stdout（如果 stderr 为空）显示给 Claude 作为 [系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)，以便它可以对长时间运行的后台失败做出反应 |
+| `async` | 否 | 如果为 `true`，在后台运行而不阻止。在 [`Interrupt`](#interrupt) 上被忽略。请参阅 [在后台运行 hooks](#run-hooks-in-the-background) |
+| `asyncRewake` | 否 | 如果为 `true`，在后台运行并在退出码 2 时唤醒 Claude。hook 的 stderr 或 stdout（如果 stderr 为空）显示给 Claude 作为 [系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)，以便它可以对长时间运行的后台失败做出反应。在 `Interrupt` 上被忽略 |
 | `shell` | 否 | 用于此 hook 的 shell。值 `"bash"` 在 Windows 上通过 Git Bash 运行命令，在 macOS 和 Linux 上通过 `sh` 运行，`"powershell"` 则通过 PowerShell 运行。默认为 `"bash"`，或在未安装 Git Bash 时在 Windows 上默认为 `"powershell"`。不需要 `CLAUDE_CODE_USE_POWERSHELL_TOOL`，因为 hook 直接生成 PowerShell。设置 `args` 时被忽略 |
 | `onFailure` | 否 | hook 失败时触发该 hook 的操作是否继续进行：`"continue"` 或 `"block"`。有关 `"block"` 以及不设置该字段时的行为，请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails)。需要 Claude Code v2.1.295 或更高版本 |
 
@@ -522,7 +532,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | :- | :- | :- |
 | `url` | 是 | 发送 POST 请求的 URL。如果 [Bash 沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 已开启，请将该 URL 的主机添加到 [`sandbox.network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) |
 | `headers` | 否 | 其他 HTTP 标头作为键值对。值支持使用 `$VAR_NAME` 或 `${VAR_NAME}` 语法的环境变量插值。仅解析 `allowedEnvVars` 中列出的变量 |
-| `allowedEnvVars` | 否 | 可能被插值到标头值中的环境变量名称列表。对未列出变量的引用被替换为空字符串。任何环境变量插值都需要 |
+| `allowedEnvVars` | 否 | 允许插入到标头值中的环境变量名称列表。对未列出变量的引用会被替换为空字符串。要使任何环境变量插值生效，都必须设置此字段 |
 | `onFailure` | 否 | hook 失败时触发该 hook 的操作是否继续进行：`"continue"` 或 `"block"`。有关 `"block"` 以及不设置该字段时的行为，请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails)。需要 Claude Code v2.1.295 或更高版本 |
 
 Claude Code 将 hook 的 [JSON 输入](#hook-input-and-output) 作为 POST 请求体发送，`Content-Type: application/json`。响应体使用与命令 hooks 相同的 [JSON 输出格式](#json-output)。
@@ -589,7 +599,9 @@ Claude Code 将 hook 的 [JSON 输入](#hook-input-and-output) 作为 POST 请�
 
 ##### 工具结果如何被读取
 
-Claude Code 读取工具的文本内容的方式与读取命令 hook stdout 的方式相同，遵循 [退出码 0 下的解析规则](#exit-code-0)。如果工具返回 `isError: true`，hook 产生非阻止错误，执行继续。要改为阻止该操作，请设置 [`onFailure: "block"`](#block-the-action-when-a-hook-fails)。
+要阻止操作或[为 Claude 添加上下文](#add-context-for-claude)，请让 MCP 工具返回单个文本内容项，其中仅包含一个 [JSON 输出](#json-output) 对象。
+
+如果工具返回 `isError: true`，hook 会产生非阻止错误，执行继续。要改为阻止该操作，请设置 [`onFailure: "block"`](#block-the-action-when-a-hook-fails)。
 
 如果 hook 错误包含以下消息之一，说明 Claude Code 无法读取该工具的回答，因此该 hook 没有给出判定：
 
@@ -924,7 +936,13 @@ something broke
 
 #### 超时
 
-除了您使用 [`async: true`](#run-hooks-in-the-background) 运行的命令 hook 外，Claude Code 会取消达到其 [`timeout`](#common-fields) 的 `command`、`http` 或 `mcp_tool` hook，并丢弃 hook 的输出，因此在大多数事件上，超时的 hook 不会做出决策。在 [`PreModelSwitch`](#premodelswitch) 上，因超时被取消的 hook 会阻止模型切换。
+默认情况下，`command`、`http` 或 `mcp_tool` hook 可以运行 600 秒，`prompt` hook 可以运行 30 秒，`agent` hook 可以运行 60 秒。要更改 hook 的时限，请设置其 [`timeout`](#common-fields) 字段。以下事件有各自的默认值：
+
+* [`UserPromptSubmit`](#userpromptsubmit)、[`Interrupt`](#interrupt)、[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch)：30 秒
+* [`MessageDisplay`](#messagedisplay)：10 秒
+* [`SessionEnd`](#sessionend-input)：hook 共享 1.5 秒的预算
+
+当 `command`、`http` 或 `mcp_tool` hook 达到其超时时间时，Claude Code 会取消它并丢弃其输出，除非它是使用 [`async: true`](#run-hooks-in-the-background) 在后台运行的命令 hook。在大多数事件上，超时的 hook 不会做出决策。在 [`PreModelSwitch`](#premodelswitch) 上，因超时被取消的 hook 会阻止模型切换。
 
 在 `PreToolUse` 上，超时的 `command`、`http` 或 `mcp_tool` hook 不阻止工具调用，但[失败时会阻止操作的 hook](#block-the-action-when-a-hook-fails) 除外。调用通过正常[权限流程](https://code.claude.com/docs/zh-CN/permissions.md)继续，因此不要指望停滞的 hook 充当关卡。要在 hook 超时时阻止调用，请设置 [`onFailure: "block"`](#block-the-action-when-a-hook-fails)。超过其超时时间的 [Agent SDK 回调 hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) 会[阻止工具调用](#pretooluse)。
 
@@ -1068,6 +1086,7 @@ blocking because Git Bash wasn't found, so only exit code 0 or 2 counts as this 
 | `TaskCompleted` | 是 | 防止任务被标记为已完成 |
 | `ConfigChange` | 是 | 阻止更改之后的重新加载（`policy_settings` 除外） |
 | `StopFailure` | 否 | 输出和退出码被忽略，除 `terminalSequence` 外 |
+| `Interrupt` | 否 | 输出和退出码被忽略，除 `terminalSequence` 外 |
 | `PostToolUse` | 否 | 向 Claude 显示 stderr；工具已经运行 |
 | `PostToolUseFailure` | 否 | 向 Claude 显示 stderr；工具已经失败 |
 | `PostToolBatch` | 是 | 在下一次模型调用之前停止智能体循环 |
@@ -1124,19 +1143,19 @@ hook 的 `additionalContext`、`systemMessage` 和 `initialUserMessage` 字符�
 
 JSON 对象支持三种字段：
 
-* **通用字段**如 `continue` 在下表中列出。每个事件都接受它们，但某些事件会丢弃它们或将 `systemMessage` 传递到会话记录以外的地方。每个事件的部分会说明这一点。`terminalSequence` 也在这些事件上工作，但[发出终端通知](#emit-terminal-notifications)下列出的例外除外。
+* **通用字段**如 `continue` 在下表中列出。每个事件都接受它们，但某些事件会丢弃它们或将 `systemMessage` 传递到会话记录以外的地方。`terminalSequence` 也在这些事件上工作，但[发出终端通知](#emit-terminal-notifications)下列出的例外除外。
 * **顶级 `decision` 和 `reason`** 由某些事件用来阻止或提供反馈。
 * **`hookSpecificOutput`** 是用于需要更丰富控制的事件的嵌套对象。它需要一个设置为事件名称的 `hookEventName` 字段。
 
 | 字段 | 默认 | 描述 |
 | :- | :- | :- |
-| `continue` | `true` | 如果为 `false`，Claude 在 hook 运行后完全停止处理。它不会阻止 `PreToolUse` 工具调用，因此要阻止工具调用，还需返回 `permissionDecision: "deny"` |
+| `continue` | `true` | 如果为 `false`，Claude 在 hook 运行后结束其[轮次](https://code.claude.com/docs/zh-CN/glossary.md#turn)。它不会阻止 `PreToolUse` 工具调用，因此要阻止工具调用，还需返回 `permissionDecision: "deny"`。当 hook 在子代理内运行时，只有该子代理停止 |
 | `stopReason` | 无 | 当 `continue` 为 `false` 时向用户显示的消息。它保留在对话中，因此如果对话继续，Claude 会看到它 |
 | `suppressOutput` | `false` | 无效果 |
 | `systemMessage` | 无 | 向用户显示的警告消息。在 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 和 [`--output-format stream-json`](https://code.claude.com/docs/zh-CN/headless) 输出中，它可以作为 [`SDKInformationalMessage`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkinformationalmessage) 到达 |
 | `terminalSequence` | 无 | Claude Code 代表您发出的终端转义序列，如桌面通知、窗口标题或响铃。限制为 OSC `0`/`1`/`2`/`9`/`99`/`777` 和 BEL。如果值包含允许列表之外的任何内容，该字段被忽略。请使用此字段而不是写入 `/dev/tty`，后者对 hook 不可用 |
 
-要完全停止 Claude：
+要停止当前轮次：
 
 ```json theme={null}
 { "continue": false, "stopReason": "Build failed, fix errors before continuing" }
@@ -1247,7 +1266,7 @@ Claude Code 在会话记录中保存注入的文本。对于 `PostToolUse` 或 `
 | Elicitation、ElicitationResult | `hookSpecificOutput` 或顶级 `decision` | `action`（accept/decline/cancel）、`content`（表单字段值）。`decision: "block"` 也会[拒绝](#other-ways-to-decline-an-elicitation) |
 | MessageDisplay | `hookSpecificOutput` | `displayContent` 替换屏幕上显示的文本。仅影响显示：会话记录和 Claude 看到的内容保持原样 |
 | SessionStart、SubagentStart、PostModelSwitch | 仅上下文 | `hookSpecificOutput.additionalContext` 为 Claude 添加上下文。SessionStart 也接受 [`initialUserMessage`、`watchPaths`、`sessionTitle` 和 `reloadSkills`](#sessionstart-decision-control)。无阻止或决策控制 |
-| Setup、Notification、SessionEnd、PostCompact、InstructionsLoaded、StopFailure、CwdChanged、DirectoryAdded、FileChanged | 无 | 无决策控制。用于记录日志或清理等副作用 |
+| Setup、Notification、SessionEnd、PostCompact、InstructionsLoaded、StopFailure、Interrupt、CwdChanged、DirectoryAdded、FileChanged | 无 | 无决策控制。用于记录日志或清理等副作用 |
 
 少数事件还可以改写内容，而不仅仅是允许或阻止：
 
@@ -2382,7 +2401,7 @@ hook 可以将收到的某个 `permission_suggestions` 原样作为自己的 `up
 
 如果在工具调用期间您发送消息或中断后，`PostToolUse` hook 提前停止，请检查您按下的是 `Ctrl+Enter`、`Enter` 还是 `Esc`：
 
-* **`Ctrl+Enter`**：如果在工具运行期间按下它[结束了该轮次](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)且工具完成，您的 `PostToolUse` hook 会基于其结果运行，并有 10 秒时间完成。如果您在消息之前排队了一个 `!` 命令，或者后台任务被禁用（例如通过 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars#variables)），该按键的作用等同于 `Esc`。
+* **`Ctrl+Enter`**：如果在工具运行时按下它[结束了轮次](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)且工具完成，您的 `PostToolUse` hook 会针对其结果运行，并有 10 秒时间完成。对于这些 hook，如果您在消息之前排队了 `!` 命令，或者后台任务已被禁用（例如通过 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars#variables)），该按键的作用等同于 `Esc`。
 * **`Enter`**：使用 `Enter` 排队的消息不会中断该轮次，因此 hook 保持其通常的 `timeout`。
 * **`Esc`**：您会立即取消 hook，因此当 hook 必须运行时，请使用 `Enter` 或 `Ctrl+Enter` 发送消息。
 
@@ -2952,8 +2971,8 @@ exit 0
 
 ### Stop
 
-在主 Claude Code Agent 完成回复时运行。如果停止是由用户中断引起的，则不会运行。API 错误会改为触发
-[StopFailure](#stopfailure)。
+在主 Claude Code Agent 完成回复时运行。如果停止是由用户中断引起的，则不会运行。对于这种情况，请使用
+[Interrupt](#interrupt)。API 错误会触发 [StopFailure](#stopfailure)，而不是 Stop。
 
 > [!TIP]
 >
@@ -3084,6 +3103,64 @@ Claude Code 设有连续 8 次继续的上限：在 stop hook 连续八次让轮
 ```
 
 StopFailure hook 没有决策控制。
+
+### Interrupt
+
+当中断结束 Claude 在主对话中的轮次时运行，例如您按下 `Esc` 时。可用它记录被中断的轮次，或在中断后进行清理。除 [`terminalSequence`](#emit-terminal-notifications) 外，Claude Code 会忽略该 hook 的输出和退出码。
+
+需要 Claude Code v2.1.335 或更高版本。
+
+`.claude/settings.json` 中的以下条目使用 [`jq`](https://jqlang.org/) 记录 [`source`](#interrupt-input) 为 `user` 的中断：
+
+```json theme={null}
+{
+  "hooks": {
+    "Interrupt": [
+      {
+        "matcher": "user",
+        "hooks": [
+          { "type": "command", "command": "jq -c '{source, reason}' >> ~/claude-interrupts.log" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+要测试该 hook，请在 Claude 回复时按 `Esc`。该 hook 会将 `{"source":"user","reason":"stop"}` 追加到 `~/claude-interrupts.log`。要同时记录其他来源，请删除 `matcher`。
+
+在 hook 运行期间，您可以发送下一条提示词。其默认 [`timeout`](#timeouts) 为 30 秒。当 Claude Code 正在退出时，或者您通过 `Ctrl+Enter` [发送排队消息](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)来中断轮次时，该 hook 不会运行。
+
+#### Interrupt 输入
+
+除[通用输入字段](#common-input-fields)外，Interrupt hook 还会接收 `source`、`reason` 和可选的 `via`。要进行过滤，请将 `matcher` 设置为某个 `source` 值。
+
+| 字段 | 值 | 何时 |
+| :- | :- | :- |
+| `source` | `user` | 由人停止轮次，或请求未说明发送者，例如 Agent SDK 的 `interrupt()` 调用 |
+| `source` | `session` | 另一个会话中的 Claude 停止了轮次 |
+| `source` | `system` | 由 hook、插件、权限检查或服务停止轮次，例如将 `interrupt` 设置为 `true` 的 [`PermissionRequest` hook](#permissionrequest-decision-control) |
+| `reason` | `stop` | 在 Claude 工作期间收到 `Esc`、`Ctrl+C` 或停止请求 |
+| `reason` | `permission_denied` | 拒绝操作结束了轮次，包括在权限提示处按 `Esc` |
+| `reason` | `rewind` | 您回退到更早的消息，或在 Claude 拒绝后编辑您的提示词 |
+| `reason` | `other` | 其他任何原因停止了轮次 |
+| `via` | `terminal` | 中断来自会话自身的终端 |
+| `via` | `client` | 中断是来自应用或服务的请求，例如 Agent SDK 程序 |
+
+此示例显示在 Claude 回复时按下 `Esc` 后的输入：
+
+```json theme={null}
+{
+  "session_id": "abc123",
+  "transcript_path": "/Users/.../.claude/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
+  "cwd": "/Users/...",
+  "permission_mode": "default",
+  "hook_event_name": "Interrupt",
+  "source": "user",
+  "reason": "stop",
+  "via": "terminal"
+}
+```
 
 ### TeammateIdle
 
@@ -4149,6 +4226,7 @@ fi
 * `ElicitationResult`
 * `FileChanged`
 * `InstructionsLoaded`
+* `Interrupt`
 * `MessageDisplay`
 * `Notification`
 * `PostCompact`
@@ -4276,11 +4354,9 @@ LLM 必须使用包含以下内容的 JSON 响应：
 3. 在最多 50 轮后，subagent 返回结构化的 `{ "ok": true/false }` 决定
 4. 如果 `ok` 为 `false`，Claude Code 处理阻止的方式与该事件上具有 `continueOnBlock: true` 的提示词 hook 相同，如[响应 schema](#response-schema) 下所列
 
-代理 hooks 在验证需要检查实际文件或测试输出时很有用，而不仅仅是单独评估 hook 输入数据。
-
 ### 代理 hook 配置
 
-将 `type` 设置为 `"agent"` 并提供 `prompt` 字符串，使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符。配置字段与[提示词 hook](#prompt-hook-configuration) 相同，不同之处在于 Agent hook 有自己的[默认超时时间](#common-fields)，并且没有 `continueOnBlock` 字段。
+将 `type` 设置为 `"agent"` 并提供 `prompt` 字符串，使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符。配置字段与[提示词 hook](#prompt-hook-configuration) 相同，不同之处在于 Agent hook 有自己的[默认超时时间](#timeouts)，并且没有 `continueOnBlock` 字段。
 
 响应 schema 为 `{ "ok": false, "reason": "..." }` 表示阻止该操作，否则为 `{ "ok": true }`。在 `ok: false` 时，Claude Code 处理 Agent hook 的方式与处理同一事件上[具有 `continueOnBlock: true` 的提示词 hook](#response-schema) 的方式相同。
 
@@ -4303,6 +4379,8 @@ LLM 必须使用包含以下内容的 JSON 响应：
   }
 }
 ```
+
+Agent hook 在 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)下运行，因此 Claude Code 会拒绝需要批准的命令。要让此 hook 运行您的测试，请添加一条[允许规则](https://code.claude.com/docs/zh-CN/permissions.md#bash)，例如 `Bash(npm test *)`。
 
 ## 在后台运行 Hooks
 

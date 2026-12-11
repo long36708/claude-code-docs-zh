@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -50,7 +58,7 @@ Claude Agent SDK 提供权限控制来管理 Claude 如何使用工具。使用�
 
 检查 `allow` 规则（来自 `allowed_tools` 和 settings.json）。如果规则匹配，工具被批准。工具自己批准的调用也在此步骤被解决，无需规则：例如在您的工作目录内的文件读取或 [只读 Bash 命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)。
 
-被识别出的 [关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths) 不会被允许规则批准，被标记为 `Dangerous rm operation not ruled out` 的命令也不会被 `Bash` 或 `Bash(*)` 规则批准。它们是否随后到达您的回调取决于权限模式：例如在 `auto` 模式的 Agent SDK 会话中，Claude Code 默认拒绝它们而不调用它。[关键路径模式表](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-path-removals-in-each-permission-mode) 列出了每种模式对它们的处理方式。
+被识别出的 [关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths) 不会被允许规则批准，被标记为 `Dangerous rm operation not ruled out` 的命令也不会被 `Bash` 或 `Bash(*)` 规则批准。它们是否随后到达您的回调[取决于权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-path-removals-in-each-permission-mode)。例如，在 `auto` 模式的 Agent SDK 会话中，Claude Code 默认拒绝 `rm -rf ~`，而不调用您的回调。
 
 允许规则不会批准从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)进行的读取。
 
@@ -136,7 +144,7 @@ const options = {
 
 在 `allowed_tools` 和 `disallowed_tools` 中，路径模式以 `//` 开头表示绝对路径，以单个 `/` 开头表示会话工作目录内的路径：
 
-* **`//path`**：使用 `Edit(//secrets/**)` 的拒绝规则时，Claude Code 会阻止 Claude 的文件工具以及 [`tee` 和 `> file` 重定向等 Bash 命令](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)写入磁盘上 `/secrets` 下的内容。Claude 运行的、自行打开文件的脚本仍然可以写入 `/secrets` 下的内容。如需由操作系统强制执行，请参阅[配置沙箱化的 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+* **`//path`**：使用 `Edit(//secrets/**)` 的拒绝规则时，Claude Code 会阻止 Claude 的文件工具写入磁盘上 `/secrets` 下的内容。Claude 运行的、自行打开文件的脚本仍然可以写入 `/secrets` 下的内容。要限制 shell 命令和脚本可以写入的位置，请参阅[配置沙箱化的 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 * **`/path`**：`Edit(/secrets/**)` 匹配工作目录内的 `secrets` 目录。
 
 关于路径模式的其他开头形式，请参阅 [Read 和 Edit 规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
@@ -185,7 +193,7 @@ SDK 支持以下权限模式：
 >     async for message in query(
 >         prompt="Help me refactor this code",
 >         options=ClaudeAgentOptions(
->             permission_mode="default",  # Set the mode here
+>             permission_mode="default",  # 在此设置模式
 >         ),
 >     ):
 >         if hasattr(message, "result"):
@@ -202,7 +210,7 @@ SDK 支持以下权限模式：
 >   for await (const message of query({
 >     prompt: "Help me refactor this code",
 >     options: {
->       permissionMode: "default" // Set the mode here
+>       permissionMode: "default" // 在此设置模式
 >     }
 >   })) {
 >     if ("result" in message) {
@@ -226,15 +234,15 @@ SDK 支持以下权限模式：
 > async def main():
 >     async with ClaudeSDKClient(
 >         options=ClaudeAgentOptions(
->             permission_mode="default",  # Start in default mode
+>             permission_mode="default",  # 以 default 模式启动
 >         )
 >     ) as client:
 >         await client.query("Help me refactor this code")
 >
->         # Change mode dynamically mid-session
+>         # 在会话中途动态更改模式
 >         await client.set_permission_mode("acceptEdits")
 >
->         # Process messages with the new permission mode
+>         # 使用新的权限模式处理消息
 >         async for message in client.receive_response():
 >             if hasattr(message, "result"):
 >                 print(message.result)
@@ -250,14 +258,14 @@ SDK 支持以下权限模式：
 >   const q = query({
 >     prompt: "Help me refactor this code",
 >     options: {
->       permissionMode: "default" // Start in default mode
+>       permissionMode: "default" // 以 default 模式启动
 >     }
 >   });
 >
->   // Change mode dynamically mid-session
+>   // 在会话中途动态更改模式
 >   await q.setPermissionMode("acceptEdits");
 >
->   // Process messages with the new permission mode
+>   // 使用新的权限模式处理消息
 >   for await (const message of q) {
 >     if ("result" in message) {
 >       console.log(message.result);
@@ -336,7 +344,7 @@ Claude 会探索代码库并制定计划。在规划期间，使用 Claude 的�
 | 规划期间的调用 | 审查开启 | 审查关闭，或自动模式不可用 |
 | :- | :- | :- |
 | [只读](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands) shell 命令，例如 `ls` | 直接运行，不会交给您的回调 | 直接运行，不会交给您的回调 |
-| 没有允许规则批准的其他任何 shell 命令（[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)除外） | 交给分类器，由其批准或拒绝，不经过您的回调 | 交给您的回调 |
+| 没有允许规则批准的其他任何 shell 命令（部分[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)除外） | 交给分类器，由其批准或拒绝，不经过您的回调 | 交给您的回调 |
 | 对[预先批准的文档域名](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior)的 `WebFetch` 调用 | 直接运行，不会交给您的回调 | 直接运行，不会交给您的回调 |
 | 没有允许规则批准的其他任何 `WebFetch` 调用 | 交给分类器，由其批准或拒绝，不经过您的回调 | 交给您的回调 |
 

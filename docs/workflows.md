@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -414,7 +422,7 @@ Claude Code 按 Agent 的启动顺序重放运行，每个 Agent 要么返回其
 
 * 会话已使用未启用[按用量计费](https://code.claude.com/docs/zh-CN/interactive-mode.md#start-a-wait-yourself)的 claude.ai 订阅登录，并且属于以下会话类型之一：
   * 交互式终端会话。在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)或 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 中、在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，或在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 或 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友会话中，运行不会暂停。
-  * 您在 Code 标签页中启动的本地会话。在 SSH、WSL、[Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 或[定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)会话中，在从 Remote Control 启动或通过[企业启动器](https://code.claude.com/docs/zh-CN/corporate-launcher.md)启动的会话中，或在设置了 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时，运行不会暂停。
+  * 您在 Code 标签页中启动的本地会话。在 SSH、WSL 或[定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)会话中，在从 Remote Control 启动或通过[企业启动器](https://code.claude.com/docs/zh-CN/corporate-launcher.md)启动的会话中，或在设置了 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时，运行不会暂停。
 * [`autoContinueAtUsageLimit`](https://code.claude.com/docs/zh-CN/settings-reference#autocontinueatusagelimit) 已开启，这也是让会话本身能够[等待用量限制重置](https://code.claude.com/docs/zh-CN/interactive-mode.md#wait-for-a-usage-limit-to-reset)的同一设置。如果您在等待期间将其关闭，等待会结束，等待中的 Agent 会失败。
 * 在 Code 标签页中，[会话限制卡片](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)上的 **Auto-continue when limits reset** 复选框处于选中状态（默认即为选中）。如果您取消选中，您的 Code 标签页会话中的运行将不再暂停，除非托管设置将 `autoContinueAtUsageLimit` 设为 `true`。
 * 限制在 24 小时内重置。每周限制的重置时间可能更远。

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -494,6 +502,12 @@ claude purge ~/work/my-repo --yes
 | `~/.claude/todos/`、`~/.claude/statsig/`、`~/.claude/logs/`、`~/.claude/image-cache/` | 无。旧版目录不由当前版本写入。 |
 
 不要删除 `~/.claude.json`、`~/.claude/settings.json` 或 `~/.claude/plugins/`：这些保存您的账户详细信息、偏好和已安装的插件。
+
+#### 完成失败的 `claude purge`
+
+如果 `claude purge` 打印 `Couldn't delete`，请修复原因或按照为每个列出项显示的说明操作。然后再次运行相同的命令；如果您是从交互式列表中选择的项目，请添加该项目的路径。
+
+如果失败的清除是在 v2.1.339 之前的版本上运行的，还需手动删除其 `Couldn't delete` 列表中位于 `~/.claude/projects/`、`~/.claude/tasks/`、`~/.claude/debug/` 或 `~/.claude/file-history/` 内的所有路径。
 
 ## 相关资源
 

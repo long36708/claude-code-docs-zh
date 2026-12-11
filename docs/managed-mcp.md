@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 默认情况下，任何运行 Claude Code 的人都可以连接他们选择的任何 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)。Anthropic 在将连接器添加到 [Anthropic 目录](https://claude.ai/directory)之前会根据其[列表标准](https://claude.com/docs/connectors/building/review-criteria)审查连接器，但不会对任何 MCP 服务器进行安全审计或管理。作为管理员，您可以限制在组织中运行的服务器，从部署固定的批准集到完全禁用 MCP，并且您可以为每个用户提供服务器。
 
-这些限制涵盖 Claude Code 自身加载的服务器，包括它从 claude.ai 获取的连接器。桌面应用程序向其本地和 SSH 会话提供的连接器以进程内方式到达，并由您的 claude.ai 组织设置进行管理；[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code) 显示了哪些控制适用于每种会话类型中的连接器，包括云会话。
+这些限制涵盖 Claude Code 自身加载的服务器，包括它从 claude.ai 获取的连接器。有关云会话和桌面应用程序会话中连接器的控制，请参阅[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)。
 
 本页面涵盖以下内容：
 
@@ -283,7 +291,7 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 `serverName` 验证在两个列表之间有所不同：
 
-* 在 `deniedMcpServers` 中，`serverName` 接受任何首尾不含空白字符的非空字符串，因此您可以按显示名称阻止 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。例如，`{ "serverName": "claude.ai Slack" }` 阻止 Slack 连接器。当您需要拒绝对重命名具有鲁棒性时，或当连接器名称冲突并获得 ` (N)` 后缀时，更倾向于使用 `serverUrl` 条目。
+* 在 `deniedMcpServers` 中，`serverName` 接受任何首尾不含空白字符的非空字符串，因此您可以按显示名称阻止 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。例如，`{ "serverName": "claude.ai Slack" }` 会阻止以该确切名称列出的 Slack 连接器。
 * 在 `allowedMcpServers` 中，`serverName` 仅限于字母、数字、连字符和下划线。使用 `serverUrl` 将 Claude Code 自身获取的 claude.ai 连接器列入允许列表；对于云主机提供给自托管会话的连接器，请改用[连接器流量离开您的网络](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#connector-traffic-leaves-your-network)下列出的条目。
 
 要关闭 Claude Code 自身获取的所有 claude.ai 连接器，请参阅 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/mcp#disable-claude-ai-connectors)。
@@ -324,7 +332,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 #### `serverCommand` 和 `serverUrl` 条目中的环境变量
 
-`serverCommand` 和 `serverUrl` 值在匹配前展开。策略条目和服务器的配置值都通过 [`${VAR}` 和 `${VAR:-default}` 展开](https://code.claude.com/docs/zh-CN/mcp#environment-variable-expansion-in-mcp-json)，因此写成 `["${HOME}/bin/server"]` 的条目与使用相同引用或展开路径的服务器配置匹配。`serverName` 值按字面匹配，永不展开。
+`serverCommand` 和 `serverUrl` 值在匹配前展开。策略条目和服务器的配置值都会经过 [`${VAR}` 和 `${VAR:-default}` 展开](https://code.claude.com/docs/zh-CN/mcp#environment-variable-expansion-in-mcp-json)。写成 `["${HOME}/bin/server"]` 的条目会匹配使用相同引用或展开后路径的 `.mcp.json` 服务器。
 
 两边读取不同的环境：
 
@@ -346,7 +354,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 ### 服务器如何被评估
 
-在加载服务器之前，包括来自 `managed-mcp.json` 的服务器，Claude Code 按顺序运行以下三个检查。当用户重新连接服务器或在 `/mcp` 中打开已禁用的服务器时，它会再次运行它们。进程内 `type: "sdk"` 服务器（[启动会话的应用程序注册](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)）跳过全部三个。
+在加载服务器之前，包括来自 `managed-mcp.json` 的服务器，Claude Code 按顺序运行以下三个检查。当用户重新连接服务器或在 `/mcp` 中打开已禁用的服务器时，它会再次运行它们。有关桌面应用程序的连接器，请参阅[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)。其他进程内 `type: "sdk"` 服务器（由启动会话的应用程序注册）跳过全部三个检查。
 
 1. **合并列表。** 来自每个设置作用域的允许列表条目合并。如果您在托管设置中将 `allowManagedMcpServersOnly` 设置为 `true`，则托管设置之外的允许列表不计入。如果您使用多个托管源，请参阅[从每个管理员源读取的键](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)，了解哪些源提供托管允许列表和拒绝列表。
 2. **检查拒绝列表。** 与托管设置、用户设置或 `--settings` 标志中的 `deniedMcpServers` 条目匹配的服务器会被阻止。即使它在允许列表中，也仍然会被阻止。
@@ -359,7 +367,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 #### 跳过允许列表检查的服务器
 
-除了跳过[全部三个检查](#how-a-server-is-evaluated)的进程内 `type: "sdk"` 服务器之外，跳过允许列表检查的服务器还包括以下几组：
+除了进程内 `type: "sdk"` 服务器之外，跳过允许列表检查的服务器还包括以下几组：
 
 * 组织自己的服务器：每个 `managedMcpServers` 条目，以及任何其值在 `env` 之外不使用 `${VAR}` 展开的 `managed-mcp.json` 条目。
 * 某些内置服务器，例如 Claude Code 在运行的 VS Code 或 JetBrains IDE 中连接的 `ide` 服务器，以及终端会话中的 Chrome 中的 Claude。

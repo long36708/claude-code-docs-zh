@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -733,7 +741,7 @@ interface Query extends AsyncGenerator<SDKMessage, void> {
 | `setMcpServers(servers)` | 替换此方法管理的 MCP 服务器：通过此方法添加的服务器以及[进程内 SDK 服务器](#createsdkmcpserver)。以 [`McpSetServersResult`](#mcpsetserversresult) 完成，其中指明添加和移除了哪些服务器以及任何错误；该部分说明了哪些其他服务器会保持连接 |
 | `setMcpPermissionModeOverride(serverName, mode)` | 用比会话更严格的模式覆盖某个 MCP 服务器工具的权限模式，或使用 `null` 清除覆盖。仅在流式输入模式下可用。请参阅 [`setMcpPermissionModeOverride()`](#setmcppermissionmodeoverride)。需要 TypeScript SDK v0.3.187 或更高版本 |
 | `readMcpResource(serverName, uri)` | *Alpha。* 从已连接的 MCP 服务器读取一个 MCP Apps `ui://` 资源，以便您的应用渲染工具的小组件。以 [`SDKControlMcpReadResourceResponse`](#sdkcontrolmcpreadresourceresponse) 完成。需要 TypeScript Agent SDK v0.3.280 或更高版本 |
-| `streamInput(stream)` | 向查询流式传输输入消息，用于多轮对话 |
+| `streamInput(stream)` | 将用户消息流式传输到会话。流结束时，SDK 会关闭会话的输入 |
 | `stopTask(taskId)` | 按 ID 停止正在运行的后台任务 |
 | `backgroundTasks(toolUseId?)` | 将当前轮次正在等待的运行中 Bash 命令和子代理移到后台，效果与在交互式终端中按 Ctrl+B 相同。请参阅 [`backgroundTasks()`](#backgroundtasks)。需要 TypeScript SDK v0.2.139 或更高版本 |
 | `close()` | 关闭查询并终止底层进程。强制结束查询并清理所有资源 |
@@ -779,9 +787,11 @@ interface Query extends AsyncGenerator<SDKMessage, void> {
 
 在不重启查询的情况下更改正在运行的会话的[设置](https://code.claude.com/docs/zh-CN/settings.md)。当某个没有专用 setter 的设置需要在会话中途更改时使用它，例如在 Agent 读取不受信任的输入后收紧 `permissions`。`setModel()` 和 `setPermissionMode()` 是这两个键的专用 setter；`applyFlagSettings()` 是接受任意设置键子集的通用形式。
 
+要在会话中途更改权限模式，请调用 `setPermissionMode()` 方法。如果您将 `permissions.defaultMode` 键传递给 `applyFlagSettings()`，正在运行的会话会保持其权限模式不变。
+
 只有部分键会在会话中途生效：
 
-* **在下一轮生效**：`ultracode`、`permissions`、`hooks`、`skillOverrides`、`fastMode`、`agent`。切换 `agent` 还会在下一轮应用该 Agent 的模型覆盖和 hook。其系统提示词在下一轮生效。在[复用已记录系统提示词](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md#change-the-prompt-of-an-existing-session)的会话中，它会在会话被压缩后生效。
+* **在下一轮生效**：`ultracode`、`permissions` 规则、`permissions.additionalDirectories`、`hooks`、`skillOverrides`、`fastMode`、`agent`。切换 `agent` 还会在下一轮应用该 Agent 的模型覆盖和 hook。其系统提示词在下一轮生效。在[复用已记录系统提示词](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md#change-the-prompt-of-an-existing-session)的会话中，它会在会话被压缩后生效。
 * **在当前轮次生效**：`model`。如果您在 Claude 处理某一轮时切换 `model`，Claude 正在生成的回复会使用旧模型完成，而该轮的其余部分（从 Claude Code 对模型发起的下一次调用开始）会使用新模型。子代理保留各自的模型。在 v2.1.212 之前，轮次中途的切换会等到下一轮才生效。
 * **最迟在下一轮生效**：`effortLevel`。该级别从 Claude Code 对模型的下一次调用开始生效。如果[更改 effort 会保留提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#changing-effort-level)（例如在使用 API 密钥或 Claude 订阅的 Claude Opus 5.5 上），则预计会在下一轮生效。
 * **会话中途无效**：系统提示词选项。这些选项在启动时解析一次，因此即使调用成功，正在运行的会话也会保留原始值。要更改它们，请启动新会话。
@@ -835,6 +845,8 @@ await q.applyFlagSettings({ model: null });
 
 * 您在会话中途通过 `setMcpServers()` 添加的 stdio、SSE 或 HTTP 服务器：移除其工具需要 Claude Code v2.1.285 或更高版本。
 * 您通过 [`createSdkMcpServer()`](#createsdkmcpserver) 创建的进程内服务器，无论是通过 `mcpServers` 还是 `setMcpServers()` 传递：断开其连接并移除其工具需要 Claude Code v2.1.286 或更高版本。禁用此类服务器还会使其仍在运行的工具调用失败，因此 Claude 会立即收到每个调用的错误结果，而无需等待您的处理程序返回。
+
+对于 stdio、SSE 或 HTTP 服务器，Claude Code 还会[为该项目保存您的选择](https://code.claude.com/docs/zh-CN/mcp.md#disable-a-server-without-removing-it)。
 
 ### `WarmQuery`
 
@@ -1318,7 +1330,7 @@ type AgentDefinition = {
 
 ### `AgentMcpServerSpec`
 
-指定子代理可用的 MCP 服务器。可以是服务器名称（引用父级 `mcpServers` 配置中某个服务器的字符串），也可以是将服务器名称映射到配置的内联服务器配置记录。
+为子代理指定一个 MCP 服务器。传入在[本地、项目或用户作用域](https://code.claude.com/docs/zh-CN/mcp.md#mcp-installation-scopes)中配置的服务器名称，或者一个将某个服务器名称映射到其配置的记录。
 
 ```typescript theme={null}
 type AgentMcpServerSpec = string | Record<string, McpServerConfigForProcessTransport>;
@@ -2643,6 +2655,7 @@ type HookEvent =
   | "SessionEnd"
   | "Stop"
   | "StopFailure"
+  | "Interrupt"
   | "SubagentStart"
   | "SubagentStop"
   | "PreCompact"
@@ -2712,6 +2725,7 @@ type HookInput =
   | SessionEndHookInput
   | StopHookInput
   | StopFailureHookInput
+  | InterruptHookInput
   | SubagentStartHookInput
   | SubagentStopHookInput
   | PreCompactHookInput
@@ -2905,6 +2919,21 @@ type StopFailureHookInput = BaseHookInput & {
   last_assistant_message?: string;
 };
 ```
+
+#### `InterruptHookInput`
+
+`Interrupt` 回调接收中断的来源及其原因。需要 Agent SDK v0.3.335 或更高版本。
+
+```typescript theme={null}
+type InterruptHookInput = BaseHookInput & {
+  hook_event_name: "Interrupt";
+  source: "user" | "session" | "system";
+  reason: "stop" | "permission_denied" | "rewind" | "other";
+  via?: "terminal" | "client";
+};
+```
+
+有关每个值的含义，请参阅 [Interrupt 输入](https://code.claude.com/docs/zh-CN/hooks.md#interrupt-input)。
 
 #### `SubagentStartHookInput`
 
@@ -3953,7 +3982,7 @@ type RemoteTriggerInput = {
 * **`create_webhook_trigger`**：将事件源附加到现有定时任务，例如触发它的 [GitHub 事件](https://code.claude.com/docs/zh-CN/routines.md#add-a-github-trigger)。`body` 命名源、事件和要触发的任务。需要 Claude Code v2.1.225 或更高版本。
 * **`list_runs` 和 `get_run_log`**：`list_runs` 列出定时任务的最近运行，`get_run_log` 读取一次运行的日志。`session_id` 从 `list_runs` 结果中指定要读取的运行，`cursor` 分页浏览任一操作的结果。两个操作都需要 Claude Code v2.1.227 或更高版本。
 
-此工具仅在会话使用启用了云端定时任务的计划的 claude.ai 账户进行身份验证时可用。当您的组织的策略禁用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)时，该工具不存在。在 Claude Code v2.1.227 或更高版本上，当所有者[为组织关闭定时任务](https://code.claude.com/docs/zh-CN/routines.md#routines-are-disabled-by-your-organizations-policy)时，该工具也不存在。
+此工具仅在会话使用启用了云端定时任务的计划的 claude.ai 账户进行身份验证时可用。当您的组织的 `allow_remote_sessions` 策略关闭时，该工具不存在。在 Claude Code v2.1.227 或更高版本上，当所有者[为组织关闭定时任务](https://code.claude.com/docs/zh-CN/routines.md#routines-are-disabled-by-your-organizations-policy)时，该工具也不存在。
 
 ### PushNotification
 
@@ -5635,7 +5664,7 @@ interface SpawnOptions {
 
 > [!NOTE]
 >
-> `signal` 字段告诉您的 spawn 函数何时拆除进程。请将其作为 `signal` 选项传递给 Node 的 `spawn()`，或将其传递给您的 VM 或容器拆除处理程序。
+> 要在中止查询后停止进程，请将 `signal` 字段作为 `signal` 选项传递给 Node 的 `spawn()`。如果进程在 VM 或容器中运行，请在该信号触发或进程退出时拆除该 VM 或容器。
 >
 > 此信号不会在 [`Options.abortController`](#options) 中止的瞬间触发。SDK 会先关闭进程的 stdin 并等待约两秒，以便 CLI 能够干净地关闭，然后再中止此信号。如果要在调用方中止的那一刻立即作出反应，请监听您自己的 `Options.abortController.signal`，您的 spawn 函数可以从其外围作用域引用它。
 
@@ -6254,8 +6283,8 @@ try {
     if ("result" in message) console.log(message.result);
   }
 } catch (error) {
-  // A single-shot query() throws after yielding an error result,
-  // such as when the sandbox can't start (failIfUnavailable defaults to true).
+  // 单次 query() 在产出错误结果后会抛出异常，
+  // 例如沙箱无法启动时（failIfUnavailable 默认为 true）。
   console.log(`Session ended with an error: ${error}`);
 }
 ```
@@ -6288,8 +6317,8 @@ type SandboxNetworkConfig = {
 | `deniedDomains` | `string[]` | `[]` | 沙箱内进程无法访问的域名。优先于 `allowedDomains` |
 | `strictAllowlist` | `boolean` | `false` | 拒绝沙箱内命令访问[网络允许列表](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)之外的主机，而不是进行提示。仅对沙箱内命令强制执行；WebFetch 等进程内工具不受其限制。仅在用户设置、托管设置或 CLI `--settings` 设置中生效；项目设置中的该项会被忽略。需要 Claude Code v2.1.219 或更高版本 |
 | `allowManagedDomainsOnly` | `boolean` | `false` | 仅限托管设置。在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置时，仅采用托管设置中的 `allowedDomains` 条目和 `WebFetch(domain:...)` 允许规则，而用户、项目或本地设置中的允许条目将被忽略。在 SDK 中，请通过 [`managedSettings`](#options) 选项传入 |
-| `allowLocalBinding` | `boolean` | `false` | 允许进程绑定到本地端口（例如用于开发服务器） |
-| `allowUnixSockets` | `string[]` | `[]` | 进程可以访问的 Unix 套接字路径（例如 Docker 套接字） |
+| `allowLocalBinding` | `boolean` | `false` | 在 macOS 上，允许开发服务器等进程监听端口并连接到 localhost |
+| `allowUnixSockets` | `string[]` | `[]` | 仅限 macOS：进程可以访问的 Unix 套接字路径（例如 Docker 套接字） |
 | `allowAllUnixSockets` | `boolean` | `false` | 允许访问所有 Unix 套接字，在 Linux 上还允许访问 VM 套接字（`AF_VSOCK`） |
 | `httpProxyPort` | `number` | `undefined` | 用于网络请求的 HTTP 代理端口 |
 | `socksProxyPort` | `number` | `undefined` | 用于网络请求的 SOCKS 代理端口 |
@@ -6332,13 +6361,13 @@ for await (const message of query({
   options: {
     sandbox: {
       enabled: true,
-      allowUnsandboxedCommands: true // Model can request unsandboxed execution
+      allowUnsandboxedCommands: true // 模型可以请求非沙箱执行
     },
     permissionMode: "default",
     canUseTool: async (tool, input) => {
-      // Check if the model is requesting to bypass the sandbox
+      // 检查模型是否请求绕过沙箱
       if (tool === "Bash" && input.dangerouslyDisableSandbox) {
-        // The model is requesting to run this command outside the sandbox
+        // 模型正在请求在沙箱外运行此命令
         console.log(`Unsandboxed command requested: ${input.command}`);
 
         if (isCommandAuthorized(input.command)) {

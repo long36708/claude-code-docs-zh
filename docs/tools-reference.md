@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -738,7 +746,7 @@ Claude 的回复可能会遗漏页面上 Claude 未询问的任何内容。在�
 
 ### 查明 WebFetch 不可用的原因
 
-如果 Claude 无法获取任何页面，请在会话中运行 `/status`，并检查 `Organization configuration` 和 `Organization policy` 行：
+如果 Claude 无法获取任何页面，请在终端或 VS Code 会话中运行 `/status`，并检查 `Organization configuration` 和 `Organization policy` 行：
 
 * **`Organization configuration` 列出了 `HIPAA`**：WebFetch 已关闭。请参阅[开发者在 Claude Code 中看到的内容](https://code.claude.com/docs/zh-CN/hipaa-setup.md#what-developers-see-in-claude-code)。
 * **`Organization policy` 报告策略未加载并提到了 web fetch**：请按照该行给出的任何修复方法操作。一旦允许 WebFetch 的策略加载完成，WebFetch 就会恢复可用，无需重启。

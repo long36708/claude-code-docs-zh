@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -493,6 +501,7 @@ Claude Code 在其生命周期中的特定点触发 hook 事件。当事件触�
 | `TaskCompleted` | 当任务被标记为已完成时 |
 | `Stop` | 当 Claude 完成响应时 |
 | `StopFailure` | 当轮次因 API 错误而结束时 |
+| `Interrupt` | 当中断结束主对话的轮次时 |
 | `TeammateIdle` | 当[代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md)队友即将空闲时 |
 | `InstructionsLoaded` | 当 CLAUDE.md 或 `.claude/rules/*.md` 文件被加载到上下文中时。在会话开始时和文件在会话期间被延迟加载时触发 |
 | `ConfigChange` | 当配置文件在会话期间更改时 |
@@ -696,6 +705,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 | `ConfigChange` | 配置源 | `user_settings`、`project_settings`、`local_settings`、`policy_settings`、`skills` |
 | `DirectoryAdded` | 目录如何被添加 | `slash_command`、`register_repo_root` |
 | `StopFailure` | 错误类型 | `rate_limit`、`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error`、`unknown` |
+| `Interrupt` | 中断来源 | `user`、`session`、`system` |
 | `InstructionsLoaded` | 加载原因 | `session_start`、`nested_traversal`、`path_glob_match`、`include`、`compact` |
 | `Elicitation` | MCP 服务器名称 | 你配置的 MCP 服务器名称 |
 | `ElicitationResult` | MCP 服务器名称 | 与 `Elicitation` 相同的值 |
@@ -909,6 +919,10 @@ Agent hook 使用 `"ok"` / `"reason"` 响应格式，最多运行 50 个工具�
 }
 ```
 
+> [!NOTE]
+>
+> 要让 hook 运行您的测试，请添加一条[允许规则](https://code.claude.com/docs/zh-CN/permissions.md#bash)，例如 `Bash(npm test *)`。
+
 当 hook 输入数据本身足以做出决策时使用提示 hooks。当你需要根据代码库的实际状态验证某些内容时使用代理 hooks。
 
 有关完整的配置选项，请参阅参考中的 [基于代理的 hooks](https://code.claude.com/docs/zh-CN/hooks.md#agent-based-hooks)。
@@ -959,13 +973,13 @@ Agent hook 使用 `"ok"` / `"reason"` 响应格式，最多运行 50 个工具�
 
 * 命令 hooks 仅通过 stdout、stderr 和退出代码通信。它们无法触发 `/` 命令或工具调用。通过 `additionalContext` 返回的文本被注入为 Claude 作为纯文本读取的[系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)。HTTP hooks 改为通过响应体通信。
 * Hook 超时因类型而异。通过 `timeout` 字段（以秒为单位）按 hook 覆盖。
-  * `command`、`http`、`mcp_tool`：10 分钟。Claude Code 对 `UserPromptSubmit`、`PreModelSwitch` 和 `PostModelSwitch` hook 将此默认值降低到 30 秒，对 `MessageDisplay` 降低到 10 秒。
+  * `command`、`http`、`mcp_tool`：10 分钟。Claude Code 对 `UserPromptSubmit`、`Interrupt`、`PreModelSwitch` 和 `PostModelSwitch` hook 将此默认值降低到 30 秒，对 `MessageDisplay` 降低到 10 秒。
   * `prompt`：30 秒。
   * `agent`：60 秒，在 `UserPromptSubmit` 上为 30 秒。
   * [`SessionEnd`](https://code.claude.com/docs/zh-CN/hooks#sessionend) 任何类型的 hook 共享 1.5 秒的预算。如果您的设置为每个 hook 设置了更长的 `timeout`，Claude Code 会将预算提高到匹配，最多 60 秒。
 * `PostToolUse` hooks 无法撤销操作，因为工具已经执行。
 * [`PermissionRequest`](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) hook 在 Claude Code 即将向您请求权限时触发。在没有[权限宿主](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)的 [`-p` 运行](https://code.claude.com/docs/zh-CN/headless)中，在 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)之外，原本会提示您的调用会被拒绝，除非有某种机制批准它，例如这些 hook 之一。
-* `Stop` hooks 在 Claude 完成响应时触发，而不仅仅在任务完成时。它们不在用户中断时触发。API 错误触发 [StopFailure](https://code.claude.com/docs/zh-CN/hooks.md#stopfailure) 代替。
+* `Stop` hook 在 Claude 每次完成回复时触发。它们不在用户中断时触发。对于用户中断，请使用 [Interrupt](https://code.claude.com/docs/zh-CN/hooks.md#interrupt)。API 错误会触发 [StopFailure](https://code.claude.com/docs/zh-CN/hooks.md#stopfailure)，而不是 `Stop`。
 * 当多个 `PreToolUse` hook 返回 [`updatedInput`](https://code.claude.com/docs/zh-CN/hooks#pretooluse) 来改写工具的输入时，Claude Code 不会合并这些改写，也不保证工具使用哪一个改写运行。避免让多个 hook 改写同一工具的输入。
 
 ### Hooks 和权限模式
@@ -1004,7 +1018,7 @@ Hook 已配置但从不执行。
 * 你的脚本意外以非零代码退出。通过管道传递示例 JSON 来手动测试它：
   ```bash theme={null}
   echo '{"tool_name":"Bash","tool_input":{"command":"ls"}}' | ./my-hook.sh
-  echo $?  # Check the exit code
+  echo $?  # 检查退出码
   ```
 * 如果你看到"command not found"，使用绝对路径或 `${CLAUDE_PROJECT_DIR}` 来引用脚本。为了完全避免 shell 引用，添加 `"args": []` 来切换到 [exec 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)，它直接生成脚本而不使用 shell
 * 如果你看到"jq: command not found"，安装 `jq` 或使用 Python/Node.js 进行 JSON 解析
@@ -1033,9 +1047,9 @@ Claude 继续工作而不是停止，然后以警告结束该轮，表示 Stop h
 #!/bin/bash
 INPUT=$(cat)
 if [ "$(echo "$INPUT" | jq -r '.stop_hook_active')" = "true" ]; then
-  exit 0  # Allow Claude to stop
+  exit 0  # 允许 Claude 停止
 fi
-# ... rest of your hook logic
+# ... hook 的其余逻辑
 ```
 
 如果你的 hook 合理地需要超过八次迭代才能收敛，使用 [`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/zh-CN/env-vars) 提高上限。

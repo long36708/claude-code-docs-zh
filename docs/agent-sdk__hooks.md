@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -155,6 +163,7 @@ SDK 为代理执行的不同阶段提供 hooks。某些 hooks 在两个 SDK 中�
 | `MessageDisplay` | 否 | 是 | 包含文本的助手消息完成，每条消息一次，包含完整消息文本 | 重新格式化显示的文本而不更改会话记录 |
 | `Stop` | 是 | 是 | 代理执行停止 | 在退出前保存会话状态 |
 | `StopFailure` | 否 | 是 | 轮次以 API 错误结束而不是正常停止 | 记录失败或发送警报 |
+| [`Interrupt`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#interrupthookinput) | 否 | 是 | 中断结束了主对话的轮次 | 记录中断的来源和原因 |
 | `SubagentStart` | 是 | 是 | 子代理初始化 | 跟踪并行任务生成 |
 | `SubagentStop` | 是 | 是 | 子代理完成 | 聚合来自并行任务的结果 |
 | `PreCompact` | 是 | 是 | 对话压缩请求 | 在总结前存档完整记录 |
@@ -244,7 +253,7 @@ SDK 匹配器遵循与[设置文件中的匹配器](https://code.claude.com/docs
 
 您的回调返回一个具有两类字段的对象：
 
-* **顶级字段**在每个事件上被接受：`systemMessage` 向用户显示消息，`continue`（Python 中的 `continue_`）确定 Agent 在此 hook 后是否继续运行。某些事件会丢弃它们或将它们传递到其他地方。hooks 页面上每个[事件的部分](https://code.claude.com/docs/zh-CN/hooks.md#hook-events)说明了它们的去向。
+* **顶级字段**在每个事件上被接受：设置 `systemMessage` 可向用户显示消息，或将 `continue`（Python 中的 `continue_`）设置为 `false` 以[结束当前轮次](https://code.claude.com/docs/zh-CN/hooks.md#json-output)。某些事件会丢弃它们或将它们传递到其他地方。
 * **`hookSpecificOutput`** 控制当前操作。内部的字段取决于 hook 事件类型：
   * 对于 `PreToolUse` hook，这是您设置 `permissionDecision`（`"allow"`、`"deny"`、`"ask"` 或 `"defer"`）、`permissionDecisionReason` 和 `updatedInput` 的地方。如果您返回 `"defer"`，该轮次将以一条 `stop_reason` 为 `"tool_deferred"` 的结果消息结束，以便您可以[稍后恢复该调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)。
   * 对于 `PostToolUse` hook，您可以设置 `additionalContext` 以将信息附加到工具结果。要在 Claude 看到之前替换工具的输出，请设置 `updatedToolOutput`，这适用于两个 SDK 中的内置工具和 MCP 工具。较旧的 `updatedMCPToolOutput` 字段仅替换 MCP 工具输出。
@@ -817,7 +826,7 @@ const myHook: HookCallback = async (input, toolUseID, { signal }) => {
 
 ### Hook 超时
 
-Claude Code 运行每个回调时都有超时限制，您可以在其 `HookMatcher` 上使用 `timeout` 字段（以秒为单位）设置。当您未设置时，Claude Code 使用事件的默认值：大多数事件为 600 秒，`UserPromptSubmit`、`PreModelSwitch` 和 `PostModelSwitch` 为 30 秒，`MessageDisplay` 为 10 秒。Claude Code 在较短的 [SessionEnd 超时预算](https://code.claude.com/docs/zh-CN/hooks.md#sessionend-input)下运行 `SessionEnd` 回调，默认为 1.5 秒。
+Claude Code 运行每个回调时都有超时限制，您可以在其 `HookMatcher` 上使用 `timeout` 字段（以秒为单位）设置。当您未设置时，Claude Code 使用事件的默认值：大多数事件为 600 秒，`UserPromptSubmit`、`Interrupt`、`PreModelSwitch` 和 `PostModelSwitch` 为 30 秒，`MessageDisplay` 为 10 秒。Claude Code 在较短的 [SessionEnd 超时预算](https://code.claude.com/docs/zh-CN/hooks.md#sessionend-input)下运行 `SessionEnd` 回调，默认为 1.5 秒。
 
 当回调超过其超时时间时，Claude Code 会取消它并丢弃其输出。在以下事件上，Claude Code 随后会阻止该操作，或在没有该回调的情况下继续：
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -62,6 +70,8 @@
 阅读 GitHub 合并框中指出的规则。如果它要求审查，说明 GitHub 的分支规则要求进行一项策略未要求的审查，因此请让作者以外的人在 GitHub 审查中批准。有关 GitHub 计入哪些审查，请参阅[必需审查和 CODEOWNERS](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#required-reviews-and-codeowners)。
 
 ## 修复被 Approvals 拒绝的策略文件
+
+如果 **Claude Approvals** 检查的摘要指出了您组织的策略文件，请在[配置仓库](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)中修复该文件。
 
 下表列出了策略文件被拒绝时 **Claude Approvals** 检查的标题，以及应修复哪个副本：
 

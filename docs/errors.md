@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -78,7 +86,7 @@
 | `Invalid auth token · Fix external auth token` | [身份验证](#invalid-request-header-value) |
 | `Invalid ANTHROPIC_CUSTOM_HEADERS · Fix the environment variable` | [身份验证](#invalid-request-header-value) |
 | `Invalid request header from the environment · Fix the environment variable` | [身份验证](#invalid-request-header-value) |
-| `This organization has been disabled` | [身份验证](#this-organization-has-been-disabled) |
+| `This organization has been disabled` / `Your ANTHROPIC_API_KEY belongs to a disabled organization` | [身份验证](#this-organization-has-been-disabled) |
 | `Your organization has disabled API key authentication` | [身份验证](#your-organization-has-disabled-api-key-authentication) |
 | `Your organization has disabled Claude subscription access` | [身份验证](#your-organization-has-disabled-claude-subscription-access) |
 | `Claude Code can't use your Claude subscription, usually because a payment is past due` | 按照消息中的修复方法操作。 |
@@ -215,7 +223,7 @@
 | `Context limit reached · /clear to continue` | [请求错误](#prompt-is-too-long) |
 | `Could not compact` | 运行消息中指明的命令。如果未指明任何命令，请修复其显示的所有错误，然后运行 `/compact`。 |
 | `capability_rejected: prompt_too_long`，出现在 Claude apps gateway 会话中 | [请求错误](#prompt-is-too-long) |
-| VS Code 中的 `Your message was too long to send to Claude in full, so it was saved to a file for Claude to read.` | 检查 Claude 的回答是否涵盖了您消息中要求的所有内容。 |
+| `Your message was too long to send to Claude in full, so it was saved to a file for Claude to read.` | 检查 Claude 的回答是否涵盖了您消息中要求的所有内容。 |
 | `upstream rejected the request` / `request too large for this upstream`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
 | `upstream rate limit exceeded`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
 | `all upstreams failed (N attempted)`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
@@ -342,6 +350,7 @@
 | `Input must be provided either through stdin or as a prompt argument when using --print` | [命令行错误](#input-must-be-provided-when-using-print) |
 | `Claude Code can't read the keyboard here: stdin is not a terminal` | [命令行错误](#claude-code-cant-read-the-keyboard-here) |
 | 来自 `claude purge` 的 `Claude Code can't prompt here: stdin and stdout are both piped or redirected` | [清除本地数据](https://code.claude.com/docs/zh-CN/claude-directory.md#clear-local-data) |
+| `Couldn't delete 1 item` / `Couldn't delete <N> items`，来自 `claude purge` | [完成失败的 `claude purge`](https://code.claude.com/docs/zh-CN/claude-directory#finish-a-failed-claude-purge) |
 | `Git would use a repository that Claude Code cannot match to this project or to one you trusted` / `Claude Code cannot tell which repository git would use here` | [工作区信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust) |
 | `Error: Input contained only whitespace` | [命令行错误](#input-contained-only-whitespace) |
 | `Blank prompt — the message was only whitespace, so nothing was sent to the model.` | [命令行错误](#input-contained-only-whitespace) |
@@ -935,9 +944,9 @@ Auto mode could not evaluate this action and is blocking it for safety — run w
 Auto mode could not evaluate this action and is blocking it for safety — a safety check separate from auto mode blocked this request because of earlier conversation content — it isn't about the action itself — run with --debug for details
 ```
 
-Claude Code 拒绝该操作，但告诉 Claude 这不是对该操作不安全的判断，并继续进行其他任务而不是重试。这些拒绝不计入[自动模式的暂停阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)。在[非交互式](https://code.claude.com/docs/zh-CN/headless.md) `-p` 运行中，Claude Code 不会停止运行。Claude 接收的内容取决于它请求操作的位置：
+Claude Code 拒绝该操作，但告诉 Claude 这不是对该操作不安全的判断，并继续进行其他任务而不是重试。这些拒绝不计入[自动模式的暂停阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)。在 [`permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-denyinsteadofprompting) 处于关闭状态的[非交互式](https://code.claude.com/docs/zh-CN/headless.md) `-p` 运行中，Claude 会收到错误结果或该拒绝：
 
-* 对于 `-p` 运行中没有 `--input-format stream-json` 的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)，Claude Code 返回包含 `Agent aborted: auto mode classifier request refused by the safety safeguard in headless mode` 的错误结果
+* 如果 `-p` 运行中的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)请求了该操作，该操作可能会改为失败。其错误结果包含 `Agent aborted: auto mode classifier request refused by the safety safeguard in headless mode`，子代理会继续运行
 * 在其他地方，包括交互式会话和 `-p` 运行的主对话，Claude Code 将该拒绝返回给 Claude
 
 在 v2.1.225 之前，Claude Code 将这些拒绝计入暂停阈值，并返回与真正分类器阻止相同的拒绝消息。
@@ -958,8 +967,8 @@ Auto mode classifier transcript exceeded context window — falling back to manu
 操作发生的情况取决于 Claude 请求它的位置：
 
 * 在交互式会话中，自动模式回退到该操作的正常权限提示，以便您可以手动批准或拒绝它
-* 对于[非交互式](https://code.claude.com/docs/zh-CN/headless.md) `-p` 运行中没有 `--input-format stream-json` 的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)，Claude Code 返回包含 `Agent aborted: auto mode classifier transcript exceeded context window in headless mode` 的错误结果，运行继续
-* 在 `-p` 运行中的其他地方，没有 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，没有提示可以回退到，因此操作不运行，运行继续
+* 如果您的 `-p` 运行没有用于回答提示的[权限主机](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)，请使用 [PermissionRequest hook](https://code.claude.com/docs/zh-CN/hooks.md#permissionrequest) 允许该操作，否则该操作不会运行
+* 如果该运行中的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)请求了该操作，该操作可能会改为失败。其错误结果包含 `Agent aborted: auto mode classifier transcript exceeded context window in headless mode`，子代理和运行都会继续
 
 **应该做什么：**
 
@@ -1074,7 +1083,7 @@ Claude Code 会阻止进一步的请求，直到消息中显示的重置时间�
 **要做什么：**
 
 * 等待错误中显示的重置时间
-* 在 [Desktop app](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 选项卡中，会话限制卡提供 **Auto-continue when limits reset** 复选框。周限制卡没有。选中后，Desktop app 会在重置后重试中断的轮次，并在卡上显示重试时间。Desktop 复选框和 CLI 中 `/config` 中的 **Continue automatically at usage limit** 设置是分开的，因此需要分别关闭每一个。
+* 在 [Desktop app](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 选项卡中，会话限制卡提供 **Auto-continue when limits reset** 复选框。选中后，Desktop app 会在重置后重试中断的轮次，并在卡上显示重试时间。要关闭自动继续，请取消选中该复选框，并同时[在 CLI 中关闭它](https://code.claude.com/docs/zh-CN/interactive-mode.md#turn-automatic-continue-off)。
 * 对于 Opus 或 Sonnet 限制，运行 `/model` 并切换到该系列之外的模型以继续工作。每个模型都有自己的提示缓存，因此下一个请求会重新读取整个对话，没有缓存命中；请参阅 [Switching models](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)
 * 运行 `/usage` 查看您的套餐限制以及何时重置
 * 运行 `/usage-credits` 在 Pro、Max 和 Ultra 上购买额外用量，或在 Team 和 Enterprise 上向您的管理员请求。有关如何计费的信息，请参阅 [usage credits for paid plans](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)。
@@ -1395,7 +1404,7 @@ Invalid auth token · Fix external auth token · Invalid Authorization header va
 
 ### 此组织已被停用
 
-Claude Code 正在使用来自已停用 Console 组织的过时 `ANTHROPIC_API_KEY`。当您有已保存的订阅登录时，该密钥会覆盖它。
+API 拒绝了请求，因为 Claude Code 发送的凭据属于一个已被禁用的组织。
 
 ```text theme={null}
 Your ANTHROPIC_API_KEY belongs to a disabled organization · Unset the environment variable to use your subscription instead
@@ -1403,16 +1412,38 @@ Your ANTHROPIC_API_KEY belongs to a disabled organization · Update or unset the
 API Error: 400 ... This organization has been disabled.
 ```
 
-`·` 之后的提示取决于您已保存的凭据：当您取消设置该密钥后有已存储的 `/login` 可以接替时，显示第一种形式；当该密钥是您唯一的凭据时，显示第二种形式。
+需要检查的凭据取决于消息的开头：
 
-如果您在 shell 配置文件中导出了密钥，或从 `.env` 加载了密钥，即使您拥有可用的 Pro、Max 或 Ultra 订阅，Claude Code 也会使用该密钥而不是 `/login`。在非交互模式（`-p`）下，只要存在密钥就始终会使用它。
+* **`Your ANTHROPIC_API_KEY`**：检查 `ANTHROPIC_API_KEY` 变量中是否有旧密钥，例如来自以前雇主或项目的密钥
+* **`API Error: 400`**：检查您的其他凭据，例如已保存的登录或 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 密钥
+
+如果您在 shell profile 中导出 `ANTHROPIC_API_KEY` 环境变量，或从 `.env` 加载它，您的请求可能会使用该密钥，而不是有效的订阅。解析顺序请参阅[身份验证优先级](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence)。
 
 **解决方法：**
 
-* 在当前 shell 中取消设置 `ANTHROPIC_API_KEY`，并将其从 shell 配置文件中删除，然后重新启动 `claude`
-* 如果消息显示 `Update or unset`，说明您没有可回退的已保存登录。请取消设置该密钥并运行 `/login`，或将其替换为来自活跃 Console 组织的密钥。
-* 之后运行 `/status`，确认当前生效的凭据是您的订阅
-* 如果没有设置任何环境变量但错误仍然存在，请联系支持团队或使用其他账户登录。
+如果消息包含 `to use your subscription instead`，请在 shell 中取消设置该变量并重新启动：
+
+> [tab] macOS/Linux
+>
+> ```bash theme={null}
+> unset ANTHROPIC_API_KEY
+> claude
+> ```
+
+> [tab] Windows PowerShell
+>
+> ```powershell theme={null}
+> Remove-Item Env:ANTHROPIC_API_KEY
+> claude
+> ```
+
+检查 `~/.zshrc`、`~/.bashrc` 或 `~/.profile` 中的 `export ANTHROPIC_API_KEY=...` 行并将其删除，使更改永久生效。在 Windows 上，检查位于 `$PROFILE` 的 PowerShell profile 以及用户环境变量中的 `ANTHROPIC_API_KEY`。在 Claude Code 中运行 `/status` 确认当前生效的身份验证方法。
+
+当您取消设置变量后消息再次出现，或消息以其他形式出现时，适用以下修复方法：
+
+* **再次出现相同的消息**：从您加载的所有 `.env` 文件以及[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)的 `env` 块中删除 `ANTHROPIC_API_KEY`
+* **消息显示 `Update or unset`**：Claude Code 没有找到可回退使用的 claude.ai 登录。在 shell 中取消设置该密钥并在会话中运行 `/login`，或者将密钥替换为来自有效 Console 组织的密钥。在 [bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)下，请替换密钥。
+* **消息以 `API Error: 400` 开头**：在会话中运行 `/status` 查看正在使用的凭据，然后替换它。对于已保存的登录，请使用其他账户登录或联系支持团队。
 
 ### 您的组织已禁用 API 密钥身份验证
 
@@ -3453,7 +3484,7 @@ Cloud sessions are disabled by your organization's policy. Contact your organiza
 
 **解决方法：**
 
-* 请您组织中的 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 的 Claude Code 管理设置中启用云端会话
+* 继续在本地会话中工作
 
 ### Cloud sessions use your claude.ai login
 
@@ -3960,7 +3991,7 @@ This server (Java MCP SDK 0.17.0 or older) rejected Claude Code's elicitation ca
 }
 ```
 
-重启后，`/mcp` 会将该服务器显示为已连接。Claude Code 仅向该服务器声明 form 模式，因此在升级服务器后请移除此字段。
+重启后，`/mcp` 会将该服务器显示为已连接。升级服务器后，请移除该字段。
 
 服务器也可能以其自身的错误文本失败，例如包含 `Unrecognized field "form"` 的错误。解决方法相同。
 

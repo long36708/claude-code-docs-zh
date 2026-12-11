@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -118,15 +126,16 @@ Claude 在控制设备之前会征求您的同意，而构建或启动应用、�
 
 ### 第一次允许设备
 
-Claude 第一次使用模拟器时，桌面应用会要求你允许它。同意涵盖控制该设备和对其进行屏幕截图，你每个设备给予一次而不是每个会话一次。Claude 对设备的屏幕截图被发送到 Anthropic 并根据你的正常对话保留设置保留，因此不要在 Claude 使用的设备上登录真实账户。
+Claude 第一次使用模拟器时，桌面应用会要求您允许它。同意涵盖控制该设备和对其进行屏幕截图。Claude 对设备的屏幕截图会被发送到 Anthropic，并根据您的正常对话保留设置进行保留，因此请不要在 Claude 使用的设备上登录真实账户。
 
 在您允许设备后，Claude 对其执行的操作（例如点击、输入和拍摄屏幕截图）无需提示即可运行，但启动应用需要按照您的[权限模式](#actions-that-follow-your-permission-mode)的要求进行批准。
 
-如果您拒绝 Claude 的请求，设备不会连接，Desktop 也不会启动它。要自己使用该设备：
+### 在不授予 Claude 访问权限的情况下使用设备
 
-1. 在窗格中单击 **Attach simulator**。
-2. 在权限屏幕上单击 **Continue**。
-3. 在随后出现的对话框中单击 **Cancel**。
+要自己使用设备而不授予 Claude 访问权限，请在模拟器窗格中单击 **Attach simulator**。在打开的权限屏幕上，下一步取决于您看到的按钮：
+
+* 如果您看到 **Always allow** 按钮，请单击其旁边的 **Cancel**。
+* 如果您看到 **Continue** 按钮，请单击它，然后在随后出现的对话框中单击 **Cancel**。
 
 设备会连接并可用于您自己的点击，而 Claude 的访问保持关闭。之后，要授予 Claude 访问权限，请在窗格中单击 **Let Claude use it**。
 

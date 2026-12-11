@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,9 @@
 
 > [!NOTE]
 >
-> Channels 处于[研究预览](#research-preview)阶段。它们需要通过 claude.ai 或控制台 API 密钥进行 Anthropic 身份验证，在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用。Team 和 Enterprise 组织必须[明确启用它们](#enterprise-controls)。
+> 频道处于[研究预览](#research-preview)阶段。它们需要通过 claude.ai 或 Console API 密钥进行 Anthropic 身份验证，在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用。Team 和 Enterprise 组织必须[明确启用它们](#enterprise-controls)。
+>
+> 要使用频道，请保持[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)处于开启状态。
 
 Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Code 会话中，以便 Claude 可以对您不在终端时发生的事情做出反应。Channels 可以是双向的：Claude 读取事件并通过同一 channel 回复，就像聊天桥接一样。事件仅在会话打开时到达，因此对于始终在线的设置，您可以在后台进程或持久终端中运行 Claude。
 
@@ -309,7 +319,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 | `channelsEnabled` | 主开关。必须为 `true` 才能让任何 channel 传递消息。阻止所有 channels，包括开发标志（关闭时）。请参阅[为您的组织启用 channels](#enable-channels-for-your-organization)。 | claude.ai Team 和 Enterprise：channels 被阻止。控制台：channels 被允许，除非您的组织部署托管设置，在这种情况下 channels 被阻止，直到设置此键 |
 | `allowedChannelPlugins` | 启用 channels 后哪些插件可以注册。设置时替换 Anthropic 维护的列表。 | 应用 Anthropic 默认列表 |
 
-没有组织的 Pro、Max 和 Ultra 用户完全跳过这些检查：频道可用，用户使用 `--channels` 按会话选择加入。
+在 Pro、Max 和 Ultra 计划中，无需 `channelsEnabled` 即可使用频道，用户使用 `--channels` 按会话选择加入。
 
 ### 为您的组织启用 channels
 
@@ -319,7 +329,9 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 ### 限制哪些 channel 插件可以运行
 
-默认情况下，Anthropic 维护的允许列表上的任何插件都可以注册为 channel。Team 和 Enterprise 计划上的管理员可以通过在托管设置中设置 `allowedChannelPlugins` 来替换该允许列表。使用此功能来限制允许哪些官方插件、批准来自您自己的内部市场的 channels，或两者兼有。每个条目命名一个插件及其来自的市场：
+默认情况下，Anthropic 维护的允许列表上的任何插件都可以注册为频道。Team、Enterprise 和控制台管理员可以通过在托管设置中设置 `allowedChannelPlugins`，用自己的允许列表替换该允许列表。使用此功能来限制允许哪些官方插件、批准来自您自己的内部市场的频道，或两者兼有。
+
+每个条目命名一个插件及其来自的市场：
 
 ```json theme={null}
 {
@@ -332,7 +344,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 }
 ```
 
-如果您设置空数组，您会阻止所有 channel 插件从允许列表中，但 `--dangerously-load-development-channels` 仍可以为本地测试绕过该阻止。要完全阻止 channels，包括开发标志，请改为保持 `channelsEnabled` 未设置。
+如果您设置空数组，您会阻止允许列表中的所有频道插件，但 `--dangerously-load-development-channels` 仍可以为本地测试绕过该阻止。若要对 Team、Enterprise 和控制台登录同时阻止开发标志，请改为保持 `channelsEnabled` 未设置。
 
 此设置需要 `channelsEnabled: true`。如果用户将不在您列表中的插件传递给 `--channels`，Claude Code 会正常启动，但 channel 不会注册，启动通知会解释该插件不在组织的批准列表中。在 v2 MCP 客户端运行时上，channel 也可能无法注册，因为 Claude Code [不会注册协商协议修订版本 2026-07-28 的 channel 服务器](https://code.claude.com/docs/zh-CN/mcp.md#push-messages-with-channels)。
 

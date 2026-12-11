@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -105,7 +113,7 @@
 将项目限定为一个您会持续补充的工作流，例如让某个 API 保持在延迟目标之内所需的全部工作。[何时使用项目](#when-to-use-a-project)提供了更多示例。然后填写对话框中的字段：
 
 * **Name**：项目在 **Projects** 列表中显示的名称。
-* **What do you want to work on?**（可选）：一行文字，将成为项目的目标，例如"Hold p95 API latency under 200 ms"。对话中的 Claude 会朝着该目标努力。如果没有目标，Claude 会根据您发送的任务开展工作，您之后也可以在 **Project settings > General** 中添加目标。
+* **What do you want to work on?**（可选）：一行文字，将成为项目的目标，例如"Hold p95 API latency under 200 ms"。对话中的 Claude 会朝着该目标努力。您之后可以在 **Project settings > Memory** 中添加目标。
 * **Context**（可选）：此项目要处理的 GitHub 仓库，以及线程应读取的任何文件、文件夹或 Google Drive 文件夹。每项都通过点击 **+** 添加。请添加大多数任务所需的仓库，而不是工作可能涉及的所有仓库；[决定要添加哪些仓库](#decide-which-repositories-to-add)介绍了如何选择，您之后也可以在 **Project settings > Environment** 中添加更多仓库。
 * **Project coordinator**：如果您看到此开关，请保持开启。如果将其关闭，您创建的将是[经典项目](#classic-projects)。
 
@@ -323,8 +331,8 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 | 上下文 | 它携带什么 | 您如何设置它 |
 | :- | :- | :- |
 | 项目记忆 | Claude 关于项目的笔记，例如要求、决定和陷阱，存储为文件。每个云线程在启动时读取索引文件 `MEMORY.md`，并在需要时打开其他文件 | 在项目对话或任何云线程中要求 Claude 记住要求、决定或陷阱，或忘记一个。在 **Project settings > Memory** 中读取这些文件，或删除除 `MEMORY.md` 以外的任何文件 |
-| 项目说明 | 发送到每个新线程和项目对话中 Claude 的文本，最多 16,000 个字符。[编写项目说明](#write-project-instructions)涵盖了要放入其中的内容 | **Project settings > Memory > Project instructions**，或要求 Claude 更改说明 |
-| 仓库、文件和环境 | 每个云线程克隆的仓库、它可以在 `/mnt/project-files` 下读取的文件夹和文件，以及它运行的云环境 | 仓库和环境在 **Project settings > Environment** 中设置，或在对话中要求 Claude 将仓库添加到项目。[文件和文件夹](#add-files-and-folders)通过项目 [**Context** 选项卡](#see-what-needs-you-in-overview)中的 **Add context** 添加 |
+| 项目说明 | 发送到每个新线程和项目对话中 Claude 的文本，最多 16,000 个字符。[编写项目说明](#write-project-instructions)涵盖了要放入其中的内容 | **Project settings > General > Project instructions**，或要求 Claude 更改说明 |
+| 仓库、文件和环境 | 每个云线程克隆的仓库、它可以在 `/mnt/project-files` 下读取的文件夹和文件，以及它运行的云环境 | 仓库和环境在 **Project settings > Environment** 中设置，或在对话中要求 Claude 将仓库添加到项目。[文件和文件夹](#add-files-and-folders)在项目的 [**Context** 选项卡](#see-what-needs-you-in-overview)中设置 |
 
 **Project settings > Memory** 在 **Auto memory** 下列出这些文件，因为 Claude 在项目中工作时自己写入它们。它们与 Claude Code 在您机器上保留的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md)是分开的，即使两者都使用 `MEMORY.md` 索引。项目记忆也与项目仓库中的 `CLAUDE.md` 文件分开。每个云线程在启动时仍然从其克隆中读取那些 `CLAUDE.md` 文件，因此将关于仓库的说明放在其 `CLAUDE.md` 中，将关于项目的笔记放在项目记忆中。
 
@@ -332,7 +340,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 ### 编写项目说明
 
-项目说明是每个新线程开始时的简报。点击项目标题中的齿轮图标打开 **Project settings**，然后转到 **Memory > Project instructions**。有用的简报涵盖：
+项目说明是每个新线程开始时的简报。点击项目标题中的齿轮图标打开 **Project settings**，然后转到 **General > Project instructions**。有用的简报涵盖：
 
 * 项目的目的
 * 工作发生的地方：哪些仓库、从哪个分支开始、如何命名 Pull Request
@@ -366,7 +374,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ### 添加文件和文件夹
 
-在 **New project** 对话框的 **Context** 字段中添加您希望线程读取的文件和文件夹，或之后使用项目 [**Context** 选项卡](#see-what-needs-you-in-overview)中的 **Add context**。以下限制适用于您添加的内容：
+要为线程提供可读取的文件和文件夹，请在 **New project** 对话框的 **Context** 字段中添加它们，或之后在项目的 [**Context** 选项卡](#see-what-needs-you-in-overview)中添加。以下限制适用于您添加的内容：
 
 * **您在 claude.ai/code 或桌面应用中上传的文件**：一次最多 1,000 个文件和 2 GB，单个文件最多 480 MB。
 * **您上传的文件夹**：隐藏文件和 `node_modules` 不会被添加。一个项目最多可容纳 10 个文件夹和 Google Drive 文件夹（合计），单个文件不计入该限制。
@@ -418,10 +426,11 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 | 设置 | 部分 | 它控制什么 |
 | :- | :- | :- |
-| 名称、图标和目标 | General | 侧边栏中项目的名称和图标，以及其一行目标 |
+| 名称和图标 | General | 侧边栏中项目的名称和图标 |
+| 初始目标 | Memory | 项目的一行目标 |
 | Coordinator | General | 项目对话中 Claude 的模型 |
 | Threads | General | 新线程的模型和 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) |
-| 项目说明 | Memory | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
+| 项目说明 | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
 | 每个线程中的仓库 | Environment | 新云端线程克隆的仓库 |
 | 云环境 | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |

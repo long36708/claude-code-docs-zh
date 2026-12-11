@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -114,7 +122,7 @@ claude mcp add --transport sse private-api https://api.company.com/sse \
 
 Stdio 服务器作为本地进程在您的计算机上运行。它们非常适合需要直接访问系统的工具或自定义脚本。
 
-Claude Code 会在所启动服务器的环境中将 `CLAUDE_PROJECT_DIR` 设置为项目根目录，因此您的服务器可以解析相对于项目的路径，而无需依赖工作目录。这与 hook 在其 `CLAUDE_PROJECT_DIR` 变量中收到的目录相同。请在服务器进程内部读取它，例如在 Node 中使用 `process.env.CLAUDE_PROJECT_DIR`，在 Python 中使用 `os.environ["CLAUDE_PROJECT_DIR"]`。
+Claude Code 会在所启动服务器的环境中设置 `CLAUDE_PROJECT_DIR`，其值与 [hook 接收到的](https://code.claude.com/docs/zh-CN/hooks.md#reference-scripts-by-path)该变量的目录相同。要在不依赖工作目录的情况下解析路径，请在服务器进程内部读取它，例如在 Node 中使用 `process.env.CLAUDE_PROJECT_DIR`，在 Python 中使用 `os.environ["CLAUDE_PROJECT_DIR"]`。
 
 此变量设置在服务器的环境中，而不是 Claude Code 自身的环境中，因此在项目作用域的 `.mcp.json` 条目，或 `~/.claude.json` 中本地或用户作用域服务器条目的 `command` 或 `args` 中通过 `${VAR}` 展开引用它时，需要提供默认值，例如 `${CLAUDE_PROJECT_DIR:-.}`。插件提供的 MCP 配置会直接替换 `${CLAUDE_PROJECT_DIR}`，不需要默认值。
 
@@ -576,6 +584,7 @@ MCP 任务可以在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.
 MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes) 上支持任务的 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)配合使用。工具调用可以在以下位置成为任务：
 
 * 您自己在 Anthropic 托管环境中启动的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+* 您自行创建并在 Anthropic 托管环境中运行的 Claude Code [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)
 * Pro、Max、Ultra 和 Team 计划上[统一 Claude 体验](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)中的新聊天
 
 并非每个现有聊天都支持任务。如果在这些计划之一的现有聊天中，某个只能作为任务工作的工具失败了，请尝试新聊天。
@@ -594,7 +603,7 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 * [项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程
 * 无痕聊天
-* Claude Code 的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)
+* [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的 Claude Code 云端定时任务
 
 在支持任务的云端会话和聊天中，[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的调用也可以成为任务。这需要一个由主对话启动且不是[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)的子代理。如果任务在两分钟内结束，子代理会获得结果。对于更长的任务，[结果](#mcp-task-results-in-the-cloud)会发送到主对话。
 
@@ -602,7 +611,7 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 当任务在云端会话或聊天中向您提出问题时，请在权限提示上选择 **Allow**，然后在打开的表单中回答。如果提示被拒绝，或者表单在您回答之前关闭，任务会继续等待，因此请让 Claude 再次显示该问题。
 
-您无法在 **Cowork** 选项或您安排的周期性工作中回答。如果 Claude 在这些地方，或在任何其他会话或聊天中报告该问题导致任务被取消，请从交互式终端会话重新启动该任务。
+您无法在 **Cowork** 选项、Claude Code 的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或从聊天或 Cowork 中安排的周期性工作中回答。如果 Claude 在这些地方或任何其他会话或聊天中报告该问题导致 MCP 任务被取消，请从交互式终端会话中重新启动该 MCP 任务。
 
 #### 在云端检查或停止 MCP 任务
 
@@ -1576,18 +1585,17 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 
 ### Connectors 如何到达 Claude Code
 
-哪些设置管理 claude.ai 连接器取决于您的会话在哪里运行，因为只有某些会话从 claude.ai 本身获取连接器。下表中的每一行命名连接器在一种会话中的到达方式以及在那里控制它们的内容。桌面应用的 WSL 会话没有对应的行，因为连接器[仍在逐步向其推出](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)。
+下表显示 claude.ai 连接器如何到达每种会话，以及在那里由哪些设置控制它们。桌面应用的 WSL 会话没有对应的行，因为连接器[仍在逐步向其推出](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)。
 
 | 会话运行的位置 | Connectors 如何到达 | 什么管理它们 |
 | :- | :- | :- |
 | 终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md)、[JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md) 会话 | Claude Code 从 claude.ai 获取它们 | 本部分中的设置和 [managed MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md) |
 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 云主机传入它们 | 您的 claude.ai 组织设置，加上到达会话的 [允许列表和拒绝列表](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists) 设置以及运行它的主机上的任何 `managed-mcp.json` |
-| [桌面应用](https://code.claude.com/docs/zh-CN/desktop.md) 的本地和 SSH 会话 | 桌面应用在进程中传入它们 | 您组织的 [connector 工具控制](#organization-controls-on-connector-tools) 中的 `blocked` 条目 |
+| [桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)的本地和 SSH 会话 | 桌面应用在进程内传入它们 | 您组织的[连接器工具控制](#organization-controls-on-connector-tools)中的 `blocked` 条目，以及托管设置中的 [`disableClaudeAiConnectors`](#disable-claude-ai-connectors) |
 
-[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)、`ENABLE_CLAUDEAI_MCP_SERVERS` 和 [`allowAllClaudeAiMcps`](https://code.claude.com/docs/zh-CN/settings-reference#allowallclaudeaimcps) 仅作用于第一行，即 Claude Code 自身获取的 connectors。其他两行在这些方面与它不同：
+在云端会话中，针对连接器 URL 的允许列表或拒绝列表条目可能无法匹配，因为云主机可能以不同的 URL 传入该连接器。要在那里阻止连接器，请设置一个[仅限于托管设置的允许列表](https://code.claude.com/docs/zh-CN/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only)，其中仅按 `serverUrl` 或 `serverCommand` 列出您自己的服务器，例如在 [server-managed 设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中。
 
-* **云端会话**：到达会话的 `allowedMcpServers` 和 `deniedMcpServers` 条目（例如通过 [server-managed 设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)）也会过滤传入的 connectors。会话的代理重写每个 connector 的 URL，因此为 connector 自身 URL 编写的 `serverUrl` 模式不会匹配它。要在自托管环境中的 URL 允许列表旁边允许传入的 connectors，请添加 [Connector 流量离开您的网络](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#connector-traffic-leaves-your-network) 下列出的 `serverUrl` 条目。当运行会话的主机上存在 `managed-mcp.json` 时（例如 [self-hosted runner 主机](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)），Claude Code 会删除传入的 connectors，无论您是否设置 `allowAllClaudeAiMcps`。
-* **桌面应用本地和 SSH 会话**：桌面应用将 connectors 注册为进程内 `type: "sdk"` 服务器，没有 MCP 设置或 `managed-mcp.json` 到达它们。用户通过在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 断开连接来将 connector 排除在自己的会话之外。组织阻止 connector 的 [工具](#organization-controls-on-connector-tools) 或完全关闭 [桌面应用中的 Claude Code](https://code.claude.com/docs/zh-CN/desktop.md#admin-console-controls)。
+在桌面应用的本地和 SSH 会话中，允许列表和 `managed-mcp.json` 不会过滤连接器。在 Claude Desktop v19.9903.0 或更高版本上，托管设置中的拒绝列表条目可以在那里阻止连接器。
 
 ### 组织对 connector 工具的控制
 
@@ -1628,7 +1636,7 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 
 ### 禁用 claude.ai connectors
 
-Claude Code 仅将 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors) 应用于它 [自身获取](#how-connectors-reach-claude-code) 的 connectors，而不是云主机或桌面应用传入的 connectors。要关闭它获取的 connectors，请在任何设置作用域中将该设置项设置为 `true`：
+要关闭 Claude Code [自身获取](#how-connectors-reach-claude-code)的 claude.ai 连接器，请在任何设置作用域中将 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors) 设置项设置为 `true`：
 
 ```json theme={null}
 {
@@ -1636,15 +1644,15 @@ Claude Code 仅将 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh
 }
 ```
 
-此设置采用"任一来源为 true 即生效"的语义：任何设置来源中的 `true` 都优先，因此项目级别的 `false` 无法重新启用已被用户级别或策略级别的 `true` 禁用的连接器。通过 `--mcp-config` 显式传递的服务器不受影响。
-
 您也可以将 `ENABLE_CLAUDEAI_MCP_SERVERS` 环境变量设置为 `false`，这对当前 shell 会话具有相同的效果：
 
 ```bash theme={null}
 ENABLE_CLAUDEAI_MCP_SERVERS=false claude
 ```
 
-要阻止单个 claude.ai connectors 而不是全部，请按名称或 URL 模式将它们添加到 [`deniedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp) 中。例如，`"claude.ai Slack"` 的 `serverName` 条目会阻止 Slack connector。您也可以运行 `/mcp` 以仅为当前项目切换 Claude Code 获取的任何 connector。
+设置 `disableClaudeAiConnectors` 时，云主机传入的连接器仍保持开启。在桌面应用的本地和 SSH 会话中，该设置仅在来自[到达该会话的托管设置](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)时生效，并且需要 Claude Desktop v6.6395.0 或更高版本。Anthropic 无需登录即添加的某些连接器（例如 Claude Docs）在这些会话中仍保持开启。
+
+要阻止 Claude Code 获取的单个连接器，请将它们添加到 [`deniedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp#how-servername-entries-match) 列表中。您也可以运行 `/mcp`，仅为当前项目打开或关闭 Claude Code 获取的任何连接器。
 
 ## 将 Claude Code 用作 MCP 服务器
 
@@ -1944,7 +1952,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 ## 使用来自 MCP 服务器的 skill
 
-借助 Skills over MCP，服务器可以在提供工具的同时提供 [skill](https://code.claude.com/docs/zh-CN/skills.md)。这适用于 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)、[您添加的服务器](#installing-mcp-servers)以及[来自插件的服务器](#plugin-provided-mcp-servers)。要从您构建的服务器提供 skill，请实现 [Skills 扩展](https://modelcontextprotocol.io/extensions/skills/overview)，这是 MCP 的一个扩展，定义了服务器如何列出和交付 skill。
+借助 Skills over MCP，服务器可以在提供工具的同时提供 [skill](https://code.claude.com/docs/zh-CN/skills.md)。这适用于 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)、[您添加的服务器](#installing-mcp-servers)以及[来自插件的服务器](#plugin-provided-mcp-servers)。要从您构建的服务器提供 skill，请实现 [Skills 扩展](https://modelcontextprotocol.io/extensions/skills/overview)，这是 MCP 的一个扩展，定义了服务器如何列出和交付 skill。如果您还发布了插件，请参阅[在插件 skill 和 MCP skill 之间进行选择](#choose-between-plugin-skills-and-mcp-skills)，以决定每个 skill 应放在何处。
 
 > [!NOTE]
 >
@@ -2031,7 +2039,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 要为使用 `/login` 登录的 Team 或 Enterprise 成员开启 MCP skill：
 
 * **连接器**：由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中开启 **Skills over MCP** 设置。您组织的 [**Skills** 设置](https://claude.ai/admin-settings/skills?tab=policy)也必须处于开启状态。在新版布局中，**Skills** 设置即 **Organization settings > Policy** 中的 **Plugins** 设置。
-* **其他服务器**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于您使用的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`
+* **其他服务器（包括插件服务器）**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于您使用的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`
 
 > [!WARNING]
 >
@@ -2052,6 +2060,21 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**：关闭 Claude Code 获取的连接器，包括其 skill 和工具
 
 关闭 skill 后，仍然允许从 MCP 服务器进行普通的[资源读取](#use-mcp-resources)。
+
+### 在插件 skill 和 MCP skill 之间进行选择
+
+如果您同时发布[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)和 MCP 服务器，当某个 skill 对每个用户都相同时，请将其放在插件中。当 skill 的内容取决于用户在您服务中的账户（例如该账户的组织、角色或设置）时，请从服务器提供该 skill。连接到您服务器的用户还需要安装该插件，才能获得插件 skill。
+
+在做出选择之前，请比较每种 skill 的使用者、发布和更改方式，以及可以在其中使用的功能：
+
+| 方面 | [插件 skill](https://code.claude.com/docs/zh-CN/plugins/components.md#skills) | MCP skill |
+| :- | :- | :- |
+| 谁可以使用 | [已加载](https://code.claude.com/docs/zh-CN/plugins/loading.md#check-which-stage-a-plugin-reached)您插件的用户 | 连接到您服务器的用户，前提是 MCP skill [对其可用](#requirements-for-skills-from-mcp-servers)且[您服务器的 skill 能够加载](#troubleshoot-mcp-skills) |
+| 如何发布 | 保存到插件的 `skills/` 目录中 | 按照 [Skills 扩展](https://modelcontextprotocol.io/extensions/skills/overview)的说明，列出每个文件及其 SHA-256 摘要 |
+| 如何更改 | 发布[插件更新](https://code.claude.com/docs/zh-CN/plugins/publish.md#ship-updates-to-users) | 对于您托管的服务器，在服务器上进行更改 |
+| `allowed-tools` 字段和 [`!` 命令](https://code.claude.com/docs/zh-CN/skills#inject-dynamic-context) | 可以使用 | 无法使用。有关其他限制，请参阅[来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/skills.md#skills-from-mcp-servers) |
+
+请将每个 skill 只放在插件或服务器其中之一，因为同时存在于两者中的 skill 可能会出现两次。例如，如果 `my-plugin` 和用户添加为 `docs` 的服务器都有 `pdf` skill，用户和 Claude 可能会同时看到 `my-plugin:pdf` 和 `docs:pdf`。
 
 ### MCP skill 故障排除
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -135,7 +143,9 @@ echo $VTE_VERSION
 
 ### 搜索和发现问题
 
-如果搜索工具、`@file` 提及、自定义代理或自定义 skills 找不到文件，捆绑的 `ripgrep` 二进制文件可能无法在您的系统上运行。安装您平台的 `ripgrep` 包并告诉 Claude Code 改用它：
+如果搜索工具或 `@file` 提及找不到文件，捆绑的 `ripgrep` 二进制文件可能无法在您的系统上运行。
+
+安装您平台的 `ripgrep` 包并告诉 Claude Code 改用它：
 
 > [tab] macOS
 >

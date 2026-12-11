@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -70,7 +78,7 @@ rules:
 
 对于每个更改的文件，Approvals 从该文件所在目录开始向上查找。第一个覆盖该更改文件、且其中有带 `verdict` 键的规则[适用](#how-rules-combine-into-one-verdict)于该文件的强制执行策略文件，将为该文件作出决定。
 
-* **最近的策略文件作出决定**：它的要求可以低于根策略文件。在它之上，只有标记为 `nested: inherit` 的规则仍然有效。
+* **最近的策略文件作出决定**：它的要求可以低于根策略文件。在它之上，标记为 `nested: inherit` 的规则仍然有效。父级策略文件可以使用 `nested: bypass` [绕过它](#how-rules-combine-into-one-verdict)。
 * **`paths` 从该目录开始**：在 `services/billing/.claude/approvals.yml` 中，写 `api/**` 即可匹配 `services/billing/api/` 下的文件
 * **`locals` 向下可达**：在一个策略文件中，您可以使用其上层策略文件的 locals
 * **每个策略文件有自己的 `mode`**：当根策略文件处于观察模式时，在某目录的强制执行策略文件之下，根策略文件的任何规则都不生效，包括 `nested: inherit` 规则
@@ -94,7 +102,7 @@ rules:
 | `version` | 是 | `1` | | schema 版本，以纯数字表示 |
 | `rules` | 是 | [规则](#rule-keys)列表 | | 规则顺序无关紧要 |
 | `mode` | 否 | `enforce`、`observe` | `enforce` | `observe` 会显示规则将作出的决定，并适用于文件中的每条规则。有关仍非中立的检查，以及针对其他分支的 Pull Request，请参阅 [observe 模式下的审批](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode) |
-| `nested` | 否 | `overwrite`、`inherit` | `overwrite` | 此文件中规则的默认值。请参阅[子目录中的策略文件](#policy-files-in-subdirectories) |
+| `nested` | 否 | `overwrite`、`inherit`、[`bypass`](#organization-rules-and-repository-rules) | `overwrite` | 此文件中规则的默认值。请参阅[子目录中的策略文件](#policy-files-in-subdirectories) |
 | `run` | 否 | `sequential`、`parallel` | `sequential` | 此文件中规则的默认值。请参阅[分类器何时运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs) |
 | `locals` | 否 | 名称到值的映射 | | 可复用的值。请参阅 [`locals` 和 `use`](#locals-and-use) |
 
@@ -116,7 +124,7 @@ rules:
 | [`findings`](#findings) | 映射 | 无列表 | 谁可以关闭分类器的发现 |
 | [`use`](#locals-and-use) | `"@name"` 列表 | | 其键会被复制到规则中的 local |
 | `mode` | `enforce`、`observe` | 沿用文件的设置 | 只有处于 enforce 模式的规则才会[适用于或涵盖](#how-rules-combine-into-one-verdict)文件 |
-| `nested` | `overwrite`、`inherit` | 沿用文件的设置 | `inherit` 使该规则在下级策略文件中仍然有效 |
+| `nested` | `overwrite`、`inherit`、`bypass` | 沿用文件的设置 | `inherit` 使该规则在下级策略文件中仍然有效。在带有 `verdict` 的规则上，[`bypass`](#organization-rules-and-repository-rules) 会应用该规则，以取代下级策略文件中的规则以及此文件的 `overwrite` 规则 |
 | `run` | `sequential`、`parallel` | 沿用文件的设置 | 该规则自身的分类器是依次启动还是同时启动 |
 
 ### `paths`
@@ -142,7 +150,7 @@ rules:
 * **引号**：登录名、分支模式或[人员列表](#people-lists)中整个 `!` 项需要用单引号括起，如 `"ANY pr/authors = [humans, '!acme/interns']"`。团队、`bot:` 名称或不带 `!` 的事实不需要引号，如 `"ALL pr/authors = ['ana-acme', acme/payments]"`
 * **分类器**：`claude/code_review = pass`、`repo/change_risk <= medium`，以及[从规则中读取分类器的答案](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#read-a-classifier’s-answer-from-a-rule)下的其他形式
 
-事实来自 Pull Request 本身：
+事实来自 Pull Request 或其仓库：
 
 | 事实 | 示例 | 包含 |
 | :- | :- | :- |
@@ -153,6 +161,7 @@ rules:
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | 打开该 Pull Request 的账户。当其他人向机器人的 Pull Request 推送后，基于 `pr/opened_by = bot:dependabot` 的覆盖将不再降低该规则的要求 |
 | `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 批准了当前 diff 且具有写入权限的人员。作者和机器人不在其中。也可以使用 `= empty` 和 `!= empty`，此时不带 `ANY` 或 `ALL` |
 | `pr/base` | `"pr/base = 'release/**'"` | 该 Pull Request 的目标分支 |
+| `settings/repo_visibility` | `"settings/repo_visibility = public"` | 仓库的可见性：`public`、`internal` 或 `private`。 |
 
 ### `verdict`
 
@@ -205,9 +214,11 @@ rules:
 
 ### `advisory`
 
-在 `advisory` 下列出分类器名称或调用，例如 `[claude/code_review, repo/change_risk]`。此处列出的 `repo/` 分类器[可以运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs)，每次运行都会计费。请将其列在具有 `verdict` 的规则中。
+在 `advisory` 下列出分类器名称或调用，例如 `[claude/code_review, repo/change_risk]`。此处列出的 `repo/` 分类器[可以运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs)，每次运行都会计费。如果您列出 `claude/code_review`，则可能会[在每次推送时为一次审查计费](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)，即使 Code Review 已关闭或[设置为降低审查频率](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)也是如此。
 
-要保留 Code Review 的自动审查，请在一条具有 `verdict` 且匹配您希望审查的文件的规则中，在此处列出 `claude/code_review`，或在 `if` 中读取它。
+要让 Approvals 在推送后重复使用分类器之前的审查或答案，请在一条处于 enforce 模式的规则中，于 [`reuse`](#reuse) 下为该分类器编写一个条件。某些推送仍可能触发一次新的、需计费的审查。
+
+要保留 Code Review 的自动审查，请在一条匹配您希望审查的文件的规则中，在 `advisory` 下列出 `claude/code_review`，或在 `if` 中读取它。如果指定了分类器的规则带有 `if` 或处于 observe 模式，请为该规则指定一个 `verdict`。
 
 ### `reuse`
 
@@ -305,12 +316,12 @@ Approvals 采用所适用裁决中最严格的那个：`blocks` 高于 `comments
 
 * **匹配**：当规则的 `paths` 包含该文件且没有 `"!"` 项将其排除时，规则匹配该更改的文件
 * **适用**：当规则匹配、其 [`mode`](#rule-keys) 为 `enforce`，且其 `if` 为真或不存在时，规则适用于该更改的文件
-* **覆盖**：当规则匹配、其 `mode` 为 `enforce` 且具有 `verdict` 时，无论其 `if` 如何，规则都覆盖该更改的文件
+* **覆盖**：当规则匹配、其 `mode` 为 `enforce` 且具有 `verdict` 时，无论其 `if` 如何，规则都覆盖该更改的文件，除非该 `if` 排除了仓库的可见性
 
 Approvals 依次选出策略文件、规则，然后是裁决：
 
 1. **策略文件**：对于每个更改的文件，选出覆盖该文件、且其中包含一条带 `verdict` 键的适用规则的[最近的强制执行策略文件](#policy-files-in-subdirectories)。
-2. **规则**：适用于每个更改文件的规则，它们位于该策略文件中，或是在更上层策略文件中标记为 `nested: inherit`。
+2. **规则**：适用于每个更改文件的规则，它们位于该策略文件中，或是在更上层策略文件中标记为 `nested: inherit`。如果一条带 `verdict` 的 [`nested: bypass`](#rule-keys) 规则适用，它会绕过该规则所在策略文件中的 `overwrite` 规则，以及其下方所有策略文件中的全部规则。
 3. **每条规则的裁决**：规则自身的裁决，或其第一个为真的 [`override`](#override)。
 4. **Pull Request 的单一裁决**：所有更改文件中最严格的裁决。一个人可以在多条规则中填充席位，且最短的 `max_age` 生效。
 
@@ -328,8 +339,6 @@ Approvals 依次选出策略文件、规则，然后是裁决：
 ## 人员的审批如何计数
 
 当具有写入权限的账户在 GitHub 审查中或通过 [`@claude approve`](https://code.claude.com/docs/zh-CN/approvals-pull-requests#comment-commands-for-approvals) 评论给出审批时，该审批可以计入。它必须针对最新的提交，或针对[仍然有效](#earlier-approvals-after-a-new-push)的较早提交。
-
-当具有写入权限的人在包含被覆盖文件的 Pull Request 上请求更改时，一旦没有其他因素阻挡，**Claude Approvals** 检查通常会显示 **Changes requested**。
 
 ### Pull Request 的作者是否计入
 
@@ -377,6 +386,92 @@ Approvals 要求的人可以是 Pull Request 的作者：
 ### Claude 何时审批对受保护文件的更改
 
 只有当有规则适用于受保护文件、且每条适用的规则都指定 `approves` 时，Claude 才会审批更改该文件的 Pull Request。基于 `"**"` 的规则可以计入。对于更改了 `.gitattributes` 文件、符号链接或子模块指针的 Pull Request，无论规则如何规定，Claude 都不会审批。
+
+## 组织策略
+
+要在整个 GitHub 组织中应用相同的规则，请将它们放入组织策略中。组织策略是保存在一个配置仓库中的策略文件：
+
+1. 创建一个名为 `claude-config` 的仓库，并在组织的所有仓库上安装 [Claude GitHub App](https://code.claude.com/docs/zh-CN/approvals-setup.md#prerequisites)。规则仅在安装了该 App 的仓库中生效。
+
+2. 保护 `claude-config` 的默认分支。任何能够推送到该分支的人都可以更改其他仓库的规则。
+
+3. 在 `claude-config` 中，将规则写入 `.claude/approvals.yml`。每个 `paths` 模式都以 `org:` 加上仓库名称或通配符开头，例如 `"org:*/src/**"`；或使用 `"!org:*/docs/**"` 来排除文件。
+
+   如果某条组织规则使用了 Code Review 或自定义分类器，那么在该规则匹配的每个仓库中，[您都可能需要为运行付费](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)，即使处于观察模式也是如此。
+
+4. 如果规则使用了自定义分类器，请[将其保存在 `claude-config` 中](#share-locals-and-classifiers-across-repositories)。组织策略可以通过 `repo/<name>` 引用它，其他仓库则通过 `org/<name>` 引用它。
+
+5. 将 `.claude/approvals.yml` 合并到 `claude-config` 的默认分支。组织策略默认处于启用状态，因此如果该文件无效，其他仓库中的 **Claude Approvals** 检查也会失败，即使处于观察模式也是如此。
+
+以下模式展示了如何匹配仓库及其文件：
+
+| 模式 | 匹配内容 |
+| :- | :- |
+| `"org:**"` | 每个仓库的每个文件 |
+| `"org:web-*/src/**"` | 名称以 `web-` 开头的仓库中的顶层 `src` 文件夹 |
+| `"org:**/.claude/**"` | 每个仓库中任意深度的 `.claude` 文件夹 |
+| `"!org:sandbox/**"` | 将 `sandbox` 仓库排除在此规则之外 |
+| `"src/**"` | 仅配置仓库中的 `src` 文件夹 |
+
+以下示例默认要求两个人审批，而对 `REVIEW.md` 或 `.claude/` 下的更改则要求 `acme/security` 中的一人审批：
+
+```yaml theme={null}
+# .claude/approvals.yml，位于 claude-config 中
+version: 1
+mode: observe  # 删除此行以开始强制执行
+rules:
+  - purpose: "By default, a change takes two people."
+    paths: ["org:**", "!org:sandbox/**"]
+    verdict: { claude: comments, seats: 2 }
+  - purpose: "A change to the review rules takes someone from security."
+    paths: ["org:**/.claude/**", "org:**/REVIEW.md", "!org:sandbox/**"]
+    nested: inherit
+    verdict: { claude: comments, seats: [{ count: 1, from: [acme/security, "!pr/authors"] }] }
+```
+
+合并 `.claude/approvals.yml` 后，先测试规则，然后再强制执行：
+
+1. 在没有策略文件的仓库中，创建一个更改了规则所匹配文件的 Pull Request，并查看 **Claude Approvals** 检查。
+2. 在 `claude-config` 中，如果文件中有 `mode: observe` 行，请将其删除。
+3. 在规则匹配的每个仓库中[将该检查设为必需](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)。
+
+### 组织规则与仓库规则
+
+组织策略是每个仓库根策略文件的父级，因此 `nested` 的工作方式与[任何父级策略文件](#policy-files-in-subdirectories)中相同。
+
+要选择哪些规则优先，请在组织规则上设置 `nested`：
+
+| `nested` | 结果 |
+| :- | :- |
+| `overwrite`（默认值） | 如果仓库自身带有 `verdict` 的规则适用于某个文件，Approvals 将使用该规则（无论更严格还是更宽松）来替代组织的规则 |
+| `inherit` | Pull Request 必须同时满足组织的规则和仓库的规则 |
+| `bypass` | 如果组织的规则带有 `verdict` 并适用于某个文件，则对于该文件，它会绕过仓库的规则，包括更严格的规则和标记为 `inherit` 的规则。它也会绕过组织的 `overwrite` 规则 |
+
+### 在多个仓库之间共享 local 和分类器
+
+要在多个仓库的策略文件中使用某个 local 或分类器，请先将其合并到配置仓库中：
+
+* **[Locals](#locals-and-use)**：在组织的策略文件中定义该 local，然后在仓库的策略文件中写入 `"@name"`
+* **[自定义分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#add-a-custom-classifier)**：将分类器保存在配置仓库的 `.claude/classifiers/<name>/` 文件夹中，然后在其他仓库的策略文件中写入 `org/<name>`
+
+在删除共享的 local 或分类器之前，请先移除对它的引用，否则 Approvals 会拒绝这些策略文件。
+
+### 更改或关闭组织策略
+
+要改用另一个配置仓库或停止应用组织的规则，请按以下步骤操作：
+
+1. 在各仓库的策略文件中，移除每个指向当前配置仓库的 `"@name"` 和 `org/<name>` 引用，除非您要迁移到的配置仓库定义了相同的名称。
+2. 在每个将不再有任何规则的仓库中，[查看 GitHub 如何处理过时的审批，并停止将 **Claude Approvals** 检查设为必需](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals)。
+3. 使用 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，并在该 GitHub 组织所在行点击 **Edit**。选择另一个 **Config repository**，或关闭 **Organization policy**。
+4. 在每个不再有任何规则的仓库中，撤销 Claude 在未关闭的 Pull Request 上给出的批准审查。
+
+当 **Organization policy** 开关处于关闭状态时，在没有策略文件的仓库中，默认分支上设为必需的 **Claude Approvals** 检查通常会以中性结果结束。GitHub 会将其视为通过。
+
+如果删除组织的策略文件，或从配置仓库中移除 Claude GitHub App，组织的规则也会停止生效。在执行其中任一操作之前，请先完成步骤 1 和 2，之后再完成步骤 4。
+
+### 在多个 GitHub 主机上指定人员
+
+要在跨 GitHub 主机共享的策略文件中指定人员，请为每个主机分别列出每个登录名和团队一次。对于 github.com，在名称前加上 `github:` 前缀；对于其他主机，则加上主机名作为前缀，例如 `[github:acme/security, acme.ghe.com:corp/security]`。对于 `bot:claude` 和 `bot:github-actions` 以外的机器人，请将主机放在最前面，例如 `github:bot:renovate`。在单个主机上，书写名称时无需前缀。
 
 ## 策略文件的大小和数量限制
 

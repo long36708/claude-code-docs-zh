@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -87,7 +95,7 @@ Approvals 目前作为 [Claude Ship](https://code.claude.com/docs/zh-CN/claude-s
 
 * **您将检查保留为可选**：要让 **Claude Approvals** 检查阻止合并，请在 GitHub 中将其设为必需检查，并强制执行策略
 * **您将 [`seats`](https://code.claude.com/docs/zh-CN/approvals-policy#verdict) 字段设为 `1` 或 `0`**：在 `seats: 1` 的情况下，作者可以独自满足该要求。在 `seats: 0` 的情况下，无论 Pull Request 是由人还是机器人编写的，都可以在没有任何人工审查的情况下合并。要要求作者以外的人员审批，请[添加一条排除作者的策略规则](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)
-* **GitHub 计入 Claude 的批准**：如果您在 GitHub 分支规则中要求一个批准，Claude 的批准审查可以充当该批准。要防止这种情况，请向强制执行的根策略文件添加一条无条件的 `claude: comments` 规则。将其编写为适用于所有路径，并在其上设置 `nested: inherit`，就像[排除作者的规则](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)那样
+* **GitHub 计入 Claude 的批准**：如果您在 GitHub 分支规则中要求一个批准，Claude 的批准审查可以充当该批准。要防止这种情况，请向强制执行的根策略文件添加一条无条件的 `claude: comments` 规则。将其编写为适用于所有路径，并在其上设置 `nested: inherit`，就像[排除作者的规则](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)那样。父级策略文件可以通过 [`nested: bypass`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 绕过该规则
 * **您在规则上设置了 `claude: approves`**：Claude 可能会批准一项未经审查的更改。要先获得审查，请[仅在 Code Review 通过时让 Claude 批准](https://code.claude.com/docs/zh-CN/approvals-setup.md#let-claude-approve-when-code-review-passes)
 
 有关其他情况，请参阅[未经人工审查的合并](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#merges-without-human-review)。

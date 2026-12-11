@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -113,7 +121,7 @@ asyncio.run(main())
 
 容器公开 HTTP 或 WebSocket 端点，并将每个活跃会话映射到一个长期查询及其后面的子进程。保持会话打开和预热的调用在 SDK 之间有所不同：
 
-* **TypeScript**：使用 [`streamInput()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#query-object) 向活跃会话添加轮次。调用 [`startup()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#startup) 在传入流量前预热子进程。如果您在第一个请求到达之前不知道会话的工作目录，请改用 [`prewarm()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#prewarm) 进行预热。
+* **TypeScript**：使用[流式输入](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-vs-single-mode.md#send-more-than-one-message-to-a-session)向活跃会话添加轮次。调用 [`startup()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#startup) 在传入流量前预热子进程。如果您在第一个请求到达之前不知道会话的工作目录，请改用 [`prewarm()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#prewarm) 进行预热。
 * **Python**：使用 [`ClaudeSDKClient`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudesdkclient) 在轮次间保持会话打开。
 
 调整容器大小，使其能够在内存中容纳最大并发会话数。
@@ -132,8 +140,8 @@ asyncio.run(main())
 import { query, type SessionStore } from "@anthropic-ai/claude-agent-sdk";
 
 declare const userInput: string;
-declare const sessionId: string;          // looked up from your database by user
-declare const sessionStore: SessionStore; // an object store, key-value store, database, or your own adapter
+declare const sessionId: string;          // 按用户从您的数据库中查找
+declare const sessionStore: SessionStore; // 对象存储、键值存储、数据库或您自己的适配器
 
 for await (const message of query({
   prompt: userInput,
@@ -148,8 +156,8 @@ from claude_agent_sdk import query, ClaudeAgentOptions, SessionStore
 import asyncio
 
 user_input: str = ...
-session_id: str = ...              # looked up from your database by user
-session_store: SessionStore = ...  # an object store, key-value store, database, or your own adapter
+session_id: str = ...              # 按用户从您的数据库中查找
+session_store: SessionStore = ...  # 对象存储、键值存储、数据库或您自己的适配器
 
 
 async def main():

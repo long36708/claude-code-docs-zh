@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -186,7 +194,7 @@ Approvals 会针对策略启动的模型运行扣除您组织的使用额度，�
 3. **关闭 Approvals**：根据所需的作用域[选择方式](#ways-to-turn-off-approvals)。
 4. **驳回 Claude 的审查**：在 Claude 已批准的打开的 Pull Request 上，在 GitHub 中驳回该审查。
 
-若要在不关闭 Approvals 的情况下阻止该检查阻止合并，请先在默认分支以外的分支上不再将其设为必需。然后在每个策略文件中加入 `mode: observe`。此后该检查[通常不再阻止合并](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode)，而分类器仍会运行并计费。
+若要在不关闭 Approvals 的情况下阻止该检查阻止合并，请先在默认分支以外的分支上不再将其设为必需。然后在该仓库的每个策略文件中加入 `mode: observe`。如果您有[组织策略](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)，请将该仓库从中排除：在该策略的配置仓库中，将 `"!org:<repository>/**"` 添加到每条组织规则的 `paths` 中。此后该检查[通常不再阻止合并](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode)，而分类器仍会运行并计费。
 
 ### 关闭 Approvals 的方式
 
@@ -194,7 +202,7 @@ Approvals 会针对策略启动的模型运行扣除您组织的使用额度，�
 
 | 作用域 | 如何关闭 Approvals |
 | :- | :- |
-| 单个仓库，无需 Owner | 从默认分支删除所有策略文件 |
+| 单个仓库，无需 Owner | 从默认分支删除所有策略文件。如果您有[组织策略](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)，还需在其配置仓库中，将 `"!org:<repository>/**"` 添加到其每条规则的 `paths` 中 |
 | 某个 GitHub 组织，或其 **Edit** 对话框显示 **Claude Approvals** 的仓库 | 具有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)时，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，点击其所在行的 **Edit**，然后关闭 **Claude Approvals** |
 | 整个 Claude 组织 | 具有 Owner 角色时，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，在 **Approve** 行中点击 **Block globally**。要重新启用，请在同一行中点击 **Allow policy files** |
 

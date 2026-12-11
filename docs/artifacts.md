@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -12,7 +20,7 @@
 
 [Artifact](https://claude.com/features/artifacts) 是一个实时交互式网页，Claude Code 从您的会话发布到 claude.ai 上的私密 URL。您在浏览器中打开它，随着会话的继续，它会实时更新。当您希望其他人也看到它时，可以从页面标题中共享它。
 
-![一个 artifact 在浏览器中打开，位于 claude.ai/code/artifact。查看器标题显示 artifact 标题 acme-funnel-fix、一个共享按钮和作者头像。共享菜单已打开，显示"始终共享最新版本"切换、显示"共享版本 2"的版本选择器、"Acme 中的所有人"受众选择器和复制链接按钮。标题下方，artifact 页面显示两个并排的移动设备模型、一个漏斗图表和一行指标卡片。](https://mintcdn.com/claude-code/kaHIYYMIYMYPxQg9/images/artifacts-viewer.png?fit=max\&auto=format\&n=kaHIYYMIYMYPxQg9\&q=85\&s=dbfd671cdb0d15f49f808b9e89778fe1)
+![一个标题为 Deploy failures by service 的 Artifact，页面标题右侧有一个共享按钮。该页面是一个示例数据仪表板，包含指标卡片、按服务和原因划分的失败情况、每日部署次数图表以及最近的失败记录。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=b73618902d26390f576fd7a40cff691e)
 
 ## 何时使用 artifact
 
@@ -142,7 +150,7 @@ Give me a link to each tab of the deploy failures dashboard.
 
 ### 让某人与你一起编辑
 
-默认情况下，您在 Artifact 的[分享对话框](#share-an-artifact)中授予访问权限的人可以看到您发布的每个版本，但无法更改页面。在 Team 和 Enterprise 计划上，您还可以让某人成为编辑者。在分享对话框中，添加一个人并选择**编辑者**作为其角色。
+在 Team 和 Enterprise 计划上，您可以让某人成为 Artifact 的编辑者。在其[分享对话框](#share-an-artifact)中，添加一个人并选择**编辑者**作为其角色。
 
 编辑者发布新版本的方式与你[从另一个会话更新artifact](#update-an-artifact)的方式相同：他们向Claude提供artifact的URL，或从[`/artifacts`](#find-an-artifact-again)附加它，Claude会拉取当前内容并用他们的更改重新发布。打开该页面的每个人都会实时看到每个更新。
 

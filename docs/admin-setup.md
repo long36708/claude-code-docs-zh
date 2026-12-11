@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -225,7 +233,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 * 如果缺少企业身份验证选项，运行 `claude update`
 * 更新后重启终端
 
-如果开发人员看到"您还没有被添加到您的组织"，他们的座位不包括 Claude Code 访问权限，需要在管理控制台中更新。
+如果开发人员看到"You haven't been added to your organization yet"，请确认您已按照您的[预配模式](https://support.claude.com/en/articles/13133195-set-up-jit-or-scim-provisioning)所要求的方式添加了他们，并且有可用的席位。
 
 ## 后续步骤
 

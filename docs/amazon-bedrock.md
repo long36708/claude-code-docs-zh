@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -601,7 +609,7 @@ Claude Code 将您的[CA 证书存储](https://code.claude.com/docs/zh-CN/networ
 
 在 v2.1.260 之前，Claude Code 仅在这些请求通过配置的代理时才将您的 CA 配置应用于这些请求，在直接连接上，它们仅信任运行时的默认证书存储。
 
-在 v2.1.261 之前，使用**使用我的环境中已有的凭证**选项的设置向导的模型检查后的凭证查找仍然仅信任运行时的默认证书存储。在 TLS 检查代理后面，其根证书仅在 OS 存储中，受影响的请求失败，显示 `unable to get local issuer certificate`，或向导将模型显示为 `unreachable`，而推理请求成功。更新到 v2.1.261 或更高版本。
+在 v2.1.261 之前，使用 **Use credentials already in my environment** 选项时，设置向导模型检查背后的凭据查找仍然仅信任运行时的默认证书存储。在根证书仅位于操作系统存储中的 TLS 检查代理之后，受影响的请求会失败并显示 `unable to get local issuer certificate`，或者向导会将模型显示为 `unreachable`，而推理请求却能成功。请更新到 v2.1.261 或更高版本。
 
 ### 区域问题
 

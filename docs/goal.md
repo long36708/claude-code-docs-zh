@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -105,10 +113,12 @@ Claude 打印 `Goal cleared:` 后跟条件以确认，或如果没有活跃的�
 
 ### 非交互式运行
 
-`/goal` 在[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)、[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中工作，并通过[远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)工作。使用 `-p` 设置目标会在单个调用中运行循环至完成：
+`/goal` 可在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)、[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中使用，也可通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 使用。
+
+要在单次调用中运行目标的循环，请像以下命令一样使用 `-p` 标志，该命令添加了[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，以便 Claude 可以编辑文件：
 
 ```bash theme={null}
-claude -p "/goal CHANGELOG.md has an entry for every PR merged this week"
+claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --permission-mode auto
 ```
 
 使用默认文本输出时，Claude 的最终回复会在循环结束时打印，因此运行许多轮次的目标可能看起来卡住了。添加 `--output-format stream-json --verbose` 以在循环运行时输出每条消息。

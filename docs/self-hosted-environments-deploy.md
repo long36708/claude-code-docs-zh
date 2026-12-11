@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1056,7 +1064,7 @@ claude self-hosted-runner doctor
 * **标志的组合**：[Anthropic git 代理](#use-the-anthropic-git-proxy) 需要 `--capacity 1`。此页面上的配方使用更高的容量，因此当您将代理添加到其中一个时降低它。
 * **服务的环境可以到达什么**：如果运行器手动启动并在您的监督程序下失败，请比较用户、主目录、`PATH` 和内存限制。`--configure-git` 和 Anthropic git 代理需要 `PATH` 上的 git 和可写的 `~/.gitconfig`。
 * **环境密钥**：如果您撤销了密钥或输入错误，运行器会打印一行包含 `RegisterRunner auth failed`。
-* **环境的 Activity 标签**：打开环境并选择 **Activity**。如果新运行器不断出现在那里，但没有拾取工作，您的监督程序正在重新启动运行器。
+* **环境的 Activity 标签**：在 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)上打开环境，选择 **Activity**，然后选择 **Runners** 视图。如果新运行器不断出现在那里，但没有拾取工作，您的监督程序正在重新启动运行器。
 
 如需在运行器主机上进行引导式诊断，请运行 [doctor 子命令](#troubleshooting)。
 
@@ -1096,6 +1104,70 @@ GET https://api.anthropic.com/v1/code/sessions/<session-id>/worker/events/stream
 #### 阻止会话再次尝试
 
 会话会将该消息保持为待处理状态，能够为该会话的所有者提供服务的运行器会再次拾取该会话。在您更改代理之前，该会话每次都会以相同的方式等待。要阻止这种情况，请在 claude.ai/code 中归档该会话。
+
+### 检查自动模式的服务器端审查是否到达您的会话
+
+要查看[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)是否到达您运行器上的会话，请运行一个测试会话并读取运行器的日志。运行器上和会话中均需要 Claude Code v2.1.341 或更高版本。
+
+如果没有该审查，处于自动模式的会话可能会停下来请求批准、操作被拒绝，或回退到[某些账户需要为其付费](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)的分类器请求。
+
+**1. 启动测试运行器**
+
+自行启动一个运行器，作为[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中唯一的运行器。按照您机群中运行器的方式进行设置。
+
+**2. 以自动模式启动会话**
+
+在 claude.ai/code 中，在该测试环境中启动一个会话，并在模式下拉菜单中选择 **Auto**。
+
+**3. 运行一个写入文件的命令**
+
+让 Claude 运行一个写入文件的 shell 命令，例如 `touch /tmp/auto-mode-check`。
+
+**4. 搜索运行器的日志**
+
+在运行器的 stdout 或 [`--log-file`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 文件中搜索 `auto mode server check`。要找到您会话的行，请从会话的 claude.ai/code URL 中获取 ID，并将其 `session_` 前缀替换为 `cse_`。
+
+如果该会话的每条匹配行都像本示例一样以 `on` 结尾，则表示会话报告该审查已到达：
+
+```text theme={null}
+[runner:session] <session-id> auto mode server check, as the session reports it: on
+```
+
+如果 Anthropic 尚未为您的 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话启用该审查，这些会话可能不经过审查，并显示 `off reason=anthropic` 或 `off reason=set_by_server`。
+
+`auto mode server check` 行的措辞可能在任何版本中发生变化。
+
+#### 如果 `auto mode server check` 行显示 `off`
+
+以 `off reason=<reason>` 结尾的行表示会话中至少有一个模型请求未经过该审查。
+
+当修复方法是移除某个变量时，请先在测试运行器上移除它。然后重新启动该运行器，并在新会话中再次测试。
+
+下表列出了针对每种原因应采取的操作：
+
+| 原因 | 应采取的操作 |
+| :- | :- |
+| `network_or_provider` | 让您的代理或网关[放行审查请求和结果](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。如果路径中没有代理或网关，请[报告问题](#report-an-issue)，以确认您的提供商和区域是否支持该审查。 |
+| `variable_off` | 如果您因为代理或网关而关闭了 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars)，请先让代理或网关[放行该审查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。然后在设置该变量的位置将其移除，例如您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)、运行器的环境变量或 [`env` 设置](https://code.claude.com/docs/zh-CN/settings-reference#env)。 |
+| `betas_off` | 一旦您的代理或网关接受 beta 功能，请在设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 的位置将其移除。如果未设置该变量，请[报告问题](#report-an-issue)。 |
+| `anthropic`、`set_by_server`、`rules_too_large` 或任何其他原因 | 如果 Anthropic 尚未为您的 Claude Tag 会话启用该审查，且其中一个会话显示 `anthropic` 或 `set_by_server`，请保持您的设置不变。否则，请稍后再次测试，如果该原因重复出现，请附上会话的 ID 报告问题。 |
+
+#### 如果运行器的日志中没有 `auto mode server check` 行
+
+如果运行器的日志中没有该会话的 `auto mode server check` 行，则测试结果不确定。要找出原因，请检查会话、您的代理或网关、您的包装脚本以及运行器的警告：
+
+1. 确认该会话在 Claude Code v2.1.341 或更高版本上以自动模式运行了该命令。
+
+2. 如果轮次在命令运行之前就失败了，请检查您的代理或网关是否拒绝请求该审查的模型请求。如果是，请让其[放行审查请求和结果](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。拒绝可能会使轮次失败，而运行器的日志中不会出现警告。
+
+3. 确认所有包装脚本都[保持文件描述符 3 附加](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)。
+
+4. 在运行器上次启动以来的日志中搜索以下 `[runner:warn]` 行，并按照其中打印的建议操作：
+
+   * **`auto mode's server-side safety check`**：请求该审查的某个模型请求失败，或返回时未经过该审查
+   * **`Claude Code started without`**：您的包装脚本或 [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command) 丢弃了运行器传递的某个变量或文件描述符，或启动了较旧的 Claude Code。此行可能出现在较早会话的 ID 下。
+
+5. 如果这些检查都未能找到原因，请[报告问题](#report-an-issue)并附上会话的 ID。
 
 ## 接下来
 

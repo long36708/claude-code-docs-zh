@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -51,7 +59,7 @@
 
 运行 `/mcp` 可查看您的服务器及其连接状态。服务器即使定义正确，也可能因以下几个常见原因而无法提供工具：
 
-* `.mcp.json` 中项目作用域的服务器需要一次性批准。如果您关闭了该提示，服务器将保持禁用状态。要再次看到该提示，请运行 `claude mcp reset-project-choices` 并重启 Claude Code。它会针对每个项目服务器再次询问。
+* `.mcp.json` 中项目作用域的服务器需要一次性批准。如果您关闭了该提示，服务器将保持禁用状态。要再次看到该提示，请运行 `claude mcp reset-project-choices` 并重启 Claude Code。
 * 启动失败的服务器在 `/mcp` 中会显示为失败。`command` 或 `args` 中的相对文件路径是常见原因，因为它们是相对于您启动 Claude Code 的目录解析的，而不是相对于 `.mcp.json` 所在的位置。
 * 显示为已连接但工具数量为零的服务器已成功启动，但没有返回工具列表。请从 `/mcp` 中选择 **Reconnect**。如果数量仍为零，请运行 `claude --debug=mcp`，并在 `~/.claude/debug/<session-id>.txt` 的调试日志中查看该服务器的 stderr 输出。
 

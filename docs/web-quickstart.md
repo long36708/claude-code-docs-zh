@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 > [!NOTE]
 >
-> 云端会话可在 Pro、Max、Ultra 和 Team 计划上使用，以及拥有高级席位或 Chat + Claude Code 席位的企业用户。
+> 云端会话可在 Pro、Max、Ultra 和 Team 计划上使用，也适用于拥有[包含 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)的 Enterprise 用户。
 
 云端会话在云基础设施上运行 Claude Code，默认由 Anthropic 管理。此快速入门从浏览器中的 [claude.ai/code](https://claude.ai/code) 启动一个会话。您也可以从 Claude 移动应用、Desktop 应用或终端使用 `claude --cloud` 启动一个会话。
 
@@ -229,13 +237,13 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 `/web-setup` 在 Claude Code CLI 内运行，而不是在您的 shell 中。首先启动 `claude`，然后在提示符处输入 `/web-setup`。
 
-如果 Claude Code 的命令菜单显示 `No commands match "/web-setup"`，或提交 `/web-setup` 返回 `Unknown command: /web-setup` 或提示其不可用，则该命令被隐藏是因为未满足某项要求。原因通常是您使用 API 密钥或第三方提供商而不是 claude.ai 订阅进行身份验证。运行 `/login` 以使用您的 claude.ai 账户登录。
+如果 Claude Code 的命令菜单显示 `No commands match "/web-setup"`，或提交 `/web-setup` 返回 `Unknown command: /web-setup` 或提示其不可用，则说明该命令已被隐藏。原因通常是您使用 API 密钥或第三方提供商进行了身份验证。请移除任何[优先级高于 `/login` 登录的凭据](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)，重启 Claude Code，然后运行 `/login` 并使用您的 claude.ai 账户登录。
 
 在 Team 和 Enterprise 套餐上，该命令默认被隐藏：[快速设置开关](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)处于关闭状态，直到所有者将其打开。在其关闭期间，请改为[从浏览器连接 GitHub](#connect-github)。
 
 该命令在另外两种情况下也被隐藏：
 
-* 管理员为您的组织禁用了云会话。在这种情况下，提交 `/web-setup` 返回 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，这种情况也返回 `Unknown command: /web-setup`。
+* 您组织的 `allow_remote_sessions` 策略处于关闭状态。在这种情况下，提交 `/web-setup` 返回 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，这种情况也返回 `Unknown command: /web-setup`。
 * 您的 Enterprise 组织启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)，或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)。任一情况都会使云会话不可用。
 
 ### 使用 `--cloud` 时出现 "Could not create a cloud environment" 或 "No cloud environment available"

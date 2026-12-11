@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -122,11 +130,11 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 >
 > 当您的资源没有该默认值对应的部署时，Claude Code 会切换到较旧的模型，或者请求失败。发生切换时会显示一条以 `Switched to <fallback> because <model> is not available` 开头的消息。创建 Azure 部署时，请选择特定的模型版本而不是"自动更新到最新版本"。
 
-设置模型变量以匹配您在第 1 步中创建的部署名称。
-
 如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Microsoft Foundry 上的 `opus` 别名会解析为 Opus 5.5。在 v2.1.332 之前，它解析为 Opus 4.6。
 
-将该变量设置为您所部署的 Opus 模型的 ID，例如 Opus 4.8：
+对于您[部署](#1-provision-microsoft-foundry-resource)的每个模型，将对应的变量（例如 Opus 模型对应 `ANTHROPIC_DEFAULT_OPUS_MODEL`）设置为部署名称。
+
+此示例使用以模型 ID 命名的部署：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'

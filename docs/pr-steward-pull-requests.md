@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -122,26 +130,26 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 2. 对于 **How much should Steward do on its own?**，选择 [**Customize**](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)
 3. 关闭您不希望 PR Steward 执行的每一项对应的开关。每个开关在您关闭之前都处于打开状态：
    * **Failing CI and merge conflicts**
-   * **Issues found by Code Review and other review bots**
-   * **Comments from human reviewers**
-     * **Reply to reviewers and resolve their threads**，需要打开 **Comments from human reviewers**
-   * **Include my draft PRs**
+   * **Findings from Code Review and other review bots**
+   * **Reviewer comments**
+     * **Reply and resolve threads**，需要打开 **Reviewer comments**
+   * **Include your draft PRs**
 
 选中 **Customize** 后，设置如下所示：
 
-![选中 Customize 后的 PR Steward 设置，显示针对失败的 CI 和合并冲突、审查机器人发现的问题、人工审查者评论、回复审查者以及草稿 PR 的开关，以及一个用于从基础分支更新的菜单。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-customize.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=fdcc3c276c5cfafe0bdc2a7bb3bc3bf6)
+![已选择“自定义”的 PR Steward 设置，显示了针对 CI 失败和合并冲突、审查机器人发现的问题、审查者评论、回复审查者以及草稿 PR 的开关，以及一个用于从基础分支更新的菜单。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/pr-steward-customize.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=fdcc3c276c5cfafe0bdc2a7bb3bc3bf6)
 
 > [!NOTE]
 >
 > **Customize** 还会改变 PR Steward 的启动时机：它会遵循每个仓库自身的设置。如果您之前选择的是 **Off** 或 **Only when tagged**，那么此后它可能会自行启动。
 
-要让 PR Steward 在 Owner 设置为包含草稿的仓库中处理您的草稿，请保持 **Include my draft PRs** 开关打开。在 Owner 设置为 **Manual** 的仓库中，当有人在草稿上请求它时，PR Steward 也会处理您的草稿。要在这两种情况下都阻止 PR Steward 在您的草稿上启动，请关闭该开关。
+要让 PR Steward 在 Owner 设置为包含草稿的仓库中处理您的草稿，请保持 **Include your draft PRs** 开关打开。在 Owner 设置为 **Manual** 的仓库中，当有人在草稿上请求它时，PR Steward 也会处理您的草稿。要在这两种情况下都阻止 PR Steward 在您的草稿上启动，请关闭该开关。
 
-当 **Failing CI and merge conflicts** 打开时，您还可以指定 PR Steward 何时将基础分支合并到您的分支。将 **Updating my branch from the base branch** 设置为 **Whenever my branch falls behind**、**Only when there is a conflict** 或 **Never, I update it myself**。
+当 **Failing CI and merge conflicts** 开关打开时，您还可以指定 PR Steward 何时将基础分支合并到您的分支。将 **Update your branch from the base** 设置为 **When it falls behind**、**Only on conflicts** 或 **Never**。
 
 ### 为您打开的每个 Pull Request 保存 PR Steward 指令
 
-要在您打开的每个 Pull Request 上向 PR Steward 提供相同的指令，请在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)。在 **My instructions for Steward** 下，输入最多 1,000 个字符。
+要在您打开的每个 Pull Request 上向 PR Steward 提供相同的指令，请在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)。在 **Instructions for Steward** 下，输入最多 1,000 个字符。
 
 以下指令要求 PR Steward 保持提交精简，并由您自己回复审查者：
 
@@ -188,7 +196,7 @@ PR Steward 还会读取仓库根目录中 `CLAUDE.md`、`.claude/CLAUDE.md`、`.
 
 您的设置、仓库的文件和您的评论可能会相互冲突。PR Steward 按以下方式解决：
 
-* **PR Steward 是否启动**：在 PR Steward 读取任何指令之前，会先检查[您选择的选项](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)和 [**Include my draft PRs**](#choose-what-pr-steward-works-on)
+* **PR Steward 是否启动**：在 PR Steward 读取任何指令之前，会先检查[您选择的选项](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)和 [**Include your draft PRs**](#choose-what-pr-steward-works-on)
 * **PR Steward 启动后做什么**：当您自己的设置与仓库的 [`.claude/skills/steward/SKILL.md`](#save-pr-steward-instructions-for-everyone-in-a-repository) 冲突时，以该文件为准。您在 Pull Request 上的评论会覆盖您自己在此处的设置，而要求 PR Steward 停止或暂缓的评论还会覆盖该文件
 
 ## 启动或停止 PR Steward

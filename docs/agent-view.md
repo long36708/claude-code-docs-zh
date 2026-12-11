@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -378,7 +386,7 @@ agent view 对会话进行分组，使需要输入的会话位于顶部，`Ready
 
 | 输入 | 效果 |
 | :- | :- |
-| `<agent-name> <prompt>` | 如果第一个单词与自定义 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) 名称匹配，该子代理将作为会话的主 Agent 运行，使用其 frontmatter 中的配置 |
+| `<agent-name> <prompt>` | 如果第一个单词与自定义 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) 名称匹配，该子代理将作为会话的主 Agent 运行 |
 | `@<agent-name>` | 在提示词中的任何位置提及自定义子代理，以将其作为主 Agent 运行 |
 | `@<repo>` | 提及一个仓库以在该处运行会话。请参阅 [分派到特定目录](#dispatch-to-a-specific-directory) 了解会列出哪些仓库 |
 | `/<command>` | 建议可作为提示词分派的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和 [命令](https://code.claude.com/docs/zh-CN/commands.md) |

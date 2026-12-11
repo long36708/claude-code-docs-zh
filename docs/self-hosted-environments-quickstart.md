@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -111,7 +119,7 @@ claude self-hosted-runner --environment-secret-file '/etc/claude/environment-sec
 
 **3. 验证运行器出现**
 
-返回[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)。您的环境状态在运行器启动后几秒内从 **No runners deployed** 更改为 **Healthy**；打开环境并选择 **Activity** 以查看运行器本身。如果您无权访问管理页面，上一步运行器日志中的 `Registered: runner_id=<runner-id>` 行可提供相同的信号。
+返回[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)。您的环境状态在运行器启动后几秒内从 **No runners deployed** 更改为 **Healthy**。要查看运行器本身，请打开环境的 **Activity** 选项卡并选择 **Runners** 视图。如果您无权访问管理页面，上一步运行器日志中的 `Registered: runner_id=<runner-id>` 行可提供相同的信号。
 
 **4. 将会话路由到环境**
 

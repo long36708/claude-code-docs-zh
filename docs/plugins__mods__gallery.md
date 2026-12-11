@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -363,7 +371,7 @@ Svg({
 
 ### `Image` 和 `Client`
 
-`Image` 和 `Client` 在此没有示例。`Image` 在终端中绘制 PNG 或原始像素。`Client` 是由您的另一个文件负责绘制的区域，用于动画和指针输入。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)列出了它们的 prop。
+`Image` 在终端和 Desktop 应用中绘制 PNG 或原始像素。`Client` 是由您的另一个文件负责绘制的区域，用于动画和指针输入。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)列出了它们的 prop。
 
 在以下终端中，`Image` 会绘制为图片：
 
@@ -377,7 +385,7 @@ Svg({
 * **tmux**：运行于 tmux 内、但未满足某项[在 tmux 中绘制的要求](#draw-an-image-inside-tmux)的会话。
 * **后台会话**：每个[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)，无论从哪个终端连接。
 * **iTerm2 未使用全屏渲染**：在 iTerm2 中，图片仅在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)下绘制，并且在 [`CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1` 时不会绘制。要看到图片，请在 Claude Code 输入框中运行 `/tui fullscreen`，并保持该变量未设置。
-* **iTerm2 或 tmux 中的文件路径来源**：在 iTerm2 中以及在 tmux 内，`source` 指定 `file` 的 `Image` 会显示 `alt` 文本而不是图片。如果您的 mod 有 iTerm2 或 tmux 用户，请在 `source.png` 或 `source.rgba` 中以 base64 形式传递图片，而不是在 `source.file` 中以路径形式传递。
+* **iTerm2、tmux 或 Desktop 应用中的文件路径来源**：在 `source.file` 中指定路径的 `Image` 会显示 `alt` 文本。要在这些环境中显示图片，请在 `source.png` 或 `source.rgba` 中以 base64 形式传递图片。
 
 如果您的 mod 的用户在能够绘制使用 Unicode 占位符的 kitty 图形协议图像的终端中看到了暗色文本，可以将 [`CLAUDE_CODE_FORCE_TERMINAL_IMAGES`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`。不应在以下情况下设置该变量：在 GNU screen 内、在低于 3.3 版本的 tmux 内、在 tmux 弹出窗口中，或在 tmux 的 `allow-passthrough` 关闭时。在这些情况下，用户看不到图片，并且 `alt` 文本的位置会显示一个方框。
 

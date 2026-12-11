@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,7 +14,7 @@
 
 > 比较哪些 Claude Code 功能可在各个 Anthropic 订阅套餐、Anthropic Console 以及 Amazon Bedrock 和 Google Cloud 等云提供商上使用。
 
-Claude Code CLI 和所有本地运行的功能在每个提供商上的工作方式完全相同。有关每个提供商的设置说明，请参阅[企业部署概述](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。要直接跳到您的提供商上缺少的功能，请参阅[按提供商汇总](#summary-by-provider)选项卡。
+Claude Code CLI 可在每个提供商上运行。有关每个提供商的设置说明，请参阅[企业部署概述](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。要直接跳到您的提供商上缺少的功能，请参阅[按提供商汇总](#summary-by-provider)选项卡。
 
 在下表中，✓ 表示可用，✗ 表示不可用，"See note"链接到脚注以获取部分支持。✓ 后面的限定符将可用性缩小到该子集，"Admin-enabled"表示该功能处于关闭状态，直到组织管理员将其打开。
 
@@ -302,7 +310,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > **部分支持：**
 >
-> * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过[托管设置](https://claude.com/docs/third-party/claude-desktop/configuration)或 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
+> * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
 > * [Web search](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型
 > * [Fast mode](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us` 和 `eu` 区域中的 Fable 5.2；如果 Agent Platform 拒绝快速模式，则使用标准速度
 > * [Auto mode](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
@@ -348,7 +356,6 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
-| Dispatch ([Desktop](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)) | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
@@ -361,7 +368,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | [Compliance API](https://platform.claude.com/docs/en/api/compliance) | ✗ | ✗ | ✗ | ✗ | ✓ |
 | [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) | ✗ | ✗ | ✗ | ✗ | ✓ <sup>[7](#fn7)</sup> |
 
-<sup>6</sup> 在 Enterprise 上，需要高级座位或 Chat + Claude Code 座位。请参阅[网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。\
+<sup>6</sup> 在 Enterprise 上，需要[包含 Claude Code 的座位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)。请参阅[在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。\
 
 <sup>7</sup> 不包含在标准 Enterprise 计划中。需要 Anthropic 为合格账户单独启用。请参阅 [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)。
 

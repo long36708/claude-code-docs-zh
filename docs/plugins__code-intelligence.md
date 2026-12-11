@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -16,7 +24,7 @@
 
 要开始使用，请在 [安装代码智能插件](#install-a-code-intelligence-plugin) 下的表格中找到您的语言。该表格中的插件来自 Anthropic 的 [官方插件市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)。
 
-如果您已经看到 **LSP 插件推荐** 对话框，请参阅 [接受或关闭推荐对话框](#accept-or-dismiss-the-recommendation-dialog) 了解每个选择的作用。
+如果您已经看到了 **LSP plugin recommendation** 对话框，请参阅[接受或关闭推荐对话框](#accept-or-dismiss-the-recommendation-dialog)，了解每个选项的作用。
 
 ## 安装代码智能插件
 
@@ -80,11 +88,11 @@ Claude 编辑服务器处理的文件后，对话仅显示 `Found N new diagnost
 
 ## 接受或关闭推荐对话框
 
-如果语言服务器二进制文件已在您的 `PATH` 上，但使用它的插件未安装，Claude Code 会在标题为 **LSP 插件推荐**的对话框中提供为您安装插件。
+如果某个语言服务器二进制文件已在您的 `PATH` 中，而使用它的插件尚未安装，Claude Code 会在标题为 **LSP plugin recommendation** 的对话框中提议为您安装该插件。
 
 ### 推荐对话框何时出现
 
-**LSP 插件推荐**对话框可能会在 Claude 编辑文件后出现。以下条件会影响该对话框是否出现以及它推荐哪个插件：
+**LSP plugin recommendation** 对话框可能会在 Claude 编辑文件后出现。以下条件会影响它是否出现以及推荐哪个插件：
 
 * **插件匹配文件**：您添加的市场之一或 Claude Code 为您注册的官方市场列出了该文件扩展名的代码智能插件，并且插件的二进制文件已安装。
 * **官方优先**：当多个市场为该扩展名提供插件时，对话框提供官方市场的插件。
@@ -92,21 +100,21 @@ Claude 编辑服务器处理的文件后，对话仅显示 `Found N new diagnost
 
 ### 响应推荐对话框
 
-**LSP 插件推荐**对话框命名插件并提供以下选择：
+**LSP plugin recommendation** 对话框会显示插件名称，并提供以下选项：
 
-* **是，安装**：Claude Code 为您的用户帐户安装插件。如果您看到 `restart to apply`，请启动新会话以加载语言服务器。
+* **Yes, install**：Claude Code 会为您的用户账户安装该插件。如果您看到 `restart to apply`，请启动一个新会话以加载语言服务器。
 * **Not now**：对话框关闭，稍后的会话可以再次提供该插件。按 **Esc** 也会执行相同操作。
-* **永不为此插件**：对话框停止为该插件出现。
-* **禁用所有 LSP 推荐**：对话框停止为每种语言出现。
+* **Never for this plugin**：该插件的对话框不再出现。
+* **Disable all LSP recommendations**：所有语言的对话框都不再出现。
 
-如果您不选择选项，Claude Code 会在 30 秒后关闭它，并将其计为忽略。计数在会话中保持。忽略五个对话框后，Claude Code 停止推荐插件，与您选择**禁用所有 LSP 推荐**相同。
+如果您没有选择任何选项，Claude Code 会在 30 秒后关闭对话框，并将其计为已忽略。该计数会跨会话保留。忽略五次对话框后，Claude Code 将停止推荐插件，效果等同于您选择了 **Disable all LSP recommendations**。
 
 ### 重新打开推荐
 
-**LSP 插件推荐**对话框在您选择**禁用所有 LSP 推荐**或忽略它五次后停止出现。
+在您选择 **Disable all LSP recommendations** 或忽略五次后，**LSP plugin recommendation** 对话框将不再出现。
 
 * **禁用或忽略五次**：要在任一情况下重新打开它，请从 `~/.claude.json`（Claude Code 自己的配置文件）中删除 `lspRecommendationDisabled` 和 `lspRecommendationIgnoredCount` 键。
-* **永不为此插件**：如果您选择了**永不为此插件**并希望再次提供该插件，请从同一文件中的 `lspRecommendationNeverPlugins` 列表中删除其 `name@marketplace` id。
+* **Never for this plugin**：如果您选择了 **Never for this plugin**，并希望再次推荐该插件，请从同一文件的 `lspRecommendationNeverPlugins` 列表中删除其 `name@marketplace` ID。
 
 ## 故障排除代码智能
 

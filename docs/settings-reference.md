@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -509,7 +517,9 @@ Team 或 Enterprise 计划的所有者可以通过[服务器托管设置](https:
 
 ### `maxEffortLevel`
 
-为会话可以使用的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)设置上限，较低的级别仍然可用。任何更高的级别都会改为以上限运行，包括来自 `/effort`、`/model` 选择器、`--effort`、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars)、skill 或子代理的 `effort` frontmatter 或模型自身默认值的级别。Claude Code 会在每个请求之前自行应用该上限，因此它在所有提供商上都有效，包括 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry。需要 Claude Code v2.1.267 或更高版本。
+为会话可以使用的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)设置上限，较低的级别仍然可用。需要 Claude Code v2.1.267 或更高版本。
+
+Claude Code 在客户端应用该上限，因此部分请求可能会以高于上限的级别运行。除这些请求外，在所有提供商上（包括 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry），请求更高级别时都会以上限运行。这涵盖来自 `/effort`、`/model` 选择器、`--effort`、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars)、skill 或子代理的 `effort` frontmatter 或模型自身默认值的级别。
 
 * **作用域**：[`Any file`](#scopes)。在托管设置中部署此项可对整个组织强制执行。当多个作用域设置了上限时，以最低的上限为准
 * **类型**：字符串，可以是 `"low"`、`"medium"`、`"high"`、`"xhigh"` 或 `"max"` 之一。值为 `"max"` 时不设上限
@@ -935,7 +945,7 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 
 ### `useAutoModeDuringPlan`
 
-选择 Claude Code 是否在计划模式下使用自动模式分类器审查 shell 命令。在默认值 `true` 下，当自动模式可用时，分类器会在规划期间审查每条命令，您不会看到提示，[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)除外。设置为 `false` 后，对于内置只读命令集之外的每条命令，您都会收到权限提示。在 `/config` 中显示为 **Use auto mode during plan**。
+选择 Claude Code 是否在计划模式下使用自动模式分类器审查 shell 命令。在 `/config` 中显示为 **Use auto mode during plan**。
 
 * **作用域**：[`User, local, or managed`](#scopes)。
   * 这些文件中任何一个或 `--settings` 中的 `false` 都会将其关闭，除非您使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 等选项排除了该用户或本地文件。忽略被排除的文件需要 Claude Code v2.1.314 或更高版本
@@ -1205,7 +1215,7 @@ Claude Code 自身的部分文件仍可写入，例如计划文件、[草稿区]
 
 * **问题和计划工具**：Claude Code 会省略 [`AskUserQuestion`](https://code.claude.com/docs/zh-CN/tools-reference#askuserquestion-tool-behavior)、`EnterPlanMode` 和 `ExitPlanMode`，因此处于计划模式的会话无法自行退出该模式。agent team 中的队友会保留 `EnterPlanMode` 和 `ExitPlanMode`
 * **MCP elicitation**：Claude Code 会取消 [elicitation 请求](https://code.claude.com/docs/zh-CN/mcp.md#respond-to-mcp-elicitation-requests)，除非有 [`Elicitation` hook](https://code.claude.com/docs/zh-CN/hooks#elicitation) 对其作出应答
-* **权限宿主**：Claude Code 不会询问您的 [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)或 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)。要通过代码批准调用，请通过 `PermissionRequest` hook 应答。某些调用会在询问任何 hook 之前就被拒绝，例如 `auto` 模式下未被任何 ask 规则覆盖的[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-path-removals-in-each-permission-mode)。
+* **权限宿主**：Claude Code 不会询问您的 [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)或 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)。要通过代码批准调用，请通过 `PermissionRequest` hook 应答。某些调用会在询问任何 hook 之前就被拒绝，例如 `auto` 模式下未被任何 ask 规则覆盖的 [`rm -rf ~`](https://code.claude.com/docs/zh-CN/permission-modes#critical-path-removals-in-each-permission-mode)。
 * **分类器计费通知**：在[关于计费分类器请求的通知](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)会打开对话框的情况下，Claude Code 不会显示该通知，并会拒绝需要这些请求的操作
 
 会话仍可能等待[工作区信任对话框](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)和[项目 MCP 服务器批准](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)。请在让会话无人值守地运行之前先应答这两项。
@@ -1472,7 +1482,7 @@ no approval surface in this session; permission request denied automatically
 }
 ```
 
-Claude Code 在操作系统沙箱边界强制执行这些列表，因此它们适用于沙箱化命令启动的每个子进程，例如 `kubectl`、`terraform` 或 `npm`。Claude Code 会将您的[权限规则](https://code.claude.com/docs/zh-CN/sandboxing.md#permission-rules)添加到相同的列表中：`Edit` 允许和拒绝规则添加到 `allowWrite` 和 `denyWrite`，`Read` 拒绝规则添加到 `denyRead`，`WebFetch(domain:...)` 允许和拒绝规则添加到 [`network`](#sandbox-network) 域名列表。
+Claude Code 在操作系统沙箱边界上强制执行这些列表，因此它们适用于沙箱命令启动的每个子进程，例如 `kubectl`、`terraform` 或 `npm`。Claude Code 会将您设置中的[权限规则](https://code.claude.com/docs/zh-CN/sandboxing.md#permission-rules)添加到相同的列表中：`Edit` 允许和拒绝规则添加到 `allowWrite` 和 `denyWrite`，`Read` 拒绝规则添加到 `denyRead`，`WebFetch(domain:...)` 允许和拒绝规则添加到 [`network`](#sandbox-network) 域名列表。
 
 除非有锁定适用，否则 Claude Code 会在会话加载的各设置文件之间合并这些列表。[`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) 将 `allowRead` 限制为来自托管设置的条目，[`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) 对允许的域名执行同样的限制。[仓库锁定](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)会排除来自仓库设置文件的条目。
 
@@ -1571,7 +1581,7 @@ Claude Code 会在会话加载的各设置作用域之间合并 `allowWrite` 条
 }
 ```
 
-Claude Code 会在会话加载的所有设置作用域之间合并条目，并添加来自您的 `Edit(...)` 拒绝权限规则的路径。
+Claude Code 会跨会话加载的每个设置作用域合并条目。
 
 ### `sandbox.filesystem.denyRead`
 
@@ -1591,7 +1601,7 @@ Claude Code 会在会话加载的所有设置作用域之间合并条目，并�
 }
 ```
 
-Claude Code 会在会话加载的所有设置作用域之间合并条目，并添加来自您的 `Read(...)` 拒绝权限规则的路径。当 [`filesystem.disabled`](#sandbox-filesystem-disabled) 为 `true` 时，Claude Code 不会强制执行这些条目。
+Claude Code 会跨会话加载的每个设置作用域合并条目。当 [`filesystem.disabled`](#sandbox-filesystem-disabled) 为 `true` 时，Claude Code 不会强制执行这些条目。
 
 ### `sandbox.filesystem.allowRead`
 
@@ -2116,7 +2126,7 @@ Claude Code 还会默认隐藏常见的凭据位置。[`preset`](#sandbox-creden
 }
 ```
 
-Claude Code 会在各设置作用域之间合并数组子键，因此除非适用[仓库锁定](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)，否则项目可以向您的用户列表添加域名。`WebFetch(domain:...)` 允许和拒绝[权限规则](https://code.claude.com/docs/zh-CN/sandboxing.md#permission-rules)也会添加到相同的允许和拒绝列表中。
+Claude Code 会跨设置作用域合并数组子键，因此除非有[仓库锁定](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)生效，否则项目可以向您的用户列表中添加域名。Claude Code 会将您设置中的 `WebFetch(domain:...)` 允许和拒绝[权限规则](https://code.claude.com/docs/zh-CN/sandboxing.md#permission-rules)添加到域名列表中。
 
 ### `sandbox.network.allowUnixSockets`
 
@@ -2204,6 +2214,8 @@ Claude Code 会在各设置作用域之间合并数组子键，因此除非适�
 
 为沙箱化命令的出站流量预先允许域名，使沙箱不再为它们提示。`*.example.com` 等通配符匹配子域名，可选的 `:port` 后缀将条目限制为一个端口；不带端口的条目匹配所有端口。
 
+不带通配符的域名条目仅匹配其指定的确切主机，因此 `bitbucket.org` 不匹配 Bitbucket Cloud 的 SSH 主机 `ssh.bitbucket.org`。
+
 * **作用域**：[`Any file`](#scopes)，[对项目设置和本地设置有限制](https://code.claude.com/docs/zh-CN/sandboxing.md#repository-settings-under-an-admin-required-sandbox)。设置了 [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) 时仅限托管设置。
 * **类型**：字符串数组，每项是一个域名、通配符模式或 IP 字面量，可带可选的 `:port` 后缀
 * **默认值**：未设置，因此由您的权限模式决定[每个新主机的处理方式](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)
@@ -2224,7 +2236,7 @@ IPv6 字面量请用方括号括起，可带可选端口：`"[::1]"` 允许所�
 
 ### `sandbox.network.deniedDomains`
 
-阻止沙箱化命令出站流量访问某些域名，使用与 [`allowedDomains`](#sandbox-network-alloweddomains) 相同的通配符、端口和 IPv6 语法。即使某个 `allowedDomains` 条目也匹配被拒绝的域名，该域名仍保持阻止。
+阻止沙箱化命令的出站流量访问指定域名，使用与 [`allowedDomains`](#sandbox-network-alloweddomains) 相同的通配符、端口和 IPv6 语法。即使某个 `allowedDomains` 条目也匹配被拒绝的域名，该域名仍保持被阻止。不带通配符的域名条目仅阻止其指定的确切主机，因此 `bitbucket.org` 不会阻止 Bitbucket Cloud 的 SSH 主机 `ssh.bitbucket.org`。要同时阻止两者及其他所有子域名，请列出 `bitbucket.org` 和 `*.bitbucket.org`。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：字符串数组，每项是一个域名、通配符模式或 IP 字面量，可带可选的 `:port` 后缀
@@ -2500,7 +2512,9 @@ Claude Code 仅对沙箱化命令强制执行此设置；`WebFetch` 等进程内
 #### `env` 值如何与您的 shell 交互
 
 * 此处的值会覆盖您在 shell 中导出的同名变量；当多个设置文件设置了同一变量时，以[优先级最高](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)的为准。[Claude Code 在 `env` 中忽略的变量](#variables-claude-code-ignores-in-env)列出了例外情况。
-* 当 Claude Desktop 应用或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)运行器启动会话时，改为以它所构建的启动环境优先。对于该环境已设置的变量，Claude Code 会忽略设置文件中的 `env` 值。[调试日志](https://code.claude.com/docs/zh-CN/debug-your-config.md)可以显示被忽略的变量名称。
+* 当 Claude Desktop 应用或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)运行器启动会话时，改为以它所构建的启动环境优先。对于该环境已设置的大多数变量，Claude Code 会忽略设置文件中的 `env` 值。[调试日志](https://code.claude.com/docs/zh-CN/debug-your-config.md)可以显示被忽略的变量名称。
+
+  来自[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的托管设置会针对部分 TLS 信任变量（例如 `CLAUDE_CODE_CERT_STORE`、`NODE_EXTRA_CA_CERTS` 和 `NODE_TLS_REJECT_UNAUTHORIZED`）覆盖本地 Code 标签页会话的启动环境。需要 Claude Code v2.1.314 或更高版本。
 * 要取消 shell 中的导出，请将该变量设置为 `""`。在选择提供商时，Claude Code 将空值视为未设置，而子进程会继承该空值。
 * 在此处设置的 `NO_COLOR` 和 `FORCE_COLOR` 仅作用于子进程。要更改 Claude Code 自身的界面颜色，请在启动 `claude` 之前在 shell 中设置它们。
 * 此处的值以明文形式保存在设置文件中，并会传递给 Claude Code 启动的每个子进程。对于会轮换的 OTLP bearer 令牌，请使用 [`otelHeadersHelper`](#otelheadershelper)；对于 API 凭据，请使用 [`apiKeyHelper`](#apikeyhelper)。
@@ -4537,7 +4551,7 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 将用户可以添加的 MCP 服务器加入允许列表。无论服务器在何处定义，Claude Code 都会阻止任何与条目不匹配的服务器，包括插件服务器、用户通过 `--mcp-config` 传入的服务器以及来自 claude.ai 的服务器。有关它不会阻止的服务器，请参阅[跳过允许列表检查的服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#servers-that-skip-the-allowlist-check)。
 
-[某些服务器会跳过允许列表检查](https://code.claude.com/docs/zh-CN/managed-mcp.md#servers-that-skip-the-allowlist-check)，例如 [`managedMcpServers`](#managedmcpservers) 条目。在 v2.1.268 或更高版本中，[Claude Tag](https://code.claude.com/docs/zh-CN/claude-tag.md) 会话的 Slack 工具同样会跳过允许列表检查。托管设置或用户设置中的拒绝列表条目仍然对这些服务器适用。进程内的 `type: "sdk"` 服务器不受这两个列表限制。
+[某些服务器会跳过允许列表检查](https://code.claude.com/docs/zh-CN/managed-mcp.md#servers-that-skip-the-allowlist-check)，例如 [`managedMcpServers`](#managedmcpservers) 条目。在 v2.1.268 或更高版本中，[Claude Tag](https://code.claude.com/docs/zh-CN/claude-tag.md) 会话的 Slack 工具同样会跳过允许列表检查。托管设置或用户设置中匹配的拒绝列表条目仍会阻止 `managedMcpServers` 条目或这些 Slack 工具。
 
 * **作用域**：[`Any file`](#scopes)。对于用户添加的服务器，除非设置了 [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly)，否则所有文件中的条目会合并为一个允许列表。如需防止用户添加条目，请在托管设置中同时部署这两个键。
 * **类型**：对象数组，每个对象恰好包含一个键。使用 `serverName`（仅限字母、数字、连字符和下划线的字符串）；`serverCommand`（由命令及其参数组成的数组，需完全匹配）；或 `serverUrl`（带 `*` 通配符的 URL 模式）
@@ -4580,7 +4594,7 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 ### `deniedMcpServers`
 
-阻止特定的 MCP 服务器。托管设置或用户设置中的条目会阻止匹配的服务器，无论其在何处定义，但进程内的 `type: "sdk"` 服务器除外。该条目可以阻止来自 `managed-mcp.json` 或 [`managedMcpServers`](#managedmcpservers) 的服务器，以及 [Claude Code 自行获取](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)的 claude.ai 连接器。
+阻止特定的 MCP 服务器。托管设置或用户设置中的条目会阻止 Claude Code [自行加载](https://code.claude.com/docs/zh-CN/managed-mcp.md#how-a-server-is-evaluated)的匹配服务器。该条目可以阻止来自 `managed-mcp.json` 或 [`managedMcpServers`](#managedmcpservers) 的服务器，以及 [Claude Code 自行获取](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)的 claude.ai 连接器。
 
 * **作用域**：[`Any file`](#scopes)。对于用户添加的服务器，所有文件中的条目会合并为一个拒绝列表。将条目部署在托管设置中即可强制执行。
 * **类型**：对象数组，每个对象恰好包含[一个键](https://code.claude.com/docs/zh-CN/managed-mcp.md#match-servers-by-url-command-or-name)：`serverName`、`serverCommand` 或 `serverUrl`。拒绝列表中的 `serverName` 条目也接受 claude.ai 连接器的显示名称，例如 `"claude.ai Slack"`
@@ -5474,7 +5488,7 @@ Claude Code 会缓存这些标头，并在以下情况下为请求重新运行�
 
 所有第一方登录路径都会应用此限制，包括 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)、Agent SDK、`claude setup-token` 和 `/install-github-app`，但终端的交互式登录界面除外（通过 `/login` 或首次运行引导进入），该界面可以预先选择登录方式，但不会强制执行。在 v2.1.212 之前，只有终端登录会应用此限制。有关各登录路径、环境凭据和第三方提供商的处理方式，请参阅[将登录限制为您的组织](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)。
 
-当机器上的托管来源设置了 `"gateway"` 时，Claude Code 不会使用遗留的登录、API 密钥或 `apiKeyHelper` 凭据。有关每种情况产生的消息，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。如果您通过 `CLAUDE_CODE_USE_BEDROCK` 或类似的环境变量选择了云提供商，则该会话不需要网关登录。在 v2.1.261 之前，Claude Code 会在这些机器上使用遗留的登录。
+当机器上的托管来源设置了 `"gateway"` 时，Claude Code 不会将遗留的登录、API 密钥或 `apiKeyHelper` 凭据视为有效登录。有关每种情况产生的消息，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。如果您通过 `CLAUDE_CODE_USE_BEDROCK` 或类似的环境变量选择了云提供商，则该会话不需要网关登录。在 v2.1.261 之前，Claude Code 会在这些机器上使用遗留的登录。
 
 ### `forceLoginGatewayUrl`
 

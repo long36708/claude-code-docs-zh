@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -233,7 +241,7 @@ API 组织通过[工作区](https://platform.claude.com/docs/en/build-with-claud
 开发者通常会向管理员咨询限制问题，因此了解他们触及的是哪种上限会很有帮助。以下几种情况含义各不相同：
 
 * **"You've hit your session limit"或"You've hit your weekly limit"**：订阅套餐中基于席位的用量窗口，由所有模型共享，因此开发者无法通过 `/model` 切换模型来恢复访问。该消息会显示窗口的重置时间。在出现特定于模型的"You've hit your Opus limit"或"You've hit your Sonnet limit"消息后，使用 `/model` 切换到该系列以外的模型确实可以让开发者继续工作。请参阅[用量限制错误](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)。在此期间开发者可以：
-  * 如果您已启用[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，运行 `/usage-credits` 申请超出额度的用量。
+  * 运行 [`/usage-credits`](#add-usage-credits-to-your-subscription) 以管理或申请使用额度。
   * 在 Claude Code v2.1.234 或更高版本中，[等待重置后自动继续被中断的任务](https://code.claude.com/docs/zh-CN/interactive-mode.md#wait-for-a-usage-limit-to-reset)；该部分列出了 Claude Code 何时会自行开始等待，以及开发者何时需要从 `/rate-limit-options` 中选择等待。要为您的所有设备控制 Claude Code 是否自行开始该等待，请在[托管设置](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)中设置 [`autoContinueAtUsageLimit`](https://code.claude.com/docs/zh-CN/settings-reference#autocontinueatusagelimit)。
 * **"You've hit your individual spend limit"、"org's monthly spend limit"或"team's shared budget"**：开发者的请求本应计入使用额度，而这些额度已达到您设置的支出限制。要让开发者继续使用，请前往 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 并提高消息中提到的限制。如果消息中还指明了套餐重置时间，开发者也可以等到那时。各种变体请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-monthly-spend-limit)。
 * **来自 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 的支出限制消息**：开发者超出了您在自托管网关上设置的支出上限。网关会阻止其请求，直到您提高上限；如果上限高于 \$0，也会在上限重置后解除阻止。有关上限、重置计划以及开发者看到的消息，请参阅[网关支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)。

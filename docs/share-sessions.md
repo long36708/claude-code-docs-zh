@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -26,7 +34,7 @@
 
 您的显示名称会出现在共享的会话中。如果您使用 Max、Ultra 或 Pro 计划，可以[将其隐藏](#share-from-a-max-or-pro-account)。
 
-接收者的视图不会实时更新。当他们重新加载页面或再次打开链接时，会看到您共享之后添加到会话中的消息，直到您[停止共享](#stop-sharing-a-session)为止。
+接收者还会看到您共享之后添加到会话中的消息，直到您[停止共享](#stop-sharing-a-session)为止。
 
 ### 接收者在 Remote Control 会话中可以看到的内容
 

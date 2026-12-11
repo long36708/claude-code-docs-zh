@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -211,7 +219,6 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 > 会话不受限于单一使用入口。当您的上下文改变时，在它们之间移动工作：
 >
 > * 离开办公桌，使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从您的手机或任何浏览器继续工作
-> * 从您的手机向 [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 发送任务，并打开它创建的 Desktop 会话
 > * 在[网页](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)或 [Claude 移动应用](https://code.claude.com/docs/zh-CN/mobile.md)上启动长时间运行的任务，然后使用 `claude --teleport` 将其拉入您的终端。Teleport 需要 claude.ai 订阅。
 > * 运行 `/desktop` 在 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)中继续您当前的终端会话，您可以在其中以可视化方式审查 diff。该命令需要 claude.ai 订阅和[受支持的平台](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。
 > * 在 Team 和 Enterprise 套餐中从团队聊天路由任务：在 [Slack](https://claude.com/docs/claude-tag/overview) 中提及 `@Claude` 并附上错误报告，即可获得 Pull Request

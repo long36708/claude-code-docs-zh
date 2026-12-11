@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -745,12 +753,12 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 | `sandbox.filesystem.allowRead` | 重新允许读取 `denyRead` 区域内的特定路径或[默认隐藏](#credentials-hidden-by-default)的位置 |
 | [`sandbox.filesystem.disabled`](#disable-filesystem-isolation) | 完全关闭文件系统层，同时保持网络隔离 |
 | `Edit` 允许规则 | 授予对特定路径的写入访问权限，与 `sandbox.filesystem.allowWrite` 的方式相同 |
-| `Read` 和 `Edit` 拒绝规则 | 阻止访问特定文件或目录 |
+| `Read` 和 `Edit` 拒绝规则 | 将路径分别添加到 `denyRead` 和 `denyWrite` 列表中 |
 | `WebFetch(domain:...)` 允许和拒绝规则 | 控制域访问 |
 | 沙箱 `allowedDomains` | 为沙箱中运行的命令预先允许域 |
 | 沙箱 `deniedDomains` | 阻止特定域，即使更广泛的 `allowedDomains` 通配符本来会允许它们 |
 
-来自沙箱设置和权限规则的路径和域被合并到最终的沙箱配置中。
+Claude Code 会将来自沙箱设置的路径和域，以及来自您的 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow) 和 [`permissions.deny`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-deny) 设置中这些规则的路径和域，合并到最终的沙箱配置中。
 
 [claude-code 存储库的示例目录](https://github.com/anthropics/claude-code/tree/main/examples/settings)包含常见部署场景的启动设置配置，包括沙箱特定的示例。使用这些作为起点，并根据您的需求进行调整。
 
@@ -1036,7 +1044,7 @@ Claude Code 会忽略在其他任何位置设置的端口。在 v2.1.285 之前�
 
 在 Linux 和 WSL2 上，如果连接失败，请检查以下几点：
 
-* **主机在端口 22 上被允许**：不带端口的 `allowedDomains` 条目（例如 `"git.example.com"`）即可涵盖
+* **主机在端口 22 上被允许**：不带端口的 `allowedDomains` 条目（例如 `"git.example.com"`）即可涵盖。如果您的 Bitbucket Cloud 远程仓库使用 `ssh.bitbucket.org`，也请添加该主机，因为 `bitbucket.org` 的条目并不涵盖它。
 * **您的企业代理允许端口 22**：如果您的网络需要上游代理，连接也会经过该代理
 * **密钥可以作为文件读取**：沙箱可能会阻止 `ssh-agent` 套接字，而 `~/.ssh` [默认处于隐藏状态](#credentials-hidden-by-default)，其公开文件除外。要让 Git 使用密钥文件，请将该文件（如果您使用 `~/.ssh/config`，也包括它）添加到用户设置中的 `filesystem.allowRead`。这样任何沙箱化命令都可以读取该密钥。如果您的组织[将 `allowRead` 限制为托管设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly)，请联系您的管理员。
 

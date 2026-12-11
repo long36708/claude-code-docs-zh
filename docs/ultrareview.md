@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -22,17 +30,15 @@ Ultrareview 需要使用 claude.ai 账户进行身份验证，因为它在 Anthr
 
 ## 从 CLI 运行 ultrareview
 
-在任意 git 仓库中启动审查：
+要审查当前分支与默认分支之间的 diff（包括未提交和已暂存的更改），请在任意 git 仓库中运行以下命令：
 
 ```text theme={null}
 /code-review ultra
 ```
 
-不带参数时，ultrareview 会审查当前分支与默认分支之间的 diff，包括未提交和已暂存的更改。
-
 对于分支审查，Claude Code 会打包仓库状态并将其上传到云端沙箱，遵循[将本地仓库上传到云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github)的规则。这些规则涵盖大小限制、检出要求，以及名称类似凭据或密钥的文件（例如 `.env` 和 `*.tfvars` 文件）中未提交的更改会如何处理。当您[审查 Pull Request](#review-a-pull-request) 时，Claude Code 不会从您的计算机上传任何内容。
 
-启动之前，Claude Code 会显示一个确认对话框，其中包含审查范围、您剩余的免费运行次数以及预估费用；对于分支审查，范围还包括文件数和行数。确认后，审查会在后台继续进行，您可以继续使用当前会话。
+在交互式终端会话中，Claude Code 会在启动之前显示一个确认对话框，其中包含审查范围以及您剩余的免费运行次数或预估费用。对于分支审查，范围还包括文件数和行数。确认后，审查会在后台继续进行，您可以继续使用当前会话。
 
 该命令仅在您使用 `/code-review ultra` 调用时运行；Claude 不会自行启动 ultrareview。
 
@@ -123,7 +129,7 @@ Ultrareview 是一项高级功能，按使用额度而不是您计划的包含�
 | Ultra | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
 
 * **免费运行**：Pro、Max 和 Ultra 的三次运行是每个账户的一次性分配，不会刷新。
-* **每次审查的成本**：使用完免费运行后，通常花费 \$5 到 \$25 的使用额度，具体取决于更改的大小，与启动对话框在每次运行前显示的估计相匹配。
+* **每次审查的成本**：使用完免费运行后，通常花费 \$5 到 \$25 的使用额度，具体取决于更改的大小，与启动对话框显示的估计相匹配。
 * **何时计数一次运行**：一旦云会话启动。您提前停止或未能完成的审查仍然会使用一次免费运行；付费审查仅对运行的部分计费。
 
 由于 ultrareview 在免费运行之外始终按使用额度计费，您的账户或组织必须在启动付费审查之前启用使用额度。如果未启用使用额度，Claude Code 会阻止启动。如果您可以管理您账户的计费，Claude Code 会将您链接到计费设置，您可以在那里启用使用额度。

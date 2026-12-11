@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -537,7 +545,7 @@ class ClaudeSDKClient:
 | `get_mcp_status()` | 获取所有配置的 MCP 服务器的状态。返回 [`McpStatusResponse`](#mcpstatusresponse) |
 | `get_context_usage()` | 获取按类别、skill 和工具划分的上下文窗口使用情况明细。其中包含 `/context` 在交互式会话中显示的数据。返回 [`ContextUsageResponse`](#contextusageresponse)。为了计算明细，Claude Code 会发出几个不出现在消息流中的令牌计数 API 请求；见[这些请求如何处理](#contextusageresponse) |
 | `reconnect_mcp_server(server_name)` | 重试连接到失败或断开连接的 MCP 服务器 |
-| `toggle_mcp_server(server_name, enabled)` | 在会话中启用或禁用 MCP 服务器。禁用会移除其工具 |
+| `toggle_mcp_server(server_name, enabled)` | 在会话中启用或禁用 MCP 服务器。禁用 stdio、SSE 或 HTTP 服务器会移除其工具，并[为项目保存您的选择](https://code.claude.com/docs/zh-CN/mcp.md#disable-a-server-without-removing-it) |
 | `stop_task(task_id)` | 停止运行的后台任务。一个状态为 `"stopped"` 的 [`TaskNotificationMessage`](#tasknotificationmessage) 随后在消息流中出现 |
 | `get_server_info()` | 获取服务器的初始化信息，包括可用命令和输出样式 |
 | `disconnect()` | 从 Claude 断开连接 |
@@ -572,17 +580,17 @@ from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, Resul
 
 async def main():
     async with ClaudeSDKClient() as client:
-        # First question
+        # 第一个问题
         await client.query("What's the capital of France?")
 
-        # Process response
+        # 处理响应
         async for message in client.receive_response():
             if isinstance(message, AssistantMessage):
                 for block in message.content:
                     if isinstance(block, TextBlock):
                         print(f"Claude: {block.text}")
 
-        # Follow-up question - the session retains the previous context
+        # 后续问题 - 会话保留之前的上下文
         await client.query("What's the population of that city?")
 
         async for message in client.receive_response():
@@ -591,7 +599,7 @@ async def main():
                     if isinstance(block, TextBlock):
                         print(f"Claude: {block.text}")
 
-        # Another follow-up - still in the same conversation
+        # 另一个后续问题 - 仍在同一对话中
         await client.query("What are some famous landmarks there?")
 
         async for message in client.receive_response():
@@ -628,14 +636,14 @@ async def message_stream():
 
 async def main():
     async with ClaudeSDKClient() as client:
-        # Stream input to Claude
+        # 将输入流式传输给 Claude
         await client.query(message_stream())
 
-        # Process response
+        # 处理响应
         async for message in client.receive_response():
             print(message)
 
-        # Follow-up in same session
+        # 在同一会话中继续提问
         await client.query("Should we be concerned about these readings?")
 
         async for message in client.receive_response():
@@ -656,27 +664,27 @@ async def interruptible_task():
     options = ClaudeAgentOptions(allowed_tools=["Bash"], permission_mode="acceptEdits")
 
     async with ClaudeSDKClient(options=options) as client:
-        # Start a long-running task
+        # 启动一个长时间运行的任务
         await client.query("Count from 1 to 100 slowly, using the bash sleep command")
 
-        # Let it run for a bit
+        # 让它运行一会儿
         await asyncio.sleep(2)
 
-        # Interrupt the task
+        # 中断任务
         await client.interrupt()
         print("Task interrupted!")
 
-        # Drain the interrupted task's messages (including its ResultMessage)
+        # 清空被中断任务的消息（包括其 ResultMessage）
         async for message in client.receive_response():
             if isinstance(message, ResultMessage):
                 print(f"Interrupted task: terminal_reason={message.terminal_reason!r}")
-                # terminal_reason is "aborted_streaming" or "aborted_tools"
-                # for interrupted turns
+                # 对于被中断的轮次，terminal_reason 为
+                # "aborted_streaming" 或 "aborted_tools"
 
-        # Send a new command
+        # 发送新命令
         await client.query("Just say hello instead")
 
-        # Now receive the new response
+        # 现在接收新的响应
         async for message in client.receive_response():
             if isinstance(message, ResultMessage) and message.subtype == "success":
                 print(f"New result: {message.result}")
@@ -3629,8 +3637,8 @@ async def main():
         ):
             print(message)
     except Exception as error:
-        # query() raises, for example, when failIfUnavailable is set
-        # and the sandbox can't start.
+        # 例如，当设置了 failIfUnavailable
+        # 且沙箱无法启动时，query() 会引发异常。
         print(f"Session ended with an error: {error}")
 
 
@@ -3663,9 +3671,9 @@ class SandboxNetworkConfig(TypedDict, total=False):
 | `allowedDomains` | `list[str]` | `[]` | 沙箱化进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)访问的域名 |
 | `deniedDomains` | `list[str]` | `[]` | 沙箱化进程无法访问的域名。优先于 `allowedDomains` |
 | `allowManagedDomainsOnly` | `bool` | `False` | 仅限托管设置：在托管设置中设置时，忽略来自非托管设置源的 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则。通过 SDK 选项设置时无效 |
-| `allowUnixSockets` | `list[str]` | `[]` | 仅限 macOS：进程可以访问的 Unix socket 路径，例如 Docker socket。在 Linux 上被忽略 |
+| `allowUnixSockets` | `list[str]` | `[]` | 仅限 macOS：进程可以访问的 Unix socket 路径，例如 Docker socket |
 | `allowAllUnixSockets` | `bool` | `False` | 允许访问所有 Unix sockets，在 Linux 上还允许访问 VM sockets（`AF_VSOCK`） |
-| `allowLocalBinding` | `bool` | `False` | 允许进程绑定到本地端口（例如开发服务器） |
+| `allowLocalBinding` | `bool` | `False` | 在 macOS 上，允许开发服务器等进程监听端口并连接到 localhost |
 | `allowMachLookup` | `list[str]` | `[]` | 仅限 macOS：允许的 XPC/Mach 服务名称。支持尾部通配符 |
 | `httpProxyPort` | `int` | `None` | 网络请求的 HTTP 代理端口 |
 | `socksProxyPort` | `int` | `None` | 网络请求的 SOCKS 代理端口 |
@@ -3703,7 +3711,7 @@ from claude_agent_sdk import (
 
 
 def is_command_authorized(command: str | None) -> bool:
-    # Replace with your own authorization logic
+    # 替换为您自己的授权逻辑
     return False
 
 
@@ -3711,9 +3719,9 @@ def is_command_authorized(command: str | None) -> bool:
 async def can_use_tool(
     tool: str, input: dict, context: ToolPermissionContext
 ) -> PermissionResultAllow | PermissionResultDeny:
-    # Check if the model is requesting to bypass the sandbox
+    # 检查模型是否请求绕过沙箱
     if tool == "Bash" and input.get("dangerouslyDisableSandbox"):
-        # The model is requesting to run this command outside the sandbox
+        # 模型正在请求在沙箱外运行此命令
         print(f"Unsandboxed command requested: {input.get('command')}")
 
         if is_command_authorized(input.get("command")):
@@ -3724,7 +3732,7 @@ async def can_use_tool(
     return PermissionResultAllow()
 
 
-# Required: dummy hook keeps the stream open for can_use_tool
+# 必需：dummy hook 为 can_use_tool 保持流处于打开状态
 async def dummy_hook(input_data, tool_use_id, context):
     return {"continue_": True}
 
@@ -3742,7 +3750,7 @@ async def main():
         options=ClaudeAgentOptions(
             sandbox={
                 "enabled": True,
-                "allowUnsandboxedCommands": True,  # Model can request unsandboxed execution
+                "allowUnsandboxedCommands": True,  # 模型可以请求在沙箱外执行
             },
             permission_mode="default",
             can_use_tool=can_use_tool,

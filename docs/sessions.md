@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 [会话](https://code.claude.com/docs/zh-CN/glossary.md#session)是与项目目录关联的已保存对话。Claude Code 在您工作时将其本地存储，因此您可以从中断处恢复、分支以尝试不同的方法，或在任务之间切换。
 
-[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)、[claude.ai/code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#resume-past-conversations)各自维护自己的会话列表，桌面应用还可以[恢复 CLI 会话](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。本页涵盖 CLI。
+VS Code 扩展[与 CLI 共享对话历史记录](https://code.claude.com/docs/zh-CN/vs-code-settings.md#continue-a-conversation-in-the-cli)，[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)可以[恢复 CLI 会话](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。本页涵盖 CLI。有关云端会话，请参阅[在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 
 ## 恢复会话
 

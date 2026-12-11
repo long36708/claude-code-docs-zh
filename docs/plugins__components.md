@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -243,7 +251,7 @@ Review the changed files. Report style problems first, then missing tests.
 
 要在插件中包含说明，将其写成 skill。Claude Code 不会在插件根目录加载 `CLAUDE.md`，`claude plugin validate` 会警告 `CLAUDE.md at the plugin root is not loaded as project context`。
 
-如果规则必须每次都成立，例如 [阻止编辑受保护的文件](https://code.claude.com/docs/zh-CN/hooks-guide.md#block-edits-to-protected-files)，将其添加到插件作为 [hook](#hooks) 而不是 skill。要在两者之间选择，参见 [比较相似功能](https://code.claude.com/docs/zh-CN/features-overview.md#compare-similar-features) 下的 Hook vs Skill 标签页。
+如果规则必须每次都成立，例如 [阻止编辑受保护的文件](https://code.claude.com/docs/zh-CN/hooks-guide.md#block-edits-to-protected-files)，请将其作为 [hook](#hooks) 添加到插件中。要在 hook 和 skill 之间选择，参见 [比较相似功能](https://code.claude.com/docs/zh-CN/features-overview.md#compare-similar-features) 下的 Hook vs Skill 标签页。如果您还发布了 MCP 服务器，参见 [在插件 skill 和 MCP skill 之间选择](https://code.claude.com/docs/zh-CN/mcp.md#choose-between-plugin-skills-and-mcp-skills) 来决定每个 skill 放在哪里。
 
 对于 frontmatter 字段和支持文件，参见 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。
 

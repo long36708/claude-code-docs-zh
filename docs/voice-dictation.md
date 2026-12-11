@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -92,7 +100,7 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 * **三个单词或以上**：Claude Code 自动提交提示词。
 * **少于三个单词**：听写文本被插入但不提交，因此意外点击不会发送一个杂散的单词。
 
-三个单词的阈值计算不使用空格书写的语言中的单词。日语、中文和泰语转录计算单个单词，所以它们在点击模式和带有 `autoSubmit` 的保持模式下自动提交。
+三个单词的阈值同样会计算日语听写文本中的单个单词。
 
 在 [shell 模式](https://code.claude.com/docs/zh-CN/interactive-mode.md#shell-mode-with-prefix)下，无论是在点击模式下还是开启了 `autoSubmit` 设置时，Claude Code 都会插入听写文本并等待您按 `Enter`。需要 Claude Code v2.1.333 或更高版本。
 

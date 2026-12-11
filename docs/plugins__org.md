@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -171,6 +179,8 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 * **claude.ai 管理控制台**：Claude Code 在[读取服务器托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的会话中执行两个列表。当您组织中的任何人在 claude.ai 上从 git 仓库添加市场，或从 Desktop 应用中 Code 选项卡之外的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 会检查它们。
 
   这涵盖成员为自己的账户添加的市场，以及为整个组织添加的市场。claude.ai 拒绝允许列表不接纳或阻止列表指名的仓库。它不会重新检查在您设置列表之前在任一位置添加的市场，也不检查上传的插件。
+
+  如果您[为不同组提供不同的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)，claude.ai 会根据兜底配置 **Everyone else** 中的允许列表检查为整个组织添加的市场。
 * **托管设置文件、OS 级策略或其他托管源**：Claude Code 在读取该源的地方执行两个列表。claude.ai 不读取它。
 
 当设置了任何允许列表，或阻止列表命名除[`skills-dir`](#blocklist-with-blockedmarketplaces)之外的任何源时，Claude Code 找不到的市场的插件不加载。`/plugin` 为其显示策略错误而不是未找到错误。常见情况是市场的陈旧 `enabledPlugins` 条目，没有人注册。

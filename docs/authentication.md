@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,7 +35,7 @@ Claude Code 支持多种身份验证方法，具体取决于您的设置。个�
 * **Claude for Teams 或 Enterprise**：使用团队管理员邀请您加入的 claude.ai 账户登录。
 * **Claude Console**：使用您的 [Console 凭据](#claude-console-authentication)登录。您可以在[创建 API 密钥](#sign-in-without-an-api-key)或不创建 API 密钥的情况下登录。
 * **云提供商**：如果您使用 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)，请在运行 `claude` 之前设置所需的环境变量。您也可以在登录提示处选择 **3rd-party platform**，这会启动 Bedrock 和 Agent Platform 的交互式设置向导。
-* **Cloud gateway**：如果您的组织运行自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，请通过 `/login` 或[从 VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#sign-in-to-a-claude-apps-gateway) 使用企业 SSO 登录。网关颁发的令牌是该会话的唯一凭据。
+* **Cloud gateway**：如果您的组织运行自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，请通过 `/login` 或[从 VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#sign-in-to-a-claude-apps-gateway) 使用企业 SSO 登录。
 * **Enterprise Admin Console**：如果所有者已为您组织的提供商或网关[开启此登录方式](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#turn-on-sign-in-from-claude-code)，请在 shell 中运行 `claude auth login`，然后在浏览器中选择您的组织。要进行确认，请在终端中查找 `Signed in to the organization`。有关所需的 Claude Code 版本，请参阅[开始之前](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#before-you-start)。
 
 管理员可以指定开发人员使用的登录方式，并要求 claude.ai 登录必须属于特定组织；请参阅[将登录限制为您的组织](#restrict-login-to-your-organization)。
@@ -176,7 +184,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 > [!NOTE]
 >
-> 在启动时，Claude Code 不会检查已保存的 Console 凭据属于哪个组织。请勿依赖 `forceLoginOrgUUID` 来限制 Console 登录的组织。在您部署 `forceLoginMethod` 或 `forceLoginOrgUUID` 之后，已登录 Console 的开发人员会保持登录状态。不过，在同时要求 [网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 登录的机器上，或在选择了云提供商的会话中，已保存的 Console API 密钥会被阻止。
+> 启动时，Claude Code 不会检查已保存的 Console 凭据属于哪个组织。请勿依赖 `forceLoginOrgUUID` 来限制 Console 登录的组织。在您部署 `forceLoginMethod` 或 `forceLoginOrgUUID` 之后，已登录 Console 的开发者仍会保持登录状态。不过，在同时要求[网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录的机器上，或在选择了云提供商的会话中，已保存的 Console API 密钥可能会被阻止。
 
 如果您在任何设置文件中设置 `forceLoginOrgUUID`，Claude Code 会停止在该文件适用的会话中提供 [无密钥 Console 登录](#sign-in-without-an-api-key)。要改为将开发人员定向到 claude.ai 登录，请将 `forceLoginMethod` 设置为 `"claudeai"`。
 
@@ -194,7 +202,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 这些键还决定不使用登录凭证的会话是否可以启动。有关完整行为，请参阅设置参考中的 [`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid)。
 
-* **`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper`**：在启动时被阻止。在 `forceLoginOrgUUID` 下，无法验证环境凭证的组织成员身份，在 `forceLoginMethod` 下，凭证会代替所需的登录。当托管设置也需要 [网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 登录时，Claude Code 以相同方式阻止由早期 Claude Console 登录保存的 API 密钥。请参阅 [管理员策略需要云网关登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)
+* **使用 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 进行身份验证的会话**：在启动时被阻止。在 `forceLoginOrgUUID` 下，无法验证环境凭据的组织成员身份，在 `forceLoginMethod` 下，该凭据会代替所需的登录
 * **云提供商会话，例如 Amazon Bedrock**：仅在 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭证，或由早期 Claude Console 登录保存的 API 密钥仍然存在于机器上时被阻止。删除它，会话就会启动。这些会话针对您的云提供商进行身份验证，其访问策略管理它们
 * **[Anthropic 配置文件或联合凭证](#anthropic-profiles-and-federation-credentials)**：不被阻止，除非 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭证，或由早期 Claude Console 登录保存的 API 密钥也存在于机器上。这些键不检查配置文件属于哪个组织
 
@@ -275,7 +283,7 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 6. Anthropic 配置文件和联合凭证，即 `ant` CLI 和 Workload Identity Federation 使用的凭证。`ant auth login` 写入的配置文件仅在您在 `ANTHROPIC_PROFILE` 中命名它时才排在此处；否则它排在 `/login` 下方。请参阅 [Anthropic 配置文件和联合凭证](#anthropic-profiles-and-federation-credentials)。
 7. 来自 `/login` 的订阅 OAuth 凭据。这是 Claude Pro、Max、Ultra、Team 和 Enterprise 用户的默认设置。
 
-已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话位于此列表之外：它是一个提供商选择，如 Amazon Bedrock 或 Google Cloud 的 Agent Platform，并且它优先于它们。当网关会话存在时，即使设置了 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX` 或 `CLAUDE_CODE_USE_FOUNDRY`，CLI 也会使用网关令牌进行身份验证，上面的持有者令牌、API 密钥、`apiKeyHelper` 和配置文件等凭证源不会被使用。
+当您已登录 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 时，模型请求会使用网关令牌，而不是此列表中的凭据，即使设置了 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX` 或 `CLAUDE_CODE_USE_FOUNDRY` 也是如此。
 
 如果您的组织在 Enterprise Admin Console 中设置了您的提供商或网关，并且您[已登录该组织](#log-in-to-claude-code)，请改为参阅[您的请求去往何处](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#how-console-settings-reach-claude-code)。
 

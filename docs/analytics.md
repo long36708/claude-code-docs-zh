@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,7 +31,7 @@ Team 和 Enterprise 仪表板包括：
 
 * **使用指标**：接受的代码行数、建议接受率、日活跃用户和会话数
 * **贡献指标**：使用 Claude Code 协助的 PR 和已发布的代码行数，带有 [GitHub 集成](#enable-contribution-metrics)
-* **排行榜**：按 Claude Code 使用情况排名的顶级贡献者
+* **排行榜**：按拉取请求或代码行数排名的顶级贡献者
 * **数据导出**：将贡献数据下载为 CSV 格式以进行自定义报告
 
 对于每个用户的令牌计数和成本估计，请配置 [OpenTelemetry 导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md)，或从您组织的分析设置中导出 [支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)，其中列出了每个用户和每个模型的令牌使用情况和估计的使用额度支出。

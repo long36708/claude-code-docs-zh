@@ -1,12 +1,20 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # 桌面应用
 
-> 充分利用 Claude Code Desktop：使用 Git 隔离的并行会话、拖放窗格布局、集成终端和文件编辑器、侧边聊天、计算机使用、从手机 Dispatch 会话、可视化 diff 审查、应用预览、PR 监控、连接器和企业配置。
+> Claude Desktop 中 Code 选项卡的参考：并行会话、diff 审查、应用预览、计算机使用、连接器和企业配置。
 
-在 Claude Desktop 应用中，Claude Code 就是 **Code** 选项卡。该应用还包含聊天和 [Cowork](https://claude.com/product/cowork)，后者负责 Dispatch 和更长的代理工作。本页是 Code 选项卡的参考。
+在 Claude Desktop 应用中，Claude Code 就是 **Code** 选项卡。该应用还包含聊天和 [Cowork](https://claude.com/product/cowork)，后者负责更长的代理工作。本页是 Code 选项卡的参考。
 
 > [card] [下载 macOS 版本](https://claude.ai/claude-code/desktop-download?platform=mac\&utm_source=claude_code\&utm_medium=docs)
 >
@@ -24,7 +32,7 @@
 
 安装后，启动 Claude，登录，然后点击 **Code** 选项卡。有关首次会话的演练，请参阅[快速开始指南](https://code.claude.com/docs/zh-CN/desktop-quickstart.md)。
 
-在 Code 选项卡中，每个对话都是一个**会话**：它有自己的聊天历史和项目文件夹，独立于任何其他会话。侧边栏列出你的会话，让你可以并行运行多个会话。在一个会话中，你可以：
+在 Code 选项卡中，每个对话都是一个**会话**，拥有自己的聊天历史。侧边栏列出您的会话，让您可以并行运行多个会话。在一个会话中，您可以：
 
 * [使用 diff 视图审查和评论更改](#review-changes-with-diff-view)，然后[通过 CI 监控生成的 PR](#monitor-pull-request-status)
 * [在浏览器窗格中预览你的运行应用](#preview-your-app)，同时 Claude 验证自己的更改，并[在其旁边打开外部网站](#browse-external-sites)
@@ -36,7 +44,7 @@
 * 让 Claude [打开应用和控制你的屏幕](#let-claude-use-your-computer)
 * 在你的机器上、[云中](#run-long-running-tasks-in-the-cloud)或通过 [SSH](#ssh-sessions) 运行
 
-有关[计划的定期工作](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)、[快捷键](#keyboard-shortcuts)或[从手机发送任务](#sessions-from-dispatch)，请参阅链接的页面和部分。如果你已经使用基于终端的 CLI，请参阅 [CLI 比较](#coming-from-the-cli)了解哪些内容可以继续使用。
+有关[计划的定期工作](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)、[快捷键](#keyboard-shortcuts)或[从手机发送任务](https://code.claude.com/docs/zh-CN/mobile.md)，请参阅链接的页面和部分。如果您已经使用基于终端的 CLI，请参阅 [CLI 比较](#coming-from-the-cli)了解哪些内容可以继续使用。
 
 ## 启动会话
 
@@ -50,7 +58,7 @@
 * **权限模式**：使用[模式选择器](#choose-a-permission-mode)选择 Claude 拥有多少自主权。您可以在会话期间更改权限模式。
 * **模型**：从该行靠右端的模型选择器中选择一个[模型](https://code.claude.com/docs/zh-CN/model-config.md#available-models)。您可以在会话期间更改模型。
 
-输入你的任务并按 **Enter** 启动。每个会话独立跟踪其自己的上下文和更改。
+输入您的任务并按 **Enter** 启动。
 
 ## 使用代码
 
@@ -253,9 +261,9 @@ Claude 读取您的评论并进行请求的更改，这些更改显示为您可�
 
 > [!NOTE]
 >
-> PR 监控需要在您的机器上安装并认证 [GitHub CLI (`gh`)](https://cli.github.com/)。如果未安装 `gh`，Desktop 会在您第一次尝试创建 PR 时提示您安装它。
+> PR 监控需要在您的机器上安装并认证 [GitHub CLI (`gh`)](https://cli.github.com/)。
 >
-> 在 [SSH 会话](#ssh-sessions)中，请在点击 **Create PR** 之前在远程机器上设置好 `git` 和 `gh`，因为 Claude 会在那里推送分支并运行 `gh pr create`。请自行在那里安装 `gh`，因为 Desktop 在 SSH 会话中不会提示您安装。然后在那里检查 `git push` 是否可用，以及 `gh auth status` 是否报告您已登录。
+> 在 [SSH 会话](#ssh-sessions)中，请在点击 **Create PR** 之前在远程机器上设置好 `git` 和 `gh`，因为 Claude 会在那里推送分支并运行 `gh pr create`。然后在那里检查 `git push` 是否可用，以及 `gh auth status` 是否报告您已登录。
 
 ## 整理工作区
 
@@ -467,7 +475,7 @@ Claude 首次需要使用某个应用时，您的会话中会出现一个权限�
 
 ## 管理会话
 
-每个会话是一个独立的对话，拥有自己的上下文和更改。您可以并行运行多个会话、开启侧边聊天、让 Claude 查看您的其他会话并向其发送消息、将工作发送到云端，或让 Dispatch 从您的手机为您启动会话。
+每个会话是一个独立的对话，拥有自己的上下文。您可以并行运行多个会话、开启[侧边聊天](#ask-a-side-question-without-derailing-the-session)、让 Claude 查看您的其他会话并向其发送消息，或将工作发送到云端。
 
 ### 使用会话并行工作
 
@@ -651,19 +659,7 @@ Claude Code 在跨会话时应用三项安全行为：
 
 ### 来自 Dispatch 的会话
 
-> [!NOTE]
->
-> Dispatch 即将停用，不向新用户开放。如果您仍在使用 Dispatch，请参阅 [Dispatch 帮助文章](https://support.claude.com/en/articles/13947068)，了解在 Dispatch 关闭之前需要执行的操作。如果 Dispatch 未出现在您的 Claude 应用中，或者您需要替代方案，请参阅[离开终端时的其他工作方式](https://code.claude.com/docs/zh-CN/platforms.md#work-when-you-are-away-from-your-terminal)。
-
-[Dispatch](https://support.claude.com/en/articles/13947068) 是一个与 Claude 的持久对话，位于 [Cowork](https://claude.com/product/cowork) 中。您向 Dispatch 发送任务消息，由它决定如何处理。
-
-任务可以通过两种方式成为 Code 会话：您直接提出要求，例如"打开一个 Claude Code 会话并修复登录错误"；或者 Dispatch 判断该任务属于开发工作，并自行创建一个会话。通常会路由到 Code 的任务包括修复错误、更新依赖、运行测试或创建 Pull Request。研究、文档编辑和电子表格工作则保留在 Cowork 中。
-
-#### 跟进 Dispatch 启动的会话
-
-Dispatch 启动的会话会与您的其他会话一起出现在 Code 选项卡的侧边栏中。使用侧边栏的[默认分组和排序](#organize-and-find-sessions)时，请在该会话运行所在文件夹的分组中查找最新的会话。当它完成或需要您批准时，您会在手机上收到推送通知。
-
-如果您在 Pro、Max 或 Ultra 计划中启用了[计算机使用](#let-claude-use-your-computer)，由 Dispatch 创建的 Code 会话也可以使用它。这些会话中的应用批准会在 30 分钟后过期并重新提示。
+Dispatch 已停用。要从手机发送工作，请参阅[移动端 Claude Code](https://code.claude.com/docs/zh-CN/mobile.md)。要保存您的 Dispatch 记忆和聊天，请参阅 [Dispatch 帮助文章](https://support.claude.com/en/articles/13947068)。
 
 ## 扩展 Claude Code
 
@@ -690,13 +686,11 @@ Dispatch 启动的会话会与您的其他会话一起出现在 Code 选项卡�
 
 连接后，Claude 可以读取您的日历、发送消息、创建问题并直接与您的工具交互。您可以询问 Claude 在您的会话中配置了哪些连接器。要管理或断开连接器，请点击侧边栏中的**自定义**或 **Plugins**，然后打开 **Connectors** 选项卡。如果看不到 **Connectors** 选项卡，请在 **Your plugins** 部分中查找您的连接器。
 
-对于连接器目录中未列出的集成，通过[设置文件](https://code.claude.com/docs/zh-CN/mcp.md#installing-mcp-servers)手动添加 MCP 服务器。您也可以[创建自定义连接器](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)。
+对于连接器目录中未列出的集成，请[手动添加 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#installing-mcp-servers)。您也可以[创建自定义连接器](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)。
 
 ### 使用 skills
 
 [Skills](https://code.claude.com/docs/zh-CN/skills.md)扩展 Claude 可以做的事情。Claude 在相关时自动加载它们，或者你可以直接调用一个：在提示框中输入 `/` 或点击 **+** 按钮并选择 **Slash commands** 来浏览可用的内容。这包括[内置命令](https://code.claude.com/docs/zh-CN/commands.md)、你的[自定义 skills](https://code.claude.com/docs/zh-CN/skills.md#create-your-first-skill)、来自你的代码库的项目 skills 以及来自任何[已安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)的 skills。选择一个，它会在输入字段中突出显示。在它之后输入你的任务并照常发送。
-
-您可以在 Claude 工作时发送命令，就像发送任何其他消息一样，会话会在该轮次完成后返回空闲状态。
 
 本地会话从 `~/.claude/skills/` 加载你的个人 skills。[SSH](#ssh-sessions) 会话从远程主机的主目录读取 `~/.claude/skills/`，而不是从你的机器。
 
@@ -2328,7 +2322,7 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 | `disableDesktopLocalSessions` | 设置为 `true` 以关闭[在设备上运行的 Code 会话](#local-sessions-on-managed-devices)，仅保留到其他主机的 SSH 会话和云端会话可用。请使用 JSON 布尔值 `true`。仅从托管设置中读取。需要 Claude Desktop v1.37937.0 或更高版本。使用服务器管理的设置时，请[在两处都设置它](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `disableSshSavedPasswords` | 设置为 JSON 布尔值 `true` 以阻止 Desktop 提供记住 SSH 密码的选项，并阻止其在连接时使用已保存的密码。启用此设置不会删除这些密码。仅从托管设置中读取。需要 Claude Desktop v1.49585.0 或更高版本。使用服务器管理的设置时，请[在两处都设置它](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。 |
 | `desktopMcpServersListScope` | 选择您托管的 `allowedMcpServers` 和 `deniedMcpServers` 列表在何处应用于[用户添加到桌面应用的 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#local-servers-in-claude-desktop)。需要 Claude Desktop v6.28899.2 或更高版本。 |
-| `managedMcpServers` | 将 MCP 服务器配置推送到所有用户。仅在第三方 (3P) Desktop 部署中可用。在每个条目中，设置 `"http"`、`"sse"` 或 `"stdio"` 的传输、连接详细信息，以及可选的 `toolPolicy` 映射，该映射限制该服务器中用户可以调用的工具。通过托管设置文件、MDM 或 Claude apps gateway 策略的 [`desktop` 块](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#claude-desktop-overlay)提供它，因为 3P 部署不接收管理员控制台设置。要通过网关提供它，您需要网关服务器上的 Claude Code v2.1.232 或更高版本。这是桌面应用自己的键；Claude Code 读取自己的[同名托管设置](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)，具有不同的条目形状。 |
+| `managedMcpServers` | 将 MCP 服务器推送给 [3P 上的 Claude Desktop](https://claude.com/docs/third-party/claude-desktop/overview) 的所有用户。在每个条目中，设置 `"http"`、`"sse"` 或 `"stdio"` 的传输、连接详细信息，以及可选的 `toolPolicy` 映射，用于限制该服务器的工具。通过 Desktop 的[设备管理策略](#device-management-policies)或 Claude apps gateway 策略的 [`desktop` 块](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#claude-desktop-overlay)提供此键。通过网关提供时，请在网关服务器上运行 Claude Code v2.1.232 或更高版本。Claude Code 的[同名设置](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)采用不同的字段。 |
 
 如果您在计算机的[最高优先级 MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)中使用以下四个键之一关闭某项功能，该功能将在该计算机上保持关闭：
 
@@ -2346,7 +2340,7 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 
   如果您设置了 `browserExternalPageTools` 或 `disableBrowserExternalNavigation`，还会在聊天以及本地、完整 VM 沙箱和远程 Cowork 会话中[限制 Desktop 的内置浏览器](#external-browsing-settings-also-apply-to-cowork-and-chat)。Desktop 会独立于 Claude Code，自行从管理员控制台或该机器上 Claude Code 的 MDM 策略或托管设置文件中读取这两个键。
 
-在本地和 SSH 会话中，桌面应用直接将每个用户连接的 claude.ai 连接器传递给 Claude Code。无论您使用哪个设置源或文件位置，都没有 MCP 设置或 `managed-mcp.json` 到达这些连接器。要在这些会话中阻止连接器的工具，请使用您的组织的[连接器工具控制](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools)。[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)显示在每种会话中哪些设置管理连接器。
+要在本地和 SSH 会话中阻止 claude.ai 连接器的工具，请使用您的组织的[连接器工具控制](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools)。[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)显示在每种会话中哪些设置管理连接器。
 
 要防止用户覆盖 `permissions.disableBypassPermissionsMode` 或 `disableAutoMode`，请在托管设置中设置它。如果您在本地机器上生效的托管设置中设置了 `permissions.disableBypassPermissionsMode` 或 `disableAutoMode`，则无论远程主机如何设置，SSH 会话的模式选择器都不会提供该模式。
 
@@ -2417,7 +2411,6 @@ Claude Desktop v3.1623.0 或更高版本会同时从[服务器管理的设置](h
 | - | - |
 | `askUserQuestionTimeout` | 超时不适用，因此 Claude 提出的问题会保持打开状态，等待用户回答 |
 | `awaySummaryEnabled` | 该键无效 |
-| `bashEditDiffEnabled` | Code 选项卡不显示 Bash 命令更改的文件列表 |
 | `companyAnnouncements` | Code 选项卡不显示公告 |
 | `defaultShell` | 用户在 `!` 之后键入的命令在应用选择的 shell 中运行：macOS 和 Linux 上为其登录 shell，Windows 上为 PowerShell |
 | `fileSuggestion` | `@` 文件选择器构建自己的文件列表，不运行您设置的命令 |
@@ -2433,7 +2426,7 @@ Claude Desktop v3.1623.0 或更高版本会同时从[服务器管理的设置](h
 
 ### 设备管理策略
 
-IT 团队可以通过 macOS 上的 MDM、Windows 上的组策略或 Linux 上的策略文件管理桌面应用。可用的策略包括启用或禁用 Claude Code 功能、在 macOS 和 Windows 上控制自动更新以及设置自定义部署 URL。
+IT 团队可以通过 macOS 上的 MDM、Windows 上的组策略或 Linux 上的策略文件管理桌面应用。可用的策略包括启用或禁用 Claude Code 功能。在 macOS 和 Windows 上，策略还可以控制自动更新。
 
 * **macOS**：通过使用 Jamf 或 Kandji 等工具的 `com.anthropic.claudefordesktop` 偏好域配置
 * **Windows**：通过 `SOFTWARE\Policies\Claude` 处的注册表配置
@@ -2573,7 +2566,7 @@ Code 选项卡中的[本地、云端和 SSH 会话](#environment-configuration)�
 
 ## 来自 CLI？
 
-如果您已经使用 Claude Code CLI，Desktop 运行相同的底层引擎，具有图形界面。您可以在同一机器上同时运行两者，甚至在同一项目上。每个维护单独的会话列表，您可以将 CLI 会话带入 Desktop。
+如果您已经使用 Claude Code CLI，Desktop 运行相同的底层引擎，具有图形界面。您可以在同一台机器和同一项目上同时运行两者。
 
 CLI 和 Desktop 通过 CLAUDE.md 文件共享配置和项目记忆。默认情况下，当您在计算机上的同一仓库或文件夹中工作时，您的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#storage-location)笔记也可在两者中使用。在 Windows 上，来自 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 会话的笔记与在 WSL 之外保存的笔记保持分开。
 
@@ -2611,7 +2604,7 @@ Desktop 继续相同的会话而不是副本，所以之后在终端中 `claude 
 
 ### CLI 标志等效项
 
-此表显示了常见 CLI 标志的桌面应用等效项。未列出的标志没有桌面等效项，因为它们是为脚本或自动化设计的。
+此表显示了常见 CLI 标志的桌面应用等效项。
 
 | CLI | Desktop 等效项 |
 | - | - |
@@ -2655,16 +2648,15 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 | - | - | - |
 | 权限模式 | 所有模式，包括 `dontAsk` | Manual、Accept edits、Plan 和 Auto。在 Team 和 Enterprise 套餐上，绕过权限也可能出现。要在这些套餐上将其保持关闭，请在[托管设置](#managed-settings)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"`。在 Pro、Max 和 Ultra 套餐上，通过设置开关启用它 |
 | [第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md) | Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry | 默认使用 Anthropic 的 API。对于网关路由，请参阅[将桌面应用连接到网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。要在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或自托管 LLM 网关上运行 Code 选项卡，请参阅 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)。 |
-| [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | 在设置文件中配置 | 本地和 SSH 会话的连接器 UI，或设置文件 |
+| [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | `claude mcp add` 命令或 `.mcp.json` 文件 | 本地和 SSH 会话的连接器 UI，或[共享配置文件](#shared-configuration) |
 | [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) | `/plugin` 命令 | 插件管理器 UI |
-| @mention 文件 | 基于文本 | 带自动完成，云端会话的第一条消息除外 |
-| 文件附件 | 不可用 | 图像、PDF |
+| @mention 文件 | 带自动完成 | 带自动完成，云端会话的第一条消息除外 |
+| 文件附件 | [图像，通过粘贴或拖放](https://code.claude.com/docs/zh-CN/common-workflows.md#work-with-images) | 图像、PDF |
 | 会话隔离 | [`--worktree`](https://code.claude.com/docs/zh-CN/cli-reference) 标志 | [在独立的 worktree 中运行会话](#run-a-session-in-its-own-worktree) |
 | 多个会话 | 单独的终端 | 侧边栏选项卡 |
 | 定期任务 | Cron 作业、CI 管道 | [定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md) |
 | 计算机使用 | [在 macOS 上通过 `/mcp` 启用](https://code.claude.com/docs/zh-CN/computer-use) | 在 macOS 和 Windows 上的[应用和屏幕控制](#let-claude-use-your-computer) |
 | iOS 模拟器 | 通过[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md#test-a-simulator-flow)驱动模拟器 | [iOS Simulator 窗格](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md)自动打开 |
-| Dispatch 集成 | 不可用 | 侧边栏中的 [Dispatch 会话](#sessions-from-dispatch) |
 | 脚本和自动化 | [`--print`](https://code.claude.com/docs/zh-CN/cli-reference)、[Agent SDK](https://code.claude.com/docs/zh-CN/headless.md) | 不可用 |
 
 ### Desktop 中不可用的内容
@@ -2729,7 +2721,10 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 如果应用打开但显示空白或无响应的屏幕：
 
 1. 重启应用。
-2. 检查待处理的更新。在 macOS 和 Windows 上，应用在启动时自动更新；在 Linux 上，通过 apt 更新，如 [Claude Desktop on Linux](https://code.claude.com/docs/zh-CN/desktop-linux.md) 中所述。
+2. 检查更新，并在更新就绪后重启：
+   * **macOS**：在菜单栏中选择 **Claude > Check for Updates…**
+   * **Windows**：按 **Alt** 键，然后在菜单中选择 **Help > Check for Updates…**
+   * **Linux**：[使用 apt 更新](https://code.claude.com/docs/zh-CN/desktop-linux.md#update)
 3. 在托管网络上，确认你的防火墙允许[网络访问要求](#network-access-requirements)中的 CDN 主机。
 4. 在 Windows 上，在 **Windows 日志 → 应用程序** 下的事件查看器中检查崩溃日志。
 
@@ -2922,4 +2917,4 @@ git checkout <branch-name>
 * 在桌面应用中打开 Help → Get Support，或直接访问 [Claude 支持中心](https://support.claude.com/)
 * 对于在独立 `claude` CLI 中也能重现的问题，在 [GitHub Issues](https://github.com/anthropics/claude-code/issues) 上搜索或提交错误
 
-提交问题时，包括你的桌面应用版本、你的操作系统、确切的错误消息和相关日志。在 macOS 上，检查 Console.app。在 Windows 上，检查事件查看器 → Windows 日志 → 应用程序。在将日志摘录发布到公开问题之前，请查看它们；它们可能包含来自你的环境的文件路径和其他详细信息。
+提交问题时，请包括您的桌面应用版本、您的操作系统、确切的错误消息和相关日志。要将日志保存为 zip 文件，请打开 **Help > Troubleshooting** 并选择以 **Show Logs** 开头的项目。在将日志摘录发布到公开问题之前，请查看它们；它们可能包含来自您环境的文件路径和其他详细信息。

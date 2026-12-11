@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,6 +18,12 @@
 
 ## A
 
+### Advisor
+
+第二个通常更强的模型，Claude 会在任务的关键时刻（例如在确定某种方法之前）向其咨询。要启用它，请使用 `/advisor` 选择一个模型。advisor 是实验性功能。
+
+了解更多：[借助 advisor 工具处理困难决策](https://code.claude.com/docs/zh-CN/advisor.md)
+
 ### AGENTS.md
 
 您为 AI 编码 Agent 编写的项目说明的 markdown 文件。如果您的仓库有一个且没有 [CLAUDE.md](#claude-md)，Claude 会将其作为您的项目说明读取。您可以在 `/config` 中更改**项目说明**设置，以让 Claude 同时读取两个文件或仅读取 `CLAUDE.md`。直接读取 `AGENTS.md` 需要 Claude Code v2.1.277 或更高版本。在某些会话中 Claude [无法读取 `AGENTS.md`](https://code.claude.com/docs/zh-CN/memory#when-agents-md-support-is-unavailable)，因此请在这些会话中改为[从 `CLAUDE.md` 中导入它](https://code.claude.com/docs/zh-CN/memory#share-one-file-with-other-coding-tools)。
@@ -18,9 +32,15 @@
 
 ### Agent teams
 
-由团队负责人协调的多个独立 Claude Code 会话，具有共享任务列表和点对点消息传递。与在单个会话中运行且仅向父级报告的 [subagents](#subagent) 不同，团队成员各自拥有自己的上下文窗口，您可以直接与任何一个交互。Agent teams 是实验性的，默认情况下被禁用；请参阅[启用 agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md#enable-agent-teams)。
+由团队负责人协调的多个独立 Claude Code 会话，这些会话称为团队成员。团队成员之间可以互相发送消息，您也可以直接与其中任何一个交互。Agent teams 是实验性的，默认情况下被禁用；请参阅[启用 agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md#enable-agent-teams)。
 
 了解更多：[运行 agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md)
+
+### Agent view
+
+一个界面，您可以在其中启动[后台会话](#background-session)并查看哪些会话需要您的输入。使用 `claude agents` 打开它。Agent view 目前为研究预览版。
+
+了解更多：[使用 agent view 管理多个 Agent](https://code.claude.com/docs/zh-CN/agent-view.md)
 
 ### Agentic coding
 
@@ -63,6 +83,12 @@ Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存�
 
 ## B
 
+### Background session
+
+一种在未连接终端的情况下持续运行的[会话](#session)，因此您可以离开并稍后返回。使用 `claude --bg` 启动，或使用 `/background` 将当前会话转到后台。
+
+了解更多：[使用 Agent 视图管理多个 Agent](https://code.claude.com/docs/zh-CN/agent-view.md)
+
 ### Bare mode
 
 使用 `--bare` 时，Claude Code 启动时不加载您的 hook、skill、自定义命令、子代理、MCP 服务器、自动记忆或 CLAUDE.md，但通过 `--add-dir` 传入的目录中的 skill 除外。建议用于 CI 和脚本调用。
@@ -93,7 +119,7 @@ Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存�
 
 ### `.claude` directory
 
-Claude Code 读取项目范围配置的目录：settings、hooks、skills、subagents、rules 和 auto memory。项目在其根目录有 `.claude/`；您的用户级默认值在 `~/.claude/`。
+Claude Code 读取项目范围配置的目录：settings、hooks、skills、subagents 和 rules。项目在其根目录有 `.claude/`；您的用户级默认值在 `~/.claude/`。
 
 了解更多：[The `.claude` directory](https://code.claude.com/docs/zh-CN/claude-directory)
 
@@ -105,6 +131,12 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 了解更多：[CLAUDE.md files](https://code.claude.com/docs/zh-CN/memory.md#claude-md-files)
 
+### Claude Ship
+
+一组 Agent，帮助您团队的 GitHub Pull Request 做好合并准备：[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 和 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)。
+
+了解更多：[Claude Ship](https://code.claude.com/docs/zh-CN/claude-ship.md)
+
 ### Cloud session
 
 一个 Claude Code 会话，在您关闭笔记本电脑后继续运行，因为它在云基础设施上运行而不是在您的机器上。该基础设施默认由 Anthropic 管理，也可以是您的组织运营的[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。您可以从 claude.ai/code、Claude 移动应用、选择了 **Cloud** 的 Desktop 应用、`claude --cloud` 或[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)启动一个云端会话。
@@ -112,6 +144,12 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 在您的终端、IDE 或选择了 **Local** 的 Desktop 应用中的会话是本地会话；要从另一台设备访问本地会话，请使用 [Remote Control](#remote-control)。
 
 了解更多：[Use Claude Code in the cloud](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+
+### Code Mode
+
+一项实验性功能，允许 Claude 在一个步骤中进行多次[工具](#tool)调用。Claude 编写执行这些调用的 JavaScript，由 Claude Code 在您的会话中运行。
+
+了解更多：[使用 Code Mode 从代码运行工具调用](https://code.claude.com/docs/zh-CN/code-mode.md)
 
 ### Command
 
@@ -143,9 +181,15 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Dispatch
 
-一个由手机发起的任务路由器，当您从 Claude 移动应用发送编码任务时，在 Desktop 应用中生成 Claude Code 会话。您的提示词自动路由到正确的工具。正在停用，不向新用户开放。
+一项已停用的功能，可根据您从手机发送的任务在 Desktop 应用中启动 Claude Code 会话。
 
 了解更多：[来自 Dispatch 的会话](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)
+
+### 动态工作流
+
+一种同时运行多个[子代理](#subagent)的脚本，适用于整个代码库范围的审计或大规模迁移等工作。Claude 会根据您描述的任务编写脚本，该脚本在后台运行，同时您可以继续工作。
+
+了解更多：[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)
 
 ## E
 
@@ -157,11 +201,17 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Extended thinking
 
-模型在响应前执行的可见逐步推理。您可以使用 [effort level](#effort-level) 调整它，或使用 `MAX_THINKING_TOKENS` 在具有固定思考预算的模型上限制思考 tokens。思考在终端中以灰色斜体文本显示。
+模型在响应前执行的逐步推理。您可以使用 [effort level](#effort-level) 调整它，或在具有固定思考预算的模型上使用 `MAX_THINKING_TOKENS` 限制思考 token。
 
 了解更多：[使用 extended thinking](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)
 
 ## F
+
+### Fork
+
+迄今为止的对话的副本，用于承担单独的工作。Fork 可以作为[子代理](#subagent)运行并将其结果返回到您的对话中，也可以作为单独的[会话](#session)运行。
+
+了解更多：[Fork 当前对话](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) · [将会话发送或复制到后台](https://code.claude.com/docs/zh-CN/agent-view.md#from-inside-a-session)
 
 ### Frontmatter
 
@@ -193,7 +243,7 @@ Hook 配置有三个级别：
 
 ### MCP (Model Context Protocol)
 
-一个开放标准，用于将 AI 工具连接到外部数据源和服务。MCP servers 为 Claude 提供 Slack、Jira、数据库、浏览器和数百个其他集成的新工具。您可以通过 `/mcp` 连接服务器或将它们添加到 `.mcp.json`。对于协议本身，请参阅[平台术语表](https://platform.claude.com/docs/zh-CN/about-claude/glossary#mcp-model-context-protocol)。
+一个开放标准，用于将 AI 工具连接到外部数据源和服务。MCP 服务器为 Claude 提供 Slack、Jira、数据库、浏览器和数百个其他集成的新工具。对于协议本身，请参阅[平台术语表](https://platform.claude.com/docs/zh-CN/about-claude/glossary#mcp-model-context-protocol)。
 
 了解更多：[Model Context Protocol](https://code.claude.com/docs/zh-CN/mcp.md)
 
@@ -208,6 +258,12 @@ Hook 配置有三个级别：
 一个上下文节省机制，延迟 MCP 工具 schemas 直到需要。只有工具名称和服务器指令在启动时加载；Claude 在决定使用特定工具时按需获取完整 schema。这使空闲 MCP servers 不会消耗太多上下文。
 
 了解更多：[使用 MCP Tool Search 扩展](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)
+
+### Mod
+
+一种更改 Claude Code 外观和行为的[插件](#plugin)，例如在对话旁边添加一个窗格。mod 由 JavaScript 或 TypeScript 事件处理程序组成。
+
+了解更多：[mod 概述](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)
 
 ## N
 
@@ -249,15 +305,21 @@ Hook 配置有三个级别：
 
 ### Plugin
 
-一个 skills、hooks、subagents 和 MCP servers 的包，打包为单个可安装单元。Plugin skills 命名为 `plugin-name:skill-name`，以便多个 plugins 共存。通过[市场](https://code.claude.com/docs/zh-CN/plugins/overview.md)跨团队分发 plugins。
+一个由 skill、hook、子代理和 MCP 服务器组成的包，打包为单个可安装单元。插件 skill 的命名空间为 `plugin-name:skill-name`，以便多个插件共存。通过[市场](#plugin-marketplace)跨团队分发插件。
 
 了解更多：[Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)
 
-### Project trust
+### Plugin marketplace
 
-您在[工作区信任对话框](https://code.claude.com/docs/zh-CN/security.md#additional-safeguards)中对某个目录给予的批准。在您信任某个目录之前，Claude Code 会暂不加载其仓库提供的某些内容，例如来自 `.claude/settings.json` 的项目允许规则和市场。要了解 Claude Code 暂不加载哪些内容，以及 `-p` 会话在没有该对话框的情况下会运行哪些内容，请阅读[在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)。
+一个列出[插件](#plugin)及每个插件获取位置的目录。您只需添加一次市场，之后即可按名称从中安装插件。
 
-了解更多：[`.claude` directory](https://code.claude.com/docs/zh-CN/claude-directory)
+了解更多：[从市场获取插件](https://code.claude.com/docs/zh-CN/plugins/overview.md#get-plugins-from-a-marketplace)
+
+### Projects
+
+一项让 Claude 在一个持续进行的对话中协调一系列相关工作的功能。Claude 在一个称为线程的独立[会话](#session)中运行每个任务。Projects 目前处于公测阶段。
+
+了解更多：[让 Claude 通过 Projects 协调持续进行的工作](https://code.claude.com/docs/zh-CN/claude-projects.md)
 
 ### Prompt injection
 
@@ -286,6 +348,16 @@ Hook 配置有三个级别：
 Bash 工具的操作系统级文件系统和网络隔离。命令在您预先定义的边界内运行。沙箱隔离是与 [permission rules](#permission-rule) 分开的一层。
 
 了解更多：[Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md)
+
+### Scheduled task
+
+自动运行的提示词，例如按固定间隔重复运行，或在设定的时间运行一次。定时任务的区别在于其运行位置：
+
+* **[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)**：作为[云端会话](#cloud-session)运行
+* **[Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)**：通过 Desktop 应用在您的机器上运行
+* **[会话范围的定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)**：在打开的会话内运行，例如使用 `/loop`
+
+了解更多：[比较定时选项](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#compare-scheduling-options)
 
 ### Session
 
@@ -370,6 +442,14 @@ Claude 在一个 [session](#session) 中的一个完整响应。一个 turn 从�
 
 了解更多：[Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#the-agentic-loop)
 
+## U
+
+### Ultracode
+
+一项设置，启用后 Claude 会为会话中的每项实质性任务规划一个[动态工作流](#dynamic-workflow)。使用 `/effort ultracode` 启用。启用期间，请求会消耗更多 token。
+
+了解更多：[使用 ultracode 让 Claude 决定](https://code.claude.com/docs/zh-CN/workflows.md#let-claude-decide-with-ultracode) · [在提示词中请求工作流](https://code.claude.com/docs/zh-CN/workflows.md#ask-for-a-workflow-in-your-prompt)
+
 ## V
 
 ### Verification loop
@@ -379,6 +459,12 @@ Claude 在一个 [session](#session) 中的一个完整响应。一个 turn 从�
 了解更多：[给 Claude 一个可以运行的检查](https://code.claude.com/docs/zh-CN/best-practices.md#give-claude-a-check-to-run)
 
 ## W
+
+### 工作区信任
+
+您在[工作区信任对话框](https://code.claude.com/docs/zh-CN/security.md#additional-safeguards)中对某个目录给予的批准。在您信任某个目录之前，Claude Code 会暂不采用其仓库提供的部分内容，例如来自 `.claude/settings.json` 的项目允许规则和市场。要了解 Claude Code 暂不采用哪些内容，以及 `-p` 会话在没有该对话框的情况下会运行哪些内容，请阅读[信任文件夹之前会运行什么](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)。
+
+了解更多：[项目允许规则和工作区信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)
 
 ### Worktree isolation
 
@@ -398,3 +484,6 @@ Claude 在一个 [session](#session) 中的一个完整响应。一个 turn 从�
 | Web session；作为任何云端会话名称的 "Claude Code on the web" | [Cloud session](#cloud-session) | "Claude Code on the web" 现在仅命名 claude.ai/code 处的浏览器使用入口 |
 | Custom commands | [Skills](#skill) | `.claude/commands/` 文件仍然有效 |
 | Slash commands | Commands | "Slash"已从产品文案中删除 |
+| Routines | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) | `/routines` 是 `/schedule` 的别名 |
+| Extra usage | [使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription) | 对应命令为 `/usage-credits` |
+| 用于启动子代理的 `Task` 工具 | [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior) | 设置和 Agent 定义中的 `Task(...)` 仍然有效 |

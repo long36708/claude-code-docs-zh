@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -77,9 +85,9 @@ claude
 
 1. 运行 `claude`
 2. 输入 `/config` 命令
-3. 将**差异工具**设置为 `auto` 以在 IDE 中显示差异，或设置为 `terminal` 以在终端中保留它们
+3. 将 **Diff tool** 设置为 `auto` 以在 IDE 中显示 diff，或设置为 `terminal` 以将其保留在终端中
 
-**差异工具**条目仅在 Claude Code 连接到 IDE 时才会出现在 `/config` 中，因此请从 JetBrains 终端运行 `claude`，或先从外部终端运行 [`/ide`](https://code.claude.com/docs/zh-CN/commands)。有关底层设置，请参阅 [`diffTool`](https://code.claude.com/docs/zh-CN/settings-reference#difftool)。
+仅当 Claude Code 已连接到 IDE 时，**Diff tool** 条目才会出现在 `/config` 中，因此请从 JetBrains 终端运行 `claude`，或者先在外部终端中运行 [`/ide`](https://code.claude.com/docs/zh-CN/commands)。有关底层设置，请参阅 [`diffTool`](https://code.claude.com/docs/zh-CN/settings-reference#difftool)。
 
 ### 插件设置
 

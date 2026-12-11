@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,11 +14,7 @@
 
 > 从您的手机使用 Claude 应用程序启动、监控和指导 Claude Code 任务，支持 iOS 和 Android。
 
-Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 应用是 Claude Code 会话的客户端，而不是代码运行的地方。从您的手机，您可以访问云中的[云会话](#start-and-monitor-cloud-sessions)和[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)，通过[远程控制](#continue-a-local-session-with-remote-control)运行在您自己机器上的会话，或通过 [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 访问桌面应用。
-
-> [!NOTE]
->
-> Claude Code 没有单独的移动应用：云会话和远程控制都位于 Claude 应用中的 **Code** 选项卡中，Dispatch 是您在应用中向其发送消息的任务。
+Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 应用是 Claude Code 会话的客户端。从您的手机，您可以访问云端的[云端会话](#start-and-monitor-cloud-sessions)和[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)，或通过 [Remote Control](#continue-a-local-session-with-remote-control) 访问在您自己机器上运行的会话。
 
 ## 获取应用程序
 
@@ -32,20 +36,17 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 
 ## 从您的手机工作
 
-从应用程序中，您可以启动云会话、打开项目、驱动在您的计算机上运行的 Claude Code 会话，或向 Dispatch 消息传递任务。应用程序对所有这些都是相同的；它们在工作发生的位置上有所不同。
+从应用程序中，您可以启动云端会话、打开项目，或驱动在您的计算机上运行的 Claude Code 会话。
 
 | 功能 | 您连接到的内容 | 何时使用 |
 | :- | :- | :- |
 | [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 云基础设施上的会话，默认由 Anthropic 托管 | 您的存储库在 GitHub 上，任务应在您放下手机后继续运行。请参阅[云快速入门](https://code.claude.com/docs/zh-CN/web-quickstart.md)进行设置。 |
 | [项目](https://code.claude.com/docs/zh-CN/claude-projects.md) | Claude 协调平行工作线程并报告回复的对话 | 您有一系列相关工作而不是一个任务，并且想要查看哪些线程已完成或需要您。 |
 | [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) | 在您的计算机上运行的 Claude Code 会话 | 工作需要您的本地文件系统、工具或 MCP 服务器。 |
-| [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) | 您计算机上的桌面应用程序 | 您想消息传递一个任务，让 Dispatch 决定如何运行它。即将停用，不向新用户开放。 |
 
-如果您的计算机将关闭，请使用云会话或项目，它们在云中运行，并在您的笔记本电脑关闭后继续运行。远程控制和 Dispatch 驱动您自己的机器，因此它需要保持打开状态并运行 Claude Code 或桌面应用程序。如果您的机器在远程控制会话期间进入睡眠状态，Claude Code 会在机器重新上线时重新连接。
+如果您的计算机将关闭，请使用云端会话或项目，它们在云端运行，并在您的笔记本电脑合上后继续运行。Remote Control 需要您的机器保持开启并运行 Claude Code 或桌面应用程序。如果您的机器在 Remote Control 会话期间进入睡眠状态，Claude Code 会在机器重新上线时重新连接。
 
 有关更多选项，请参阅[当您远离终端时工作](https://code.claude.com/docs/zh-CN/platforms.md#work-when-you-are-away-from-your-terminal)。
-
-云会话和远程控制从 **Code** 选项卡运行。对于 Dispatch（您在应用程序中作为任务消息传递），请参阅[来自 Dispatch 的会话](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)。
 
 ### 启动和监控云会话
 
@@ -67,8 +68,6 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 ### 获取推送通知
 
 当 Remote Control 处于活动状态时，Claude 可以在长时间运行的任务完成或需要您做出决定时向您的手机发送推送通知。您也可以在提示词中请求一个，例如 `notify me when the tests finish`。有关两个 `/config` 切换和交付故障排除，请参阅[移动推送通知](https://code.claude.com/docs/zh-CN/remote-control.md#mobile-push-notifications)。
-
-Dispatch 在其生成的 Code 会话完成或需要您的批准时发送自己的通知，如[来自 Dispatch 的会话](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)中所述。
 
 ### 从链接启动会话
 
@@ -113,5 +112,4 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 * [Claude Code 网页版](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：云会话如何运行以及如何在您的终端之间移动工作
 * [配置云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：云会话的网络访问级别、环境变量和设置脚本
 * [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)：从任何设备继续本地会话
-* [来自 Dispatch 的会话](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)：Dispatch 任务如何在桌面应用程序中成为 Code 会话
 * [Channels](https://code.claude.com/docs/zh-CN/channels.md)：通过 Telegram、Discord 或 iMessage 从您的手机询问 Claude 一些事情，同时工作在您的机器上运行

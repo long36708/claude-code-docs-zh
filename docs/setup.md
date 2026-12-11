@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -232,7 +240,7 @@ Claude Code 在启动时和运行时定期检查更新。更新在后台下载�
 * `"latest"`，默认值：在新功能发布后立即接收
 * `"stable"`：使用通常约一周前的版本，跳过有重大回归的发布
 
-通过 `/config` → **自动更新渠道**配置此项，或将其添加到您的 [settings.json 文件](https://code.claude.com/docs/zh-CN/settings.md)：
+可以通过 `/config` → **Auto-update channel** 进行配置，或将其添加到您的 [settings.json 文件](https://code.claude.com/docs/zh-CN/settings.md)中：
 
 ```json theme={null}
 {
@@ -256,7 +264,7 @@ Homebrew 安装通过 cask 名称而不是此设置来选择渠道：`claude-cod
 
 您可以在 `/config` 中设置最低版本，让 Claude Code 自动填入您的当前版本；也可以在设置文件中自行输入版本号：
 
-* **在 `/config` 中**：将**自动更新渠道**切换为 stable，然后选择保留当前版本的选项。如果您在 `/config` 中切换回 latest，Claude Code 会清除该最低版本。
+* **在 `/config` 中**：将 **Auto-update channel** 切换为 stable，然后选择保留当前版本的选项。如果您在 `/config` 中切换回 latest，Claude Code 会清除该最低版本。
 * **在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中**：在您的 shell 中运行 `claude --version`，并将 `minimumVersion` 设置为输出开头的版本号。在同一次编辑中，将 `autoUpdatesChannel` 设置为 `"stable"`。
 
 以下 `~/.claude/settings.json` 会将版本为 2.1.323 的安装切换到 stable：

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -671,9 +679,9 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 #### 仓库属性
 
-设置 `OTEL_METRICS_INCLUDE_REPOSITORY=true` 可为指标和事件标记会话所在仓库的标识，使共享的收集器能够按仓库归属用量。需要 Claude Code v2.1.269 或更高版本。
+设置 `OTEL_METRICS_INCLUDE_REPOSITORY=true` 可为指标和事件标记会话所在仓库的标识，使共享的收集器能够按仓库归因用量。需要 Claude Code v2.1.269 或更高版本。Claude Code 在每个会话中从仓库的 `origin` 远程仓库派生一次这些属性。
 
-Claude Code 在每个会话中根据仓库的 `origin` 远程派生一次这些属性。当仓库的 HTTPS 和 SSH 远程指向相同的主机和相同的路径时（GitHub、GitLab 和 Bitbucket Cloud 上即是如此），两者会产生完全相同的值：
+当仓库的 HTTPS 和 SSH 远程地址指向相同的主机和相同的路径时（GitHub 和 GitLab 即是如此），两者会产生相同的值：
 
 | 属性 | 值 |
 | - | - |
@@ -681,6 +689,8 @@ Claude Code 在每个会话中根据仓库的 `origin` 远程派生一次这些�
 | `vcs.owner.name` | 所有者或组路径，例如 `example-org`；当远程路径只有一个段时省略 |
 | `vcs.repository.name` | 不带前缀的仓库名称，例如 `example-repo` |
 | `vcs.provider.name` | 当 Claude Code 将远程的主机或 URL 形式识别为 `github`、`gitlab`、`bitbucket` 或 `gitea` 这些提供商之一时为相应值；否则省略 |
+
+位于 `ssh.bitbucket.org` 上的 Bitbucket Cloud 远程仓库与位于 `bitbucket.org` 上的远程仓库产生相同的值，尽管主机不同。在 v2.1.335 之前，该远程仓库的 `vcs.repository.url.full` 使用主机 `ssh.bitbucket.org`，并且省略 `vcs.provider.name`。
 
 这些值均转换为小写，远程 URL 中的凭据、查询字符串和片段永远不会出现在其中。当会话没有 `origin` 远程、远程不是 URL 形式，或唯一包含它的仓库是您的主目录时，会省略这些属性。
 

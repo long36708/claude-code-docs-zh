@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -98,7 +106,7 @@
 * **遥测数据放在托管或个人设置中。** Claude Code 忽略仓库设置文件中的 [OpenTelemetry 导出器变量](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)，除了一些关闭遥测的值。在 [托管设置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration) 中为你的组织设置它们，或在每个人的 `~/.claude/settings.json` 中设置。
 * **Allow 规则等待信任。** Allow 规则和 `extraKnownMarketplaces` 条目在每个人 [信任此文件夹本身](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust) 后生效，而不仅仅是父文件夹；deny 和 ask 规则在每个会话中应用，无论是否受信任。
 * **hook 是仓库中的脚本。** 此文件的 hook 运行 `.claude/hooks/block-rm.sh`；[How a hook resolves](https://code.claude.com/docs/zh-CN/hooks.md#how-a-hook-resolves) 介绍了如何编写它。
-* **规则按书写的命令和路径进行匹配。** `Bash(git push *)` 不匹配 [`git -C . push`](https://code.claude.com/docs/zh-CN/permissions#bash-rule-limits)。在沙箱之外，某些 Bash 命令[仍然可以读取 `Read` deny 规则所覆盖的文件](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如从包含该文件的目录运行的 `grep -r`。
+* **规则按书写的命令和路径进行匹配。** `Bash(git push *)` 不匹配 [`git -C . push`](https://code.claude.com/docs/zh-CN/permissions#bash-rule-limits)。某些 Bash 命令[仍然可以读取 `Read` deny 规则所覆盖的文件](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如从包含该文件的目录运行的 `grep -r`。
 
 > [tab] 可复制的设置文件
 >
@@ -240,7 +248,7 @@
 * [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 和 [`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) 使托管权限和 MCP 允许列表成为唯一适用的列表
 * `allowedMcpServers` 通过 URL 固定 MCP 服务器
 * `strictKnownMarketplaces` 允许一个插件市场
-* `sandbox` 使用固定的网络允许列表对命令进行沙箱处理，无需无沙箱重试。其 `failIfUnavailable` 键会[在沙箱无法运行的环境中阻止 Claude Code 启动](https://code.claude.com/docs/zh-CN/sandboxing.md#enforce-sandboxing-with-managed-settings)，但在 Anthropic 托管的环境中除外
+* `sandbox` 在沙箱中运行命令，使用固定的网络允许列表，并且禁止在沙箱外重试。其 `failIfUnavailable` 键会[在沙箱无法运行的环境中阻止 Claude Code 启动](https://code.claude.com/docs/zh-CN/sandboxing.md#enforce-sandboxing-with-managed-settings)，但 Anthropic 托管的环境除外
 * `requiredMinimumVersion` 设置最低 Claude Code 版本
 * `cleanupPeriodDays` 将会话记录和其他本地数据的保留期缩短为七天
 * `companyAnnouncements` 在启动时显示消息
@@ -349,8 +357,8 @@
 >       "repo": "acme-corp/approved-plugins"
 >     }
 >   ],
->   // 对 Claude 运行的每个命令进行沙箱处理，如果无法设置沙箱则拒绝启动，
->   // 并且永远不要让被阻止的命令在沙箱外重试；网络
+>   // 启用沙箱，如果无法设置沙箱则拒绝启动，
+>   // 并且永远不让被阻止的命令在沙箱外重试；网络
 >   // 限制为 npm 和 GitHub，用户无法添加域
 >   "sandbox": {
 >     "enabled": true,

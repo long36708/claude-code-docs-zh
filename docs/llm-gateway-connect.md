@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -65,7 +73,7 @@
 
 ### 设置基础 URL 和凭证
 
-将网关的基础 URL 和您上面选择的凭证变量设置为环境变量。示例使用 `ANTHROPIC_AUTH_TOKEN`；如果那是[您选择的变量](#set-the-credential-variable)，请将其替换为 `ANTHROPIC_API_KEY`。您可以[在您的 shell 中](#set-as-shell-environment-variables)设置它们，这仅持续一个终端会话，或[在 Claude Code 设置文件中](#set-in-a-settings-file)设置它们，这在 Claude Code 运行的任何地方都持续。
+将网关的基础 URL 和您上面选择的凭据变量设置为环境变量。示例使用 `ANTHROPIC_AUTH_TOKEN`；如果那是[您选择的变量](#set-the-credential-variable)，请将其替换为 `ANTHROPIC_API_KEY`。您可以[在您的 shell 中](#set-as-shell-environment-variables)设置它们，这仅持续一个终端会话，或[在 Claude Code 设置文件中](#set-in-a-settings-file)设置它们，这可跨会话持续。
 
 对于您的第一次连接，从 shell 导出开始，并在将值移动到设置文件之前运行[验证请求](#verify-the-connection)。
 
@@ -93,7 +101,7 @@ Shell 导出仅适用于该终端会话和从它启动的程序。从 dock 或�
 
 #### 在设置文件中设置
 
-要使配置在 Claude Code 运行的任何地方应用，包括[后台代理](https://code.claude.com/docs/zh-CN/agent-view.md#how-background-sessions-are-hosted)，请在[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置变量，而不是依赖您的 shell。设置文件有不同的范围：
+要使配置跨会话保留并将其应用于[后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md#how-background-sessions-are-hosted)，请在[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置变量。设置文件有不同的作用域：
 
 * `~/.claude/settings.json` 适用于您的所有项目。在 Windows 上，路径是 `%USERPROFILE%\.claude\settings.json`
 * `.claude/settings.local.json` 适用于一个项目。Claude Code 在保存设置时将其添加到您的全局 gitignore；如果您手动创建它或让 Claude 编写它，请首先自己将其添加到您的 gitignore，以便您不会意外提交您的凭证

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -55,7 +63,7 @@ rules:
 | :- | :- |
 | 无 `if` 或 `override` | 任何分类器的答案都不会改变该规则 |
 | `claude: comments` | Approvals 不会发布 Claude 的批准 |
-| `nested: inherit` | 该规则同样适用于[子目录中的策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#policy-files-in-subdirectories)之下 |
+| `nested: inherit` | 该规则同样适用于[子目录中的策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#policy-files-in-subdirectories)之下。父级策略文件可以通过 [`nested: bypass`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 绕过该规则 |
 | `humans` | [机器用户](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)（即由脚本或 Agent 驱动的用户账户）可以填补此席位。若要将某个机器用户排除在外，请添加其登录名，例如 `[humans, "!pr/authors", "!acme-ci"]` |
 | `"!pr/authors"` | 排除 Pull Request 的作者。对于[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)，任何批准都不计入此席位 |
 | `advisory` | [保留自动 Code Review](https://code.claude.com/docs/zh-CN/approvals.md#keep-automatic-code-reviews) |
@@ -90,6 +98,8 @@ Approvals 不会评估合并队列创建的提交：
 | 人员 | 可执行的操作 |
 | :- | :- |
 | 任何可以合并到默认分支的人 | 更改策略文件。策略文件是[受保护文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#protected-files)：更改它的 Pull Request 可能需要一名具有写入权限的人员，而此人可以是该 Pull Request 的作者。[机器用户](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)被算作一个人 |
+| 任何可以在您的 GitHub 组织中创建 `claude-config` 仓库的人，或可以推送到您的[配置仓库](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)默认分支的人 | 设置组织的规则，或通过 `nested: bypass` 绕过您仓库的规则 |
+| Claude 组织中的 Admin 或 Owner 角色 | 选择另一个配置仓库，或关闭组织策略 |
 | GitHub 仓库管理员 | 在仓库自身的分支规则中取消对 **Claude Approvals** 检查的要求 |
 | 任何可以绕过所有要求该检查的规则的人 | 绕过该检查进行合并 |
 | Claude 组织中的 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) | 为某个 GitHub 组织、其 **Edit** 对话框中显示 **Claude Approvals** 的仓库或整个 Claude 组织[关闭 Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals) |

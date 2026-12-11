@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -283,7 +291,7 @@ Claude 跳过草稿和已关闭的拉取请求、它判断不需要审查的拉�
 
 ### 按计划运行
 
-使用 `prompt` 输入，Claude Code GitHub Action 在任何 GitHub 事件上以自动化模式运行，包括 cron 计划。对于纯文本提示，Claude 没有 shell 或 GitHub API 访问权限，直到您授予提示需要的工具，使用 `claude_args` 中的 `--allowedTools` 或 `settings` 输入中的 [`permissions.allow` 规则](https://code.claude.com/docs/zh-CN/permissions#permission-rule-syntax)。如果您改为调用 skill，Claude 可以使用其 [`allowed-tools` frontmatter](https://code.claude.com/docs/zh-CN/skills#pre-approve-tools-for-a-skill) 授予的工具。GitHub 仅从默认分支运行计划工作流，在公共仓库中，在 60 天没有仓库活动后禁用计划。
+要按 cron 计划运行 Claude Code GitHub Action，请添加 `schedule` 触发器和 `prompt` 输入。GitHub 仅从默认分支运行计划工作流，并且在公共仓库中，在 60 天没有仓库活动后禁用计划。
 
 此工作流在每天 09:00 UTC 在工作流运行日志中生成报告。其 `claude_args` 行[传递 CLI 参数](#pass-cli-arguments)，选择模型并允许两个 GitHub MCP 工具。Claude 通过这些工具使用 GitHub API 读取提交和 issue，因此您可以省略 checkout 步骤：
 
@@ -411,8 +419,10 @@ claude_args: "--max-turns 5 --model claude-sonnet-5 --mcp-config /path/to/config
 * `--max-turns`：限制对话轮数
 * `--model`：要使用的模型，例如 `claude-sonnet-5`。没有此参数，Claude Code GitHub Action 使用 Claude Code [默认模型](https://code.claude.com/docs/zh-CN/model-config.md)
 * `--mcp-config`：[MCP 配置](https://code.claude.com/docs/zh-CN/mcp.md)的路径
-* `--allowedTools`：允许的工具的逗号分隔列表。`--allowed-tools` 别名也可以使用
+* `--allowedTools`：要预先批准的工具的逗号分隔列表。`--allowed-tools` 别名也可以使用
 * `--debug`：启用调试输出
+
+要通过设置预先批准内置工具，请在 `settings` 输入中添加 [`permissions.allow` 规则](https://code.claude.com/docs/zh-CN/permissions#permission-rule-syntax)。
 
 ## 从 beta 升级
 

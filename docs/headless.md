@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -48,7 +56,7 @@ Claude Code 在成功时以代码 0 退出，在运行失败时以非零代码�
 claude --bare -p "Summarize README.md" --allowedTools "Read"
 ```
 
-在 bare 模式下，Claude Code 从不读取 OAuth 凭据或系统密钥链。对于 Anthropic API，请在环境中设置 `ANTHROPIC_API_KEY`（使用在 [Claude Console](https://platform.claude.com) 中创建的密钥），或在 `--settings` JSON 中提供 `apiKeyHelper`。Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 会继续照常读取各自的提供商凭据。
+要在 bare 模式下使用 Anthropic API，请在环境中设置 `ANTHROPIC_API_KEY`（使用在 [Claude Console](https://platform.claude.com) 中创建的密钥），或在 `--settings` JSON 中提供 `apiKeyHelper`。在此模式下，Claude Code 不会使用您的 claude.ai 登录、您的 Console 登录或 [`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 变量。Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 会继续照常读取各自的提供商凭据。
 
 在 bare 模式下，Claude 可以使用 Bash、文件读取和文件编辑工具。请通过标志传入所需的上下文：
 

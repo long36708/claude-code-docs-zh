@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -87,7 +95,7 @@ fi
 * **官方且可安装**：`value` 命名一个 Claude Code 在其官方市场本地副本中找到的插件，该插件尚未安装，且没有策略阻止
 * **分析打开**：Claude Code 的分析关闭的会话永远不会提示，例如设置了 `DISABLE_TELEMETRY`、`DO_NOT_TRACK` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话，或在第三方提供商（如 Amazon Bedrock）上的会话，其中[自动遥测选择退出](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider)适用
 * **频率限制**：每个会话一个提示，每个插件一个提示（无论用户的答案如何），一旦在该机器上为 100 个插件提示过，就没有提示
-* **未关闭**：用户未选择**否，不再显示插件安装提示**
+* **未被关闭**：用户尚未选择 **No, and don't show plugin installation hints again**
 * **本地、有人值守的会话**：会话的工作区是本地的而不是在云或远程机器上，会话不是无人值守运行的。例如，使用 `--cloud` 启动的会话、提供远程控制的会话或代理团队队友永远不会提示
 
 ## 预览用户看到的内容
@@ -114,8 +122,8 @@ fi
 
 对话框命名 Claude 运行的 shell 命令的第一个单词，以便用户可以发现不匹配。每个答案都有一个效果：
 
-* **是的，安装**：在[用户范围](https://code.claude.com/docs/zh-CN/plugins/install.md)安装插件
-* **否，不再显示插件安装提示**：为该用户关闭未来的提示提示
+* **Yes, install**：在[用户作用域](https://code.claude.com/docs/zh-CN/plugins/install.md)安装该插件
+* **No, and don't show plugin installation hints again**：为该用户关闭今后的提示询问
 * **30 秒内无答案**：计为**否**
 
 ## 后续步骤

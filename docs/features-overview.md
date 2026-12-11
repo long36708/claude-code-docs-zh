@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -99,7 +107,6 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 > | 方面 | CLAUDE.md | Skill |
 > | - | - | - |
 > | **加载** | 每个会话，自动 | 按需 |
-> | **可以包含文件** | 是，使用 `@path` 导入 | 是，使用 `@path` 导入 |
 > | **可以触发工作流** | 否 | 是，使用 `/<name>` |
 > | **最适合** | "始终执行 X" 规则 | 参考材料、可调用的工作流 |
 >

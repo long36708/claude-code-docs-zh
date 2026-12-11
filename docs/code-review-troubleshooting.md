@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -47,9 +55,9 @@
 
 评论的措辞会告诉您审查被跳过的原因：
 
-* **"has reached its monthly code review spending cap"**：已达到 [Code Review 的每月支出限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。审查将在下一个计费周期开始时恢复。如需更早恢复，请让管理员提高该限额。
-* **"has no extra usage available to pay for this review"**：您组织的[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)余额已用完，或已达到其总体每月支出限额。请让管理员[添加使用额度或提高该限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。
-* **"is too low to start another review"**：剩余的预算或余额低于一次审查的预计费用。请让管理员[提高限额或添加使用额度](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。
+* **"has reached its monthly code review spending cap"**：已达到 [Code Review 的每月支出限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。审查将在下一个计费周期开始时恢复。如需更早恢复，请让 Owner 提高该限额。
+* **"has no extra usage available to pay for this review"**：您组织的[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)余额已用完，或已达到其总体每月支出限额。请让 Owner [添加使用额度或提高该限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。
+* **"is too low to start another review"**：剩余的预算或余额低于一次审查的预计费用。请让 Owner [提高限额或添加使用额度](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。
 
 预算恢复后，在 Pull Request 上评论 `@claude review` 即可获得之前被跳过的审查。[评论命令的条件](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#comment-commands)同样适用，因此评论者需要拥有写入权限。
 
