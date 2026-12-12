@@ -218,7 +218,7 @@ PR Steward 还会读取仓库根目录中 `CLAUDE.md`、`.claude/CLAUDE.md`、`.
 
 发布停止命令后，PR Steward 会移除其标签并在评论中确认。
 
-之后您推送或评论时，PR Steward 仍保持停止状态。要重新启动它，请评论 `@claude steward` 或再次添加标签。如果它没有启动，请参阅 [PR Steward didn't start on a pull request](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request)。
+之后您推送或评论时，PR Steward 仍保持停止状态。要重新启动它，请评论 `@claude steward` 或再次添加标签。如果它没有启动，请参阅 [PR Steward 未在 Pull Request 上启动](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request)。
 
 ### 撤销 PR Steward 推送的修复
 

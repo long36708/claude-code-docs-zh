@@ -107,7 +107,7 @@ claude:
 
 > [!NOTE]
 >
-> 要在 Amazon Bedrock 或 Google Cloud 的 Agent Platform 上运行而不是 Claude API，请参阅下面的 [Using with Amazon Bedrock and Google Cloud](#using-with-amazon-bedrock-and-google-cloud) 部分了解身份验证和环境设置。
+> 要在 Amazon Bedrock 或 Google Cloud 的 Agent Platform 上运行而不是 Claude API，请参阅下面的 [与 Amazon Bedrock 和 Google Cloud 配合使用](#using-with-amazon-bedrock-and-google-cloud) 部分了解身份验证和环境设置。
 
 ### 手动设置（建议用于生产环境）
 
@@ -122,7 +122,7 @@ claude:
    * 默认使用 `CI_JOB_TOKEN`，或创建具有 `api` 范围的项目访问令牌
    * 如果使用 PAT，将其存储为 `GITLAB_ACCESS_TOKEN`（掩码）
 
-3. **将 Claude 任务添加到 `.gitlab-ci.yml`**：对于 Claude API 使用 [Quick setup](#quick-setup) 任务，或从 [Configuration examples](#configuration-examples) 使用提供商任务
+3. **将 Claude 任务添加到 `.gitlab-ci.yml`**：对于 Claude API 使用 [快速设置](#quick-setup) 任务，或从 [配置示例](#configuration-examples) 使用提供商任务
 
 4. **（可选）启用提及驱动的触发器**：
    * 为"Comments (notes)"添加项目 webhook 到您的事件监听器（如果您使用的话）

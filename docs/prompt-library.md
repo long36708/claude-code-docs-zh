@@ -34,7 +34,7 @@ agent:
   * `阅读 @meeting-notes.md 并整理出行动项，然后在我们的问题跟踪器中为每一项创建一个包含验收标准的工单`
 * **构建前梳理边界情况**：`列出设计中需要覆盖的文件上传流程的错误状态、空状态和边界情况`
 * **将设计稿转化为可运行的原型**
-  * 粘贴、拖动或 @-提及您的模型图像，然后发送此内容：
+  * 粘贴、拖动或 @-提及您的设计稿图片，然后发送此内容：
   * `这是一份设计稿。构建一个可以点击操作的可运行原型，与其中展示的布局和状态保持一致`
 * **根据截图实现并自行检查**
   * 需要：Claude 能够呈现和截图结果的方式。[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#preview-your-app)内置了此功能。在终端中，安装 [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md)或 Playwright [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 服务器。

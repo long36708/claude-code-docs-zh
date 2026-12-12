@@ -100,7 +100,9 @@ Claude Approvals 附带预构建的分类器 `claude/code_review` 和 `claude/di
 
 ## 添加自定义分类器
 
-使用自定义分类器时，您编写一个关于 Pull Request 的问题，由 Claude 模型回答。您在仓库中的文件里定义分类器，然后在规则中命名它：
+使用自定义分类器时，您编写一个关于 Pull Request 的问题，由 Claude 模型回答。若要在合并之前检查其回答，请[在过去的 Pull Request 上对其进行测试](https://code.claude.com/docs/zh-CN/eval-builder.md#test-a-claude-approvals-classifier)。
+
+您在仓库中的文件里定义分类器，然后在规则中命名它：
 
 1. **定义分类器**：在 `.claude/classifiers/` 下创建一个文件夹，名称使用小写字母、数字和 `_`。在其中保存一个 [`def.yml`](#classifier-definition-file-keys)，包含问题以及可供选择的回答。在规则中，文件夹 `change_risk` 写作 `repo/change_risk`。
 2. **在 `advisory` 下命名它**：在根目录的 `.claude/approvals.yml` 中，选择一条具有 `verdict` 且其 `paths` 匹配您希望评判的文件的规则，并将分类器列在该规则的 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下。在 `advisory` 下，分类器会运行并[计费](#what-a-classifier-run-costs)，但不决定任何事情。

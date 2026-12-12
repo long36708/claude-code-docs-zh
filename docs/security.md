@@ -27,7 +27,7 @@ agent:
 * **自动模式**：一个单独的分类器模型代替您审查操作，并阻止它认为不安全的操作。[分类器如何评估操作](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)列出了 Claude Code 直接批准的操作、发送给分类器的操作以及 Claude Code 仍然询问您的操作。您显式设置的 ask 规则和 deny 规则仍然适用，您的组织可以[关闭自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)
 * **Manual mode**：Claude Code 以只读权限开始。当它需要编辑文件、运行测试或执行命令时，它会先询问您，您可以选择批准该操作一次或从此允许该操作。它无需询问即可运行一组内置的[只读命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)，如 `ls`、`cat` 和 `git status`
 
-您和您的组织可以直接配置这些权限。有关详细的权限配置，请参阅 [Permissions](https://code.claude.com/docs/zh-CN/permissions.md)。
+您和您的组织可以直接配置这些权限。有关详细的权限配置，请参阅 [权限](https://code.claude.com/docs/zh-CN/permissions.md)。
 
 ### 内置保护
 
@@ -70,9 +70,9 @@ agent:
 * **信任验证**：在交互式会话中，当您在尚未信任的文件夹中启动 Claude Code 时，它会显示工作区信任对话框。项目 `.mcp.json` 中的服务器有其单独的批准提示，[项目作用域](https://code.claude.com/docs/zh-CN/mcp.md#project-scope) 列出了跳过该提示的会话
   * 注意：`-p` 会话不会显示上述任何一种提示。[信任文件夹之前会运行什么](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder) 列出了仓库中的文件在此情况下可以运行的内容
   * 注意：当您直接在主目录中启动 Claude Code 时，信任接受仅在当前会话期间保持，不会写入磁盘，因此提示在每次启动时都会重新出现。没有设置可以持久化它。请从项目子目录启动 Claude Code，其中信任接受按目录保存
-* **命令注入检测**：在手动模式下，Claude Code 在运行无法完全分析的 Bash 命令之前会先询问。针对命令一部分的允许规则（如 `Bash(git *)`）不会跳过该提示。处于[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#auto-allow-mode)下的[沙箱隔离的命令](https://code.claude.com/docs/zh-CN/permissions.md#how-permissions-interact-with-sandboxing)可以在没有该提示的情况下运行
+* **对 Claude Code 无法分析的命令进行提示**：在手动模式下，Claude Code 在运行无法完全分析的 Bash 命令之前会先询问。针对命令一部分的允许规则（如 `Bash(git *)`）不会跳过该提示。处于[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)下的[沙箱隔离的命令](https://code.claude.com/docs/zh-CN/permissions.md#how-permissions-interact-with-sandboxing)可以在没有该提示的情况下运行
 * **故障关闭匹配**：在手动模式下，不匹配的命令默认需要批准
-* **安全凭据存储**：API 密钥和令牌在可用时存储在 macOS Keychain 中。在 Linux 上，它们存储在模式为 `0600` 的文件中；在 Windows 上，它们存储在继承您用户配置文件目录访问控制的文件中。请参阅 [Credential Management](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)
+* **安全凭据存储**：API 密钥和令牌在可用时存储在 macOS Keychain 中。在 Linux 上，它们存储在模式为 `0600` 的文件中；在 Windows 上，它们存储在继承您用户配置文件目录访问控制的文件中。请参阅 [凭据管理](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)
 
 > [!WARNING]
 >
@@ -105,7 +105,7 @@ agent:
 使用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)时，会实施额外的安全控制。默认情况下，会话在隔离的、由 Anthropic 管理的 VM 中运行其 shell 命令和文件编辑。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话在您自己的基础设施上运行，其中隔离、网络出口和 git 凭据是您部署的责任。在 Anthropic 托管的环境中：
 
 * **网络访问控制**：会话 VM 的网络访问默认受限，可以配置为禁用或仅允许特定域。有关会话在每个级别可以访问的内容，请参阅[访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)
-* **凭证保护**：GitHub 凭证在 Anthropic 的服务器上以加密方式存储，永远不会进入会话 VM。VM 持有一个作用域限制于该会话的短期凭证，GitHub 流量通过 [Anthropic proxy](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy) 进行，该代理在服务器端附加 GitHub 凭证。有关如何授予访问权限，请参阅 [GitHub authentication options](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#github-authentication-options)
+* **凭证保护**：GitHub 凭证在 Anthropic 的服务器上以加密方式存储，永远不会进入会话 VM。VM 持有一个作用域限制于该会话的短期凭证，GitHub 流量通过 [Anthropic 代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy) 进行，该代理在服务器端附加 GitHub 凭证。有关如何授予访问权限，请参阅 [GitHub 身份验证选项](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#github-authentication-options)
 * **推送限制**：[GitHub 代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy)会拒绝删除分支，以及推送分支以外的任何内容（例如标签）。GitHub 通过将您仓库的分支保护规则和规则集应用于您所连接的 GitHub 访问权限，来决定会话可以更新哪些分支。该访问权限可以绕过的规则不会阻止会话的推送
 * **审计日志**：云会话中的所有操作都被记录以用于合规和审计目的
 * **自动清理**：会话 VM 在一段时间不活动后被回收
@@ -113,7 +113,7 @@ agent:
 
 有关云执行的更多详情，请参阅[在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 
-[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话的工作方式不同：Web 界面连接到在您本地机器上运行的 Claude Code 进程。所有代码执行和文件访问都保持本地，会话流量通过 TLS 上的 Anthropic API 传输；连接时，会话记录存储在 Anthropic 服务器上以跨设备同步对话，如 [Connection and security](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security) 中所述。不涉及云 VM 或沙箱。连接使用多个短期的、范围狭窄的凭证，每个凭证限制于特定目的并独立过期，以限制任何单个受损凭证的影响范围。
+[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话的工作方式不同：Web 界面连接到在您本地机器上运行的 Claude Code 进程。所有代码执行和文件访问都保持本地，会话流量通过 TLS 上的 Anthropic API 传输；连接时，会话记录存储在 Anthropic 服务器上以跨设备同步对话，如 [连接和安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security) 中所述。不涉及云 VM 或沙箱。连接使用多个短期的、范围狭窄的凭证，每个凭证限制于特定目的并独立过期，以限制任何单个受损凭证的影响范围。
 
 ## 安全最佳实践
 
@@ -143,12 +143,12 @@ agent:
 
 ## 相关资源
 
-* [Security guidance plugin](https://code.claude.com/docs/zh-CN/security-guidance.md)：让 Claude 在会话期间审查和修复其自身代码更改中的漏洞
+* [安全指导插件](https://code.claude.com/docs/zh-CN/security-guidance.md)：让 Claude 在会话期间审查和修复其自身代码更改中的漏洞
 * [`/security-review`](https://code.claude.com/docs/zh-CN/commands#all-commands)：对当前分支上的更改运行按需安全检查
-* [Sandbox environments](https://code.claude.com/docs/zh-CN/sandbox-environments.md)：比较隔离方法并为您的威胁模型选择一个
+* [沙箱环境](https://code.claude.com/docs/zh-CN/sandbox-environments.md)：比较隔离方法并为您的威胁模型选择一个
 * [Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md)：Bash 命令的文件系统和网络隔离
-* [Permissions](https://code.claude.com/docs/zh-CN/permissions.md)：配置权限和访问控制
+* [权限](https://code.claude.com/docs/zh-CN/permissions.md)：配置权限和访问控制
 * [Monitoring usage](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：跟踪和审计 Claude Code 活动
-* [Development containers](https://code.claude.com/docs/zh-CN/devcontainer.md)：安全、隔离的环境
+* [开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)：安全、隔离的环境
 * [Anthropic Trust Center](https://trust.anthropic.com)：安全认证和合规
 * [CISO's guide to agentic AI](https://claude.com/blog/ciso-guide-to-agentic-ai)：安全领导者评估代理 AI 部署的框架

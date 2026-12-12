@@ -99,7 +99,7 @@ for await (const message of query({
 | `~/.claude.json` 全局配置 | 始终读取 | 使用 `env` 中的 `CLAUDE_CONFIG_DIR` 重新定位 |
 | `~/.claude/projects/<project>/memory/` 处的自动内存 | 在会话启动时加载到系统提示中。代理使用标准 `Write` 和 `Edit` 工具而不是专用内存工具在那里写入新内存，因此必须启用这些工具才能让代理保存内存 | 在设置中设置 `autoMemoryEnabled: false`，或在 `env` 中设置 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` |
 | [claude.ai MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai) | 当会话使用您的 claude.ai 登录进行身份验证时加载。当 `CLAUDE_CODE_OAUTH_TOKEN` 持有来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的令牌时不加载。传递 `mcpServers: {}` 不会抑制连接器 | 设置 `strictMcpConfig: true`、在设置中设置 [`disableClaudeAiConnectors: true`](https://code.claude.com/docs/zh-CN/mcp#disable-claude-ai-connectors)，或在 `env` 中设置 `ENABLE_CLAUDEAI_MCP_SERVERS=false` |
-| [`sandbox.credentials`](https://code.claude.com/docs/zh-CN/sandboxing#protect-credentials) `deny` 条目和 `~/.claude/settings.json` 中的文件 `mask` 条目 | 当[命令沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)运行时，Claude Code 应用 `deny` 条目，并将 `credentials.files` `mask` 条目保持为限制，即使 `settingSources` 排除用户设置。Claude Code 仅使用这些条目来缩小沙箱命令可以访问的内容 | 从 `~/.claude/settings.json` 中删除条目 |
+| [`sandbox.credentials`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials) `deny` 条目和 `~/.claude/settings.json` 中的文件 `mask` 条目 | 当[命令沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)运行时，Claude Code 应用 `deny` 条目，并将 `credentials.files` `mask` 条目保持为限制，即使 `settingSources` 排除用户设置。Claude Code 仅使用这些条目来缩小沙箱命令可以访问的内容 | 从 `~/.claude/settings.json` 中删除条目 |
 
 > [!WARNING]
 >

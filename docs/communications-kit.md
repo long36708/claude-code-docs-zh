@@ -65,8 +65,8 @@ agent:
 >   - "查看我当前工作的 diff，并在我推送之前告诉我有哪些风险"
 >
 > 您的代码去哪里了：Claude Code 在您的终端中运行，直接与 Anthropic 的 API 通信。在我们的 Team 或 Enterprise 计划下，Anthropic 不会使用您的代码或提示词来训练其模型。
-> 详情：https://code.claude.com/docs/en/data-usage
->       https://code.claude.com/docs/en/security
+> 详情：https://code.claude.com/docs/zh-CN/data-usage
+>       https://code.claude.com/docs/zh-CN/security
 >
 > 有问题去哪里：#claude-code。[所有者名称] 本周在关注它。
 >
@@ -90,11 +90,11 @@ agent:
 >
 > 🔒 在您的终端中运行，直接与 Anthropic 的 API 通信。在我们的 Team 或
 > Enterprise 计划下，您的代码和提示词不会用于训练模型。
-> 数据使用 → https://code.claude.com/docs/en/data-usage
+> 数据使用 → https://code.claude.com/docs/zh-CN/data-usage
 >
 > 📚 快速入门 · VS Code · 免费 1 小时课程
->    https://code.claude.com/docs/en/quickstart
->    https://code.claude.com/docs/en/vs-code
+>    https://code.claude.com/docs/zh-CN/quickstart
+>    https://code.claude.com/docs/zh-CN/vs-code
 >    https://academy.claude.com/courses/claude-code-in-action
 >
 > 问题 → 此线程。[所有者] 在处理。
@@ -190,7 +190,7 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 
 *现在尝试：* 输入 `/model` 查看您当前使用的是哪个模型。
 
-📖 Model configuration → https://code.claude.com/docs/zh-CN/model-config
+📖 模型配置 → https://code.claude.com/docs/zh-CN/model-config
 ```
 
 | 模型 | 最适合 |
@@ -215,7 +215,7 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 
 *现在尝试：* 选择您一直在避免的错误并粘贴错误消息。
 
-📖 Quickstart → https://code.claude.com/docs/zh-CN/quickstart
+📖 快速入门 → https://code.claude.com/docs/zh-CN/quickstart
 ```
 
 ### 项目记忆
@@ -231,7 +231,7 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 
 *现在尝试：* 打开您的主仓库，运行 `claude`，输入 `/init`。三十秒，在之后的每个会话中都有回报。
 
-📖 CLAUDE.md and project memory → https://code.claude.com/docs/zh-CN/memory
+📖 CLAUDE.md 和项目记忆 → https://code.claude.com/docs/zh-CN/memory
 ```
 
 **@-引用**
@@ -247,7 +247,7 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 
 *现在尝试：* 输入 `@` 然后 Tab。自动完成显示您可以到达的每个文件。
 
-📖 Referencing files → https://code.claude.com/docs/zh-CN/common-workflows
+📖 引用文件 → https://code.claude.com/docs/zh-CN/common-workflows
 ```
 
 ### 控制和安全
@@ -263,7 +263,7 @@ Claude Code 在与 Claude 应用相同的模型上运行，您可以在会话中
 
 *现在尝试：* 在您的下一个重构上，按 Shift+Tab 直到您看到"plan"，然后描述更改。您将获得一份完整的提议供您审查。
 
-📖 Permission modes → https://code.claude.com/docs/zh-CN/permissions
+📖 权限模式 → https://code.claude.com/docs/zh-CN/permissions
 ```
 
 **Checkpointing 和 `/rewind`**
@@ -277,7 +277,7 @@ Claude 三轮前走错了路，现在您在解开它？您不必向前修复。
 
 *现在尝试：* 按 *Esc* 两次打开倒带菜单，或输入 `/rewind`。选择事情变得不对劲之前的点。
 
-📖 Checkpointing → https://code.claude.com/docs/zh-CN/checkpointing
+📖 检查点功能 → https://code.claude.com/docs/zh-CN/checkpointing
 ```
 
 ### 连接您的工具
@@ -293,7 +293,7 @@ Claude 三轮前走错了路，现在您在解开它？您不必向前修复。
 
 *现在尝试：* 问 Claude "在这个仓库中为 [GitHub/Jira/Linear] 设置一个 MCP 连接器"。它将为您写配置。
 
-📖 MCP connectors → https://code.claude.com/docs/zh-CN/mcp
+📖 MCP 连接器 → https://code.claude.com/docs/zh-CN/mcp
 ```
 
 ### 自动化您的工作流
@@ -323,7 +323,7 @@ Hooks 是在 Claude Code 事件上触发的 shell 命令。一个发送桌面通
 
 *现在尝试：* 问 Claude "添加一个 Stop hook，当您完成时发送桌面通知"。它将写脚本并连接它。
 
-📖 Hooks guide → https://code.claude.com/docs/zh-CN/hooks-guide
+📖 Hook 指南 → https://code.claude.com/docs/zh-CN/hooks-guide
 ```
 
 ### 日常开发
@@ -339,7 +339,7 @@ Hooks 是在 Claude Code 事件上触发的 shell 命令。一个发送桌面通
 
 *现在尝试：* 下次视觉上出现问题时，截图并直接粘贴到提示中。然后只需输入"这里出了什么问题？"
 
-📖 Working with images → https://code.claude.com/docs/zh-CN/common-workflows
+📖 使用图像 → https://code.claude.com/docs/zh-CN/common-workflows
 ```
 
 **Git 工作流**
@@ -353,7 +353,7 @@ Claude 处理完整的 git 流：带有常规消息的提交、分支、带有�
 
 *现在尝试：* 在您的下一个修复后，而不是切换到您的 git 客户端，只需输入"用一个好消息提交这个并打开一个 PR"。
 
-📖 Creating pull requests → https://code.claude.com/docs/zh-CN/common-workflows
+📖 创建 Pull Request → https://code.claude.com/docs/zh-CN/common-workflows
 ```
 
 ### 分享和扩展
@@ -369,7 +369,7 @@ Skills 被捆绑并作为插件共享。`/plugin` 浏览可用的内容并在一
 
 *现在尝试：* 输入 `/plugin` 并滚动浏览。您会找到至少一件您不知道自己想要的东西。
 
-📖 Plugins → https://code.claude.com/docs/zh-CN/plugins
+📖 插件 → https://code.claude.com/docs/zh-CN/plugins
 ```
 
 ### 安全和管理
@@ -404,7 +404,7 @@ Skills 被捆绑并作为插件共享。`/plugin` 浏览可用的内容并在一
 
 *现在尝试：* 如果您只做了其中一两个，选择您缺少的那个并在您的下一个任务上做。在 #claude-code 中发布什么改变了。
 
-📖 Best practices → https://code.claude.com/docs/zh-CN/best-practices
+📖 最佳实践 → https://code.claude.com/docs/zh-CN/best-practices
 ```
 
 ## 快速参考

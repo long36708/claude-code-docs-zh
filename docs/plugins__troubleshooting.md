@@ -24,11 +24,11 @@ agent:
 >
 > 这些情况在其他页面上有介绍：
 >
-> * **为什么作用域、缓存和优先级的行为方式如此**：阅读 [Plugin loading reference](https://code.claude.com/docs/zh-CN/plugins/loading.md)
-> * **查找标志、字段或命令**：使用 [plugin commands reference](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md)、[manifest reference](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md) 或 [marketplace reference](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)
-> * **`hooks module not loaded` 或 `hooks module did not load` 消息**：该插件是一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)，请阅读 [The mod doesn't load](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#the-mod-doesn’t-load)
+> * **为什么作用域、缓存和优先级的行为方式如此**：阅读 [插件加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md)
+> * **查找标志、字段或命令**：使用 [插件命令参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md)、[manifest 参考](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md) 或 [市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)
+> * **`hooks module not loaded` 或 `hooks module did not load` 消息**：该插件是一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)，请阅读 [mod 不加载](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#the-mod-doesn’t-load)
 
-搜索您看到的确切消息。每条消息都列在产生它的阶段下，这不一定是您运行的命令。例如，安装可能因为市场缺失而失败，所以该消息在 [Add a marketplace](#add-a-marketplace) 下。
+搜索您看到的确切消息。每条消息都列在产生它的阶段下，这不一定是您运行的命令。例如，安装可能因为市场缺失而失败，所以该消息在 [添加市场](#add-a-marketplace) 下。
 
 ## 查找 `/plugin` 运行的位置
 
@@ -115,8 +115,6 @@ claude
 * 当策略阻止源时
 * 当设置了 `CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` 时
 * 在等待重试的失败尝试之后
-
-`claude plugin` shell 命令永远不会为您注册它。
 
 添加它，然后重试安装：
 

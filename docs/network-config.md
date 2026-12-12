@@ -282,11 +282,13 @@ Anthropic 使用它们到达的地址检查与您的组织 IP 白名单的 `brid
 
 ### GitHub 白名单和防火墙
 
-Anthropic 托管环境中的 [Web 上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 从 Anthropic 管理的基础设施连接到您的存储库；[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从您的网络内部连接，除非运行程序选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取。
+Anthropic 托管环境中的 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 从 Anthropic 管理的基础设施连接到您的存储库；[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从您的网络内部连接，除非运行程序选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取。
 
 如果您的 GitHub Enterprise Cloud 组织按 IP 地址限制访问，请启用[已安装 GitHub App 的 IP 白名单继承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)，并且还要[添加白名单条目](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)以用于 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)。继承仅涵盖 Claude GitHub App 作为安装进行的请求，不涵盖它代表您的用户进行的请求。对于其他防火墙，请参阅 [Anthropic API IP 地址](https://platform.claude.com/docs/en/api/ip-addresses)。
 
-对于防火墙后的自托管 [GitHub Enterprise Server](https://code.claude.com/docs/zh-CN/github-enterprise-server.md) 实例，白名单 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)，以便 Anthropic 基础设施可以访问您的 GHES 主机来克隆存储库和发布审查评论。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)中的会话从您的网络内部访问您的 GHES 主机，因此该暴露仅适用于 Anthropic 托管会话、托管的会话前流程（如存储库选择器）以及选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)的自托管运行程序，该代理从 Anthropic 一侧获取。[SCM 连接器](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#scm-connector-flags)不可用，因此托管的会话前流程无法访问仅在您的网络内可路由的 GHES 主机。
+#### 允许访问 GitHub Enterprise Server
+
+对于防火墙后的自托管 [GitHub Enterprise Server](https://code.claude.com/docs/zh-CN/github-enterprise-server.md) 实例，请将 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)加入允许列表，以便 Anthropic 基础设施可以访问您的 GHES 主机来克隆仓库和发布审查评论。如果您在[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)中运行会话，请保留这些地址在允许列表中，因为 Code Review 和[托管的会话前流程](https://code.claude.com/docs/zh-CN/github-enterprise-server.md#network-requirements)（如仓库选择器）从 Anthropic 一侧连接。
 
 ### Desktop 和 claude.ai
 

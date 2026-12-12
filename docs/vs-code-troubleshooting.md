@@ -80,7 +80,10 @@ agent:
 意外的登录请求在以下每种情况下有不同的修复方法：
 
 * **您看到 `Not logged in · Please run /login`**：在自动打开的界面上登录。如果没有打开任何界面，请从命令面板运行 **Developer: Reload Window**。
-* **您在 shell 中设置了 `ANTHROPIC_API_KEY`**：退出 VS Code，然后在该 shell 中使用 `code .` 启动它，使其继承该变量；或者使用您的 Claude 账户登录。
+* **您在 shell 中设置了 `ANTHROPIC_API_KEY`**：使用您的 Claude 账户登录。如需改用该密钥，请按以下步骤操作：
+  1. 安装[独立 CLI](https://code.claude.com/docs/zh-CN/setup.md)。
+  2. 在该 shell 中运行 `claude` 并[批准该密钥](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence)。
+  3. 退出 VS Code，然后在该 shell 中使用 `code .` 启动它，使其继承该变量。
 
 ### Claude 没有响应
 
@@ -175,7 +178,7 @@ agent:
 
 如果您网络中的代理会检查 TLS 流量，那么在 Claude Code 信任该代理的证书之前，[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)和 [**Cloud** 标签页](https://code.claude.com/docs/zh-CN/vs-code-guide.md#resume-cloud-sessions-from-claude-ai)可能会失败。您会看到如下消息：
 
-* **听写**：`Dictation error: Couldn’t connect to the speech service`，在较早版本中为 `Dictation error: WebSocket error:`。要确认原因，请从命令面板运行 **Claude Code: Show Logs**。检查最新的 `Speech-to-text error` 行中是否有证书错误，例如 `unable to get local issuer certificate`。
+* **听写**：`Dictation error: Couldn’t connect to the speech service`，在较早版本中为 `Dictation error: WebSocket error:`。要确认原因，请从命令面板运行 **Claude Code: Show Logs**。检查最新的 `WebSocket error` 行中是否有证书错误，例如 `unable to get local issuer certificate`。
 * **Cloud 标签页**：`Couldn’t load cloud sessions`、`Cloud sessions could not be loaded` 或 `Cloud sessions could not be read right now`。您可能还会看到 `Your organization's policy could not be checked`。较早版本显示 `Remote server is not connected`。
 * **扩展日志**（由 **Claude Code: Show Logs** 打开）：`an authority that Claude Code does not trust`
 

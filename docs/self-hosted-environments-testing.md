@@ -218,7 +218,7 @@ CLI 会自动刷新短期访问令牌，但基础刷新令牌授予从初始登�
 
 ## 创建专用测试环境
 
-以编程方式创建和删除环境，以便每个 CI 运行都获得一个干净的环境；您的 CI 作业启动的运行器注册到新环境中。下面的创建和删除调用是 claude.ai 上的**云环境**管理页面使用的相同端点，它们需要 `anthropic-beta: ccr-byoc-2025-07-29` 标头。
+以编程方式创建和删除环境，以便每个 CI 运行都获得一个干净的环境；您的 CI 作业启动的运行器注册到新环境中。下面的创建和删除调用是 claude.ai 上的 **Cloud environments** 管理页面使用的相同端点，它们需要 `anthropic-beta: ccr-byoc-2025-07-29` 标头。
 
 ### 铸造管理令牌
 
@@ -243,7 +243,7 @@ ENVIRONMENT_ID=$(jq -er .pool.pool_id <<<"$create")
 ENVIRONMENT_SECRET=$(jq -er .pool_secret <<<"$create")
 ```
 
-在[所有者为组织启用**允许自托管环境**](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)之前，调用失败，出现 `403` `permission_error`，读取 `self-hosted runners are disabled by your organization's policy`。
+在[所有者为组织启用 **Allow self-hosted environments**](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)之前，调用失败，出现 `403` `permission_error`，读取 `self-hosted runners are disabled by your organization's policy`。
 
 在此主机上启动运行器，使用 `SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET=$ENVIRONMENT_SECRET`，加上捕获 hook 和 `E2E_REPLY_DIR`，根据[在测试运行器上安装捕获 hook](#install-the-capture-hook-on-your-test-runner)，然后运行测试脚本。
 

@@ -60,6 +60,7 @@ agent:
 | `Invoke-Expression` 或 `iex` 解析错误引用 HTML 标签或 CSS，或 `ParserError` 与 `ParseException` | [安装脚本返回 HTML](#install-script-returns-html-instead-of-a-shell-script) |
 | `running scripts is disabled on this system` 或 `PSSecurityException` | [允许 npm shims 运行](#running-scripts-is-disabled-on-this-system) |
 | `Error: claude native binary not installed` | [完成 npm 安装](#native-binary-not-found-after-npm-install) |
+| `npm skipped the install script` | [修复 npm 12 安装](#fix-an-npm-12-install) |
 | 更新或重新安装期间 `npm error code ENOTEMPTY` | [删除剩余的包目录](#npm-enotempty-during-update-or-reinstall) |
 | 在 Windows 上更新后 `'claude' is not recognized` | [从其备份恢复 `claude.exe`](#claude-exe-missing-after-an-update-on-windows) |
 | 在 Windows 上，安装命令打印脚本文本，但没有任何内容安装 | [运行完整的安装命令](#wrong-install-command-on-windows) |
@@ -1054,14 +1055,21 @@ curl -fsSL https://claude.ai/install.sh | bash
 ```text theme={null}
 Error: claude native binary not installed.
 
-Either postinstall did not run (--ignore-scripts, some pnpm configs)
-or the platform-native optional dependency was not downloaded
-(--omit=optional).
+Claude Code's install script didn't run, or the binary wasn't downloaded.
+npm 12 and later skip install scripts by default. If your organization
+restricts install scripts, ask before you run these commands.
 
-Run the postinstall manually (adjust path for local vs global install):
+For a global npm install, close Claude Code and reinstall the latest version:
+  npm i -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code
+
+With ignore-scripts on, run the script yourself:
+  node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
+
+For a local install, run this in the folder you installed to:
   node node_modules/@anthropic-ai/claude-code/install.cjs
 
-Or reinstall without --ignore-scripts / --omit=optional.
+To fix future updates too, or for pnpm and --omit=optional, see:
+  https://code.claude.com/docs/en/troubleshoot-install#native-binary-not-found-after-npm-install
 ```
 
 在 Windows 上，`bin/claude.exe` 是相同的 shell 脚本占位符而不是真实可执行文件，因此 PowerShell 和 CMD 报告他们无法运行该文件，而不是打印此消息。
@@ -1070,7 +1078,9 @@ Or reinstall without --ignore-scripts / --omit=optional.
 
 * **npm 12 默认跳过 postinstall 步骤。** 当您使用 npm 12 安装或更新 Claude Code 时，npm 仍会在不运行该步骤的情况下完成安装。请参阅[修复 npm 12 安装](#fix-an-npm-12-install)。
 * **可选依赖项被禁用。** 从您的 npm install 命令中删除 `--omit=optional`，从 pnpm 中删除 `--no-optional`，或从 yarn 中删除 `--ignore-optional`，并检查 `.npmrc` 不设置 `optional=false`。然后重新安装。本机二进制文件仅作为可选依赖项交付，因此如果跳过它，没有 JavaScript 回退，再次运行 `install.cjs` 无法放置从未下载的二进制文件。
-* **安装脚本被禁用。** `--ignore-scripts` 和某些 pnpm 配置跳过 postinstall 步骤但仍然下载平台包。运行 `node node_modules/@anthropic-ai/claude-code/install.cjs`，如消息所示，或不使用该标志重新安装。如果 postinstall 在您的环境中根本无法运行，`node node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs` 找到下载的包并启动它，代价是每次启动时额外的 Node 进程。如果包装器改为打印 `Could not find native binary package`，平台包从未被下载，因此首先修复上面的可选依赖项原因。
+* **安装脚本被禁用。** `--ignore-scripts` 和某些 pnpm 配置跳过 postinstall 步骤但仍然下载平台包。运行 `node node_modules/@anthropic-ai/claude-code/install.cjs`（对于全局安装，请相应调整路径），或不使用该标志重新安装。
+
+  如果 postinstall 在您的环境中根本无法运行，`node node_modules/@anthropic-ai/claude-code/cli-wrapper.cjs` 找到下载的包并启动它，代价是每次启动时额外的 Node 进程。如果包装器改为打印 `Could not find native binary package`，平台包从未被下载，因此首先修复上面的可选依赖项原因。
 * **不支持的平台。** 为 `darwin-arm64`、`darwin-x64`、`linux-x64`、`linux-arm64`、`linux-x64-musl`、`linux-arm64-musl`、`win32-x64` 和 `win32-arm64` 发布预构建二进制文件。Claude Code 不为其他平台提供二进制文件；请参阅[系统要求](https://code.claude.com/docs/zh-CN/setup.md#system-requirements)。在 FreeBSD 上，安装程序将平台报告为不支持。在 v2.1.205 之前，它将 FreeBSD 视为 Linux 并下载了无法运行的二进制文件。
 * **公司 npm 镜像缺少平台包。** 确保您的注册表除了元包外还镜像所有八个 `@anthropic-ai/claude-code-*` 平台包。
 
@@ -1178,7 +1188,7 @@ npm install -g @anthropic-ai/claude-code@latest
 
 * **Claude Pro/Max/Ultra 用户**：在 [claude.ai/settings](https://claude.ai/settings) 验证您的订阅是否有效
 * **Anthropic Console 用户**：确认您的账户具有"Claude Code"或"Developer"角色。管理员在 Console 的 Members 页面 [platform.claude.com/settings/members](https://platform.claude.com/settings/members) 中分配此角色。
-* **在代理后面**：企业代理可能干扰 API 请求。有关代理设置，请参阅 [network configuration](https://code.claude.com/docs/zh-CN/network-config.md)。
+* **在代理后面**：企业代理可能干扰 API 请求。有关代理设置，请参阅 [网络配置](https://code.claude.com/docs/zh-CN/network-config.md)。
 
 ### Claude Code 访问权限尚未为此账户授予
 

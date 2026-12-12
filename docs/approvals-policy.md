@@ -413,7 +413,7 @@ Approvals 要求的人可以是 Pull Request 的作者：
 | `"!org:sandbox/**"` | 将 `sandbox` 仓库排除在此规则之外 |
 | `"src/**"` | 仅配置仓库中的 `src` 文件夹 |
 
-以下示例默认要求两个人审批，而对 `REVIEW.md` 或 `.claude/` 下的更改则要求 `acme/security` 中的一人审批：
+以下示例默认要求两个人审批，并且对 `REVIEW.md` 或 `.claude/` 下的更改还要求 `acme/security` 中的一人审批：
 
 ```yaml theme={null}
 # .claude/approvals.yml，位于 claude-config 中
@@ -467,7 +467,7 @@ rules:
 
 当 **Organization policy** 开关处于关闭状态时，在没有策略文件的仓库中，默认分支上设为必需的 **Claude Approvals** 检查通常会以中性结果结束。GitHub 会将其视为通过。
 
-如果删除组织的策略文件，或从配置仓库中移除 Claude GitHub App，组织的规则也会停止生效。在执行其中任一操作之前，请先完成步骤 1 和 2，之后再完成步骤 4。
+如果删除组织的策略文件，或从配置仓库中移除 Claude GitHub App，组织的规则也会停止生效。在执行其中任一操作之前，请先完成步骤 1 和 2，并在执行该操作之后完成步骤 4。
 
 ### 在多个 GitHub 主机上指定人员
 

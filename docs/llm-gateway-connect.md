@@ -73,7 +73,7 @@ agent:
 
 ### 设置基础 URL 和凭证
 
-将网关的基础 URL 和您上面选择的凭据变量设置为环境变量。示例使用 `ANTHROPIC_AUTH_TOKEN`；如果那是[您选择的变量](#set-the-credential-variable)，请将其替换为 `ANTHROPIC_API_KEY`。您可以[在您的 shell 中](#set-as-shell-environment-variables)设置它们，这仅持续一个终端会话，或[在 Claude Code 设置文件中](#set-in-a-settings-file)设置它们，这可跨会话持续。
+将网关的基础 URL 和您上面选择的凭据变量设置为环境变量。示例使用 `ANTHROPIC_AUTH_TOKEN`；如果[您选择的变量](#set-the-credential-variable)是 `ANTHROPIC_API_KEY`，请改用该变量。您可以[在您的 shell 中](#set-as-shell-environment-variables)设置它们，这仅持续一个终端会话，或[在 Claude Code 设置文件中](#set-in-a-settings-file)设置它们，这可跨会话持续。
 
 对于您的第一次连接，从 shell 导出开始，并在将值移动到设置文件之前运行[验证请求](#verify-the-connection)。
 
@@ -395,7 +395,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 ### 通过网关路由到云提供商
 
-这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的本机请求格式；Microsoft Foundry 和 AWS 上的 Claude Platform 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
+这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的原生请求格式；Microsoft Foundry 和 AWS 上的 Claude Platform 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
 
 仅在您的网关团队特别命名 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 AWS 上的 Claude Platform 时使用一个。如果上面的[验证请求](#verify-the-connection)返回 JSON，您可以跳过本部分。
 

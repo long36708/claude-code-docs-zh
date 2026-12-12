@@ -151,7 +151,7 @@ Claude Code 在这些情况下拒绝加载市场或安装插件，每种情况�
 * 强制启用插件
 * 关闭 `--plugin-dir` 和 `--plugin-url` 标志以及 `CLAUDE_CODE_PLUGIN_DIRS` 变量
 * 将 hooks 限制为来自托管设置和强制启用插件的 hooks
-* 停止成员 claude.ai 账户中的插件在 Claude Code 中加载，使用 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/plugins/org#control-matrix)
+* 使用 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/plugins/org#control-matrix) 阻止成员 claude.ai 账户中的插件在终端会话中加载
 
 [控制矩阵](https://code.claude.com/docs/zh-CN/plugins/org.md#control-matrix)说明每个键的作用和不涵盖的内容。
 

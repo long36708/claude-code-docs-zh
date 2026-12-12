@@ -136,7 +136,7 @@ upstreams:
 auto_include_builtin_models: true
 ```
 
-此配置足以使用默认 Amazon Bedrock 模型目录进行工作登录循环。运行后，通过 [`managed.policies`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#managed) 添加按组 RBAC 和托管设置，通过 [`telemetry`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry) 添加遥测扇出，以及通过 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 添加多上游故障转移、预配置吞吐量 ARN 或非美国地区。
+此配置足以使用默认 Amazon Bedrock 模型目录建立可用的登录流程。运行后，通过 [`managed.policies`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#managed) 添加按组 RBAC 和托管设置，通过 [`telemetry`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry) 添加遥测扇出，以及通过 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 添加多上游故障转移、预配置吞吐量 ARN 或非美国地区。
 
 > [!NOTE]
 >
@@ -492,7 +492,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 
 * **网络域**：使用空的托管域列表进行锁定会阻止所有沙箱化的出站流量。
 * **MCP 服务器**：只有当某个托管来源或父进程提供的设置包含 `allowedMcpServers` 列表时，该锁定才会阻止服务器。
-* **读取路径**：`allowRead` 条目只会重新允许原本被拒绝的路径，例如被托管的 `denyRead` 或[默认隐藏的凭据](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)列表所拒绝的路径。
+* **读取路径**：`allowRead` 条目只会重新允许原本被拒绝的路径，例如被托管的 `denyRead` 或[默认隐藏的凭据](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)列表所拒绝的路径。
 
 #### 锁定未覆盖的设置
 

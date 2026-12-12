@@ -53,7 +53,7 @@ agent:
 
 **2. 允许工作流**
 
-Claude Code 询问是否允许工作流。选择**是**继续。确切的提示取决于您的权限模式。有关每种模式的选项，请参阅[在运行前批准计划](#approve-the-plan-before-it-runs)。
+Claude Code 询问是否允许工作流。选择 **Yes** 继续。确切的提示取决于您的权限模式。有关每种模式的选项，请参阅[在运行前批准计划](#approve-the-plan-before-it-runs)。
 
 **3. 观看进度**
 
@@ -367,7 +367,7 @@ Claude 只能从会话已允许读取的脚本文件启动工作流。要运行�
 
 | 约束 | 原因 |
 | :- | :- |
-| 无中途用户输入 | 运行仅在代理权限提示和 [使用限制等待](#when-a-run-hits-your-usage-limit) 时暂停。对于阶段之间的签署，将每个阶段作为其自己的工作流运行 |
+| 无中途用户输入 | 运行仅在代理权限提示和 [使用限制等待](#when-a-run-hits-your-usage-limit) 时自行暂停。如需在阶段之间进行审批，请将每个阶段作为其自己的工作流运行 |
 | 工作流本身无直接文件系统或 shell 访问 | 代理读取、写入和运行命令。脚本协调代理 |
 | 无模块加载：包含 `import()` 的脚本在运行开始前失败 | 脚本体是纯 JavaScript。将需要库的工作放在代理的任务中 |
 | 最多 16 个并发代理，当 Claude Code 可用的 CPU 较少时更少，包括在 CPU 受限的容器内。要更改限制，请将 [`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 1 到 256 之间的值，这需要 Claude Code v2.1.269 或更高版本 | 限制本地资源使用 |
@@ -506,6 +506,8 @@ Claude Code 为每个工作流 Agent 选择模型的顺序与[为子代理选择
 * 设置 `CLAUDE_CODE_DISABLE_WORKFLOWS=1`。在启动时读取，因此在您设置它的任何位置都适用。
 
 要为整个组织关闭工作流，请在[托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中设置 `"disableWorkflows": true`，或使用 [Claude Code 管理设置](https://claude.ai/admin-settings/claude-code)页面上的开关。
+
+如果您仅使用管理设置开关或[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，当 `ANTHROPIC_BASE_URL` 指向 LLM 网关时，工作流仍然可以运行。有关需要部署的设置，请参阅[在网关会话中保持关闭动态工作流](https://code.claude.com/docs/zh-CN/llm-gateway#keep-dynamic-workflows-off-in-gateway-sessions)。
 
 工作流被禁用时：
 

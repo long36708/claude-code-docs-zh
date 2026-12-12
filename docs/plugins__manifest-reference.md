@@ -140,7 +140,7 @@ claude plugin validate ./my-plugin
 | `homepage` | String | 文档 URL。必须能解析为 URL |
 | `repository` | String | 源代码库 URL。未验证 |
 | `license` | String | SPDX 标识符，如 `MIT` 或 `Apache-2.0` |
-| `keywords` | Array of strings | 发现标签 |
+| `keywords` | 字符串数组 | 发现标签 |
 | [`metadata`](#metadata) | Object | 用于您自己数据的自由形式对象。Claude Code 不读取它 |
 | [`icon`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的图标。Claude Code 不读取它 |
 | [`documentationUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的文档链接。Claude Code 不读取它 |
@@ -149,23 +149,23 @@ claude plugin validate ./my-plugin
 | [`termsOfServiceUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的服务条款链接。Claude Code 不读取它 |
 | [`defaultEnabled`](#defaultenabled) | Boolean | 当用户未设置时 plugin 一开始是否处于启用状态。默认为 `true` |
 | `engines` | Object | 插件适用的 Claude Code 版本，以 `claude-code` 键下的 [semver 范围](https://github.com/npm/node-semver#ranges)表示，例如 `"engines": { "claude-code": ">=2.1.400" }`。需要 Claude Code v2.1.323 或更高版本。若要让插件在 v2.0.15 至 v2.1.75 上正常工作，请省略 `engines`。这些版本在 manifest 包含该字段时会以 `Unrecognized key` 错误拒绝该 manifest |
-| [`dependencies`](#dependencies) | Array of strings or objects | 必须为此 plugin 启用的 plugin |
+| [`dependencies`](#dependencies) | 由字符串或对象组成的数组 | 必须为此 plugin 启用的 plugin |
 | `network` | Object | 您的插件所访问的主机，例如 `"network": { "hosts": ["api.example.com"] }`，采用 [`sandbox.network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) 语法。`claude plugin validate` 会列出这些主机。该字段不会允许或阻止任何主机。需要 Claude Code v2.1.328 或更高版本 |
 | [`userConfig`](#user-configuration) | Object | Claude Code 在 plugin 启用时提示用户输入的值 |
-| `types` | Path | 声明 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files) 的 `$.state` 值和 `$` 名词的 `.d.ts` 文件 |
-| [`channels`](#channels) | Array of objects | plugin 提供的消息频道，每个绑定到其 MCP 服务器之一 |
-| `skills` | Path, or array of paths | 要扫描的目录以查找 skills，每个目录是 `<name>/SKILL.md` 文件夹或直接包含 `SKILL.md` 的一个文件夹。`"."` 命名 plugin 根目录。添加到默认 `skills/` 扫描 |
-| [`commands`](#commands) | Path, array of paths, or object | 平面 `.md` 命令文件、它们的目录或命令名称到 `source` 或 `content` 的对象映射。替换默认 `commands/` 扫描 |
-| `agents` | Path, or array of paths | Agent `.md` 文件。不接受目录。替换默认 `agents/` 扫描 |
-| [`hooks`](#hooks) | Path, object, or array of either | `.json` hook 文件或内联 hook 配置。与 `hooks/hooks.json` 一起加载 |
-| [`mcpServers`](#mcpservers) | Path, object, or array of either | `.json` MCP 配置文件、`.mcpb` 或 `.dxt` 包，或以名称为键的内联服务器配置。与 `.mcp.json` 一起加载；稍后声明的服务器名称替换较早的名称 |
-| [`lspServers`](#lspservers) | Path, object, or array of either | `.json` LSP 配置文件或以名称为键的内联服务器配置。与 `.lsp.json` 一起加载 |
-| `outputStyles` | Path, or array of paths | 输出样式文件或目录。替换默认 `output-styles/` 扫描 |
-| `workflows` | Path, or array of paths | [Workflow](https://code.claude.com/docs/zh-CN/workflows.md#distribute-a-workflow-in-a-plugin) `.js` 文件或目录。替换默认 `workflows/` 扫描 |
+| `types` | 路径 | 声明 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files) 的 `$.state` 值和 `$` 名词的 `.d.ts` 文件 |
+| [`channels`](#channels) | 对象数组 | plugin 提供的消息频道，每个绑定到其 MCP 服务器之一 |
+| `skills` | 路径或路径数组 | 要扫描的目录以查找 skills，每个目录是 `<name>/SKILL.md` 文件夹或直接包含 `SKILL.md` 的一个文件夹。`"."` 命名 plugin 根目录。添加到默认 `skills/` 扫描 |
+| [`commands`](#commands) | 路径、路径数组或对象 | 平面 `.md` 命令文件、它们的目录或命令名称到 `source` 或 `content` 的对象映射。替换默认 `commands/` 扫描 |
+| `agents` | 路径或路径数组 | Agent `.md` 文件。不接受目录。替换默认 `agents/` 扫描 |
+| [`hooks`](#hooks) | 路径、对象，或由二者之一组成的数组 | `.json` hook 文件或内联 hook 配置。与 `hooks/hooks.json` 一起加载 |
+| [`mcpServers`](#mcpservers) | 路径、对象，或由二者之一组成的数组 | `.json` MCP 配置文件、`.mcpb` 或 `.dxt` 包，或以名称为键的内联服务器配置。与 `.mcp.json` 一起加载；稍后声明的服务器名称替换较早的名称 |
+| [`lspServers`](#lspservers) | 路径、对象，或由二者之一组成的数组 | `.json` LSP 配置文件或以名称为键的内联服务器配置。与 `.lsp.json` 一起加载 |
+| `outputStyles` | 路径或路径数组 | 输出样式文件或目录。替换默认 `output-styles/` 扫描 |
+| `workflows` | 路径或路径数组 | [工作流](https://code.claude.com/docs/zh-CN/workflows.md#distribute-a-workflow-in-a-plugin) `.js` 文件或目录。替换默认 `workflows/` 扫描 |
 | `experimental` | Object | `themes`、`monitors` 和 `evals` 的容器，其 manifest 形式可能仍会改变 |
-| `experimental.themes` | Path, or array of paths | 主题文件或目录。替换默认 `themes/` 扫描。顶级 `themes` 键仍然加载，带有 `claude plugin validate` 警告 |
-| [`experimental.monitors`](#monitors) | Path, or inline array | 包含 monitors 数组的 `.json` 文件，或数组本身。默认为 `monitors/monitors.json`。顶级 `monitors` 键仍然加载，带有 `claude plugin validate` 警告。Monitors [在使用 `-p` 标志时不会启动](https://code.claude.com/docs/zh-CN/plugins/components#monitors) |
-| `experimental.evals` | Path, or array of paths | 当不是默认 `evals/` 时，保存 plugin 的[评估案例](https://code.claude.com/docs/zh-CN/plugin-evals.md#use-a-different-eval-directory)的目录。`claude plugin eval --eval-dir` 覆盖它 |
+| `experimental.themes` | 路径或路径数组 | 主题文件或目录。替换默认 `themes/` 扫描。顶级 `themes` 键仍然加载，带有 `claude plugin validate` 警告 |
+| [`experimental.monitors`](#monitors) | 路径或内联数组 | 包含 monitors 数组的 `.json` 文件，或数组本身。默认为 `monitors/monitors.json`。顶级 `monitors` 键仍然加载，带有 `claude plugin validate` 警告。Monitors [在使用 `-p` 标志时不会启动](https://code.claude.com/docs/zh-CN/plugins/components#monitors) |
+| `experimental.evals` | 路径或路径数组 | 当不是默认 `evals/` 时，保存 plugin 的[评估案例](https://code.claude.com/docs/zh-CN/plugin-evals.md#use-a-different-eval-directory)的目录。`claude plugin eval --eval-dir` 覆盖它 |
 
 在"类型"列中，路径是相对于 plugin 根目录的字符串，例如 `"./custom/commands"`。
 
@@ -251,7 +251,7 @@ Claude Code 在其下命名空间每个组件，因此 plugin `deploy-tools` 中
 | `description` | string | 为命令显示的描述 |
 | `argumentHint` | string | 在命令名称后显示的参数提示，例如 `[file]` |
 | `model` | string | 命令的默认模型 |
-| `allowedTools` | array of strings | 命令可以使用而无需提示的工具 |
+| `allowedTools` | 字符串数组 | 命令可以使用而无需提示的工具 |
 
 此映射声明一个来自文件的命令和一个来自内联内容的命令：
 
@@ -334,20 +334,20 @@ Claude Code 首先加载 plugin 根目录处的 `.lsp.json`，然后按顺序加
 
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
-| `command` | Yes | 语言服务器二进制文件。除非值以 `/` 开头，否则没有空格；将参数放在 `args` 中 |
-| `extensionToLanguage` | Yes | 文件扩展名到 LSP 语言 ID 的映射，至少一个条目。键以点开头，例如 `".go"` |
-| `args` | No | 传递给服务器的参数 |
-| `transport` | No | 通信传输：`stdio`（默认）或 `socket`。Claude Code 接受 `socket` 但在 stdio 上运行每个服务器，因此 stdout 协议规则适用于所有服务器 |
-| `env` | No | 服务器进程的环境变量 |
-| `initializationOptions` | No | 在初始化请求中发送的选项 |
-| `settings` | No | 由 `workspace/didChangeConfiguration` 发送的设置 |
-| `workspaceFolder` | No | 服务器的工作区文件夹路径 |
-| `startupTimeout` | No | 等待服务器响应初始化请求的毫秒数，正整数。设置后，Claude Code 会停止超出该时间的服务器。未设置时，Claude Code 会一直等待，直到服务器响应。参见[配置响应缓慢的语言服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#configure-a-slow-language-server) |
-| `shutdownTimeout` | No | 等待正常关闭的毫秒数，正整数。当超时时间过去时，Claude Code 终止服务器进程。在 v2.1.333 或更高版本上默认为 `60000` |
-| `requestTimeout` | No | 等待服务器响应请求的毫秒数，正整数。默认为 `60000`，因此服务器始终未响应的请求会在 60 秒后失败。需要 v2.1.288 或更高版本 |
-| `restartOnCrash` | No | 服务器崩溃后是否重新启动。默认为 `true`。设置为 `false` 以使崩溃的服务器停止而不是重新启动。还控制服务器在[启动超时](https://code.claude.com/docs/zh-CN/plugins/components.md#configure-a-slow-language-server)后是否重新启动 |
-| `maxRestarts` | No | 放弃前的重新启动尝试，零或更多 |
-| `diagnostics` | No | 编辑后是否将诊断推送到上下文。默认为 `true` |
+| `command` | 是 | 语言服务器二进制文件。除非值以 `/` 开头，否则没有空格；将参数放在 `args` 中 |
+| `extensionToLanguage` | 是 | 文件扩展名到 LSP 语言 ID 的映射，至少一个条目。键以点开头，例如 `".go"` |
+| `args` | 否 | 传递给服务器的参数 |
+| `transport` | 否 | 通信传输：`stdio`（默认）或 `socket`。Claude Code 接受 `socket` 但在 stdio 上运行每个服务器，因此 stdout 协议规则适用于所有服务器 |
+| `env` | 否 | 服务器进程的环境变量 |
+| `initializationOptions` | 否 | 在初始化请求中发送的选项 |
+| `settings` | 否 | 由 `workspace/didChangeConfiguration` 发送的设置 |
+| `workspaceFolder` | 否 | 服务器的工作区文件夹路径 |
+| `startupTimeout` | 否 | 等待服务器响应初始化请求的毫秒数，正整数。设置后，Claude Code 会停止超出该时间的服务器。未设置时，Claude Code 会一直等待，直到服务器响应。参见[配置响应缓慢的语言服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#configure-a-slow-language-server) |
+| `shutdownTimeout` | 否 | 等待正常关闭的毫秒数，正整数。当超时时间过去时，Claude Code 终止服务器进程。在 v2.1.333 或更高版本上默认为 `60000` |
+| `requestTimeout` | 否 | 等待服务器响应请求的毫秒数，正整数。默认为 `60000`，因此服务器始终未响应的请求会在 60 秒后失败。需要 v2.1.288 或更高版本 |
+| `restartOnCrash` | 否 | 服务器崩溃后是否重新启动。默认为 `true`。设置为 `false` 以使崩溃的服务器停止而不是重新启动。还控制服务器在[启动超时](https://code.claude.com/docs/zh-CN/plugins/components.md#configure-a-slow-language-server)后是否重新启动 |
+| `maxRestarts` | 否 | 放弃前的重新启动尝试，零或更多 |
+| `diagnostics` | 否 | 编辑后是否将诊断推送到上下文。默认为 `true` |
 
 此内联配置为 `.go` 文件运行 `gopls`：
 
@@ -373,10 +373,10 @@ Claude Code 首先加载 plugin 根目录处的 `.lsp.json`，然后按顺序加
 
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
-| `name` | Yes | 在 plugin 内唯一的标识符 |
-| `command` | Yes | Claude Code 在会话工作目录中作为持久后台进程运行的 shell 命令 |
-| `description` | Yes | 在任务面板和通知摘要中显示的简短摘要 |
-| `when` | No | 使用 `"always"`（默认），monitor 在会话启动和 plugin 重新加载时启动。使用 `"on-skill-invoke:<skill>"`，它在该 skill 首次运行时启动 |
+| `name` | 是 | 在 plugin 内唯一的标识符 |
+| `command` | 是 | Claude Code 在会话工作目录中作为持久后台进程运行的 shell 命令 |
+| `description` | 是 | 在任务面板和通知摘要中显示的简短摘要 |
+| `when` | 否 | 使用 `"always"`（默认），monitor 在会话启动和 plugin 重新加载时启动。使用 `"on-skill-invoke:<skill>"`，它在该 skill 首次运行时启动 |
 
 此内联数组声明一个在 `deploy` skill 首次运行时启动的 monitor：
 
@@ -437,15 +437,15 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
-| `type` | Yes | `string`、`number`、`boolean`、`directory` 或 `file` 之一 |
-| `title` | Yes | 在配置对话框中显示的标签 |
-| `description` | Yes | 在字段下方显示的帮助文本 |
-| `required` | No | 如果 `true`，配置对话框不接受空值 |
-| `default` | No | 当用户不提供任何内容时使用的值：字符串、数字、布尔值或字符串数组 |
-| `options` | No | 对于 `string`，字段接受的值，在 `/config` 中显示为选择器。参见[将字段限制为固定选项](#limit-a-field-to-fixed-options)。需要 Claude Code v2.1.271 或更高版本 |
-| `multiple` | No | 对于 `string`，允许字符串数组 |
-| `sensitive` | No | 如果 `true`，掩盖输入并将值存储在安全存储中而不是 `settings.json` |
-| `min` / `max` | No | `number` 的边界 |
+| `type` | 是 | `string`、`number`、`boolean`、`directory` 或 `file` 之一 |
+| `title` | 是 | 在配置对话框中显示的标签 |
+| `description` | 是 | 在字段下方显示的帮助文本 |
+| `required` | 否 | 如果 `true`，配置对话框不接受空值 |
+| `default` | 否 | 当用户不提供任何内容时使用的值：字符串、数字、布尔值或字符串数组 |
+| `options` | 否 | 对于 `string`，字段接受的值，在 `/config` 中显示为选择器。参见[将字段限制为固定选项](#limit-a-field-to-fixed-options)。需要 Claude Code v2.1.271 或更高版本 |
+| `multiple` | 否 | 对于 `string`，允许字符串数组 |
+| `sensitive` | 否 | 如果 `true`，掩盖输入并将值存储在 [Claude Code 的凭据存储](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)中，而不是 `settings.json` |
+| `min` / `max` | 否 | `number` 的边界 |
 
 每个启用的 plugin 的每个选项也显示为 `/config` 面板中的一行，除了 `sensitive` 选项和 `multiple` 列表。`/config` 行需要 Claude Code v2.1.269 或更高版本。
 
@@ -495,7 +495,7 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 
 ### 值的存储位置
 
-非敏感值保存在用户 `settings.json` 中的 [`pluginConfigs`](https://code.claude.com/docs/zh-CN/settings-reference#pluginconfigs) 下。敏感值转到平台的安全凭证存储。[设置页面](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)列出从哪些设置文件读取 `pluginConfigs`。
+非敏感值保存在用户 `settings.json` 中的 [`pluginConfigs`](https://code.claude.com/docs/zh-CN/settings-reference#pluginconfigs) 下。敏感值则转到 [Claude Code 的凭据存储](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)。
 
 ### 引用保存的值
 
@@ -524,9 +524,9 @@ Shell 形式 hook 命令、monitor 命令和 MCP [`headersHelper`](https://code.
 
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
-| `server` | Yes | 此 plugin 的 `mcpServers` 中频道绑定到的 MCP 服务器的键 |
-| `displayName` | No | 在配置对话框标题中显示的名称。默认为服务器名称 |
-| `userConfig` | No | 要提示的选项，形状与[顶级 `userConfig`](#user-configuration)相同。保存的值替换到服务器 `env` 中的 `${user_config.KEY}` 引用 |
+| `server` | 是 | 此 plugin 的 `mcpServers` 中频道绑定到的 MCP 服务器的键 |
+| `displayName` | 否 | 在配置对话框标题中显示的名称。默认为服务器名称 |
+| `userConfig` | 否 | 要提示的选项，形状与[顶级 `userConfig`](#user-configuration)相同。保存的值替换到服务器 `env` 中的 `${user_config.KEY}` 引用 |
 
 此 manifest 将频道绑定到 plugin 的 `telegram` MCP 服务器，并提示替换到服务器 `env` 中的机器人令牌：
 
@@ -623,15 +623,15 @@ Claude Code 为 plugin 组件提供三个路径变量。在[每个变量解析�
 | :- | :- | :- |
 | Manifest | `.claude-plugin/plugin.json` | Plugin 元数据和配置。可选 |
 | Skills | `skills/` | 每个 skill 一个 `<name>/SKILL.md`。具有 `SKILL.md` 在其根目录、没有 `skills/` 和没有 `skills` 键的 plugin 加载为单个 skill |
-| Commands | `commands/` | 平面 Markdown 命令文件。对于新 plugin 更喜欢 `skills/` |
+| 命令 | `commands/` | 平面 Markdown 命令文件。对于新 plugin 更喜欢 `skills/` |
 | Agents | `agents/` | Agent Markdown 文件。子文件夹是[agent 名称](https://code.claude.com/docs/zh-CN/plugins/components.md#agents)的一部分 |
 | Hooks | `hooks/hooks.json` | Hook 配置 |
 | MCP 服务器 | `.mcp.json` | MCP 服务器定义 |
 | LSP 服务器 | `.lsp.json` | LSP 服务器配置 |
 | 输出样式 | `output-styles/` | 输出样式 Markdown 文件 |
-| Workflows | `workflows/` | Workflow `.js` 文件 |
+| 工作流 | `workflows/` | 工作流 `.js` 文件 |
 | 主题 | `themes/` | 主题 JSON 文件 |
-| Monitors | `monitors/monitors.json` | monitors 数组 |
+| 监视器 | `monitors/monitors.json` | monitors 数组 |
 | 可执行文件 | `bin/` | 此处的文件在 plugin 启用时位于 Bash 工具的 `PATH` 上，因此 Claude 将它们作为裸命令运行。claude.ai 和 Cowork 不安装具有此目录的 plugin，包括您[通过 claude.ai 组织设置分发](https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory)的 plugin |
 
 使用默认位置的插件，加上其 hook 调用的 `scripts/` 文件夹，布局如下：

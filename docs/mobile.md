@@ -109,7 +109,7 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 ## 相关资源
 
 * [平台和集成](https://code.claude.com/docs/zh-CN/platforms.md)：比较 Claude Code 运行的每个表面
-* [Claude Code 网页版](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：云会话如何运行以及如何在您的终端之间移动工作
+* [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：云会话如何运行以及如何在您的终端之间移动工作
 * [配置云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：云会话的网络访问级别、环境变量和设置脚本
 * [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)：从任何设备继续本地会话
 * [Channels](https://code.claude.com/docs/zh-CN/channels.md)：通过 Telegram、Discord 或 iMessage 从您的手机询问 Claude 一些事情，同时工作在您的机器上运行

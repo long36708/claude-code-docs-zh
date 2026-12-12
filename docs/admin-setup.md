@@ -24,11 +24,11 @@ Claude Code 通过托管设置强制执行组织策略，这些设置优先于�
 
 | 决策 | 您的选择 | 参考 |
 | :- | :- | :- |
-| [选择您的 API 提供商](#choose-your-api-provider) | Claude Code 的身份验证位置和计费方式 | [Authentication](https://code.claude.com/docs/zh-CN/authentication.md)、[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) |
-| [决定设置如何到达设备](#decide-how-settings-reach-devices) | 托管策略如何到达开发人员机器 | [Server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)、[Delivery mechanisms](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) |
-| [决定要强制执行的内容](#decide-what-to-enforce) | 允许哪些工具、命令和集成 | [Permissions](https://code.claude.com/docs/zh-CN/permissions.md)、[Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md) |
-| [设置使用情况可见性](#set-up-usage-visibility) | 如何跟踪支出和采用情况 | [Analytics](https://code.claude.com/docs/zh-CN/analytics.md)、[Monitoring](https://code.claude.com/docs/zh-CN/monitoring-usage.md)、[Costs](https://code.claude.com/docs/zh-CN/costs.md) |
-| [审查数据处理](#review-data-handling) | 数据保留和合规性态势 | [Data usage](https://code.claude.com/docs/zh-CN/data-usage.md)、[Security](https://code.claude.com/docs/zh-CN/security.md) |
+| [选择您的 API 提供商](#choose-your-api-provider) | Claude Code 的身份验证位置和计费方式 | [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)、[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) |
+| [决定设置如何到达设备](#decide-how-settings-reach-devices) | 托管策略如何到达开发人员机器 | [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)、[Delivery mechanisms](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) |
+| [决定要强制执行的内容](#decide-what-to-enforce) | 允许哪些工具、命令和集成 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)、[沙箱策略](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md) |
+| [设置使用情况可见性](#set-up-usage-visibility) | 如何跟踪支出和采用情况 | [分析](https://code.claude.com/docs/zh-CN/analytics.md)、[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)、[成本](https://code.claude.com/docs/zh-CN/costs.md) |
+| [审查数据处理](#review-data-handling) | 数据保留和合规性态势 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)、[安全性](https://code.claude.com/docs/zh-CN/security.md) |
 
 ## 选择您的 API 提供商
 
@@ -44,9 +44,9 @@ Claude Code 通过多个 API 提供商之一连接到 Claude。您的选择会�
 
 某些 Claude Code 功能需要 claude.ai 账户。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)、[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和 [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md) 不能仅通过 Console API 密钥或云提供商凭据使用。如果您通过 Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 部署，请计划开发人员是否还需要 Claude for Teams 或 Enterprise 座位。每个功能页面都列出了其套餐要求。
 
-有关涵盖身份验证、区域和功能奇偶性的完整提供商比较，请参阅 [enterprise deployment overview](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。每个提供商的身份验证设置在 [Authentication](https://code.claude.com/docs/zh-CN/authentication.md) 中。
+有关涵盖身份验证、区域和功能奇偶性的完整提供商比较，请参阅 [企业部署概览](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。每个提供商的身份验证设置在 [身份验证](https://code.claude.com/docs/zh-CN/authentication.md) 中。
 
-[Network configuration](https://code.claude.com/docs/zh-CN/network-config.md) 中的代理和防火墙要求适用于所有提供商。如果您想要在多个提供商前面有单个端点或集中式请求日志记录，请参阅 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway)。
+[网络配置](https://code.claude.com/docs/zh-CN/network-config.md) 中的代理和防火墙要求适用于所有提供商。如果您想要在多个提供商前面有单个端点或集中式请求日志记录，请参阅 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。
 
 ## 决定设置如何到达设备
 
@@ -54,16 +54,16 @@ Claude Code 通过多个 API 提供商之一连接到 Claude。您的选择会�
 
 | 机制 | 传递 | 优先级 | 平台 |
 | :- | :- | :- | :- |
-| Server-managed | claude.ai 管理控制台，或用于网关登录的自托管 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | 最高 | 全部 |
-| plist / registry policy | macOS: `com.anthropic.claudecode` plist Windows: `HKLM\SOFTWARE\Policies\ClaudeCode` | 高 | macOS、Windows |
-| File-based managed | macOS: `/Library/Application Support/ClaudeCode/managed-settings.json` Linux 和 WSL: `/etc/claude-code/managed-settings.json` Windows: `C:\Program Files\ClaudeCode\managed-settings.json` | 中 | 全部 |
-| Windows user registry | `HKCU\SOFTWARE\Policies\ClaudeCode` | 最低 | 仅 Windows |
+| 服务器托管 | claude.ai 管理控制台，或用于网关登录的自托管 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | 最高 | 全部 |
+| plist / 注册表策略 | macOS: `com.anthropic.claudecode` plist Windows: `HKLM\SOFTWARE\Policies\ClaudeCode` | 高 | macOS、Windows |
+| 基于文件的托管 | macOS: `/Library/Application Support/ClaudeCode/managed-settings.json` Linux 和 WSL: `/etc/claude-code/managed-settings.json` Windows: `C:\Program Files\ClaudeCode\managed-settings.json` | 中 | 全部 |
+| Windows 用户注册表 | `HKCU\SOFTWARE\Policies\ClaudeCode` | 最低 | 仅 Windows |
 
 Claude Code 在启动时获取 server-managed 设置，并在会话期间每小时刷新一次，无需部署端点基础设施。通过 claude.ai 管理控制台传递需要 Claude for Teams 或 Enterprise 计划。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的部署可以通过运行 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 获得相同的远程传递，或改用基于文件或操作系统级别的机制之一。
 
 如果您在 claude.ai 的 [**Organization settings > Desktop 3P**](https://claude.ai/admin-settings/desktop-deployment) 下设置了提供商或网关，请参阅 Enterprise Admin Console 指南中的[哪些设置优先](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。
 
-如果您的组织混合使用提供商，请为 claude.ai 用户配置 [server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 加上 [file-based 或 plist/registry 回退](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)，以便其他用户仍然接收托管策略。
+如果您的组织混合使用提供商，请为 claude.ai 用户配置 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 加上 [file-based 或 plist/registry 回退](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)，以便其他用户仍然接收托管策略。
 
 plist 和 HKLM 注册表位置适用于任何提供商，并且由于需要管理员权限才能写入，因此可以抵抗篡改。Windows 用户注册表中的 HKCU 可以在没有提升权限的情况下写入，因此将其视为便利默认值而不是执行通道。
 
@@ -107,7 +107,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | [MCP 服务器控制](https://code.claude.com/docs/zh-CN/managed-mcp.md) | 限制用户可以添加或连接哪些 MCP 服务器、部署一组固定的服务器，或在用户自有服务器之外为每个用户提供远程服务器 | `allowedMcpServers`、`deniedMcpServers`、`allowManagedMcpServersOnly`、`managedMcpServers`，或已部署的 `managed-mcp.json` 文件 |
 | [插件市场控制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) | 限制用户可以添加和从中安装的市场来源，并拒绝在单次运行中旁加载插件、Agent 和 MCP 服务器的 CLI 标志。阻止 [`command` 插件来源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)，并通过允许列表指定哪些市场的插件可以在终端中被推荐 | `strictKnownMarketplaces`、`blockedMarketplaces`、`disableSideloadFlags`、`disableCommandPluginSources`、`pluginSuggestionMarketplaces` |
 | [自定义锁定](https://code.claude.com/docs/zh-CN/settings-reference.md#strictpluginonlycustomization) | 阻止来自用户和项目来源的 skill、Agent、hook 和 MCP 服务器。锁定 skill 还会停止同步[开发人员在 claude.ai 上启用的 skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) | `strictPluginOnlyCustomization` |
-| [禁用 claude.ai 同步](https://code.claude.com/docs/zh-CN/settings-reference.md#syncclaudeaiskills) | 阻止 Claude Code 加载开发人员在 claude.ai 上启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。如果您在 claude.ai 上为组织关闭 Skills，Claude Code 会停止同步这两者，并且在 v2.1.273 或更高版本中还会移除已同步的内容。若要在不关闭 Skills 的情况下停止其中任意一项，请在托管设置中将其对应的键设置为 `false` | `syncClaudeAiSkills`、`syncClaudeAiPlugins` |
+| [禁用 claude.ai 同步](https://code.claude.com/docs/zh-CN/settings-reference.md#syncclaudeaiskills) | 阻止终端会话下载开发人员在 claude.ai 上启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。如果您在 claude.ai 上为组织关闭 **Plugins and skills** 设置，Claude Code 会停止同步这两者。在 v2.1.273 或更高版本中，它还会移除已同步的内容。若要在保持该设置开启的情况下停止其中任意一项，请在托管设置中将其对应的键设置为 `false` | `syncClaudeAiSkills`、`syncClaudeAiPlugins` |
 | [Hook 限制](https://code.claude.com/docs/zh-CN/settings-reference.md#allowmanagedhooksonly) | 限制运行哪些 hook 并限制 HTTP hook URL；完整的影响列表请参阅[在 `allowManagedHooksOnly` 下运行的内容](https://code.claude.com/docs/zh-CN/settings-reference#what-runs-under-allowmanagedhooksonly) | `allowManagedHooksOnly`、`allowedHttpHookUrls` |
 | [登录方式强制](https://code.claude.com/docs/zh-CN/settings-reference.md#forceloginmethod) | 将登录限制为特定方式。该限制适用于 VS Code 扩展、Agent SDK、`claude setup-token` 和 `/install-github-app`。不要依赖 `claudeai` 或 `console` 值来阻止在终端的交互式登录界面（通过 `/login` 或首次运行引导进入）中进行其他方式的登录。在 v2.1.212 之前，只有终端登录会应用此键或 `forceLoginOrgUUID` | `forceLoginMethod` |
 | [登录组织强制](https://code.claude.com/docs/zh-CN/settings-reference.md#forceloginorguuid) | 在终端、VS Code 扩展和 Agent SDK 中将 claude.ai 登录限制为您的组织。不要依赖此键来限制 Claude Console 登录的组织。Claude Code 不会对[网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录检查此键 | `forceLoginOrgUUID` |
@@ -125,18 +125,18 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 * [组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)：禁用单个模型。在服务器端强制执行。
 * [组织默认模型](https://code.claude.com/docs/zh-CN/model-config.md#organization-default-model)：设置新会话启动时使用的模型。成员仍可切换模型。若要将其恢复为您的默认模型，请打开该章节中描述的覆盖选项。若要限制他们可以选择的模型，请使用[组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)。
-* [组织 effort 限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-effort-limits)：按角色限制 effort 级别上限。在服务器端强制执行。
+* [组织 effort 限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-effort-limits)：按角色限制 effort 级别上限。
 
 这些控制项均不作用于 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上的会话。在这些提供商上，请改用托管设置：用 `availableModels` 进行限制，用 `model` 设置默认模型，用 [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) 设置 effort 上限。
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在 claude.ai 上有自己的管理入口：
 
-* **云环境页面**：所有者创建[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)，为成员的云端会话设置[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)、环境变量和设置脚本。
+* **云环境页面**：所有者创建[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)，为成员的云端会话设置[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)、环境变量和设置脚本。所有者还可以在该页面[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#turn-off-personal-environments)。
 * **默认环境**：所有者在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的默认环境。
 * **Git 提供商页面**：有关关联到您组织的 GitHub 账户，请参阅[已连接的 GitHub 账户](#connected-github-accounts)。
 * **Projects 页面**：所有者为组织[打开或关闭 Projects](https://code.claude.com/docs/zh-CN/claude-projects.md#turn-projects-on-for-your-organization)。
 
-权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。沙箱隔离通过在操作系统级别强制执行的网络域名允许列表来弥补这一缺口。
+权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。Bash 沙箱隔离可以限制这些命令能够访问哪些主机，但它[并非安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
 
 有关这些控制项所防御的威胁模型，请参阅[安全](https://code.claude.com/docs/zh-CN/security.md)。
 
@@ -197,10 +197,10 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 | 功能 | 您获得的内容 | 可用性 | 从何处开始 |
 | :- | :- | :- | :- |
-| Usage monitoring | 会话、工具和令牌的 OpenTelemetry 导出 | 所有提供商 | [Monitoring usage](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
-| Analytics dashboard | Teams / Enterprise 上具有排行榜的采用和贡献指标；Console 上的每用户使用情况和支出指标 | Teams / Enterprise 在 [claude.ai/analytics](https://claude.ai/analytics/claude-code)，Console 在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [Analytics](https://code.claude.com/docs/zh-CN/analytics.md) |
-| Programmatic reporting | 通过 API 的每用户使用情况和成本数据 | Enterprise 的 [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)，Console 的 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [Costs](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
-| Spend controls | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [Costs](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
+| 使用情况监控 | 会话、工具和令牌的 OpenTelemetry 导出 | 所有提供商 | [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
+| 分析仪表板 | Teams / Enterprise 上具有排行榜的采用和贡献指标；Console 上的每用户使用情况和支出指标 | Teams / Enterprise 在 [claude.ai/analytics](https://claude.ai/analytics/claude-code)，Console 在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [分析](https://code.claude.com/docs/zh-CN/analytics.md) |
+| 编程式报告 | 通过 API 的每用户使用情况和成本数据 | Enterprise 的 [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)，Console 的 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
+| 支出控制 | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
 
 在 Teams 和 Enterprise 上，每用户使用情况和支出数字来自您组织的分析设置中的[支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)，而不是分析仪表板。云提供商通过 AWS Cost Explorer、GCP Billing 或 Azure Cost Management 公开支出。有关跨 Claude chat、Claude Code 和 Cowork 规划企业预算的信息，请参阅 [Claude Enterprise consumption guide](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)。
 
@@ -210,16 +210,16 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 | 主题 | 需要了解的内容 | 从何处开始 |
 | :- | :- | :- |
-| Data usage policy | Anthropic 收集的内容、保留多长时间、永远不会用于训练的内容 | [Data usage](https://code.claude.com/docs/zh-CN/data-usage.md) |
+| 数据使用政策 | Anthropic 收集的内容、保留多长时间、永远不会用于训练的内容 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md) |
 | Zero Data Retention (ZDR) | 请求完成后不存储任何内容。适用于 Claude for Enterprise 上符合条件的账户 | [Zero data retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) |
 | HIPAA configuration | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code（本地模式）功能会被关闭，其他功能默认关闭 | [Set up Claude Code (local mode) for a HIPAA-ready organization](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
-| Security architecture | 网络模型、加密、身份验证、审计跟踪 | [Security](https://code.claude.com/docs/zh-CN/security.md) |
+| 安全架构 | 网络模型、加密、身份验证、审计跟踪 | [安全](https://code.claude.com/docs/zh-CN/security.md) |
 
-如果您需要请求级别的审计日志或按数据敏感性路由流量，我们建议您在开发人员和您的提供商之间放置网关：自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 记录带有 IdP 身份的每个请求审计日志，或者您也可以使用另一个 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway)。通过网关的会话不符合 HIPAA 配置的条件。[Check how developers sign in and connect](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect) 列出了哪些登录和连接方式符合条件。有关监管要求和认证，请参阅 [Legal and compliance](https://code.claude.com/docs/zh-CN/legal-and-compliance.md)。
+如果您需要请求级别的审计日志或按数据敏感性路由流量，我们建议您在开发人员和您的提供商之间放置网关：自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 记录带有 IdP 身份的每个请求审计日志，或者您也可以使用另一个 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。通过网关的会话不符合 HIPAA 配置的条件。[检查开发人员的登录和连接方式](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect) 列出了哪些登录和连接方式符合条件。有关监管要求和认证，请参阅 [法律和合规](https://code.claude.com/docs/zh-CN/legal-and-compliance.md)。
 
 ## 验证和入职
 
-配置托管设置后，让开发人员在 Claude Code 中运行 `/status`。在 **Status** 选项卡上，`Setting sources` 行显示 `Enterprise managed settings` 后跟括号中的源；[验证执行](https://code.claude.com/docs/zh-CN/managed-settings.md#verify-enforcement) 列出了标签。
+配置托管设置后，让开发人员在 Claude Code 中运行 `/status`。在 **Status** 选项卡上，`Setting sources` 行显示 `Enterprise managed settings` 后跟括号中胜出的源；[验证执行](https://code.claude.com/docs/zh-CN/managed-settings.md#verify-enforcement) 列出了标签。
 
 分享这些资源以帮助开发人员入门：
 
@@ -239,10 +239,10 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 选择提供商和传递机制后，继续进行详细配置：
 
-* [Server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从 Claude 管理控制台传递托管策略
-* [All settings](https://code.claude.com/docs/zh-CN/settings-reference.md)：每个设置键、文件位置和示例
+* [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从 Claude 管理控制台传递托管策略
+* [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md)：每个设置键、文件位置和示例
 * [Which value Claude Code uses](https://code.claude.com/docs/zh-CN/settings.md#which-value-claude-code-uses)：跨托管、项目、本地和用户设置的优先级规则
-* [Manage plugins for your organization](https://code.claude.com/docs/zh-CN/plugins/org.md)：通过托管设置在每台机器上安装共享插件
-* [Monorepos and large repos](https://code.claude.com/docs/zh-CN/large-codebases.md)：为部署到 monorepo 的组织提供的按目录配置模式
+* [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)：通过托管设置在每台机器上安装共享插件
+* [Monorepo 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md)：为部署到 monorepo 的组织提供的按目录配置模式
 * [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)：提供商特定部署
 * [Claude Enterprise Administrator Guide](https://claude.com/resources/tutorials/claude-enterprise-administrator-guide)：SSO、SCIM、座位管理和推出手册

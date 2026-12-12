@@ -482,7 +482,7 @@ Claude Code 发布已签名的 apt、dnf 和 apk 存储库。每个存储库提�
 >
 > 如果在您的 shell 中 `npm --version` 打印的版本以 `12` 开头，请改为按照[修复 npm 12 安装](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#fix-an-npm-12-install)进行操作。不要使用 `sudo` 安装。Claude Code 在自我更新时运行 npm 不使用 `sudo`，因此需要 `sudo` 的安装无法自动更新。
 
-您也可以将 Claude Code 安装为全局 npm 包。npm 包需要 [Node.js 22 或更高版本](https://nodejs.org/en/download)。在较旧的 Node.js 版本上，npm 默认会打印 `EBADENGINE` 警告并完成安装，而不是失败。已安装的 `claude` 仍然可以运行，因为该包下载的原生二进制文件在运行时不使用您的 Node.js。
+您也可以将 Claude Code 安装为全局 npm 包。npm 包需要 [Node.js 18 或更高版本](https://nodejs.org/en/download)。在较旧的 Node.js 版本上，npm 默认会打印 `EBADENGINE` 警告并完成安装。
 
 ```bash theme={null}
 npm install -g @anthropic-ai/claude-code@latest

@@ -18,17 +18,17 @@ agent:
 
 ## 权限系统
 
-Claude Code 使用分层权限系统来平衡功能和安全性。该表显示了对于每种工具类型，手动模式是否在操作运行前询问。其他[权限模式](#permission-modes)改变了这些提示中的哪些会询问您；在自动模式中，分类器会审查操作而不是您，[分类器如何评估操作](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)列出了它看到的操作。
+Claude Code 使用分层权限系统来平衡功能和安全性。该表显示了对于每种工具类型，Manual 模式是否在操作运行前询问。其他[权限模式](#permission-modes)改变了这些提示中的哪些会询问您；在自动模式中，分类器会代替您审查操作，[分类器如何评估操作](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)列出了它看到的操作。
 
 | 工具类型 | 示例 | 是否需要批准 | “Yes, and don't ask again” 的行为 |
 | :- | :- | :- | :- |
-| 只读 | 文件读取、Grep | 否，在[工作目录和其他目录](#working-directories)内 | 不适用 |
+| 只读 | 文件读取、Grep | 否，在[工作目录和附加目录](#working-directories)内 | 不适用 |
 | Bash 命令 | Shell 执行 | 是，除了内置的[只读命令](#read-only-commands)集合 | 每个仓库和命令永久有效 |
 | 文件修改 | Edit/Write 文件 | 是，但 Claude Code 自身的计划文件和[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)文件等除外 | 直到会话结束 |
 | Web 获取 | WebFetch | 是，除了内置的[预批准文档域](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior)集合 | 每个仓库和域永久有效 |
 | Web 搜索 | WebSearch | 是 | 每个仓库永久有效 |
 
-权限提示会显示 Claude 即将执行的操作，然后列出您的选项。以下示例是手动模式会话中 Bash 命令的提示：
+权限提示会显示 Claude 即将执行的操作，然后列出您的选项。以下示例是 Manual 模式会话中 Bash 命令的提示：
 
 ![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚包括 Tab 用于修改和 Esc 用于取消。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
 
@@ -40,7 +40,7 @@ Claude Code 使用分层权限系统来平衡功能和安全性。该表显示�
 
 ### 在回答权限提示时添加注释
 
-您可以在批准或拒绝单个操作时向 Claude 附加注释。在大多数权限提示上，包括 Bash、PowerShell、文件和 MCP 工具提示，移动到**是**或**否**并按 `Tab` 在该选项上打开注释字段。WebFetch 和浏览器提示不提供该字段。允许操作在会话的其余部分进行或保存规则的选项也不接受注释。
+您可以在批准或拒绝单个操作时向 Claude 附加注释。在大多数权限提示上，包括 Bash、PowerShell、文件和 MCP 工具提示，移动到 **Yes** 或 **No** 并按 `Tab` 在该选项上打开注释字段。WebFetch 和浏览器提示不提供该字段。允许操作在会话的其余部分进行或保存规则的选项也不接受注释。
 
 打开字段后，输入注释，然后按以下键之一：
 
@@ -50,8 +50,8 @@ Claude Code 使用分层权限系统来平衡功能和安全性。该表显示�
 
 Claude Code 根据您的回答方式以不同的方式传递注释：
 
-* **是**：Claude Code 运行操作，然后在结果后将您的注释发送给 Claude。
-* **否**：Claude Code 将您的注释作为拒绝原因发送给 Claude，Claude 继续工作。如果您在来自主对话的提示上选择**否**而不附加注释，Claude Code 会停止该轮。
+* **Yes**：Claude Code 运行操作，然后在结果后将您的注释发送给 Claude。
+* **No**：Claude Code 将您的注释作为拒绝原因发送给 Claude，Claude 继续工作。如果您在来自主对话的提示上选择 **No** 而不附加注释，Claude Code 会停止该轮。
 
 ## 管理权限
 
@@ -209,7 +209,7 @@ Bash 规则中的 `*` 匹配任何文本，包括空格，因此一个规则涵�
 
 三个匹配规则产生这些行：
 
-* **`*` 代表其位置上的任何文本。** 在 `Bash(git * main)` 中，它代表子命令，因此 Claude Code 匹配每个 git 子命令和它之前的每个选项。这包括 `-c`，它使 git 运行您命名的程序。在 `Bash(* --version)` 中，`*` 代表程序，因此任何程序都匹配。
+* **`*` 代表其位置上的任何文本。** 在 `Bash(git * main)` 中，它代表子命令，因此 Claude Code 匹配每个 git 子命令和它之前的每个选项。这包括 `-c`，它使 git 运行您指定的程序。在 `Bash(* --version)` 中，`*` 代表程序，因此任何程序都匹配。
 * **末尾的 `*`，前面有空格，也匹配裸命令。** `Bash(ls *)` 匹配 `ls`，`Bash(git log *)` 匹配 `git log`。这仅在尾部 `*` 是规则的唯一通配符时成立：`Bash(* --help *)` 匹配 `npm --help x` 但不匹配 `npm --help`。
 * **尾部 `*` 前的空格是规则的一部分。** `Bash(ls *)` 在 `ls` 后需要一个空格，因此 `lsof` 不匹配。`Bash(ls*)` 没有空格，因此它也匹配 `lsof`。
 
@@ -287,30 +287,34 @@ Bash 规则匹配 Claude 编写的命令文本，在 Claude Code 分割[复合�
 | `Bash(rm *)` | `rm -rf build/` | `/bin/rm -rf build/`、`bash -c 'rm -rf build/'` |
 | `Bash(git push *)` | `git push origin main` | `git -C . push origin main`、`git -c push.default=current push origin main` |
 
-您的其他规则和权限模式决定最后一列中的命令。
+您的其他规则和权限模式决定最后一列中的命令。与 Bash 规则一样，[PowerShell 规则](#powershell)也不是安全边界。
 
 对于不依赖于命令文本的文件系统和网络强制执行，使用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。要在运行前使用您自己的逻辑检查完整的命令文本，使用[PreToolUse hook](#extend-permissions-with-hooks)。
 
 #### 只读命令
 
-Claude Code 将一组内置 Bash 命令识别为只读，并在每种模式下无需权限提示即可运行它们，但 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 会改变工作目录之外路径的行为。该集合包括 `ls`、`cat`、`echo`、`pwd`、`head`、`tail`、`grep`、`find`、`wc`、`which`、`diff`、`stat`、`du`、`cd` 和 `git` 的只读形式。该集合不可配置；要对其中一个命令要求提示，请为其添加 `ask` 或 `deny` 规则。在自动模式下，这些命令也可以等待分类器的审查；请参阅[分类器如何评估操作](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)。
+一组内置的只读 Bash 命令可以在您的[工作目录](#working-directories)中的路径上无需提示即可运行。该集合包括 `ls`、`cat`、`echo`、`pwd`、`head`、`tail`、`grep`、`find`、`wc`、`which`、`diff`、`stat`、`du`、`cd` 和 `git` 的只读形式。
+
+要对其中某个命令要求提示，请添加 `ask` 规则。在自动模式下，这些命令也可能需要等待[分类器的审查](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)。
 
 像 `ls > out.txt` 这样的重定向会在目标上添加检查。请参阅[重定向](#redirections)。
 
-在 Manual 模式下，此集合中的命令在以下情况下仍会提示：
+在 Manual 模式下，此集合中的命令在以下这类情况下仍会提示：
 
+* **工作目录之外的路径**：这些命令中的大多数会提示。
 * **具有写入能力标志的命令的未引用 glob**：具有写入能力或执行能力标志的命令，如 `find`、`sort`、`sed` 和 `git`，在存在未引用的 glob 时提示，因为 glob 可能扩展为像 `-delete` 这样的标志。像 `ls *.ts` 和 `head src/*.py` 这样的命令尽管带有未引用的 glob，仍无需提示即可运行。
 * **`docker` 指向另一个守护程序**：当命令携带选择不同守护程序的标志时，`docker` 的只读形式提示，如 `-H`、`--context` 或 Podman 的 `--url` 和 `--connection`。
 * **带有打开路径标志的 `file`**：当 `file` 传入 `-m`/`--magic-file` 或 `-f`/`--files-from` 时会提示，因为这些标志会使 `file` 打开标志值中指定的路径。
+* **另一个仓库中的 `git`**：在先前通过 `cd` 进入该仓库之后，`git status` 等形式可能会提示。此提示需要 Claude Code v2.1.325 或更高版本。将该仓库添加到 [`permissions.additionalDirectories`](#working-directories) 并不能取消此提示。
 * **可能打印环境变量的 `ps`**：当 `ps` 的某个参数可能充当 `e` 选项时会提示，例如 `ps auxe` 或 `ps aux -e`，因为该选项会打印进程环境变量。`ps aux` 和 `ps -ef` 无需提示即可运行。对 `ps aux -e` 等带连字符形式的检查需要 Claude Code v2.1.290 或更高版本。
 * **带有查找和显示以外标志的 `which`**：当 `which` 传递 `-i`/`--read-alias` 或 `--read-functions` 等标志时会提示。`which node` 和 `which -a node` 无需提示即可运行。
 * **Windows 上的网络路径**：其参数包括网络 (UNC) 路径的命令，如 `\\server\share\file`，提示是因为访问网络路径可能会将您的 Windows 凭据发送到它命名的主机。同样的检查适用于[PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool)命令。
 * **写入特殊 shell 变量**：设置、取消设置或遍历某些特殊 shell 变量（如 `PATH` 或 `IFS`）的命令会提示，即使命令的其余部分是只读的。
 * **分析无法解析的命令**：当 Claude Code 无法完全解析命令时，它会要求批准而不是将命令视为只读。超过 10,000 个字符的命令总是提示，因为它们超过了分析解析的内容。
 
-进入工作目录内或[其他目录](#working-directories)内的路径的 `cd` 也是只读的，像 `cd packages/api && ls` 这样的复合命令在每个部分都符合条件时无需提示即可运行。即使每个部分都是只读的，这些组合也会提示：
+进入工作目录内或[附加目录](#working-directories)内的路径的 `cd` 也是只读的，像 `cd packages/api && ls` 这样的复合命令在每个部分都符合条件时无需提示即可运行。即使每个部分都是只读的，这些组合也会提示：
 
-* **`cd` 与 `git`**：当 `cd` 改变到不同目录时提示，因为在新目录中运行 `git` 可以执行该目录的钩子。`cd` 的目标解析到当前工作目录是无操作的，不会触发提示。
+* **`cd` 与 `git`**：当 `cd` 改变到不同目录时提示，因为在新目录中运行 `git` 可以执行该目录的钩子。
 * **`cd` 与重定向**：当 Claude Code 无法确定在 `cd` 运行后重定向目标解析到哪个目录时提示。仅重定向目标为 `/dev/null` 的命令，如 `cd app; grep -r pattern . 2>/dev/null`，不提示，因为 `/dev/null` 不依赖于工作目录。
 
 > [!WARNING]
@@ -324,7 +328,7 @@ Claude Code 将一组内置 Bash 命令识别为只读，并在每种模式下�
 >
 > 为了更可靠的 URL 过滤，请考虑：
 >
-> * **限制 Bash 网络工具**：使用 deny 规则阻止 `curl`、`wget` 和类似命令，然后对允许的域使用带有 `WebFetch(domain:github.com)` 权限的 WebFetch 工具。Deny 规则不匹配按路径调用的同一程序或在 `sh -c` 内部调用的程序，因此当限制必须成立时，将其与[沙箱网络允许列表](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)配对；请参阅[Bash 规则不匹配的内容](#bash-rule-limits)
+> * **限制 Bash 网络工具**：使用 deny 规则阻止 `curl`、`wget` 和类似命令，然后对允许的域使用带有 `WebFetch(domain:github.com)` 权限的 WebFetch 工具。Deny 规则不匹配按路径调用的同一程序或在 `sh -c` 内部调用的程序，因此请将其与[沙箱网络允许列表](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)配对；请参阅[Bash 规则不匹配的内容](#bash-rule-limits)
 > * **使用 PreToolUse hook**：实现一个 hook 来验证 Bash 命令中的 URL 并阻止不允许的域
 > * **添加 CLAUDE.md 指导**：在 `CLAUDE.md` 中描述您允许的 curl 模式。这会影响 Claude 尝试的内容，但不会强制执行边界，因此请将其与上述选项之一配对
 >
@@ -389,7 +393,7 @@ Claude Code 在 v2.1.290 及更高版本中检查粘贴的图片路径和目录�
 > * 读取文件而不命名它们的命令，如从保存该文件的目录运行的 `grep -r pattern .`
 > * 间接读取或写入文件的子进程，如自行打开文件的 Python 或 Node 脚本
 >
-> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### `Write(path)`、`Glob(path)` 和 `Grep(path)` 规则不匹配
 
@@ -448,7 +452,7 @@ Claude Code 根据 `Edit(path)` 和 `Read(path)` 规则检查文件权限。对�
 
 | Deny 规则 | 阻止 | 不阻止 |
 | - | - | - |
-| `Read(.env)` 或 `Read(**/.env)` | 当前目录或其下的任何 `.env` | 父目录或另一个项目中的 `.env` |
+| `Read(.env)` 或 `Read(**/.env)` | 规则锚定的目录（如当前目录）或其下的任何 `.env`。在 Claude Code v2.1.325 或更高版本中，锚定目录包括您启动时所在的目录以及每个[附加目录](#working-directories) | 其他任何位置的 `.env`，例如另一个项目中或您启动时所在目录之上的 `.env` |
 | `Read(//**/.env)` | 文件系统上任何地方的任何 `.env` | 无；规则锚定在文件系统根目录 |
 
 在 `/**` 之前只有一个目录的相对模式（如 `src/**`），在 deny 或 ask 规则中比在 allow 规则中匹配得更深：
@@ -579,7 +583,7 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 #### 允许或拒绝每次获取
 
-裸 `WebFetch` 规则是没有 `domain:` 部分的工具名称，如 `"deny": ["WebFetch"]`。它和 `WebFetch(domain:*)` 都涵盖每个 URL，但 Claude Code 以不同方式应用它们，只有 `domain:` 形式也将其域添加到沙箱的[允许或拒绝的域列表](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)。该部分列出沙箱支持的通配符形式和添加裸 `*` 的版本。
+裸 `WebFetch` 规则是没有 `domain:` 部分的工具名称，如 `"deny": ["WebFetch"]`。它和 `WebFetch(domain:*)` 都涵盖每个 URL，但 Claude Code 以不同方式应用它们。只有您设置中的 `domain:` 形式还会将其域添加到沙箱的[允许或拒绝的域列表](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-network-alloweddomains)。
 
 每行显示规则在 `allow` 列表中和 `deny` 列表中的作用：
 
@@ -604,7 +608,7 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 当您要求 Claude 获取页面时，它无需提示即可获取。当您要求它对沙箱允许列表外的主机运行[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) `curl` 时，Claude Code 仍然会提示您该主机，因为裸规则没有将主机添加到允许列表。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，Claude 改为在命令的[每个命令允许的域](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)中命名主机以供分类器审查。
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，Claude 改为在命令的[每个命令允许的域](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)中命名主机以供分类器审查。
 
 ### MCP
 
@@ -704,6 +708,16 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 
 在计划模式中，处理 `tool.check` 的 mod 同样无法批准文件编辑或其他非只读调用，但它仍然可以阻止此类调用。要解除对 hook 和 mod 批准的这一限制，请[批准计划](https://code.claude.com/docs/zh-CN/permission-modes.md#review-and-approve-a-plan)或切换到其他权限模式。
 
+### 自动模式中的 hook 批准
+
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，Claude Code 会忽略 skill、命令或子代理中的 `PreToolUse` 或 `PermissionRequest` hook 返回的 `"allow"`。这些 hook 仍然可以拒绝调用，并且[带有 `updatedInput` 的 `"allow"`](https://code.claude.com/docs/zh-CN/hooks#allow-with-updatedinput) 对 `AskUserQuestion` 和 `ExitPlanMode` 仍然有效。此限制需要 Claude Code v2.1.345 或更高版本。
+
+要为您信任的 hook 解除此限制，请将该 hook 移至[设置文件](https://code.claude.com/docs/zh-CN/hooks.md#hook-locations)。如果您的组织阻止您自己的 hook，请让管理员将该 hook 添加到托管设置中。
+
+> [!WARNING]
+>
+> 移动之后，无论其所属的 skill、命令或子代理是否处于活动状态，该 hook 都会在匹配的调用上运行，并且它允许的调用可以跳过[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)。
+
 ## 工作目录
 
 默认情况下，Claude 可以访问启动它的目录中的文件。该目录是会话的主工作目录，直到您[使用 `/cd` 移动会话](#move-the-session-to-another-directory)。您可以扩展此访问：
@@ -712,7 +726,7 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 * **会话期间**：使用 `/add-dir` 命令
 * **持久配置**：添加到[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)中的 `additionalDirectories`
 
-其他目录中的文件遵循与原始工作目录相同的权限规则：除[网络路径](#network-paths)检查外，它们变为可读的而无需提示，文件编辑权限遵循当前权限模式。
+附加目录中的文件遵循与原始工作目录相同的权限规则：除[网络路径](#network-paths)检查外，它们变为可读的而无需提示，文件编辑权限遵循当前权限模式。
 
 您无法添加大多数[网络路径](https://code.claude.com/docs/zh-CN/errors.md#working-directory-is-a-network-path)（例如 UNC 共享 `\\server\share`）作为工作目录，因为查找它们可能会联系它们命名的主机。在 Windows 上，将共享映射到驱动器号，然后在启动时使用 `--add-dir` 传递该驱动器。
 
@@ -720,7 +734,7 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 >
 > 如果您在交互式终端会话中使用 `claude --add-dir` 或 `/add-dir` 添加您的[工作区信任](#project-allow-rules-and-workspace-trust)未涵盖的文件夹，Claude Code 会先要求您信任该文件夹。需要 Claude Code v2.1.326 或更高版本。
 
-在 macOS 上的后台会话中，会话主机会单独从您的终端请求访问受保护的文件夹（如 `~/Desktop`、`~/Documents` 和 `~/Downloads`），当 Claude 需要在那里读取或写入文件时；如果读取失败并显示 `Operation not permitted`，请参阅[如何向后台会话授予文件夹访问权限](https://code.claude.com/docs/zh-CN/agent-view.md#background-sessions-can%E2%80%99t-read-desktop-documents-or-downloads-on-macos)。
+在 macOS 上的后台会话中，会话主机会与您的终端分别请求访问受保护的文件夹（如 `~/Desktop`、`~/Documents` 和 `~/Downloads`），当 Claude 需要在那里读取或写入文件时；如果读取失败并显示 `Operation not permitted`，请参阅[如何向后台会话授予文件夹访问权限](https://code.claude.com/docs/zh-CN/agent-view.md#background-sessions-can%E2%80%99t-read-desktop-documents-or-downloads-on-macos)。
 
 ### 阻止文件工具在工作目录之外读取和写入
 
@@ -742,15 +756,15 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 * 其设置启用的 [plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)、其 [skills](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和其 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)
 * 其 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值，应用在前一个目录的设置中的环境变量之上，这些变量保持有效
 
-Claude Code 还断开前一个目录的项目和[本地范围](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器，以及移动后不再启用的 [plugins](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 的服务器。它从新目录的设置而不是前一个目录的设置中获取[其他目录](#working-directories)，并保留您使用 `--add-dir` 或 `/add-dir` 添加的目录。移动激活的 Hooks 仍然接收 [`${CLAUDE_PROJECT_DIR}`](https://code.claude.com/docs/zh-CN/hooks#reference-scripts-by-path) 设置为会话启动的项目根目录。
+Claude Code 还断开前一个目录的项目和[本地范围](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器，以及移动后不再启用的 [plugins](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 的服务器。它用新目录的[附加目录](#working-directories)替换前一个目录的附加目录，并保留您在本次会话中使用 `--add-dir` 或 `/add-dir` 添加的目录。
 
-当新目录尚未被信任时，Claude Code 在信任提示中列出目录的设置将激活的允许规则、其他目录、hooks 和辅助命令，以便您可以在接受前查看它们。如果您拒绝，会话保持在原位置。在 v2.1.246 之前，`/cd` 不会应用新目录的设置、hooks、MCP 服务器或 skills，直到您恢复会话，其信任提示也不会列出目录的设置将激活的内容。
+当新目录尚未被信任时，Claude Code 在信任提示中列出目录的设置将激活的允许规则、附加目录、hooks 和辅助命令，以便您可以在接受前查看它们。如果您拒绝，会话保持在原位置。在 v2.1.246 之前，`/cd` 不会应用新目录的设置、hooks、MCP 服务器或 skills，直到您恢复会话，其信任提示也不会列出目录的设置将激活的内容。
 
 使用 [`Cd` 权限规则](#cd)限制或禁用 `/cd` 目标。
 
-### 其他目录授予文件访问权限，而不是配置
+### 附加目录授予文件访问权限，而不是配置
 
-添加目录扩展 Claude 可以读取和编辑文件的位置。它不会使该目录成为完整的配置根目录：大多数 `.claude/` 配置不是从其他目录发现的，尽管有几种类型作为例外被加载。
+添加目录扩展 Claude 可以读取和编辑文件的位置。它不会使该目录成为完整的配置根目录：大多数 `.claude/` 配置不是从附加目录发现的，尽管有几种类型作为例外被加载。
 
 这些例外仅适用于使用 `--add-dir` 标志或 `/add-dir` 命令添加的目录，包括 Agent SDK 通过该标志添加的目录。在设置文件中的 `permissions.additionalDirectories` 中列出的目录仅授予文件访问权限，不加载以下任何配置。
 
@@ -782,23 +796,25 @@ Claude Code 从当前工作目录及其父目录、您在 `~/.claude/` 的用户
 
 ## 权限如何与沙箱交互
 
-权限和[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)是互补的安全层：
+权限和[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)协同工作：
 
 * **权限**控制 Claude Code 可以使用哪些工具以及它可以访问哪些文件或域。它们适用于 Bash、Read、Edit、WebFetch、MCP 和其他工具。只要还有任何其他工具存在，deny 或 ask 规则就无法阻止 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior)。
-* **沙箱隔离**提供 OS 级别的强制执行，限制 shell 命令的文件系统和网络访问。它适用于 Bash、PowerShell 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 工具命令及其子进程。
+* **沙箱隔离**提供 OS 级别的强制执行，限制 shell 命令的文件系统和网络访问。它适用于 Bash、PowerShell 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 工具命令及其子进程，并且它[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
 
-使用两者进行深度防御，因为即使提示词注入绕过 Claude 的决策制定，沙箱限制仍然适用。Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://code.claude.com/docs/zh-CN/sandboxing.md#permission-rules)的路径和域合并到最终的沙箱配置中。
+Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://code.claude.com/docs/zh-CN/sandbox-reference.md#permission-rules)的路径和域合并到最终的沙箱配置中。
 
-当您启用沙箱隔离并将 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置为 `true` 时，在沙箱中运行的 Bash 命令将直接执行，不会弹出确认提示。即使存在单独的 `Bash` ask 规则或[等效的 `Bash(*)` 形式](#match-all-uses-of-a-tool)，这一点同样适用：沙箱边界会取代针对整个工具的确认提示。
+当您启用沙箱隔离并将 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置为 `true` 时，在沙箱中运行的 Bash 命令无需确认提示即可运行。即使存在单独的 `Bash` ask 规则或[等效的 `Bash(*)` 形式](#match-all-uses-of-a-tool)，这一点同样适用：沙箱会取代针对整个工具的确认提示。
 
 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中，Claude Code 跳过此替代。没有 ask 规则时，[内置只读命令](#read-only-commands)仍然无需提示即可运行，任何其他 shell 命令在您仍在计划时通过常规权限流程；请参见[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)了解 Claude Code 如何在那里控制命令。使用裸 `Bash` ask 规则时，每个 Bash 命令都会提示，包括沙箱化的只读命令，与沙箱隔离之外相同。
 
 这些检查仍然适用：
 
 * 内容范围的 ask 规则（如 `Bash(git push *)`）仍然强制提示
-* 其他沙箱化的命令也可能通过常规权限流程，如[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#auto-allow-mode)中所述
+* 其他沙箱化的命令也可能通过常规权限流程，如[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)中所述
 
-不会在沙箱中运行的命令（如排除的命令）按照通常的方式遵守裸 `Bash` ask 规则。请参见[沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)以更改此行为。
+不会在沙箱中运行的命令（如排除的命令）按照通常的方式遵守裸 `Bash` ask 规则。请参见[沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)以更改此行为。
+
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，`sandbox.autoAllowBashIfSandboxed` 不会批准命令，因此裸 `Bash` ask 规则适用于每个 Bash 命令。这需要 Claude Code v2.1.345 或更高版本。若要改由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)决定，请删除该规则或将其缩小到特定命令，例如 `Bash(git push *)`。
 
 ## 托管设置
 
@@ -836,7 +852,7 @@ VS Code 扩展在启动会话之前会请求相同的信任，对话框标题为
 
 ### 当您的本地设置文件需要信任时
 
-`.claude/settings.local.json` 通常是您自己的文件，因此 Claude Code 应用其允许规则和其他目录而无需信任步骤。当该文件在 git 中被跟踪，或 `.claude` 是符号链接时，Claude Code 将其视为仓库提供的文件，并暂不应用其规则，直到您信任该文件夹为止。
+`.claude/settings.local.json` 通常是您自己的文件，因此 Claude Code 应用其允许规则和附加目录而无需信任步骤。当该文件在 git 中被跟踪，或 `.claude` 是符号链接时，Claude Code 将其视为仓库提供的文件，并暂不应用其规则，直到您信任该文件夹为止。
 
 Claude Code 运行 git 来区分两者，并且仅在您信任该文件夹后才运行 git：您接受了它或其父目录的信任对话框，其信任扩展到它，或您在 `-p` 或 SDK 会话中，这被视为已接受。在此之前，您启动 Claude Code 的位置决定了该文件规则会发生什么：
 

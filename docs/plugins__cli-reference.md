@@ -347,10 +347,10 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `projectPath` | string | 该安装所属的项目。仅限 `project` 和 `local` 作用域 |
 | `mcpServers` | object | 插件的 MCP 服务器定义，当市场安装的插件有此定义时出现 |
 | `mcpServerNamespace` | string | 每个 [`plugin:<plugin-name>:<server-name>` 服务器名称](https://code.claude.com/docs/zh-CN/mcp#plugin-provided-mcp-servers)中的 `<plugin-name>` 部分。与 `mcpServers` 字段一起出现。需要 Claude Code v2.1.335 或更高版本 |
-| `errors` | array of strings | 加载错误 |
-| `notes` | array of strings | 非加载错误的警告，例如编写问题或[未安装的包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-fails-or-is-skipped) |
-| `errorDetails` | array of objects | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本 |
-| `noteDetails` | array of objects | 每个 `notes` 条目对应的相同详情对象。需要 Claude Code v2.1.268 或更高版本 |
+| `errors` | 字符串数组 | 加载错误 |
+| `notes` | 字符串数组 | 非加载错误的警告，例如编写问题或[未安装的包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-fails-or-is-skipped) |
+| `errorDetails` | 对象数组 | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本 |
+| `noteDetails` | 对象数组 | 每个 `notes` 条目对应的相同详情对象。需要 Claude Code v2.1.268 或更高版本 |
 | `hasUserConfig` | boolean | 当插件已加载且其清单声明了 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration)时存在且为 `true`。对于加载失败的插件，无论其清单声明了什么，此字段都不存在。需要 Claude Code v2.1.285 或更高版本 |
 | `requiredByOrganization` | boolean | 对于[您的组织要求](https://code.claude.com/docs/zh-CN/plugins/loading.md#control-which-synced-plugins-load)的同步插件，存在且为 `true`。需要 Claude Code v2.1.335 或更高版本 |
 | `projectEnabled` | boolean | 项目共享的 `.claude/settings.json` 是否启用了该插件。仅限市场安装。需要 Claude Code v2.1.285 或更高版本 |
@@ -364,7 +364,7 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `pluginId` | string | `name@marketplace` |
 | `name` | string | 插件在市场中的名称 |
 | `marketplaceName` | string | 提供该插件的市场 |
-| `source` | string or object | 市场条目的[来源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)：相对路径时为字符串，否则为对象 |
+| `source` | 字符串或对象 | 市场条目的[来源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)：相对路径时为字符串，否则为对象 |
 | `description` | string | 条目的描述（如果有） |
 | `version` | string | 条目的版本（如果有声明） |
 | `installCount` | number | 安装次数（当 Claude Code 拥有该插件的此数据时） |
@@ -882,7 +882,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 
 您只能在交互式终端会话中运行这些命令。在非交互式运行（例如 `claude -p`）中，Claude Code 回复 `/plugin` 在此环境中不可用。
 
-有关哪些表面有 `/plugin`、如何在没有它的情况下安装以及每个面板选项卡显示的内容，请参阅 [安装和管理 plugins](https://code.claude.com/docs/zh-CN/plugins/install.md)。
+有关哪些使用入口提供 `/plugin`、如何在没有它的情况下安装以及每个面板选项卡显示的内容，请参阅 [安装和管理 plugins](https://code.claude.com/docs/zh-CN/plugins/install.md)。
 
 `<plugin>` 是 plugin `name` 或 `name@marketplace`。
 

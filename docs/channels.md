@@ -26,7 +26,7 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 
 您将 channel 作为插件安装并使用您自己的凭据配置它。Telegram、Discord 和 iMessage 包含在研究预览中。
 
-当 Claude 通过 channel 回复时，您会在终端中看到入站消息，但看不到回复文本。终端显示工具调用和确认（如"已发送"），实际回复出现在其他平台上。
+当 Claude 通过 channel 回复时，您会在终端中看到入站消息，但看不到回复文本。终端显示工具调用和确认（如"sent"），实际回复出现在其他平台上。
 
 如果您管理 Team、Enterprise 或控制台组织，请参阅[为您的组织启用 channels](#enterprise-controls)。要构建您自己的 channel，请参阅 [Channels 参考](https://code.claude.com/docs/zh-CN/channels-reference.md)。
 

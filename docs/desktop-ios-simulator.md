@@ -31,6 +31,7 @@ iOS Simulator 窗格在 Claude Code Desktop 中的对话旁边显示你的应用
 * [Xcode](https://developer.apple.com/xcode/)，其中安装了 iOS 平台，它提供模拟器设备。如果 Xcode 还没有列出任何模拟器，请参阅[模拟器窗格显示未找到模拟器](#the-simulator-pane-says-no-simulators-were-found)
   * 推荐使用 Xcode 26.x 或 Xcode 27，该窗格可与两者一起使用。如果您安装了多个 Xcode，请参阅[选择模拟器窗格使用的 Xcode](#choose-which-xcode-the-simulator-pane-uses)
   * 要在 iPhone Duo 上进行测试，您需要 Xcode 27.1 或更高版本。有关其他所需条件，请参阅[在 iPhone Duo 上测试您的应用](#test-your-app-on-an-iphone-duo)。
+  * 要在 Apple TV 或 Apple Vision Pro 模拟器上进行测试，有关其他所需条件，请参阅[测试 tvOS 或 visionOS 应用](#test-a-tvos-or-visionos-app)
 
 > [!NOTE]
 >
@@ -88,9 +89,9 @@ Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xco
 
 模拟器窗格是交互式的，不仅仅是查看器。在 Claude 工作时或任务之间，你可以：
 
-* 通过在设备屏幕上单击和拖动来点击和滑动
-* 使用与 Apple 的 Simulator 应用相同的快捷键按下硬件按钮：**Cmd+Shift+H** 表示主屏幕，**Cmd+L** 表示锁定，**Cmd+Up Arrow** 和 **Cmd+Down Arrow** 表示音量
-* 使用旋转按钮或 **Cmd+Right Arrow** 将设备顺时针旋转四分之一圈
+* 通过在设备屏幕上单击和拖动，在 iPhone 或 iPad 上点击和滑动
+* 使用与 Apple 的 Simulator 应用相同的快捷键按下 iPhone 或 iPad 的硬件按钮：**Cmd+Shift+H** 表示主屏幕，**Cmd+L** 表示锁定，**Cmd+Up Arrow** 和 **Cmd+Down Arrow** 表示音量
+* 使用窗格的旋转按钮或 **Cmd+Right Arrow** 将 iPhone 或 iPad 顺时针旋转四分之一圈
 * 单击窗格顶部的设备名称并选择另一台设备，以切换窗格显示的设备。该列表显示每个模拟器的操作系统版本以及它是否已启动
 * 使用 **Cmd+S** 保存屏幕截图或使用 **Cmd+R** 保存屏幕录制，使用窗格的捕获按钮或快捷键；文件保存到你的桌面
 * 单击窗格顶部的设备名称并选择 **Detach simulator**，即可停止流式传输设备而不关闭它，这会将窗格返回到其 **Attach simulator** 状态
@@ -179,6 +180,45 @@ Run the app on the iPhone Duo simulator and check the settings screen closed, ha
 ### 当 Claude 询问是否导出 Xcode Agent skill 时
 
 在 iPhone Duo 上进行布局检查之前，Claude 可能会询问是否将 Xcode 的 Agent skill 导出到您的[个人 skill 文件夹](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live)。这些 skill 随 Xcode 提供，用于指导编码 Agent；一旦它们位于该文件夹中，Claude Code 也会在您的其他项目中加载它们。其中包括一个用于让应用布局适配 iPhone Duo 的 skill。
+
+## 测试 tvOS 或 visionOS 应用
+
+您可以在模拟器窗格中，在 Apple TV 模拟器上测试 tvOS 应用，或在 Apple Vision Pro 模拟器上测试 visionOS 应用。除了该窗格的[要求](#requirements)之外，还需要满足以下条件：
+
+* Claude Desktop v18.35363.0 或更高版本。如果看到以 `isn’t supported. Use an iPhone or iPad simulator instead.` 结尾的错误，请打开 **Claude > Check for Updates…** 进行更新，然后重启 Claude Desktop。
+* 适用于 Apple TV 的 tvOS 模拟器运行时，或适用于 Apple Vision Pro 的 visionOS 模拟器运行时。如果缺少该运行时，请[从 Xcode 的 Components 设置中下载](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)。
+* 一个 Apple TV 或 Apple Vision Pro 模拟器。如果没有，请在 Xcode 27 上[通过 Device Hub 创建](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub)，或在 Xcode 26 及更早版本上通过 **Window > Devices and Simulators** 创建。通过窗格设备列表中的 **Add simulator…** 项，只能创建 iOS 模拟器。
+
+要在窗格中打开 Apple TV 或 Apple Vision Pro 模拟器，请在要求 Claude 运行您的应用时告诉它使用哪个模拟器。
+
+例如，以下提示词要求 Claude 构建一个 tvOS 应用并在 Apple TV 模拟器上检查它：
+
+```text theme={null}
+构建应用，在 Apple TV 模拟器上运行它，并检查设置界面。
+```
+
+您还可以[使用窗格的控件](#control-the-simulator-yourself)切换到 Apple TV 或 Apple Vision Pro 模拟器、保存其屏幕截图和录屏，以及将其分离。
+
+### 控制 Apple TV
+
+要在 Apple TV 模拟器上控制您的 tvOS 应用，请点击模拟器窗格中电视屏幕旁边遥控器上的按钮。要使用键盘，请先点击电视屏幕。按方向键移动，按 **Return** 选择，按 **Esc** 返回。选中文本字段后直接键入即可输入文本。
+
+要测试轻扫和长按手势，请使用实体 Apple TV。
+
+### 控制 Apple Vision Pro
+
+要在 Apple Vision Pro 模拟器上使用您的 visionOS 应用，请在模拟器窗格中点击模拟器屏幕以执行轻点操作，并通过键入来输入文本。点击并按住可执行捏合并按住操作，拖动可执行捏合并拖动操作。要打开主视图，请点击屏幕下方的 **Home**。要测试双手缩放，请让 Claude 进行缩放。
+
+要环顾四周或在模拟房间中移动，请点击模拟器屏幕旁边 **Look** 或 **Move** 方向板上的箭头，或使用鼠标或键盘：
+
+| 操作 | 鼠标 | 键盘（需先点击屏幕） |
+| :- | :- | :- |
+| 环顾四周 | 在屏幕上右键拖动或按住 **Control** 拖动 | **Option** 加方向键 |
+| 向前、向后或侧向移动 | 在屏幕上滚动 | **Option+Shift** 加方向键 |
+
+要返回初始视图，请点击 **Look** 和 **Move** 方向板之间的 **Reset view** 箭头。
+
+Claude 可以在您的应用中轻点和键入，但无法环顾四周或在房间中移动。如果应用窗口不在视野内，请环顾或移动直到看到它，然后再让 Claude 检查应用。
 
 ## 限制
 

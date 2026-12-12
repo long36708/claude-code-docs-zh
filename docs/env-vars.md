@@ -194,7 +194,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `BASH_MAX_OUTPUT_LENGTH` | Claude Code 读回到命令结果中的 bash 输出的最大字符数（默认值：30000；最大值：150000）。如果您设置了 [`bashOutputMaxChars`](https://code.claude.com/docs/zh-CN/settings-reference#bashoutputmaxchars) 设置，Claude Code 会忽略此变量。请参阅[输出限制](https://code.claude.com/docs/zh-CN/tools-reference.md#output-limits) |
 | `BASH_MAX_TIMEOUT_MS` | 模型可为前台 Bash 或 PowerShell 工具命令设置的最大超时时间，以毫秒为单位（默认值：600000，即 10 分钟）。有效上限取此值与 `BASH_DEFAULT_TIMEOUT_MS` 中的较大者。超过 2 小时的有效上限也会成为无人值守会话中[后台命令时间限制](https://code.claude.com/docs/zh-CN/tools-reference.md#time-limit-for-background-commands)的最大值。后台时间限制需要 Claude Code v2.1.285 或更高版本 |
 | `BETA_TRACING_ENDPOINT` | 用于[详细 beta 追踪](https://code.claude.com/docs/zh-CN/monitoring-usage.md#traces-beta)的 OTLP/HTTP 端点：设置 `ENABLE_BETA_TRACING_DETAILED=1` 时，日志和追踪会发送到该端点，而不是已配置的导出器。请在 shell、用户设置或托管设置中设置它。在[项目和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)中会被忽略 |
-| `CCR_FORCE_BUNDLE` | 设置为 `1` 可强制 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#send-local-repositories-without-github) 打包并上传您的本地仓库，而不是从其远程克隆 |
+| `CCR_FORCE_BUNDLE` | 设置为 `1` 可强制 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#send-local-repositories-without-github) 打包并上传您的本地仓库。需要[功能标志获取](#features-that-need-feature-flag-fetching) |
 | `CLAUDECODE` | 在 Claude Code 生成的子进程（Bash 和 PowerShell 工具、tmux 会话、[hook](https://code.claude.com/docs/zh-CN/hooks.md) 命令、[状态栏](https://code.claude.com/docs/zh-CN/statusline.md)命令、stdio [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)子进程）中设置为 `1`。IDE 扩展也会在其集成终端中设置此变量。用于检测脚本是否在 Claude Code 生成的子进程中运行。若要检查当前进程是否由工具调用或 hook 直接生成，而不是在 Claude Code 启动的 stdio MCP 服务器内部，请改用 `CLAUDE_CODE_CHILD_SESSION` |
 | `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` | 设置为 `1` 可禁用所有内置[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)类型，例如 Explore 和 Plan。仅适用于非交互模式（`-p` 标志）。适用于希望从空白状态开始的 SDK 用户。这也会移除 `general-purpose`，即当 Agent 工具调用省略 `subagent_type` 时 Claude Code 运行的子代理。此类调用随后会失败并显示 [`subagent_type is required`](https://code.claude.com/docs/zh-CN/errors#subagent-type-is-required) |
 | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX` | 设置为 `1` 可跳过 SDK 创建的 MCP 服务器中工具名称的 `mcp__<server>__` 前缀。工具使用其原始名称。仅限 SDK 使用 |
@@ -237,7 +237,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_CONFIG_LOCK_WAIT_MS` | 添加或删除 `user` 或 `local` 作用域 MCP 服务器的命令（例如 `claude mcp add`）在[失败](https://code.claude.com/docs/zh-CN/errors.md#mcp-server-was-not-saved-or-removed)之前持续尝试获取 `~/.claude.json` 锁的毫秒数。未设置时，该命令会等待约 10 到 20 秒，设置更短的值不会产生任何改变。需要 Claude Code v2.1.318 或更高版本 |
 | `CLAUDE_CODE_CONNECT_TIMEOUT_MS` | 已在 v2.1.186 中移除，现在不起作用。以前用于为流式 API 请求的连接、TLS 和响应标头阶段设置单独的超时。请改用 `API_TIMEOUT_MS`。关于流式请求的响应标头阶段，请参阅 `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS` |
 | `CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS` | Claude Code 刷新来自 [`customHeadersHelper`](https://code.claude.com/docs/zh-CN/settings-reference#customheadershelper) 的标头的时间间隔（毫秒）。默认为 `300000`，即五分钟。需要 Claude Code v2.1.341 或更高版本 |
-| `CLAUDE_CODE_DEBUG_LOGS_DIR` | 覆盖调试日志文件路径。尽管名称如此，这是一个文件路径，而不是目录。需要通过 `--debug`、`/debug` 或 `DEBUG` 环境变量单独启用调试模式：仅设置此变量不会启用日志记录。[`--debug-file`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标志可同时完成这两项操作。默认为 `~/.claude/debug/<session-id>.txt` |
+| `CLAUDE_CODE_DEBUG_LOGS_DIR` | 覆盖调试日志文件路径。需要通过 `--debug`、`/debug` 或 `DEBUG` 环境变量单独启用调试模式。[`--debug-file`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标志可同时完成这两项。默认为 `~/.claude/debug/<session-id>.txt` |
 | `CLAUDE_CODE_DEBUG_LOG_LEVEL` | 写入调试日志文件的最低日志级别。取值：`verbose`、`debug`（默认）、`info`、`warn`、`error`。设置为 `verbose` 可包含大量诊断信息，例如完整的状态栏命令输出；或提高到 `error` 以减少干扰信息 |
 | `CLAUDE_CODE_DISABLE_1M_CONTEXT` | 设置为 `1` 可关闭 [1M 上下文窗口](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)支持。Claude Code 会从模型选择器中移除 `[1m]` 模型变体，并将默认使用 1M 窗口运行的模型限制为 200K 窗口。请参阅[关闭 1M 上下文](https://code.claude.com/docs/zh-CN/model-config.md#turn-off-1m-context)。适用于有合规要求的企业环境。有关其在纠正无法识别的 `[1m]` 模型 ID 的窗口方面的作用，请参阅[纠正网关或自定义模型 ID 的窗口](https://code.claude.com/docs/zh-CN/model-config.md#correct-the-window-for-a-gateway-or-custom-model-id) |
 | `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` | 设置为 `1` 可在 Opus 4.6 和 Sonnet 4.6 上禁用[自适应推理](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)，并回退到由 `MAX_THINKING_TOKENS` 控制的固定思考预算。对 [Fable 模型](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)、Sonnet 5 及更高版本、Haiku 5.5 或 Opus 4.7 及更高版本不起作用，这些模型始终使用自适应推理 |
@@ -288,7 +288,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK` | 设置为 `1` 可关闭[安全分类器标记请求时的自动模型切换](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)，即由 [`switchModelsOnFlag`](https://code.claude.com/docs/zh-CN/settings-reference#switchmodelsonflag) 设置控制的行为 |
 | `CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE` | 除直接连接 Claude API 的情况外，Claude Code 在收到无法识别的 `400` 或 `422` 后可以[重试请求两次](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#retry-unchanged-then-without-earlier-thinking)。第一次重试保持请求不变，第二次重试会省略先前轮次中的思考块。设置为 `1` 可关闭这两次重试。需要 Claude Code v2.1.334 或更高版本 |
 | `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | 如果您的[代理](https://code.claude.com/docs/zh-CN/network-config.md#proxy-configuration)导致压缩的响应无法完整传输，设置为 `1` 可请求未压缩的模型响应。不建议用于自托管 runner 或 Remote Control。在项目设置和本地设置中会被忽略。需要 Claude Code v2.1.331 或更高版本 |
-| `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | 设置为 `1` 可关闭提前启动功能：该功能可在 Claude 编写会话的第一条 Bash 命令时、在该命令的权限提示出现之前运行您的 shell 启动文件。需要 Claude Code v2.1.327 或更高版本 |
+| `CLAUDE_CODE_DISABLE_SHELL_HEAD_START` | 设置为 `1` 可关闭提前启动功能，该功能会在 Claude 编写会话的第一条 Bash 命令时、在该命令的权限提示出现之前运行您的 shell 启动文件。在 Windows 上，此变量还会关闭 PowerShell 的提前启动。需要 Claude Code v2.1.327 或更高版本 |
 | `CLAUDE_CODE_DISABLE_SHIP` | 设置为 `1` 可关闭 [`/ship` 和 `/steward`](https://code.claude.com/docs/zh-CN/ship-command#turn-off-%2Fship-and-%2Fsteward-for-your-organization)。需要 Claude Code v2.1.331 或更高版本 |
 | `CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK` | 设置为 `1` 可关闭以下检查：当流事件的名称损坏或缺失时，[使流式响应失败](https://code.claude.com/docs/zh-CN/errors.md#the-response-above-may-be-incomplete)。关闭该检查后，工具调用可能会基于不完整的输入运行。需要 Claude Code v2.1.337 或更高版本 |
 | `CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS` | 设置为 `1` 可阻止 Claude Code 发送结构化输出 `output_config.format` 字段及与其配对的 `anthropic-beta` 值，适用于上游会拒绝它们的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)。这会保留 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 会关闭的其他预发布功能。需要 Claude Code v2.1.288 或更高版本 |
@@ -371,7 +371,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_OAUTH_TOKEN` | 用于 claude.ai 身份验证的 OAuth 访问令牌。在 SDK 和自动化环境中可替代 `/login`。在[项目设置和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)中会被忽略。优先于存储在钥匙串中的凭据。使用 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 生成。除非您运行 [`/login`](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)，否则 Claude Code 会在整个会话中使用您设置的令牌。要替换已过期的令牌，请生成新令牌并重新启动 |
 | `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` | 已在 v2.1.160 中移除，现在不起作用。此前用于将[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)固定到 Claude Opus 4.6，而不是当前默认模型。Opus 4.6 不再支持快速模式 |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | 承载内容的 OpenTelemetry 属性（模型响应、工具内容、系统提示词、原始 API 正文）的最大长度，包含截断标记，以 UTF-16 代码单元计（默认：61440，即 60 KB）。仅当您的遥测后端接受大于 64 KB 的属性值时才调高此值，也可以调低此值以减少遥测数据量。需要 Claude Code v2.1.214 或更高版本。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
-| `CLAUDE_CODE_OTEL_DIAG_STDERR` | 设置为 `1` 可将 OpenTelemetry 导出器的诊断错误写入 stderr。默认情况下，这些错误仅在使用 `--debug` 时显示，因此配置错误的导出器（例如 Prometheus 端口冲突）否则会静默失败。需要 Claude Code v2.1.179 或更高版本。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
+| `CLAUDE_CODE_OTEL_DIAG_STDERR` | 设置为 `1` 可在 `-p` 或 Agent SDK 会话中将 OpenTelemetry 导出器诊断错误（例如 Prometheus 端口冲突）写入 stderr。默认情况下，这些错误仅在使用 `--debug` 时显示。需要 Claude Code v2.1.179 或更高版本。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
 | `CLAUDE_CODE_OTEL_FLUSH_TIMEOUT_MS` | 刷新待处理 OpenTelemetry span 的超时时间（毫秒，默认：5000）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
 | `CLAUDE_CODE_OTEL_HEADERS_HELPER_DEBOUNCE_MS` | 刷新动态 OpenTelemetry 标头的间隔（毫秒，默认：1740000 / 29 分钟）。请参阅[动态标头](https://code.claude.com/docs/zh-CN/monitoring-usage.md#dynamic-headers) |
 | `CLAUDE_CODE_OTEL_SHUTDOWN_TIMEOUT_MS` | OpenTelemetry 导出器在关闭时完成工作的超时时间，以毫秒为单位（默认值：2000）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
@@ -424,7 +424,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_SKIP_FOUNDRY_AUTH` | 跳过 Microsoft Foundry 的 Azure 身份验证，适用于注入自有 `Authorization` 标头的代理或网关。Claude Code 会在不带 Azure 凭据的情况下发送请求，并保留您提供的 `Authorization` 标头（例如通过 `ANTHROPIC_CUSTOM_HEADERS` 提供）。设置了 `ANTHROPIC_FOUNDRY_API_KEY` 或 `ANTHROPIC_FOUNDRY_AUTH_TOKEN` 时会被忽略。在 v2.1.203 之前，除非同时设置了 API 密钥，否则此变量会导致 Microsoft Foundry 客户端无法发送请求 |
 | `CLAUDE_CODE_SKIP_MANTLE_AUTH` | 跳过 Amazon Bedrock Mantle 的 AWS 身份验证（例如，使用 LLM 网关时） |
 | `CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY` | [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 和 [Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 上的[启动模型检查](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#startup-model-checks)会在本机上记住它们发现您的账户无法调用的模型，最长保留一天。设置为 `1` 可关闭此记忆功能。需要 Claude Code v2.1.285 或更高版本 |
-| `CLAUDE_CODE_SKIP_PROMPT_HISTORY` | 设置为 `1` 可跳过将提示词历史和会话记录写入磁盘。设置此变量后启动的会话不会出现在 `--resume`、`--continue` 或上箭头历史中。适用于临时的脚本化会话 |
+| `CLAUDE_CODE_SKIP_PROMPT_HISTORY` | 设置为 `1` 可在交互式、`-p` 或 Agent SDK 会话中跳过将提示词历史记录和会话记录写入磁盘。适用于临时的脚本化会话 |
 | `CLAUDE_CODE_SKIP_VERTEX_AUTH` | 跳过 Google Cloud's Agent Platform 的 Google 身份验证（例如，使用 LLM 网关时） |
 | `CLAUDE_CODE_STARTUP_FAILURE_RESULTS` | 设置为 `1` 可让使用 `--output-format stream-json` 启动的会话，在原本仅以 stderr 输出结束的启动失败情况下，写入一条[说明 Claude Code 拒绝启动原因的结果消息](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#startup_failure_reason)。需要 Claude Code v2.1.274 或更高版本 |
 | `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` | [Stop](https://code.claude.com/docs/zh-CN/hooks.md#stop) 或 [SubagentStop](https://code.claude.com/docs/zh-CN/hooks.md#subagentstop) hook 可连续阻止轮次结束的最大次数，超过后 Claude Code 会覆盖它并强制结束该轮次（默认：8）。设置为 `0` 可禁用此上限。如果您的 hook 确实需要更多迭代才能完成，请调高此值 |
@@ -453,7 +453,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_USE_BEDROCK` | 使用 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) |
 | `CLAUDE_CODE_USE_FOUNDRY` | 使用 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) |
 | `CLAUDE_CODE_USE_MANTLE` | 使用 Amazon Bedrock [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint) |
-| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | 控制 PowerShell 工具。在未安装 Git Bash 的 Windows 上，该工具会自动启用；设置为 `0` 可将其禁用。在安装了 Git Bash 的 Windows 上，该工具对 claude.ai 和 Console 账户默认开启；设置为 `1` 可在 Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry 会话中启用它，设置为 `0` 可将其关闭。在 Linux、macOS 和 WSL 上，设置为 `1` 可启用它，这要求 `PATH` 中有 `pwsh`。在 Windows 上启用后，Claude 可以原生运行 PowerShell 命令，而无需通过 Git Bash 转发。请参阅 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool) |
+| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | 在 Linux、macOS 和 WSL 上，设置为 `1` 可启用 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool)，这需要 `pwsh` 位于您的 `PATH` 中。在没有 Git Bash 的 Windows 上，该工具会自动启用。在有 Git Bash 的 Windows 上，该工具对 claude.ai 和 Console 账户默认启用；设置为 `0` 可将其关闭。在有 Git Bash 的情况下，设置为 `1` 可在 Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry 会话中启用它 |
 | `CLAUDE_CODE_USE_VERTEX` | 使用 [Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) |
 | `CLAUDE_CODE_WARN_DISK_FREE_GIB` | 设置为 GiB 整数（例如 `10`），当工作目录所在文件系统的可用空间低于该值时，Claude Code 会警告 Claude。该警告是一条说明剩余可用空间的系统提醒。当变量未设置、为 `0` 或不是纯数字时，该提醒处于关闭状态。请在启动 Claude Code 的环境中设置它，因为 Claude Code 会忽略通过设置中的 `env` 块传入的副本。需要 Claude Code v2.1.304 或更高版本 |
 | `CLAUDE_CODE_WARN_MEMORY_FREE_GIB` | 在 Linux 和 WSL 上，设置为 GiB 整数（例如 `4`），当可用内存低于该值时，Claude Code 会警告 Claude。该警告是一条说明可用内存量的系统提醒。当变量未设置、为 `0` 或不是纯数字时，该提醒处于关闭状态。请在启动 Claude Code 的环境中设置它，因为 Claude Code 会忽略通过设置中的 `env` 块传入的副本。需要 Claude Code v2.1.304 或更高版本 |
@@ -512,12 +512,12 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `HTTP_PROXY` | 为网络连接指定 HTTP 代理服务器 |
 | `HTTPS_PROXY` | 为网络连接指定 HTTPS 代理服务器 |
 | `IS_DEMO` | 设置为 `1` 可启用演示模式：在标题栏和 `/status` 输出中隐藏您的电子邮件地址和组织名称，并跳过新手引导。适用于直播或录制会话的情况 |
-| `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认：25000）。当输出超过 10,000 个 token 时，Claude Code 会显示警告。声明了 [`anthropic/maxResultSizeChars`](https://code.claude.com/docs/zh-CN/mcp#raise-the-limit-for-a-specific-tool) 的工具会改为对文本内容使用该字符限制，但这些工具返回的图像内容仍受此变量约束。对于没有该注解的工具，超过 50,000 个字符的成功文本结果无论此变量如何设置都会被[保存到文件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-output-limits-and-warnings) |
+| `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认值：25000）。声明了 [`anthropic/maxResultSizeChars`](https://code.claude.com/docs/zh-CN/mcp#raise-the-limit-for-a-specific-tool) 的工具会改为对文本内容使用该字符限制，但这些工具的图像内容仍受此变量约束。来自未带该注解的工具、长度超过 50,000 个字符的成功文本结果，无论此变量如何设置，都会被[保存到文件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-output-limits-and-warnings) |
 | `MAX_STRUCTURED_OUTPUT_RETRIES` | 在使用 `-p` 标志的非交互模式下，模型响应未能通过 [`--json-schema`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 验证时，Claude Code 允许的尝试次数；达到该次数仍未得到有效输出时，运行失败。当[工作流](https://code.claude.com/docs/zh-CN/workflows.md)子代理的结构化输出验证失败时，同样适用此上限。默认为 5，即一次首次尝试加四次重试 |
 | `MAX_THINKING_TOKENS` | [扩展思考](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)的固定 token 预算。Claude Code 将其上限设为比请求的最大输出 token 数少一个 token，且从不低于 1,024。关于该限制如何设置，请参阅 `CLAUDE_CODE_MAX_OUTPUT_TOKENS`。未设置且思考已启用时，支持[自适应推理](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)的模型会自行选择思考深度，其他模型则使用该上限。在 Anthropic API 上设置为 `0` 可禁用思考，但 Opus 5.5、Sonnet 5.5、Haiku 5.5 和 Fable 模型除外，这些模型无法关闭思考。在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上，`0` 会改为省略 `thinking` 参数。在 Anthropic API 上关闭思考时，对于 Claude Code 已知[不接受该组合](https://code.claude.com/docs/zh-CN/errors.md#effort-isnt-available-with-thinking-turned-off)的模型（例如 Opus 5），Claude Code 会发送 effort `high` 而不是更高的级别。对于正值，Claude Code 在自适应推理模型上会忽略该数值本身，除非 `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` 关闭了自适应推理 |
 | `MCP_CLIENT_SECRET` | 用于需要[预配置凭据](https://code.claude.com/docs/zh-CN/mcp.md#use-pre-configured-oauth-credentials)的 MCP 服务器的 OAuth 客户端密钥。可避免在使用 `--client-secret` 添加服务器时出现交互式提示 |
-| `MCP_CONNECTION_NONBLOCKING` | 控制启动时是否在第一个查询之前等待 MCP 服务器连接。MCP 启动默认是非阻塞的：服务器在后台连接，其工具在连接完成后即可使用。设置为 `0` 可让 Claude Code 在第一个查询之前等待服务器连接。配置了 [`alwaysLoad: true`](https://code.claude.com/docs/zh-CN/mcp#exempt-a-server-from-deferral) 的服务器无论如何仍会让启动等待（从[发现缓存](https://code.claude.com/docs/zh-CN/mcp.md#server-status-detail)提供时除外），因为构建第一个提示词时必须存在其工具。在未使用 `--input-format stream-json` 的非交互模式（`-p`）下，无论此变量如何设置，Claude Code 也会在第一轮之前等待仍处于待定状态的服务器。当您显式传入 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 时，等待的截止时间更长；关于已缓存服务器的例外情况，请参阅该标志的条目 |
-| `MCP_CONNECT_TIMEOUT_MS` | 阻塞式 MCP 启动在为工具列表创建快照之前等待连接批次的时长（毫秒，默认：5000）。在 `MCP_CONNECTION_NONBLOCKING=0` 时或对标记为 [`alwaysLoad: true`](https://code.claude.com/docs/zh-CN/mcp#exempt-a-server-from-deferral) 的服务器适用。截止时仍处于待定状态的服务器会在后台继续连接。与 `MCP_TIMEOUT` 不同，后者限制的是单个服务器的连接尝试 |
+| `MCP_CONNECTION_NONBLOCKING` | 设置为 `0` 可让[非交互](https://code.claude.com/docs/zh-CN/headless.md)会话在启动时等待 MCP 服务器，如[让启动等待服务器](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#make-startup-wait-for-servers)中所述。在不带 `--input-format stream-json` 的非交互模式（`-p`）下，无论此变量如何设置，Claude Code 都会在第一轮之前等待仍处于挂起状态的服务器。当您显式传递 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 时，该等待具有更长的截止时间；有关已缓存服务器的例外情况，请参阅该标志的条目 |
+| `MCP_CONNECT_TIMEOUT_MS` | 在非交互会话中，[阻塞式 MCP 启动](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#make-startup-wait-for-servers)在对工具列表进行快照之前等待连接批次的时长（毫秒）（默认值：5000）。在 `MCP_CONNECTION_NONBLOCKING=0` 时或对于标记为 [`alwaysLoad: true`](https://code.claude.com/docs/zh-CN/mcp#exempt-a-server-from-deferral) 的服务器适用 |
 | `MCP_DISCOVERY_CACHE` | 开启或关闭 [MCP 发现缓存](https://code.claude.com/docs/zh-CN/mcp.md#server-status-detail)。缓存开启时，您之前使用过的远程 HTTP 或 SSE 服务器可以显示 [`cached` 状态](https://code.claude.com/docs/zh-CN/mcp#server-status-detail)，并且 Claude Code 会在其第一次工具调用时而不是启动时连接它。除非逐步推出已为您的账户启用该缓存，否则缓存默认关闭。设置为 `1` 可将其开启，设置为 `0` 可在推出已启用它时仍保持关闭。在 v2.1.238 之前，该缓存默认开启。`cached` 状态需要 Claude Code v2.1.221 或更高版本 |
 | `MCP_DISCOVERY_CACHE_MAX_STALE_S` | [发现缓存](https://code.claude.com/docs/zh-CN/mcp.md#server-status-detail)条目的最长存在时间（秒）（默认：14400，即 4 小时）。在启动时如果条目早于该时间，Claude Code 会丢弃它并在启动时连接服务器，与缓存关闭时的行为相同。Claude Code 将该值上限设为 7 天。在 v2.1.238 之前，默认值为 86400，即 24 小时，且 Claude Code 不对该值设上限 |
 | `MCP_DISCOVERY_CACHE_STRIKES` | 在启动时如果某个[发现缓存](https://code.claude.com/docs/zh-CN/mcp.md#server-status-detail)条目早于 `MCP_DISCOVERY_CACHE_TTL_S`，Claude Code 会在后台刷新它。此变量设置在 Claude Code 丢弃该条目并改为在下次启动时连接服务器之前，允许连续失败的刷新次数（默认：1）。如果您的网络连接偶尔中断，请调高此值，以免一次失败的刷新就丢弃该条目。需要 Claude Code v2.1.238 或更高版本 |
@@ -589,11 +589,11 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | 包含密码的 `PIP_INDEX_URL` 或 `NPM_CONFIG_REGISTRY` | 保留 URL，但从中删去用户名和密码 |
 | `CLAUDE_CONFIG_DIR` | 移除 |
 | `GITHUB_TOKEN`、`GH_TOKEN`、`GH_ENTERPRISE_TOKEN`、`GITHUB_ENTERPRISE_TOKEN` | 保留，以便 `gh` 和调用 GitHub API 的脚本能够继续正常工作 |
-| `HTTP_PROXY`、`HTTPS_PROXY` | 保留，包括 [URL 中的用户名和密码](https://code.claude.com/docs/zh-CN/network-config.md#basic-authentication)。[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)可以自行为沙箱化的命令设置这些变量 |
+| `HTTP_PROXY`、`HTTPS_PROXY` | 保留，包括 [URL 中的用户名和密码](https://code.claude.com/docs/zh-CN/network-config.md#basic-authentication)。[沙箱](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)可以自行为沙箱化的命令设置这些变量 |
 | `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_<n>`、`GIT_CONFIG_VALUE_<n>` | 保留，无论其内容为何 |
 | 变量名和值都不像凭据的密钥 | 保留 |
 
-由于清理功能会保留 `GITHUB_TOKEN`，请为 GitHub Actions 作业授予其所需的最小 `permissions`。要从沙箱化的 Bash 命令中移除 GitHub 令牌，请在 [`sandbox.credentials`](https://code.claude.com/docs/zh-CN/sandboxing#protect-credentials) 下添加一个 `deny` 条目。
+由于清理功能会保留 `GITHUB_TOKEN`，请为 GitHub Actions 作业授予其所需的最小 `permissions`。要从沙箱化的 Bash 命令启动时所用的环境中移除 GitHub 令牌，请在 [`sandbox.credentials`](https://code.claude.com/docs/zh-CN/sandbox-setup#protect-credentials) 下添加一个 `deny` 条目。
 
 如果某个子进程需要用到被移除的变量之一，请不要设置清理功能。
 
@@ -601,7 +601,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 
 > [!WARNING]
 >
-> 在 Linux 和 WSL2 上，清理功能还会关闭沙箱的[默认隐藏的凭据](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)列表。
+> 在 Linux 和 WSL2 上，清理功能还会关闭沙箱的[默认隐藏的凭据](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)列表。
 
 在 v2.1.251 之前，清理功能会移除 `ANTHROPIC_API_KEY` 和 `AWS_SECRET_ACCESS_KEY`，而表中的其他示例变量保持不变。
 
@@ -612,16 +612,19 @@ Claude Code 通过从 Anthropic 获取的功能标志来启用部分功能。在
 * 设置了 `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`、`DISABLE_TELEMETRY`、`DO_NOT_TRACK` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话；[变量表](#variables)中每个变量所在的行说明了哪些值会关闭获取
 * 使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)（例如 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry）的会话，除非嵌入 Claude Code 的宿主平台设置了 `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`
 * [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话
+* 在 VS Code 的遥测设置关闭时由 VS Code 扩展启动的会话
 
 关闭获取后，您将无法：
 
 * 在设置了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 或 [`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](#variables) 的情况下使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)。关于 `DISABLE_TELEMETRY` 和 `DO_NOT_TRACK`，请参阅 [Remote Control 要求](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)
 * 在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements) 不可用时[向本机以外的会话发送消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#message-sessions-on-other-machines)。关闭获取后，本机上会话之间的消息传递仍可正常工作
 * 运行 [`claude import` 或 `/import` 命令](https://code.claude.com/docs/zh-CN/cli-reference#cli-commands)
+* 让 `claude --cloud` [上传您的本地仓库](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github)
 * 运行 [`/skill-doctor`](https://code.claude.com/docs/zh-CN/skills#find-unused-skills) 或在 `/plugin` 的 **Stats** 选项卡中打开其报告
 * 在 Pro、Max 和 Ultra 计划中运行 [`/restart`](https://code.claude.com/docs/zh-CN/commands)
 * 运行 [`/ship` 或 `/steward`](https://code.claude.com/docs/zh-CN/ship-command)，但在第三方提供商上或在 Claude apps 网关会话中使用 Claude Code v2.1.331 或更高版本时除外
 * 运行 [`/claude-approvals`](https://code.claude.com/docs/zh-CN/commands)
+* 运行 [`/eval-builder`](https://code.claude.com/docs/zh-CN/eval-builder)
 * 运行 [`/access`](https://code.claude.com/docs/zh-CN/commands)
 * 将您的 claude.ai 账户中启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)自动同步到终端会话中。如果您仅通过 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK` 关闭了获取，则在 v2.1.341 或更高版本上仍可同步。请查看 [skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#sign-in-requirements-for-terminal-sync)的其他同步要求
 * 从终端或 VS Code [为云端会话保存自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#save-a-window-for-cloud-sessions)

@@ -12,23 +12,23 @@ agent:
 
 # Claude Code 如何工作
 
-> 了解代理循环、内置工具以及 Claude Code 如何与您的项目交互。
+> 了解智能体循环、内置工具以及 Claude Code 如何与您的项目交互。
 
-Claude Code 是一个在您的终端中运行的代理助手。虽然它在编码方面表现出色，但它可以帮助您完成从命令行可以做的任何事情：编写文档、运行构建、搜索文件、研究主题等。
+Claude Code 是一个在您的终端中运行的智能体助手。虽然它在编码方面表现出色，但它可以帮助您完成从命令行可以做的任何事情：编写文档、运行构建、搜索文件、研究主题等。
 
 本指南涵盖核心架构、内置功能和[有效使用 Claude Code 的提示](#work-effectively-with-claude-code)。有关分步演练，请参阅[常见工作流](https://code.claude.com/docs/zh-CN/common-workflows.md)。有关 skills、MCP 和 hooks 等可扩展性功能，请参阅[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md)。
 
-## 代理循环
+## 智能体循环
 
 当您给 Claude 一个任务时，它会经历三个阶段：**收集上下文**、**采取行动**和**验证结果**。这些阶段相互融合。Claude 始终使用工具，无论是搜索文件以了解您的代码、编辑以进行更改，还是运行测试以检查其工作。
 
-![代理循环的图表：您的提示导致 Claude 收集上下文、采取行动、验证结果，并重复直到任务完成。您可以在任何时刻中断。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agentic-loop.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=4a30fb7ce2815012a9f27c955e2c6bb0)
+![智能体循环的图表：您的提示导致 Claude 收集上下文、采取行动、验证结果，并重复直到任务完成。您可以在任何时刻中断。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agentic-loop.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=4a30fb7ce2815012a9f27c955e2c6bb0)
 
 循环会根据您的要求进行调整。关于您代码库的问题可能只需要收集上下文。错误修复会循环通过所有三个阶段多次。重构可能涉及广泛的验证。Claude 根据从前一步学到的内容决定每一步需要什么，将数十个操作链接在一起并沿途进行纠正。
 
 您也是这个循环的一部分。您可以在任何时刻中断以引导 Claude 朝不同的方向发展、提供额外的上下文或要求它尝试不同的方法。
 
-代理循环由两个组件驱动：[模型](#models)进行推理和[工具](#tools)采取行动。Claude Code 是围绕模型的层，提供工具并管理模型看到的上下文。这个周围层就是术语代理框架所指的。
+智能体循环由两个组件驱动：[模型](#models)进行推理和[工具](#tools)采取行动。Claude Code 是围绕模型的层，提供工具并管理模型看到的上下文。这个周围层就是术语智能体运行框架（agentic harness）所指的。
 
 ### 模型
 
@@ -38,7 +38,7 @@ Claude Code 使用 [Claude 模型](https://platform.claude.com/docs/en/models/ov
 
 ### 工具
 
-工具是使 Claude Code 成为代理的原因。没有工具，Claude 只能用文本回应。有了工具，Claude 可以采取行动：读取您的代码、编辑文件、运行命令、搜索网络并与外部服务交互。每个工具使用都会返回信息，反馈到循环中，告知 Claude 的下一个决定。
+工具是使 Claude Code 成为智能体的原因。没有工具，Claude 只能用文本回应。有了工具，Claude 可以采取行动：读取您的代码、编辑文件、运行命令、搜索网络并与外部服务交互。每个工具使用都会返回信息，反馈到循环中，告知 Claude 的下一个决定。
 
 内置工具通常分为五个类别，每个类别代表不同类型的代理能力。
 
@@ -61,9 +61,9 @@ Claude 根据您的提示和沿途学到的内容选择使用哪些工具。当�
 5. 编辑文件以修复问题
 6. 再次运行测试以验证
 
-每个工具使用都给 Claude 新的信息，告知下一步。这就是代理循环的实际应用。
+每个工具使用都给 Claude 新的信息，告知下一步。这就是智能体循环的实际应用。
 
-**扩展基本功能：** 内置工具是基础。您可以使用 [skills](https://code.claude.com/docs/zh-CN/skills.md) 扩展 Claude 知道的内容、使用 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 连接到外部服务、使用 [hooks](https://code.claude.com/docs/zh-CN/hooks.md) 自动化工作流，以及将任务卸载给 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)。这些扩展形成了核心代理循环之上的一层。有关为您的需求选择正确扩展的指导，请参阅[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md)。
+**扩展基本功能：** 内置工具是基础。您可以使用 [skills](https://code.claude.com/docs/zh-CN/skills.md) 扩展 Claude 知道的内容、使用 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 连接到外部服务、使用 [hooks](https://code.claude.com/docs/zh-CN/hooks.md) 自动化工作流，以及将任务卸载给 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)。这些扩展形成了核心智能体循环之上的一层。有关为您的需求选择正确扩展的指导，请参阅[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md)。
 
 ## Claude 可以访问什么
 
@@ -126,7 +126,7 @@ Claude 的上下文窗口保存您的对话历史、文件内容、命令输出�
 
 #### Claude Code 自己添加的上下文
 
-如果 Claude 遵循您没有编写的规则，例如向提交添加 `Co-Authored-By` 预告片，该规则可能来自[系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)。当您工作时，Claude Code 会在您的消息旁边向对话添加自己的上下文：
+如果 Claude 遵循您没有编写的规则，例如向提交添加 `Co-Authored-By` trailer，该规则可能来自[系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)。当您工作时，Claude Code 会在您的消息旁边向对话添加自己的上下文：
 
 * 您的 CLAUDE.md 文件
 * 您的[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)的说明

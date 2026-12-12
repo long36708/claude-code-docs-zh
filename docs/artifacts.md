@@ -60,7 +60,7 @@ Build a dashboard artifact of last week's deploy failures by service and keep it
 * **阻止浏览器自动打开**：在您的环境中设置 `CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0`
 * **Remote Control**：如果您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从 claude.ai、Claude Desktop 或 Claude 移动应用发送提示词，运行会话的机器上不会打开标签页。下次 Claude 根据您在终端中输入的提示词发布该 Artifact 时，浏览器会在那台机器上打开
 
-Claude 会为 Artifact 选择标题，以及与页面内容相匹配的浏览器标签页图标，例如图表或日历。标题会显示在您在 claude.ai 上的 [Artifact 库](#share-an-artifact)和共享链接中。如果您想要特定的标题或标签页图标，请告诉 Claude。
+Claude 会为 Artifact 选择标题，以及与页面内容相匹配的浏览器标签页图标，例如图表或日历。标题会显示在您在 claude.ai 上的 [Artifact 库](#find-an-artifact-again)和共享链接中。如果您想要特定的标题或标签页图标，请告诉 Claude。
 
 如果 Claude 回复说无法发布，或者写入了本地 HTML 文件但没有提供链接，则说明您的会话未启用 Artifact。请检查[可用性](#availability)要求。如果终端显示 `Artifacts need a claude.ai login`，请参阅[该错误的条目](https://code.claude.com/docs/zh-CN/errors.md#artifacts-need-a-claude-ai-login)了解如何登录。
 
@@ -124,11 +124,11 @@ Update https://claude.ai/code/artifact/5fbea6f3-... with today's numbers.
 * **`c`**：复制其链接
 * **`d`**：在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，经您确认后永久删除您拥有的Artifact。其链接将对所有人失效，包括您自己
 
-Claude Code从您的claude.ai账户读取列表，因此当Artifact的链接已从终端滚出时，`/artifacts`在新会话中以及在`/clear`之后都能使用。
+Claude Code从您的claude.ai账户读取列表，因此当Artifact的链接已从终端滚出时，`/artifacts`在新会话中以及在`/clear`之后都能使用。在浏览器中，您位于[claude.ai/code/artifacts](https://claude.ai/code/artifacts)的图库会列出您创建的Artifact。
 
 ## 分享一个artifact
 
-新创建的artifact只有你能看到。要分享它，请在浏览器中打开该artifact，并使用页面标题中的**分享**控件。标题还链接到你的库，位置在[claude.ai/code/artifacts](https://claude.ai/code/artifacts)，其中列出了你创建的每个artifact。
+新创建的 Artifact 只有您能看到。要分享它，请在浏览器中打开该 Artifact，并使用页面标题中的**分享**控件。
 
 您组织中的查看者可以看到谁发布了该页面：在组织内共享的Artifact上，您的名字在标题菜单中；在公开Artifact上，对于组织内已登录的查看者，您的名字在页面标题中。打开公开链接但未登录的查看者，或来自组织外的查看者，会看到标签`Content is user-generated and unverified.`而不是您的名字。
 
@@ -257,9 +257,9 @@ Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.cl
 
 ## 提供文件下载
 
-artifact 可以向查看者提供页面生成的文件，例如表格的 CSV 导出或图表的 PNG。查看者通过页面上的下载控制（例如按钮）保存文件。文件下载是 claude.ai 启用的运行时功能，按账户提供，因此 Claude 在构建控制之前会检查您的账户是否具有此功能。
+Artifact 可以向用户提供页面生成的文件，例如表格的 CSV 导出或图表的 PNG。用户可以通过按钮或其他控件保存文件，这些控件使用 claude.ai 为 Artifact 提供的下载功能。
 
-查看者无法从普通下载链接或页面上的脚本保存文件，因为 claude.ai 上的 artifact 查看器会阻止页面本身启动的任何下载，包括指向 `data:` 或 `blob:` URL 的链接。如果页面具有以这种方式构建的下载按钮，请要求 Claude 使用下载功能重新构建它们。
+claude.ai 上的 Artifact 查看器会阻止页面本身启动的任何下载，包括指向 `data:` 或 `blob:` URL 的链接。如果页面具有以这种方式构建的下载按钮，请要求 Claude 使用下载功能重新构建它们。
 
 要提供文件，请在您的提示中要求控制和文件格式：
 
@@ -268,6 +268,8 @@ Add a button that downloads this table as a CSV file.
 ```
 
 Claude 会在发布过程中声明下载功能。
+
+要让您的 Team 或 Enterprise 组织中的某人保存文件，请在[共享对话框](#share-an-artifact)中为其授予高于 **Viewer** 的角色，例如 **Commenter**。组织外部仅通过公开链接访问的人员无法保存文件。
 
 ## 您可以构建的内容
 
@@ -424,7 +426,7 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | 外部字体和脚本 | 页面可以从 Google Fonts 加载字体。它可以从[六个公共 CDN 主机](https://code.claude.com/docs/zh-CN/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)加载脚本：cdnjs、Tailwind、jQuery、unpkg、Plotly，以及 jsDelivr 上的选定路径，例如 `/npm/`。 |
 | 其他外部请求 | CSP 阻止所有其他第三方脚本。来自您服务器的图像，或对您 API 的 `fetch`、XHR 或 WebSocket 调用都会失败。因此，Claude 从允许的 CDN 之一加载页面需要的任何库，内联所有其他 CSS 和 JavaScript，并将图像嵌入为数据 URI。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
 | 无后端 | Artifact 是一个静态页面。它无法自行对查看者进行身份验证。 |
-| 下载 | 页面无法自行启动下载。为了让查看者保存页面生成的文件，Claude 声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
+| 下载 | 为了让用户保存页面生成的文件，Claude 会声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
 | 源文件类型 | 发布的文件必须是 `.html`、`.htm` 或 `.md`，并且必须解码为 UTF-8，或通过其字节顺序标记解码为小端 UTF-16。Markdown 文件呈现为样式化的文档页面，带有语法突出显示的代码。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝并显示要修复的行和列](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
 | 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅[未发布：该文件位于网络共享上](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
 | 呈现大小 | 呈现的页面必须为 16 MiB 或更小。大型嵌入图像通常是发布因大小而失败的原因。 |

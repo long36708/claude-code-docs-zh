@@ -12,32 +12,32 @@ agent:
 
 # 扩展 Claude Code
 
-> 了解何时使用 CLAUDE.md、Skills、subagents、hooks、MCP 和 plugins。
+> 了解何时使用 CLAUDE.md、Skills、子代理、hooks、MCP 和插件。
 
 Claude Code 结合了一个能够推理代码的模型和[内置工具](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#tools)，用于文件操作、搜索、执行和网络访问。内置工具涵盖了大多数编码任务。本指南涵盖扩展层：您添加的功能，用于自定义 Claude 的知识、将其连接到外部服务以及自动化工作流。
 
 > [!NOTE]
 >
-> 有关核心代理循环如何工作的信息，请参阅 [Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md)。
+> 有关核心智能体循环如何工作的信息，请参阅 [Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md)。
 
 **初次使用 Claude Code？** 从 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 开始了解项目约定，然后根据需要添加其他扩展[当特定触发器出现时](#build-your-setup-over-time)。
 
 ## 概述
 
-扩展插入代理循环的不同部分：
+扩展插入智能体循环的不同部分：
 
 * **[CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md)** 添加 Claude 每个会话都能看到的持久上下文
 * **[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)** 为会话中的每个响应设置 Claude 的角色、语气和响应格式
 * **[Skills](https://code.claude.com/docs/zh-CN/skills.md)** 添加可重用的知识和可调用的工作流
 * **[代码智能](https://code.claude.com/docs/zh-CN/tools-reference.md#lsp-tool-behavior)** 将 Claude 连接到语言服务器，用于符号级导航和实时类型错误
 * **[MCP](https://code.claude.com/docs/zh-CN/mcp.md)** 将 Claude 连接到外部服务和工具
-* **[Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)** 在隔离的上下文中运行自己的循环，返回摘要
-* **[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)** 从 Claude 编写的脚本运行许多 subagents，返回一个结果
+* **[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)** 在隔离的上下文中运行自己的循环，返回摘要
+* **[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)** 从 Claude 编写的脚本运行许多子代理，返回一个结果
 * **[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)** 让 Claude 将消息从您的一个会话传递到另一个会话
-* **[Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)** 在 Claude Code 到达生命周期事件时运行您的脚本、HTTP 请求、MCP 工具调用、提示或 subagent
-* **[Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 和 **[marketplaces](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 打包和分发这些功能
+* **[Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)** 在 Claude Code 到达生命周期事件时运行您的脚本、HTTP 请求、MCP 工具调用、提示或子代理
+* **[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 和 **[市场](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 打包和分发这些功能
 
-[Skills](https://code.claude.com/docs/zh-CN/skills.md) 是最灵活的扩展。Skill 是一个包含知识、工作流或说明的 markdown 文件。您可以使用 `/deploy` 之类的命令调用 skills，或者 Claude 可以在相关时自动加载它们。Skills 可以在您当前的对话中运行，也可以通过 subagents 在隔离的上下文中运行。
+[Skills](https://code.claude.com/docs/zh-CN/skills.md) 是最灵活的扩展。Skill 是一个包含知识、工作流或说明的 markdown 文件。您可以使用 `/deploy` 之类的命令调用 skills，或者 Claude 可以在相关时自动加载它们。Skills 可以在您当前的对话中运行，也可以通过子代理在隔离的上下文中运行。
 
 ## 将功能与您的目标相匹配
 
@@ -46,17 +46,17 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 | 功能 | 作用 | 何时使用 | 示例 |
 | - | - | - | - |
 | **CLAUDE.md** | 每次对话加载的持久上下文 | 项目约定、"始终执行 X" 规则 | "使用 pnpm，而不是 npm。提交前运行测试。" |
-| **[Output style](https://code.claude.com/docs/zh-CN/output-styles.md)** | 为整个会话设置 Claude 的角色、语气和响应格式的说明 | 您想在每个响应中使用的声音、长度或格式，或 Claude 作为软件工程师以外的角色工作 | 用于较短响应的内置 Concise 风格；一个自定义风格，首先用图表回答每个问题 |
+| **[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)** | 为整个会话设置 Claude 的角色、语气和响应格式的说明 | 您想在每个响应中使用的声音、长度或格式，或 Claude 作为软件工程师以外的角色工作 | 用于较短响应的内置 Concise 样式；一个自定义样式，首先用图表回答每个问题 |
 | **Skill** | Claude 可以使用的说明、知识和工作流 | 可重用内容、参考文档、可重复的任务 | `/deploy` 运行您的部署清单；包含端点模式的 API 文档 skill |
-| **Subagent** | 返回摘要结果的隔离执行上下文 | 上下文隔离、并行任务、专门的工作者 | 读取许多文件但仅返回关键发现的研究任务 |
-| **[Dynamic workflow](https://code.claude.com/docs/zh-CN/workflows.md)** | Claude 编写的脚本，在后台运行许多 subagents | 超出少数 subagents 范围的工作，或您想交叉检查的发现 | 审计整个代码库，第二组代理验证每个发现 |
-| **[Cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)** | Claude 将消息从您的一个会话传递到另一个会话 | 您自己运行的需要彼此发现的会话，在任务中途 | 一个会话警告另一个会话，它所做的更改会破坏另一个会话正在构建的内容 |
-| **[Code intelligence](https://code.claude.com/docs/zh-CN/tools-reference.md#lsp-tool-behavior)** | 语言服务器导航和诊断 | 类型化语言、大型代码库（其中 grep 速度慢或不精确） | 跳转到符号的定义，而不是读取整个文件 |
+| **子代理** | 返回摘要结果的隔离执行上下文 | 上下文隔离、并行任务、专门的工作者 | 读取许多文件但仅返回关键发现的研究任务 |
+| **[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)** | Claude 编写的脚本，在后台运行许多子代理 | 超出少数子代理范围的工作，或您想交叉检查的发现 | 审计整个代码库，第二组代理验证每个发现 |
+| **[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)** | Claude 将消息从您的一个会话传递到另一个会话 | 您自己运行的需要彼此发现的会话，在任务中途 | 一个会话警告另一个会话，它所做的更改会破坏另一个会话正在构建的内容 |
+| **[代码智能](https://code.claude.com/docs/zh-CN/tools-reference.md#lsp-tool-behavior)** | 语言服务器导航和诊断 | 类型化语言、大型代码库（其中 grep 速度慢或不精确） | 跳转到符号的定义，而不是读取整个文件 |
 | **MCP** | 连接到外部服务 | 外部数据或操作 | 查询您的数据库、发布到 Slack、控制浏览器 |
-| **Hook** | 由事件触发的脚本、HTTP 请求、MCP 工具调用、提示或 subagent | 必须在每个匹配事件上运行的自动化 | 每次文件编辑后运行 ESLint |
+| **Hook** | 由事件触发的脚本、HTTP 请求、MCP 工具调用、提示或子代理 | 必须在每个匹配事件上运行的自动化 | 每次文件编辑后运行 ESLint |
 | **[Artifact](https://code.claude.com/docs/zh-CN/artifacts.md)** | 将会话输出发布为私有、交互式网页 | 您想以视觉方式查看或共享的输出，而不是作为终端文本 | 一个在 Claude 调查时更新的事件时间线 |
 
-**[Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 是打包层。Plugin 将 skills、hooks、subagents 和 MCP servers 捆绑到单个可安装单元中。Plugin skills 是命名空间的（如 `/my-plugin:review`），因此多个 plugins 可以共存。当您想在多个存储库中重用相同的设置或通过 **[marketplace](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 分发给他人时，使用 plugins。
+**[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 是打包层。插件将 skills、hooks、子代理和 MCP 服务器捆绑到单个可安装单元中。插件 skills 是命名空间的（如 `/my-plugin:review`），因此多个插件可以共存。当您想在多个存储库中重用相同的设置或通过 **[市场](https://code.claude.com/docs/zh-CN/plugins/overview.md)** 分发给他人时，使用插件。
 
 ### 随时间推移构建您的设置
 
@@ -65,14 +65,14 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 | 触发器 | 添加 |
 | :- | :- |
 | Claude 两次出错约定或命令 | 将其添加到 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) |
-| 您一直在要求 Claude 更简洁、解释更多或以相同格式回答 | 设置 [output style](https://code.claude.com/docs/zh-CN/output-styles.md) |
+| 您一直在要求 Claude 更简洁、解释更多或以相同格式回答 | 设置[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md) |
 | 您一直在输入相同的提示来启动任务 | 将其保存为用户可调用的 [skill](https://code.claude.com/docs/zh-CN/skills.md) |
 | 您第三次将相同的剧本或多步骤过程粘贴到聊天中 | 将其捕获为 [skill](https://code.claude.com/docs/zh-CN/skills.md) |
 | 您一直在从 Claude 看不到的浏览器标签页复制数据 | 将该系统连接为 [MCP server](https://code.claude.com/docs/zh-CN/mcp.md) |
-| Claude 读取许多文件以查找符号的定义或使用位置 | 为您的语言安装 [code intelligence plugin](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md) |
-| 一个辅助任务用您不会再次引用的输出淹没您的对话 | 通过 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) 路由它 |
+| Claude 读取许多文件以查找符号的定义或使用位置 | 为您的语言安装[代码智能插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md) |
+| 一个辅助任务用您不会再次引用的输出淹没您的对话 | 通过[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)路由它 |
 | 您希望每次都发生某事而无需询问 | 编写 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) |
-| 第二个存储库需要相同的设置 | 将其打包为 [plugin](https://code.claude.com/docs/zh-CN/plugins/overview.md) |
+| 第二个存储库需要相同的设置 | 将其打包为[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) |
 
 相同的触发器告诉您何时更新您已有的内容。重复的错误或反复出现的审查评论是 CLAUDE.md 编辑，而不是聊天中的一次性更正。您一直手动调整的工作流是需要另一次修订的 skill。
 
@@ -80,14 +80,14 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 
 某些功能可能看起来相似。有关选择它们之间的更深入演练，请参阅博客上的 [Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents](https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more)。以下是如何区分它们。
 
-> [tab] Skill vs Subagent
+> [tab] Skill vs 子代理
 >
-> Skills 和 subagents 解决不同的问题：
+> Skills 和子代理解决不同的问题：
 >
 > * **Skills** 是可重用的内容，您可以将其加载到任何上下文中
-> * **Subagents** 是与您的主对话分开运行的隔离工作者
+> * **子代理** 是与您的主对话分开运行的隔离工作者
 >
-> | 方面 | Skill | Subagent |
+> | 方面 | Skill | 子代理 |
 > | - | - | - |
 > | **它是什么** | 可重用的说明、知识或工作流 | 具有自己上下文的隔离工作者 |
 > | **关键优势** | 在上下文之间共享内容 | 上下文隔离。工作单独进行，仅返回摘要 |
@@ -96,9 +96,9 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **Skills 可以是参考或操作。** 参考 skills 提供 Claude 在整个会话中使用的知识（如您的 API 风格指南）。操作 skills 告诉 Claude 执行特定操作（如运行您的部署工作流的 `/deploy`）。
 >
-> **当您需要上下文隔离或上下文窗口变满时，使用 subagent**。Subagent 可能读取数十个文件或运行广泛的搜索，但您的主对话仅接收摘要。由于 subagent 工作不消耗您的主上下文，当您不需要中间工作保持可见时，这也很有用。自定义 subagents 可以有自己的说明并可以预加载 skills。
+> **当您需要上下文隔离或上下文窗口变满时，使用子代理**。子代理可能读取数十个文件或运行广泛的搜索，但您的主对话仅接收摘要。由于子代理工作不消耗您的主上下文，当您不需要中间工作保持可见时，这也很有用。自定义子代理可以有自己的说明并可以预加载 skills。
 >
-> **它们可以结合。** Subagent 可以预加载特定的 skills（`skills:` 字段）。Skill 可以使用 `context: fork` 在隔离的上下文中运行。有关详细信息，请参阅 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。
+> **它们可以结合。** 子代理可以预加载特定的 skills（`skills:` 字段）。Skill 可以使用 `context: fork` 在隔离的上下文中运行。有关详细信息，请参阅 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。
 
 > [tab] CLAUDE.md vs Skill
 >
@@ -116,19 +116,19 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **经验法则：** 保持 CLAUDE.md 在 200 行以下。如果它在增长，将参考内容移到 skills 或拆分为 [`.claude/rules/`](https://code.claude.com/docs/zh-CN/memory#organize-rules-with-claude%2Frules%2F) 文件。
 
-> [tab] CLAUDE.md vs Output style
+> [tab] CLAUDE.md vs 输出样式
 >
-> 两者都给 Claude 常设说明。CLAUDE.md 包含 Claude 应该知道的内容，output style 设置 Claude 如何响应。
+> 两者都给 Claude 常设说明。CLAUDE.md 包含 Claude 应该知道的内容，输出样式设置 Claude 如何响应。
 >
-> | 方面 | CLAUDE.md | Output style |
+> | 方面 | CLAUDE.md | 输出样式 |
 > | - | - | - |
 > | **包含** | 关于您的项目的事实和规则 | 角色、语气和响应格式 |
-> | **切换** | 始终加载 | 一次一个活跃；[随时切换风格](https://code.claude.com/docs/zh-CN/output-styles.md#change-your-output-style) |
+> | **切换** | 始终加载 | 一次一个活跃；[随时切换样式](https://code.claude.com/docs/zh-CN/output-styles.md#change-your-output-style) |
 > | **最适合** | 构建命令、约定、"永远不要执行 X" 规则 | 更短的响应、代码旁边的解释、非工程角色 |
 >
-> **如果它对项目为真，无论您使用什么风格，请将其放在 CLAUDE.md 中**：编码约定、构建命令、项目结构。
+> **如果它对项目为真，无论您使用什么样式，请将其放在 CLAUDE.md 中**：编码约定、构建命令、项目结构。
 >
-> **如果它关于响应本身，您可能想再次关闭它，请使用 output style**：长度、格式、Claude 解释多少，或不同的角色，如写作助手。Claude Code 包括 [内置风格](https://code.claude.com/docs/zh-CN/output-styles.md#built-in-output-styles)，您可以编写自己的。
+> **如果它关于响应本身，您可能想再次关闭它，请使用输出样式**：长度、格式、Claude 解释多少，或不同的角色，如写作助手。Claude Code 包括 [内置样式](https://code.claude.com/docs/zh-CN/output-styles.md#built-in-output-styles)，您可以编写自己的。
 >
 > **它们可以结合。** Claude 将两者都作为说明来遵循，所以两者都不是强制执行的。对于必须每次都发生的任何事情，使用 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md)。
 
@@ -148,18 +148,18 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **对于 Claude 有时只需要的内容，使用 skills**，如 API 文档或您使用 `/<name>` 触发的部署清单。
 
-> [tab] Subagent vs Dynamic workflow
+> [tab] 子代理 vs 动态工作流
 >
-> 两者都在您的主对话之外进行工作。使用 subagents，Claude 逐轮决定接下来运行什么。在工作流中，脚本决定：
+> 两者都在您的主对话之外进行工作。使用子代理，Claude 逐轮决定接下来运行什么。在工作流中，脚本决定：
 >
-> * **Subagents** 是 Claude 生成的工作者，每个都向生成它的对话返回摘要
-> * **[Dynamic workflows](https://code.claude.com/docs/zh-CN/workflows.md)** 是 Claude 编写的脚本，在后台运行许多 subagents 并返回一个结果
+> * **子代理** 是 Claude 生成的工作者，每个都向生成它的对话返回摘要
+> * **[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)** 是 Claude 编写的脚本，在后台运行许多子代理并返回一个结果
 >
 > **当您需要一个快速、专注的工作者时，使用子代理**：研究一个问题、验证一个声明、审查一个文件。子代理完成工作并返回摘要，所以您的主对话保持清洁。Claude 在生成时[命名](https://code.claude.com/docs/zh-CN/sub-agents.md#subagent-names)的子代理也可以 [相互发送消息](https://code.claude.com/docs/zh-CN/sub-agents.md#what-loads-at-startup)。
 >
-> 当一个工作[超出少数 subagents 的范围](https://code.claude.com/docs/zh-CN/workflows.md#when-to-use-a-workflow)时，或当您想在看到发现之前交叉检查它们时，**使用 dynamic workflow**，例如代码库范围的审计、大型迁移或从多个角度起草的计划。要启动一个，[在您的提示中要求一个工作流](https://code.claude.com/docs/zh-CN/workflows.md#ask-for-a-workflow-in-your-prompt)。
+> 当一个工作[超出少数子代理的范围](https://code.claude.com/docs/zh-CN/workflows.md#when-to-use-a-workflow)时，或当您想在看到发现之前交叉检查它们时，**使用动态工作流**，例如代码库范围的审计、大型迁移或从多个角度起草的计划。要启动一个，[在您的提示中要求一个工作流](https://code.claude.com/docs/zh-CN/workflows.md#ask-for-a-workflow-in-your-prompt)。
 >
-> **要将一个发现从您的一个会话传递到另一个会话**，要求第一个会话的 Claude 发送它。Claude 使用 [cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md) 传递它。[并行运行代理](https://code.claude.com/docs/zh-CN/agents.md) 比较了运行多个 Claude 的其他方式，包括您交接并稍后检查的会话。
+> **要将一个发现从您的一个会话传递到另一个会话**，要求第一个会话的 Claude 发送它。Claude 使用[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)传递它。[并行运行代理](https://code.claude.com/docs/zh-CN/agents.md) 比较了运行多个 Claude 的其他方式，包括您交接并稍后检查的会话。
 
 > [tab] MCP vs Skill
 >
@@ -183,7 +183,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > | 方面 | Hook | Skill |
 > | - | - | - |
-> | **运行** | Shell 命令、HTTP 请求、MCP 工具调用、LLM 提示或 subagent | Claude 读取和遵循的说明 |
+> | **运行** | Shell 命令、HTTP 请求、MCP 工具调用、LLM 提示或子代理 | Claude 读取和遵循的说明 |
 > | **由以下触发** | [生命周期事件](https://code.claude.com/docs/zh-CN/hooks.md#hook-events)，如 `PostToolUse` 或 `SessionStart` | 您输入 `/<name>`，或 Claude 将描述与您的任务相匹配 |
 > | **确定性** | 在其事件上触发，无需 Claude 决定 | Claude 解释说明；结果可能会有所不同 |
 > | **上下文成本** | 零，除非 hook 返回输出 | 描述在每个会话加载；使用时加载完整内容 |
@@ -209,15 +209,15 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 
 ### 组合功能
 
-每个扩展解决不同的问题：CLAUDE.md 处理始终开启的上下文，skills 处理按需知识和工作流，MCP 处理外部连接，subagents 处理隔离，hooks 处理自动化。真实的设置根据您的工作流组合它们。
+每个扩展解决不同的问题：CLAUDE.md 处理始终开启的上下文，skills 处理按需知识和工作流，MCP 处理外部连接，子代理处理隔离，hooks 处理自动化。真实的设置根据您的工作流组合它们。
 
 例如，您可能使用 CLAUDE.md 处理项目约定、使用 skill 处理部署工作流、使用 MCP 连接到数据库、使用 hook 在每次编辑后运行 linting。每个功能处理它最擅长的事情。
 
 | 模式 | 工作原理 | 示例 |
 | - | - | - |
 | **Skill + MCP** | MCP 提供连接；skill 教导 Claude 如何很好地使用它 | MCP 连接到您的数据库，skill 记录您的架构和查询模式 |
-| **Skill + Subagent** | Skill 为并行工作生成 subagents | `/audit` skill 启动在隔离上下文中工作的安全性、性能和风格 subagents |
-| **CLAUDE.md + Skills** | CLAUDE.md 保存始终开启的规则；skills 保存按需加载的参考材料 | CLAUDE.md 说"遵循我们的 API 约定"，skill 包含完整的 API 风格指南 |
+| **Skill + 子代理** | Skill 为并行工作生成子代理 | `/audit` skill 启动在隔离上下文中工作的安全性、性能和风格子代理 |
+| **CLAUDE.md + Skill** | CLAUDE.md 保存始终开启的规则；skills 保存按需加载的参考材料 | CLAUDE.md 说"遵循我们的 API 约定"，skill 包含完整的 API 风格指南 |
 | **Hook + MCP** | Hook 通过 MCP 触发外部操作 | 编辑后 hook 在 Claude 修改关键文件时发送 Slack 通知 |
 
 ## 了解上下文成本
@@ -231,11 +231,11 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 | 功能 | 何时加载 | 加载内容 | 上下文成本 |
 | - | - | - | - |
 | **CLAUDE.md** | 会话开始 | 在会话开始时加载的每个文件的内容 | 每个请求 |
-| **Output styles** | 会话开始，以及当您切换样式时再次加载 | 活跃样式的完整说明；默认样式无内容 | 每个请求 |
+| **输出样式** | 会话开始，以及当您切换样式时再次加载 | 活跃样式的完整说明；默认样式无内容 | 每个请求 |
 | **Skills** | 会话开始 + 使用时 | 启动时的描述，使用时的完整内容 | 低（每个请求的描述）\* |
 | **MCP 服务器** | 会话开始 | 工具名称；完整架构按需 | 低，直到使用工具 |
-| **Code intelligence** | 文件编辑后和按需 | 编辑后的诊断；符号查找时的位置信息 | 低；减少其他地方的文件读取 |
-| **Subagents** | 生成时 | 具有指定 skills 的新鲜上下文，或用于 [fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 的父对话 | 与主会话隔离 |
+| **代码智能** | 文件编辑后和按需 | 编辑后的诊断；符号查找时的位置信息 | 低；减少其他地方的文件读取 |
+| **子代理** | 生成时 | 具有指定 skills 的新鲜上下文，或用于 [fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 的父对话 | 与主会话隔离 |
 | **Hooks** | 触发时 | 无（外部运行） | 零，除非 hook 返回额外上下文 |
 
 \*在 skill 的 frontmatter 中设置 [`disable-model-invocation: true`](https://code.claude.com/docs/zh-CN/skills#control-who-invokes-a-skill)，可使其描述不进入 Claude 的上下文。对于您未编写的 skill，在设置中设置 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 以在不编辑其文件的情况下执行相同操作。
@@ -244,7 +244,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 
 每个功能在会话的不同点加载。下面的选项卡解释了每个功能何时加载以及什么进入上下文。
 
-![上下文加载：CLAUDE.md 在会话开始时加载并保留在每个请求中。MCP 工具名称在启动时加载，完整架构延迟到使用。Skills 在启动时加载描述，在调用时加载完整内容。Subagents 获得隔离的上下文。Hooks 外部运行。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/context-loading.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=aab139e750494a237ae2e0c8f9139b0a)
+![上下文加载：CLAUDE.md 在会话开始时加载并保留在每个请求中。MCP 工具名称在启动时加载，完整架构延迟到使用。Skills 在启动时加载描述，在调用时加载完整内容。子代理获得隔离的上下文。Hooks 外部运行。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/context-loading.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=aab139e750494a237ae2e0c8f9139b0a)
 
 > [tab] CLAUDE.md
 >
@@ -288,7 +288,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 > >
 > > 运行 `/mcp` 查看每个服务器的连接状态。运行 `/context all` 查看每个加载的 MCP 工具使用多少令牌。Claude Code [自动重新连接到远程服务器](https://code.claude.com/docs/zh-CN/mcp.md#automatic-reconnection)（如果它们断开连接），您可以断开您未主动使用的服务器。
 
-> [tab] Code intelligence
+> [tab] 代码智能
 >
 > **何时：** 文件编辑后，以及当 Claude 导航代码时按需。
 >
@@ -298,9 +298,9 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > > [!TIP]
 > >
-> > LSP 工具在您为您的语言安装 [code intelligence 插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md) 之前处于非活动状态。
+> > LSP 工具在您为您的语言安装[代码智能插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md)之前处于非活动状态。
 
-> [tab] Subagents
+> [tab] 子代理
 >
 > **何时：** 按需，当您或 Claude 为任务生成一个时。
 >
@@ -317,7 +317,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > > [!TIP]
 > >
-> > 对于不需要您完整对话上下文的工作，使用 subagents。它们的隔离防止膨胀您的主会话。
+> > 对于不需要您完整对话上下文的工作，使用子代理。它们的隔离防止膨胀您的主会话。
 
 > [tab] Hooks
 >
@@ -343,15 +343,15 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > 给予 Claude 领域专业知识和可重用的工作流
 
-> [card] [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)
+> [card] [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)
 >
 > 将工作卸载到隔离的上下文
 
-> [card] [Dynamic workflows](https://code.claude.com/docs/zh-CN/workflows.md)
+> [card] [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)
 >
-> 从一个脚本运行许多 subagents
+> 从一个脚本运行许多子代理
 
-> [card] [Cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)
+> [card] [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)
 >
 > 让 Claude 向您的其他会话发送消息
 
@@ -363,10 +363,10 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > 使用 hooks 自动化操作
 
-> [card] [Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)
+> [card] [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)
 >
 > 捆绑和共享功能集
 
-> [card] [Marketplaces](https://code.claude.com/docs/zh-CN/plugins/create-marketplace.md)
+> [card] [市场](https://code.claude.com/docs/zh-CN/plugins/create-marketplace.md)
 >
-> 托管和分发 plugin 集合
+> 托管和分发插件集合

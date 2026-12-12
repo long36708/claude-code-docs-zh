@@ -230,7 +230,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 跨度默认对用户提示文本、工具输入详情和工具内容进行脱敏。设置 `OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1` 和 `OTEL_LOG_TOOL_CONTENT=1` 以包含它们。
 
-当跟踪处于活动状态时，Bash 和 PowerShell 子进程会自动继承包含活动工具执行跨度的 W3C 跟踪上下文的 `TRACEPARENT` 环境变量。这允许任何读取 `TRACEPARENT` 的子进程在同一跟踪下将其自己的跨度作为父级，通过 Claude 运行的脚本和命令启用端到端分布式跟踪。
+当跟踪处于活动状态时，Bash 和 PowerShell 子进程会自动继承包含活动工具执行跨度的 W3C 跟踪上下文的 `TRACEPARENT` 环境变量。这允许任何读取 `TRACEPARENT` 的子进程将其自己的跨度挂在同一跟踪之下，通过 Claude 运行的脚本和命令启用端到端分布式跟踪。
 
 当跟踪处于活动状态且 Claude Code 直接连接到 Anthropic API 时，每个模型请求都携带设置为 `claude_code.llm_request` 跨度上下文的 W3C `traceparent` 标头，API 的 `traceresponse` 标头被记录为跨度链接。这些一起通过任何兼容的中介将 Claude Code 的客户端跨度连接到服务器端跟踪。出站 HTTP MCP 请求以相同方式携带 `traceparent`。标头不会发送给第三方提供商。
 
@@ -471,14 +471,7 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-这些自定义属性包含在所有指标和事件中，允许您：
-
-* 按团队或部门过滤指标
-* 按成本中心跟踪成本
-* 创建特定于团队的仪表板
-* 为特定团队设置警报
-
-Claude Code 将这些值作为属性附加到每个指标数据点和事件记录，除了在 OTLP 资源块中发送它们。因为大多数指标后端将数据点属性公开为可查询的标签，您可以直接按自定义键对指标进行分组和过滤。除了 `vcs.*` [存储库属性](#repository-attributes)，自定义键永远不会覆盖[标准属性](#standard-attributes)，例如 `user.id` 或 `session.id`：当键冲突时，Claude Code 保留内置值。
+Claude Code 将这些值作为属性附加到每个指标数据点和事件记录，除了在 OTLP 资源块中发送它们。当自定义键与 Claude Code 设置的[标准属性](#standard-attributes)（例如 `user.id` 或 `session.id`）匹配时，数据点和事件保留内置值。自定义值可以替换 `client.platform` 属性和 `vcs.*` [仓库属性](#repository-attributes)。
 
 每个自定义键成为每个指标系列上的标签，因此高基数值会增加指标后端中的存储成本。要仅在资源块中发送自定义属性并从数据点标签中省略它们，请设置 `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`。请参阅[指标基数控制](#metrics-cardinality-control)。
 
@@ -657,6 +650,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 | `user.id` | 首次运行时生成并持久保存在 `~/.claude.json` 中的随机匿名标识符。它不包含任何个人信息，也不是从您的 Claude 账户派生而来。删除该文件后，下次运行时会生成一个新的、无关联的值。 | 始终包含 |
 | `user.email` | 用户电子邮件地址，来自您的登录信息；在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中则来自该会话自身的凭据 | 可用时始终包含 |
 | `terminal.type` | 终端类型，例如 `iTerm.app`、`vscode`、`cursor` 或 `tmux` | 检测到时始终包含 |
+| `client.platform` | [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从何处启动，例如 `web_claude_ai`、`scheduled_trigger` 或 `unknown`。需要 Claude Code v2.1.345 或更高版本 | 在自托管会话上包含 |
 | 来自 `OTEL_RESOURCE_ATTRIBUTES` 的键 | 您设置的自定义属性，例如 `department` 或 `team.id`。请参阅[多团队组织支持](#multi-team-organization-support) | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`（默认：true） |
 | `vcs.repository.url.full`、`vcs.owner.name`、`vcs.repository.name`、`vcs.provider.name` | 会话所在仓库的标识，派生自其 `origin` 远程。请参阅[仓库属性](#repository-attributes) | `OTEL_METRICS_INCLUDE_REPOSITORY`（默认：false）。需要 Claude Code v2.1.269 或更高版本 |
 
@@ -1134,7 +1128,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下这类[情况](#safety-event-categories)：
 
 * 某项检查拒绝了工具调用或要求显示权限提示，[无安全事件的调用](#calls-without-a-safety-event)除外
-* [沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)拒绝了某个连接或请求
+* [沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)拒绝某个连接或请求
 * hook 阻止了某个结果或轮次结束
 
 该事件与其他事件一起导出，没有单独的设置。该事件自身的属性不包含命令文本、文件路径、主机名或 MCP 服务器和工具名称。该记录还携带每个事件都有的[标准属性](#standard-attributes)，其中可能包括 `workspace.host_paths` 和[仓库属性](#repository-attributes)。要查看事件背后的命令或 MCP 工具，请设置 `OTEL_LOG_TOOL_DETAILS=1` 并读取匹配的 `tool_decision` 事件上的 `tool_parameters`。
@@ -1197,9 +1191,9 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 | `"auto_mode_no_verdict"` | 没有可用的[分类器判定结果](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)，例如在请求失败之后 | `reason_code` |
 | `"safety_check"` | 内置安全检查，例如针对在您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外进行的 Read、Edit 或 Write | `circuit_breaker` |
 | `"static_analysis"` | Bash 或 Monitor 命令的编写方式，例如过于复杂而无法分析的命令 | `reason_code` |
-| `"sandbox_override"` | [在沙箱之外运行命令](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)的提示 | `reason_code` |
+| `"sandbox_override"` | [在沙箱之外运行命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)的提示 | `reason_code` |
 | `"user_rejected"` | 有人拒绝或关闭了[无类别](#prompts-with-no-category)的提示或仅由 hook 要求的提示，或者 `canUseTool` 回调或 `--permission-prompt-tool` 工具拒绝了这样的提示 | `decision_source` |
-| `"sandbox_network"` | 调用已运行，且[沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)拒绝了某个连接或请求 | `sandbox_violation_count` |
+| `"sandbox_network"` | 该调用已运行，且[沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)拒绝了某个连接或请求 | `sandbox_violation_count` |
 | `"sandbox_other"` | 与 `"sandbox_network"` 类似，但没有任何被拒绝的目标可识别为主机名或 IP 地址 | `sandbox_violation_count` |
 | `"hook_review"` | hook [阻止了调用的结果](https://code.claude.com/docs/zh-CN/hooks.md#posttooluse-decision-control)或[轮次结束](https://code.claude.com/docs/zh-CN/hooks.md#stop-decision-control) | `hook_event` |
 | `"other"` | 其他值均无法描述的拒绝 | `reason_code` |

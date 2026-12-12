@@ -64,7 +64,7 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 
 **1. 选择环境和文件夹**
 
-在[输入框下方的一行](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)中，点击第一个控件（即环境选择器），然后选择**本地**分组中的第一项。接着点击环境选择器旁边的项目文件夹控件，选择**打开文件夹…**，并选择您的项目目录。
+在[输入框下方的一行](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)中，点击第一个控件（即环境选择器），然后选择 **Local** 分组中的第一项。接着点击环境选择器旁边的项目文件夹控件，选择 **Open folder…**，并选择您的项目目录。
 
 如果新会话的输入框下方没有显示环境，说明您使用的是早期布局。请参阅[检查您使用的布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)。
 
@@ -74,7 +74,7 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 
 您也可以选择：
 
-* **云**：在云中运行会话，即使关闭应用也能继续。请参阅 [在云中使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 了解云会话的工作原理。
+* **Cloud**：在云中运行会话，即使关闭应用也能继续。请参阅 [在云中使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 了解云会话的工作原理。
 * **SSH**：通过 SSH 连接到远程机器，例如您自己的服务器、云虚拟机或开发容器。请先[添加连接](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)。桌面版在您第一次连接时会自动在远程机器上安装 Claude Code。正在运行的任务可以[在桌面版断开连接时继续运行](https://code.claude.com/docs/zh-CN/desktop.md#keep-a-task-running-while-desktop-is-disconnected)，但如果使用 Claude 账户，任务可能会在其登录过期时停止。
 * **WSL**（Windows）：在 [WSL 2 发行版](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 内运行会话；Claude Code、工具和 git 在 Linux 端执行，使用本机路径。
 
@@ -96,10 +96,10 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 
 查看输入框下方一行中的[权限模式](https://code.claude.com/docs/zh-CN/desktop.md#choose-a-permission-mode)，了解 Claude 是否会等待您的批准：
 
-* **自动或接受编辑**：Claude 应用其文件更改，并显示一个指示器（如 `+12 -1`），以便您可以在 [diff 视图](https://code.claude.com/docs/zh-CN/desktop.md#review-changes-with-diff-view)中审查它们
-* **手动**：Claude 提议每项更改，并在应用前等待您的批准
+* **Auto 或 Accept edits**：Claude 应用其文件更改，并显示一个指示器（如 `+12 -1`），以便您可以在 [diff 视图](https://code.claude.com/docs/zh-CN/desktop.md#review-changes-with-diff-view)中审查它们
+* **Manual**：Claude 提议每项更改，并在应用前等待您的批准
 
-在手动模式下，您将看到：
+在 Manual 模式下，您将看到：
 
 1. 一个 diff，准确显示将要发生的更改
 2. 用于批准或拒绝每项更改的按钮

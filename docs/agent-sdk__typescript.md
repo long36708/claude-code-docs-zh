@@ -608,6 +608,7 @@ function matchDeniedModels(
 | `sessionStore` | [`SessionStore`](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage#the-sessionstore-interface) | `undefined` | 将会话记录镜像到外部后端，以便其他主机可以恢复它们。请参阅[将会话持久化到外部存储](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md) |
 | `sessionStoreFlush` | `'batched' \| 'eager'` | `'batched'` | *Alpha。* `sessionStore` 的刷新模式。未设置 `sessionStore` 时忽略 |
 | `settings` | `string \| Settings` | `undefined` | 内联[设置](https://code.claude.com/docs/zh-CN/settings.md)对象、设置文件路径或内联 JSON 字符串。填充[优先级顺序](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)中的标志设置层。可在运行时通过 [`applyFlagSettings()`](#applyflagsettings) 更改 |
+| `settingsDelivery` | `'argv' \| 'initialize'` | `'argv'` | 内联 `settings` 和 `sandbox` 选项传递到 Claude Code 的方式。`'argv'` 值将它们作为命令行参数传递，`'initialize'` 则通过 stdin 发送。需要 Agent SDK v0.3.345 或更高版本。`'initialize'` 值还需要 Claude Code v2.1.327 或更高版本 |
 | `settingSources` | [`SettingSource`](#settingsource)`[]` | CLI 默认值（所有来源） | 控制要加载哪些文件系统设置。传递 `[]` 可禁用用户、项目和本地设置。[端点托管策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)无论如何都会加载；当会话在[符合条件的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)上使用组织凭据进行身份验证时，会获取服务器托管设置。请参阅[使用 Claude Code 功能](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control) |
 | `skills` | `string[] \| 'all'` | `undefined` | 限制主 Agent 的 skill。传递 `'all'` 可启用所有已发现的 skill，或传递 skill 名称列表。仅传递确切名称。在 Agent SDK v0.3.221 或更高版本中，SDK 会在启动 Claude Code 进程之前以错误拒绝格式错误和通配符形式的名称。如果您同时传递了 `tools`，请在该列表中包含 `'Skill'`。请参阅 [Skills](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md) |
 | `spawnClaudeCodeProcess` | `(options: SpawnOptions) => SpawnedProcess` | `undefined` | 用于生成 Claude Code 进程的自定义函数。用于在虚拟机、容器或远程环境中运行 Claude Code |
@@ -2761,6 +2762,8 @@ type BaseHookInput = {
   prompt_id?: string;
   permission_mode?: string;
   effort?: { level: string };
+  model?: string;
+  context_window?: { context_window_size: number };
   agent_id?: string;
   agent_type?: string;
 };
@@ -4372,6 +4375,8 @@ type MonitorOutput = {
   timeoutMs: number;
   persistent?: boolean;
   keptInSandboxByCheck?: boolean;
+  /** 当监视器在调用方子代理给出最终回复时停止时为 True。 */
+  endsWithFinalResponse?: true;
 };
 ```
 
@@ -4426,6 +4431,8 @@ type FileReadOutput =
         totalLines: number;
         /** 当整文件读取因超出 token 上限而被自动分页时为 True（内容为部分的第一页）。 */
         truncatedByTokenCap?: boolean;
+        /** Edit 工具会拒绝该文件的原因。 */
+        notText?: "utf16be" | "utf32le" | "not_utf8" | "nul" | "utf16le_odd_length";
       };
     }
   | {
@@ -4447,6 +4454,8 @@ type FileReadOutput =
       file: {
         filePath: string;
         cells: unknown[];
+        /** 当笔记本过大无法整体读取、cells 仅包含其中一部分时设置。 */
+        part?: { firstCell: number; totalCells: number };
       };
     }
   | {
@@ -6253,7 +6262,7 @@ type SandboxSettings = {
 | `filesystem` | [`SandboxFilesystemConfig`](#sandboxfilesystemconfig) | `undefined` | 用于读/写限制的文件系统相关沙箱配置 |
 | `ignoreViolations` | `Record<string, string[]>` | `undefined` | 要从沙箱违规报告中排除的违规。每个键匹配命令的一部分（或使用 `*` 表示所有命令），每个值列出要在违规行中匹配的文本：`{ "*": ['/etc/hosts'] }` 会隐藏提及 `/etc/hosts` 的违规。请参阅 [`sandbox.ignoreViolations`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-ignoreviolations) |
 | `enableWeakerNestedSandbox` | `boolean` | `false` | 为兼容性启用较弱的嵌套沙箱 |
-| `allowNestedUserNamespaces` | `boolean` | `false` | 允许 Linux 和 WSL2 上在沙箱中运行的命令创建用户命名空间。在将其设置为 `true` 之前，请阅读 [`sandbox.allowNestedUserNamespaces`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allownestedusernamespaces)，其中介绍了需要此设置的工具以及您将关闭的安全边界。需要 Claude Code v2.1.305 或更高版本 |
+| `allowNestedUserNamespaces` | `boolean` | `false` | 允许 Linux 和 WSL2 上在沙箱中运行的命令创建用户命名空间。在将其设置为 `true` 之前，请阅读 [`sandbox.allowNestedUserNamespaces`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allownestedusernamespaces)，其中介绍了需要此设置的工具以及它如何放宽 Bash 沙箱隔离。需要 Claude Code v2.1.305 或更高版本 |
 | `ripgrep` | `{ command: string; args?: string[] }` | `undefined` | 用于沙箱环境的自定义 ripgrep 二进制文件配置 |
 
 > [!NOTE]
@@ -6313,9 +6322,9 @@ type SandboxNetworkConfig = {
 
 | 属性 | 类型 | 默认值 | 描述 |
 | :- | :- | :- | :- |
-| `allowedDomains` | `string[]` | `[]` | 沙箱内进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)即可访问的域名 |
+| `allowedDomains` | `string[]` | `[]` | 沙箱内进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)即可访问的域名 |
 | `deniedDomains` | `string[]` | `[]` | 沙箱内进程无法访问的域名。优先于 `allowedDomains` |
-| `strictAllowlist` | `boolean` | `false` | 拒绝沙箱内命令访问[网络允许列表](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)之外的主机，而不是进行提示。仅对沙箱内命令强制执行；WebFetch 等进程内工具不受其限制。仅在用户设置、托管设置或 CLI `--settings` 设置中生效；项目设置中的该项会被忽略。需要 Claude Code v2.1.219 或更高版本 |
+| `strictAllowlist` | `boolean` | `false` | 拒绝沙箱内命令访问[网络允许列表](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)之外的主机，而不是进行提示。WebFetch 等进程内工具不受其限制。仅在用户设置、托管设置或 CLI `--settings` 设置中生效；项目设置中的该项会被忽略。需要 Claude Code v2.1.219 或更高版本 |
 | `allowManagedDomainsOnly` | `boolean` | `false` | 仅限托管设置。在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置时，仅采用托管设置中的 `allowedDomains` 条目和 `WebFetch(domain:...)` 允许规则，而用户、项目或本地设置中的允许条目将被忽略。在 SDK 中，请通过 [`managedSettings`](#options) 选项传入 |
 | `allowLocalBinding` | `boolean` | `false` | 在 macOS 上，允许开发服务器等进程监听端口并连接到 localhost |
 | `allowUnixSockets` | `string[]` | `[]` | 仅限 macOS：进程可以访问的 Unix 套接字路径（例如 Docker 套接字） |
@@ -6336,6 +6345,7 @@ type SandboxFilesystemConfig = {
   allowWrite?: string[];
   denyWrite?: string[];
   denyRead?: string[];
+  allowRead?: string[];
 };
 ```
 
@@ -6344,10 +6354,11 @@ type SandboxFilesystemConfig = {
 | `allowWrite` | `string[]` | `[]` | 允许写入访问的文件路径模式 |
 | `denyWrite` | `string[]` | `[]` | 拒绝写入访问的文件路径模式。要阻止沙箱内对会话工作目录中某个文件的写入，请列出其绝对路径。 |
 | `denyRead` | `string[]` | `[]` | 拒绝读取访问的文件路径模式 |
+| [`allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread) | `string[]` | `[]` | 在 `denyRead` 路径内重新开放读取访问的文件路径模式。如果您在 `sandbox` 选项中设置了 `denyRead`，请在同一选项中设置 `allowRead` |
 
 ### 非沙箱命令的权限回退
 
-启用 `allowUnsandboxedCommands` 后，模型可以通过在工具输入中设置 `dangerouslyDisableSandbox: true` 来请求在沙箱外运行命令。Claude Code 会对这些请求[评估权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，其中一些请求会跳过您的 `canUseTool` 处理程序。例如，当[类似 `Bash(curl *)` 的允许规则](https://code.claude.com/docs/zh-CN/sandboxing#the-unsandboxed-retry-escape-hatch)批准该命令时，Claude Code 会跳过该处理程序。
+启用 `allowUnsandboxedCommands` 后，模型可以通过在工具输入中设置 `dangerouslyDisableSandbox: true` 来请求在沙箱外运行命令。Claude Code 会对这些请求[评估权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，其中一些请求会跳过您的 `canUseTool` 处理程序。例如，当[类似 `Bash(curl *)` 的允许规则](https://code.claude.com/docs/zh-CN/sandbox-setup#the-unsandboxed-retry-escape-hatch)批准该命令时，Claude Code 会跳过该处理程序。
 
 而您的 `excludedCommands` 条目会在无需模型参与的情况下将调用移出沙箱；有关条目何时适用，请参阅 [`sandbox.excludedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-excludedcommands)。
 

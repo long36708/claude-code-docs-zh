@@ -14,7 +14,7 @@ agent:
 
 > 控制 Claude 在采取行动前是否需要征求您的同意。在 CLI 中使用 Shift+Tab 切换权限模式，在 VS Code 中使用模式指示器，或在 Desktop 中使用模式选择器。
 
-权限模式设置 Claude 在会话中可以在不先询问您的情况下执行哪些操作。在 Manual 模式下，Claude Code 会在大多数编辑文件、运行 shell 命令或访问网络的操作前停止并询问您。在[自动模式](#eliminate-prompts-with-auto-mode)中，第二个模型（分类器）会审查操作而不是您；[分类器如何评估操作](#how-the-classifier-evaluates-actions)列出了它审查的操作以及哪些跳过它。
+权限模式设置 Claude 在会话中可以在不先询问您的情况下执行哪些操作。在 Manual 模式下，Claude Code 会在大多数编辑文件、运行 shell 命令或访问网络的操作前停止并询问您。在[自动模式](#eliminate-prompts-with-auto-mode)中，第二个模型（分类器）会代替您审查操作；[分类器如何评估操作](#how-the-classifier-evaluates-actions)列出了它审查的操作以及哪些跳过它。
 
 在 Claude Code v2.1.283 或更高版本中，自动模式是交互式终端和 VS Code 会话的内置起始权限模式。在早期版本中，它仅在 Pro、Max、Ultra 和 Team 计划上是内置的起始权限模式。[会话在哪个模式下启动](#which-mode-a-session-starts-in)涵盖了改变起始权限模式的使用入口和设置。您也可以随时更改正在运行的会话的权限模式。
 
@@ -50,6 +50,8 @@ Claude Code 在任何模式下都不会自动批准以下内容，包括 `bypass
 * 在 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 打开时在工作目录外读取：识别的文件读取 Bash 命令和任何需要批准才能在沙箱外运行的 [未沙箱化重试](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)，即使在 auto 模式和 `bypassPermissions` 模式下也会提示。需要 Claude Code v2.1.257 或更高版本。
 
   shell 解析器无法追踪的命令，例如更改目录多次或运行子 shell 的命令，即使在未命名任何外部路径时也会以相同方式提示。当命令在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 中运行且沙箱强制执行该阻止时，此提示不适用。
+
+  如果您的用户设置、托管设置或 `--settings` 启用了 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed)，自动模式会跳过此类沙箱中可识别的文件读取命令的提示，改由 [分类器](#how-the-classifier-evaluates-actions) 审查该命令。命名了指向工作目录之外的符号链接的命令仍会提示。
 * 在 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories) 打开时在工作目录外写入：Claude Code 会拒绝在这些位置的 `Write`、`Edit` 和 `NotebookEdit` 调用，但 [其自身的部分文件](https://code.claude.com/docs/zh-CN/settings-reference.md#what-the-write-block-refuses-and-what-stays-writable) 除外。该设置项不限制 shell 命令、MCP 工具或 hook 运行的程序，因此请使用 [沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md) 来限制 shell 命令的写入位置。需要 Claude Code v2.1.314 或更高版本。
 
 Claude Code 也不会自动批准被标记为 `could not fully check your permission rules` 的 PowerShell 命令。如果您信任该命令，请批准该提示。如果 Claude Code 拒绝了该命令，请让 Claude 改写它。
@@ -61,13 +63,13 @@ Claude Code 也不会自动批准被标记为 `could not fully check your permis
 | 您想要 | 起步方式 | 所需隔离 | 说明 |
 | :- | :- | :- | :- |
 | 亲自回应权限提示 | 手动模式：`claude --permission-mode default` | 无 | 敏感工作、不熟悉的代码 |
-| 在本地迭代，减少提示，且不使用分类器 | 手动模式加上处于[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 Bash 沙箱：`claude --permission-mode default`，然后运行 `/sandbox` 并选择自动允许 | 内置 Bash 沙箱，适用于 macOS、Linux 和 WSL2 | 拒绝规则仍然适用，指定了命令的询问规则（例如 `Bash(git push *)`）仍会提示。[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#auto-allow-mode)介绍了其他可能触发提示的命令。若要改为通过设置文件启用沙箱，请将 [`sandbox.enabled`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-enabled) 和 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设为 `true` |
+| 在本地迭代，减少提示，且不使用分类器 | 手动模式加上处于[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)的 Bash 沙箱：`claude --permission-mode default`，然后运行 `/sandbox` 并选择自动允许 | 内置 Bash 沙箱，适用于 macOS、Linux 和 WSL2 | 某些命令仍会提示，详见[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)中的说明。若要改为通过设置文件启用沙箱，请将 [`sandbox.enabled`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-enabled) 和 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设为 `true` |
 | 在进行任何更改之前先探索 | `claude --permission-mode plan` | 无 | 请参阅[审阅并批准计划](#review-and-approve-a-plan) |
 | 在自动模式下免干预工作 | `claude --permission-mode auto`，即 v2.1.283 或更高版本的[内置起始权限模式](#which-mode-a-session-starts-in) | 无；沙箱或容器可提供纵深防御 | 需要[受支持的模型](#eliminate-prompts-with-auto-mode)，并且您的组织可以[关闭自动模式](#eliminate-prompts-with-auto-mode) |
 | 在 CI 中无人值守地运行，并拒绝需要批准的工具调用 | `claude -p "run the test suite" --permission-mode dontAsk --allowedTools "Bash(npm test)" "Read"` | 除 CI 运行器所提供的隔离外无需其他隔离 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)会忽略来自设置文件的 `dontAsk` |
 | 在容器内完全无人值守地运行 | `claude -p "<prompt>" --dangerously-skip-permissions` | 必需：容器、虚拟机或[沙箱运行时](https://code.claude.com/docs/zh-CN/sandbox-environments.md#sandbox-runtime)；在 Linux 和 macOS 上，请以[非 root 用户](#skip-all-checks-with-bypasspermissions-mode)身份运行 | 云端会话会忽略来自设置文件的此模式。在此 `-p` 运行中，[本来仍会触发提示的少数调用](#skip-all-checks-with-bypasspermissions-mode)会改为直接被拒绝，而不会提示 |
 
-Bash 沙箱和自动模式彼此独立运作，也可以组合使用，例外情况列于[沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)中。有关完整的交互方式，请参阅[沙箱隔离与权限及权限模式的关系](https://code.claude.com/docs/zh-CN/sandboxing.md#how-sandboxing-relates-to-permissions-and-permission-modes)和[隔离与权限模式的关系](https://code.claude.com/docs/zh-CN/sandbox-environments.md#how-isolation-relates-to-permission-modes)。
+若要将 Bash 沙箱与权限模式组合使用，请参阅[沙箱中的命令何时会提示](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)和[隔离与权限模式的关系](https://code.claude.com/docs/zh-CN/sandbox-environments.md#how-isolation-relates-to-permission-modes)。
 
 ## 会话在哪个模式下启动
 
@@ -85,7 +87,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 
 内置 `auto` 默认值在 macOS、Linux 和 WSL 上需要 Claude Code v2.1.228 或更高版本，在本机 Windows 上需要 v2.1.233 或更高版本。在较早的版本上，内置默认值是 Manual。
 
-内置默认值取决于您如何运行 Claude Code。匹配您会话的第一行适用。该表涵盖您在终端或通过 VS Code 扩展启动的会话；对于桌面应用和 claude.ai，请参阅[切换权限模式](#switch-permission-modes)中的 Desktop 和 Web 选项卡。
+内置默认值取决于您如何运行 Claude Code。匹配您会话的第一行适用。该表涵盖您在终端或通过 VS Code 扩展启动的会话；对于桌面应用和 claude.ai，请参阅[切换权限模式](#switch-permission-modes)中的 Desktop 和网页选项卡。
 
 | 您如何运行 Claude Code | 内置起始权限模式 |
 | :- | :- |
@@ -256,7 +258,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 >
 > 有关 `defaultMode` 在设置文件中的位置，请参阅[以不同的权限模式启动](#start-in-a-different-mode)下的示例。
 
-> [tab] Web and mobile
+> [tab] 网页和移动端
 >
 > 在 [claude.ai/code](https://claude.ai/code) 上，使用输入框下方那一行中的模式下拉菜单。在移动应用中，点击输入框中的 **+** 按钮，然后点击 **Permission** 行。如果您没有看到该行，请先点击 **More** 行。云端会话和 Remote Control 会话提供不同的权限模式：
 >
@@ -305,7 +307,7 @@ claude --permission-mode acceptEdits
 
 * **可使用绕过权限的交互式终端会话**：规划命令可以在既不经过分类器、也不弹出提示的情况下运行。[使用 bypassPermissions 模式跳过所有检查](#skip-all-checks-with-bypasspermissions-mode)介绍了在这种情况下仍会提示的操作。
 * **[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)可用且 `useAutoModeDuringPlan` 设置已开启**（默认开启）：分类器会审查除部分[关键路径删除](#critical-paths)以外的 shell 命令，而不是提示您。
-* **自动模式不可用，或 `useAutoModeDuringPlan` 已关闭**：[内置只读命令集](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)以外的命令会提示您批准，即使启用了沙箱的[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)也是如此。
+* **自动模式不可用，或 `useAutoModeDuringPlan` 已关闭**：[内置只读命令集](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)以外的命令会提示您批准，即使启用了沙箱的[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)也是如此。
 
 按 `Shift+Tab` 或在单条提示词前加上 `/plan` 前缀即可进入计划模式。您也可以从 CLI 以计划模式启动：
 
@@ -531,7 +533,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 * 将数据发送到您在 [`environment`](https://code.claude.com/docs/zh-CN/auto-mode-config#define-trusted-infrastructure) 中列出的受信任域名、存储桶和服务。这仅涵盖数据流动，不包括对同一基础设施的破坏性操作或凭据操作
 * [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 导航到受信任的内部域名、localhost 或您指定的 URL
 
-沙箱化命令默认没有网络访问权限。Claude 会在命令本身上指明该命令所需的主机，分类器会将这些主机与命令一起审查，而获批的列表仅为该条命令开放这些主机。[按命令允许的域名](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)介绍了列表能开放和不能开放的内容，以及命令尝试访问未列出的主机时会发生什么。
+启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)后，Claude 可以在命令本身上指明沙箱化命令所需的主机。分类器会将这些主机与命令一起审查，而获批的列表仅为该条命令开放这些主机。如果启用了 [`strictAllowlist`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-strictallowlist) 或 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly) 设置，Claude Code 会拒绝该命令的主机列表。
 
 运行 `claude auto-mode defaults` 可以以 JSON 格式打印 Claude Code 内置的规则列表。如果常规操作被阻止，管理员可以通过 `autoMode.environment` 设置添加受信任的仓库、存储桶和服务：请参阅[配置自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)。
 
@@ -559,7 +561,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 当自动模式无法批准您会话中的操作时，具体情况取决于以下场景：
 
-* **操作被阻止**：Claude Code 会显示通知，并在 `/permissions` 的 **Recently blocked** 选项卡下列出该操作，您可以在那里[批准该操作，以便 Claude 重试](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)。
+* **被阻止的操作**：Claude Code 可以显示通知，并在 `/permissions` 的 **Recently blocked** 标签页中列出该操作，您可以在其中[批准该操作，以便 Claude 重试](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)。
 * **反复阻止**：如果分类器连续 3 次或累计 20 次阻止操作，自动模式会暂停，Claude Code 会恢复提示。批准被提示的操作后会恢复自动模式。有关阻止次数的计算方式，请参阅[反复阻止阈值](#repeated-block-thresholds)。
 * **分类器未给出裁决**：当独立于自动模式的安全检查拒绝了分类器自身的请求，或分类器的响应无法解析时，Claude Code 会阻止该操作，且不显示通知，也不会添加 **Recently blocked** 条目。有关每种情况显示的消息及处理方法，请参阅[自动模式无法确定操作的安全性](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)。
 * **服务器未返回判定结果**：在[服务器端分类器审查](#server-side-classifier-review)下，如果服务器未对某项操作给出判定结果，Claude Code 会拒绝该操作；如果连续十次响应都没有判定结果，Claude Code 可能会停止当前轮次。请参阅[服务器未返回安全判定结果](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)。
@@ -594,14 +596,14 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >    * 对[受保护路径](#protected-paths)的写入即使匹配了允许规则，也会交由分类器处理。当受保护路径是符号链接设置文件所指向的文件时，该写入可能会改为向您显示提示，如[受保护路径](#protected-paths)列表所述
 >    * 任何允许规则都不会批准已识别的 `rm` 和 `rmdir` [关键路径删除](#critical-paths)
 >    * 标记为 [`requiresUserInteraction`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具即使匹配了允许规则，也会直接向您显示提示；在该设置作用于 Claude Code 的会话中，[您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具也是如此
->    * 带有[按命令允许的域名](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)的 shell 命令即使匹配了允许规则，也会交由分类器处理，因为规则批准的是命令，而不是其主机
+>    * 带有[按命令允许的域名](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)的 shell 命令即使匹配了允许规则，也会交由分类器处理，因为规则批准的是命令，而不是其主机
 >    * 即使在 Manual、`acceptEdits` 和 `dontAsk` 模式下，分类器也可能审查与允许规则匹配的 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 操作
 >    * 根据命令内容进行匹配的询问规则（例如 `Bash(git push *)`）会回退为权限提示
 >    * 如果[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)将某次写入解析到受保护路径，而 Claude 请求的路径本身不受保护，则该写入会向您显示提示
 >    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时，即使匹配了允许规则，也会向您显示提示
 >    * 对于从您的计算机向 Google Drive、Gmail 和 Microsoft 365 以外的每个连接器进行的首次[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)，即使匹配了允许规则，您也会看到权限提示
 > 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入除外。
->    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑、只读 shell 命令和[沙箱化](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 shell 命令会等待该审查，如果被标记则会被阻止
+>    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑和只读 shell 命令会等待该审查，如果被标记则会被阻止。
 >    * 工作目录内的写入如果被[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析到工作目录之外的位置，会向您显示提示
 >    * 当 Claude 读取[他人创建的 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you) 时，适用该部分列出的批准情况
 >    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时会向您显示提示
@@ -836,7 +838,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 
 * **拒绝规则**：与命令匹配的[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)会阻止该命令，但您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准[其中部分调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)
 * **沙箱隔离**：[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)让操作系统限制 Bash 命令可以写入的路径。在沙箱中运行的命令仍可删除您的工作目录
-* **严格沙箱模式**：默认情况下，在沙箱中运行的命令可以[在沙箱外重试](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)，允许规则或 `bypassPermissions` 模式可以不经提示批准该重试。[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)会关闭该重试
+* **严格沙箱模式**：默认情况下，在沙箱中运行的命令可以[在沙箱外重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)，允许规则或 `bypassPermissions` 模式可以不经提示批准该重试。[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)会关闭该重试
 
 对于 Claude Code 识别出的移除，会发生什么[取决于您的权限模式](#critical-path-removals-in-each-permission-mode)。`Remove-Item` 和 `cmd` 移除内置命令有自己的检查，详见 [PowerShell 中的 Remove-Item](#remove-item-in-powershell)。
 
@@ -864,7 +866,7 @@ Claude Code 也将以下 `rm` 和 `rmdir` 目标视为关键路径。最后一�
 | shell 变量下的 glob 或尾部斜杠 | `rm -rf "$DIR"/*` | 当变量为空时，命令变成从文件系统根目录的移除 |
 | 位置参数下的相同形式，如 `$1` 或 `$@`，当命令中没有任何内容给它赋值时 | `rm -rf "$1"/*` | 命令扩展为从根目录的移除 |
 | shell 变量后跟一个常见的顶级目录名称，如 `mnt`、`tmp`、`usr` 或 `Users` | `rm -rf "$TMPDIR/mnt"` | 当变量扩展为空时，命令移除 `/mnt` |
-| 变量由同一命令从目录打印替换分配，如 `$(pwd)` 或 `$(git rev-parse --show-toplevel)` | `D=$(pwd); rm -rf "$D"` | 该值可以命名您的工作目录或存储库根目录 |
+| 变量由同一命令从会输出目录的替换分配，如 `$(pwd)` 或 `$(git rev-parse --show-toplevel)` | `D=$(pwd); rm -rf "$D"` | 该值可以命名您的工作目录或存储库根目录 |
 | 仅命令替换的输出的目标，当 `rm` 是递归的时 | `rm -rf "$(pwd)"` | Claude Code 无法在命令运行前检查目标 |
 | 关键路径后的尾部命令替换 | `rm -rf ~/$(cmd)` | Claude Code 检查如果替换扩展为空将保留的路径，此处为您的主目录 |
 | 仅反斜杠的目标 | `rm -rf "\\"` | Windows 上的 Git Bash 将单个反斜杠读取为当前驱动器的根目录，因此检查适用于每个平台 |
@@ -889,10 +891,10 @@ Claude Code 也查看这些构造内部：
 
 如何重写命令以通过检查取决于它使用的[其他目标](#other-targets-that-count-as-critical-paths)：
 
-* **变量下的 glob 或尾部斜杠，如 `$DIR`**：保护每个扩展，以便当变量未设置或为空时 shell 停止出错，如 `rm -rf "${DIR:?}"/*`，或使用文字路径。其扩展都以这种方式保护的移除通过此检查，因此在 `bypassPermissions` 模式下它运行而不提示，除非另一个[关键路径](#critical-paths)检查标记它。
-* **通常设置的变量下的 glob 或尾部斜杠，如 `$HOME`**：使用文字路径。
-* **从目录打印替换分配的变量**：使用文字路径。`"${D:?}"` 保护无法通过此检查，因为变量不为空。
-* **仅命令替换输出的目标**：首先自己运行替换，然后移除它打印的文字路径。提示告诉 Claude 做同样的事情。
+* **变量下的 glob 或尾部斜杠，如 `$DIR`**：保护每个扩展，以便当变量未设置或为空时 shell 报错并停止，如 `rm -rf "${DIR:?}"/*`，或使用字面路径。其扩展都以这种方式保护的移除通过此检查，因此在 `bypassPermissions` 模式下它运行而不提示，除非另一个[关键路径](#critical-paths)检查标记它。
+* **通常设置的变量下的 glob 或尾部斜杠，如 `$HOME`**：使用字面路径。
+* **从会输出目录的替换分配的变量**：使用字面路径。`"${D:?}"` 保护无法通过此检查，因为变量不为空。
+* **仅命令替换输出的目标**：首先单独运行替换，然后移除它打印的字面路径。提示告诉 Claude 做同样的事情。
 
 对于变量下的 glob 或尾部斜杠，提示命名被标记的 `rm` 并说明如何重写它以便检查通过。
 
@@ -974,7 +976,7 @@ claude
 | `dontAsk` | 拒绝它 |
 | `bypassPermissions` | 在终端中，要求您在时间限制用完之前批准它。在其他地方，请参阅[各处的处理方式](#time-limits-and-denials-in-auto-and-bypasspermissions-modes) |
 
-如果显式[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)与命令匹配，Claude Code 即使在 `auto` 模式下也会询问您，且没有时间限制。在询问的模式中，[`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) 可以回答提示。
+如果显式[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)与命令匹配，Claude Code 即使在 `auto` 模式下也会询问您，且没有时间限制。在询问的模式中，[`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) 可以回答提示。在 `auto` 模式下且没有匹配的询问规则时，Claude Code 可能会忽略该 hook 返回的 `"allow"`，此时由您自己回答提示。
 
 要在 `bypassPermissions` 模式下不经提示运行这些移除，请参阅[关闭关键路径移除提示](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。
 

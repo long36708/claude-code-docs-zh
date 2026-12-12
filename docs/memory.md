@@ -77,7 +77,7 @@ CLAUDE.md 文件可以存放在多个位置，每个位置具有不同的作用�
 
 项目 CLAUDE.md 可以存放在 `./CLAUDE.md` 或 `./.claude/CLAUDE.md` 中。创建此文件并添加适用于项目所有参与者的指令：构建和测试命令、编码标准、架构决策、命名约定以及常用工作流。这些指令通过版本控制共享，因此请专注于项目级标准，而不是个人偏好。
 
-要确认文件已加载，请在会话中运行 [`/context all`](https://code.claude.com/docs/zh-CN/commands#all-commands)，并查看 **Memory files** 下的列表。在[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下，单独运行 `/context` 会折叠该列表。
+要确认文件已加载，请在新会话中运行 [`/context all`](https://code.claude.com/docs/zh-CN/commands#all-commands)，并查看 **Memory files** 下的列表。
 
 > [!TIP]
 >
@@ -130,7 +130,7 @@ CLAUDE.md 文件可以使用 `@path/to/import` 语法导入其他文件。被导
 - git 工作流 @docs/git-instructions.md
 ```
 
-对于不应签入版本控制的私有项目偏好，请在项目根目录创建 `CLAUDE.local.md`。它会与 `CLAUDE.md` 一起加载，并以相同方式处理。请将 `CLAUDE.local.md` 添加到 `.gitignore` 中，以免它被提交。设置 `CLAUDE_CODE_NEW_INIT=1` 后，运行 `/init` 并选择个人选项即可自动完成此操作。
+对于不应签入版本控制的私有项目偏好，请在项目根目录创建 `CLAUDE.local.md`。它会与 `CLAUDE.md` 一起加载，并以相同方式处理。请将 `CLAUDE.local.md` 添加到 `.gitignore` 中，以免它被提交。
 
 如果您在同一仓库的多个 git worktree 中工作，被 gitignore 的 `CLAUDE.local.md` 只存在于您创建它的那个 worktree 中。要在多个 worktree 之间共享个人指令，请改为从主目录导入文件：
 
@@ -141,11 +141,9 @@ CLAUDE.md 文件可以使用 `@path/to/import` 语法导入其他文件。被导
 
 > [!WARNING]
 >
-> 当项目级记忆文件中的导入路径解析到工作目录之外时（例如上面的主目录导入），该导入即为外部导入。Claude Code 在某个项目中首次遇到外部导入时，会显示一个列出这些文件的批准对话框。如果您拒绝，这些导入将保持禁用状态，且该对话框不会再次出现。
+> 当项目级记忆文件中的导入路径解析到工作目录之外时（例如上面的主目录导入），该导入即为外部导入。当您首次在包含外部导入的项目中启动交互式终端会话时，Claude Code 会显示一个列出这些文件的批准对话框。如果您拒绝，这些导入将保持禁用状态，且该对话框不会再次出现。
 >
 > Claude Code 显示此对话框是为了保护您免受他人提交到共享项目中的文件的影响。用户作用域的记忆文件（例如 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/`）是您自己编写的文件。除桌面端的 [Cowork](https://claude.com/product/cowork) 会话外，Claude Code 会在不显示对话框的情况下加载其中的导入，并像信任您的其他个人配置一样信任它们。
->
-> 在桌面端的 Cowork 会话中，对于用户作用域文件中解析到会话工作目录之外路径的任何导入，Claude Code 都会跳过，并加载文件的其余部分。在这些会话中，它还会跳过本身为符号链接或硬链接的 `~/.claude/CLAUDE.md`，以及指向工作目录之外的符号链接 `~/.claude/rules/` 目录或规则文件。
 
 ### CLAUDE.md 文件如何加载
 
@@ -225,7 +223,7 @@ paths:
 - 包含 OpenAPI 文档注释
 ```
 
-当 Claude 对匹配的文件使用 Read、Write 或 Edit 工具时，限定路径的规则会被加载。当 Claude 使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令（例如对单个文件执行 `cat` 或 `head`）查看匹配的文件时，该规则也会加载。当 Claude 通过指向项目目录的符号链接路径访问文件时（例如在符号链接的检出目录中），匹配同样有效。
+当 Claude 对匹配的文件使用 Read、Write 或 Edit 工具时，限定路径的规则会被加载。当 Claude 使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令（例如对单个文件执行 `cat` 或 `head`）查看匹配的文件时，该规则也会加载。
 
 每个模式都相对于规则的基准目录：
 
@@ -275,9 +273,7 @@ paths:
 
 `.claude/rules/` 目录支持符号链接，因此您可以维护一组共享规则，并将其链接到多个项目中。
 
-Claude Code 会将目标位于工作目录之外的符号链接视为[外部导入](#import-additional-files)。在您为该项目批准外部导入之前，链接的规则不会加载；批准之后，也只有不带 [`paths` 字段](#path-specific-rules)的规则会加载。
-
-Claude Code 会针对每个项目请求一次该批准，在交互式会话开始时通过对话框进行。该对话框会列出链接的规则文件以及任何外部 `@path` 导入。如果要在无需该批准的情况下加载共享规则，请将它们保存在 [`~/.claude/rules/`](#user-level-rules) 中，这样它们会适用于您机器上的每个项目。
+Claude Code 会将目标位于工作目录之外的符号链接视为[外部导入](#import-additional-files)。在您为该项目批准外部导入之前，链接的规则不会加载；批准之后，也只有不带 [`paths` 字段](#path-specific-rules)的规则会加载。如果要在无需该批准的情况下加载共享规则，请将它们保存在 [`~/.claude/rules/`](#user-level-rules) 中，这样它们会适用于您机器上的每个项目。
 
 此示例同时链接了一个共享目录和一个单独的文件：
 
@@ -316,7 +312,7 @@ Claude Code 会在项目规则之前加载用户级规则，因此项目规则�
 
 **2. 使用您的配置管理系统进行部署**
 
-使用 MDM、组策略、Ansible 或类似工具将文件分发到开发者的机器上。有关其他组织级配置选项，请参阅[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)。
+使用 MDM、组策略、Ansible 或类似工具将文件分发到开发者的机器上。
 
 `claudeMd` 键允许您将托管 CLAUDE.md 内容直接放在 `managed-settings.json` 中，而无需部署单独的文件。
 
@@ -399,11 +395,11 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 > [!NOTE]
 >
-> 因为 `CLAUDE.local.md` 计数，在依赖 `AGENTS.md` 的项目中添加一个来保留您自己的未提交说明会停止 Claude 为您读取 `AGENTS.md`。要保留您的 `CLAUDE.local.md` 并仍然让 Claude 读取 `AGENTS.md`，请将 **Project instructions** 设置为 [`claude-md-and-agents-md`](#choose-which-instruction-files-load)。
+> 因为 `CLAUDE.local.md` 也算在内，在依赖 `AGENTS.md` 的项目中添加一个来保留您自己的未提交说明会停止 Claude 为您读取 `AGENTS.md`。要保留您的 `CLAUDE.local.md` 并仍然让 Claude 读取 `AGENTS.md`，请将 **Project instructions** 设置为 [`claude-md-and-agents-md`](#choose-which-instruction-files-load)。
 
 ### 选择加载哪些说明文件
 
-要更改 Claude 读取的文件，请在 Claude Code 会话中键入 `/config` 以打开设置面板，然后将 **Project instructions** 设置为以下值之一：
+要更改 Claude 读取的文件，请在终端会话中键入 `/config` 以打开设置面板，然后将 **Project instructions** 设置为以下值之一：
 
 | 值 | Claude 读取的内容 |
 | :- | :- |
@@ -444,15 +440,14 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 | | `CLAUDE.md` | 通过设置读取的 `AGENTS.md` |
 | :- | :- | :- |
-| [`InstructionsLoaded` hooks](https://code.claude.com/docs/zh-CN/hooks#instructionsloaded) | 触发 | 不触发。它们照常为 `CLAUDE.md` 导入或符号链接到的 `AGENTS.md` 触发 |
 | 当设置了 [`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`](#load-from-additional-directories) 时，您使用 `--add-dir` 添加的目录 | 它们的 `CLAUDE.md` 加载 | 它们的 `AGENTS.md` 不加载 |
-| `@path` 导入工作目录外的文件 | Claude Code 要求您批准[外部导入](#import-additional-files) | 仅在您已为此项目批准外部导入时加载，无提示 |
+| `@path` 导入工作目录外的文件 | 交互式终端会话启动时，Claude Code 会要求您批准[外部导入](#import-additional-files) | 仅在您已为此项目批准外部导入时加载，无提示 |
 
 ### 删除早期的 AGENTS.md 解决方案
 
 如果您在 Claude Code 自行读取 `AGENTS.md` 之前设置它来读取 `AGENTS.md`，以下是对每个常见设置的处理方法：
 
-* **包含 `@AGENTS.md` 的 `CLAUDE.md`**：您可以保留它。保留导入永远不会让 Claude 读取 `AGENTS.md` 两次，无论您使用哪个 **Project instructions** 值。如果 `CLAUDE.md` 不包含其他内容，请删除它，或如果您的某些会话[无法直接加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)，请保留它。
+* **包含 `@AGENTS.md` 的 `CLAUDE.md`**：您可以保留它。如果 `CLAUDE.md` 不包含其他内容，请删除它，或如果您的某些会话[无法直接加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)，请保留它。
 * **告诉 Claude 用词语读取 `AGENTS.md` 的 `CLAUDE.md`**：仅当 Claude 决定打开文件时，它才会看到 `AGENTS.md`。删除 `CLAUDE.md` 以便 Claude 直接读取 `AGENTS.md`，或用 `@AGENTS.md` 导入替换该句子。
 * **符号链接到 `AGENTS.md` 的 `CLAUDE.md`**：无，或删除符号链接。无论哪种方式，Claude 都会读取内容一次。
 * **打印 `AGENTS.md` 的 `SessionStart` hook**：删除它。一旦 Claude 直接读取 `AGENTS.md`，该 hook 会向上下文添加第二个副本。
@@ -576,8 +571,6 @@ Claude 写入 `MEMORY.md` 后，Claude Code 根据 200 行和 25KB 读取限制�
 
 Claude Code 在启动时不加载主题文件，例如 `user_role.md` 或 `feedback_testing.md`。Claude 在需要信息时使用其标准文件工具按需读取它们。
 
-主对话的自动记忆不加载到[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#what-loads-at-startup)中；例外是[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它继承父对话和系统提示。子代理自己的自动记忆（通过子代理 `memory` 字段启用）是一个单独的目录。
-
 Claude 在你的会话中读取和写入记忆文件。当你在 Claude Code 界面中看到"Saved 2 memories"或"Recalled 2 memories"之类的消息时，Claude 正在主动更新或读取 `~/.claude/projects/<project>/memory/`。
 
 当 Claude 写入以 YAML frontmatter 开头的记忆文件时，Claude Code 在 `modified` frontmatter 字段中记录写入时间为 ISO 8601 时间戳。时间戳显示事实有多新，对您和 Claude 读取记忆时都有用。
@@ -610,7 +603,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 * 检查相关 CLAUDE.md 是否在为您的会话加载的位置（参见 [选择 CLAUDE.md 文件的位置](#choose-where-to-put-claude-md-files)）。
 * 使指令更具体。"使用 2 空格缩进"比"格式化代码很好"效果更好。
 * 查找跨 CLAUDE.md 文件的冲突指令。如果两个文件为相同行为提供不同的指导，Claude 可能会任意选择一个。
-* 检查您的指令是否与 Claude Code 自身添加的指导相竞争。如果您的 CLAUDE.md 设置了提交或 Pull Request 规则，请使用 [`includeGitInstructions`](https://code.claude.com/docs/zh-CN/settings-reference#includegitinstructions) 关闭内置规则，并使用 [`attribution`](https://code.claude.com/docs/zh-CN/settings-reference#attribution) 设置归属文本。
+* 检查您的指令是否与 Claude Code 自身添加的指导相竞争。如果您的 CLAUDE.md 设置了提交或 Pull Request 规则，请使用 [`includeGitInstructions`](https://code.claude.com/docs/zh-CN/settings-reference#includegitinstructions) 关闭内置规则，或使用 [`attribution`](https://code.claude.com/docs/zh-CN/settings-reference#attribution) 更改归属文本。
 
 如果指令是必须在特定点运行的内容，例如在每次提交之前或每次文件编辑之后，请将其写成 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) 代替。hook 在固定的生命周期事件处作为 shell 命令执行，并且无论 Claude 决定做什么都适用。
 
@@ -626,7 +619,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 1. 在您的工作目录或其上级目录中查找 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`（您的 `~/.claude/CLAUDE.md` 除外）。如果找到其中一个，Claude 会读取该文件而不是 `AGENTS.md`，除非您将 **Project instructions** 设置为 `claude-md-and-agents-md`。
 2. 运行 `claude --version` 并确认 v2.1.277 或更高版本。在 v2.1.281 之前，某些会话，例如 Amazon Bedrock 上的会话或禁用遥测的会话，也[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable)，因此在这些版本上请更新到 v2.1.281 或更高版本。
-3. 在会话中输入 `/config` 以打开设置面板，并确认 **Project instructions** 未设置为 `claude-md` 或 `managed-only`。如果根本看不到该设置，则您的会话属于[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable) 的会话。
+3. 在终端会话中输入 `/config` 以打开设置面板，并确认 **Project instructions** 未设置为 `claude-md` 或 `managed-only`。如果根本看不到该设置，则您的会话属于[无法加载 `AGENTS.md`](#when-agents-md-support-is-unavailable) 的会话。
 
 要检查 Claude 是否读取了您的 `AGENTS.md`，运行 `/memory` 并在列表中查找其路径。
 
@@ -642,7 +635,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 超过 200 行的文件消耗更多上下文并可能降低遵守度。Claude Code 会跳过超过 4 MiB 的文件。使用 [path-scoped rules](#path-specific-rules) 仅在 Claude 处理匹配文件时加载指令，或修剪不是每个会话都需要的内容。分割到 [`@path` imports](#import-additional-files) 有助于组织，但不会减少上下文，因为导入的文件会与导入它们的 CLAUDE.md 一起加载。
 
-如果您的某个指令文件超过推荐长度，您会在启动时和运行 `/status` 时看到警告。当各自都在该长度内的文件在会话开始时加起来超过组合限制时，您也会看到警告。每个 CLAUDE.md、规则文件和 `@path` 导入都计为单独的文件。
+在终端中，当某个在会话开始时加载的 CLAUDE.md、规则文件或 `@path` 导入过大时，您会在启动时和 `/status` 中看到警告。在 200K 上下文窗口下，当单个文件达到 40,000 个字符时开始出现警告。当各自都低于该大小的文件加起来超过组合限制时，您也会看到警告。
 
 [`/doctor`](https://code.claude.com/docs/zh-CN/commands#all-commands) 检查为已检入的 CLAUDE.md 提议修剪：它删除 Claude 可以从代码库派生的内容，例如目录布局、依赖项列表和架构概览，并保留与工具默认值不同的陷阱、基本原理和约定。
 

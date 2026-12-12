@@ -16,7 +16,7 @@ agent:
 
 > [!NOTE]
 >
-> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)涵盖了启用路径。本页面让您的第一个会话运行；有关它们是什么，请参阅[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，有关强化和部队配方，请参阅[部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)。
+> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)涵盖了启用路径。本页面让您的第一个会话运行；有关它们是什么，请参阅[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，有关强化和机群部署方案，请参阅[部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)。
 
 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)在您的组织运营的基础设施上运行 Claude Code [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，由您部署的运行器进程执行。本快速入门建立您的第一个环境，这是最小的可行配置：一个主机上的一个运行器，运行一个测试会话。有两个步骤：[创建环境、启动运行器并将会话路由到该环境](#set-up-an-environment-and-runner)，然后[从您的终端向该会话发送后续消息](#send-a-follow-up-message-to-a-running-session)。您将在两个界面之间切换：claude.ai 用于创建环境、检查其状态和路由会话，以及主机上的终端用于运行器执行的所有操作。
 
@@ -161,6 +161,6 @@ claude -p "your message" --cloud <session-id>
 
 ## 接下来的步骤
 
-* [部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)：强化部署、控制出口、配置 git 凭证，并在 Kubernetes 或 Compose 下运行部队
+* [部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)：强化部署、控制出口、配置 git 凭证，并在 Kubernetes 或 Compose 下运行机群
 * [自定义会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md)：包装脚本、生命周期钩子、按需运行器、MCP 服务器和权限
 * [端到端测试](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md)：一个 CI 烟雾测试，分派会话并读取 Claude 的回复

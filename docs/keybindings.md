@@ -60,7 +60,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `Settings` | 设置菜单 |
 | `Confirmation` | 权限和确认对话框 |
 | `Tabs` | 选项卡导航组件 |
-| `PermissionPrompt` | 您可以[报告为不需要](#permission-actions)的权限提示 |
+| `PermissionPrompt` | 您可以[报告为不需要](#permission-actions)的权限提示，或 [`Blocked by auto mode` 提示](https://code.claude.com/docs/zh-CN/auto-mode-config#review-denials) |
 | `Help` | 帮助菜单可见 |
 | `Transcript` | 记录查看器 |
 | `HistorySearch` | 历史记录搜索模式 (Ctrl+R) |
@@ -199,6 +199,8 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | :- | :- | :- |
 | `permission:toggleDebug` | （未绑定） | Claude Code 不响应此操作，引用它的 `keybindings.json` 仍然有效 |
 | `permissionPrompt:reportUnwanted` | Ctrl+X R, Ctrl+X Ctrl+R | 当权限提示显示 `report unwanted prompt` 提示时，将该权限提示报告为不需要的提示。该提示仍会等待您的回答。如需重新绑定此操作，请使用 `PermissionPrompt` 上下文，并且只使用字母键，第一个键需带有 Ctrl 或 Alt。需要 v2.1.335 或更高版本。默认绑定 Ctrl+X Ctrl+R 需要 v2.1.337 或更高版本 |
+| `permissionPrompt:allowBlocked` | Ctrl+X Y | 允许 [`Blocked by auto mode` 提示](https://code.claude.com/docs/zh-CN/auto-mode-config#review-denials)中显示的命令。当该提示提供 `always allow` 或 `allow for this session` 选项时，此操作会选择该选项。如需重新绑定此操作，请使用 `PermissionPrompt` 上下文，第一个键需带有 Ctrl 或 Alt。需要 v2.1.345 或更高版本 |
+| `permissionPrompt:allowBlockedOnce` | Ctrl+X O | 为 `Blocked by auto mode` 提示中显示的命令选择 `allow once` 选项。如需重新绑定此操作，请使用 `PermissionPrompt` 上下文，第一个键需带有 Ctrl 或 Alt。需要 v2.1.345 或更高版本 |
 
 ### 会话记录操作
 
@@ -593,7 +595,7 @@ Claude Code 在 `ctrl+x` 前缀上按上下文绑定以下默认和弦：
 
 * `Chat`：`ctrl+x ctrl+k`、`ctrl+x ctrl+e`、`ctrl+x enter`、`ctrl+x ctrl+a`、`ctrl+x ctrl+s`、`ctrl+x tab`、`ctrl+x ctrl+=`、`ctrl+x ctrl+-`、`ctrl+x ctrl+_`、`ctrl+x =` 和 `ctrl+x -`
 * `Task`：`ctrl+x ctrl+b`
-* `PermissionPrompt`：`ctrl+x r`（v2.1.335 或更高版本），以及 `ctrl+x ctrl+r`（v2.1.337 或更高版本）
+* `PermissionPrompt`：`ctrl+x r`（v2.1.335 或更高版本），`ctrl+x ctrl+r`（v2.1.337 或更高版本），以及 `ctrl+x y` 和 `ctrl+x o`（v2.1.345 或更高版本）
 * `DiffPanel`：`ctrl+x b`
 * `Pane`：`ctrl+x left`、`ctrl+x right`、`ctrl+x up`、`ctrl+x down` 和 `ctrl+x x`
 * `PaneField`：`ctrl+x x`
@@ -615,7 +617,9 @@ Claude Code 在 `ctrl+x` 前缀上按上下文绑定以下默认和弦：
       "context": "PermissionPrompt",
       "bindings": {
         "ctrl+x r": null,
-        "ctrl+x ctrl+r": null
+        "ctrl+x ctrl+r": null,
+        "ctrl+x y": null,
+        "ctrl+x o": null
       }
     },
     {

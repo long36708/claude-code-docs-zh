@@ -37,7 +37,7 @@ agent:
 
 ## Default 环境
 
-如果您还没有环境，引导设置会为您设置 **Default** 环境。具体方式取决于您在哪里进行引导：
+如果您还没有环境，引导设置会为您设置 **Default** 环境，除非您的组织已[关闭个人环境](#if-your-organization-turned-off-personal-environments)。具体方式取决于您在哪里进行引导：
 
 * **CLI 流程（例如 `/web-setup`）**：为您创建 **Default**
 * **Pro、Max 和 Ultra 上的网页引导**：自动为您提供 **Default**
@@ -196,6 +196,30 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 要让共享环境的会话使用 API 密钥，请在 **Cloud environments** 页面编辑该环境时添加[网络机密](#add-network-secrets)。请勿在其变量中包含机密信息，因为每个成员的会话都会读取这些变量。
 
+### 关闭个人环境
+
+要限制成员在云端会话中可以执行的操作（例如其会话可以访问哪些域），请在您的[共享环境](#organization-shared-environments)上设置这些限制，然后关闭个人环境。个人环境是属于某一个人的 Anthropic 托管环境，例如其 [**Default** 环境](#the-default-environment)。关闭个人环境需要 Team 或 Enterprise 计划以及[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
+
+在个人环境处于关闭状态期间，新会话、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)的运行以及[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程都无法在个人环境中启动，包括所有者的个人环境。已经在个人环境中运行的会话可以继续运行，直到其进入[空闲](#time-limits)状态，之后将无法运行命令或访问其文件，因此请让所有人先推送他们的工作。
+
+**1. 为成员设置环境**
+
+在 [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) 中，添加或编辑共享环境。要限制其域，请[选择 **Limited** 并列出您允许的域](#allow-specific-domains)。您也可以改用[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
+
+**2. 将其设为组织的默认环境**
+
+在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中，在 **Default environment** 列表中选择该环境。没有默认环境时，您无法关闭个人环境。
+
+**3. 关闭个人环境**
+
+在 [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) 中，关闭 **Allow members to create personal environments** 开关。可能需要几分钟才能生效。
+
+[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[Cowork](https://claude.com/docs/cowork/overview) 以及未选择环境的项目仍可以在 Anthropic 管理的内置环境中运行，而不是在您的共享环境中运行。
+
+#### 如果您的组织关闭了个人环境
+
+如果您看到"Environments are managed by your organization"或"Your organization doesn't allow sessions in this environment"，可能是所有者关闭了个人环境。请为您的新会话、[定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)和[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-an-environment-for-threads)选择[共享](#organization-shared-environments)环境或[自托管](https://code.claude.com/docs/zh-CN/self-hosted-environments)环境。在 CLI 中，请使用 [`/remote-env`](#select-an-environment-from-the-cli)。您的个人环境仍保存在 [**Settings > Code**](https://claude.ai/settings/claude-code#cloud-environments) 中。
+
 ### 设置 Claude Tag 频道使用的环境
 
 在 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道中，Claude 以您组织的共享身份工作，而不是以任何成员的身份工作，因此频道会话仅使用组织级别的环境，即共享环境或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。要为频道提供未[预安装](#installed-tools)的工具链（例如 .NET），所有者可以从 **Cloud environments** 管理页面创建一个[共享环境](#organization-shared-environments)，并使用[设置脚本](#setup-scripts)安装该工具链。通过以下两种方式之一将频道指向某个环境：
@@ -256,7 +280,7 @@ registry.example.com
 * **此环境中的会话打开另一个组织的公开 Artifact**：Claude Code 直接从主机获取这些 Artifact，因此将其添加到此列表。
 * **您正在配置本地 CLI 或自托管运行器**：在该允许列表中保留主机。请参阅[网络访问要求](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)和自托管[网络要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#network-requirements)。
 
-每个环境都有自己的允许域列表；没有组织级别的允许列表可供管理员推送到每个成员的环境。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)也不会将域添加到环境的网络允许列表。要为团队提供一个标准列表，Owner 可以创建一个具有 **Limited** 网络访问和该列表的[组织共享环境](#organization-shared-environments)。
+每个环境都有自己的允许域列表；没有组织级别的允许列表可供管理员推送到每个成员的环境。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)也不会将域添加到环境的网络允许列表。要为团队提供一个标准列表，Owner 可以创建一个具有 **Limited** 网络访问和该列表的[组织共享环境](#organization-shared-environments)。要阻止成员使用自己的列表，Owner 可以[关闭个人环境](#turn-off-personal-environments)。
 
 ### GitHub 代理
 
@@ -317,7 +341,7 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 
 要在云端会话中提供您自己的配置，请将其提交到仓库。
 
-任何使用环境的人都可以读取其环境变量和设置脚本。对话框在**环境变量**下的注释说明了这一点，并警告不要在那里放置密钥。在 Anthropic 托管的环境中，请改为将 Agent 代理可以附加的密钥存储为[网络密钥](#add-network-secrets)。
+任何使用环境的人都可以读取其环境变量和设置脚本。对话框在 **Environment variables** 下的注释说明了这一点，并警告不要在那里放置密钥。在 Anthropic 托管的环境中，请改为将 Agent 代理可以附加的密钥存储为[网络密钥](#add-network-secrets)。
 
 #### 添加个人偏好而无需提交到仓库
 
@@ -431,10 +455,10 @@ VM 可能会停止需要明显更多内存的任务，例如大型构建作业�
 
 * **Claude 运行的命令**：云环境不设置自己的命令超时时间，因此 Bash 工具的默认值适用。Claude 默认为前台命令等待 2 分钟，最多可以要求 10 分钟。
 
-  当命令达到其[超时](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)时，Claude Code [将其移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)，而不是停止它，除非命令以 `sleep` 开头。以这种方式移动的命令可以继续运行最多 30 分钟，然后 Claude Code 在其[后台时间限制](https://code.claude.com/docs/zh-CN/tools-reference.md#time-limit-for-background-commands)处停止它。将 `BASH_DEFAULT_TIMEOUT_MS` 设置为 `1800000` 毫秒以上会延长该限制以及前台默认值。
+  当命令达到其[超时](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)时，Claude Code 可以[将其移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)。以这种方式移动的命令可以继续运行，直到 Claude Code 在其[后台时间限制](https://code.claude.com/docs/zh-CN/tools-reference.md#time-limit-for-background-commands)处停止它。将 `BASH_DEFAULT_TIMEOUT_MS` 设置为 `1800000` 毫秒以上会延长该限制以及前台默认值。
 * **SessionStart hook**：Claude Code 在 600 秒后取消 `command` hook，除非您在 hook 条目上设置 [`timeout`](https://code.claude.com/docs/zh-CN/hooks#common-fields)（以秒为单位）。Claude Code 不会对您使用 [`async: true`](https://code.claude.com/docs/zh-CN/hooks#run-hooks-in-the-background) 运行的 hook 强制执行超时。
 * **设置脚本**：花费超过大约五分钟的脚本不会被缓存。[脚本要求](#script-requirements)涵盖如何保持在该时间以下。
-* **空闲会话**：在几分钟没有活动后，会话的 VM 会暂停并保存其文件，暂停的 VM 之后可能会被回收。[设置环境变量](#set-environment-variables)描述会话在每种情况下会获取什么，[环境已过期](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)涵盖如何重新打开 VM 被回收的会话。
+* **空闲会话**：在几分钟没有活动后，会话的 VM 会暂停并保存其文件，暂停的 VM 之后可能会被回收。[设置环境变量](#set-environment-variables)描述会话在每种情况下会获取什么，[环境已过期](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)涵盖如何重新打开 VM 被回收的会话。如果您的组织[关闭了个人环境](#turn-off-personal-environments)，个人环境中暂停的 VM 将无法重新启动。
 
 要为环境的会话提高命令超时时间，请将 [`BASH_DEFAULT_TIMEOUT_MS` 和 `BASH_MAX_TIMEOUT_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 添加到其[环境变量](#set-environment-variables)。两者都采用毫秒。例如，`BASH_DEFAULT_TIMEOUT_MS=600000` 使 10 分钟成为默认值。
 
@@ -485,7 +509,7 @@ apt update && apt install -y shellcheck
 
 设置脚本和 SessionStart hooks 在云会话启动时按固定顺序运行。下表比较了您在哪里配置它们、何时运行以及在哪里运行。
 
-| | 设置脚本 | SessionStart hooks |
+| | 设置脚本 | SessionStart hook |
 | - | - | - |
 | **您在哪里配置它们** | [claude.ai/code](https://claude.ai/code) 的环境对话框，以及[共享环境](#organization-shared-environments)的 **Cloud environments** 管理页面 | [设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)，例如您的存储库的 `.claude/settings.json`；请参阅[您的设置中会保留的内容](#what-carries-over-from-your-setup)，了解哪些文件会到达云会话 |
 | **它们何时运行** | 在 Claude Code 启动之前，当存在[缓存环境](#environment-caching)时跳过 | 在 Claude Code 启动后，在每个会话（包括已恢复的会话）上 |
@@ -829,11 +853,11 @@ SessionStart hooks 在云端的行为与本地相同，但有以下注意事项�
 
 ## 相关资源
 
-* [Cloud sessions reference](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：启动、管理和共享云会话
-* [Cloud sessions quickstart](https://code.claude.com/docs/zh-CN/web-quickstart.md)：连接 GitHub 并启动您的第一个云会话
+* [云端会话参考](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：启动、管理和共享云会话
+* [云端会话快速入门](https://code.claude.com/docs/zh-CN/web-quickstart.md)：连接 GitHub 并启动您的第一个云会话
 * [Claude Tag](https://claude.com/docs/claude-tag/overview)：Claude 从 Slack 启动的会话在相同的环境中运行
-* [Cloud scheduled tasks](https://code.claude.com/docs/zh-CN/routines.md)：定时运行使用相同的环境和网络访问级别
+* [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：定时运行使用相同的环境和网络访问级别
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：改为在您自己的机器的网络和文件上运行会话
-* [Self-hosted environments](https://code.claude.com/docs/zh-CN/self-hosted-environments)：在您的组织自己的基础设施上运行云会话
+* [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)：在您的组织自己的基础设施上运行云会话
 * [SessionStart hooks](https://code.claude.com/docs/zh-CN/hooks.md#sessionstart)：存储库提交的设置，在本地和云会话中运行
-* [Server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从管理控制台交付的组织策略
+* [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从管理控制台交付的组织策略

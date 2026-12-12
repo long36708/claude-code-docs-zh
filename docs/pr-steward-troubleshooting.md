@@ -84,6 +84,7 @@ agent:
 | :- | :- | :- |
 | `PR Steward is paused on this pull request` | 如评论所述，PR Steward 工作期间使用额度已用尽，或计费设置尚未完成 | 请 Owner 添加使用额度或提高支出限额，或按照评论中的说明完成计费设置。PR Steward 将在下一次推送或评论时继续工作 |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | 本次会话已达到为该仓库设置的[支出上限](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#set-pr-steward’s-spend-limits) | 自行完成剩余工作，或再次添加 `claude-pr-steward-watching` 标签以启动新会话 |
+| `Claude PR Steward stopped watching this pull request because several of its requests to the model were declined` | PR Steward 已停止，以免继续发送被拒绝的请求 | 自行完成剩余工作，或按照评论中的说明（如有）再次启动 PR Steward。新会话将[照常计费](https://code.claude.com/docs/zh-CN/pr-steward.md#what-pr-steward-costs)，并且如果其请求持续被拒绝，它也可能会停止 |
 | `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner 关闭了 PR Steward，或移除了该仓库或作者 | 请 Owner 将设置改回。改回之后，添加标签或评论 `@claude steward` |
 | `Claude PR Steward stopped watching this pull request because for <N> days no person has commented or reviewed here` | 在评论给出的天数内，没有任何人发表评论或进行审查，并且除 PR Steward 外没有人推送过 | 添加标签或评论 `@claude steward` |
 

@@ -144,7 +144,7 @@ Anthropic 的官方市场 `claude-plugins-official` 不通过目录门户接受�
 
 **2. 在本地验证插件**
 
-在您的 shell 中运行 `claude plugin validate ./your-plugin --strict`。用您的插件目录的路径替换 `./your-plugin`。该命令在本地捕获清单错误；[plugin validate](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-validate) 列出了每次运行读取的文件。门户应用了 CLI 不检查的额外目录规则，因此本地运行清晰并不保证门户验证清晰。
+在您的 shell 中运行 `claude plugin validate ./your-plugin --strict`。用您的插件目录的路径替换 `./your-plugin`。该命令在本地捕获清单错误；[plugin validate](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-validate) 列出了每次运行读取的文件。门户应用了 CLI 不检查的额外目录规则，因此本地运行通过并不保证门户验证通过。
 
 claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit) 列出了提交前要运行和修复的检查。
 
@@ -165,7 +165,7 @@ claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plug
 
 ### 列出的插件如何到达 Claude Code 用户
 
-在 claude.ai 上从目录安装您的插件的人在他们的账户上拥有它，Claude Code 将其加载为 `<name>@synced`。[Plugins synced from claude.ai](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins) 涵盖了他们看到的内容以及他们如何关闭它。
+在 claude.ai 上从目录安装您的插件的人在他们的账户上拥有它，Claude Code 将其加载为 `<name>@synced`。[从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins) 涵盖了他们看到的内容以及他们如何关闭它。
 
 ## 发布更新、重命名和删除
 

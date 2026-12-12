@@ -104,7 +104,7 @@ Claude Code 功能在基础镜像未提供 Node.js 时会自行安装。如果�
 }
 ```
 
-将 `/home/node` 替换为容器的 `remoteUser` 的主目录。如果您已经设置了 `containerEnv`，例如在 [Enforce organization policy](#enforce-organization-policy) 中，请将 `CLAUDE_CONFIG_DIR` 添加到该对象，而不是添加第二个对象。
+将 `/home/node` 替换为容器的 `remoteUser` 的主目录。如果您已经设置了 `containerEnv`，例如在 [强制执行组织策略](#enforce-organization-policy) 中，请将 `CLAUDE_CONFIG_DIR` 添加到该对象，而不是添加第二个对象。
 
 > [!NOTE]
 >

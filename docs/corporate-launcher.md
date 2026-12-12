@@ -165,6 +165,6 @@ exec "$@"
 ## 相关资源
 
 * [Agent view](https://code.claude.com/docs/zh-CN/agent-view.md)：启动器覆盖的后台会话和监督进程
-* [Environment variables](https://code.claude.com/docs/zh-CN/env-vars.md)：`CLAUDE_CODE_PROCESS_WRAPPER` 参考条目
-* [Managed settings](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)：在整个车队中传递 `env` 块
+* [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)：`CLAUDE_CODE_PROCESS_WRAPPER` 参考条目
+* [托管设置](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)：在整个车队中传递 `env` 块
 * [Launcher error reference](https://code.claude.com/docs/zh-CN/errors.md#claude_code_process_wrapper-launcher-errors)：拒绝消息和如何恢复

@@ -774,7 +774,7 @@ Bun.serve({
 claude --dangerously-load-development-channels server:webhook
 ```
 
-本演练测试权限对话本身，因此一旦会话打开，按 `Shift+Tab` 直到状态栏显示 `⏸ manual mode on`。在自动模式下，分类器会决定 `reply` 调用而不是您，远程端不会打开对话来回答。
+本演练测试权限对话本身，因此一旦会话打开，按 `Shift+Tab` 直到状态栏显示 `⏸ manual mode on`。在自动模式下，分类器会代替您决定 `reply` 调用，远程端不会打开对话来回答。
 
 在第二个中，流出站端，以便您可以看到 Claude 的回复和任何权限提示在它们触发时到达：
 

@@ -20,7 +20,7 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 
 * **在您输入任何内容之前**：CLAUDE.md、自动记忆、MCP 工具名称和 skill 描述都加载到上下文中。[AGENTS.md 文件](https://code.claude.com/docs/zh-CN/memory.md#agents-md)可以代替 CLAUDE.md 加载。您自己的设置可能会在此处添加更多内容，例如[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)或来自 [`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference) 的文本。
 * **当 Claude 工作时**：每个文件读取都会添加到上下文中，[路径范围的规则](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)会自动与匹配的文件一起加载，并且[PostToolUse hook](https://code.claude.com/docs/zh-CN/hooks-guide.md)在每次编辑后触发。
-* **后续提示**：[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在其自己的单独上下文窗口中处理研究，因此大文件读取不会进入您的窗口。只有摘要和一个小的元数据预告片返回。
+* **后续提示**：[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在其自己的单独上下文窗口中处理研究，因此大文件读取不会进入您的窗口。只有摘要和一小段尾部元数据返回。
 * **在会话结束时**：您运行 `/compact`，它用结构化摘要替换对话。大多数启动内容会自动重新加载。有关哪些内容会重新加载、哪些内容会被摘要，请参阅[哪些内容在压缩后保留](#what-survives-compaction)。
 
 > [accordion] 每个步骤的 token 计数
@@ -82,10 +82,7 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 | hook 先前添加的上下文 | 与对话的其余部分一起总结 |
 | 匹配 `compact` 源的 [SessionStart hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md#re-inject-context-after-compaction) | Claude Code 运行它们并将其输出添加到压缩的上下文中 |
 
-当 Claude 取回它读取或编辑过的文件时，终端会在以下两个标签之一后显示该文件的名称：
-
-* **`Read`**：Claude 拥有文件的文本。
-* **`Referenced file`**：Claude 只有文件的路径。例如，超过 5,000 个 token 的文件就会出现这种情况。
+如果您在压缩后看到 `Referenced file` 标签和某个文件的名称，则 Claude 只有该文件的路径。
 
 路径范围的规则和嵌套的 CLAUDE.md 文件在 Claude 读取、写入或编辑其触发文件时加载到消息历史中，因此压缩会将它们与其他所有内容一起总结。如果规则必须在压缩过程中保持不变，请删除 `paths:` frontmatter 或将其移动到项目根目录 CLAUDE.md。
 

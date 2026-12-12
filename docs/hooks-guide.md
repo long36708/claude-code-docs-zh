@@ -189,7 +189,7 @@ hook 让您可以在 Claude Code 生命周期的关键节点运行代码：在�
 
 | 匹配器 | 触发时机 |
 | :- | :- |
-| `permission_prompt` | Claude 需要您批准某次工具使用或某个沙箱命令的[网络请求](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)，且该提示已等待约六秒 |
+| `permission_prompt` | Claude 需要您批准某次工具使用或某个沙箱命令的[网络请求](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)，且该提示已等待约六秒 |
 | `idle_prompt` | Claude 大约 60 秒前已完成回复，且您此后一直没有输入 |
 | `auth_success` | 身份验证完成 |
 | `auth_storage_failure` | 您的登录已完成，但 Claude Code 无法将新凭据保存到其[凭据存储](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)中。此时会代替 `auth_success` 触发 |
@@ -319,7 +319,7 @@ chmod +x .claude/hooks/protect-files.sh
 
 Claude 仍然可以通过 shell 命令更改受保护的文件。若要阻止其中部分命令，请在 `.claude/settings.json` 的 `permissions.deny` 下为每个路径添加一条 [`Edit` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如针对项目根目录下 `.env` 的 `Edit(/.env)`。
 
-即使有这些规则，Claude 仍可以通过其他方式更改 `.env`。若要限制命令可以写入哪些文件，请参阅[配置沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#configure-sandboxing)。
+即使有这些规则，Claude 仍可以通过其他方式更改 `.env`。若要限制命令可以写入哪些文件，请[配置沙箱](https://code.claude.com/docs/zh-CN/sandbox-setup.md#configure-sandboxing)。
 
 ### 上下文压缩后重新注入上下文
 
@@ -522,8 +522,8 @@ Claude Code 在其生命周期中的特定点触发 hook 事件。当事件触�
 
 * `"type": "http"`：将事件数据 POST 到 URL。请参阅 [HTTP hooks](#http-hooks)。
 * `"type": "mcp_tool"`：在已配置的 MCP 服务器上调用工具。请参阅 [MCP tool hooks](https://code.claude.com/docs/zh-CN/hooks.md#mcp-tool-hook-fields)。
-* `"type": "prompt"`：单轮 LLM 评估。请参阅 [Prompt-based hooks](#prompt-based-hooks)。
-* `"type": "agent"`：具有工具访问权限的多轮验证。Agent hooks 是实验性的，可能会改变。请参阅 [Agent-based hooks](#agent-based-hooks)。
+* `"type": "prompt"`：单轮 LLM 评估。请参阅 [基于提示词的 hook](#prompt-based-hooks)。
+* `"type": "agent"`：具有工具访问权限的多轮验证。Agent hooks 是实验性的，可能会改变。请参阅 [基于 Agent 的 hook](#agent-based-hooks)。
 
 ### 合并来自多个 hooks 的结果
 
@@ -641,7 +641,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 * 对 [Agent SDK 应用标记为 `always_ask` 的工具](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools) 的调用，除非 [权限模式批准该调用](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)
 * 在该设置到达 Claude Code 的会话中，[您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具
 
-  有关 `"allow"` 在计划模式下的作用，请参阅 [计划模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-plan-mode)。
+有关 `"allow"` 在计划模式下的作用，请参阅 [计划模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-plan-mode)。有关自动模式，请参阅 [自动模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-auto-mode)。
 
 第四个值 `"defer"` 在 [非交互模式](https://code.claude.com/docs/zh-CN/headless.md) 中使用 `-p` 标志时可用。返回该值会结束当前轮次并保留工具调用，以便 Agent SDK 包装器可以收集输入并恢复。请参阅参考中的 [延迟工具调用以供稍后使用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)。
 
@@ -662,7 +662,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 
 有关完整的输出形状（包括阻止提示和设置会话标题），请参阅 [UserPromptSubmit 决策控制](https://code.claude.com/docs/zh-CN/hooks.md#userpromptsubmit-decision-control)。
 
-具有 `type: "prompt"` 的 Hooks 处理输出的方式不同：请参阅 [Prompt-based hooks](#prompt-based-hooks)。
+具有 `type: "prompt"` 的 Hooks 处理输出的方式不同：请参阅 [基于提示词的 hook](#prompt-based-hooks)。
 
 ### 使用匹配器过滤 hooks
 
@@ -709,7 +709,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 | `InstructionsLoaded` | 加载原因 | `session_start`、`nested_traversal`、`path_glob_match`、`include`、`compact` |
 | `Elicitation` | MCP 服务器名称 | 你配置的 MCP 服务器名称 |
 | `ElicitationResult` | MCP 服务器名称 | 与 `Elicitation` 相同的值 |
-| `FileChanged` | 要监视的文字文件名（请参阅 [FileChanged](https://code.claude.com/docs/zh-CN/hooks.md#filechanged)） | `.envrc\|.env` |
+| `FileChanged` | 要监视的字面文件名（请参阅 [FileChanged](https://code.claude.com/docs/zh-CN/hooks.md#filechanged)） | `.envrc\|.env` |
 | `UserPromptExpansion` | 命令名称 | 你的 skill 或命令名称 |
 | `PreSkillShellCommand` | 运行该命令的工具 | `Bash`、`PowerShell` |
 | `UserPromptSubmit`、`PostToolBatch`、`Stop`、`TeammateIdle`、`TaskCreated`、`TaskCompleted`、`WorktreeCreate`、`WorktreeRemove`、`CwdChanged`、`MessageDisplay` | 不支持匹配器 | 始终在每次出现时触发 |
@@ -827,7 +827,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 | `Bash(git *)` | `echo $(date)` | 否 | 没有子命令匹配 `git *` |
 | `Bash(git push *)` | `echo $(date)` | 是 | 指定超过命令名称的模式在 `$()`、反引号或 `$VAR` 上运行 hook |
 
-当 Claude Code 无法将 Bash 输入拆分为子命令时，无论模式如何，它都会运行您的 hook。[Bash 匹配表](https://code.claude.com/docs/zh-CN/hooks.md#bash-if-matching) 涵盖 Claude Code 可以和不能按子命令缩小范围的命令形状。因为过滤器是尽力而为的，请使用 [权限系统](https://code.claude.com/docs/zh-CN/permissions.md) 而不是 hook 来强制执行硬性允许或拒绝。
+当 Claude Code 无法将 Bash 输入拆分为子命令时，它会在不应用模式的情况下运行您的 hook。[Bash 匹配表](https://code.claude.com/docs/zh-CN/hooks.md#bash-if-matching) 涵盖 Claude Code 可以和不能按子命令缩小范围的命令形状。因为过滤器是尽力而为的，请使用 [权限系统](https://code.claude.com/docs/zh-CN/permissions.md) 而不是 hook 来强制执行允许或拒绝。
 
 要匹配多个工具名称，请使用单独的处理程序，每个都有自己的 `if` 值，或在支持管道交替的 `matcher` 级别进行匹配。
 
@@ -993,6 +993,8 @@ Agent hook 使用 `"ok"` / `"reason"` 响应格式，最多运行 50 个工具�
   * 在该设置会传达到 Claude Code 的会话中，[您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具
 
 在[计划模式](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-plan-mode)中，如果您的 `PreToolUse` hook 对文件编辑返回 `"allow"`，您得到的提示、阻止或批准与没有 hook 时该编辑所得到的相同。要解除对 hook 批准的这一限制，请[批准计划](https://code.claude.com/docs/zh-CN/permission-modes.md#review-and-approve-a-plan)或切换到其他权限模式。
+
+如果您的 hook 位于 skill、命令或子代理中，请参阅[自动模式中的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-auto-mode)。
 
 * **`"deny"` 在每种权限模式下都有效**：返回 `permissionDecision: "deny"` 的 hook 会阻止工具，即使在 `bypassPermissions` 模式或使用 `--dangerously-skip-permissions` 时也是如此。`PreToolUse` hook 在任何权限模式检查之前触发，在每个[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中，包括 `dontAsk`。这让您能够强制执行用户无法通过更改其权限模式来绕过的策略。
 

@@ -3668,7 +3668,7 @@ class SandboxNetworkConfig(TypedDict, total=False):
 
 | 属性 | 类型 | 默认值 | 描述 |
 | :- | :- | :- | :- |
-| `allowedDomains` | `list[str]` | `[]` | 沙箱化进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)访问的域名 |
+| `allowedDomains` | `list[str]` | `[]` | 沙箱化进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)访问的域名 |
 | `deniedDomains` | `list[str]` | `[]` | 沙箱化进程无法访问的域名。优先于 `allowedDomains` |
 | `allowManagedDomainsOnly` | `bool` | `False` | 仅限托管设置：在托管设置中设置时，忽略来自非托管设置源的 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则。通过 SDK 选项设置时无效 |
 | `allowUnixSockets` | `list[str]` | `[]` | 仅限 macOS：进程可以访问的 Unix socket 路径，例如 Docker socket |
@@ -3692,7 +3692,7 @@ SandboxIgnoreViolations = dict[str, list[str]]
 
 ### 沙箱外命令的权限回退
 
-当 `allowUnsandboxedCommands` 选项启用时，模型可以通过在工具输入中设置 `dangerouslyDisableSandbox: True` 来请求在沙箱外运行命令。Claude Code 会对这些请求[评估权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，其中一些请求会跳过您的 `can_use_tool` 处理程序。例如，当[像 `Bash(curl *)` 这样的允许规则](https://code.claude.com/docs/zh-CN/sandboxing#the-unsandboxed-retry-escape-hatch)批准该命令时，Claude Code 会跳过该处理程序。
+当 `allowUnsandboxedCommands` 选项启用时，模型可以通过在工具输入中设置 `dangerouslyDisableSandbox: True` 来请求在沙箱外运行命令。Claude Code 会对这些请求[评估权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，其中一些请求会跳过您的 `can_use_tool` 处理程序。例如，当[像 `Bash(curl *)` 这样的允许规则](https://code.claude.com/docs/zh-CN/sandbox-setup#the-unsandboxed-retry-escape-hatch)批准该命令时，Claude Code 会跳过该处理程序。
 
 你的 `excludedCommands` 条目改为自动绕过沙箱，无需模型参与；[`sandbox.excludedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-excludedcommands) 涵盖何时应用条目。
 

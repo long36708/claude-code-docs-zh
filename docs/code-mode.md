@@ -262,9 +262,9 @@ tools: Read, Bash, REPL
 
 ### 使用沙箱限制 shell 命令
 
-您的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置适用于代码所运行的 shell 命令。JavaScript 本身及其文件、网络和 MCP 工具调用在[沙箱之外](https://code.claude.com/docs/zh-CN/sandboxing.md#what-runs-outside-the-sandbox)运行。如需同时隔离 JavaScript 和这些调用，请在[容器或虚拟机](https://code.claude.com/docs/zh-CN/sandbox-environments.md)中运行 Claude Code。
+您的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置适用于代码所运行的 shell 命令。JavaScript 本身及其文件、网络和 MCP 工具调用在[沙箱之外](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)运行。如需同时隔离 JavaScript 和这些调用，请在[容器或虚拟机](https://code.claude.com/docs/zh-CN/sandbox-environments.md)中运行 Claude Code。
 
-如需在代码请求以非沙箱方式运行命令时仍将这些命令保留在沙箱中，请开启[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。在自动模式下，分类器会审查发出该请求的代码，而该命令不会单独接受审查。
+如需在代码请求以非沙箱方式运行命令时仍将这些命令保留在沙箱中，请开启[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。在自动模式下，分类器会审查发出该请求的代码，而该命令不会单独接受审查。
 
 ### 长时间运行的代码
 

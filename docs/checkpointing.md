@@ -123,6 +123,6 @@ Checkpoints 设计用于快速的会话级恢复。对于永久版本历史和�
 
 ## 另请参阅
 
-* [Interactive mode](https://code.claude.com/docs/zh-CN/interactive-mode.md) - 快捷键和会话控制
-* [Commands](https://code.claude.com/docs/zh-CN/commands.md) - 使用 `/rewind` 访问 checkpoints
-* [CLI reference](https://code.claude.com/docs/zh-CN/cli-reference.md) - 命令行选项
+* [交互模式](https://code.claude.com/docs/zh-CN/interactive-mode.md) - 快捷键和会话控制
+* [命令](https://code.claude.com/docs/zh-CN/commands.md) - 使用 `/rewind` 访问 checkpoints
+* [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md) - 命令行选项

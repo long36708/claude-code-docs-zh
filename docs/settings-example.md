@@ -26,7 +26,7 @@ agent:
 
 ## 你自己的设置
 
-一个开发者的个人设置。它选择一个模型和工作量级别，调整终端，并预先批准一个只读命令和一个文件读取。未列出的所有内容都保持其默认值。这样的文件放在 `~/.claude/settings.json` 中，它适用于你打开的每个项目。
+一个开发者的个人设置。它选择一个模型和工作量级别，调整终端，并预先批准一个文件读取。未列出的所有内容都保持其默认值。这样的文件放在 `~/.claude/settings.json` 中，它适用于您打开的每个项目。
 
 > [tab] 可复制的设置文件
 >
@@ -49,7 +49,6 @@ agent:
 >   "preferredNotifChannel": "terminal_bell",
 >   "permissions": {
 >     "allow": [
->       "Bash(git diff *)",
 >       "Read(~/.zshrc)"
 >     ]
 >   },
@@ -66,15 +65,15 @@ agent:
 > {
 >   // 在 Sonnet 5 上启动每个会话
 >   "model": "claude-sonnet-5",
->   // 在 Sonnet 5 上运行高于其默认高级别；/effort 为每个模型保存一个级别，--effort 为单个会话设置一个级别
+>   // 让 Sonnet 5 以高于其默认 high 级别的工作量运行；/effort 为每个模型保存一个级别，--effort 为单个会话设置一个级别
 >   "modelSettings": {
 >     "claude-sonnet-5": { "effortLevel": "xhigh" }
 >   },
->   // 提示中的 Vim 快捷键
+>   // 输入框中的 Vim 快捷键
 >   "editorMode": "vim",
 >   // 色盲友好的浅色主题
 >   "theme": "light-daltonized",
->   // 提示下方的状态行：模型名称和使用的上下文
+>   // 输入框下方的状态栏：模型名称和已使用的上下文
 >   "statusLine": {
 >     "type": "command",
 >     "command": "jq -r '\"[\\(.model.display_name)] \\(.context_window.used_percentage // 0)% context\"'",
@@ -84,10 +83,9 @@ agent:
 >   "spinnerTipsEnabled": false,
 >   // 为通知（例如完成的任务或等待的权限提示）响铃终端铃声
 >   "preferredNotifChannel": "terminal_bell",
->   // 让 Claude Code 运行 git diff 并读取你的 .zshrc，无需询问
+>   // 让 Claude Code 读取您的 .zshrc，无需询问
 >   "permissions": {
 >     "allow": [
->       "Bash(git diff *)",
 >       "Read(~/.zshrc)"
 >     ]
 >   },
@@ -105,7 +103,7 @@ agent:
 * **[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)线程之外的云端会话也会读取它。** 包含单个仓库的[云端会话](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions)在克隆内部启动，因此提交的文件也适用于那里。
 * **遥测数据放在托管或个人设置中。** Claude Code 忽略仓库设置文件中的 [OpenTelemetry 导出器变量](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)，除了一些关闭遥测的值。在 [托管设置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration) 中为你的组织设置它们，或在每个人的 `~/.claude/settings.json` 中设置。
 * **Allow 规则等待信任。** Allow 规则和 `extraKnownMarketplaces` 条目在每个人 [信任此文件夹本身](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust) 后生效，而不仅仅是父文件夹；deny 和 ask 规则在每个会话中应用，无论是否受信任。
-* **hook 是仓库中的脚本。** 此文件的 hook 运行 `.claude/hooks/block-rm.sh`；[How a hook resolves](https://code.claude.com/docs/zh-CN/hooks.md#how-a-hook-resolves) 介绍了如何编写它。
+* **hook 是仓库中的脚本。** 此文件的 hook 运行 `.claude/hooks/block-rm.sh`；[Hook 如何解析](https://code.claude.com/docs/zh-CN/hooks.md#how-a-hook-resolves) 介绍了如何编写它。
 * **规则按书写的命令和路径进行匹配。** `Bash(git push *)` 不匹配 [`git -C . push`](https://code.claude.com/docs/zh-CN/permissions#bash-rule-limits)。某些 Bash 命令[仍然可以读取 `Read` deny 规则所覆盖的文件](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如从包含该文件的目录运行的 `grep -r`。
 
 > [tab] 可复制的设置文件
@@ -248,12 +246,12 @@ agent:
 * [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 和 [`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) 使托管权限和 MCP 允许列表成为唯一适用的列表
 * `allowedMcpServers` 通过 URL 固定 MCP 服务器
 * `strictKnownMarketplaces` 允许一个插件市场
-* `sandbox` 在沙箱中运行命令，使用固定的网络允许列表，并且禁止在沙箱外重试。其 `failIfUnavailable` 键会[在沙箱无法运行的环境中阻止 Claude Code 启动](https://code.claude.com/docs/zh-CN/sandboxing.md#enforce-sandboxing-with-managed-settings)，但 Anthropic 托管的环境除外
+* `sandbox` 在沙箱中运行命令，使用固定的网络允许列表，并且禁止在沙箱外重试。其 `failIfUnavailable` 键会[在沙箱无法运行的环境中阻止 Claude Code 启动](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)，但 Anthropic 托管的环境除外
 * `requiredMinimumVersion` 设置最低 Claude Code 版本
 * `cleanupPeriodDays` 将会话记录和其他本地数据的保留期缩短为七天
 * `companyAnnouncements` 在启动时显示消息
 
-管理员将这样的文件部署为 `managed-settings.json`，或通过 MDM 或 [server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 部署相同的 JSON。一个部署的文件适用于它到达的每台机器或帐户。要为一个组提供不同的值，请将不同的文件或配置文件部署到该组。在 Enterprise 计划中，您也可以改为在 server-managed settings 中[为该组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。
+管理员将这样的文件部署为 `managed-settings.json`，或通过 MDM 或[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)部署相同的 JSON。一个部署的文件适用于它到达的每台机器或帐户。要为一个组提供不同的值，请将不同的文件或配置文件部署到该组。在 Enterprise 计划中，您也可以改为在服务器托管设置中[为该组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。
 
 > [tab] 可复制的设置文件
 >

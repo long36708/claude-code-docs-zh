@@ -42,9 +42,9 @@ CLI 导出三个独立的 OpenTelemetry 信号。每个都有自己的启用开�
 
 | 信号 | 包含内容 | 启用方式 |
 | - | - | - |
-| Metrics | 令牌、成本、会话、代码行数和工具决策的计数器 | `OTEL_METRICS_EXPORTER` |
-| Log events | 每个提示、API 请求、API 错误和工具结果的结构化记录 | `OTEL_LOGS_EXPORTER` |
-| Traces | 每个交互、模型请求、工具调用和 hook 的跨度（测试版） | `OTEL_TRACES_EXPORTER` 加上 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
+| 指标 | 令牌、成本、会话、代码行数和工具决策的计数器 | `OTEL_METRICS_EXPORTER` |
+| 日志事件 | 每个提示、API 请求、API 错误和工具结果的结构化记录 | `OTEL_LOGS_EXPORTER` |
+| 跟踪 | 每个交互、模型请求、工具调用和 hook 的跨度（测试版） | `OTEL_TRACES_EXPORTER` 加上 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
 
 有关完整的指标名称、事件名称和属性列表，请参阅 Claude Code [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)参考。Agent SDK 发出相同的数据，因为它运行相同的 CLI。跨度名称列在下面的[读取代理跟踪](#read-agent-traces)中。
 
@@ -147,7 +147,7 @@ const otelEnv = {
 
 跟踪为您提供了代理运行的最详细视图。设置 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` 后，代理循环的每一步都会成为您可以在跟踪后端中检查的跨度：
 
-* **`claude_code.interaction`：** 包装代理循环的单个转折，从接收提示到生成响应。
+* **`claude_code.interaction`：** 包装代理循环的单轮，从接收提示到生成响应。
 * **`claude_code.llm_request`：** 包装对 Claude API 的每个调用，具有模型名称、延迟和令牌计数作为属性。
 * **`claude_code.tool`：** 包装每个工具调用，具有权限等待的子跨度（`claude_code.tool.blocked_on_user`）和执行本身（`claude_code.tool.execution`）。
 * **`claude_code.hook`：** 包装每个 [hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) 执行。需要详细的测试版跟踪（`ENABLE_BETA_TRACING_DETAILED=1` 和 `BETA_TRACING_ENDPOINT`），这一对还会[改变您的日志和跟踪的去向](https://code.claude.com/docs/zh-CN/env-vars.md#variables)。

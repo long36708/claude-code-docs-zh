@@ -41,13 +41,13 @@ Agent teams 和 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) �
 
 Subagents 向主代理报告结果。在 agent teams 中，队友共享任务列表、认领工作并直接相互通信。
 
-| | Subagents | Agent teams |
+| | 子代理 | Agent teams |
 | :- | :- | :- |
-| **Context** | 自己的 context window；结果返回给调用者 | 自己的 context window；完全独立 |
+| **上下文** | 自己的上下文窗口；结果返回给调用者 | 自己的上下文窗口；完全独立 |
 | **通信** | 向调用者返回结果。Claude 在生成子代理时为其[命名](https://code.claude.com/docs/zh-CN/sub-agents.md#subagent-names)的子代理也可以 [相互发送消息](https://code.claude.com/docs/zh-CN/sub-agents.md#what-loads-at-startup) | 队友直接相互发送消息 |
 | **协调** | 主代理管理所有工作 | 通过消息进行自我协调，加上具有 [Task tools 的代理](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 的共享任务列表 |
 | **最适合** | 只有结果重要的专注任务 | 需要讨论和协作的复杂工作 |
-| **令牌成本** | 较低：结果汇总回主 context | 较高：每个队友是一个独立的 Claude 实例 |
+| **令牌成本** | 较低：结果汇总回主上下文 | 较高：每个队友是一个独立的 Claude 实例 |
 
 当你需要快速、专注的工作人员报告结果时，使用 subagents。当队友需要分享发现、相互质疑和自我协调时，使用 agent teams。
 
@@ -260,10 +260,10 @@ Agent team 由以下部分组成：
 
 | 组件 | 角色 |
 | :- | :- |
-| **Team lead** | 生成队友并协调工作的主 Claude Code 会话 |
-| **Teammates** | 各自处理分配任务的独立 Claude Code 实例 |
-| **Task list** | 队友认领和完成的共享工作项列表 |
-| **Mailbox** | 用于 Agent 之间通信的消息系统 |
+| **团队负责人** | 生成队友并协调工作的主 Claude Code 会话 |
+| **队友** | 各自处理分配任务的独立 Claude Code 实例 |
+| **任务列表** | 队友认领和完成的共享工作项列表 |
+| **邮箱** | 用于 Agent 之间通信的消息系统 |
 
 每个 Agent 的邮箱是位于 `~/.claude/teams/{team-name}/inboxes/{agent-name}.json` 的 JSON 文件。Claude Code 在读取邮箱文件时会验证每个条目。不匹配消息格式的条目会被报告为错误并从文件中删除；有效的消息仍然会被传递。
 

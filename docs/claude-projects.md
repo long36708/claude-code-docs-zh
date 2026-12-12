@@ -322,7 +322,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 线程运行时，其标题中的笔记本电脑图标会显示您的计算机是否已连接。点击该图标可查看线程正在使用哪个文件夹，或关闭连接。当该计算机处于睡眠状态时，线程会暂停；如果桌面应用或 `claude remote-control` 退出，线程会停止。
 
 * **要让线程重新运行**：请参阅[与您的文件夹失去联系](#lost-contact-with-your-folder)
-* **要防止计算机自动进入睡眠**：在桌面应用中，在**设置 > Code** 或**设置 > Claude Code** 中启用**为 Remote Control 保持此计算机唤醒**
+* **要防止计算机自动进入睡眠**：在桌面应用中，在 **Settings > Code** 或 **Settings > Claude Code** 中启用 **Keep this computer awake for Remote Control**
 
 ## 给项目提供常规上下文
 
@@ -612,7 +612,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 若要阻止线程或对话继续，请在重置之前于 [**Project settings > General**](#project-settings-reference) 中关闭 **Continue threads automatically when usage limits reset**。该设置作用于整个项目。若要在关闭该设置的情况下继续，请在重置后向线程或对话发送消息。[用量限制错误](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)解释了这些限制及其重置时间。
 
-### 需要额外的使用信用
+### 需要额外的使用额度
 
 线程或项目对话发出了一个您的套餐仅在使用额度下才支持的请求，而使用额度尚未开启。例如，它请求了您的套餐不包含的模型或上下文大小。[为您的订阅添加使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription)介绍了在各套餐中谁可以开启或购买使用额度。额度可用后，再发送一条消息即可重试。
 

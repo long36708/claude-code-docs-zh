@@ -68,7 +68,7 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 * **`AssistantMessage`：** 为 Claude 响应中的每个内容块发出，包括最终仅包含文本的块。每个块都包含单个内容块，例如文本或工具调用，来自一个响应的消息共享一个消息 ID。
 * **`UserMessage`：** 在每个工具执行后发出，包含发送回 Claude 的工具结果内容。也为你在循环中间流式传输的任何用户输入发出。
 * **`StreamEvent`：** 仅在启用部分消息时发出。包含原始 API 流事件（文本增量、工具输入块）。请参阅 [Stream responses](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
-* **`ResultMessage`：** 标记代理循环的结束。包含最终文本结果、令牌使用、成本和会话 ID。检查 `subtype` 字段以确定任务是否成功或达到限制。少数尾随系统事件（如 `prompt_suggestion`）可能在其后到达，因此迭代流直到完成，而不是在结果处中断。请参阅 [Handle the result](#handle-the-result)。
+* **`ResultMessage`：** 标记代理循环的结束。包含最终文本结果、令牌使用、成本和会话 ID。检查 `subtype` 字段以确定任务是否成功或达到限制。少数尾随系统事件（如 `prompt_suggestion`）可能在其后到达，因此迭代流直到完成，而不是在结果处中断。请参阅 [处理结果](#handle-the-result)。
 
 这五种类型涵盖了完整的代理循环生命周期。两个 SDK 也产生可观测性事件，例如速率限制状态和任务通知，这些不是驱动循环所必需的。有关完整列表，请参阅 [Python message types reference](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#message-types) 和 [TypeScript message types reference](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#message-types)。
 
@@ -78,7 +78,7 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 
 * **仅最终结果：** 处理 `ResultMessage` 以获取输出、成本以及任务是否成功或达到限制。
 * **进度更新：** 处理 `AssistantMessage` 以查看 Claude 每个轮次在做什么，包括它调用了哪些工具。
-* **实时流式传输：** 启用部分消息（Python 中的 `include_partial_messages`，TypeScript 中的 `includePartialMessages`）以实时获取 `StreamEvent` 消息。请参阅 [Stream responses in real-time](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
+* **实时流式传输：** 启用部分消息（Python 中的 `include_partial_messages`，TypeScript 中的 `includePartialMessages`）以实时获取 `StreamEvent` 消息。请参阅 [实时流式传输响应](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
 
 检查消息类型的方式取决于 SDK：
 
@@ -181,7 +181,7 @@ Claude 根据任务确定调用哪些工具，但您控制这些调用是否被�
 * **`disallowed_tools` / `disallowedTools`** 阻止列出的工具，无论其他设置如何。有关在工具运行前检查规则的顺序，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
 * **`permission_mode` / `permissionMode`** 控制你想要多少人工监督。SDK 按固定顺序评估活跃模式以及你的允许和拒绝规则，详见 [权限如何被评估](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)。有关可用模式，请参阅 [权限模式](#permission-mode)。
 
-您也可以使用 `"Bash(npm *)"` 之类的规则来限定单个工具，以自动批准特定命令。有关完整规则语法，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
+您也可以使用 `"Bash(npm test)"` 之类的规则来限定单个工具，以自动批准特定命令。有关完整规则语法，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
 
 当工具被拒绝时，Claude 接收拒绝消息作为工具结果，通常尝试不同的方法或报告它无法继续。
 

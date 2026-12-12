@@ -339,7 +339,7 @@ options = ClaudeAgentOptions(
 
 ### HTTP/SSE 服务器
 
-对于云托管的 MCP 服务器和远程 API，请使用 HTTP 或 SSE。对于 `.mcp.json` 形式，请使用 [HTTP headers for remote servers](#http-headers-for-remote-servers) 中示例的相同字段，对于 SSE 服务器使用 `"type": "sse"`。在代码中，传递服务器的 URL：
+对于云托管的 MCP 服务器和远程 API，请使用 HTTP 或 SSE。对于 `.mcp.json` 形式，请使用 [远程服务器的 HTTP 头](#http-headers-for-remote-servers) 中示例的相同字段，对于 SSE 服务器使用 `"type": "sse"`。在代码中，传递服务器的 URL：
 
 ```typescript TypeScript hidelines={1,-1} theme={null}
 const _ = {

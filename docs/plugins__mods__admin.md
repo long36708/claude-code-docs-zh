@@ -219,7 +219,7 @@ Mod 策略的范围从根本没有已安装的 mod 到用户选择的任何 mod�
 | 没有已安装的 mod 运行，设置 hook 保持不变 | 在托管设置中设置 [`allowManagedModsOnly`](#set-options-on-the-built-in-guard)，并且不要启用包含 mod 的插件 |
 | 没有已安装的 mod，也根本没有 hook，包括您的托管 hook | 将 `disableAllHooks` 设置为 `true` |
 | 仅您组织的 mod | 设置守卫的 [`allowManagedModsOnly` 选项](#stop-user-installed-mods-from-loading)，并[安装您的 mod](#install-your-organizations-mods) 以便它们计为您的 |
-| 来自您在 claude.ai 之外批准的市场的任何 mod | 设置不含 `skills-dir` 的[市场允许列表](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)，将 `disableSideloadFlags` 设置为 `true`，并将 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins) 设置为 `false` |
+| 来自您在 claude.ai 之外批准的市场的任何 mod | 设置不含 `skills-dir` 的[市场允许列表](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)，将 `disableSideloadFlags` 设置为 `true`，并[停止从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/org.md#lock-every-source-out) |
 | 任何 mod，由您自己的 mod 检查其他 mod | [安装您的 mod](#install-your-organizations-mods)，并在 `prependPlugins` 中将它与 `sec-default@builtin` 一起列出 |
 
 每个设置的作用：

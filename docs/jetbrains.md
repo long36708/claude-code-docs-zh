@@ -95,14 +95,14 @@ claude
 
 #### 常规设置
 
-* **Claude 命令**：指定自定义命令来运行 Claude，例如 `claude`、`/usr/local/bin/claude` 或 `npx @anthropic-ai/claude-code`
-* **抑制 Claude 命令未找到的通知**：跳过有关找不到 Claude 命令的通知
-* **启用使用 Option+Enter 进行多行提示词**：仅在 macOS 上。如果 Option 键被意外捕获，请关闭此设置，并在 **Settings > Tools > Terminal** 中取消选中 **Use Option as Meta key** 复选框。需要重启终端。
-* **启用自动更新**：自动检查并安装插件更新，在重启时应用
+* **Claude command**：指定自定义命令来运行 Claude，例如 `claude`、`/usr/local/bin/claude` 或 `npx @anthropic-ai/claude-code`
+* **Suppress notification for when Claude Command is not found**：跳过有关找不到 Claude 命令的通知
+* **Enable using Option+Enter for multi-line prompts**：仅在 macOS 上。如果 Option 键被意外捕获，请关闭此设置，并在 **Settings > Tools > Terminal** 中取消选中 **Use Option as Meta key** 复选框。需要重启终端。
+* **Enable automatic updates**：自动检查并安装插件更新，在重启时应用
 
 > [!TIP]
 >
-> 对于 WSL 用户：将 `wsl -d Ubuntu -- bash -lic "claude"` 设置为您的 Claude 命令（将 `Ubuntu` 替换为您的 WSL 发行版名称）
+> 对于 WSL 用户：将 `wsl -d Ubuntu -- bash -lic "claude"` 设置为您的 Claude command（将 `Ubuntu` 替换为您的 WSL 发行版名称）
 
 #### ESC 键配置
 
@@ -110,8 +110,8 @@ claude
 
 1. 转到 **Settings → Tools → Terminal**
 2. 执行以下任一操作：
-   * 取消选中"使用 Escape 将焦点移动到编辑器"，或
-   * 点击"配置终端快捷键"并删除"切换焦点到编辑器"快捷方式
+   * 取消选中"Move focus to the editor with Escape"，或
+   * 点击"Configure terminal keybindings"并删除"Switch focus to Editor"快捷键
 3. 应用更改
 
 这将允许 ESC 键正确中断 Claude Code 操作。
@@ -229,10 +229,10 @@ networkingMode=mirrored
 
 JetBrains 插件不向模型公开代码执行工具。
 
-**侦听接口。** 服务器绑定到哪个网络接口由**设置 → 工具 → Claude Code \[Beta] → 网络（高级）**下的**接受来自所有网络接口的连接**控制。禁用该设置时，服务器仅侦听 `127.0.0.1`，无法从其他主机访问。启用该设置时，该端口可从您的本地网络访问。该设置存在于 CLI 无法通过环回到达 IDE 的情况，例如具有默认 NAT 网络的 WSL2 或远程 IDE 设置；有关该场景，请参阅 [WSL 配置](#wsl-configuration)。
+**侦听接口。** 服务器绑定到哪个网络接口由 **Settings → Tools → Claude Code \[Beta] → Networking (Advanced)** 下的 **Accept connections from all network interfaces** 控制。禁用该设置时，服务器仅侦听 `127.0.0.1`，无法从其他主机访问。启用该设置时，该端口可从您的本地网络访问。该设置存在于 CLI 无法通过环回到达 IDE 的情况，例如具有默认 NAT 网络的 WSL2 或远程 IDE 设置；有关该场景，请参阅 [WSL 配置](#wsl-configuration)。
 
 > [!WARNING]
 >
-> **接受来自所有网络接口的连接**设置在 Windows 上默认开启，因此该端口可从您的本地网络访问。当 Claude Code 通过网络连接时，会话流量和身份验证令牌以明文形式传输。
+> **Accept connections from all network interfaces** 设置在 Windows 上默认开启，因此该端口可从您的本地网络访问。当 Claude Code 通过网络连接时，会话流量和身份验证令牌以明文形式传输。
 >
 > 除非 Claude Code 无法通过环回访问 IDE（例如使用 WSL2 的默认 NAT 网络时），否则请关闭该设置并重启 IDE。要在 WSL2 上关闭该设置，请先切换到[镜像网络](#switch-wsl2-to-mirrored-networking)。

@@ -288,7 +288,7 @@ Claude Code 将来自 [managed settings](https://code.claude.com/docs/zh-CN/serv
 
 ## 暂停 shell 允许规则
 
-在自动模式下，Claude Code 会丢弃[广泛的允许规则](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)，例如 `Bash(*)`。默认情况下，narrow Bash 和 PowerShell 允许规则（如 `Bash(npm test)`）保持有效。Claude Code 在分类器运行之前解析它们，除非命令携带[按命令允许的域](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)。narrow 规则仍然可以让破坏性参数在分类器看不到的情况下通过，例如规则前缀未预期的脚本路径或标志。
+在自动模式下，Claude Code 会丢弃[广泛的允许规则](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)，例如 `Bash(*)`。默认情况下，窄范围的 Bash 和 PowerShell 允许规则（如 `Bash(npm test)`）保持有效。Claude Code 在分类器运行之前解析它们，除非命令携带[按命令允许的域](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)。窄范围的规则仍然可以让破坏性参数在分类器看不到的情况下通过，例如规则前缀未预期的脚本路径或标志。
 
 将 `autoMode.classifyAllShell` 设置为 `true`，以在自动模式处于活动状态时，以及在[分类器审查命令时的计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，暂停您的 Bash 和 PowerShell 允许规则。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) 会话中，即使启用了此设置，分类器也会审查运行这些命令的代码。
 
@@ -365,11 +365,13 @@ claude auto-mode reset
 
 ## 审查拒绝
 
+如果 Claude 停止，并且您看到针对您确实打算执行的操作显示 `Blocked by auto mode` 的提示，请从该提示中允许该操作，以便 Claude 重试。如果您对 shell 命令选择 **Always allow**，Claude Code 还可以为该确切命令添加一条[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)。
+
 > [!NOTE]
 >
-> 在桌面应用中，`/permissions` 没有 **Recently blocked** 选项卡。要让 Claude 重试您确实打算执行的操作，请在下一条消息中[指明该操作及其具体细节](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)。
+> 在桌面应用中，`/permissions` 没有 **Recently blocked** 选项卡。如果您在应用中没有看到针对您确实打算执行的被阻止操作的提示，请在下一条消息中[指明该操作及其具体细节](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)，让 Claude 重试。
 
-要让 Claude 重试被阻止的操作，请使用 `/permissions` 中的 **Recently blocked** 选项卡：
+如果您在终端中没有看到 `Blocked by auto mode` 提示，或者该提示没有提供允许该操作的方式，请使用 `/permissions` 中的 **Recently blocked** 选项卡：
 
 **1. 打开选项卡**
 
@@ -387,7 +389,7 @@ claude auto-mode reset
 
 按 `Esc` 关闭对话框并应用您的批准。如果您打开 `/permissions` 时 Claude 正在工作，请在 Claude 完成后发送一条消息，让 Claude 重试该操作。否则，无需发送任何内容：Claude 会立即继续，并可能重试该操作。如果没有重试，请在下一条消息中指明该操作，如[您在对话中表达的批准](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)中所述。
 
-批准操作不会添加权限规则。在自动模式下，重试的操作会再次经过检查，因此可能再次被阻止。要从现在起放行某个命令，请[添加一个 `allow` 规则](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry)。
+在 **Recently blocked** 选项卡上批准操作不会添加权限规则。在自动模式下，重试的操作会再次经过检查，因此可能再次被阻止。要从现在起放行某个命令，请[添加一个 `allow` 规则](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry)。
 
 如果您不希望 Claude 立即重试，可以批准操作供稍后使用、撤回批准，或关闭对话框并放弃您的批准：
 
@@ -444,7 +446,7 @@ claude auto-mode reset
 
 ## 另请参阅
 
-* [Permission modes](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是自动模式、它默认阻止什么，以及哪些会话在其中启动
+* [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是自动模式、它默认阻止什么，以及哪些会话在其中启动
 * [Managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：在整个组织中部署 `autoMode` 配置
-* [Permissions](https://code.claude.com/docs/zh-CN/permissions.md)：在分类器运行之前应用的允许、询问和拒绝规则
-* [All settings](https://code.claude.com/docs/zh-CN/settings-reference.md#automode)：每个设置键，包括 `autoMode`
+* [权限](https://code.claude.com/docs/zh-CN/permissions.md)：在分类器运行之前应用的允许、询问和拒绝规则
+* [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md#automode)：每个设置键，包括 `autoMode`

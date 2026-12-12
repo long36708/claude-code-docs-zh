@@ -577,7 +577,7 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 在 `userConfig` 清单键中声明您的插件需要的值，以便用户不自己编辑 `settings.json`。每个选项显示在一个对话框中，其 `title` 作为标签，其 `description` 在下方。
 
-为令牌或密码设置 `"sensitive": true`。对话框然后掩盖输入，值存储在安全存储中而不是 `settings.json`。
+为令牌或密码设置 `"sensitive": true`。对话框然后掩盖输入，值存储在 [Claude Code 的凭据存储](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)中而不是 `settings.json`。
 
 此清单要求端点和令牌：
 

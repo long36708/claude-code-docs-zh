@@ -198,13 +198,13 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 * **询问 Claude**：在本地 Desktop 会话中询问 Claude 来列出、创建、编辑和暂停任务。例如，"pause my dependency-audit task"或"show me my scheduled tasks"。
 * **让任务自行更新**：要让任务使用 `update_scheduled_task` MCP 工具更改其自己的调度或提示词，请单击 **Run now** 并每次批准该调用
-* **在磁盘上编辑提示词**：打开 `~/.claude/scheduled-tasks/<task-name>/SKILL.md`；如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 变量，则打开其下的 `scheduled-tasks/<task-name>/SKILL.md`。该文件使用 YAML frontmatter 表示 `name` 和 `description`，提示词作为正文。更改在下一次运行时生效。Schedule、folder 和 enabled 状态不在此文件中：请通过 Edit 表单更改它们或询问 Claude。
+* **在磁盘上编辑提示词**：打开 `~/.claude/scheduled-tasks/<task-name>/SKILL.md`；如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 变量，则打开其下的 `scheduled-tasks/<task-name>/SKILL.md`。该文件使用 YAML frontmatter 表示 `name` 和 `description`，提示词作为正文。更改在下一次运行时生效。计划、文件夹和启用状态不在此文件中：请通过 Edit 表单更改它们或询问 Claude。
 
 如果某个已经运行过的本地一次性任务未显示在 **Scheduled tasks** 页面上，请单击列表上方的排序图标并选择 **Include completed**。
 
 ## 相关资源
 
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：在云端按计划、通过 API 调用或响应 GitHub 事件运行任务，即使您的计算机关闭
-* [Run prompts on a schedule](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)：在 CLI 中使用 `/loop` 的会话范围调度
+* [按计划运行提示词](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)：在 CLI 中使用 `/loop` 的会话范围调度
 * [Claude Code GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)：在 CI 中按计划运行 Claude，而不是在您的机器上
 * [Use Claude Code Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：完整的 Desktop 应用指南

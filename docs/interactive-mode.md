@@ -39,9 +39,9 @@ agent:
 | `Ctrl+S` | 隐藏或恢复提示 | 输入中有文本时，隐藏它并清除提示。在空提示上再次按下时，恢复隐藏的文本、光标位置、粘贴的内容和输入模式，因此隐藏的 `!` [shell 命令](#shell-mode-with-prefix)会以 shell 模式返回 |
 | `Ctrl+Z` | 暂停 Claude Code | 仅限 Unix。将进程暂停到您的 shell；运行 `fg` 以恢复 |
 | `Left/Right arrows` | 在对话框选项卡之间循环 | 在权限对话框和菜单中的选项卡之间导航。在选项卡式对话框中，当选项卡行获得焦点时，这些键会切换选项卡。请参阅[选项卡操作](https://code.claude.com/docs/zh-CN/keybindings.md#tabs-actions)了解焦点如何移动 |
-| `Tab` | 接受自动完成建议，或向权限答案添加注释 | 当自动完成建议在提示输入中显示时，接受选定的建议。在大多数权限提示上，当**是**或**否**获得焦点时，在该选项上打开注释字段，再次按下会关闭该字段。请参阅[在回答权限提示时添加注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt) |
+| `Tab` | 接受自动完成建议，或向权限答案添加注释 | 当自动完成建议在提示输入中显示时，接受选定的建议。在大多数权限提示上，当 **Yes** 或 **No** 获得焦点时，在该选项上打开注释字段，再次按下会关闭该字段。请参阅[在回答权限提示时添加注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt) |
 | `Up/Down arrows` 或 `Ctrl+P`/`Ctrl+N` | 移动光标或导航命令历史 | 当输入跨越多个可视行时，无论是换行还是多行，首先在提示中移动光标。一旦光标在第一行或最后一行，再次按下会导航命令历史。当您有排队的消息时，从第一行按 `Up` 会[取回它们](#take-back-what-you-queued) |
-| `Esc` | 中断 Claude 或关闭对话框 | 停止当前响应或工具调用中途，以便您可以重定向。Claude 保留迄今为止所做的工作。如果您有[排队的消息](#queue-messages-while-claude-works)，Claude Code 会在下一步发送它们。当对话框打开时，`Esc` 会关闭对话框。当选中页脚项目时，例如提示下方的[子代理面板](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)中的一行，`Esc` 会[取消选择它](https://code.claude.com/docs/zh-CN/keybindings.md#footer-actions)而不是中断。在权限提示上，`Esc` 会拒绝该操作，与[**否**不带注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)相同 |
+| `Esc` | 中断 Claude 或关闭对话框 | 停止当前响应或工具调用中途，以便您可以重定向。Claude 保留迄今为止所做的工作。如果您有[排队的消息](#queue-messages-while-claude-works)，Claude Code 会在下一步发送它们。当对话框打开时，`Esc` 会关闭对话框。当选中页脚项目时，例如提示下方的[子代理面板](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)中的一行，`Esc` 会[取消选择它](https://code.claude.com/docs/zh-CN/keybindings.md#footer-actions)而不是中断。在权限提示上，`Esc` 会拒绝该操作，与[**No** 不带注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)相同 |
 | `Esc` + `Esc` | 清除输入草稿或回退 | 在 [vim 模式](#vim-editor-mode)之外，当提示输入包含文本时，双 `Esc` 会清除它并将草稿保存到历史记录，以便 `Up` 可以调用它。当输入为空时，双 `Esc` 会打开[回退菜单](https://code.claude.com/docs/zh-CN/checkpointing.md)以从之前的某个点恢复或总结代码和对话。在 vim 模式下，该菜单从 NORMAL 模式打开 |
 | `Ctrl+Enter` 或 `Ctrl+X Ctrl+S` | 立即发送排队的消息 | 发送您的[排队的消息](#queue-messages-while-claude-works)和您的草稿与它们一起立即发出。[Claude Code 何时发送您排队的内容](#when-claude-code-sends-what-you-queued)涵盖了 Claude 正在处理的轮次会发生什么。在[shell 模式](#shell-mode-with-prefix)中，该键仅排队您的命令。在不报告扩展键的终端中，`Ctrl+Enter` 作为普通 `Enter` 到达；`Ctrl+X Ctrl+S` 在任何终端中都有效。需要 Claude Code v2.1.275 或更高版本 |
 | `Shift+Tab` 或在 Node 或 Bun 运行时不启用 VT 输入模式时在 Windows 上使用 `Alt+M` | 循环权限模式 | 循环切换 `default`（在模式指示器中标记为 Manual）、`acceptEdits` 和 `plan`，然后在可用时切换到 `bypassPermissions` 和 `auto`。请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。在文件权限提示上，相同的键会关闭打开的[注释字段](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)。如果没有字段打开，当提示提供该选项时，它会选择在会话剩余时间内允许该操作的选项。在计划批准提示上，它会批准该计划 |
@@ -126,7 +126,7 @@ agent:
 
 在 Claude Code 中输入 `/` 可以查看可用的命令，或输入 `/` 后跟任何字母来筛选。`/` 菜单列出了内置命令、捆绑的和用户编写的 [skills](https://code.claude.com/docs/zh-CN/skills.md)，以及由 [plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md) 和 [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands) 贡献的命令。并非所有内置命令对每个用户都可见，因为某些命令取决于您的平台或计划，而且 [少数可用命令在设计上从菜单中隐藏](https://code.claude.com/docs/zh-CN/commands.md#how-the-command-menu-matches-what-you-type)，当您输入其全名时运行。
 
-在 [fullscreen rendering](https://code.claude.com/docs/zh-CN/fullscreen.md#use-the-mouse) 中，`/` 命令和 `@` 文件建议列表也响应鼠标：悬停突出显示一行，点击接受它。
+在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md#use-the-mouse) 中，`/` 命令和 `@` 文件建议列表也响应鼠标：悬停突出显示一行，点击接受它。
 
 有关 Claude Code 中包含的命令的完整列表，请参阅 [commands reference](https://code.claude.com/docs/zh-CN/commands.md)。
 
@@ -134,7 +134,7 @@ agent:
 
 命令完成也适用于提示的中途：在空格后输入 `/`，然后输入名称的前几个字母，如 `run the tests, then /com`。只有名称以这些字母开头的命令才会匹配，因此文件路径（如 `/tmp/notes.md`）不会保持列表打开。Claude Code 仅在命令 [starts your message](https://code.claude.com/docs/zh-CN/commands.md) 时自己运行命令。
 
-* **在 [fullscreen rendering](https://code.claude.com/docs/zh-CN/fullscreen.md) 中**：匹配项在您输入时以列表形式打开，没有突出显示的行，因此 `Enter` 仍会按输入的方式发送您的提示。按 `Tab` 插入顶部匹配项，或使用箭头键和 `Enter` 选择一行。
+* **在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md) 中**：匹配项在您输入时以列表形式打开，没有突出显示的行，因此 `Enter` 仍会按输入的方式发送您的提示。按 `Tab` 插入顶部匹配项，或使用箭头键和 `Enter` 选择一行。
 * **在 fullscreen 之外**：顶部匹配项的其余部分在您的光标处显示为幽灵文本，当有更多命令匹配时显示 `+2` 之类的计数。按 `Tab` 插入唯一的匹配项，或在有多个匹配项时打开列表，然后使用箭头键和 `Enter` 选择一行。
 
 在两个渲染器中，在裸露的中途 `/` 上按 `Tab` 可列出每个命令。
@@ -369,7 +369,7 @@ Shell 模式：
 * 在空提示上按 `Escape`、`Backspace` 或 `Ctrl+U` 退出
 * 将以 `!` 开头的文本粘贴到空提示中会自动进入 shell 模式，与输入的 `!` 行为匹配
 
-除非您的会话是[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)下列出的会话之一，即使您已启用沙箱隔离，您在 shell 模式中输入的命令也会在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)外运行，因为沙箱适用于 Claude 运行的命令。
+启用沙箱隔离时，在大多数会话中，您在 shell 模式中输入的命令会在[沙箱外](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)运行。
 
 一旦命令输出出现在会话记录中，Claude 会自动对其进行回复，因此您可以运行 `! npm test` 并获得失败原因的解释，无需再发送提示词。该回复的成本与发送普通提示词相同。若要改为仅将输出添加到上下文而不回复，请在 `settings.json` 中将 [`respondToBashCommands`](https://code.claude.com/docs/zh-CN/settings-reference#respondtobashcommands) 设置为 `false`。
 
@@ -534,7 +534,7 @@ Claude Code 可以在您输入时在提示输入框中为拼写错误的单词�
 
 ### 前置条件
 
-* 安装 [aspell](https://github.com/GNUAspell/aspell)、[hunspell](https://github.com/hunspell/hunspell) 或 [ispell](https://en.wikipedia.org/wiki/Ispell)，并确保它在您的 `PATH` 中。Claude Code 在每个平台上运行它找到的前三个中的第一个，包括包管理器在 Windows 上安装的 `.cmd` shim。
+* 安装 [aspell](https://github.com/GNUAspell/aspell)、[hunspell](https://github.com/hunspell/hunspell) 或 [ispell](https://en.wikipedia.org/wiki/Ispell)，并确保它在您的 `PATH` 中。Claude Code 在每个平台上都按上述顺序运行这三个程序中最先找到的一个，包括包管理器在 Windows 上安装的 `.cmd` shim。
 * 要检查程序是否在您的 `PATH` 中，请在您的终端中运行 `aspell --version`、`hunspell --version` 或 `ispell -v`。
 
 ### 打开或关闭拼写检查
@@ -664,7 +664,7 @@ diff 面板列出了更改的文件及其添加和删除的行数，并在列表
 * **显示面板遗漏的文件**：列表跳过测试文件和生成的文件，并将此会话之前的更改折叠为底部的一行。单击任一计数行以展开它。
 * **更改面板比较的内容**：按 `Ctrl+X B` 在此会话的更改、您的未提交更改作为一个列表，以及自您的分支从默认分支分离以来的所有内容之间循环。Claude Code 为每个仓库记住该选择。
 
-要重新绑定用于滚动文件列表或更改比较内容的快捷键，请参阅 [Diff panel actions](https://code.claude.com/docs/zh-CN/keybindings.md#diff-panel-actions)。
+要重新绑定用于滚动文件列表或更改比较内容的快捷键，请参阅 [Diff 面板操作](https://code.claude.com/docs/zh-CN/keybindings.md#diff-panel-actions)。
 
 在未完成的合并、rebase、cherry-pick 或 revert 期间，面板会继续显示它上次从 git 读取的更改，因此不会被该操作传入的更改填满。操作结束后，面板会在第一次刷新时更新，例如在 Claude 下次编辑文件时。
 

@@ -71,7 +71,7 @@ Anthropic 维护表格中的每个插件，除了 `liquid-lsp`，由 Shopify 维
 语言服务器在 Claude 首次编辑具有插件扩展名之一的文件时启动。要查看其工作情况，请要求 Claude 在该语言的文件中引入类型错误，然后修复它。然后检查对话中的诊断行：
 
 * **诊断行出现**：编辑下方的 `Found N new diagnostic issues in M files (ctrl+o to expand)` 表示服务器已启动。
-* **没有诊断行出现**：运行 `/plugin` 并打开**错误**选项卡。读取 `Executable not found in $PATH: "<binary>"` 的行命名要安装的二进制文件。如果选项卡中没有这样的行，请参阅[故障排除代码智能](#troubleshoot-code-intelligence)。
+* **没有诊断行出现**：运行 `/plugin` 并打开 **Errors** 选项卡。读取 `Executable not found in $PATH: "<binary>"` 的行命名要安装的二进制文件。如果选项卡中没有这样的行，请参阅[故障排除代码智能](#troubleshoot-code-intelligence)。
 
 安装缺失的二进制文件后，Claude Code 会在 Claude 下次编辑匹配文件时重试。如果您将二进制文件安装到不在您启动 `claude` 的 shell 的 `PATH` 上的目录中，请从 shell 启动新会话，其中它在 `PATH` 上。
 
@@ -120,7 +120,7 @@ Claude 编辑服务器处理的文件后，对话仅显示 `Found N new diagnost
 
 插件故障排除页面在[语言服务器不启动、使用过多内存或报告错误诊断](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#language-server-doesnt-start)下涵盖特定于代码智能插件的症状：
 
-* **语言服务器不启动**：您在 `/plugin` 的**错误**选项卡中看到 `Executable not found in $PATH`，或 Claude 从不报告该语言的诊断。
+* **语言服务器不启动**：您在 `/plugin` 的 **Errors** 选项卡中看到 `Executable not found in $PATH`，或 Claude 从不报告该语言的诊断。
 * **高内存使用**：当服务器索引项目时，内存使用增加。
 * **monorepo 中的误报诊断**：诊断报告导入为未解决，但实际上已解决。
 

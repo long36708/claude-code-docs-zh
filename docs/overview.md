@@ -12,7 +12,7 @@ agent:
 
 # 概述
 
-> Claude Code 是一个代理编码工具，可以读取你的代码库、编辑文件、运行命令，并与你的开发工具集成。可在终端、IDE、桌面应用和浏览器中使用。
+> Claude Code 是一个智能体编程工具，可以读取你的代码库、编辑文件、运行命令，并与你的开发工具集成。可在终端、IDE、桌面应用和浏览器中使用。
 
 Claude Code 是一个由 AI 驱动的编码助手，可帮助你构建功能、修复错误和自动化开发任务。它理解你的整个代码库，可以跨多个文件和工具工作以完成任务。
 
@@ -22,9 +22,9 @@ Claude Code 是一个由 AI 驱动的编码助手，可帮助你构建功能、�
 
 ## 开始使用
 
-Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网络。从下面的标签页中选择一个来开始使用。大多数平台需要 [Claude 订阅](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_pricing) 或 [Anthropic 控制台](https://platform.claude.com/) 账户。终端 CLI、VS Code 和 JetBrains 也支持[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。
+Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网页。从下面的标签页中选择一个来开始使用。大多数平台需要 [Claude 订阅](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=overview_pricing) 或 [Anthropic 控制台](https://platform.claude.com/) 账户。终端 CLI、VS Code 和 JetBrains 也支持[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。
 
-> [tab] Terminal
+> [tab] 终端
 >
 > 功能完整的 CLI，用于直接在终端中使用 Claude Code。编辑文件、运行命令，并从命令行管理整个项目。
 >
@@ -108,11 +108,11 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 > * [为 VS Code 安装](vscode:extension/anthropic.claude-code)
 > * [为 Cursor 安装](cursor:extension/anthropic.claude-code)
 >
-> 或在扩展视图中搜索"Claude Code"（Mac 上为 `Cmd+Shift+X`，Windows/Linux 上为 `Ctrl+Shift+X`）。安装后，打开命令面板（`Cmd+Shift+P` / `Ctrl+Shift+P`），输入"Claude Code"，然后选择**在新标签页中打开**。
+> 或在扩展视图中搜索"Claude Code"（Mac 上为 `Cmd+Shift+X`，Windows/Linux 上为 `Ctrl+Shift+X`）。安装后，打开命令面板（`Cmd+Shift+P` / `Ctrl+Shift+P`），输入"Claude Code"，然后选择 **Open in New Tab**。
 >
 > [开始使用 VS Code →](https://code.claude.com/docs/zh-CN/vs-code.md#get-started)
 
-> [tab] Desktop app
+> [tab] 桌面应用
 >
 > 一个独立应用，用于在 IDE 或终端之外运行 Claude Code。直观地查看差异、并行运行多个会话、安排定期任务，并启动云会话。
 >
@@ -127,13 +127,13 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 >
 > [了解更多关于桌面应用的信息 →](https://code.claude.com/docs/zh-CN/desktop-quickstart.md)
 
-> [tab] Web
+> [tab] 网页
 >
 > 在浏览器中运行 Claude Code，无需本地设置。启动长时间运行的任务，完成后再检查，处理你本地没有的仓库，或并行运行多个任务。对于较长的工作，创建一个[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)，让 Claude 为你协调并行会话。可在桌面浏览器和 [Claude iOS 和 Android 应用](https://code.claude.com/docs/zh-CN/mobile.md)中使用。
 >
 > 在 [claude.ai/code](https://claude.ai/code) 开始编码。
 >
-> [开始在网络上使用 →](https://code.claude.com/docs/zh-CN/web-quickstart.md)
+> [开始在网页上使用 →](https://code.claude.com/docs/zh-CN/web-quickstart.md)
 
 > [tab] JetBrains
 >
@@ -183,11 +183,11 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 >
 > [Hooks](https://code.claude.com/docs/zh-CN/hooks.md) 让你在 Claude Code 操作之前或之后运行 shell 命令，如在每次文件编辑后自动格式化或在提交前运行 lint。
 
-> [accordion] 运行代理团队并构建自定义代理
+> [accordion] 并行运行 Agent 并构建自定义 Agent
 >
-> 生成[多个 Claude Code 代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，同时处理任务的不同部分。主导代理协调工作、分配子任务并合并结果。
+> 生成[多个 Claude Code Agent](https://code.claude.com/docs/zh-CN/sub-agents.md)，同时处理任务的不同部分。主导 Agent 协调工作、分配子任务并合并结果。
 >
-> 要在并行中运行多个完整会话并从一个屏幕观看它们，请使用[后台代理](https://code.claude.com/docs/zh-CN/agent-view.md)。对于完全自定义的工作流，[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 让你构建由 Claude Code 的工具和功能驱动的自己的代理，完全控制编排、工具访问和权限。
+> 要在并行中运行多个完整会话并从一个屏幕观看它们，请使用[后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md)。对于完全自定义的工作流，[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 让你构建由 Claude Code 的工具和功能驱动的自己的 Agent，完全控制编排、工具访问和权限。
 
 > [accordion] 使用 CLI 进行管道、脚本和自动化
 >
@@ -227,7 +227,7 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 
 每个[界面](https://code.claude.com/docs/zh-CN/glossary.md#surface)都连接到相同的底层 Claude Code 引擎，因此你的 CLAUDE.md 文件、设置和 MCP 服务器可在所有界面中工作。
 
-除了上面的[终端](https://code.claude.com/docs/zh-CN/quickstart.md)、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md)、[JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md)、[桌面](https://code.claude.com/docs/zh-CN/desktop.md)和[网络](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)界面外，Claude Code 还与 CI/CD、聊天和浏览器工作流集成：
+除了上面的[终端](https://code.claude.com/docs/zh-CN/quickstart.md)、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md)、[JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md)、[桌面](https://code.claude.com/docs/zh-CN/desktop.md)和[网页](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)界面外，Claude Code 还与 CI/CD、聊天和浏览器工作流集成：
 
 | 我想要... | 最佳选项 |
 | - | - |
@@ -239,7 +239,7 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 | 在每个 PR 上获得自动代码审查 | [GitHub Code Review](https://code.claude.com/docs/zh-CN/code-review.md) |
 | 将 Slack 中的错误报告路由到 Pull Request | [Claude Tag](https://claude.com/docs/claude-tag/overview)，适用于 Team 和 Enterprise 计划 |
 | 调试实时网络应用 | [Chrome](https://code.claude.com/docs/zh-CN/chrome.md) |
-| 为你自己的工作流构建自定义代理 | [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) |
+| 为你自己的工作流构建自定义 Agent | [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) |
 
 ## 后续步骤
 

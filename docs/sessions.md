@@ -240,7 +240,7 @@ claude --continue --fork-session
 | :- | :- |
 | 对话历史 | 复制到分支中，直到您运行 `/branch` 的点 |
 | "Allow for this session"权限授予 | 转移；分支在同一进程中运行，因此您现有的授予仍然适用。如果您使用 `--fork-session` 分叉到单独的进程中，新进程启动时没有它们，您在那里重新批准 |
-| 进行中的 [background subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background) 和 [background Bash commands](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands) | 继续运行。它们的输出出现在您切换到的新分支中，而不是在原始会话中 |
+| 进行中的 [后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background) 和 [后台 Bash 命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands) | 继续运行。它们的输出出现在您切换到的新分支中，而不是在原始会话中 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接 | 保持连接。连接到会话的手机或浏览器跟随您进入分支，并在那里继续接收新消息 |
 
 如果您同时在两个终端中或在两次 `claude -p` 运行中恢复同一会话，两者都会写入同一个会话记录。当您稍后恢复该会话时，其中一方的消息可能会缺失。要保留两个对话，请在每个 `claude` 命令中添加 `--fork-session`。对于单个会话内基于检查点的回退，请参阅[检查点功能](https://code.claude.com/docs/zh-CN/checkpointing.md)。

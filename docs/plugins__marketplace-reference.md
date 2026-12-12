@@ -77,7 +77,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `metadata.description`、`metadata.version` | string | `description` 和 `version` 的备用位置 |
 | `metadata.pluginRoot` | string | 裸插件源名称解析所在的目录。请参阅 [相对路径插件源](#relative-path-plugin-source) |
 | `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载。请参阅 [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
-| `allowCrossMarketplaceDependenciesOn` | array of strings | 其插件可作为依赖安装的市场名称。请参阅 [依赖另一个市场中的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
+| `allowCrossMarketplaceDependenciesOn` | 字符串数组 | 其插件可作为依赖安装的市场名称。请参阅 [依赖另一个市场中的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
 | `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 
 ## 插件条目
@@ -91,11 +91,11 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
 | `name` | string | 插件标识符：字母、数字、`.`、`_` 和 `-`，以字母或数字开头。`claude plugin validate` 会拒绝其他名称，Claude Code 无法安装。用户在安装时在 `@` 前键入它，即使插件自己的 `plugin.json` 设置了不同的 `name` |
-| `source` | string or object | 从哪里获取插件。请参阅 [插件源](#plugin-sources) |
+| `source` | 字符串或对象 | 从哪里获取插件。请参阅 [插件源](#plugin-sources) |
 | `description` | string | 在 [`/plugin`](https://code.claude.com/docs/zh-CN/plugins/install) 列表和详情中显示 |
 | `version` | string | 插件的版本字符串。当 `plugin.json` 也设置 `version` 时，`plugin.json` 优先，`claude plugin validate` 警告。请参阅 [插件加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md) |
 | `category` | string | 用于组织目录的自由格式类别 |
-| `tags` | array of strings | 用于搜索的自由格式标签 |
+| `tags` | 字符串数组 | 用于搜索的自由格式标签 |
 | `strict` | boolean | 默认 `true`。`plugin.json` 是否是插件组件的权威来源。请参阅 [严格模式](#strict-mode) |
 | `relevance` | object | 告诉 Claude Code 何时建议插件的信号。请参阅 [为您的组织推荐插件](https://code.claude.com/docs/zh-CN/plugins/relevance.md) |
 | `dependencies` | array | 必须为此插件启用的插件。每个项是 `"name"`、`"name@marketplace"` 或对象。请参阅 [插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md) |
@@ -132,10 +132,10 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 | `strict` | `plugin.json` | 条目组件字段 | 结果 |
 | :- | :- | :- | :- |
-| any | absent | any | 条目是清单 |
-| `true`，默认值 | present | any | `plugin.json` 是权威。Claude Code 将条目的组件字段附加到它，除了 `hooks`，其匹配器 [替换清单的每个事件](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#how-entry-fields-combine-with-plugin-json) |
-| `false` | present | none | `plugin.json` 是清单，与 `true` 相同 |
-| `false` | present | one or more | 冲突。插件加载失败，错误为 `Plugin <name> has conflicting manifests: both plugin.json and marketplace entry specify components` |
+| 任意 | 不存在 | 任意 | 条目是清单 |
+| `true`，默认值 | 存在 | 任意 | `plugin.json` 是权威。Claude Code 将条目的组件字段附加到它，除了 `hooks`，其匹配器 [替换清单的每个事件](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#how-entry-fields-combine-with-plugin-json) |
+| `false` | 存在 | 无 | `plugin.json` 是清单，与 `true` 相同 |
+| `false` | 存在 | 一个或多个 | 冲突。插件加载失败，错误为 `Plugin <name> has conflicting manifests: both plugin.json and marketplace entry specify components` |
 
 ## 插件源
 
@@ -162,7 +162,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 * **`ref`**：一个分支或标签。默认为仓库的默认分支。
 * **`sha`**：一个完整的 40 字符小写提交 SHA。当您同时设置 `ref` 和 `sha` 时，Claude Code 检出 `sha`。在大多数 git 主机上，包括 GitHub、GitLab 和 Bitbucket，这意味着即使 `ref` 所指的分支或标签此后已在上游被删除，只要提交仍然可从仓库到达，安装就会成功。某些服务器（如 AWS CodeCommit）不支持按 SHA 获取提交。在这些服务器上，`ref` 必须仍然存在，固定的提交必须可从它到达。
 
-有关每种类型如何获取、缓存和版本化的信息，请参阅 [Plugin loading reference](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
+有关每种类型如何获取、缓存和版本化的信息，请参阅 [插件加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
 
 ### 相对路径插件源
 
@@ -398,7 +398,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 | `file` | `path` | `.json` 文件的路径 | 加载 | 允许相同的路径 | 阻止相同的路径 |
 | `directory` | `path` | 目录的路径 | 加载 | 允许相同的路径 | 阻止相同的路径 |
 | `settings` | `name`、`plugins`、`owner` | 未产生 | 加载 | 允许具有相同 `name` 和相同 `plugins` 的条目 | 阻止相同的 `name` |
-| `skills-dir` | none | 不会产生 | 加载失败：`Unsupported marketplace source type` | 允许 [skills-directory 插件](https://code.claude.com/docs/zh-CN/plugins/org.md#keep-skills-directory-plugins-loading)。请参阅[仅在策略列表中有效的源值](#source-values-valid-only-in-policy-lists) | 阻止 skills-directory 插件加载 |
+| `skills-dir` | 无 | 不会产生 | 加载失败：`Unsupported marketplace source type` | 允许 [skills-directory 插件](https://code.claude.com/docs/zh-CN/plugins/org.md#keep-skills-directory-plugins-loading)。请参阅[仅在策略列表中有效的源值](#source-values-valid-only-in-policy-lists) | 阻止 skills-directory 插件加载 |
 | `hostPattern` | `hostPattern` | 未产生 | 加载失败：`Unsupported marketplace source type` | 允许主机匹配的 `github`、`git` 和 `url` 源 | 阻止这些源 |
 | `pathPattern` | `pathPattern` | 未产生 | 加载失败：`Unsupported marketplace source type` | 允许 `path` 匹配的 `file` 和 `directory` 源 | 阻止这些源 |
 
@@ -477,7 +477,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 
 以条目索引和 `plugin.json →` 为前缀的消息，例如 `plugins[2] plugin.json →`，涉及该插件自己的文件。[`claude plugin validate` 报告错误](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#claude-plugin-validate-reports-errors) 列出这些消息及其修复。
 
-提及 Claude Desktop 标志名称的警告，这些名称 Claude Desktop 拒绝。
+提及 Claude Desktop 的警告会标记 Claude Desktop 拒绝的名称。
 
 该表将 marketplace 级别的消息映射到每个消息所涉及的字段。
 
@@ -533,9 +533,9 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 
 ### 验证未捕获的失败
 
-`claude plugin validate` 不会报告每个失败。写作文件路径或数组的条目 `hooks` 通过验证，错误仅在插件加载时出现，如 [Hooks in an entry](#hooks-in-an-entry) 所述。获取 `source` 的错误也仅在安装后出现，不在验证中出现。
+`claude plugin validate` 不会报告每个失败。写作文件路径或数组的条目 `hooks` 通过验证，错误仅在插件加载时出现，如 [条目中的 hook](#hooks-in-an-entry) 所述。获取 `source` 的错误也仅在安装后出现，不在验证中出现。
 
-[`claude plugin list`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 显示加载失败的插件及其错误，[Troubleshoot plugins](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 涵盖加载时字符串。
+[`claude plugin list`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 显示加载失败的插件及其错误，[排查插件问题](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 涵盖加载时字符串。
 
 ## 后续步骤
 

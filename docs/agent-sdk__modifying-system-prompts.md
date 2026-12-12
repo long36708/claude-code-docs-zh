@@ -50,7 +50,7 @@ agent:
 
 ### 用于项目级指令的 CLAUDE.md 文件
 
-CLAUDE.md 文件为 Claude 提供持久的项目上下文和指令。SDK 将其内容注入到对话中并保持系统提示不变，因此它们与任何系统提示配置一起工作。关于在 CLAUDE.md 中放什么、放在哪里以及如何编写有效的指令，请参阅 [When to add to CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md#when-to-add-to-claude-md) 和 [How Claude remembers your project](https://code.claude.com/docs/zh-CN/memory.md) 的其余部分。本节涵盖 SDK 特定的内容：CLAUDE.md 如何加载。
+CLAUDE.md 文件为 Claude 提供持久的项目上下文和指令。SDK 将其内容注入到对话中并保持系统提示不变，因此它们与任何系统提示配置一起工作。关于在 CLAUDE.md 中放什么、放在哪里以及如何编写有效的指令，请参阅 [何时向 CLAUDE.md 添加内容](https://code.claude.com/docs/zh-CN/memory.md#when-to-add-to-claude-md) 和 [Claude 如何记住您的项目](https://code.claude.com/docs/zh-CN/memory.md) 的其余部分。本节涵盖 SDK 特定的内容：CLAUDE.md 如何加载。
 
 SDK 在匹配的设置源启用时读取 CLAUDE.md：`'project'` 从工作目录加载 `CLAUDE.md` 或 `.claude/CLAUDE.md`，`'user'` 加载 `~/.claude/CLAUDE.md`。默认 `query()` 选项启用两个源，因此 CLAUDE.md 自动加载。如果你在 TypeScript 中显式设置 `settingSources` 或在 Python 中设置 `setting_sources`，请包含你需要的源。CLAUDE.md 加载由设置源控制，而不是由 `claude_code` 预设控制。
 
@@ -217,7 +217,7 @@ CLAUDE.md 内容和环境详情（如工作目录、平台、shell 和 OS 版本
 
 > [!NOTE]
 >
-> `excludeDynamicSections` 需要 `@anthropic-ai/claude-agent-sdk` v0.2.98 或更高版本，或 Python 的 `claude-agent-sdk` v0.1.58 或更高版本。仅在预设对象形式上设置它。当你传递自定义提示而不是预设时，SDK 会忽略它；要在 TypeScript SDK 中保持自定义提示的指令缓存，请参阅 [Cache the static part of a custom prompt](#cache-the-static-part-of-a-custom-prompt)。
+> `excludeDynamicSections` 需要 `@anthropic-ai/claude-agent-sdk` v0.2.98 或更高版本，或 Python 的 `claude-agent-sdk` v0.1.58 或更高版本。仅在预设对象形式上设置它。当你传递自定义提示而不是预设时，SDK 会忽略它；要在 TypeScript SDK 中保持自定义提示的指令缓存，请参阅 [缓存自定义提示词的静态部分](#cache-the-static-part-of-a-custom-prompt)。
 
 以下示例将共享的 `append` 块与 `excludeDynamicSections` 配对，以便代理队列可以重复使用相同的缓存系统提示：
 
@@ -359,7 +359,7 @@ for await (const message of query({
 }
 ```
 
-[Track cache tokens](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-cache-tokens) 描述了每个结果消息上的 `cache_creation_input_tokens` 和 `cache_read_input_tokens` 字段。
+[跟踪缓存 token](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-cache-tokens) 描述了每个结果消息上的 `cache_creation_input_tokens` 和 `cache_read_input_tokens` 字段。
 
 SDK 从数组中组装块如下：
 
@@ -455,7 +455,7 @@ for await (const message of query({
       includeGitInstructions: false,
       attribution: { commit: "", pr: "" }
     },
-    allowedTools: ["Bash(git *)"]
+    allowedTools: ["Bash(git commit *)"]
   }
 })) {
   if (message.type === "result") console.log(message.subtype);
@@ -477,7 +477,7 @@ async def main():
                 "append": "Write commit messages as: <ticket id>: <summary>. Add no trailers.",
             },
             settings='{"includeGitInstructions": false, "attribution": {"commit": "", "pr": ""}}',
-            allowed_tools=["Bash(git *)"],
+            allowed_tools=["Bash(git commit *)"],
         ),
     ):
         print(message)
@@ -485,6 +485,8 @@ async def main():
 
 asyncio.run(main())
 ```
+
+Claude 无需 `allowedTools` 或 `allowed_tools` 条目即可运行 `git diff --staged`，因为它是一个[只读命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)。
 
 要确认更改，请在具有暂存更改的存储库中运行示例，并使用 `git log -1` 检查新提交。消息以没有 `Co-Authored-By` trailer 结尾。
 

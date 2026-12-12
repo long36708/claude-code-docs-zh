@@ -161,9 +161,9 @@ Claude 通常遵循顾问的指导，但在其自己的证据与特定声明相�
 
 ## 成本
 
-当 Claude 调用顾问时，顾问模型会读取对话，因此除了主模型的使用外，每次调用都会以顾问模型的费率消耗令牌。这些顾问令牌如何计费取决于您的付款方式：
+当 Claude 调用顾问时，顾问模型会读取对话，因此除了主模型的用量外，每次调用还会按顾问模型的费率消耗 token。这些顾问 token 如何计费取决于您的账户类型：
 
-* **API 计费**：您需要按顾问模型的输入和输出费率为顾问令牌付费
+* **API 计费**：顾问 token 按顾问模型的输入和输出费率计费
 * **订阅计划**：顾问使用计入您的计划使用限制，但 Fable 顾问在支持 Fable 使用的计划上计入[使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)
 
 有关 Fable 顾问如何与使用额度配合使用，请参阅[Fable 顾问和使用额度](#fable-advisor-and-usage-credits)。

@@ -46,8 +46,8 @@ agent:
 
 每个云端会话都在一个[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，这是一个保存的配置，控制网络访问、环境变量和设置脚本。
 
-* **您的第一个环境**：如果您还没有环境，入门流程会设置一个具有[**受限**网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)的**默认**环境。请参阅[默认环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解这在您的计划上如何运作
-* **会话使用哪个环境**：请参阅[默认环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解当您有多个环境时会话如何选择环境
+* **您的第一个环境**：如果您还没有环境，入门流程可以设置一个具有 [**Limited** 网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)的 **Default** 环境。请参阅 [Default 环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解入门流程在何种情况下会进行此设置
+* **会话使用哪个环境**：请参阅 [Default 环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解当您有多个环境时会话如何选择环境
 * **更改会话可以访问的内容或在启动时运行的内容**：请参阅[配置云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)
 * **无需任何配置即已安装的内容**：请参阅[已安装的工具](https://code.claude.com/docs/zh-CN/cloud-environments.md#installed-tools)
 
@@ -103,13 +103,9 @@ agent:
 claude --cloud "Fix the authentication bug in src/auth/login.ts"
 ```
 
-这会在 claude.ai 上创建新的云会话。云 VM 会在您当前分支克隆您当前目录的 GitHub 远程，而不是您的本地检出，因此如果您有本地提交，请先推送。有关 Claude Code 上传本地仓库而不是克隆的情况，请参阅 [发送没有 GitHub 的本地仓库](#send-local-repositories-without-github)。如果终端打印 `Branch <name> is not on GitHub`，请参阅 [Branch is not on GitHub](#branch-is-not-on-github)。
+这会在 claude.ai 上创建新的云会话。云 VM 会在您当前分支克隆您当前目录的 GitHub 远程，因此如果您有本地提交，请先推送。有关 Claude Code 上传本地仓库的情况，请参阅 [不通过 GitHub 发送本地仓库](#send-local-repositories-without-github)。如果终端打印 `Branch <name> is not on GitHub`，请参阅 [Branch is not on GitHub](#branch-is-not-on-github)。
 
-`--cloud` 一次只能与单个存储库配合使用。任务在云中运行，而您继续在本地工作。较旧的 `--remote` 拼写仍然可以作为 `--cloud` 的已弃用别名使用。
-
-> [!NOTE]
->
-> `--cloud` 创建云会话。`--remote-control` 无关：它让您能够从 claude.ai 或 Claude 应用监控和引导本地 CLI 会话。请参阅 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)。
+`--cloud` 一次只能与单个仓库配合使用。任务在云中运行，而您继续在本地工作。
 
 在 claude.ai 或 Claude 移动应用上打开会话以检查进度或直接交互。
 
@@ -131,7 +127,7 @@ claude --permission-mode plan
 claude --cloud "Execute the migration plan in docs/migration-plan.md"
 ```
 
-**并行运行任务**：每个 `--cloud` 命令创建自己的云会话，独立运行。您可以启动多个任务，它们都会在单独的会话中同时运行：
+**并行运行任务**：每个 `--cloud` 命令创建自己的云会话，独立运行：
 
 ```bash theme={null}
 claude --cloud "Fix the flaky test in auth.spec.ts"
@@ -141,9 +137,9 @@ claude --cloud "Refactor the logger to use structured output"
 
 当会话完成时，您可以从 claude.ai/code 创建 PR，或 [teleport](#from-cloud-to-terminal) 会话到您的终端以继续工作。
 
-#### 发送没有 GitHub 的本地仓库
+#### 不通过 GitHub 发送本地仓库
 
-当您从没有 git 远程的仓库运行 `claude --cloud` 时，或从未安装 Claude GitHub App 的 github.com 仓库运行时，Claude Code 会将您的本地仓库打包并直接上传到云端会话。即使您使用 `/web-setup` 连接了 GitHub，这也适用。
+当您在开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的情况下运行 `claude --cloud` 时，Claude Code 可以将您的本地仓库打包并上传用于云端会话。例如，它会上传没有 git 远程的仓库，或未安装 Claude GitHub App 的 github.com 仓库，即使您已使用 `/web-setup` 连接了 GitHub。
 
 对于完整克隆，该捆绑包包括您在所有分支上的仓库历史记录，加上对已跟踪文件的未提交更改。
 
@@ -166,7 +162,7 @@ CCR_FORCE_BUNDLE=1 claude --cloud "Run the test suite and fix any failures"
 * 在 macOS、Linux 和 WSL 上，当 Claude Code 无法遵循影响哪些属性规则适用于您的文件的 git 设置时，它会拒绝上传，例如在包含的配置文件中设置的 `core.attributesFile`。[拒绝消息](https://code.claude.com/docs/zh-CN/errors.md#the-repository-upload-cant-follow-a-git-setting) 命名该设置和修复
 * 从捆绑创建的会话只有在您的 [GitHub 连接](#github-authentication-options) 对该存储库具有推送访问权限时，才能推送回 GitHub 远程
 
-在 macOS、Linux 和 WSL 上，上传还需要 git 2.31 或更高版本以及受支持的检出布局，而在原生 Windows 上，Claude Code 上传时不进行这两项检查。当检出不满足这些要求时，Claude Code 不会启动会话。它会打印一条包含 `Not uploading this working tree:` 的错误，指明原因并说明需要更改的内容。以下是常见原因：
+在 macOS、Linux 和 WSL 上，上传还需要 git 2.31 或更高版本以及受支持的检出布局。当检出不满足这些要求时，Claude Code 不会启动会话。它会打印一条包含 `Not uploading this working tree:` 的错误，指明原因并说明需要更改的内容。以下是常见原因：
 
 * **较旧的 git**：已安装的 git 早于 2.31。请更新 git，然后重试。
 * **上传不支持的检出布局**：您在子模块内启动、在使用 `git clone --separate-git-dir`、`--shared` 或 `--reference` 创建的克隆中启动、在设置了 `core.worktree` 的检出中启动，或在以 reftable 格式保存 refs 的仓库中启动。请改为从使用普通 `git clone` 创建的克隆的主检出启动。
@@ -253,7 +249,7 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 ### 云端会话中的权限模式
 
-无论是在创建任务时还是在会话运行期间，您都可以从[模式下拉菜单](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)为云端会话选择[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。
+在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)之外，无论是在创建会话时还是在会话运行期间，您都可以从[模式下拉菜单](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)为云端会话选择[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。
 
 在以下任一情况下，Claude Code 会以会话原先所处的权限模式恢复该会话：
 

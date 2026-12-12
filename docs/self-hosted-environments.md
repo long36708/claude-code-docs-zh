@@ -48,7 +48,7 @@ agent:
 
 在规划推出之前检查这些：
 
-* **计划**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在[**云环境**管理页面](https://claude.ai/admin-settings/cloud-environments)上打开**允许自托管环境**，这需要为组织启用 [cloud sessions](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
+* **计划**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments**，这需要为组织启用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 * **零数据保留和 HIPAA**：对于启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织不可用。
 * **模型推理**：会话使用 Anthropic API，除非您将 runner 配置为[将模型请求发送到 Amazon Bedrock 或 Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。在这两种情况下，会话内容都会发送给 Anthropic。在以这种方式配置的 runner 上，来自 claude.ai 的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)和组织策略不会作用于会话。
 * **使用入口**：从 [claude.ai/code](https://claude.ai/code)、移动和桌面应用、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)以及终端启动的会话，带有 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 或 [`--environment` 调度](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing#run-the-test-loop)，可以在自托管环境中运行。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以在其中运行，但 Claude 还不能在这些会话中使用[访问包](https://claude.com/docs/claude-tag/concepts/glossary#access-bundle)。[Claude Security](https://code.claude.com/docs/zh-CN/claude-security.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会话还不能路由到它们。对这两个使用入口的支持将单独跟进。
@@ -70,7 +70,7 @@ agent:
 
 ## 环境、运行器和会话
 
-环境在 claude.ai 管理员设置中的**云环境**页面上管理；运行器是您在自己的基础设施上启动和管理的进程。
+环境在 claude.ai 管理员设置中的 **Cloud environments** 页面上管理；运行器是您在自己的基础设施上启动和管理的进程。
 
 ### 关键概念
 

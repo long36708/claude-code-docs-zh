@@ -30,7 +30,7 @@ agent:
 | :- | :- |
 | 仅加载你接触的代码的约定，而不是一个根文件覆盖每个子系统 | 按目录的 [CLAUDE.md 文件](#layer-claude-md-files-by-directory) |
 | 排除你从不处理的包的 CLAUDE.md 文件 | [`claudeMdExcludes`](#exclude-irrelevant-claude-md-files) |
-| 阻止 Claude 打开构建输出、生成的代码和供应商依赖 | `permissions.deny` 中的 [`Read` 拒绝规则](#block-reads-of-generated-and-vendored-code) |
+| 阻止 Claude 打开构建输出、生成的代码和 vendored 依赖 | `permissions.deny` 中的 [`Read` 拒绝规则](#block-reads-of-generated-and-vendored-code) |
 | 通过语言服务器而不是扫描文件来查找符号的定义或调用者 | [代码智能插件](#reduce-file-reads-with-code-intelligence) |
 | 当 Claude 创建 worktree 时仅检出任务需要的目录 | [`worktree.sparsePaths`](#check-out-only-the-directories-you-need) |
 | 从同一会话中读取和编辑同级包或另一个存储库 | [`--add-dir`](#grant-access-across-packages-or-repositories) 或 `additionalDirectories` |
@@ -129,7 +129,7 @@ Never edit a migration after it has merged. Add a new migration instead.
 
 当您从仓库根目录启动 Claude 时，每个子目录的 CLAUDE.md 都可能在会话期间[按需加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)。`claudeMdExcludes` 设置按路径或 glob 模式跳过特定文件，以便它们永远不会加载。
 
-对你从不处理的目录使用此功能，例如其他团队的包、遗留代码或供应商子树。排除列表是静态的，不是按任务的开关。要今天专注于一个包，明天专注于另一个包，[从该包的目录启动 Claude](#choose-where-to-start-claude) 而不是编辑排除。
+对你从不处理的目录使用此功能，例如其他团队的包、遗留代码或 vendored 子树。排除列表是静态的，不是按任务的开关。要今天专注于一个包，明天专注于另一个包，[从该包的目录启动 Claude](#choose-where-to-start-claude) 而不是编辑排除。
 
 如果你只想为自己排除这些，将设置放在 `.claude/settings.local.json` 中。Claude Code 在保存设置时会将该文件添加到你的全局 gitignore。由于你在这里手动创建它，请将其添加到你的 gitignore。模式使用 glob 语法与绝对文件路径匹配，所以以相对样式模式开头的 `**/` 以在树中的任何地方匹配。下面的示例排除其他团队拥有的包：
 
@@ -157,11 +157,11 @@ Never edit a migration after it has merged. Add a new migration instead.
 
 指令只是最终进入 Claude 上下文的一部分。文件读取是另一个随着代码库增长而增加的成本。下面的设置阻止读取不相关的路径，并用语言服务器查找替换详尽的文件扫描。
 
-### 阻止读取生成的和供应商代码
+### 阻止读取生成的和 vendored 代码
 
 Claude 的内容搜索默认尊重 `.gitignore`，所以已列在其中的路径，例如 `node_modules/`、`dist/` 和 `build/`，会保持在搜索结果之外。
 
-对于已检入的路径，例如供应商 SDK 或提交的生成代码，在 `permissions.deny` 中添加 `Read` 拒绝规则以阻止 Claude 打开这些文件。
+对于已检入的路径，例如 vendored SDK 或提交的生成代码，在 `permissions.deny` 中添加 `Read` 拒绝规则以阻止 Claude 打开这些文件。
 
 拒绝规则可以覆盖在存储库中工作的每个人、仅你自己或机器上的每个会话，具体取决于你将它们放在哪个设置文件中：
 
@@ -171,7 +171,7 @@ Claude 的内容搜索默认尊重 `.gitignore`，所以已列在其中的路径
   相对模式（如示例中的 `Read(./**/vendor/**/*)`）仍然[锚定在会话的当前工作目录](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)而不是仓库根目录。如果您从子目录启动会话，请在此文件中将规则写为 `//` 绝对路径，例如 `Read(//absolute/path/to/repo/**/vendor/**/*)`。
 * **每个人，在每个会话中强制执行**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置规则，用户和项目设置无法覆盖。
 
-下面的示例阻止构建工件和供应商 SDK。其目录模式以 `/**/*` 而不是 `/**` 结尾，以便每个规则覆盖目录内的所有内容，但不覆盖目录本身。Claude 仍然可以列出这些目录或进入它们，例如使用 `ls dist` 或 `cd build`。
+下面的示例阻止构建工件和 vendored SDK。其目录模式以 `/**/*` 而不是 `/**` 结尾，以便每个规则覆盖目录内的所有内容，但不覆盖目录本身。Claude 仍然可以列出这些目录或进入它们，例如使用 `ls dist` 或 `cd build`。
 
 ```json .claude/settings.json theme={null}
 {

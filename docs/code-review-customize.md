@@ -251,4 +251,5 @@ Code Review 将以下设置视为保护：
 * [在 Pull Request 上阅读和请求审查](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)：每个严重程度级别的含义以及发现的呈现方式
 * [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)：由 Owner 设置的审查级别和审查运行时机
 * [使用 `/code-review` 在本地审查](https://code.claude.com/docs/zh-CN/code-review-local)：`/code-review` 命令、其参数和 effort 级别
+* [使用 `/eval-builder` 衡量审查](https://code.claude.com/docs/zh-CN/eval-builder)：基于您过去的 bug 为本地 `/code-review` 命令评分，并在更改根目录 `REVIEW.md` 后比较评分
 * [记忆](https://code.claude.com/docs/zh-CN/memory.md)：`CLAUDE.md` 文件在 Claude Code 中的工作方式

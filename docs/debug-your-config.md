@@ -45,7 +45,7 @@ agent:
 
 > [!NOTE]
 >
-> CLAUDE.md 和权限解决的是不同的问题。CLAUDE.md 告诉 Claude 您的项目如何运作，以便其做出良好的决策。[权限](https://code.claude.com/docs/zh-CN/permissions.md)和 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 则无论 Claude 做出何种决定都会强制执行限制。请将 CLAUDE.md 用于"我们这里是这样做的"这类内容。对于安全边界以及任何绝不能发生的事情，即您需要的是保证而非指导的情况，请使用权限或 hook。
+> CLAUDE.md 和权限解决的是不同的问题。CLAUDE.md 告诉 Claude 您的项目如何运作，以便其做出良好的决策。如需阻止某项操作，请使用[权限](https://code.claude.com/docs/zh-CN/permissions.md)或 [hook](https://code.claude.com/docs/zh-CN/hooks.md)。Bash 或 PowerShell 权限规则可能会漏掉以其他方式编写的同一命令，因此它[并不是安全边界](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)。
 
 ## 检查已解析的设置
 
@@ -181,7 +181,7 @@ agent:
 | 添加的项目 MCP 服务器没有出现 | 一次性批准提示被关闭 | 项目范围的服务器需要批准。运行 `claude mcp reset-project-choices`，重启 Claude Code，然后批准该服务器。 |
 | MCP 服务器从某些目录启动失败 | `command` 或 `args` 使用相对文件路径 | 对本地脚本使用绝对路径。你的 `PATH` 上的可执行文件如 `npx` 或 `uvx` 可以按原样工作。 |
 | MCP 服务器启动时没有预期的环境变量 | 服务器的配置条目没有设置它们，它们不在 Claude Code 传递给 stdio 服务器的环境中：它自己的环境，减去[它从子进程中剥离的变量](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration) | 在服务器的 `.mcp.json` 条目内设置每个服务器的 `env`，这不依赖于启动环境或工作区信任。 |
-| `Bash(rm *)` 拒绝规则不阻止 `/bin/rm` 或 `find -delete` | Bash 规则匹配字面命令字符串，而不是底层可执行文件；请参阅[Bash 规则不匹配的内容](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits) | 使用[PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks-guide.md)或[sandbox](https://code.claude.com/docs/zh-CN/sandboxing.md)来获得硬保证。 |
+| `Bash(rm *)` 拒绝规则不阻止 `/bin/rm` 或 `find -delete` | Bash 规则匹配字面命令字符串，而不是底层可执行文件；请参阅[Bash 规则不匹配的内容](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits) | 使用[PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks-guide.md)。 |
 
 ## 相关资源
 

@@ -22,7 +22,7 @@ agent:
 
 给每个测试文件一个以 `.test.ts` 结尾的名称，例如 `first-mod.test.ts`，并将其保存在插件目录中的任何位置。每个测试文件至少需要一个 `test()`，否则运行会失败并显示 `declares no test(): nothing ran`。测试文件可以导入您的 mod 自己的文件和兄弟 `.ts` 帮助程序，因此您可以对纯函数（例如游戏的规则）进行单元测试，而无需使用工具包。
 
-此测试触发两个工具调用，从 [Create a mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 运行 `/tally` 命令，并检查回复是否计算了两者。其第一行是一个 [stub](#stub-what-claude-code-would-answer)，它代替 Claude Code 回答工具调用。将其保存为 `first-mod/tests/first-mod.test.ts`：
+此测试触发两个工具调用，从 [创建一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 运行 `/tally` 命令，并检查回复是否计算了两者。其第一行是一个 [stub](#stub-what-claude-code-would-answer)，它代替 Claude Code 回答工具调用。将其保存为 `first-mod/tests/first-mod.test.ts`：
 
 ```typescript first-mod/tests/first-mod.test.ts theme={null}
 import { expect, test } from 'claude-code/testing'
@@ -69,7 +69,7 @@ Ran 1 test across 1 file. [0.19s]
 * **`$`**：测试自己的 `$`，它代替 Claude Code。它不是 hook 接收的 [mods API](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-methods)。它的每个方法都会触发同名事件，通过您的 mod 的 hooks 发送它，并解析为结果：`$.tool.call({ tool: 'Bash', command: 'ls' })` 触发 `tool.call`。`$.command.run`、`$.prompt.submit`、`$.session.start` 和 `$.turn.complete` 的工作方式相同，`$.classic.Stop` 和其他 `$.classic` 方法触发 [settings hook 事件](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#hook-the-settings-hook-events)。测试无法直接触发 mods API 调用，例如 `ui.close`。通过您的 mod 触发它，例如按下关闭窗格的按钮。
 * **`on`**：调用它来注册 stubs，这些是代替 Claude Code 回答的 hooks。为 mods API 调用命名 stub 时不要使用 `$.`，因此注册为 `store.get` 的 stub 会回答您的 mod 的 `$.store.get`。当您的 mod 调用 [`$.model.complete`](https://code.claude.com/docs/zh-CN/plugins/mods/api#call-a-model) 或 [`$.store.get`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#keep-state) 时，stub 会提供答案。
 
-此示例 stubs 一个模型调用。hook 属于一个名为 `grader` 的 mod，处理一个 `/grade` 命令，该命令将句子发送到模型并报告回复是否以 `PASS` 开头。该文件仅包含被测试的 hook，因此 mod 还需要 `plugin.json` 和 `hooks.json`，如 [Create a mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself) 中所示。要在会话中输入 `/grade`，mod 还必须 [注册命令](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#add-a-command)：
+此示例 stubs 一个模型调用。hook 属于一个名为 `grader` 的 mod，处理一个 `/grade` 命令，该命令将句子发送到模型并报告回复是否以 `PASS` 开头。该文件仅包含被测试的 hook，因此 mod 还需要 `plugin.json` 和 `hooks.json`，如 [创建一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself) 中所示。要在会话中输入 `/grade`，mod 还必须 [注册命令](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#add-a-command)：
 
 ```javascript grader/hooks/register.js theme={null}
 export function register(on) {
@@ -286,7 +286,7 @@ test('the countdown ends with a toast', async ($, on) => {
 
 ## 测试绘图
 
-测试可以绘制您的 mod 的[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)之一，然后按下、输入和查找它绘制的元素。`$.ui.mount` 通过您的 mod 的 `ui.render` hook 绘制该位置，并返回一个句柄，其中上述每种操作各有一个对应的方法。要在一个测试中覆盖多个应用，请将 `surface` 设置为要绘制的应用。此测试打开来自 [Build a pane with tabs](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-pane-with-tabs) 的窗格，切换选项卡，按下按钮，并检查终端和桌面应用中的计数：
+测试可以绘制您的 mod 的[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)之一，然后按下、输入和查找它绘制的元素。`$.ui.mount` 通过您的 mod 的 `ui.render` hook 绘制该位置，并返回一个句柄，其中上述每种操作各有一个对应的方法。要在一个测试中覆盖多个应用，请将 `surface` 设置为要绘制的应用。此测试打开来自 [构建带有选项卡的窗格](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-pane-with-tabs) 的窗格，切换选项卡，按下按钮，并检查终端和桌面应用中的计数：
 
 ```typescript hello-tabs/tests/hello-tabs.test.ts theme={null}
 import { expect, test } from 'claude-code/testing'
@@ -354,7 +354,7 @@ test('the second tab counts presses and saves the count', async ($, on) => {
 
 每个测试都以每个 `$.state` 值在其默认值开始，这是 `/clear` 留下它们的方式。要测试您的 mod 接下来做什么，跳过 `session.start`，使用 `source: 'clear'` 触发 `classic.SessionStart`，并检查您的 mod 绘制的内容。
 
-此测试检查来自 [Load a saved value again after `/clear`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#load-a-saved-value-again-after-clear) 的模块。将其添加到来自 [Test a drawing](#test-a-drawing) 的文件中，其中定义了 `PANE`。该文件的第一个测试期望按钮保存计数，如 [Save from more than one session](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#save-from-more-than-one-session) 中的按钮所做的那样：
+此测试检查来自 [在 `/clear` 后再次加载保存的值](https://code.claude.com/docs/zh-CN/plugins/mods/interface#load-a-saved-value-again-after-clear) 的模块。将其添加到来自 [测试绘图](#test-a-drawing) 的文件中，其中定义了 `PANE`。该文件的第一个测试期望按钮保存计数，如 [从多个会话保存](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#save-from-more-than-one-session) 中的按钮所做的那样：
 
 ```typescript hello-tabs/tests/hello-tabs.test.ts theme={null}
 test('the saved count comes back after /clear', async ($, on) => {
@@ -438,5 +438,5 @@ test('admits a mod that starts no process', { plugins: [reader] }, async ($, on)
 
 ## 后续步骤
 
-* [Troubleshoot a mod](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：找出为什么 mod 在会话中不做任何事情
+* [排查 mod 问题](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：找出为什么 mod 在会话中不做任何事情
 * [适用于您版本的类型定义](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)：每个事件的输入和结果，用于编写 stubs

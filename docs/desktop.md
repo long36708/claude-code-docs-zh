@@ -90,7 +90,7 @@ Claude 回复后，Code 选项卡可能会在空的输入框中以灰色文本�
 
 ### 选择权限模式
 
-权限模式控制 Claude 在会话期间的自主程度：它是否在编辑文件、运行命令或两者之前询问。您可以随时使用输入框下方一行中的模式选择器切换权限模式。要自己批准每项更改，请切换到 Manual。
+权限模式控制 Claude 是否在编辑文件、运行命令或两者之前询问。使用输入框下方一行中的模式选择器切换权限模式。要自己批准每项更改，请切换到 Manual。
 
 要为新的本地会话设置默认权限模式，请将 `permissions.defaultMode` 添加到您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)。您在本地会话中选择的模式会按文件夹被记住，并优先于项目 `.claude/` 设置中的 `defaultMode`。新的本地会话仍可能以 `~/.claude/settings.json` 或托管设置中的 `defaultMode` 启动，因此请在发送第一条消息之前检查选择器。如果您选择 Plan，它仅适用于当前会话。
 
@@ -663,7 +663,7 @@ Dispatch 已停用。要从手机发送工作，请参阅[移动端 Claude Code]
 
 ## 扩展 Claude Code
 
-连接外部服务、添加可重用工作流、自定义 Claude 的行为并配置预览服务器。要在一个地方管理连接器、skill 和插件，请点击侧边栏中的**自定义**或 **Plugins**。桌面应用中的 [Cowork](https://claude.com/product/cowork) 从此配置获取其 skill、插件和连接器，该配置通过您的 claude.ai 账户同步，而不是从 CLI 的 `~/.claude` 目录获取。
+连接外部服务、添加可重用工作流、自定义 Claude 的行为并配置预览服务器。要在一个地方管理连接器、skill 和插件，请点击侧边栏中的 **Customize** 或 **Plugins**。桌面应用中的 [Cowork](https://claude.com/product/cowork) 从此配置获取其 skill、插件和连接器，该配置通过您的 claude.ai 账户同步，而不是从 CLI 的 `~/.claude` 目录获取。
 
 要了解为您的 claude.ai 账户启用的 skill 和插件还会在哪些其他位置加载，请参阅[从 claude.ai 同步的 Skills](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。
 
@@ -684,7 +684,7 @@ Dispatch 已停用。要从手机发送工作，请参阅[移动端 Claude Code]
 > * **WSL 会话中 Connectors 显示为灰色**：请参阅[如果终端或连接器不可用](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)
 > * **云端会话**：请参阅[连接器如何接入 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)
 
-连接后，Claude 可以读取您的日历、发送消息、创建问题并直接与您的工具交互。您可以询问 Claude 在您的会话中配置了哪些连接器。要管理或断开连接器，请点击侧边栏中的**自定义**或 **Plugins**，然后打开 **Connectors** 选项卡。如果看不到 **Connectors** 选项卡，请在 **Your plugins** 部分中查找您的连接器。
+连接后，Claude 可以读取您的日历、发送消息、创建 issue 并直接与您的工具交互。您可以询问 Claude 在您的会话中配置了哪些连接器。要管理或断开连接器，请点击侧边栏中的 **Customize** 或 **Plugins**，然后打开 **Connectors** 选项卡。如果看不到 **Connectors** 选项卡，请在 **Your plugins** 部分中查找您的连接器。
 
 对于连接器目录中未列出的集成，请[手动添加 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#installing-mcp-servers)。您也可以[创建自定义连接器](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)。
 
@@ -694,7 +694,7 @@ Dispatch 已停用。要从手机发送工作，请参阅[移动端 Claude Code]
 
 本地会话从 `~/.claude/skills/` 加载你的个人 skills。[SSH](#ssh-sessions) 会话从远程主机的主目录读取 `~/.claude/skills/`，而不是从你的机器。
 
-本地和云会话也加载为你的 claude.ai 账户启用的 skills，除非你的组织设置了 [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags)。云会话改为加载它们，而不是 `~/.claude/skills/`，如[Cowork 和云会话中的 Skills](https://code.claude.com/docs/zh-CN/skills.md#skills-in-cowork-and-cloud-sessions)所述。
+本地和云会话也加载为你的 claude.ai 账户启用的 skills；但当你的组织设置了 [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) 时，本地会话除外。云会话改为加载它们，而不是 `~/.claude/skills/`，如[Cowork 和云会话中的 Skills](https://code.claude.com/docs/zh-CN/skills.md#skills-in-cowork-and-cloud-sessions)所述。
 
 ### 安装插件
 
@@ -705,7 +705,7 @@ Dispatch 已停用。要从手机发送工作，请参阅[移动端 Claude Code]
 * **Add plugins**：选择它
 * **Plugins**：选择它，然后选择 **Browse plugins**。如果没有该选项，请选择 **Manage plugins**。
 
-当 **+** 菜单显示 **Plugins** 时，要启用、禁用或卸载插件，请选择 **Plugins > Manage plugins**。在本地会话中，您也可以点击侧边栏中的**自定义**或 **Plugins**。
+当 **+** 菜单显示 **Plugins** 时，要启用、禁用或卸载插件，请选择 **Plugins > Manage plugins**。在本地会话中，您也可以点击侧边栏中的 **Customize** 或 **Plugins**。
 
 您可以将插件限定到您的用户账户、特定项目或仅本地。如果您的组织集中管理插件，这些插件在本地会话中的可用方式与在 CLI 中相同，但桌面应用[根据 `disableSideloadFlags` 扣留的插件](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags)除外。
 
@@ -1839,7 +1839,7 @@ Desktop 不会将您的 `~/.claude/skills/` 文件夹，或 `~/.claude/settings.
 2. 尝试一个新 hook 会阻止或更改的无害操作，以及一个它不会干预的操作
 3. 检查两个结果，并检查该文件是否存在
 
-测试通过后，撤销对脚本的更改并删除该文件。如果新 hook 没有起作用，请重新检查前两步中的变量、权限和程序。关于其他原因，请参阅 [Hook not firing](https://code.claude.com/docs/zh-CN/hooks-guide.md#hook-not-firing)。
+测试通过后，撤销对脚本的更改并删除该文件。如果新 hook 没有起作用，请重新检查前两步中的变量、权限和程序。关于其他原因，请参阅 [Hook 未触发](https://code.claude.com/docs/zh-CN/hooks-guide.md#hook-not-firing)。
 
 如果您之后开始下发服务器托管设置或针对 Claude Code 的 MDM 策略，请重新执行上一步并再次测试该 hook。
 
@@ -2308,7 +2308,7 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 
 | 键 | 描述 |
 | - | - |
-| `permissions.disableBypassPermissionsMode` | 设置为 `"disable"` 以防止用户启用绕过权限模式。 |
+| `permissions.disableBypassPermissionsMode` | 设置为 `"disable"` 以防止用户启用 Bypass permissions 模式。 |
 | `disableAutoMode` | 设置为 `"disable"` 以从模式选择器中删除 [Auto](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 模式。也在 `permissions` 下接受。 |
 | `autoMode` | 自定义自动模式分类器在您的组织中信任和阻止的内容。请参阅[配置自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)。 |
 | `model` | 设置[新本地会话的起始模型 ID](#set-the-model-that-new-sessions-start-on) |
@@ -2420,7 +2420,7 @@ Claude Desktop v3.1623.0 或更高版本会同时从[服务器管理的设置](h
 | `respectGitignore` | `@` 文件选择器构建自己的文件列表，不读取此键 |
 | `respondToBashCommands` | 无论值如何，Claude 都会响应用户使用 `!` 运行的命令的输出 |
 | `showClearContextOnPlanAccept` | 用户在批准计划时没有清除上下文的选项 |
-| `skipDangerousModePermissionPrompt` | Code 选项卡对[绕过权限模式](#choose-a-permission-mode)有自己的确认，此键不会跳过该确认 |
+| `skipDangerousModePermissionPrompt` | Code 选项卡对 [Bypass permissions 模式](#choose-a-permission-mode)有自己的确认，此键不会跳过该确认 |
 | `verbose`, `viewMode` | 每个用户在[会话菜单中的 **Transcript view**](#switch-view-modes) 下选择视图 |
 | `worktree.baseRef`, `worktree.sparsePaths`, `worktree.symlinkDirectories` | 不用于 Code 选项卡为会话创建的 worktree |
 
@@ -2611,7 +2611,7 @@ Desktop 继续相同的会话而不是副本，所以之后在终端中 `claude 
 | `--model sonnet` | 输入框下方一行中的模型选择器 |
 | `--resume`, `--continue` | 点击侧边栏中的会话，或在输入框中输入 `/resume` 来选择您从 CLI 启动的会话 |
 | `--permission-mode` | 输入框下方一行中的模式选择器 |
-| `--dangerously-skip-permissions` | 绕过权限模式。在 Pro、Max 和 Ultra 套餐上，在 **设置 > Code** 或 **设置 > Claude Code** 中启用"允许绕过权限模式"；在 Team 和 Enterprise 套餐上，由组织策略控制 |
+| `--dangerously-skip-permissions` | Bypass permissions 模式。在 Pro、Max 和 Ultra 套餐上，在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"；在 Team 和 Enterprise 套餐上，由组织策略控制 |
 | `--add-dir` | 在本地和 SSH 会话中[向会话添加文件夹](#add-folders-to-a-session)，或在云端会话中选择[多个仓库](#run-long-running-tasks-in-the-cloud) |
 | `--agent` | 在新的本地会话中，输入 `@` 并选择一个[用户级子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-the-subagent-scope)，以使用该子代理的系统提示词和工具限制运行整个会话。会话使用模型选择器中的模型运行。 |
 | `--allowedTools`, `--disallowedTools` | 无每个会话的等效项。[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中的权限规则仍然适用。 |
@@ -2646,7 +2646,7 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 
 | 功能 | CLI | Desktop |
 | - | - | - |
-| 权限模式 | 所有模式，包括 `dontAsk` | Manual、Accept edits、Plan 和 Auto。在 Team 和 Enterprise 套餐上，绕过权限也可能出现。要在这些套餐上将其保持关闭，请在[托管设置](#managed-settings)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"`。在 Pro、Max 和 Ultra 套餐上，通过设置开关启用它 |
+| 权限模式 | 所有模式，包括 `dontAsk` | Manual、Accept edits、Plan 和 Auto。在 Team 和 Enterprise 套餐上，Bypass permissions 也可能出现。要在这些套餐上将其保持关闭，请在[托管设置](#managed-settings)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"`。在 Pro、Max 和 Ultra 套餐上，通过设置开关启用它 |
 | [第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md) | Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry | 默认使用 Anthropic 的 API。对于网关路由，请参阅[将桌面应用连接到网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。要在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或自托管 LLM 网关上运行 Code 选项卡，请参阅 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)。 |
 | [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | `claude mcp add` 命令或 `.mcp.json` 文件 | 本地和 SSH 会话的连接器 UI，或[共享配置文件](#shared-configuration) |
 | [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) | `/plugin` 命令 | 插件管理器 UI |
@@ -2670,7 +2670,7 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 * **Code Mode**：Desktop 会话启动时不包含实验性的 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md)，即使您在设置中启用了它。要使用它，请在终端中运行 CLI。
 * **Terminal-dialog 命令**：在终端中打开交互式面板的内置命令，其行为在 Code 选项卡中有所不同。直接编辑[设置文件](https://code.claude.com/docs/zh-CN/settings.md)来管理权限规则和配置，或从独立 CLI 运行命令。
   * 没有参数形式的命令，例如 `/permissions`，会回复 `isn't available in this environment`。
-  * `/config` 打开 **设置 > Code** 或 **设置 > Claude Code**。
+  * `/config` 打开 **Settings > Code** 或 **Settings > Claude Code**。
 
 ## 故障排除
 

@@ -191,7 +191,7 @@ Claude Code 读取这些响应头来检测停滞的流、决定是否以及何�
 
 ## 系统提示归属块
 
-Claude Code 在系统提示前面加上一个短的归属块，其中包含客户端版本和从对话派生的指纹。`api.anthropic.com` 端点在处理前删除该块，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示的一部分接收。
+Claude Code 在系统提示词前面加上一个短的归属块，其中包含客户端名称和版本以及从对话派生的指纹。`api.anthropic.com` 端点在该块未经修改地作为第一个系统块到达时，会在处理前将其删除，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示词的一部分接收。
 
 该删除是位置相关的，因此只有在网关原样转发 `system` 数组时才有效。要在不丢失其他系统内容的情况下将该块排除在提示词之外，请执行以下操作：
 
@@ -314,6 +314,12 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 
 如果 [API 已停止接受来自某个组织的此类请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)，它会返回一个 `error.details.error_code` 为 `auto_mode_gateway_check_retired` 的 `400`。随后 Claude Code 会请开发者批准该操作。如果您的网关会重写错误，请保留 `400` 状态，并在 `error.details.error_code` 或错误消息中保留 `auto_mode_gateway_check_retired`。
 
+### `metadata.user_id` 中的 `cc_entrypoint`
+
+Claude Code 可能会在通过网关发送的请求中，向 `metadata.user_id` 中的 JSON 字符串添加 `cc_entrypoint` 键。其值为[系统提示词归属块](#system-prompt-attribution-block)中的客户端名称，例如 `cli` 或 `sdk-ts`。不带该键的请求也会成功。若要将该名称传递给上游，请原封不动地转发 `metadata.user_id`。需要 Claude Code v2.1.346 或更高版本。
+
+当 Claude Code 以 `CLAUDE_CODE_ATTRIBUTION_HEADER=0` 运行时，它会同时省略该键和归属块。
+
 ### 禁用预发布功能
 
 当您的网关或其上游拒绝预发布的 `anthropic-beta` 值或与之配对的请求体字段，并且您无法同时转发两个部分时，请让开发者设置 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。设置该变量后，Claude Code 将停止发送预发布功能以及与之配对的 `anthropic-beta` 值，包括：
@@ -361,7 +367,7 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 
 ### 请求和响应
 
-请求是 `GET /v1/models?limit=1000`，超时为 3 秒，任何重定向都被视为失败，因此凭证不会泄露到重定向目标。响应缓慢或重定向 `/v1/models` 的 gateway，即使是 `http` 到 `https`，也会无声地失败发现；在配置的基础 URL 处直接提供端点。
+请求是 `GET /v1/models?limit=1000`，默认超时为 3 秒，任何重定向都被视为失败，因此凭证不会泄露到重定向目标。响应慢于超时时间或重定向 `/v1/models` 的 gateway，即使是 `http` 到 `https`，也会使发现静默失败；在配置的基础 URL 处直接提供端点。
 
 要给缓慢的 gateway 更长的时间，请设置 [`CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables)。该变量需要 Claude Code v2.1.269 或更高版本。
 

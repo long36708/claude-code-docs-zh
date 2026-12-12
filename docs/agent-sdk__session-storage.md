@@ -236,7 +236,7 @@ for await (const message of query({
   }
 }
 
-// Later, possibly on a different host:
+// 稍后，可能在另一台主机上：
 for await (const message of query({
   prompt: "Continue where we left off",
   options: { sessionStore: store, resume: "previous-session-id" },
@@ -249,7 +249,9 @@ for await (const message of query({
 
 两个 SDK 都附带一个一致性套件，该套件断言 `append`、`load` 和可选方法必须满足的行为契约。当未实现这些方法时，可选方法的测试会自动跳过。
 
-在 TypeScript 中，从示例目录将 [`shared/conformance.ts`](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/examples/session-stores/shared/conformance.ts) 复制到您的测试套件中。在 Python 中，该套件在包中提供。要使用 pytest 运行它（pytest 不是 SDK 依赖项），请先安装 pytest：
+要运行 TypeScript 套件，请从 `@anthropic-ai/claude-agent-sdk/testing` 导入 `runSessionStoreConformance` 函数。在测试文件中以 `runSessionStoreConformance(() => new MyStore(), { test })` 的形式调用它。第一个参数返回一个空存储，`test` 函数来自您的测试运行器。需要 Agent SDK v0.3.345 或更高版本。
+
+要使用 pytest 运行 Python 套件，请先安装 pytest：
 
 ```bash theme={null}
 pip install pytest

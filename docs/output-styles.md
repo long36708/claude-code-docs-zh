@@ -44,7 +44,7 @@ Claude Code 从[**默认**](#default)样式开始，这是其完成软件工程�
 
 ### 默认
 
-默认意味着未选择任何输出样式。Claude Code 不添加样式指令，Claude 从 Claude Code 的标准系统提示工作，该提示是为软件工程任务编写的。
+默认意味着未选择任何输出样式。Claude Code 不添加样式指令，Claude 从 Claude Code 的标准系统提示词工作，该提示词是为软件工程任务编写的。
 
 `default` 出现在 `/output-style` 列表中与其他样式一起，所以你[以相同的方式选择它](#change-your-output-style)。
 
@@ -186,8 +186,8 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 | Claude 了解你的项目的约定、命令和结构 | [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) | 它保存了 Claude 应该了解的关于代码库的内容，无论你选择哪种样式，它都保持加载状态 |
 | 针对一种任务的指令，例如发布清单或审查程序 | 一个 [skill](https://code.claude.com/docs/zh-CN/skills.md) | Claude 仅在你调用它或任务匹配时加载它，所以它不会影响无关的响应 |
 | 每次都无一例外地发生的事情，例如每次编辑后的格式化或阻止命令 | 一个 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) | Claude Code 在生命周期事件中自己运行 hook，所以它不依赖于 Claude 遵循指令 |
-| 一个具有自己的指令、模型和工具的助手，用于专注任务 | 一个 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) | 它在具有自己的系统提示的单独上下文中运行，并将摘要返回到你的对话 |
-| 你启动 Claude Code 时传递的对 Claude 指令的补充 | [`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags) | 它附加到系统提示而不删除任何内容 |
+| 一个具有自己的指令、模型和工具的助手，用于专注任务 | 一个 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) | 它在具有自己的系统提示词的单独上下文中运行，并将摘要返回到你的对话 |
+| 你启动 Claude Code 时传递的对 Claude 指令的补充 | [`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags) | 它附加到系统提示词而不删除任何内容 |
 
 这些功能可以组合使用。例如，你可以使用 CLAUDE.md 来说明 Claude 应该了解的内容，使用输出样式来说明它如何响应，以及使用 hook 来保证任何必须保证的事情。[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md) 比较了其余的扩展功能。
 
@@ -207,6 +207,6 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 ## 相关资源
 
 * [Settings](https://code.claude.com/docs/zh-CN/settings.md)：`outputStyle` 字段所在的位置以及设置优先级的工作原理
-* [Permission modes](https://code.claude.com/docs/zh-CN/permission-modes.md)：Proactive 样式与自动模式的比较方式
+* [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)：Proactive 样式与自动模式的比较方式
 * [Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)：打包和分发输出样式以及 skills、hooks 和 agents
-* [Debug your configuration](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么输出样式没有生效
+* [调试你的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么输出样式没有生效

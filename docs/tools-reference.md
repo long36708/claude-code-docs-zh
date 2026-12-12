@@ -16,13 +16,13 @@ agent:
 
 Claude Code 可以访问一组内置工具，帮助它理解和修改您的代码库。工具名称是您在[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[子代理工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md)和[hook 匹配器](https://code.claude.com/docs/zh-CN/hooks.md)中使用的确切字符串。
 
-要控制 Claude 可以使用哪些工具以及何时首先询问，请在您的设置、[hooks](https://code.claude.com/docs/zh-CN/hooks.md) 或[子代理的工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)中配置[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)。有关接受工具名称的每个位置，请参阅[使用权限规则和 hooks 配置工具](#configure-tools-with-permission-rules-and-hooks)。
+要控制 Claude 可以使用哪些工具以及何时首先询问，请配置您设置中的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[hooks](https://code.claude.com/docs/zh-CN/hooks.md) 或[子代理的工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)。有关接受工具名称的每个位置，请参阅[使用权限规则和 hooks 配置工具](#configure-tools-with-permission-rules-and-hooks)。
 
 要添加自定义工具，请连接一个 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)。要使用可重用的基于提示的工作流扩展 Claude，请编写一个[skill](https://code.claude.com/docs/zh-CN/skills.md)，它通过现有的 `Skill` 工具运行，而不是添加新的工具条目。
 
 > [!NOTE]
 >
-> 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器决定大多数权限提示，而不是您。`Permission required` 列显示工具是否在[手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中为工作目录内的路径提示。标记为"否"的文件访问工具，包括 `Read`、`Grep` 和 `Glob`，仍然会为[工作目录和其他目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的路径提示，但 Claude Code 自身需要的文件除外。
+> 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器决定大多数权限提示，而不是您。`需要权限` 列显示工具是否在[手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中为工作目录内的路径提示。标记为"否"的文件访问工具，包括 `Read`、`Grep` 和 `Glob`，仍然会为[工作目录和其他目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的路径提示，但 Claude Code 自身需要的文件除外。
 >
 > `Bash` 标记为"是"，但运行内置的[只读命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)而不提示。
 
@@ -176,7 +176,7 @@ Bash 工具在单独的进程中运行每个命令。
 两个[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)控制 Claude 获得的内容，用于在前台运行的命令：
 
 * `BASH_DEFAULT_TIMEOUT_MS` — 当 Claude 不传递超时时的默认值；开箱即用为两分钟
-* `BASH_MAX_TIMEOUT_MS` — 使用默认值，设置上限以限制 Claude 请求的任何内容：有效上限是两者中较大的，开箱即用为十分钟
+* `BASH_MAX_TIMEOUT_MS` — 与默认值一起设置上限，限制 Claude 请求的任何超时：有效上限是两者中较大的，开箱即用为十分钟
 
 在具有[后台命令时间限制](#time-limit-for-background-commands)的会话中，对于 Claude 在后台启动的命令，`timeout` 改为设置命令在那里可以运行多长时间，并使用该限制单独的默认值和最大值。[PowerShell 工具](#powershell-tool)遵循相同的超时规则并读取相同的两个变量。
 
@@ -214,7 +214,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 时间限制从命令进入后台的时刻开始计算：
 
 * Claude 在后台启动的命令获得 30 分钟，或 Claude 使用 `run_in_background` 传递的 `timeout`，最多 2 小时
-* 在前台启动、然后在达到其超时时移到后台的命令，从移动时起获得 30 分钟
+* 在前台启动、然后在达到其超时时移到后台的命令，从移动时起获得 30 分钟。如果 Claude 请求的 `timeout` 超过[前台上限](#timeout-and-output-limits)，则当未用完的部分更长时，命令获得该部分，最多 2 小时
 
 在使用 `-p` 标志且以文本形式（而不是使用 `--input-format stream-json`）传递提示词的运行中，两个默认值都是 10 分钟而不是 30 分钟。
 
@@ -303,7 +303,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `-p` 标志恢复已结束的会话会出错并以代码 1 退出，因此脚本不会将已结束的运行读取为成功。
 
-该工具从不提示权限，[PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。虽然任何其他工具仍然存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
+该工具从不提示权限，[PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。只要还有任何其他工具存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)永远不会获得该工具。共享主对话工具列表的后台任务会看到它，但在那里调用它不会结束任何内容。
 
@@ -347,7 +347,7 @@ Glob 支持标准 glob 语法，包括用于递归目录匹配的 `**`：
 * `src/**/*.ts` 匹配 `src/` 下的所有 `.ts` 文件
 * `*.{json,yaml}` 匹配当前目录中的 `.json` 和 `.yaml` 文件
 
-结果按修改时间排序，最多限制 100 个文件。如果达到上限，Claude 会在结果中看到截断标志，可以缩小模式范围。
+结果按修改时间排序，并有数量上限。如果达到上限，Claude 会在结果中看到截断标志，可以缩小模式范围。
 
 Glob 默认不遵守 `.gitignore`，因此它会找到被 gitignore 的文件和跟踪的文件。这与 [Grep](#grep-tool-behavior) 不同，后者会跳过被 gitignore 的文件。要使 Glob 遵守 `.gitignore`，请在启动 Claude Code 前设置 `CLAUDE_CODE_GLOB_NO_IGNORE=false`。
 
@@ -481,7 +481,7 @@ PowerShell 工具让 Claude 能够原生运行 PowerShell 命令。在 Windows �
 
 * **Windows 不带 Git Bash**：该工具自动启用。
 * **Windows 安装了 Git Bash**：对于 claude.ai 和 Console 账户，该工具默认启用；在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 会话中，设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` 以启用它，或设置 `0` 以关闭它。
-* **Linux、macOS 和 WSL**：该工具是可选的。
+* **Linux、macOS 和 WSL**：该工具需要手动启用。
 
 您的 [PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#powershell) 在 `tool_input.command` 中接收该工具的命令字符串，字段与 Bash 工具相同。
 
@@ -499,7 +499,7 @@ PowerShell 工具让 Claude 能够原生运行 PowerShell 命令。在 Windows �
 }
 ```
 
-在 Windows 上，将变量设置为 `0` 以关闭该工具。在 Linux、macOS 和 WSL 上，该工具需要 PowerShell 7 或更高版本：安装 `pwsh` 并确保它在您的 `PATH` 中。
+在 Linux、macOS 和 WSL 上，该工具需要 PowerShell 7 或更高版本：安装 `pwsh` 并确保它在您的 `PATH` 中。
 
 在 Windows 上，Claude Code 自动检测 PowerShell 7+ 的 `pwsh.exe`，如果没有则回退到 PowerShell 5.1 的 `powershell.exe`。启用该工具后，Claude 将 PowerShell 视为主 shell。当安装了 Git Bash 时，Bash 工具仍可用于 POSIX 脚本。
 
@@ -566,7 +566,7 @@ Read 处理多种文件类型，不仅仅是纯文本：
 
   Read 会拒绝读取大于 128 MB 的图像文件，并返回一个错误，告诉 Claude 调整图像大小或导出一个较小的副本，然后读取该副本。如果 Claude 在遇到该错误后停止而没有这样做，请参阅 [File is too large to read as an image](https://code.claude.com/docs/zh-CN/errors.md#file-is-too-large-to-read-as-an-image)。
 * **PDF**：Claude 完整读取短 `.pdf` 文件。对于超过 10 页的 PDF，它使用 `pages` 参数按范围读取，例如 `"1-5"`，一次最多 20 页。页面范围读取使用 poppler-utils 中的 `pdftoppm` 呈现页面，因此在 macOS 上使用 `brew install poppler` 安装，在 Debian 和 Ubuntu 上使用 `apt-get install poppler-utils` 安装。在 Windows 和其他平台上，安装一个将 `pdftoppm` 放在 `PATH` 上的 poppler 构建。没有它，页面范围读取会失败并显示 `pdftoppm is not installed`。
-* **Jupyter 笔记本**：`.ipynb` 文件返回所有单元格及其输出，包括代码、markdown 和可视化。如果笔记本的单元格总量超过 256 KB，或超过 [token 限制](#large-files)，则会返回错误。Claude Code 拒绝读取超过 100 MB 的笔记本文件；错误会告诉 Claude 如何改为读取笔记本的一部分，例如使用 shell 命令读取单元格的一个切片。
+* **Jupyter 笔记本**：`.ipynb` 文件返回所有单元格及其输出，包括代码、markdown 和可视化。如果笔记本的单元格总量超过 256 KB，或超过 [token 限制](#large-files)，则会返回错误。在 v2.1.346 或更高版本中，Claude 随后可以使用 `offset` 和 `limit` 读取其中一定范围的单元格。Read 会拒绝读取超过 100 MB 的笔记本文件。
 
 Read 仅读取文件，不读取目录。Claude 使用 shell 命令（如 `ls`）列出目录内容。
 
@@ -695,7 +695,7 @@ Claude 使用 WebFetch 在网页上查找信息。URL 可以来自您，也可�
 | 其子域名 | `WebFetch(domain:*.example.com)` |
 | 所有网站 | `WebFetch` 或 `WebFetch(domain:*)`。请参阅[两者的区别](https://code.claude.com/docs/zh-CN/permissions.md#allow-or-deny-every-fetch)。 |
 
-有了 `domain:` 允许规则，[沙箱中的 Bash 命令](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)也可以访问该域名，除非[沙箱锁定](https://code.claude.com/docs/zh-CN/sandboxing.md#keep-developers-from-widening-the-policy)使沙箱忽略该规则。
+有了 `domain:` 允许规则，[沙箱中的 Bash 命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)也可以访问该域名，除非某个设置（例如托管的 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/sandbox-admin-config#keep-developers-from-widening-the-policy) 键）使沙箱隔离忽略该规则。
 
 ### 阻止网站或关闭 WebFetch
 

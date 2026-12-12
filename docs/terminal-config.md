@@ -373,7 +373,7 @@ Vim 动作无法通过快捷键文件重新映射。要将两个按键的 INSERT
 ## 相关资源
 
 * [交互模式](https://code.claude.com/docs/zh-CN/interactive-mode.md)：完整的键盘快捷键参考和 Vim 快捷键表
-* [快捷键](https://code.claude.com/docs/zh-CN/keybindings.md)：重新映射任何 Claude Code 快捷键，包括 Enter 和 Shift+Enter
+* [快捷键](https://code.claude.com/docs/zh-CN/keybindings.md)：重新映射 Claude Code 快捷键，包括 Enter 和 Shift+Enter
 * [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)：全屏模式下滚动、搜索和复制的详细信息
 * [钩子指南](https://code.claude.com/docs/zh-CN/hooks-guide.md)：Linux 和 Windows 的更多通知钩子示例
 * [故障排除](https://code.claude.com/docs/zh-CN/troubleshooting.md)：修复终端配置之外的问题

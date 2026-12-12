@@ -144,7 +144,7 @@ const options = {
 
 在 `allowed_tools` 和 `disallowed_tools` 中，路径模式以 `//` 开头表示绝对路径，以单个 `/` 开头表示会话工作目录内的路径：
 
-* **`//path`**：使用 `Edit(//secrets/**)` 的拒绝规则时，Claude Code 会阻止 Claude 的文件工具写入磁盘上 `/secrets` 下的内容。Claude 运行的、自行打开文件的脚本仍然可以写入 `/secrets` 下的内容。要限制 shell 命令和脚本可以写入的位置，请参阅[配置沙箱化的 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+* **`//path`**：使用 `Edit(//secrets/**)` 的拒绝规则时，Claude Code 会阻止 Claude 的文件工具写入磁盘上 `/secrets` 下的内容。Claude 运行的、自行打开文件的脚本仍然可以写入 `/secrets` 下的内容。要阻止在沙箱中运行的命令写入该位置，请启用 [Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)，并将该路径添加到 [`denyWrite` 设置](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denywrite)。
 * **`/path`**：`Edit(/secrets/**)` 匹配工作目录内的 `secrets` 目录。
 
 关于路径模式的其他开头形式，请参阅 [Read 和 Edit 规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。

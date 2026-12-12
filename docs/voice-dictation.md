@@ -134,7 +134,7 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 
 在输入框中，当已完成录音的听写文本仍在处理时，这两个键也可以取消。在录音或处理期间编辑或提交的输入框内容会保持您留下的状态。
 
-这两个键在取消的按键中不执行任何其他操作：`Esc` 不会中断 Claude 的响应，`Ctrl+C` 不会清除提示或计为 [退出 Claude Code 的两次按键中的第一次](https://code.claude.com/docs/zh-CN/interactive-mode.md#general-controls)。
+这两个键在取消的按键中不执行任何其他操作：`Esc` 不会中断 Claude 的响应，`Ctrl+C` 不会清除提示词或计为 [退出 Claude Code 的两次按键中的第一次](https://code.claude.com/docs/zh-CN/interactive-mode.md#general-controls)。
 
 ## 更改听写语言
 

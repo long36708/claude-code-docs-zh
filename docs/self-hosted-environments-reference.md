@@ -16,9 +16,9 @@ agent:
 
 > [!NOTE]
 >
-> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)通过在[**云环境**管理页面](https://claude.ai/admin-settings/cloud-environments)上打开**允许自托管环境**来启用它们。本页面是标志和指标参考；有关设置，请参阅[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，有关舰队配方，请参阅[部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)。
+> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)通过在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments** 来启用它们。本页面是标志和指标参考；有关设置，请参阅[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，有关机群部署方案，请参阅[部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)。
 
-本页面是您在[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中运行的两个进程的参考：运行器，它在您的主机上执行 Claude Code [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，以及可选的自动扩展编排器，它在会话队列时启动运行器。每个都有自己的标志表。两者都在 Linux 或 macOS 主机上运行，默认值如 `/workspace` 和 `~/.claude` 假设。运行 `claude self-hosted-runner --help` 以获取已安装版本上的权威列表。
+本页面是您在[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中运行的两个进程的参考：运行器，它在您的主机上执行 Claude Code [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，以及可选的自动扩展编排器，它在会话排队时启动运行器。每个都有自己的标志表。两者都在 Linux 或 macOS 主机上运行，`/workspace` 和 `~/.claude` 等默认值正是以此为前提。运行 `claude self-hosted-runner --help` 以获取已安装版本上的权威列表。
 
 指标系列和一些 API 字段仍然使用 `pool` 来表示这些页面所称的环境。环境 ID 是 `pool_id` 字段，形式为 `ccpool_...`：无论这些页面在哪里显示 `pool` 标识符，它都命名环境。CLI 标志和环境变量将其拼写为 `environment`，例如 `--environment-secret-file`；已弃用的 `pool` 拼写仍然有效，如[`--environment-secret-file` 行](#runner-cli-flags)所述。
 
@@ -102,15 +102,15 @@ agent:
 | :- | :- | :- |
 | `--hook-concurrency <n>` | `4` | 并行运行的 `spawn-runner` hook 的最大数量。同时限制每次轮询认领的生成请求数。编排器仅在其启动的每个 hook 都完成后才会检查新的生成请求，因此一个缓慢的 hook 会延迟该编排器的后续 hook。 |
 | `--hook-timeout <sec>` | `60` | 在这么多秒后终止钩子的进程树。超时加其 5 秒杀死宽限期必须保持在 `--expected-spawn-seconds` 以下；编排器在启动时强制执行此操作。 |
-| `--hook-label <label>=<values>` | 未设置 | 将会话的 [`--metadata`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标签作为 `CLAUDE_RUNNER_META_<LABEL>` 传递给 hook。以 `size=small,large` 或 `cpus=1..64` 的形式列出允许的值。带有其他值的生成请求会[阻止该会话生成](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#the-spawn-runner-hook)。固定队列运行器会忽略标签，并且可以接收该会话。每个标签重复一次，并在每个副本上保持完全一致。需要 `--min-idle 0` 以及 Claude Code v2.1.328 或更高版本。 |
+| `--hook-label <label>=<values>` | 未设置 | 将会话的 [`--metadata`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标签作为 `CLAUDE_RUNNER_META_<LABEL>` 传递给 hook。以 `size=small,large` 或 `cpus=1..64` 的形式列出允许的值。带有其他值的生成请求会[阻止该会话生成](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#the-spawn-runner-hook)。固定机群运行器会忽略标签，并且可以接收该会话。每个标签重复一次，并在每个副本上保持完全一致。需要 `--min-idle 0` 以及 Claude Code v2.1.328 或更高版本。 |
 | `--expected-spawn-seconds <sec>` | `120` | 从编排器收到生成请求到运行器注册的预期 p99 时间，包括在您的平台上等待容量的任何时间。服务器强制的范围为 10 到 3600。在每次轮询时作为服务器端租约发送；如果没有运行器在其过期前注册，会话将使用新的订单 ID 重新提供。所有副本必须共享此值。 |
-| `--min-idle <n>` | `0` | 通过主动生成待命运行器来保持至少 N 个空闲会话槽。`0` 禁用预热。与运行器的 `--exit-if-unused-min` 配对，以便多余的待命运行器回收自己。 |
+| `--min-idle <n>` | `0` | 通过主动生成待命运行器来保持至少 N 个空闲会话槽。`0` 禁用预热。与运行器的 `--exit-if-unused-min` 配对，以便多余的待命运行器自行退出。 |
 | `--shutdown-drain-sec <n>` | `0` | 收到 `SIGTERM` 时，停止轮询生成请求，并给正在运行的 `spawn-runner` hook 和任何尚未得到响应的轮询最多这么多秒来完成，之后停止剩余的部分。设为 `0` 时立即停止。最大值为 `3600`，编排器在启动时强制执行此限制。要选择合适的值，请参阅[确定 `--shutdown-drain-sec` 和编排器的停止超时时间](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)。需要 Claude Code v2.1.299 或更高版本。 |
 | `--debug-dir <path>` | 未设置 | 将每个生成请求的工作订单和钩子 stderr 写入磁盘。仅用于调试；永远不要在生产中设置。 |
 
 ### SCM 连接器标志
 
-SCM 连接器不可用，因此请将本部分中的标志保持未设置。如果您设置 `--scm-connector-host`，连接不会打开，编排器会继续重试。运行器仍然作为会话队列启动。
+SCM 连接器不可用，因此请将本部分中的标志保持未设置。如果您设置 `--scm-connector-host`，连接不会打开，编排器会继续重试。随着会话进入队列，运行器仍会启动。
 
 连接器是从编排器到 Anthropic 控制平面的常设 WebSocket 连接。它的设计目的是让托管的预会话流（例如存储库选择器和分支或 ref 解析器）能够到达仅从您的网络内部可路由的 GitHub Enterprise Server 主机。请参阅 GitHub Enterprise Server 页面上的[网络要求](https://code.claude.com/docs/zh-CN/github-enterprise-server.md#network-requirements)，了解这些流需要什么。
 
@@ -190,8 +190,11 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_initializing_sessions` | 当前处于初始化阶段的会话，从分配开始直到子进程的 init 事件 |
 | `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` 计数中已加载完成但没有任何内容需要运行的会话，例如用户打开后未发送消息的已暂停会话。需要运行器和子进程均为 v2.1.337 或更高版本。 |
 | `claude_code_self_hosted_runner_session_init_duration_seconds` | 会话初始化时长的直方图 |
+| `claude_code_self_hosted_runner_session_init_step_duration_seconds{step}` | 按步骤区分的会话初始化时长直方图：`connect`、`prepare`、`sources`、`branches` 或 `launch`。需要 Claude Code v2.1.345 或更高版本。 |
+| `claude_code_self_hosted_runner_checkout_hook_duration_seconds{result}` | 按结果区分的 [`checkout` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout) 时长直方图：`ok`、`failed` 或 `timeout`。需要 Claude Code v2.1.345 或更高版本。 |
 | `claude_code_self_hosted_runner_session_init_errors_total` | 在到达 init 之前失败的会话：checkout hook 失败、git 准备、令牌问题或 init 前子进程崩溃 |
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | 报告错误结果的 `SessionStart` hook，每次失败的 hook 执行计一次 |
+| `claude_code_self_hosted_runner_hook_no_verdict_total{tier,reason,call_refused}` | 未对工具调用作出决定就失败的 `PreToolUse` hook 运行次数，按 `reason` 标签（例如 `timed_out`）区分。对于来自[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 hook，`tier` 标签为 `managed`；当该失败阻止了调用时，`call_refused` 标签为 `true`。需要运行器和子进程均为 v2.1.345 或更高版本。 |
 | `claude_code_self_hosted_runner_session_idle_seconds{session_id,client_platform}` | 每个会话的仪表，表示会话进入空闲状态后的秒数。可用于终止卡在未应答权限提示上的会话。 |
 
 编排器在与其 `/healthz` 相同的端口上通过 `GET /metrics` 提供自己的序列：

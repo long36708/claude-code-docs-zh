@@ -134,9 +134,9 @@ bare 模式还会限制会话运行期间发生的事情：
 
 ### 如果沙箱中的命令找不到您的凭据
 
-启用 [Bash 沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 后，`aws` 或使用 SSH 签名的 `git commit` 等命令可能会在 `claude -p` 运行中失败。在 Claude Code v2.1.341 或更高版本中，沙箱 [默认隐藏常见的凭据位置](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)。如果 [在沙箱外重试该命令](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch) 需要批准而无人在场给予批准，则该重试会被拒绝。
+启用 [Bash 沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 后，`aws` 或使用 SSH 签名的 `git commit` 等命令可能会在 `claude -p` 运行中失败。在 Claude Code v2.1.341 或更高版本中，沙箱 [默认隐藏常见的凭据位置](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)。如果 [在沙箱外重试该命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch) 需要批准而无人在场给予批准，则该重试会被拒绝。
 
-要让任何沙箱中的命令读取 `~/.aws` 等位置，请在运行脚本的机器上，将其添加到 `~/.claude/settings.json` 中的 [`sandbox.filesystem.allowRead`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)。某些工具需要不同的条目，并且您的组织可能会锁定此设置。请参阅 [命令提示您未登录](https://code.claude.com/docs/zh-CN/sandboxing.md#a-command-says-you-aren’t-logged-in)。
+要让该命令能够访问您的凭据，请在运行脚本的机器上按照 [命令提示您未登录](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#a-command-says-you-arent-logged-in) 中的说明操作。
 
 ## 示例
 
@@ -384,14 +384,14 @@ claude -p "Update the dependency pins and run the tests" --permission-mode auto 
 
 ### 创建提交
 
-此示例审查暂存的更改并创建具有适当提交信息的提交：
+此示例提交您暂存的更改，`--allowedTools` 标志中只包含一条 `git commit` 规则，因为 Claude 无需规则即可运行 [只读命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands) `git diff --staged`：
 
 ```bash theme={null}
 claude -p "Look at my staged changes and create an appropriate commit" \
-  --allowedTools "Bash(git diff *),Bash(git log *),Bash(git status *),Bash(git commit *)"
+  --allowedTools "Bash(git commit *)"
 ```
 
-`--allowedTools` 标志使用 [权限规则语法](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-rule-syntax)。带有尾部的 ` *` 时，`Bash(git diff *)` 匹配带参数或不带参数的 `git diff`。`*` 之前的空格很重要：没有它，`Bash(git diff*)` 也会匹配 `git diff-index`。
+`--allowedTools` 标志使用 [权限规则语法](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-rule-syntax)。带有尾部的 ` *` 时，`Bash(git commit *)` 匹配带参数或不带参数的 `git commit`。`*` 之前的空格很重要：没有它，`Bash(git commit*)` 也会匹配 `git commit-tree`。
 
 > [!NOTE]
 >

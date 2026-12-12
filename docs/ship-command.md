@@ -268,7 +268,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 
 ### 适用于 /ship 和 /steward 的权限规则和 hook
 
-Claude Code 会自行在[沙箱之外](https://code.claude.com/docs/zh-CN/sandboxing.md#what-runs-outside-the-sandbox)运行 `/ship` 自身的提交、推送和 Pull Request 命令。在监视期间，当 Claude 在没有您消息的情况下行动时，它会以 `git -c core.hooksPath=/dev/null push` 的形式编写其 git fetch、合并、提交和推送命令。在原生 Windows 上，其形式为 `git -c core.hooksPath=//./NUL push`。
+Claude Code 会自行在[沙箱之外](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)运行 `/ship` 自身的提交、推送和 Pull Request 命令。在监视期间，当 Claude 在没有您消息的情况下行动时，它会以 `git -c core.hooksPath=/dev/null push` 的形式编写其 git fetch、合并、提交和推送命令。在原生 Windows 上，其形式为 `git -c core.hooksPath=//./NUL push`。
 
 无论规则和 hook 位于您自己的设置中还是托管设置中，它们都按以下方式生效：
 

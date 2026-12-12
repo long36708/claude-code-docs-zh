@@ -288,7 +288,7 @@ scaffold 脚本在空工作区中启动，具有小的固定环境：你的 shel
 
 ### Mock MCP 服务器
 
-你可以评估一个插件，其 skills 调用 MCP 工具，而不需要它们后面的真实服务。在 `evals/mocks/<server>/<tool>.md` 下为整个套件放置一个 Markdown 文件，或在用例自己的 `mocks/` 目录下为一个用例，其中 `<server>` 是你的插件的 [MCP 配置](https://code.claude.com/docs/zh-CN/plugins/components.md#mcp-servers)中服务器的名称。
+你可以评估一个插件，其 skills 调用 MCP 工具，而不需要它们后面的真实服务。在 `evals/mocks/<server>/<tool>.md` 下为整个套件按每个工具放置一个 Markdown 文件，或在用例自己的 `mocks/` 目录下为一个用例，其中 `<server>` 是你的插件的 [MCP 配置](https://code.claude.com/docs/zh-CN/plugins/components.md#mcp-servers)中服务器的名称。
 
 默认情况下，Claude Code 会以您的插件的服务器名称注册替代服务器。在替代服务器上，带有 mock 文件的工具从该文件回答，并且无需 `--allow-tools` 授予即可允许；没有 mock 文件的工具对 Claude 不可用。没有任何 mocks 的替代服务器在用例的 `mocked:` 进度行中显示为 `plugin_<plugin>_<server>[not started: no mock]`。替代服务器不会将插件置于沙箱中，插件[以您的身份运行](#security)。
 
@@ -334,7 +334,7 @@ mock 文件的正文和 frontmatter 接受这些选项：
 
 大多数时候，您从插件根目录运行 `claude plugin eval .`，这会运行套件中的每个用例，并加载您所在的插件。要运行单个用例文件，或评估您安装的插件而不是您正在开发的插件，请传递不同的 target：
 
-| Target | 运行内容 |
+| 目标 | 运行内容 |
 | :- | :- |
 | 插件的根目录，例如 `.` | 其 eval 目录下的每个用例，加载该插件 |
 | 单个 `prompt.md` 或 `case.yaml` 文件 | 该用例，加载其所在的插件 |

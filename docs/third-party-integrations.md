@@ -31,7 +31,7 @@ Contact sales
 
 了解更多关于 [Team 计划](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) 和 [Enterprise 计划](https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan)。
 
-下面比较的部署选项涵盖模型推理运行的位置。要在您的组织运营的计算上运行 [Claude Code 网页版](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 会话，请参阅 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
+下面比较的部署选项涵盖模型推理运行的位置。要在您的组织运营的计算上运行 Claude Code [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，请参阅 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
 
 如果您的组织有特定的基础设施要求，请比较以下选项：
 
@@ -81,7 +81,7 @@ Contact sales
     </tr>
 
     <tr>
-      <td>Prompt caching</td>
+      <td>提示缓存</td>
       <td>默认启用</td>
       <td>默认启用</td>
       <td>默认启用</td>

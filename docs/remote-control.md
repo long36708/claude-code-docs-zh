@@ -18,12 +18,12 @@ Remote Control 将 [claude.ai/code](https://claude.ai/code) 或 Claude 应用（
 
 当您在机器上启动 Remote Control 会话时，Claude 始终在本地运行，因此您的代码执行和文件系统访问保留在您的机器上。使用 Remote Control，您可以：
 
-* **远程使用您的完整本地环境**：您的文件系统、[MCP servers](https://code.claude.com/docs/zh-CN/mcp.md)、工具和项目配置都保持可用，输入 `@` 会自动完成本地项目中的文件路径。
-* **同时从两个界面工作**：对话和 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 和 [dynamic workflows](https://code.claude.com/docs/zh-CN/workflows.md) 的进度在所有连接的设备上保持同步，因此您可以从终端、浏览器和手机交替发送消息。
+* **远程使用您的完整本地环境**：您的文件系统、[MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)、工具和项目配置都保持可用。在 claude.ai/code 中，输入 `@` 会自动补全本地项目中的文件路径。
+* **同时从两个界面工作**：对话和 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 和 [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md) 的进度在所有连接的设备上保持同步，因此您可以从终端、浏览器和手机交替发送消息。
 * **从您的手机或浏览器发送图像和文件**：在 Claude 应用或 claude.ai/code 中附加照片或文件，可以带有或不带有标题。Claude 直接将附加的照片视为您消息的一部分。Claude Code 将其他文件下载到您的机器，并将其作为 `@` 文件引用传递给 Claude。
 * **在中断后恢复**：如果您的笔记本电脑进入睡眠状态或网络断开，当您的机器重新上线时，Claude Code 会自动重新连接，[限制](#limitations)中所列的情况除外。
 
-与[网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)（在云基础设施上运行）不同，Remote Control 会话直接在您的机器上运行并与您的本地文件系统交互。网络和移动界面只是该本地会话的一个窗口，因此您的计算机必须保持开启状态，`claude` 进程必须继续运行。
+与[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)（在云基础设施上运行）不同，Remote Control 会话直接在您的机器上运行并与您的本地文件系统交互。网络和移动界面只是该本地会话的一个窗口，因此您的计算机必须保持开启状态，`claude` 进程必须继续运行。
 
 > [!NOTE]
 >
@@ -150,7 +150,9 @@ Remote Control 将 [claude.ai/code](https://claude.ai/code) 或 Claude 应用（
 
 ### 检查连接状态
 
-在交互式会话中，Remote Control 已连接时，终端会显示一个 `/rc active` 指示器，该指示器链接到 claude.ai 上的会话。当终端太窄无法容纳时，该指示器会被隐藏。要查看会话 URL 和用于[从另一台设备连接](#connect-from-another-device)的二维码，请再次运行 `/remote-control` 以打开状态面板。您还可以在该面板中断开 Remote Control，同时本地会话继续运行。
+Remote Control 已连接时，交互式终端会话会显示一个 `/rc` 指示器，该指示器链接到 claude.ai 上的会话。请在底部栏中查找它。在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)中，滚动到对话顶部即可找到它。当终端太窄无法容纳时，该指示器会被隐藏。
+
+要查看会话 URL 和用于[从另一台设备连接](#connect-from-another-device)的二维码，请再次运行 `/remote-control` 以打开状态面板。您还可以在该面板中断开 Remote Control，同时本地会话继续运行。
 
 如果交互式会话中的连接失败，指示器会变为显示失败状态，Claude Code 会在通知中显示原因并将其添加到对话中。运行 `/remote-control` 即可重新连接，除非原因表明会话已在其他地方发生变化：
 
@@ -296,7 +298,7 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 **1. 转到 Capabilities 页面**
 
-转到 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。**需要受信任的设备**切换出现在该部分。
+转到 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。
 
 **2. 打开需要受信任的设备**
 
@@ -375,7 +377,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 
 * **每个交互式进程仅支持一个远程会话**：在服务器模式之外，每个 Claude Code 实例一次仅支持一个远程会话。使用[服务器模式](#start-a-remote-control-session)可从单个进程运行多个并发会话。
 * **本地进程必须保持运行**：Remote Control 作为本地进程运行。如果您关闭终端、退出在您的机器上运行该会话的 Desktop 应用或 VS Code，或以其他方式停止 `claude` 进程，会话将离线，直到您[将其恢复](#resume-sessions-after-stopping-the-server)。如果您在远程机器的终端中运行 `claude`，请在 `tmux` 或 `screen` 中启动它，以便在断开 SSH 连接后会话仍保持运行。
-* **服务器模式下崩溃的会话**：如果由 `claude remote-control` 提供服务的会话崩溃，请从已连接的设备向其发送一条消息。Claude Code 会重新为其提供服务。需要 Claude Code v2.1.238 或更高版本。
+* **服务器模式下崩溃的会话**：如果由 `claude remote-control` 提供服务的会话崩溃，请从已连接的设备向其发送一条消息。Claude Code 会重新为其提供服务。需要 Claude Code v2.1.238 或更高版本。如果您使用 `--spawn=session`、`--continue` 或 `--session-id` 启动了服务器，服务器会直接退出，因此请[重新启动它](#resume-sessions-after-stopping-the-server)。
 * **已连接会话上的 HTTP 403 拒绝**：交互式会话连接后，如果您的机器与 Anthropic 服务器之间的某个环节以 HTTP 403 响应（例如在 VPN 或网络变更之后可能发生），Claude Code 会持续重试最多三分钟。如果拒绝持续时间更长，Claude Code 将断开连接，并在原因中指明拒绝的来源：网络边缘，或您自身网络上的代理、VPN 或防火墙。
 * **长时间网络中断**：如果您的机器处于唤醒状态但无法访问网络，后续操作取决于所用模式：
   * **服务器模式**：Claude Code 大约 10 分钟后放弃，`claude remote-control` 进程退出。要重启服务器，请参阅[停止服务器后恢复会话](#resume-sessions-after-stopping-the-server)。
@@ -385,7 +387,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 * **转发的对话框会过期**：Claude Code 会保持转发的权限提示和 `AskUserQuestion` 问题处于打开状态，直到您作答。其他一些转发的对话框（例如安全拒绝后显示的模型选择提示）默认会在五分钟后关闭，随后 Claude Code 按该对话框的无操作默认值继续。设置 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 可调整或禁用该期限。需要 Claude Code v2.1.224 或更高版本。
 * **未作答的 Fable 使用额度提示可能会结束轮次**：[同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)可能会在 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 期限到达时关闭。随后 Claude Code 会[结束该轮次](https://code.claude.com/docs/zh-CN/errors.md#the-prompt-to-confirm-went-unanswered)，而不发送该请求。
 * **部分命令仅限本地使用**：仅在终端界面中运行的命令（例如 `/plugin` 或 `/resume`）只能从本地 CLI 使用，无论是否传递参数。从移动端或 Web 端输入 `/claude-api` 时同样不可用。Claude 在那里仍可以[自行加载该 skill](https://code.claude.com/docs/zh-CN/skills.md#work-on-claude-api-projects)。以下命令可在移动端和 Web 端使用：
-  * 文本输出命令：`/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap` 和 `/reload-plugins`。`/usage-credits` 会以文本形式回复，例如告知在何处管理使用额度。`/reload-plugins` 仅在会话运行于交互式终端中时有效；没有交互式终端的会话会拒绝执行该命令。
+  * 文本输出命令：`/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap` 和 `/reload-plugins`。`/exit` 和 `/reload-plugins` 命令仅在会话运行于交互式终端中时有效。
   * `/model`、`/effort`、`/fast`、`/color` 和 `/rename`：将值作为参数传递，例如 `/model sonnet` 或 `/effort high`。在移动端和 Web 端，`/model` 和 `/effort` 接受参数，以代替终端中的选择器或滑块。
   * `/fast on`：如果会话在服务器模式或 Desktop 应用中运行，请改用 claude.ai/code 模型菜单中的 **Fast mode** 开关。请先查看[费用](https://code.claude.com/docs/zh-CN/fast-mode.md#understand-the-cost-tradeoff)，因为该开关会立即生效。该开关要求会话运行 Claude Code v2.1.340 或更高版本。
   * `/mcp`：在移动应用中，返回服务器状态的文本摘要，而不是打开选择器。在 Web 端，单独使用 `/mcp` 会打开 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)目录，而不是返回摘要。当会话运行于交互式终端中时，`reconnect`、`enable` 和 `disable` [子命令](https://code.claude.com/docs/zh-CN/commands.md#all-commands)在两端均可使用。不带服务器名称的 `/mcp reconnect` 会重试所有失败或需要身份验证的服务器。要在不使用选择器的情况下授权 claude.ai 连接器，请参阅[从 shell 重新授权连接器](#authorize-a-connector-again-from-your-shell)。
@@ -447,7 +449,7 @@ claude mcp login "claude.ai Slack" --no-browser
 
 ### "Remote Control requires a full-scope login token"
 
-您使用来自 `claude setup-token` 或 `CLAUDE_CODE_OAUTH_TOKEN` 环境变量的长期令牌进行了身份验证。这些令牌无法建立 Remote Control 会话。运行 `claude auth login` 以改用完整范围的会话令牌进行身份验证。
+您使用来自 `claude setup-token` 或 `CLAUDE_CODE_OAUTH_TOKEN` 环境变量的长期令牌进行了身份验证。这些令牌无法建立 Remote Control 会话。请从您的 shell 环境或[设置文件](https://code.claude.com/docs/zh-CN/settings-reference.md#env)的 `env` 块中删除 `CLAUDE_CODE_OAUTH_TOKEN`，运行 `claude auth login`，然后重新启动 Claude Code。
 
 ### "Unable to determine your organization for Remote Control eligibility"
 
@@ -457,7 +459,7 @@ claude mcp login "claude.ai Slack" --no-browser
 
 Claude Code 检查了您登录的账户的 Remote Control 可用性，检查结果为关闭。通常原因是在计划更改后过期的缓存权利。运行 `claude auth logout` 然后 `claude auth login` 以刷新它们，如果您使用的是旧版本，请更新 Claude Code。
 
-运行 `claude doctor` 以查看哪个单独的资格检查失败。环境变量冲突、无法访问的检查和您的组织的 Remote Control 设置各自产生自己的消息，因此此错误意味着账户级别的检查本身。
+运行 `claude doctor` 以查看哪个单独的资格检查失败。
 
 在 v2.1.239 之前，此消息读作"Remote Control is not yet enabled for your account"。
 
@@ -565,7 +567,7 @@ Claude Code 无法恢复之前的 Remote Control 会话，而是停止了，而�
 
 ### "Remote Control got an unexpected server response"
 
-Remote Control 服务器接受了请求但以此版本的 Claude Code 无法读取的形式回复，同时创建远程会话或获取其凭据。在同一版本上重试会以相同方式失败。运行 `claude update`，然后运行 `/remote-control` 以重新连接。
+在创建远程会话或获取其凭据时，Remote Control 服务器接受了请求，但以此版本的 Claude Code 无法读取的形式进行了回复。请退出 Claude Code，运行 `claude update`，然后使用 `claude --continue` 恢复对话。接着运行 `/remote-control` 以重新连接。
 
 ### "Trusted devices now required — run /remote-control to start a new session"
 
@@ -583,7 +585,7 @@ Remote Control 服务器接受了请求但以此版本的 Claude Code 无法读�
 
 ## 相关资源
 
-* [网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在云中运行会话而不是在您的机器上，通过[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)配置
+* [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在云中运行会话而不是在您的机器上，通过[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)配置
 * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：让 Claude 在其他机器上或在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)上向您的会话发送消息
 * [Channels](https://code.claude.com/docs/zh-CN/channels.md)：将 Telegram、Discord 或 iMessage 转发到会话中，以便 Claude 在您离开时对消息做出反应
 * [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)：设置 `/login` 并管理 claude.ai 的凭证

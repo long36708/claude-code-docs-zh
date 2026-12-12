@@ -237,15 +237,15 @@ Configuration files
 | 您想要 | 编辑 | 范围 | 参考 |
 | :- | :- | :- | :- |
 | 为 Claude 提供项目上下文和约定 | `CLAUDE.md` | 项目或全局 | [Memory](https://code.claude.com/docs/zh-CN/memory.md) |
-| 允许或阻止特定工具调用 | `settings.json` `permissions` 或 `hooks` | 项目或全局 | [Permissions](https://code.claude.com/docs/zh-CN/permissions.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
+| 允许或阻止特定工具调用 | `settings.json` `permissions` 或 `hooks` | 项目或全局 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
 | 在工具调用前后运行脚本 | `settings.json` `hooks` | 项目或全局 | [Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
 | 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [Settings](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings) |
 | 将个人覆盖保留在 git 之外 | `settings.local.json` | 仅项目 | [Settings scopes](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) |
 | 添加使用 `/name` 调用的提示或功能 | `skills/<name>/SKILL.md` | 项目或全局 | [Skills](https://code.claude.com/docs/zh-CN/skills.md) |
 | 定义具有自己工具的专门 subagent | `agents/*.md` | 项目或全局 | [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) |
-| 通过脚本编排许多 subagent | `workflows/*.js` | 项目或全局 | [Dynamic workflows](https://code.claude.com/docs/zh-CN/workflows.md) |
+| 通过脚本编排许多 subagent | `workflows/*.js` | 项目或全局 | [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md) |
 | 通过 MCP 连接外部工具 | `.mcp.json` | 仅项目 | [MCP](https://code.claude.com/docs/zh-CN/mcp.md) |
-| 更改 Claude 格式化响应的方式 | `output-styles/*.md` | 项目或全局 | [Output styles](https://code.claude.com/docs/zh-CN/output-styles.md) |
+| 更改 Claude 格式化响应的方式 | `output-styles/*.md` | 项目或全局 | [输出样式](https://code.claude.com/docs/zh-CN/output-styles.md) |
 
 ## 文件参考
 
@@ -392,7 +392,7 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 | - | - |
 | `history.jsonl` | 您输入过的提示词，附带时间戳和项目路径。用于上箭头调取历史、`Ctrl+R` 历史搜索以及 `!` shell 命令补全。当 [HIPAA 配置适用于您的会话](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)时，每次清理都会删除早于 `cleanupPeriodDays` 的条目。 |
 | `stats-cache.json` | 由 `/usage` 显示的聚合令牌和成本计数 |
-| `remote-settings.json` | [server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 的缓存副本，用于您的组织，或当您的组织未配置任何设置时为 `{}`。仅在会话 [获取它们](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability) 时存在。Claude Code 在启动时和会话期间每小时检查更新。Claude Code 在您注销时删除它。 |
+| `remote-settings.json` | [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 的缓存副本，用于您的组织，或当您的组织未配置任何设置时为 `{}`。仅在会话 [获取它们](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability) 时存在。Claude Code 在启动时和会话期间每小时检查更新。Claude Code 在您注销时删除它。 |
 | `remote-settings-consent.json` | 按组织或按网关记录的、需要批准的服务器托管设置（例如 hook）的哈希值，这些设置已由您[批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#approval-memory)或由 Claude Code [未经询问即应用](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs) |
 | `cache/changelog.md` | Claude Code changelog 的缓存副本，由 `/release-notes` 显示。在后台刷新。 |
 | `policy-limits.json` | 为您的组织缓存的功能策略设置。仅对某些账户类型存在。自动刷新。`policy-limits.json.stamp.json` sidecar 记录缓存属于哪个账户或 API 密钥。Claude Code 在您注销时删除两个文件。 |
@@ -483,7 +483,7 @@ claude purge ~/work/my-repo --yes
 | - | - |
 | `~/.claude/projects/` | 恢复、继续和倒回过去的会话，以及每个项目的自动内存 |
 | `~/.claude/history.jsonl` | 向上箭头提示回忆、`Ctrl+R` 历史搜索和 `!` shell 命令补全 |
-| `~/.claude/paste-cache/` | 回忆的提示中的粘贴文本；请参阅 [paste large content](https://code.claude.com/docs/zh-CN/terminal-config.md#paste-large-content) |
+| `~/.claude/paste-cache/` | 回忆的提示中的粘贴文本；请参阅 [粘贴大型内容](https://code.claude.com/docs/zh-CN/terminal-config.md#paste-large-content) |
 | `~/.claude/uploads/` | 过去 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话按路径引用的附件 |
 | `~/.claude/file-history/` | 过去会话的 checkpoint 恢复 |
 | `~/.claude/stats-cache.json` | 由 `/usage` 显示的历史总计 |

@@ -56,7 +56,7 @@ Claude Code 中的大多数东西都有这两种形式：
 | | 非确定性（由 Claude 决定） | 确定性（由 Claude Code 强制执行） |
 | :- | :- | :- |
 | 做什么 | 您的提示词、`CLAUDE.md`、Claude 自行选用的 skill | hook，以及只有您才能启动的 skill |
-| 能触及什么 | 自动模式的分类器 | 拒绝规则、[严格模式](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)下的沙箱、托管设置 |
+| 能触及什么 | 自动模式的分类器 | 拒绝规则、[严格模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)下的沙箱、托管设置 |
 | 何时算完成 | 要求提供证据、`/goal`、`/code-review` | 测试、类型检查、`Stop` hook、CI |
 | 花费多少 | effort 级别、Claude 自己的节奏 | 配合 `-p` 使用的 `--max-turns` 或 [`--max-budget-usd`](https://code.claude.com/docs/zh-CN/cli-reference)、您设置的[支出限额](https://code.claude.com/docs/zh-CN/costs.md) |
 | 谁拥有最终决定权 | Claude 对其所做工作的总结 | 分支保护、批准合并的人 |
@@ -357,9 +357,9 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 * 该规则不适用于打开该文件的脚本。
 * 针对某个域名的 `WebFetch` 拒绝规则对指向同一域名的 `curl` 不起作用，除非启用了沙箱。
 
-要对文件系统或网络访问进行操作系统级的限制，请在会话中使用 `/sandbox` 启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。它会在 macOS、Linux 和 WSL2 上限制 Claude 的 shell 命令，并且还会[采纳您的 `Read` 拒绝规则和 `WebFetch(domain:...)` 规则](https://code.claude.com/docs/zh-CN/sandboxing#permission-rules)，因此对于任何与安全相关的事项，您需要两者兼用。
+要对文件系统或网络访问进行操作系统级的限制，请在会话中使用 `/sandbox` 启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。它会在 macOS、Linux 和 WSL2 上限制 Claude 的 shell 命令，并且还会[采纳您的 `Read` 拒绝规则和 `WebFetch(domain:...)` 规则](https://code.claude.com/docs/zh-CN/sandboxing#permission-rules)。
 
-默认情况下，Claude 仍然可以请求在沙箱之外重试被阻止的命令，该请求会经过正常的权限流程。`/sandbox` 的 **Overrides** 选项卡中的[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)会关闭这种重试。
+默认情况下，Claude 仍然可以请求在沙箱之外重试被阻止的命令，该请求会经过正常的权限流程。`/sandbox` 的 **Overrides** 选项卡中的[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)会关闭这种重试。
 
 > [!WARNING]
 >
@@ -405,9 +405,9 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 * 将敏感数据发送到外部端点
 * 看起来是由 Claude 读取的内容而不是由您驱动的操作
 
-当自动模式阻止某项操作时，您会收到通知，该操作会出现在 `/permissions` 的 **Recently blocked** 下，您可以在那里[批准该操作，以便 Claude 重试](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)。在[连续三次阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)（或总计二十次）之后，自动模式会暂停并恢复为向您询问。
+当自动模式阻止某项操作时，该操作会出现在 `/permissions` 的 **Recently blocked** 下，您可以在那里[批准该操作，以便 Claude 重试](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)。在[连续三次阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)（或总计二十次）之后，自动模式会暂停并恢复为向您询问。
 
-沙箱仍然会限制[它所包装的 shell 命令](https://code.claude.com/docs/zh-CN/sandboxing.md#what-runs-outside-the-sandbox)。
+沙箱仍然会限制[它所包装的 shell 命令](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)。
 
 > [!NOTE]
 >

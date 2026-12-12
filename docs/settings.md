@@ -24,7 +24,7 @@ Claude Code 从 JSON 设置文件（如 `~/.claude/settings.json`）读取设置
 
 > [!NOTE]
 >
-> 本页涵盖在您的机器上运行的 Claude Code：终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展，以及[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)，它们都读取相同的设置文件。[Claude Code on the web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 上的云会话在不同的机器上运行并仅读取其中一些；请参阅[云会话中的设置](#settings-in-cloud-sessions)。
+> 本页涵盖在您的机器上运行的 Claude Code：终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展，以及[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)，它们都读取相同的设置文件。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在不同的机器上运行并仅读取其中一些；请参阅[云会话中的设置](#settings-in-cloud-sessions)。
 
 ## 设置文件及其影响范围
 
