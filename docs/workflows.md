@@ -18,9 +18,9 @@ agent:
 >
 > 动态工作流在所有付费计划上可用，具有 Anthropic API 访问权限，以及在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上可用。在 Pro 上，从 `/config` 中的 Dynamic workflows 行启用它们。
 
-动态工作流是一个 JavaScript 脚本，可大规模编排许多[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。Claude 为您描述的任务编写脚本，运行时在后台执行它，同时您的会话保持响应。
+动态工作流是一个 JavaScript 脚本，可同时编排许多[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。Claude 为您描述的任务编写脚本，运行时在后台执行它，同时您的会话保持响应。
 
-当任务需要比一个对话能协调的更多代理时，或当您想将编排编纂为可以读取和重新运行的脚本时，请使用工作流。示例包括代码库范围的错误扫描、500 文件迁移、需要相互交叉检查来源的研究问题，以及在提交一个之前值得从多个独立角度起草的困难计划。
+当任务需要比一个对话能协调的更多 Agent 时，或当您想将编排编纂为可以读取和重新运行的脚本时，请使用工作流。示例包括代码库范围的错误扫描、500 文件迁移、需要相互交叉检查来源的研究问题，以及在确定其中一个之前值得从多个独立角度起草的困难计划。
 
 ## 何时使用工作流
 
@@ -28,20 +28,20 @@ agent:
 
 | | 子代理 | Skills | Agent teams | 工作流 |
 | :- | :- | :- | :- | :- |
-| 它是什么 | Claude 生成的工作者 | Claude 遵循的指令 | 监督对等会话的主导代理 | 运行时执行的脚本 |
-| 谁决定接下来运行什么 | Claude，逐轮 | Claude，遵循提示 | 主导代理，逐轮 | 脚本 |
+| 它是什么 | Claude 生成的工作者 | Claude 遵循的指令 | 监督对等会话的主导 Agent | 运行时执行的脚本 |
+| 谁决定接下来运行什么 | Claude，逐轮 | Claude，遵循提示 | 主导 Agent，逐轮 | 脚本 |
 | 中间结果在哪里 | Claude 的上下文窗口 | Claude 的上下文窗口 | 共享任务列表 | 脚本变量 |
 | 什么是可重复的 | 工作者定义 | 指令 | 团队定义 | 编排本身 |
-| 规模 | 每轮几个委派任务 | 与子代理相同 | 少数几个长期运行的对等体 | 每次运行数十到数百个代理 |
+| 规模 | 每轮几个委派任务 | 与子代理相同 | 少数几个长期运行的对等体 | 每次运行数十到数百个 Agent |
 | 中断 | 重启轮次 | 重启轮次 | 队友继续运行 | 在同一会话中可恢复 |
 
 工作流将计划移入代码。使用子代理、skills 和 agent teams，Claude 是编排者：它逐轮决定接下来生成或分配什么，每个结果都进入上下文窗口。工作流脚本持有循环、分支和中间结果本身，所以 Claude 的上下文只持有最终答案。
 
-将计划移入代码也让工作流应用可重复的质量模式，而不仅仅是运行更多代理：它可以让独立代理在报告之前对彼此的发现进行对抗性审查，或从多个角度起草计划并相互权衡，所以您获得比单次通过更可信的结果。
+将计划移入代码也让工作流应用可重复的质量模式，而不仅仅是运行更多 Agent：它可以让独立 Agent 在报告之前对彼此的发现进行对抗性审查，或从多个角度起草计划并相互权衡，所以您获得比单次通过更可信的结果。
 
 ## 运行捆绑工作流
 
-查看工作流运行的最快方式是运行 `/deep-research`，这是 Claude Code 包含的[内置工作流](#bundled-workflows)，用于跨许多来源调查问题。您将看到代理在后台通过一组阶段工作，同时您的会话保持空闲，最后获得一份报告而不是逐轮记录。
+查看工作流运行的最快方式是运行 `/deep-research`，这是 Claude Code 包含的[内置工作流](#bundled-workflows)，用于跨许多来源调查问题。您将看到 Agent 在后台通过一组阶段工作，同时您的会话保持空闲，最后获得一份报告而不是逐轮记录。
 
 **1. 运行工作流**
 
@@ -71,7 +71,7 @@ Claude Code 询问是否允许工作流。选择 **Yes** 继续。确切的提�
 
 运行完成后，报告进入您的会话。它引用每个声明来自的来源，未通过交叉检查的声明已被过滤掉。
 
-当验证代理无法检查声明时，例如在速率限制或 API 错误之后，报告将该声明列为未验证，而不是计为被驳回。
+当验证 Agent 无法检查声明时，例如在速率限制或 API 错误之后，报告将该声明列为未验证，而不是计为被驳回。
 
 要为您自己的任务运行工作流，[让 Claude 编写一个](#have-claude-write-a-workflow)，一旦运行完成您想要的操作，您可以[保存它](#save-the-workflow-for-reuse)作为您自己的命令。
 
@@ -93,17 +93,17 @@ Claude Code 包含 `/deep-research` 作为内置工作流：
 
 | 键 | 操作 |
 | :- | :- |
-| `↑` / `↓` | 选择一个阶段或代理 |
-| `Enter` 或 `→` | 深入选定的阶段，然后进入代理的详情。在详情中，`Enter` 展开或折叠它 |
+| `↑` / `↓` | 选择一个阶段或 Agent |
+| `Enter` 或 `→` | 深入选定的阶段，然后进入 Agent 的详情。在详情中，`Enter` 展开或折叠它 |
 | `Esc` 或 `←` | 返回一个级别 |
-| `j` / `k` | 当代理详情溢出时在其中滚动 |
-| `f` | 按状态过滤选定阶段中的代理列表。再次按下以循环 |
+| `j` / `k` | 当 Agent 详情溢出时在其中滚动 |
+| `f` | 按状态过滤选定阶段中的 Agent 列表。再次按下以循环 |
 | `p` | 暂停或恢复运行 |
-| `x` | 停止选定的代理，或当焦点在运行上时停止整个工作流 |
-| `r` | 重启选定的运行中代理 |
+| `x` | 停止选定的 Agent，或当焦点在运行上时停止整个工作流 |
+| `r` | 重启选定的运行中 Agent |
 | `s` | [保存](#save-the-workflow-for-reuse)运行的脚本作为命令 |
 
-代理详情列出代理的提示、其最近的工具调用和其结果。每个调用显示其状态，例如仍在运行或失败。当代理保持自己的任务列表时，详情显示它，以及每个任务的状态。
+Agent 详情列出 Agent 的提示、其最近的工具调用和其结果。每个调用显示其状态，例如仍在运行或失败。当 Agent 保持自己的任务列表时，详情显示它，以及每个任务的状态。
 
 按 `Enter` 展开详情。提示和结果然后完整显示，每个列出的调用显示其输入和其结果的开始。
 
@@ -245,11 +245,11 @@ Claude 会以结构化数据的形式传递该列表，因此脚本可以直接�
 
 ## 工作流提示示例
 
-工作流最适合当任务大于一个代理可以在上下文中容纳的情况，或当相同的步骤需要在许多项目中运行时。下面的提示显示常见的形状。每一个都要求 Claude 为该任务编写并运行工作流；您不自己编写脚本。
+工作流最适合当任务大于一个 Agent 可以在上下文中容纳的情况，或当相同的步骤需要在许多项目中运行时。下面的提示显示常见的形状。每一个都要求 Claude 为该任务编写并运行工作流；您不自己编写脚本。
 
 ### 审计许多文件以查找相同问题
 
-扇出每个文件一个代理，然后收集并验证发现。
+扇出每个文件一个 Agent，然后收集并验证发现。
 
 ```text wrap theme={null}
 use a workflow to audit every route handler under src/routes/ for missing authentication checks, and adversarially verify each finding before reporting it
@@ -273,7 +273,7 @@ use a workflow to migrate every component under src/components/ from JavaScript 
 
 ### 审查每个更改的文件并写一份摘要
 
-为每个文件运行审查者，然后将所有发现交给一个代理，该代理对它们进行排名和去重。
+为每个文件运行审查者，然后将所有发现交给一个 Agent，该 Agent 对它们进行排名和去重。
 
 ```text wrap theme={null}
 use a workflow to review every file changed in this PR for correctness issues, then merge the per-file findings into one ranked summary
@@ -318,7 +318,7 @@ const audits = await pipeline(found.files, file =>
 return audits.filter(Boolean)
 ```
 
-主体是带有顶级 `await` 的纯 JavaScript。`agent()` 生成一个子代理，`pipeline()` 为列表中的每个项目运行一个，`parallel()` 同时运行一组代理任务并等待所有任务完成。
+主体是带有顶级 `await` 的纯 JavaScript。`agent()` 生成一个子代理，`pipeline()` 为列表中的每个项目运行一个，`parallel()` 同时运行一组 Agent 任务并等待所有任务完成。
 
 如果您在运行中途停止 `agent()` 调用或它遇到不可恢复的 API 错误，则 `agent()` 调用解析为 `null`。`pipeline()` 在结果数组中保留每个 `null`，这就是为什么示例以 `.filter(Boolean)` 结尾以删除这些条目，其中包括[每次尝试都停滞的 Agent](#when-an-agent-stalls-and-restarts) 所占的位置。
 
@@ -330,18 +330,18 @@ return audits.filter(Boolean)
 
 ### 编辑保存的脚本
 
-要更改[您保存的工作流](#save-the-workflow-for-reuse)，编辑其 `.js` 文件或要求 Claude 进行更改。在编辑或要求之前，运行 `/workflow-authoring` [捆绑技能](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)以加载 Claude 工作的脚本编写参考。该技能需要 Claude Code v2.1.248 或更高版本。
+要更改[您保存的工作流](#save-the-workflow-for-reuse)，编辑其 `.js` 文件或要求 Claude 进行更改。在编辑或要求之前，运行 `/workflow-authoring` [随附 skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills) 以加载 Claude 工作时所依据的脚本编写参考。该 skill 需要 Claude Code v2.1.248 或更高版本。
 
 要在当前会话中运行编辑后的版本，运行 [`/reload-skills`](https://code.claude.com/docs/zh-CN/commands#all-commands) 以重新读取工作流目录，然后再次运行 `/<name>`。
 
 Claude Code 在加载和运行脚本时对文件的每个部分应用这些规则：
 
 * **`meta` 块**：将 `export const meta` 保持为第一个语句，并将其保持为带有 `name` 和 `description` 的纯对象字面量。如果它包含除字面值之外的任何内容，例如变量、函数调用或展开，Claude Code 会从 `/` 自动完成中删除 `/<name>`。
-* **主体**：除了 `agent()`、`pipeline()` 和 `parallel()` 之外，您可以调用 `phase()` 在进度视图中对以下代理进行分组并添加标题，调用 `log()` 在阶段上方显示消息，并读取 [`args`](#pass-input-to-a-saved-workflow) 全局变量。如果主体有语法错误，Claude Code 会在您运行工作流时报告它。
+* **主体**：除了 `agent()`、`pipeline()` 和 `parallel()` 之外，您可以调用 `phase()` 在进度视图中对以下 Agent 进行分组并添加标题，调用 `log()` 在阶段上方显示消息，并读取 [`args`](#pass-input-to-a-saved-workflow) 全局变量。如果主体有语法错误，Claude Code 会在您运行工作流时报告它。
 * **`phases`**：如果您在 `meta` 中列出它们，为每个条目提供您传递给 `phase()` 的确切标题。没有条目的 `phase()` 标题会获得自己的进度组。
 * **时间戳和随机性**：Claude Code 使脚本内的 `Date.now()`、`Math.random()` 和无参数 `new Date()` 抛出异常，以便[重新启动的运行](#resume-after-a-pause)重复相同的 `agent()` 调用。改为通过 `args` 传入时间戳。
 
-您也可以编辑[单个运行的脚本](#how-a-workflow-runs)而不是保存的副本。[在暂停后恢复](#resume-after-a-pause)涵盖当您重新启动编辑的脚本时哪些代理再次运行。有关 Workflow 工具的输入，请参阅其在 [Agent SDK 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#workflow)中的条目。
+您也可以编辑[单个运行的脚本](#how-a-workflow-runs)。[恢复运行](#resume-after-a-pause)涵盖当您重新启动编辑的脚本时哪些 Agent 再次运行。有关 Workflow 工具的输入，请参阅其在 [Agent SDK 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#workflow)中的条目。
 
 ## 工作流如何运行
 
@@ -349,17 +349,17 @@ Claude Code 在加载和运行脚本时对文件的每个部分应用这些规�
 
 除非 Claude 从脚本文件的路径启动运行，否则 Claude Code 会将该次运行的脚本写入您会话目录下 `~/.claude/projects/` 中的文件。Claude 在运行开始时接收脚本的路径，因此您可以要求它提供该路径。您可以打开该文件来读取 Claude 编写的编排，将其与之前运行的脚本进行对比，或编辑它并要求 Claude 从编辑后的版本重新启动。
 
-Claude 只能从会话已允许读取的脚本文件启动工作流。要运行保存在工作目录外的脚本，请先使用 [`/add-dir`](https://code.claude.com/docs/zh-CN/permissions#working-directories) 或 [Read allow rule](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit) 添加其目录。
+Claude 只能从会话已允许读取的脚本文件启动工作流。要运行保存在工作目录外的脚本，请先使用 [`/add-dir`](https://code.claude.com/docs/zh-CN/permissions#working-directories) 或 [Read 允许规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)添加其目录。
 
-运行时在运行进行时跟踪每个代理的结果，这正是使运行在同一会话内 [可恢复](#resume-after-a-pause) 的原因。
+运行时在运行进行时跟踪每个 Agent 的结果，这正是使运行在同一会话内 [可恢复](#resume-after-a-pause) 的原因。
 
 ### 扇出中的 prompt caching
 
-同一运行中的代理可以读取彼此的 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md#subagents-and-the-cache)。两个使用相同模型、努力级别、代理类型、工具、输出架构和工作目录运行的代理会构建相同的工具和系统提示前缀，因此在匹配的兄弟代理响应开始后启动的代理会在其第一个请求中读取该兄弟代理的缓存。
+同一运行中的 Agent 可以读取彼此的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#subagents-and-the-cache)。两个使用相同模型、effort 级别、Agent 类型、工具、输出架构和工作目录运行的 Agent 会构建相同的工具和系统提示前缀，因此在匹配的兄弟 Agent 响应开始后启动的 Agent 会在其第一个请求中读取该兄弟 Agent 的缓存。
 
-工作流代理的请求落在主对话的 [cache TTL bucket](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets) 之外，因此其缓存默认保持五分钟，包括在 Claude 订阅上。要将其保持一小时，请将 [`subagentPromptCacheTtl`](https://code.claude.com/docs/zh-CN/settings-reference#subagentpromptcachettl) 设置为 `1h`。API 以更高的费率计费 1 小时缓存写入。
+工作流 Agent 的请求落在主对话的[缓存 TTL 桶](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets)之外，因此其缓存默认保持五分钟，包括在 Claude 订阅上。要将其保持一小时，请将 [`subagentPromptCacheTtl`](https://code.claude.com/docs/zh-CN/settings-reference#subagentpromptcachettl) 设置为 `1h`。API 以更高的费率计费 1 小时缓存写入。
 
-当扇出同时启动多个匹配的代理时，Claude Code 会保留除第一个之外的所有代理，直到第一个代理的响应开始，然后一起释放保留的代理，以便它们的第一个请求读取共享前缀，而不是每个都未缓存地处理它。Claude Code 将保留限制在 [`CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS`](https://code.claude.com/docs/zh-CN/env-vars) 毫秒，默认为 `5000`。将其设置为 `0` 以禁用保留。
+当扇出同时启动多个匹配的 Agent 时，Claude Code 会保留除第一个之外的所有 Agent，直到第一个 Agent 的响应开始，然后一起释放保留的 Agent，以便它们的第一个请求读取共享前缀，而不是每个都未缓存地处理它。Claude Code 将保留限制在 [`CLAUDE_CODE_WORKFLOW_PREFIX_STAGGER_MS`](https://code.claude.com/docs/zh-CN/env-vars) 毫秒，默认为 `5000`。将其设置为 `0` 以禁用保留。
 
 ### 行为和限制
 
@@ -367,11 +367,11 @@ Claude 只能从会话已允许读取的脚本文件启动工作流。要运行�
 
 | 约束 | 原因 |
 | :- | :- |
-| 无中途用户输入 | 运行仅在代理权限提示和 [使用限制等待](#when-a-run-hits-your-usage-limit) 时自行暂停。如需在阶段之间进行审批，请将每个阶段作为其自己的工作流运行 |
-| 工作流本身无直接文件系统或 shell 访问 | 代理读取、写入和运行命令。脚本协调代理 |
-| 无模块加载：包含 `import()` 的脚本在运行开始前失败 | 脚本体是纯 JavaScript。将需要库的工作放在代理的任务中 |
-| 最多 16 个并发代理，当 Claude Code 可用的 CPU 较少时更少，包括在 CPU 受限的容器内。要更改限制，请将 [`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 1 到 256 之间的值，这需要 Claude Code v2.1.269 或更高版本 | 限制本地资源使用 |
-| 在扇出中，共享第一个代理的 prompt-cache 前缀的代理最多在其后 5 秒启动，默认情况下 | 除第一个外的所有代理都读取 [第一个代理缓存的前缀](#prompt-caching-in-a-fan-out)，而不是每个都未缓存地处理它 |
+| 无中途用户输入 | 运行仅在 Agent 权限提示和 [用量限制等待](#when-a-run-hits-your-usage-limit) 时自行暂停。如需在阶段之间进行审批，请将每个阶段作为其自己的工作流运行 |
+| 工作流本身无直接文件系统或 shell 访问 | Agent 读取、写入和运行命令。脚本协调 Agent |
+| 无模块加载：包含 `import()` 的脚本在运行开始前失败 | 脚本体是纯 JavaScript。将需要库的工作放在 Agent 的任务中 |
+| 默认最多 16 个并发 Agent，当 Claude Code 可用的 CPU 较少时更少，包括在 CPU 受限的容器内。要更改限制，请将 [`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 1 到 256 之间的值，这需要 Claude Code v2.1.269 或更高版本 | 限制本地资源使用 |
+| 在扇出中，共享第一个 Agent 的提示缓存前缀的 Agent 最多在其后 5 秒启动，默认情况下 | 除第一个外的所有 Agent 都读取 [第一个 Agent 缓存的前缀](#prompt-caching-in-a-fan-out)，而不是每个都未缓存地处理它 |
 | 单个 `parallel()` 或 `pipeline()` 调用中最多 4,096 个项目：运行时以错误拒绝更长的列表 | 无声上限会在不告知脚本的情况下丢弃部分工作负载 |
 | 每次运行 1,000 次 `agent()` 调用 | 防止失控循环 |
 
@@ -381,9 +381,9 @@ Claude 只能从会话已允许读取的脚本文件启动工作流。要运行�
 
 停止运行后，只要其任何 Agent 的进程仍在运行，该运行就会一直保留在任务面板中。如果您再次停止它，Claude Code 会重新向这些进程发送信号。
 
-### 暂停后恢复
+### 恢复运行
 
-要恢复已暂停的运行，请在 `/workflows` 中选中它并按 `p`。对于您已停止的运行，请让 Claude 使用同一脚本重新启动该工作流。如果已停止运行中的 Agent 尚未退出，Claude Code 会拒绝重新启动，直到它们退出为止，以免这些 Agent 的第二个副本与它们同时运行。
+要恢复已暂停、已停止或已失败的运行，请在 [`/workflows`](#watch-the-run) 中打开它并按 `p`。如果进度视图的底部栏未列出 `p`，请让 Claude 使用同一脚本重新启动该工作流。在运行的 Agent 退出之前，Claude Code 会拒绝恢复该运行。已完成的 Agent 通常会[返回其保存的结果](#which-agents-run-again)。
 
 #### 哪些 Agent 会再次运行
 
@@ -393,10 +393,7 @@ Claude Code 按 Agent 的启动顺序重放运行，每个 Agent 要么返回其
 
   在 v2.1.305 之前，如果您重新启动一个未经编辑的脚本，而该脚本的 `pipeline()` 项或 `parallel()` 任务各自运行了多个 Agent，已完成的 Agent 也可能再次运行。要让新的运行不再出现这类重复运行，请更新 Claude Code。
 * **停止时仍在运行**：从头开始。停止整个运行不会将任何 Agent 计为失败。
-* **[在 v2.1.318 或更高版本上因达到用量限制而失败](#when-a-run-hits-your-usage-limit)**：再次运行，已完成的 Agent 会返回其保存的结果。如果您的脚本在失败之后调用了另一个 Agent，且该 Agent 返回了结果，那么脚本在失败的 Agent 之后启动的每个 Agent 也会再次运行。
-* **失败**：再次运行，脚本在其之后启动的每个 Agent 也会再次运行，即使它们已经完成。单独停止某一个 Agent（在 [`/workflows`](#watch-the-run) 中选中它并按 `x`）会被计为失败。
-
-最后一种情况意味着，扇出过程中途的某个**失败** Agent 会导致已完成的工作重新运行。如果一个脚本按顺序启动 A、B、C 和 D，而 B 处于**失败**状态，重新启动时会从缓存返回 A，并再次运行 B、C 和 D。
+* **失败**（包括[因达到用量限制而失败](#when-a-run-hits-your-usage-limit)）：再次运行，在其失败之后启动的已完成 Agent 也可能再次运行。单独停止某一个 Agent（在 [`/workflows`](#watch-the-run) 中选中它并按 `x`）会被计为失败。
 
 如果您编辑一个原本启动 A、B、C 和 D 的脚本，使其改为启动 A、C、B 和 D，那么第二个启动的 Agent 现在是 C，而上一次运行中是 B。重新启动时会从缓存返回 A，并再次运行 C、B 和 D。
 
@@ -434,7 +431,7 @@ Claude Code 按 Agent 的启动顺序重放运行，每个 Agent 要么返回其
 
 如果某个 Agent 的输出停止到达的时间足够长，它会使用相同的提示词从头开始。在 [`/workflows`](#watch-the-run) 中，其名称会加上 `(retry 1)` 后缀，详情中显示 `attempt 2 (stalled)`。重新启动是自动的，您无需进行任何操作。
 
-新的尝试启动时不带有停滞尝试的会话记录。停滞尝试已经更改的文件会保持更改状态，其消耗的 token 也会计入运行的总量。停滞窗口是 Claude Code 在结束尝试之前等待 Agent 输出的时长。Agent 等待自身工具调用或[用量限制重置](#when-a-run-hits-your-usage-limit)所花的时间不计入停滞窗口。
+停滞尝试已经更改的文件会保持更改状态。停滞窗口是 Claude Code 在结束尝试之前等待 Agent 输出的时长。Agent 等待自身工具调用或[用量限制重置](#when-a-run-hits-your-usage-limit)所花的时间不计入停滞窗口。
 
 一个 Agent 最多重新启动五次，包括您通过 `r` 要求的任何重新启动。如果第六次尝试也停滞，`agent()` 调用会失败，错误开头会说明原因：
 
@@ -452,13 +449,13 @@ Claude Code 按 Agent 的启动顺序重放运行，每个 Agent 要么返回其
 * **在 [`parallel()` 或 `pipeline()`](#what-the-saved-script-looks-like) 内部**：运行会继续，以 `null` 代替该 Agent 的结果
 * **直接 await**：运行会随错误结束
 
-要重试，请让 Claude 重新启动工作流。[暂停后恢复](#resume-after-a-pause)介绍了哪些内容会再次运行。
+要重试，请让 Claude 重新启动工作流。[恢复运行](#resume-after-a-pause)介绍了哪些内容会再次运行。
 
 ### 成本
 
 工作流会生成许多 Agent，因此单次运行使用的 token 可能明显多于在对话中完成同一任务。运行会计入您套餐的用量和速率限制。
 
-要在投入大型任务之前估算开销，请先在一小部分内容上运行工作流：一个目录而不是整个仓库，或者一个具体的问题而不是宽泛的问题。`/workflows` 视图会在运行过程中显示每个 Agent 的 token 用量，您可以随时在那里停止运行，通常不会丢失已完成的工作。[暂停后恢复](#resume-after-a-pause)介绍了已停止的运行会保留哪些内容。运行时的 [Agent 上限](#behavior-and-limits)限制了单次运行可以生成的 Agent 数量，从而限定了失控脚本的成本。要让运行使用更少的 Agent，请选择 `small` [规模指导](#set-a-size-guideline)。
+要在投入大型任务之前估算开销，请先在一小部分内容上运行工作流，例如一个目录或一个具体的问题。您可以随时在 `/workflows` 视图中停止运行，并且通常可以[保留已完成的工作](#resume-after-a-pause)。要让运行使用更少的 Agent，请选择 `small` [规模指导](#set-a-size-guideline)。
 
 Claude Code 还会标记规模异常大的运行。当工作流安排的 Agent 超过 25 个，或其预计的 token 总量超过 150 万时，输入框下方任务面板中的进度行会显示 `Large workflow` 警告。该警告会引导您前往 [`/workflows`](#watch-the-run)，您可以在那里停止运行。
 
@@ -520,6 +517,6 @@ Claude Code 为每个工作流 Agent 选择模型的顺序与[为子代理选择
 
 ## 相关资源
 
-* [并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)：比较子代理、代理视图、代理团队和工作流
+* [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md)：比较子代理、Agent 视图、agent team 和工作流
 * [创建自定义子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)：工作流编排的工作者原语
-* [管理成本](https://code.claude.com/docs/zh-CN/costs.md)：多代理运行如何计入使用限制
+* [管理成本](https://code.claude.com/docs/zh-CN/costs.md)：多 Agent 运行如何计入用量限制

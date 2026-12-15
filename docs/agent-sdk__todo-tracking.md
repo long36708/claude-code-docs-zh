@@ -36,8 +36,8 @@ Claude Code 默认仅在[模型可用性](#model-availability)下列出的模型
 
 在默认情况下没有这些工具的模型上，除非您选择加入会话，否则您在消息流中看不到这些工具的 `tool_use` 块。Agent SDK 通过它捆绑的 Claude Code 二进制文件应用这些默认值。如果您将 `pathToClaudeCodeExecutable`（TypeScript）或 `cli_path`（Python）指向您自己的 Claude Code 安装，您将获得该安装提供的任何工具，在其自己的默认值下。要查看运行中会话中的确切集合，请[检查哪些工具可用](https://code.claude.com/docs/zh-CN/tools-reference.md#check-which-tools-are-available)。要选择加入会话，请执行以下操作之一：
 
-* 在 [`allowedTools`](https://code.claude.com/docs/zh-CN/agent-sdk/permissions#allow-and-deny-rules)（TypeScript）或 `allowed_tools`（Python）选项中命名其中一个工具
-* 在 `tools` 选项中列出工具，该选项将会话的内置工具限制为它命名的工具。将您想要的工具与您使用的其他内置工具一起包括
+* 在 [`allowedTools`](https://code.claude.com/docs/zh-CN/agent-sdk/permissions#allow-and-deny-rules)（TypeScript）或 `allowed_tools`（Python）选项中列出其中一个工具
+* 在 `tools` 选项中列出工具，该选项将会话的内置工具限制为它列出的工具。将您想要的工具与您使用的其他内置工具一起包括
 * 在 `env` 选项中设置 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`，如本页面上的示例所做的那样。在 TypeScript 中，`env` 替换子进程环境，因此展开 `...process.env` 以保持继承的变量。在 Python 中，`env` 合并在继承的环境之上
 
 ## 待办事项生命周期

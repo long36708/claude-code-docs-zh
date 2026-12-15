@@ -244,7 +244,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 
 来自[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)以及[在子代理中运行](https://code.claude.com/docs/zh-CN/skills.md#run-skills-in-a-subagent)的 skill 的消息在流中显示为 `assistant` 和 `user` 消息。其 `parent_tool_use_id` 字段表明每条消息属于哪次运行。来自主对话的消息在该字段中为 `null`。
 
-来自 forked skill 的第一条消息，或来自[前台](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)子代理（[fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 除外）的第一条消息，是一条 `user` 消息，携带子代理的提示词或 skill 的内容。在该第一条消息之后，Claude Code 发出：
+来自 forked skill 的第一条消息，或来自[前台](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)子代理（[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)除外）的第一条消息，是一条 `user` 消息，携带子代理的提示词或 skill 的内容。在该第一条消息之后，Claude Code 发出：
 
 * **默认情况下**：该次运行的 `tool_use` 和 `tool_result` 块。
 * **使用 [`--forward-subagent-text`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 或 [`CLAUDE_CODE_FORWARD_SUBAGENT_TEXT`](https://code.claude.com/docs/zh-CN/env-vars) 时**：还包括该次运行的文本和思考块，因此您可以重建每次运行的会话记录。

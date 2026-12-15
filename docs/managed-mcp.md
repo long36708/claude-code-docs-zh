@@ -233,7 +233,7 @@ Claude apps 网关在启动时会执行相同的检查；请参阅[策略中的 
 
 ### `managedMcpServers` 的适用范围
 
-Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)所选定的托管来源中读取 `managedMcpServers`。当该来源将 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 设置为 `"merge"` 时，Claude Code 会改为提供来自每个管理员来源的服务器；当两个来源定义了相同名称时，以排名较高的来源的条目整体为准。Claude Code 从不从用户可写的 HKCU 注册表、[嵌入宿主提供的父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#parent-settings-from-embedding-hosts)，或用户、项目、本地设置文件中读取此键；在这些位置，它会丢弃该键并发出警告。
+Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)所选定的托管来源中读取 `managedMcpServers`。当该来源将 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 设置为 `"merge"` 时，Claude Code 会改为提供来自每个管理员来源的服务器；当两个来源定义了相同名称时，以排名较高的来源的条目整体为准。Claude Code 从不从用户可写的 HKCU 注册表、[嵌入宿主提供的父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#parent-settings-from-embedding-hosts)，或用户、项目、本地设置文件中读取此键；在这些设置文件中，它会丢弃该键并发出警告。
 
 在第三方部署上的 Claude Desktop 应用的 Code 标签页中，或在该应用的 Cowork 会话中，Claude Code 不会读取此键，因为 Claude Desktop 会自行提供并锁定这些会话的 MCP 服务器。当您的托管设置在这些场景中包含此键时，`/status` 和 `claude doctor` 会予以说明。
 

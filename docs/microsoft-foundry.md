@@ -38,7 +38,7 @@ Contact sales
 
 > [!NOTE]
 >
-> 如果您要将 Claude Code 部署给多个用户，请[固定您的模型版本](#4-pin-model-versions)以防止在 Anthropic 发布新模型时出现破损。
+> 如果您要将 Claude Code 部署给多个用户，请在推出前[固定您的模型版本](#4-pin-model-versions)。
 
 ## 设置
 

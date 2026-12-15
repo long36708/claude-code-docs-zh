@@ -60,17 +60,17 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 * **`SystemMessage`：** 会话生命周期事件。`subtype` 字段区分它们：
 
   * `"init"`：运行的会话元数据。当 `SessionStart` 或 `Setup` hook 在会话启动期间运行时，其 [hook 生命周期消息](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#sdkhookstartedmessage) 在 `init` 消息之前到达
-  * `"compact_boundary"`：在 [compaction](#automatic-compaction) 后触发
+  * `"compact_boundary"`：在[压缩](#automatic-compaction)后触发
   * `"informational"`：来自循环的纯文本状态横幅
   * `"worker_shutting_down"`：主机正在退出或 Remote Control 已断开连接
 
-  在 TypeScript 中，除了 `"init"` 之外的每个 subtype 在 [`SDKMessage` union](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkmessage) 中都是其自己的类型，而不是 `SDKSystemMessage` 的子类型。
-* **`AssistantMessage`：** 为 Claude 响应中的每个内容块发出，包括最终仅包含文本的块。每个块都包含单个内容块，例如文本或工具调用，来自一个响应的消息共享一个消息 ID。
+  在 TypeScript 中，除了 `"init"` 之外的每个 subtype 在 [`SDKMessage` 联合类型](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkmessage)中都是其自己的类型，而不是 `SDKSystemMessage` 的子类型。
+* **`AssistantMessage`：** 为 Claude 响应中的每个内容块发出，包括最终的纯文本响应。每条消息都包含单个内容块，例如文本或工具调用，来自一个响应的消息共享一个消息 ID。
 * **`UserMessage`：** 在每个工具执行后发出，包含发送回 Claude 的工具结果内容。也为你在循环中间流式传输的任何用户输入发出。
-* **`StreamEvent`：** 仅在启用部分消息时发出。包含原始 API 流事件（文本增量、工具输入块）。请参阅 [Stream responses](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
+* **`StreamEvent`：** 仅在启用部分消息时发出。包含原始 API 流事件（文本增量、工具输入块）。请参阅[流式传输响应](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
 * **`ResultMessage`：** 标记代理循环的结束。包含最终文本结果、令牌使用、成本和会话 ID。检查 `subtype` 字段以确定任务是否成功或达到限制。少数尾随系统事件（如 `prompt_suggestion`）可能在其后到达，因此迭代流直到完成，而不是在结果处中断。请参阅 [处理结果](#handle-the-result)。
 
-这五种类型涵盖了完整的代理循环生命周期。两个 SDK 也产生可观测性事件，例如速率限制状态和任务通知，这些不是驱动循环所必需的。有关完整列表，请参阅 [Python message types reference](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#message-types) 和 [TypeScript message types reference](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#message-types)。
+这五种类型涵盖了完整的代理循环生命周期。两个 SDK 也产生可观测性事件，例如速率限制状态和任务通知，这些不是驱动循环所必需的。有关完整列表，请参阅 [Python 消息类型参考](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#message-types)和 [TypeScript 消息类型参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#message-types)。
 
 ### 处理消息
 
@@ -212,7 +212,7 @@ Claude 根据任务确定调用哪些工具，但您控制这些调用是否被�
 
 Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudgetUsd` 上限进行比较，因为每个响应的成本来自 API 随响应返回的 token 用量。达到上限的那个响应仍会完成，并计入 [`total_cost_usd`](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking#get-the-total-cost-of-a-query)。因此，支出最多可能超出上限该响应的成本，再加上此时仍在运行的子代理在停止前产生的任何支出。设置上限时，请为此预留余量。
 
-### 努力级别
+### effort 级别
 
 `effort` 选项控制 Claude 应用多少推理。较低的努力级别每个轮次使用更少的令牌并降低成本。并非所有模型都支持努力参数。有关哪些模型支持它，请参阅 [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)。
 
@@ -224,7 +224,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 | `"xhigh"` | 扩展推理深度 | 编码和代理任务，在 [支持它的模型](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 上 |
 | `"max"` | 最大推理深度 | 需要深度分析的多步骤问题 |
 
-如果你不设置 `effort`，Claude Code 会自行解析努力级别，按照 [调整努力级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 所述的顺序。
+如果你不设置 `effort`，Claude Code 会自行解析 effort 级别，按照 [调整 effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 所述的顺序。
 
 > [!NOTE]
 >
@@ -278,7 +278,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 你可以通过多种方式自定义压缩行为：
 
 * **CLAUDE.md 中的总结指令：** 压缩器像任何其他上下文一样读取你的 CLAUDE.md，所以你可以包含一个部分告诉它在总结时保留什么。压缩器根据意图匹配，所以部分标题是自由形式的。
-* **`PreCompact` hook：** 在压缩发生前运行自定义逻辑，例如存档完整成绩单。hook 接收一个 `trigger` 字段（`manual` 或 `auto`）。请参阅 [hooks](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md)。
+* **`PreCompact` hook：** 在压缩发生前运行自定义逻辑，例如存档完整会话记录。hook 接收一个 `trigger` 字段（`manual` 或 `auto`）。请参阅 [hooks](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md)。
 * **手动压缩：** 发送 `/compact` 作为提示字符串以按需触发压缩。以这种方式发送的命令是普通的 SDK 输入。请参阅[通过名称分派命令](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md#dispatch-commands-by-name)。
 
 > [accordion] 示例：CLAUDE.md 中的总结指令
@@ -310,7 +310,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 
 与 SDK 的每次交互都创建或继续一个会话。从 `ResultMessage.session_id`（在两个 SDK 中都可用）捕获会话 ID 以稍后恢复。TypeScript SDK 也将其作为初始化 `SystemMessage` 上的直接字段公开；在 Python 中它嵌套在 `SystemMessage.data` 中。
 
-当你恢复时，来自先前轮次的完整上下文被恢复：读取的文件、执行的分析和采取的操作。你也可以分叉一个会话以分支到不同的方法而不修改原始方法。
+当你恢复时，来自先前轮次的完整上下文被恢复：读取的文件、执行的分析和采取的操作。你也可以分叉一个会话以分支到不同的方法而不修改原始会话。
 
 有关恢复、继续和分叉模式的完整指南，请参阅 [会话管理](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。要在无状态容器或无服务器主机之间恢复会话，请传递一个 [`session_store` / `sessionStore` 适配器](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage)，以便 SDK 将记录镜像到你自己的后端，另一个主机可以恢复它们。Claude Code 子进程仍然首先写入本地磁盘。有关哪个副本在新会话与从存储恢复的运行中存活，以及如何保持本地副本临时的信息，请参阅 [双写架构](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md#dual-write-architecture)。
 
@@ -362,7 +362,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 | `UserPromptSubmit` | 当发送提示时 | 将额外上下文注入提示 |
 | `Stop` | 当代理完成时 | 验证结果、保存会话状态 |
 | `SubagentStart` / `SubagentStop` | 当子代理生成或完成时 | 跟踪和聚合并行任务结果 |
-| `PreCompact` | 在上下文压缩前 | 在总结前存档完整成绩单 |
+| `PreCompact` | 在上下文压缩前 | 在总结前存档完整会话记录 |
 
 Hooks 在你的应用程序进程中运行，而不是在代理的上下文窗口内，因此它们不消耗上下文。Hooks 也可以短路循环：拒绝工具调用的 `PreToolUse` hook 防止它执行，Claude 接收拒绝消息。
 

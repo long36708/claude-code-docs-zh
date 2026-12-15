@@ -16,7 +16,7 @@ agent:
 
 此页面列出了 Claude Code 插件和市场的错误消息和症状，市场是 Claude Code 安装插件的目录。每个条目都给出了原因和一个修复方法。
 
-如果消息中提到了插件或市场的名称，该条目会显示一个占位符，例如 `<name>`。
+如果消息中提到了插件或市场的名称，该条目会改为显示一个占位符，例如 `<name>`。
 
 无论您是安装插件、构建插件、托管市场还是为组织管理插件，都可以使用此页面。
 
@@ -126,19 +126,19 @@ claude
 
 对于此消息中的任何其他市场名称，请参阅 [`Marketplace "<name>" not found`](#marketplace-not-found)。
 
-相同的字符串也出现在 `/plugin` **Errors** 选项卡中，即面板的加载失败列表，当您的设置中列出的插件命名您未添加的市场时。
+相同的字符串也出现在 `/plugin` **Errors** 选项卡中，即面板的加载失败列表，当您的设置中列出的插件提到您未添加的市场时。
 
 ### `Marketplace "<name>" not found`
 
 您在会话中运行了 `/plugin install`，Claude Code 报告它没有该名称的市场。以下这些形式的命令都可能出现此消息：
 
-* **`/plugin install <plugin>@<name>`**：安装行，通常是某人发送给您的，命名了您未添加的市场。本条目的其余部分涵盖了查找和添加它。
+* **`/plugin install <plugin>@<name>`**：安装行，通常是某人发送给您的，提到了您未添加的市场。本条目的其余部分涵盖了查找和添加它。
 * **`/plugin install <git address>`，例如 `owner/repo`**：在 Claude 空闲时[键入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)，并省略 `https://` 地址中的任何用户名。在 v2.1.337 之前，键入该命令时也会看到此消息。对于这些版本，请参阅 [添加市场并在一个命令中安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。
 * **`/plugin install <path>`**：指定插件名称，并[使用 `--marketplace` 传递路径](https://code.claude.com/docs/zh-CN/plugins/install#add-a-marketplace-and-install-in-one-command)。
 
 如果名称以 `claudeai-` 开头，市场托管在 claude.ai 上，您可以从 shell 中使用 `claude plugin marketplace add --claudeai <name>` 按名称添加它。请参阅 [从 claude.ai 添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)。
 
-对于任何其他名称，安装行命名市场但不说明市场托管在哪里，Claude Code 没有索引来查找市场名称。询问发送该行的人市场的源，这是 GitHub `owner/repo`、git URL 或路径。然后 [添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace) 并再次运行安装行。
+对于任何其他名称，安装行指明市场但不说明市场托管在哪里，Claude Code 没有索引来查找市场名称。询问发送该行的人市场的源，这是 GitHub `owner/repo`、git URL 或路径。然后 [添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace) 并再次运行安装行。
 
 某人发送给您的市场是第三方的，所以 [在安装前审查插件](https://code.claude.com/docs/zh-CN/plugins/security.md#review-a-plugin-before-you-install)。
 
@@ -187,9 +187,9 @@ Claude Code 接受以下形式之一的源：
 
 您添加了市场、安装了插件或从 git 地址运行了更新，命令失败，消息中显示 `Invalid git URL`。
 
-Claude Code 在运行 git 之前检查每个 git 地址。它拒绝其协议不支持的地址。它也拒绝 git 可能读取为命名不同服务器或文件夹的地址。
+Claude Code 在运行 git 之前检查每个 git 地址。它拒绝其协议不支持的地址。它也拒绝 git 可能解读为指向与地址所示不同的服务器或文件夹的地址。
 
-地址后面的文本命名要更改的内容。按照消息说的重写地址并再次运行命令。
+地址后面的文本说明要更改的内容。按照消息说的重写地址并再次运行命令。
 
 拒绝消息改为说 `is blocked by enterprise policy` 来自您组织的设置。请参阅 [市场源被企业策略阻止](#marketplace-source-is-blocked-by-enterprise-policy)。
 
@@ -263,7 +263,7 @@ Cannot add marketplace "constructor": Claude Code reserves this name and cannot 
 
 要使 Claude Code 为 GitHub `owner/repo` 源跳过 SSH，请设置 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`。没有它，当 `github.com` 的 SSH 密钥看起来已配置时，Claude Code 通过 SSH 克隆这些源，当 SSH 克隆失败时回退到 HTTPS。
 
-有关后台自动更新可以和不能对您的凭证做什么，请参阅 [后台自动更新对凭证的处理](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#what-background-auto-update-does-with-credentials)。
+有关后台自动更新可以和不能对您的凭证做什么，请参阅[后台自动更新对凭据的处理](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#what-background-auto-update-does-with-credentials)。
 
 ### `SSH host key is not in your known_hosts file`
 
@@ -319,7 +319,7 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 然后在同一 shell 中重试。
 
-如果存储库是 monorepo，使用 `claude plugin marketplace add <source> --sparse <paths>` 限制检出到您命名的目录。
+如果存储库是 monorepo，使用 `claude plugin marketplace add <source> --sparse <paths>` 限制检出到您指定的目录。
 
 如果仓库包含大型 git 子模块，请更新 Claude Code。在 v2.1.295 及更高版本中，Claude Code 仅获取[包含插件文件的子模块](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#git-submodules-in-the-marketplace-repository)。早期版本会获取所有子模块，仅此一项就可能耗尽这 120 秒。
 
@@ -368,7 +368,7 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 #### `not found in marketplace` 带有刷新提示
 
-提示读取 `Your local copy may be out of date — try claude plugin marketplace update <marketplace>` 或 `The marketplace couldn't be refreshed (...)`。Claude Code 在查找前没有刷新市场，例如当您离线时，所以您的目录副本可能已过时。使用市场的名称刷新，然后再次安装：
+提示显示为 `Your local copy may be out of date — try claude plugin marketplace update <marketplace>` 或 `The marketplace couldn't be refreshed (...)`。Claude Code 在查找前没有刷新市场，例如当您离线时，所以您的目录副本可能已过时。使用市场的名称刷新，然后再次安装：
 
 ```text theme={null}
 /plugin marketplace update <marketplace>
@@ -380,13 +380,13 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 名称是最可能的问题。打开 `/plugin`，转到 **Discover**，并从列表中复制名称。
 
-在 v2.1.232 之前，Claude Code 仅在查找失败后刷新命名的市场，并且仅当为其启用了自动更新时。
+在 v2.1.232 之前，Claude Code 仅在查找失败后刷新指定的市场，并且仅当为其启用了自动更新时。
 
 ### `Plugin "<name>" not found in any marketplace`
 
 您运行了 `/plugin install <name>` 而没有 `@marketplace`，没有注册的市场拥有该插件。`claude plugin install <name>` 报告 `Plugin "<name>" not found in any configured marketplace`。
 
-没有市场名称，`claude plugin install` 搜索它已有的目录，不会首先刷新它们，`/plugin install` 仅刷新启用了自动更新的市场。命名市场，Claude Code 在查找插件前刷新它：
+没有市场名称，`claude plugin install` 搜索它已有的目录，不会首先刷新它们，`/plugin install` 仅刷新启用了自动更新的市场。指定市场，Claude Code 在查找插件前刷新它：
 
 ```text theme={null}
 /plugin install <name>@<marketplace>
@@ -410,9 +410,9 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 被拒绝的插件的 id 和已安装的插件的 id 映射到磁盘上的同一文件夹：一旦 `.` 和 `@` 被写成 `-`，它们就是相同的。在 macOS 和 Windows 上，仅在大小写上不同的 id 也映射到同一文件夹。安装两者都会将一个插件的文件放在另一个的文件夹中，所以 Claude Code 拒绝并且已安装的插件保留其文件。
 
-消息命名了出路：
+消息指明了解决办法：
 
-* **其他插件已安装**：消息说 `Only one of the two can be installed.` 并命名 `claude plugin uninstall` 命令，或 `/plugin` 中的卸载步骤，删除其他插件。运行它，然后再次安装。对于卸载删除和保留的内容，请参阅 [卸载删除和保留的内容](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#what-an-uninstall-deletes-and-keeps)。
+* **其他插件已安装**：消息说 `Only one of the two can be installed.` 并指明用于删除其他插件的 `claude plugin uninstall` 命令或 `/plugin` 中的卸载步骤。运行它，然后再次安装。对于卸载删除和保留的内容，请参阅 [卸载删除和保留的内容](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#what-an-uninstall-deletes-and-keeps)。
 * **两个 id 在一次安装中到达**，例如插件及其需要的依赖项：没有安装顺序有帮助。只有列出这两个插件的市场的维护者可以通过重命名其中一个来修复它。当两者来自不同的市场时，任一个的维护者都可以。
 
 ### `This plugin uses a source type your Claude Code version does not support`
@@ -461,7 +461,7 @@ Plugin archive integrity check failed for https://artifacts.example.com/claude-p
 
 市场以 [为官方 Anthropic 市场保留](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#reserved-names) 的名称注册，但其注册源不是 `anthropics` GitHub 仓库。每次市场加载或刷新时都会重新检查保留名称，因此市场和从它安装的插件停止加载。
 
-完整消息命名保留名称和修复：
+完整消息指明保留名称和修复方法：
 
 ```text theme={null}
 Marketplace "claude-community" is registered from an untrusted source: The name 'claude-community' is reserved for official Anthropic marketplaces. Only repositories from 'github.com/anthropics/' can use this name. To fix it, remove the marketplace and re-add it from the official source.
@@ -590,7 +590,7 @@ Marketplace "acme-tools" is already added from a different source (github:acme/p
 
 要做什么取决于摘要是否缩短了原因：
 
-* 修复括号中原因命名的内容
+* 修复括号中原因指出的内容
 * 当原因被缩短时，运行 `/plugin`，在 **Discover** 选项卡上选择插件，然后按 **Enter** 从其详细信息安装它。如果安装在那里失败，详细信息视图显示整个错误
 
 ### `Could not move the new copy of this plugin version into <path>`
@@ -609,12 +609,12 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 
 在 Windows 上，当另一个程序持有已安装的副本本身时，消息改为说该副本 `could not be replaced` 并且 `It was not replaced and the new copy was discarded`，因此您拥有的版本仍然安装。
 
-`Left on disk` 列表命名缓存内的搁置文件夹。稍后安装该版本或插件缓存清理会删除它们，因此您不需要删除它们。
+`Left on disk` 列表列出缓存内的搁置文件夹。稍后安装该版本或插件缓存清理会删除它们，因此您不需要删除它们。
 
 要修复安装：
 
 * 关闭使用插件文件夹的其他 Claude Code 会话、编辑器和终端（在 `~/.claude/plugins/cache` 下），然后再次运行安装
-* 当消息说检查插件缓存文件夹的权限时，恢复您对其命名的文件夹的写入权限并释放磁盘空间，然后再次运行安装
+* 当消息说检查插件缓存文件夹的权限时，恢复您对消息指明的文件夹的写入权限并释放磁盘空间，然后再次运行安装
 
 ### 依赖项错误
 
@@ -724,14 +724,14 @@ claude plugin install <name>@<marketplace>
 * **多个这样的记录**：消息读作 `holds records under`
 * **整个文件声明此版本不知道的格式**：消息读作 `installed_plugins.json is in a format (version <N>) that this version of Claude Code does not know` 而不是
 
-命名的记录在 `installed_plugins.json` 中是有效的 JSON，在有效的插件 id 下，但其字段对此版本不解析。最可能是另一个版本的 Claude Code 写了它，也许是更新的版本。
+消息指明的记录在 `installed_plugins.json` 中是有效的 JSON，在有效的插件 id 下，但其字段对此版本不解析。最可能是另一个版本的 Claude Code 写了它，也许是更新的版本。
 
 当记录在那里时，此版本不重写文件，所以记录不会丢失。
 
 按顺序采取消息的选项：
 
 1. 使用 `claude update` 更新 Claude Code。
-2. 如果您无法更新，请使用写入记录的 Claude Code 版本卸载命名的插件。
+2. 如果您无法更新，请使用写入记录的 Claude Code 版本卸载消息指明的插件。
 3. 如果两者都没有帮助，请手动从 `installed_plugins.json` 删除记录，然后重新启动 Claude Code 或运行 `/reload-plugins`。
 
 ### `installed_plugins.json could not be read and was rebuilt`
@@ -740,7 +740,7 @@ claude plugin install <name>@<marketplace>
 
 不是有效 JSON 的 `installed_plugins.json`，或不是插件列表的，无法说出您安装了什么。
 
-打开 `.kept` 文件以查看旧文件记录的内容，并重新安装您缺少的插件。Claude Code 永远不会读回该文件，该文件在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划上老化。
+打开 `.kept` 文件以查看旧文件记录的内容，并重新安装您缺少的插件。Claude Code 永远不会读回该文件，该文件按 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划过期清除。
 
 ### `install records under names that no version of Claude Code can use were removed from installed_plugins.json`
 
@@ -748,7 +748,7 @@ claude plugin install <name>@<marketplace>
 
 `installed_plugins.json` 中的记录位于不是有效插件 id 的键下，因此没有版本的 Claude Code 可以使用它。文件的其余部分正常加载。
 
-Claude Code 将不可用的记录复制到 `.set-aside` 文件中并将其从列表中删除。Claude Code 永远不会读回副本，副本在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划上老化。
+Claude Code 将不可用的记录复制到 `.set-aside` 文件中并将其从列表中删除。Claude Code 永远不会读回副本，副本按 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划过期清除。
 
 ### `does not load (...), so Claude Code ignores the whole file`
 
@@ -771,7 +771,7 @@ Claude Code 将不可用的记录复制到 `.set-aside` 文件中并将其从列
 
 您在 `~/.claude/settings.json` 中将插件设置为 `false`，其在 `claude plugin list` 或 `/plugin` 中的行显示此消息，后跟启用它的源，例如 `— project settings enable it, which overrides your user setting`。该更高优先级源中的 `true` 覆盖了您的用户设置。
 
-要在您的机器上选择退出项目启用的插件，请在 `.claude/settings.local.json` 中将 id 设置为 `false`，它的优先级高于项目文件。对于消息可以命名的其他源，请参阅 [在用户设置中禁用但仍然加载](https://code.claude.com/docs/zh-CN/plugins/loading.md#disabled-in-user-settings-but-still-loads)。
+要在您的机器上选择退出项目启用的插件，请在 `.claude/settings.local.json` 中将 id 设置为 `false`，它的优先级高于项目文件。对于消息可能提到的其他源，请参阅 [在用户设置中禁用但仍然加载](https://code.claude.com/docs/zh-CN/plugins/loading.md#disabled-in-user-settings-but-still-loads)。
 
 如果 `claude plugin list` 改为将插件标记为 `required by your org`，则不涉及设置文件：您的组织在 claude.ai 上将该同步插件标记为必需，即使您之前禁用了它，它也会加载。请参阅 [从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。
 
@@ -877,7 +877,7 @@ claude plugin update formatter@my-marketplace --scope project
 
 #### 插件 hook 阻止工具调用或提示
 
-退出代码为 2 的 hook [阻止它运行的操作](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-2)。当插件的 hook 以这种方式阻止且其 stderr 是阻止消息时，错误以 `This hook comes from the <plugin> plugin.` 结尾，以便您知道要禁用或修复哪个插件。在 v2.1.281 之前，错误没有命名插件。
+退出代码为 2 的 hook [阻止触发它的操作](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-2)。当插件的 hook 以这种方式阻止且其 stderr 是阻止消息时，错误以 `This hook comes from the <plugin> plugin.` 结尾，以便您知道要禁用或修复哪个插件。在 v2.1.281 之前，错误没有指明插件。
 
 如果该消息显示插件的路径在空格处被截断，应用 [未引用的 `${CLAUDE_PLUGIN_ROOT}` 修复](#hook-error-notices-in-the-transcript)。
 
@@ -925,7 +925,7 @@ claude plugin update formatter@my-marketplace --scope project
 
 #### `Bundled MCP server "<name>" was not started: it needs configuration`
 
-插件包括服务器作为 [MCPB bundle](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)，声明 `user_config`，且必需的设置没有保存的值或保存的值失败 bundle 自己的验证，所以 Claude Code 跳过启动服务器。插件的其余部分工作。
+插件包括服务器作为 [MCPB 包文件](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)，声明 `user_config`，且必需的设置没有保存的值或保存的值失败 bundle 自己的验证，所以 Claude Code 跳过启动服务器。插件的其余部分工作。
 
 对于来自市场的插件，在 `/plugin` 的 **Installed** 选项卡上选择该插件并选择 **Configure** 以提供值。保存后，`/plugin` 关闭，Claude Code 按照 [管理已安装的插件](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-installed-plugins) 中的说明重新加载插件。服务器在该重新加载生效后启动。在 v2.1.285 之前，Claude Code 会跳过服务器而不显示此行。
 
@@ -1039,7 +1039,7 @@ skill 从插件根目录的 `skills/` 加载，command 从插件根目录的 `co
 * **描述与人们的提问方式不匹配**：请完成[Skill 未触发](https://code.claude.com/docs/zh-CN/skills.md#skill-not-triggering)中的检查
 * **描述被截断**：当安装了许多 skill 时，Claude Code 会缩短描述以适应列表的字符预算，这可能会删除 Claude 匹配请求所需的关键字。请参阅[Skill 描述被截断](https://code.claude.com/docs/zh-CN/skills.md#skill-descriptions-are-cut-short)
 
-要衡量 skill 在真实提示词中触发的频率，而不是逐一检查，请使用 [`tool_used: Skill` grader](https://code.claude.com/docs/zh-CN/plugin-evals#create-your-first-eval-suite) 编写一个 eval 用例，并在每次更改描述后使用 `claude plugin eval` 运行它。
+要衡量 skill 在真实提示词中触发的频率，而不是逐一检查，请使用 [`tool_used: Skill` 评分器](https://code.claude.com/docs/zh-CN/plugin-evals#create-your-first-eval-suite)编写一个 eval 用例，并在每次更改描述后使用 `claude plugin eval` 运行它。
 
 ### `claude plugin eval init` 报告 `<directory> is not a plugin or skill folder`
 
@@ -1162,7 +1162,7 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 ## 被您的组织阻止
 
-您的组织部署了限制插件的托管设置，命令被拒绝，显示策略消息。这些条目命名每个拒绝背后的设置，以便您知道要求管理员什么。对于管理员端，请参阅 [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)。
+您的组织部署了限制插件的托管设置，命令被拒绝，显示策略消息。这些条目指明每个拒绝背后的设置，以便您知道要求管理员什么。对于管理员端，请参阅 [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)。
 
 ### `Marketplace source '<source>' is blocked by enterprise policy`
 
@@ -1170,7 +1170,7 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 您的管理员在托管设置中设置了 `blockedMarketplaces` 或 `strictKnownMarketplaces`，此源不被允许。要求您的管理员允许源，或添加消息列出的允许源之一。
 
-将消息的其余部分与看到的内容匹配：
+将消息的其余部分与下列内容对照，以了解是哪种策略阻止了该源：
 
 * **`Allowed sources: <list>`**：阻止来自 `strictKnownMarketplaces` 允许列表而不是 `blockedMarketplaces` 阻止列表
 * **`No external marketplaces are allowed.`**：`strictKnownMarketplaces` 允许列表为空
@@ -1182,11 +1182,11 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 **Errors** 选项卡显示此行，或 `Marketplace "<name>" is blocked by enterprise policy`，用于您已注册的市场。
 
-相同的托管设置，阻止 [市场源](#marketplace-source-is-blocked-by-enterprise-policy)，在加载时应用。`strictKnownMarketplaces` 不包括此市场，或 `blockedMarketplaces` 命名它，因此 Claude Code 停止加载它及其插件。对于允许列表变体，指导行显示允许的源，或 `Contact your administrator to configure allowed marketplace sources`。对于阻止列表变体，它读取 `This marketplace source is explicitly blocked by your administrator`。
+阻止 [市场源](#marketplace-source-is-blocked-by-enterprise-policy) 的托管设置同样在加载时应用。`strictKnownMarketplaces` 不包括此市场，或 `blockedMarketplaces` 列出了它，因此 Claude Code 停止加载它及其插件。对于允许列表变体，指导行显示允许的源，或 `Contact your administrator to configure allowed marketplace sources`。对于阻止列表变体，它显示为 `This marketplace source is explicitly blocked by your administrator`。
 
 ### `Plugin "<name>" is blocked by your organization's policy and cannot be installed`
 
-安装被拒绝，显示此行，启用显示相同的行，以 `cannot be enabled` 结尾，或安装或更新显示命名原因的行：`Plugin "<name>" is from marketplace "<marketplace>", which is blocked by your organization's policy`，或 `Plugin "<name>" depends on "<dep>", which is blocked by your organization's policy`。
+安装被拒绝，显示此行，启用显示相同的行，以 `cannot be enabled` 结尾，或安装或更新显示指明原因的行：`Plugin "<name>" is from marketplace "<marketplace>", which is blocked by your organization's policy`，或 `Plugin "<name>" depends on "<dep>", which is blocked by your organization's policy`。
 
 托管设置阻止此插件、其市场或它需要的依赖项。要求您的管理员哪个条目适用。
 
@@ -1205,9 +1205,9 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 ### `Plugins from ~/.claude/skills/ are blocked by your organization's managed settings`
 
-您运行了 `claude plugin init` 或 `claude plugin enable`，它停止了此行。消息命名 `strictKnownMarketplaces or blockedMarketplaces` 并要求您的管理员将 `{"source":"skills-dir"}` 添加到 `strictKnownMarketplaces` 或从 `blockedMarketplaces` 中删除它。
+您运行了 `claude plugin init` 或 `claude plugin enable`，它以此行停止。消息提到 `strictKnownMarketplaces or blockedMarketplaces` 并要求您的管理员将 `{"source":"skills-dir"}` 添加到 `strictKnownMarketplaces` 或从 `blockedMarketplaces` 中删除它。
 
-`skills-dir` 源代表 Claude Code 从您的 `~/.claude/skills/` 目录加载的插件。要求您的管理员进行消息命名的更改。
+`skills-dir` 源代表 Claude Code 从您的 `~/.claude/skills/` 目录加载的插件。要求您的管理员进行消息指明的更改。
 
 ### `Command-sourced plugins are disabled by your organization's managed settings`
 

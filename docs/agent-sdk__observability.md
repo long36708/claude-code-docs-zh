@@ -38,7 +38,7 @@ Agent SDK 将 Claude Code CLI 作为子进程运行，并通过本地管道与�
 * **进程环境：** 在应用程序启动前在您的 shell、容器或编排器中设置变量。每个 `query()` 调用都会自动获取它们，无需代码更改。这是生产部署的推荐方法。
 * **按调用选项：** 在 `ClaudeAgentOptions.env`（Python）或 `options.env`（TypeScript）中设置变量。当同一进程中的不同代理需要不同的遥测设置时，请使用此方法。在 Python 中，`env` 合并在继承的环境之上。在 TypeScript 中，`env` 完全替换继承的环境，因此在您传递的对象中包含 `...process.env`。
 
-CLI 导出三个独立的 OpenTelemetry 信号。每个都有自己的启用开关和自己的导出器，因此您只能打开需要的信号。
+CLI 导出三个独立的 OpenTelemetry 信号。每个都有自己的启用开关和自己的导出器，因此您可以只打开需要的信号。
 
 | 信号 | 包含内容 | 启用方式 |
 | - | - | - |
@@ -198,7 +198,7 @@ const options = {
 };
 ```
 
-## 将属性操作归属于您的最终用户
+## 将操作归属于您的最终用户
 
 CLI 根据它用来调用 Anthropic 的凭证将[身份属性](https://code.claude.com/docs/zh-CN/monitoring-usage.md#standard-attributes)附加到每个事件。当您构建一个从一个部署为许多最终用户服务的应用程序时，这些属性标识您的服务的凭证，而不是代理代表其行动的最终用户。
 

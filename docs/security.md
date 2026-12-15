@@ -109,7 +109,7 @@ agent:
 * **推送限制**：[GitHub 代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy)会拒绝删除分支，以及推送分支以外的任何内容（例如标签）。GitHub 通过将您仓库的分支保护规则和规则集应用于您所连接的 GitHub 访问权限，来决定会话可以更新哪些分支。该访问权限可以绕过的规则不会阻止会话的推送
 * **审计日志**：云会话中的所有操作都被记录以用于合规和审计目的
 * **自动清理**：会话 VM 在一段时间不活动后被回收
-* **删除**：您可以随时 [delete a session](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#delete-sessions)。有关 Anthropic 为云会话存储的内容，请参阅 [Cloud execution data flow](https://code.claude.com/docs/zh-CN/data-usage.md#cloud-execution-data-flow-and-dependencies)
+* **删除**：您可以随时[删除会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#delete-sessions)。有关 Anthropic 为云会话存储的内容，请参阅[云执行数据流](https://code.claude.com/docs/zh-CN/data-usage.md#cloud-execution-data-flow-and-dependencies)
 
 有关云执行的更多详情，请参阅[在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 
@@ -121,15 +121,15 @@ agent:
 
 * 在批准前审查所有建议的更改
 * 为敏感存储库使用项目特定的权限设置
-* 如需额外隔离，请在 [沙箱运行时](https://code.claude.com/docs/zh-CN/sandbox-environments.md#sandbox-runtime) 或 [dev container](https://code.claude.com/docs/zh-CN/devcontainer.md) 中运行整个 Claude Code（本地模式）进程
+* 如需额外隔离，请在 [沙箱运行时](https://code.claude.com/docs/zh-CN/sandbox-environments.md#sandbox-runtime)或[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)中运行整个 Claude Code（本地模式）进程
 * 使用 `/permissions` 定期审计您的权限设置
 
 ### 团队安全
 
-* 使用 [managed settings](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) 来强制执行组织标准
+* 使用[托管设置](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)来强制执行组织标准
 * 通过版本控制共享批准的权限配置
 * 培训团队成员了解安全最佳实践
-* 通过 [OpenTelemetry metrics](https://code.claude.com/docs/zh-CN/monitoring-usage.md) 监控 Claude Code 使用情况
+* 通过 [OpenTelemetry 指标](https://code.claude.com/docs/zh-CN/monitoring-usage.md)监控 Claude Code 使用情况
 * 使用 [`ConfigChange` hooks](https://code.claude.com/docs/zh-CN/hooks#configchange) 审计或阻止会话期间的设置更改
 
 ### 报告安全问题
@@ -146,9 +146,9 @@ agent:
 * [安全指导插件](https://code.claude.com/docs/zh-CN/security-guidance.md)：让 Claude 在会话期间审查和修复其自身代码更改中的漏洞
 * [`/security-review`](https://code.claude.com/docs/zh-CN/commands#all-commands)：对当前分支上的更改运行按需安全检查
 * [沙箱环境](https://code.claude.com/docs/zh-CN/sandbox-environments.md)：比较隔离方法并为您的威胁模型选择一个
-* [Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md)：Bash 命令的文件系统和网络隔离
+* [沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)：Bash 命令的文件系统和网络隔离
 * [权限](https://code.claude.com/docs/zh-CN/permissions.md)：配置权限和访问控制
-* [Monitoring usage](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：跟踪和审计 Claude Code 活动
+* [监控使用情况](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：跟踪和审计 Claude Code 活动
 * [开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)：安全、隔离的环境
 * [Anthropic Trust Center](https://trust.anthropic.com)：安全认证和合规
 * [CISO's guide to agentic AI](https://claude.com/blog/ciso-guide-to-agentic-ai)：安全领导者评估代理 AI 部署的框架

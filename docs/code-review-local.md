@@ -83,9 +83,21 @@ agent:
 * 在终端会话中，`/code-review` 以[分叉子代理](https://code.claude.com/docs/zh-CN/skills.md#run-skills-in-a-subagent)的形式运行审查
 * 在输出为文本或 JSON 的 `-p` 运行中
 
-在请求发现列表的宿主应用程序（例如[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#review-your-code)）中，Claude 会改为通过 [`ReportFindings` 工具](https://code.claude.com/docs/zh-CN/tools-reference)报告审查发现的问题。报告以发现列表的形式显示，每个条目会显示文件位置、一句话摘要，以及类别标签（例如 `correctness`，如果该问题带有类别）。宿主请求适用于所有 effort 级别。
+在请求发现列表的宿主应用程序（例如[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#review-your-code)）中，Claude 会改为通过 [`ReportFindings` 工具](https://code.claude.com/docs/zh-CN/tools-reference)报告审查发现的问题。宿主请求适用于所有 effort 级别。当 Claude 在会话后续修复已报告的问题时，会再次报告这些问题。Claude Code 随后会在更新后的发现列表中将每个问题标记为已修复、已跳过或无需更改。
 
-当 Claude 在会话后续修复已报告的问题时，会再次报告这些问题。Claude Code 随后会在更新后的发现列表中将每个问题标记为已修复、已跳过或无需更改。
+发现的问题可以具有以下严重程度之一，按从高到低排列：
+
+| 严重程度 | 含义 |
+| :- | :- |
+| Important | 应在合并前修复的 bug，因为所审查的更改引入了它或使其更加严重 |
+| Pre-existing | 代码库中已存在的 bug，该更改未对其作任何改动 |
+| Nit | 值得修复的小问题：违反 `CLAUDE.md` 规则的代码，或不会造成任何危害的 bug，例如具有误导性的日志消息 |
+
+### 显示 nit 和预先存在的 bug
+
+在 Claude Opus 5.5 和 [Fable 模型](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)上，当 [effort](#tune-effort-and-arguments) 低于 `max` 时，`/code-review` 默认会隐藏预先存在的 bug 以及称为 nit 的小问题。要包含这些发现，请运行 `/code-review --include-nits --include-pre-existing`。此默认行为适用于终端，并且从 Claude Code v2.1.347 起也适用于 [`claude -p`](https://code.claude.com/docs/zh-CN/headless) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)。
+
+如果 Claude 将某个 nit 或预先存在的 bug 标记为安全问题或违反 [`REVIEW.md`](https://code.claude.com/docs/zh-CN/code-review-customize#use-review-md-for-review-only-rules) 的问题，它仍会显示。在输出为文本或 JSON 的 `claude -p` 运行中，Claude 会在回复文本中以值为 `security` 或 `review-md` 的 `category` 标记这些发现。
 
 ## 调整 effort 和参数
 
@@ -93,6 +105,7 @@ agent:
 
 * `--post`：在对 `github.com` Pull Request 进行 `ultra` 云端审查时，在启动对话框中预先选择将最终发现的问题发布到 PR。请参阅[将发现的问题发布到 Pull Request](https://code.claude.com/docs/zh-CN/ultrareview.md#post-findings-to-the-pull-request)。需要 Claude Code v2.1.227 或更高版本。
 * `--max-findings <n>`、`--max-findings all` 或 `--max-findings default`：最多报告 `n` 个发现的问题，或使用 `all` 取消上限，以替代审查的常规上限。如果审查通过 `ReportFindings` 工具报告，则最多报告 32 个。之后的审查会沿用您输入的值，直到您传入 `--max-findings default`，但在非交互的 `-p` 运行中传入的值不会被记住。需要 Claude Code v2.1.288 或更高版本。
+* `--include-nits` 和 `--include-pre-existing`：显示审查默认隐藏的[细节问题和已有 bug](#show-nits-and-pre-existing-bugs)。可传入其中一个或两个。需要 Claude Code v2.1.339 或更高版本。
 
 传入 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)以在覆盖范围和置信度之间进行权衡。在 `low` 级别，审查会报告它最有把握的问题，因此您看到的误报更少。从 `medium` 到 `max`，审查会扩大覆盖范围。
 

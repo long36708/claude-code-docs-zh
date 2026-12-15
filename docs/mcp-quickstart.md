@@ -91,7 +91,7 @@ Use the claude-code-docs server to look up what MCP_TIMEOUT does
 
 > [!NOTE]
 >
-> 您通常不需要在提示中命名服务器，因为 Claude 会自动选择相关工具。在这里命名它可以保证演示通过新服务器而不是另一个工具（如网络获取）进行，该工具可以回答相同的问题。
+> 您通常不需要在提示中指明服务器名称，因为 Claude 会自动选择相关工具。在这里指明它可以保证演示通过新服务器而不是另一个工具（如网络获取）进行，该工具可以回答相同的问题。
 
 如果 Claude Code 在 Claude 第一次调用服务器时要求权限，请批准它。Claude 输出中的工具调用标有服务器名称，这是您确认答案来自 MCP 服务器而不是 Claude 内置知识的方式。
 
@@ -211,7 +211,7 @@ Use playwright to open https://example.com and tell me the page title
 
 浏览器窗口打开，以便您可以观看它工作，Claude 输出中的工具调用标有 `playwright` 服务器名称和操作，如 `browser_navigate`。
 
-尝试将其指向您的本地开发服务器以检查页面在更改后是否仍然呈现，或让它逐步完成错误报告。
+尝试将其指向您的本地开发服务器以检查页面在更改后是否仍然呈现，或让它按照错误报告逐步操作一遍。
 
 ### 连接需要登录的服务器
 
@@ -245,7 +245,7 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 
 询问 Claude 需要该服务的内容，例如 `What Sentry projects do I have access to?`，并查找在其输出中标有 `sentry` 服务器名称的工具调用。
 
-使用静态令牌而不是 OAuth 进行身份验证的服务器在添加时使用 `--header "Authorization: Bearer <token>"` 获取令牌。有关已完成的版本，请参阅 [GitHub 示例](https://code.claude.com/docs/zh-CN/mcp.md#example-connect-to-github-for-code-reviews)。
+使用静态令牌而不是 OAuth 进行身份验证的服务器在添加时使用 `--header "Authorization: Bearer <token>"` 接收令牌。有关完整示例，请参阅 [GitHub 示例](https://code.claude.com/docs/zh-CN/mcp.md#example-connect-to-github-for-code-reviews)。
 
 ## 直接编辑 .mcp.json
 
@@ -298,7 +298,7 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 >
 > * 您从不同的项目运行了 `claude mcp add`。本地范围的服务器与您添加它们的项目相关联：存储库根目录，或如果您不在 git 存储库中，则为确切目录。从您现在所在的项目重新添加服务器，或使用 `--scope user` 添加它，以便它不与项目相关联。
 > * 您在错误的路径编辑了配置文件。正确的文件是 `~/.claude.json` 和 `<project>/.mcp.json`。Claude Code 不读取 `~/.claude/.mcp.json`、`~/.claude/config/mcp.json`、`~/.claude/mcp.json` 或 `%APPDATA%\Claude\mcp.json` 等路径。对于用户范围的服务器，运行 `claude mcp add --scope user`，它会写入 `~/.claude.json` 中的 `mcpServers` 键；对于项目范围的服务器，编辑项目根目录中的 `.mcp.json`。
-> * 您在 `.mcp.json` 中写入了格式错误的条目。Claude Code 跳过该条目并仍然加载其他条目。从 shell 运行 `claude mcp list` 并查找解析警告，该警告会命名有问题的字段。
+> * 您在 `.mcp.json` 中写入了格式错误的条目。Claude Code 跳过该条目并仍然加载其他条目。从 shell 运行 `claude mcp list` 并查找解析警告，该警告会指出有问题的字段。
 
 > [accordion] 状态显示连接失败或连接错误
 >
@@ -306,12 +306,12 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 >
 > 您的第一步取决于您看到的状态：
 >
-> * `Failed to connect`：从状态本身的失败详情开始。`claude mcp list` 和 `claude mcp get <name>` 显示 HTTP 状态或错误代码以及服务器返回的任何错误文本，这通常直接命名问题，例如缺少的标头或被拒绝的令牌。在 v2.1.219 之前，`Failed to connect` 仅显示裸状态，您需要本节后面的 curl 和命令检查来找到原因。
+> * `Failed to connect`：从状态本身的失败详情开始。`claude mcp list` 和 `claude mcp get <name>` 显示 HTTP 状态或错误代码以及服务器返回的任何错误文本，这通常直接指出问题，例如缺少的标头或被拒绝的令牌。在 v2.1.219 之前，`Failed to connect` 仅显示裸状态，您需要本节后面的 curl 和命令检查来找到原因。
 > * `Connection error`：Claude Code 在任何版本上都不会向此状态附加任何详情，因此直接转到本节后面的 curl 和命令检查。
 >
 > 如果详情指向凭据或 URL，还要检查 `claude mcp list` 输出中的警告。Claude Code 标记具有隐藏的前导或尾随空格的配置值，这是粘贴令牌后身份验证失败的常见原因。
 >
-> 如果 HTTP 服务器返回 `404 Not Found`，当您在 `/mcp` 中选择服务器时，Claude Code 显示 `MCP endpoint not found at <origin>. Check the URL in your MCP config.`。该消息命名 URL 的源，例如 `https://mcp.example.com`，不包括其路径，因此运行 `claude mcp get <name>` 以查看您配置的完整 URL。将其路径与服务器的文档化 MCP 端点路径进行比较，然后运行 `claude mcp remove <name>` 并使用正确的 URL 重新添加。在 v2.1.219 之前，该消息还包括 URL 的路径，在 v2.1.191 之前，`404` 显示通用的 `Error POSTing to endpoint` 消息，不包含 URL。
+> 如果 HTTP 服务器返回 `404 Not Found`，当您在 `/mcp` 中选择服务器时，Claude Code 显示 `MCP endpoint not found at <origin>. Check the URL in your MCP config.`。该消息给出 URL 的源，例如 `https://mcp.example.com`，不包括其路径，因此运行 `claude mcp get <name>` 以查看您配置的完整 URL。将其路径与服务器的文档化 MCP 端点路径进行比较，然后运行 `claude mcp remove <name>` 并使用正确的 URL 重新添加。在 v2.1.219 之前，该消息还包括 URL 的路径，在 v2.1.191 之前，`404` 显示通用的 `Error POSTing to endpoint` 消息，不包含 URL。
 >
 > 对于 HTTP 服务器，确认 URL 可从您的机器访问：
 >
@@ -338,7 +338,7 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 > * 命令启动并等待输入：服务器本身工作。
 >
 >   运行 `claude mcp get <name>` 并确认那里显示的命令与您刚刚运行的命令匹配。如果显示的命令与您键入的不同，您可能在服务器命令之前省略了 `--` 分隔符。删除服务器并使用 `--` 重新添加它。如果您手工编写了 `.mcp.json`，请检查其语法和位置。在 v2.1.285 之前，`claude mcp get` 对于保存时没有 `type` 字段的 stdio 条目（例如手工编写的 `.mcp.json` 条目）不打印 `Command` 行。在这些版本上，运行 `claude mcp list` 代替，它无论如何都会打印命令行。
-> * 命令出错：消息命名缺少的内容，例如 Node.js 或浏览器。
+> * 命令出错：消息会指出缺少的内容，例如 Node.js 或浏览器。
 
 > [accordion] 连接在启动时超时
 >

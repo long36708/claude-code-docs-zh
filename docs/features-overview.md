@@ -64,7 +64,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 
 | 触发器 | 添加 |
 | :- | :- |
-| Claude 两次出错约定或命令 | 将其添加到 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) |
+| Claude 两次弄错约定或命令 | 将其添加到 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) |
 | 您一直在要求 Claude 更简洁、解释更多或以相同格式回答 | 设置[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md) |
 | 您一直在输入相同的提示来启动任务 | 将其保存为用户可调用的 [skill](https://code.claude.com/docs/zh-CN/skills.md) |
 | 您第三次将相同的剧本或多步骤过程粘贴到聊天中 | 将其捕获为 [skill](https://code.claude.com/docs/zh-CN/skills.md) |

@@ -71,7 +71,7 @@ Anthropic 维护表格中的每个插件，除了 `liquid-lsp`，由 Shopify 维
 语言服务器在 Claude 首次编辑具有插件扩展名之一的文件时启动。要查看其工作情况，请要求 Claude 在该语言的文件中引入类型错误，然后修复它。然后检查对话中的诊断行：
 
 * **诊断行出现**：编辑下方的 `Found N new diagnostic issues in M files (ctrl+o to expand)` 表示服务器已启动。
-* **没有诊断行出现**：运行 `/plugin` 并打开 **Errors** 选项卡。读取 `Executable not found in $PATH: "<binary>"` 的行命名要安装的二进制文件。如果选项卡中没有这样的行，请参阅[故障排除代码智能](#troubleshoot-code-intelligence)。
+* **没有诊断行出现**：运行 `/plugin` 并打开 **Errors** 选项卡。内容为 `Executable not found in $PATH: "<binary>"` 的行指明要安装的二进制文件。如果选项卡中没有这样的行，请参阅[故障排除代码智能](#troubleshoot-code-intelligence)。
 
 安装缺失的二进制文件后，Claude Code 会在 Claude 下次编辑匹配文件时重试。如果您将二进制文件安装到不在您启动 `claude` 的 shell 的 `PATH` 上的目录中，请从 shell 启动新会话，其中它在 `PATH` 上。
 
@@ -128,7 +128,7 @@ Claude 编辑服务器处理的文件后，对话仅显示 `Found N new diagnost
 
 如果您的语言不在[官方插件表格](#install-a-code-intelligence-plugin)中，您仍然可以连接语言服务器。
 
-1. 使用 `.lsp.json` 文件编写插件，该文件命名服务器命令和它处理的文件扩展名。
+1. 使用 `.lsp.json` 文件编写插件，该文件指定服务器命令和它处理的文件扩展名。
 2. 然后使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#flags-that-load-a-plugin-for-one-session) 加载插件或将其发布到市场。
 
 有关文件的字段和实际示例，请参阅[插件组件中的 LSP 服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#lsp-servers)。

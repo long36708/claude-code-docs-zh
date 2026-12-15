@@ -2292,11 +2292,13 @@ Team 或 Enterprise 计划上的组织可以通过管理员控制台控制、托
 * **Cloud sessions**：为您的组织启用或禁用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
 * **Remote Control**：为您的组织启用或禁用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)
 
-在启用了 HIPAA 的 Enterprise 组织中，**Desktop** 开关默认关闭，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可以将其打开。应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)会将其关闭（即使之前已打开），因此 Owner 之后必须重新将其打开。**Cloud sessions** 和 **Remote Control** 也默认关闭，并且一旦组织应用了 HIPAA 配置，Owner 就无法将它们打开。
+在启用了 HIPAA 的 Enterprise 组织中，**Desktop** 开关默认关闭，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可以将其打开。应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)可能会关闭 **Desktop** 开关。如果该开关处于关闭状态，请让 Owner 将其打开。
+
+在启用了 HIPAA 的 Enterprise 组织中，**Cloud sessions** 和 **Remote Control** 也默认关闭。应用 HIPAA 配置后，一旦组织采用了[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)，Owner 即可将它们打开。
 
 > [!NOTE]
 >
-> Cowork 下的 OpenTelemetry 表单位于管理员控制台的[数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls)中的**监控**下，仅适用于 Cowork 会话。在此机器上的 Cowork 会话中，桌面应用将该收集器作为 `OTEL_*` 环境变量传递给 Claude Code，因此该表单生效，尽管该会话中的 Claude Code [从不获取管理员控制台设置](#managed-settings)。
+> Cowork 的 OpenTelemetry 表单位于管理员控制台的[数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls)中的**监控**下，仅适用于 Cowork 会话。在此机器上的 Cowork 会话中，桌面应用将该收集器作为 `OTEL_*` 环境变量传递给 Claude Code，因此该表单生效，尽管该会话中的 Claude Code [从不获取管理员控制台设置](#managed-settings)。
 >
 > 要从 Code 选项卡会话导出遥测，请在 Claude Code 托管设置的 `env` 块中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量，如[监控的管理员配置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration)中所示。本地、云端和 SSH 会话各自[从不同来源读取托管设置](#managed-settings)。有关云端会话可以到达的主机，请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。有关 Code 选项卡会话报告的 `service.name`，请参阅[服务信息](https://code.claude.com/docs/zh-CN/monitoring-usage.md#service-information)。
 >

@@ -12,7 +12,7 @@ agent:
 
 # 探索 .claude 目录
 
-> Claude Code 读取 CLAUDE.md、settings.json、hooks、skills、commands、subagents、workflows、rules 和自动内存的位置。探索项目中的 .claude 目录和主目录中的 ~/.claude。
+> Claude Code 读取 CLAUDE.md、settings.json、hooks、skills、commands、subagents、workflows、rules 和自动记忆的位置。探索项目中的 .claude 目录和主目录中的 ~/.claude。
 
 `.claude` 是用于存放 Claude Code 配置的目录，例如指令、设置、skill 和子代理。
 
@@ -217,7 +217,7 @@ Configuration files
 | `AGENTS.md` | 项目根目录、`.claude/` 或任何目录 | 您为 AI 编码 Agent 编写的项目说明。Claude Code 可以[加载它](https://code.claude.com/docs/zh-CN/memory.md#agents-md)来代替 `CLAUDE.md`。 |
 | 已安装的插件 | `~/.claude/plugins` | 克隆的市场、已安装的插件版本、`installed_plugins.json` 安装记录和每个插件的数据，由 `claude plugin` 命令管理。从您的 claude.ai 账户[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)下载到 `~/.claude/plugins/synced/`。对于从市场[`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)以链接模式安装的插件，Claude Code 在此处存储链接而不是副本，插件的文件保留在命令打印的目录中。`command` 源需要 Claude Code v2.1.229 或更高版本。在您从本地路径添加的市场中按相对路径列出的插件也会[从其源目录就地加载](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-plugins-on-disk)，而不是从缓存副本加载。请参阅[插件缓存](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-plugins-on-disk)了解孤立版本如何被清理。 |
 
-`~/.claude` 还保存 Claude Code 在您工作时写入的数据：记录、提示历史、文件快照、缓存和日志。请参阅下面的[应用数据](#application-data)。
+`~/.claude` 还保存 Claude Code 在您工作时写入的数据：会话记录、提示历史、文件快照、缓存和日志。请参阅下面的[应用数据](#application-data)。
 
 ## 目录位置
 
@@ -302,7 +302,7 @@ Skills、命令文件、subagents、输出样式和规则从文件顶部的 YAML
 
 ## 应用数据
 
-除了您创作的配置外，`~/.claude` 还保存 Claude Code 在会话期间写入的数据。这些文件是纯文本。通过工具传递的任何内容都会在磁盘上的记录中：文件内容、命令输出、粘贴的文本。
+除了您创作的配置外，`~/.claude` 还保存 Claude Code 在会话期间写入的数据。这些文件是纯文本。通过工具传递的任何内容都会写入磁盘上的会话记录：文件内容、命令输出、粘贴的文本。
 
 会话记录还可能包含 Claude Code 随您的消息一起发送给模型的内容：
 
@@ -313,12 +313,12 @@ Skills、命令文件、subagents、输出样式和规则从文件顶部的 YAML
 
 ### 自动清理
 
-Claude Code 删除下面路径中的文件，一旦它们的年龄超过 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays)，只要它能安全地确定保留期。默认值为 30 天，最小值为 1；设置 `0` 会导致验证错误。相同的年龄截止值也适用于 [孤立 worktrees](https://code.claude.com/docs/zh-CN/worktrees.md#clean-up-subagent-and-background-session-worktrees) 的自动删除。
+Claude Code 删除下面路径中的文件，一旦它们的存在时间超过 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays)，只要它能安全地确定保留期。默认值为 30 天，最小值为 1；设置 `0` 会导致验证错误。相同的时间截止值也适用于 [孤立 worktrees](https://code.claude.com/docs/zh-CN/worktrees.md#clean-up-subagent-and-background-session-worktrees) 的自动删除。
 
 | `~/.claude/` 下的路径 | 内容 |
 | - | - |
 | `projects/<project>/<session>.jsonl` | 对话的会话记录：消息、工具调用和工具结果，以及 Claude Code 发送给模型的请求中的系统提示词、工具定义和参数 |
-| `projects/<project>/<session>.orphaned-<timestamp>-<suffix>.jsonl`、`projects/<project>/<session>.jsonl.superseded-<timestamp>` | 会话的先前记录，Claude Code 将其搁置而不是覆盖或删除它。它不会出现在会话选择器中 |
+| `projects/<project>/<session>.orphaned-<timestamp>-<suffix>.jsonl`、`projects/<project>/<session>.jsonl.superseded-<timestamp>` | 该会话先前的会话记录，Claude Code 将其搁置而不是覆盖或删除它。它不会出现在会话选择器中 |
 | `projects/<project>/<session>/subagents/` | [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的会话记录，格式与会话的会话记录相同，当父会话记录过期时随之删除 |
 | `projects/<project>/<session>/tool-results/` | 大型工具输出溢出到单独的文件，以及 [MCP 工具返回的图像](https://code.claude.com/docs/zh-CN/mcp.md#images-in-tool-results) 的完整大小副本 |
 | `projects/<project>/<session>/mcp-tasks/` | 恢复的会话重新跟踪其正在运行的 [MCP 任务](https://code.claude.com/docs/zh-CN/mcp.md#mcp-tasks-that-run-on-the-server)所需的内容，以及 Claude 尚未读取的已完成任务的结果 |
@@ -333,19 +333,19 @@ Claude Code 删除下面路径中的文件，一旦它们的年龄超过 [`clean
 | `session-env/` | 每个会话的环境元数据 |
 | `tasks/` | 由 task 工具写入的任务列表，每个列表一个目录 |
 | `shell-snapshots/` | 由 [Bash 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#bash-tool-behavior)应用于每个命令的别名、函数和 shell 选项。在正常退出时删除。扫描会清理崩溃后留下的任何内容。 |
-| `backups/` | `~/.claude.json` 的早期版本，在 Claude Code 重写文件时复制。Claude Code 保留五个最新的版本，加上它无法解析的任何版本的副本。超过年龄截止值后，保存您配置的最后一个副本也会被删除。如果当前文件可以解析、保存了您的配置且小于 8 MiB，则会为其留下一个新副本。 |
-| `feedback-bundles/` | 由 `/feedback` 在第三方提供商上或当未配置 Anthropic 凭证时写入的脱敏后的记录存档，用于发送到您的 Anthropic 账户团队 |
+| `backups/` | `~/.claude.json` 的早期版本，在 Claude Code 重写文件时复制。Claude Code 保留五个最新的版本，加上它无法解析的任何版本的副本。超过时间截止值后，保存您配置的最后一个副本也会被删除。如果当前文件可以解析、保存了您的配置且小于 8 MiB，则会为其留下一个新副本。 |
+| `feedback-bundles/` | 由 `/feedback` 在第三方提供商上或当未配置 Anthropic 凭证时写入的脱敏后的会话记录存档，用于发送到您的 Anthropic 账户团队 |
 | `feedback/drafts/` | 排队的 [Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)，等待您在 `/feedback` 中审查。在 `cleanupPeriodDays` 或 30 天后扫除，以较短者为准。当队列达到其 10 个草稿的限制时，Claude Code 删除最旧的草稿以腾出空间。 |
 | `usage-data/` | `report.html` 和由 [`/insights`](https://code.claude.com/docs/zh-CN/costs#analyze-your-usage-patterns) 写入的时间戳报告副本，加上用于构建它们的缓存的每个会话分析数据 |
 | `skills/.trash/`、`plugins/.trash/` | claude.ai 同步删除的 [skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，例如在您于 claude.ai 上关闭其中某一项或停止同步之后。可在此处恢复它们。当某个文件夹存在超过 7 天且已有三个更新的副本时，或者当 `.trash/` 中的文件夹超过 1,024 个时，Claude Code 可能会在达到时间截止值之前删除该文件夹 |
 | `plugins/installed_plugins.set-aside.<date>.<hash>.json`、`plugins/installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code 在重写 [`installed_plugins.json`](https://code.claude.com/docs/zh-CN/plugins/loading#find-plugins-on-disk) 之前制作的日期副本：它删除的安装记录，以及它无法读取的文件的内容。 |
-| `plugins/data/.set-aside/` | 来自某个市场的插件的数据目录，该市场已被您的组织替换为同名市场。其年龄从 Claude Code 移动它们的那天开始计算，项目设置中较短的 `cleanupPeriodDays` 不适用。要保留其中某个目录，请在扫描删除它之前将其移动到其他位置。 |
-| `plugins/mcpb/` | Claude Code 从插件声明的 [MCP 捆绑包](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)中提取的文件。捆绑包的年龄从最后一个使用它的会话开始计算。 |
+| `plugins/data/.set-aside/` | 来自某个市场的插件的数据目录，该市场已被您的组织替换为同名市场。其存在时间从 Claude Code 移动它们的那天开始计算，项目设置中较短的 `cleanupPeriodDays` 不适用。要保留其中某个目录，请在扫描删除它之前将其移动到其他位置。 |
+| `plugins/mcpb/` | Claude Code 从插件声明的 [MCP 捆绑包](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)中提取的文件。捆绑包的存在时间从最后一个使用它的会话开始计算。 |
 | `todos/`、`statsig/`、`logs/` | 来自旧版本的旧版目录。不再写入。扫描删除其内容，然后删除空目录。 |
 
-`sessions/` 中的会话文件、自动内存以及 Claude Desktop 和 Cowork 记录各自遵循自己的保留规则：
+`sessions/` 中的会话文件、自动记忆以及 Claude Desktop 和 Cowork 会话记录各自遵循自己的保留规则：
 
-* **`sessions/`**：为每个运行的会话保存一个小文件，用于检测并发会话和崩溃。它不是基于年龄的扫描的一部分：Claude Code 在其会话退出时删除每个文件，并在下次启动时清理崩溃遗留物。
+* **`sessions/`**：为每个运行的会话保存一个小文件，用于检测并发会话和崩溃。它不是基于存在时间的扫描的一部分：Claude Code 在其会话退出时删除每个文件，并在下次启动时清理崩溃遗留物。
 * **`seed-admin/`**：Claude Code 在为 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 或[云端会话上传](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github)打包您的仓库时创建的临时 git 目录。当上传结束时（如果上传被中断，则在之后的某个会话中），Claude Code 会删除该上传的目录，并保留 `seed-admin/` 本身。
 * **自动内存**：扫描不删除项目 [自动内存](https://code.claude.com/docs/zh-CN/memory.md#auto-memory) 目录中的内存文件，`projects/<project>/memory/`。Claude Code 仅在整个保留期内该目录为空时才删除该目录。在 v2.1.228 之前，扫描将内存目录内的文件夹视为会话数据，可能删除其下的旧文件。
 * **Claude Desktop 和 Cowork 会话记录**：Claude Code 保留您在 Claude Desktop 或 Cowork 中启动或最近继续的会话的会话记录，无论其年龄如何。要给这些会话记录设置年龄限制，请设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays)。需要 Claude Code v2.1.248 或更高版本；早期版本在 `cleanupPeriodDays` 后删除它们。
@@ -355,7 +355,7 @@ Claude Code 删除下面路径中的文件，一旦它们的年龄超过 [`clean
   * [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)设置了 `cleanupPeriodDays`
   * [HIPAA 配置适用于您的会话](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)
 
-Claude Code 在这些情况下跳过基于年龄的扫描：
+Claude Code 在这些情况下跳过基于存在时间的扫描：
 
 * **Bare mode**：当您使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 运行 `claude -p` 时，Claude Code 不会在该会话中运行扫描。
 * **暂停扫描**：如果 Claude Code 无法安全地确定保留期，它会暂停扫描；[`retention_sweep` 事件](https://code.claude.com/docs/zh-CN/monitoring-usage#retention-sweep-event)会报告原因。当原因是无法读取或解析的设置文件，或者在设置了 `cleanupPeriodDays` 或 `desktopSessionCleanupPeriodDays` 的情况下存在设置错误时，`/status` 会显示警告，直到您修复该原因。
@@ -409,21 +409,21 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 
 会话记录和历史在静态存储时未加密。操作系统文件权限是唯一的保护。如果工具读取 `.env` 文件或命令打印出凭据，该值将写入 `projects/<project>/<session>.jsonl`。您可以通过以下方式减少暴露：
 
-* 降低 `cleanupPeriodDays` 以缩短 Claude Code 保留记录的时间
-* 设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 以给 Claude Desktop 和 Cowork 记录设置年龄限制
-* 设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量以跳过在任何模式下写入记录和提示历史。在非交互模式下，您可以改为在 `-p` 旁边传递 `--no-session-persistence`，或在 TypeScript Agent SDK 中设置 `persistSession: false`；Python SDK 没有等效选项。
+* 降低 `cleanupPeriodDays` 以缩短 Claude Code 保留会话记录的时间
+* 设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 以便也给 Claude Desktop 和 Cowork 会话记录设置保留期限
+* 设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量以跳过在任何模式下写入会话记录和提示历史。在非交互模式下，您可以改为在 `-p` 旁边传递 `--no-session-persistence`，或在 TypeScript Agent SDK 中设置 `persistSession: false`；Python SDK 没有等效选项。
 * 使用 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md) 拒绝读取凭证文件
 
 ### 清除本地数据
 
 运行 `claude purge` 以删除 Claude Code 为某个项目保存的状态。它会删除：
 
-* `projects/` 下的记录和自动内存
+* `projects/` 下的会话记录和自动记忆
 * 每个会话的 `tasks/`、`debug/` 和 `file-history/` 条目
 * `history.jsonl` 中的匹配提示行
 * `~/.claude.json` 中的项目条目
 
-您在项目会话中粘贴或附加的图像以及每个会话的[暂存区](#session-scratchpad-directory)位于 Claude Code 的[临时目录](#session-scratchpad-directory)中，因此清除不会删除它们。[保留扫描](#cleaned-up-automatically)会在图像的年龄超过 `cleanupPeriodDays` 时删除它们。
+您在项目会话中粘贴或附加的图像以及每个会话的[暂存区](#session-scratchpad-directory)位于 Claude Code 的[临时目录](#session-scratchpad-directory)中，因此清除不会删除它们。[保留扫描](#cleaned-up-automatically)会在图像的存在时间超过 `cleanupPeriodDays` 时删除它们。
 
 该命令打印完整的删除计划，并在删除任何内容之前要求确认。
 
@@ -481,7 +481,7 @@ claude purge ~/work/my-repo --yes
 
 | 删除 | 您失去 |
 | - | - |
-| `~/.claude/projects/` | 恢复、继续和倒回过去的会话，以及每个项目的自动内存 |
+| `~/.claude/projects/` | 恢复、继续和倒回过去的会话，以及每个项目的自动记忆 |
 | `~/.claude/history.jsonl` | 向上箭头提示回忆、`Ctrl+R` 历史搜索和 `!` shell 命令补全 |
 | `~/.claude/paste-cache/` | 回忆的提示中的粘贴文本；请参阅 [粘贴大型内容](https://code.claude.com/docs/zh-CN/terminal-config.md#paste-large-content) |
 | `~/.claude/uploads/` | 过去 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话按路径引用的附件 |

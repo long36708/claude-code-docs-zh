@@ -118,7 +118,7 @@ claude plugin validate ./my-plugin
 * **`Validation passed with warnings`**：manifest 加载，但验证器发现需要修复的内容，例如 Claude Code 剥离的未知顶级字段、不是 kebab-case 的 `name`，或缺少 `version`、`description` 或 `author`。传递 `--strict` 以在 CI 中将警告转换为失败
 * **`Validation failed`**：manifest 有类型不匹配、缺失或逃逸 plugin 根目录的路径，或 `userConfig` 选项、`channels` 条目、`lspServers` 配置或 `monitors` 条目内的未知键。Claude Code 在加载 plugin 时报告相同的问题
 
-该命令还检查 plugin 在 `.mcp.json` 中声明的每个 MCP 服务器条目、在 [`mcpServers`](#mcpservers) 命名的 `.json` 文件中，或在 `plugin.json` 中内联声明的条目。这些 MCP 检查需要 Claude Code v2.1.281 或更高版本，包括：
+该命令还检查 plugin 在 `.mcp.json` 中声明的每个 MCP 服务器条目、在 [`mcpServers`](#mcpservers) 指定的 `.json` 文件中，或在 `plugin.json` 中内联声明的条目。这些 MCP 检查需要 Claude Code v2.1.281 或更高版本，包括：
 
 * **错误**：Claude Code 在加载 plugin 时会丢弃的条目、对 manifest 未声明的选项的 `${user_config.KEY}` 引用，以及不是有效绝对 URL 的远程 `url`
 * **警告**：到非环回主机的 `http://` 或 `ws://` URL，以及看起来像字面凭证的标头值
@@ -154,7 +154,7 @@ claude plugin validate ./my-plugin
 | [`userConfig`](#user-configuration) | Object | Claude Code 在 plugin 启用时提示用户输入的值 |
 | `types` | 路径 | 声明 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files) 的 `$.state` 值和 `$` 名词的 `.d.ts` 文件 |
 | [`channels`](#channels) | 对象数组 | plugin 提供的消息频道，每个绑定到其 MCP 服务器之一 |
-| `skills` | 路径或路径数组 | 要扫描的目录以查找 skills，每个目录是 `<name>/SKILL.md` 文件夹或直接包含 `SKILL.md` 的一个文件夹。`"."` 命名 plugin 根目录。添加到默认 `skills/` 扫描 |
+| `skills` | 路径或路径数组 | 要扫描的目录以查找 skills，每个目录包含多个 `<name>/SKILL.md` 文件夹，或是直接包含 `SKILL.md` 的单个文件夹。`"."` 表示 plugin 根目录。添加到默认 `skills/` 扫描 |
 | [`commands`](#commands) | 路径、路径数组或对象 | 平面 `.md` 命令文件、它们的目录或命令名称到 `source` 或 `content` 的对象映射。替换默认 `commands/` 扫描 |
 | `agents` | 路径或路径数组 | Agent `.md` 文件。不接受目录。替换默认 `agents/` 扫描 |
 | [`hooks`](#hooks) | 路径、对象，或由二者之一组成的数组 | `.json` hook 文件或内联 hook 配置。与 `hooks/hooks.json` 一起加载 |
@@ -240,7 +240,7 @@ Claude Code 在其下命名空间每个组件，因此 plugin `deploy-tools` 中
 
 ### `commands`
 
-`commands` 采用路径、路径数组或对象映射。路径命名平面 `.md` 命令文件或目录。在对象映射中，每个键在 plugin 前缀后成为命令名称。例如，plugin `deploy-tools` 中的 `"about"` 运行为 `/deploy-tools:about`。
+`commands` 采用路径、路径数组或对象映射。路径指向平面 `.md` 命令文件或目录。在对象映射中，每个键在 plugin 前缀后成为命令名称。例如，plugin `deploy-tools` 中的 `"about"` 运行为 `/deploy-tools:about`。
 
 每个值恰好设置 `source` 或 `content` 之一，设置两者或都不设置的条目验证失败。此表中的其他字段是可选的：
 
@@ -425,7 +425,7 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 
 如果 plugin 有默认文件夹（如 `commands/`）并且还设置了替换它的 manifest 键，Claude Code 加载 manifest 路径而不是文件夹。`claude plugin list` 和 `/plugin` 界面然后显示警告 `Default <folder>/ folder is ignored because the manifest sets "<key>"`。
 
-要避免警告，将键设置为该文件夹内的路径：`"commands": ["./commands/deploy.md"]` 命名默认文件夹中的文件，不产生警告。
+要避免警告，将键设置为该文件夹内的路径：`"commands": ["./commands/deploy.md"]` 指向默认文件夹中的文件，不产生警告。
 
 ## 用户配置
 
@@ -502,7 +502,7 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 在 plugin 需要的地方引用保存的值，采用以下两种形式之一：
 
 * **`${user_config.KEY}`**：在 MCP 服务器配置、LSP 服务器配置、[exec 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form) hook `args` 以及 skill 和 agent 内容中替换。在 skill 和 agent 内容中，仅替换非敏感值，敏感值变成占位符
-* **`CLAUDE_PLUGIN_OPTION_<KEY>`**：导出到每个选项的 hook 进程，`<KEY>` 大写。shell 形式 hook 为 `api_token` 读取 `$CLAUDE_PLUGIN_OPTION_API_TOKEN`
+* **`CLAUDE_PLUGIN_OPTION_<KEY>`**：为每个选项导出到 hook 进程，`<KEY>` 大写。shell 形式 hook 为 `api_token` 读取 `$CLAUDE_PLUGIN_OPTION_API_TOKEN`
 
 ### 通过 shell 运行的字段
 

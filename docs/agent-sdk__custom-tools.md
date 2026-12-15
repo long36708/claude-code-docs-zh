@@ -233,7 +233,7 @@ Claude 调用 `get_temperature`，脚本打印一行答案，显示旧金山的�
 
 服务器可以容纳您在其 `tools` 数组中列出的任意数量的工具。当服务器上有多个工具时，您可以在 `allowedTools` 中单独列出每个工具，或使用通配符 `mcp__weather__*` 来覆盖服务器公开的每个工具。
 
-下面的示例定义了第二个工具 `get_precipitation_chance`，并用列出数组中两个工具的工具替换了[天气工具示例](#weather-tool-example)中的 `weatherServer` 定义。
+下面的示例定义了第二个工具 `get_precipitation_chance`，并用在数组中列出这两个工具的定义替换了[天气工具示例](#weather-tool-example)中的 `weatherServer` 定义。
 
 ```python Python theme={null}
 # Define a second tool for the same server

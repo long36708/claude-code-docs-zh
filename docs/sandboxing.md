@@ -18,23 +18,23 @@ Claude 会在您的计算机上运行 shell 命令来完成安装软件包、运
 
 Bash 沙箱隔离会在沙箱中运行 Claude 的 shell 命令。沙箱是操作系统对正在运行的程序施加的一组限制。在您[启用它](https://code.claude.com/docs/zh-CN/sandbox-setup.md)之前，沙箱隔离处于关闭状态。
 
+> [!WARNING]
+>
+> Bash 沙箱隔离并不是安全边界。任何能够决定 Claude 运行哪些命令的人（例如通过恶意仓库）都可以绕过它。其中一种方式是让 Claude 在沙箱之外重新运行某个命令。要限制 Claude Code 本身能够访问的内容，请在[容器或虚拟机](https://code.claude.com/docs/zh-CN/sandbox-environments.md)中运行它。
+
 启用沙箱隔离后，Claude 的 shell 命令默认具有以下访问权限：
 
 * **写入文件**：命令可以写入您启动 Claude Code 时所在的文件夹，以及 Claude Code 创建的一个临时文件夹。写入其他任何位置（例如直接写入您的主文件夹）可能会失败。
 * **连接网络**：当命令要连接到您尚未允许的网站或服务器（例如软件包注册表）时，Claude Code 可以先询问您。
 * **读取文件**：命令可以读取您的大部分文件，包括许多凭据。您可以[拒绝访问](https://code.claude.com/docs/zh-CN/sandbox-setup.md#protect-credentials)特定文件。
 
+Bash 沙箱隔离可在 macOS、Linux 和 WSL2 上运行。在 Windows 上，请在 [WSL2](https://code.claude.com/docs/zh-CN/setup.md#install-in-wsl) 中运行 Claude Code 以使用它。要为团队强制启用沙箱隔离，请参阅[为您的组织强制启用 Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md)。
+
 ## 何时使用 Bash 沙箱隔离
 
 Claude 运行的命令可能会无意中执行您不希望发生的操作，例如删除错误文件夹中的文件，或从陌生网站下载脚本。
 
 Bash 沙箱隔离可以拦截这类错误。启用沙箱隔离后，此类命令可能会失败，而不是更改您启动 Claude Code 时所在文件夹之外的文件，或连接到您尚未允许的网站。无论您是自己批准这些命令还是使用[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，这些限制都适用于沙箱化命令。
-
-> [!WARNING]
->
-> Bash 沙箱隔离不是安全边界。任何能够决定 Claude 运行哪些命令的人（例如通过恶意仓库）都可以绕过它。其中一种方式是让 Claude 在沙箱外重新运行命令。要限制 Claude Code 本身可以访问的内容，请在[容器或虚拟机](https://code.claude.com/docs/zh-CN/sandbox-environments.md)中运行它。
-
-Bash 沙箱隔离可在 macOS、Linux 和 WSL2 上运行。在 Windows 上，请在 [WSL2](https://code.claude.com/docs/zh-CN/setup.md#install-in-wsl) 中运行 Claude Code 以使用它。要为团队强制要求沙箱隔离，请参阅[为您的组织强制要求 Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md)。
 
 ## Bash 沙箱隔离涵盖的命令
 

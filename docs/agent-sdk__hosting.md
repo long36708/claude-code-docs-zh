@@ -14,15 +14,15 @@ agent:
 
 > 在生产环境中部署 Agent SDK：子进程架构、会话持久化、扩展、可观测性以及针对 Docker、Kubernetes 和沙箱提供商的多租户隔离。
 
-Agent SDK 生成并监督一个 `claude` CLI 子进程，该子进程拥有一个 shell、一个工作目录和磁盘上的会话文件。托管它不像托管无状态 API 包装器。每个运行中的代理都是一个与本地状态绑定的长期进程，这决定了你如何分配资源、持久化会话以及跨租户扩展。
+Agent SDK 生成并监督一个 `claude` CLI 子进程，该子进程拥有一个 shell、一个工作目录和磁盘上的会话文件。托管它不像托管无状态 API 包装器。每个运行中的 Agent 都是一个与本地状态绑定的长期进程，这决定了你如何分配资源、持久化会话以及跨租户扩展。
 
 本页面涵盖在你自己的基础设施上自托管。有关可部署的 Dockerfile 和 Kubernetes 清单，请参阅[托管指南](https://github.com/anthropics/claude-cookbooks/tree/main/claude_agent_sdk/hosting)。
 
-如果你不需要在自己的基础设施上运行代理循环本身，请考虑改用[托管代理](https://platform.claude.com/docs/en/managed-agents/overview)。Anthropic 托管代理循环，你的应用程序通过客户端 SDK 或 REST API 发送事件并接收流式结果。工具执行在 Anthropic 托管的云沙箱或你自己的基础设施上的[自托管沙箱](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes)中运行。
+如果你不需要在自己的基础设施上运行 Agent 循环本身，请考虑改用[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)。Anthropic 托管 Agent 循环，你的应用程序通过客户端 SDK 或 REST API 发送事件并接收流式结果。工具执行在 Anthropic 托管的云沙箱或你自己的基础设施上的[自托管沙箱](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes)中运行。
 
 ## 子进程模型
 
-本页面上的每个托管决策都遵循 SDK 如何运行代理的方式。当您的代码调用 `query()` 时，SDK 会生成一个单独的 `claude` CLI 进程，并通过 stdio 与其通信。该子进程拥有 shell、工作目录和本地磁盘上的 JSONL 会话记录。
+本页面上的每个托管决策都遵循 SDK 如何运行 Agent 的方式。当您的代码调用 `query()` 时，SDK 会生成一个单独的 `claude` CLI 进程，并通过 stdio 与其通信。该子进程拥有 shell、工作目录和本地磁盘上的 JSONL 会话记录。
 
 ![请求流：从客户端到您的应用，应用在容器内通过 stdio 生成 claude CLI 子进程；子进程写入本地磁盘并通过 HTTPS 调用 api.anthropic.com](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agent-sdk/hosting-subprocess.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=9dac857ca9d3b1410c3734900c386004)
 
@@ -60,7 +60,7 @@ asyncio.run(main())
 
 ### 存储在本地磁盘上的状态
 
-三种代理状态默认存储在容器的文件系统上。它们都不会在容器重启、缩减或移动到不同节点时保留。
+三种 Agent 状态默认存储在容器的文件系统上。它们都不会在容器重启、缩减或移动到不同节点时保留。
 
 | 状态 | 默认位置 |
 | - | - |
@@ -115,9 +115,9 @@ asyncio.run(main())
 
 ### 长期运行的会话
 
-运行持久容器实例，通常每个容器托管多个 SDK 进程，以服务持续工作。最适合采取自主行动、提供内容或处理高容量消息流的代理。
+运行持久容器实例，通常每个容器托管多个 SDK 进程，以服务持续工作。最适合采取自主行动、提供内容或处理高容量消息流的 Agent。
 
-示例工作负载包括对传入邮件进行分类和响应的电子邮件代理、通过容器端口托管每个用户可编辑站点的站点构建器，以及处理来自 Slack 等平台的连续流量的聊天机器人。
+示例工作负载包括对传入邮件进行分类和响应的电子邮件 Agent、通过容器端口托管每个用户可编辑站点的站点构建器，以及处理来自 Slack 等平台的连续流量的聊天机器人。
 
 容器公开 HTTP 或 WebSocket 端点，并将每个活跃会话映射到一个长期查询及其后面的子进程。保持会话打开和预热的调用在 SDK 之间有所不同：
 
@@ -130,7 +130,7 @@ asyncio.run(main())
 
 从启动时的 [`SessionStore`](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage) 进行补充并将更新持久化回去的临时容器。最适合跨越许多交互但在交互之间处于空闲状态的会话。容器在空闲期间关闭，当用户返回时重新启动。
 
-示例工作负载包括具有间歇性检查的个人项目管理器、在数小时内暂停和恢复的深度研究，以及在交互间加载票证历史的客户支持代理。
+示例工作负载包括具有间歇性检查的个人项目管理器、在数小时内暂停和恢复的深度研究，以及在交互间加载票证历史的客户支持 Agent。
 
 根据您期望用户返回的频率调整您的提供商的空闲超时。在没有配置 `SessionStore` 的情况下关闭容器会丢失其转录，因此存储对于此模式是必需的，而不是可选的。
 
@@ -176,9 +176,9 @@ asyncio.run(main())
 
 ### 多 Agent 容器
 
-在一个容器内运行多个 SDK 子进程。最适合必须紧密协作的代理，例如多代理模拟，其中代理在共享环境中相互交互。
+在一个容器内运行多个 SDK 子进程。最适合必须紧密协作的 Agent，例如多 Agent 模拟，其中 Agent 在共享环境中相互交互。
 
-为每个代理提供自己的工作目录，以便它们不会相互覆盖文件，并隔离设置加载，以便每个代理的 `CLAUDE.md` 文件不会泄漏到其他代理。有关具体选项，请参阅[多租户隔离](#multi-tenant-isolation)。
+为每个 Agent 提供自己的工作目录，以便它们不会相互覆盖文件，并隔离设置加载，以便每个 Agent 的 `CLAUDE.md` 文件不会泄漏到其他 Agent。有关具体选项，请参阅[多租户隔离](#multi-tenant-isolation)。
 
 ## 配置容器
 
@@ -207,17 +207,17 @@ asyncio.run(main())
 
 ### 资源
 
-对于新启动的实例，每个代理 1 GiB RAM、5 GiB 磁盘和 1 个 CPU 是一个合理的起点。内存使用量随会话长度和工具活动而增长，因此应根据您实际需要的会话长度和并发性进行调整，而不是根据空闲基线。有关如何计算每个主机的代理数，请参阅 [扩展和并发](#scaling-and-concurrency)。
+对于新启动的实例，每个 Agent 1 GiB RAM、5 GiB 磁盘和 1 个 CPU 是一个合理的起点。内存使用量随会话长度和工具活动而增长，因此应根据您实际需要的会话长度和并发性进行调整，而不是根据空闲基线。有关如何计算每个主机的 Agent 数，请参阅 [扩展和并发](#scaling-and-concurrency)。
 
 ### 网络
 
-SDK 需要对 `api.anthropic.com` 的出站 HTTPS，或在 Amazon Bedrock 或 Google Cloud 的 Agent Platform 上运行时对您的提供商的区域端点的出站 HTTPS。如果您的代理使用 [MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md) 或外部工具，它们还需要对这些端点的出站访问。对于生产环境，通过强制执行域允许列表、注入凭据和记录请求的出站代理路由出站流量。有关完整模式，请参阅 [安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)。
+SDK 需要对 `api.anthropic.com` 的出站 HTTPS，或在 Amazon Bedrock 或 Google Cloud 的 Agent Platform 上运行时对您的提供商的区域端点的出站 HTTPS。如果您的 Agent 使用 [MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md) 或外部工具，它们还需要对这些端点的出站访问。对于生产环境，通过强制执行域允许列表、注入凭据和记录请求的出站代理路由出站流量。有关完整模式，请参阅 [安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)。
 
 对于入站流量，在容器上公开 HTTP 或 WebSocket 端口。您的应用程序在该端口上处理客户端请求并在内部调用 SDK；子进程本身不在网络上侦听。
 
 ## 处理生产环保
 
-在部署自托管代理之前，需要完成这些决策。
+在部署自托管 Agent 之前，需要完成这些决策。
 
 ### 会话和状态持久化
 
@@ -231,7 +231,7 @@ SDK 需要对 `api.anthropic.com` 的出站 HTTPS，或在 Amazon Bedrock 或 Go
 
 ### 可观测性
 
-Agent SDK 代理是长期运行的进程，在许多 API 往返中生成工具调用。没有遥测，您无法看到哪些工具运行、它们花费了多长时间，或会话在哪里停滞。
+Agent SDK Agent 是长期运行的进程，在许多 API 往返中生成工具调用。没有遥测，您无法看到哪些工具运行、它们花费了多长时间，或会话在哪里停滞。
 
 SDK 从环境继承 OpenTelemetry 配置。在容器或编排器级别设置 OTEL 环境变量，以便每个 `query()` 调用都将跨度、指标和日志事件导出到您的收集器。下面的示例为所有三个信号启用 OTLP 导出。`CLAUDE_CODE_ENHANCED_TELEMETRY_BETA` 仅对跟踪是必需的；如果您仅导出指标和日志，请省略它。
 
@@ -251,9 +251,9 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://collector.example.com:4318
 
 托管时有三个身份验证问题很重要：
 
-* **Anthropic API**：子进程从其环境读取 `ANTHROPIC_API_KEY`。从您的密钥管理器提供它，或设置 `ANTHROPIC_BASE_URL` 以通过在容器外注入密钥的代理路由模型调用。查看[凭证管理](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md#credential-management)了解代理模式，以及[SDK 快速入门中的设置](https://code.claude.com/docs/zh-CN/agent-sdk/quickstart.md#setup)了解支持的身份验证方法。
-* **入站**：在代理容器前面的网关处放置身份验证。代理应接收预先认证的请求，不应是验证用户令牌的组件。
-* **出站工具**：将工具凭证保留在代理环境之外。通过代理路由出站调用，该代理在请求离开容器后注入 API 密钥。代理进行调用；代理添加凭证。
+* **Anthropic API**：子进程从其环境读取 `ANTHROPIC_API_KEY`。从您的密钥管理器提供它，或设置 `ANTHROPIC_BASE_URL` 以通过在容器外注入密钥的代理路由模型调用。查看[凭据管理](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md#credential-management)了解代理模式，以及[SDK 快速入门中的设置](https://code.claude.com/docs/zh-CN/agent-sdk/quickstart.md#setup)了解支持的身份验证方法。
+* **入站**：在 Agent 容器前面的网关处放置身份验证。Agent 应接收预先认证的请求，不应是验证用户令牌的组件。
+* **出站工具**：将工具凭据保留在 Agent 环境之外。通过代理路由出站调用，该代理在请求离开容器后注入 API 密钥。Agent 进行调用；代理添加凭据。
 
 ### 扩展和并发
 
@@ -271,7 +271,7 @@ agents per host = (host RAM - overhead) / (per-session RAM ceiling)
 
 ### 成本
 
-Anthropic 令牌成本通常比容器基础设施成本高一个数量级或更多。最小配置的容器运行成本大约为每小时 \$0.05，而单个长代理会话可能花费数美元的令牌。查看[成本跟踪](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)了解每会话令牌计数。
+Anthropic 令牌成本通常比容器基础设施成本高一个数量级或更多。最小配置的容器运行成本大约为每小时 \$0.05，而单个长 Agent 会话可能花费数美元的令牌。查看[成本跟踪](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)了解每会话令牌计数。
 
 ### 多租户隔离
 
@@ -284,7 +284,7 @@ Anthropic 令牌成本通常比容器基础设施成本高一个数量级或更�
 * 将 `CLAUDE_CONFIG_DIR` 指向每个租户目录，以便租户不共享 `~/.claude.json` 全局配置。当每个配置目录服务一个工作目录，并且您没有传递 [`SessionStore`](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage) 时，您也可以在 `env` 中设置 [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/zh-CN/sessions#name-the-project-directory-yourself) 以保持其下的会话记录路径简短。需要 TypeScript Agent SDK v0.3.234 或更高版本，或 Python Agent SDK v0.2.140 或更高版本。
 * 使用每个租户工作目录。在每个 `query()` 调用上显式传递 `cwd`。
 * 如果您传递了 `SessionStore`，请为每个租户提供其自己的存储位置，例如在您的适配器中使用单独的键前缀。
-* 在您的代理处应用每个租户出站规则，例如不同的出站 IP、凭证或域名白名单，以便受损的租户无法通过另一个租户的出站策略泄露数据。
+* 在您的代理处应用每个租户出站规则，例如不同的出站 IP、凭据或域名白名单，以便受损的租户无法通过另一个租户的出站策略泄露数据。
 
 下面的示例将设置、自动内存、配置目录和工作目录选项应用在一起。构造 `tenantDir` 和 `configDir`，以便每个租户获得其他租户无法读取的路径。在 TypeScript 中，`env` 替换子进程环境，因此展开 `...process.env` 以保持继承的变量，如 `PATH` 和 `ANTHROPIC_API_KEY`。在 Python 中，`env` 合并到继承的环境之上。
 
@@ -351,7 +351,7 @@ asyncio.run(main())
 
 ## 排查部署失败
 
-当在已部署的服务中运行的代理在您的机器上工作正常但在部署后失败时，请使用本部分。下面的每一项都列出了一个失败情况并链接到相应的条目：
+当在已部署的服务中运行的 Agent 在您的机器上工作正常但在部署后失败时，请使用本部分。下面的每一项都列出了一个失败情况并链接到相应的条目：
 
 * **服务启动时找不到 CLI**：在 Python 中，容器或服务管理器运行您的应用程序时使用的 `PATH` 与您的 shell 不同，因此在本地有效的安装对该进程不可见。在 TypeScript 中，镜像构建跳过了 SDK 的可选依赖项，或者 `pathToClaudeCodeExecutable` 指向镜像中不存在的文件。请参阅 [Claude Code not found](https://code.claude.com/docs/zh-CN/agent-sdk/troubleshooting.md#clinotfounderror-claude-code-not-found)。
 * **CLI 在镜像中存在但无法启动**：Claude Code 无法从与容器架构或 libc 不匹配的二进制文件启动，或者从在镜像构建中失去执行权限的文件启动。请参阅 [Failed to start Claude Code](https://code.claude.com/docs/zh-CN/agent-sdk/troubleshooting.md#cliconnectionerror-failed-to-start-claude-code)。
@@ -362,5 +362,5 @@ asyncio.run(main())
 * [托管指南](https://github.com/anthropics/claude-cookbooks/blob/main/claude_agent_sdk/07_Hosting_the_agent.ipynb)：包含 Docker、Modal 和 Kubernetes 的[可部署代码](https://github.com/anthropics/claude-cookbooks/tree/main/claude_agent_sdk/hosting)的笔记本演练。
 * [会话存储](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md)：使用 `SessionStore` 适配器在主机间持久化记录。
 * [可观测性](https://code.claude.com/docs/zh-CN/agent-sdk/observability.md)：将 OTEL 跟踪、指标和日志导出到您的收集器。
-* [安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)：网络控制、凭证管理和隔离加固。
+* [安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)：网络控制、凭据管理和隔离加固。
 * [成本跟踪](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)：按会话的令牌和成本核算。

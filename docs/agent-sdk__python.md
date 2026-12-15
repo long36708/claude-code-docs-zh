@@ -52,7 +52,7 @@ Python SDK 提供了两种与 Claude Code 交互的方式：
 
 ### `query()`
 
-默认情况下，为与 Claude Code 的每次交互创建一个新会话。返回一个异步迭代器，在消息到达时产生消息。每次调用 `query()` 都会重新开始，除非您在 [`ClaudeAgentOptions`](#claudeagentoptions) 中传递 `continue_conversation=True` 或 `resume`，否则不会记住之前的交互。请参阅 [Sessions](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。
+默认情况下，为与 Claude Code 的每次交互创建一个新会话。返回一个异步迭代器，在消息到达时产生消息。每次调用 `query()` 都会重新开始，除非您在 [`ClaudeAgentOptions`](#claudeagentoptions) 中传递 `continue_conversation=True` 或 `resume`，否则不会记住之前的交互。请参阅[会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。
 
 ```python theme={null}
 async def query(
@@ -3680,7 +3680,7 @@ class SandboxNetworkConfig(TypedDict, total=False):
 
 > [!NOTE]
 >
-> 内置沙箱代理基于请求的主机名强制执行网络允许列表。默认情况下，该代理不会终止或检查 TLS 流量，因此 [域名前置](https://en.wikipedia.org/wiki/Domain_fronting) 等技术可能会绕过允许列表。有关详细信息，请参阅 [沙箱隔离安全限制](https://code.claude.com/docs/zh-CN/sandboxing.md#security-limitations)，以及 [安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md#traffic-forwarding) 以配置 TLS 终止代理。
+> 内置沙箱代理基于请求的主机名强制执行网络允许列表。默认情况下，该代理不会终止或检查 TLS 流量，因此 [域名前置](https://en.wikipedia.org/wiki/Domain_fronting) 等技术可能会绕过允许列表。有关详细信息，请参阅 [沙箱隔离安全限制](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)，以及 [安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md#traffic-forwarding) 以配置 TLS 终止代理。
 
 ### `SandboxIgnoreViolations`
 

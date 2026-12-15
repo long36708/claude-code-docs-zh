@@ -16,7 +16,7 @@ agent:
 
 支出限制限定了每个开发者在给定的一天、一周或一个月内通过您的 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 可以花费的金额。当开发者超过其上限时，网关会对其后续请求返回 `429`，直到管理员提高上限，或者在上限高于 \$0 的情况下直到上限重置。使用支出限制可以为每个开发者、每个组或整个组织在所有人共享的凭据上设置一个上限。
 
-默认情况下，Claude 应用网关通过一个共享的上游凭证转发所有推理，因此你的提供商的账单将所有内容归属于该凭证，而不是单个开发者。在 Amazon Bedrock 上，[按开发者的 AWS 成本归属](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#per-developer-aws-cost-attribution) 改变了这一点。没有按开发者的限制，一个失控的代理群可能会花费组织的整个承诺。支出限制是网关在该共享账单之上的按开发者视图和断路器。
+默认情况下，Claude 应用网关通过一个共享的上游凭证转发所有推理，因此你的提供商的账单将所有内容归属于该凭证，而不是单个开发者。在 Amazon Bedrock 上，[按开发者的 AWS 成本归属](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#per-developer-aws-cost-attribution) 改变了这一点。没有按开发者的限制，一个失控的代理群可能会花光组织的全部承诺消费额度。支出限制是网关在该共享账单之上的按开发者视图和断路器。
 
 ## 设置上限
 
@@ -75,7 +75,7 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 
 ### 请求如何定价
 
-在每个响应之后，使用计量器读取令牌计数并将成本添加到每日、每周和每月计数器。它从不接触发送给客户端的字节，因此计量失败无法破坏响应。这些金额是美元估计值，是断路器而不是发票；对于计费，请根据你的提供商的使用报告进行协调。
+在每个响应之后，使用计量器读取令牌计数并将成本添加到每日、每周和每月计数器。它从不接触发送给客户端的字节，因此计量失败无法破坏响应。这些金额是美元估计值，是断路器而不是发票；对于计费，请根据你的提供商的使用报告进行对账。
 
 计量器按以下顺序为每个请求选择费率：
 
@@ -127,7 +127,7 @@ Claude Code 在开发者接近其上限时向其发出警告：一旦利用率�
 | `POST /v1/organizations/spend_limits` | 为 `{scope, period}` 创建或替换上限。 |
 | `GET /v1/organizations/spend_limits/{id}` | 通过其 `spl_` 前缀 ID 获取一个上限。 |
 | `DELETE /v1/organizations/spend_limits/{id}` | 删除一个上限。返回 `{type: "spend_limit_deleted", id}`。 |
-| `GET /v1/organizations/spend_limits/effective` | 每个主体每个时期的已解决上限和至今支出。 |
+| `GET /v1/organizations/spend_limits/effective` | 每个主体每个时期的解析后上限和至今支出。 |
 | `GET /v1/organizations/spend_limits/audit` | 管理员变更跟踪，最新优先。查询：`?limit=&after_id=`。 |
 
 约定镜像 Anthropic 的 Admin API：
@@ -144,11 +144,11 @@ Claude Code 在开发者接近其上限时向其发出警告：一旦利用率�
 
 ### `/effective`
 
-`GET /v1/organizations/spend_limits/effective` 返回 Anthropic 的 `SpendSummary` 模式：每行是一个主体的一个时期，具有已解决的上限、期间至今的支出和一个 `actor` 对象。网关特定的差异：
+`GET /v1/organizations/spend_limits/effective` 返回 Anthropic 的 `SpendSummary` 模式：每行是一个主体的一个时期，具有解析后的上限、期间至今的支出和一个 `actor` 对象。网关特定的差异：
 
 * `user_id` 是 OIDC `sub`。
 * `actor.name` 和 `actor.email_address` 是 `null`，直到主体通过网关的第一个推理请求。网关没有用户目录；它从每个用户自己的会话 JWT 记录最后看到的值。
-* 每行还携带一个 `groups` 数组，主体的最后看到的 IdP 组。这是一个网关扩展，因此管理员 UI 可以显示应用的每个上限层；Anthropic 形状的客户端忽略它。
+* 每行还携带一个 `groups` 数组，主体的最后看到的 IdP 组。这是一个网关扩展，因此管理员 UI 可以显示应用的每个上限层；遵循 Anthropic 格式的客户端忽略它。
 * 没有 `user_ids[]` 过滤器，它列出有记录支出的主体，因为网关无法枚举所有组织成员。
 
 组源上限根据那些最后看到的组解决，具有与执行使用的相同 `group_limit_mode` 平局打破，因此查看器显示实际应用的上限。
@@ -171,7 +171,7 @@ Claude Code 在开发者接近其上限时向其发出警告：一旦利用率�
 
 ### 分页
 
-原始列表按 `after_id` 和 `before_id` 分页，它们是互斥的 `spl_…` ID；结果按创建排序，`has_more` 反映遍历方向。`/effective` 按传回的不透明 `next_page` 令牌分页为 `?page=`，主体按升序排序，因此在记录支出时页面保持稳定。`limit` 在两者上都是 1–1000，默认 20，在 `/audit` 上按 `after_id`（前一页上最后一个事件的数字 `id`）分页，其 `limit` 默认为 100。
+原始列表按 `after_id` 和 `before_id` 分页，它们是互斥的 `spl_…` ID；结果按创建排序，`has_more` 反映遍历方向。`/effective` 按不透明的 `next_page` 令牌分页（以 `?page=` 传回），主体按升序排序，因此在记录支出时页面保持稳定。`limit` 在两者上都是 1–1000，默认 20。`/audit` 按 `after_id`（前一页上最后一个事件的数字 `id`）分页，其 `limit` 默认为 100。
 
 ## 数据生命周期
 

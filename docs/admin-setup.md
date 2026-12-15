@@ -25,7 +25,7 @@ Claude Code 通过托管设置强制执行组织策略，这些设置优先于�
 | 决策 | 您的选择 | 参考 |
 | :- | :- | :- |
 | [选择您的 API 提供商](#choose-your-api-provider) | Claude Code 的身份验证位置和计费方式 | [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)、[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) |
-| [决定设置如何到达设备](#decide-how-settings-reach-devices) | 托管策略如何到达开发人员机器 | [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)、[Delivery mechanisms](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) |
+| [决定设置如何到达设备](#decide-how-settings-reach-devices) | 托管策略如何到达开发人员机器 | [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)、[交付机制](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) |
 | [决定要强制执行的内容](#decide-what-to-enforce) | 允许哪些工具、命令和集成 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)、[沙箱策略](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md) |
 | [设置使用情况可见性](#set-up-usage-visibility) | 如何跟踪支出和采用情况 | [分析](https://code.claude.com/docs/zh-CN/analytics.md)、[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)、[成本](https://code.claude.com/docs/zh-CN/costs.md) |
 | [审查数据处理](#review-data-handling) | 数据保留和合规性态势 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)、[安全性](https://code.claude.com/docs/zh-CN/security.md) |
@@ -63,7 +63,7 @@ Claude Code 在启动时获取 server-managed 设置，并在会话期间每小�
 
 如果您在 claude.ai 的 [**Organization settings > Desktop 3P**](https://claude.ai/admin-settings/desktop-deployment) 下设置了提供商或网关，请参阅 Enterprise Admin Console 指南中的[哪些设置优先](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。
 
-如果您的组织混合使用提供商，请为 claude.ai 用户配置 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 加上 [file-based 或 plist/registry 回退](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)，以便其他用户仍然接收托管策略。
+如果您的组织混合使用提供商，请为 claude.ai 用户配置 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 加上 [基于文件或 plist/注册表的备用方案](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)，以便其他用户仍然接收托管策略。
 
 plist 和 HKLM 注册表位置适用于任何提供商，并且由于需要管理员权限才能写入，因此可以抵抗篡改。Windows 用户注册表中的 HKCU 可以在没有提升权限的情况下写入，因此将其视为便利默认值而不是执行通道。
 
@@ -136,7 +136,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 * **Git 提供商页面**：有关关联到您组织的 GitHub 账户，请参阅[已连接的 GitHub 账户](#connected-github-accounts)。
 * **Projects 页面**：所有者为组织[打开或关闭 Projects](https://code.claude.com/docs/zh-CN/claude-projects.md#turn-projects-on-for-your-organization)。
 
-权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。Bash 沙箱隔离可以限制这些命令能够访问哪些主机，但它[并非安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
+权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。Bash 沙箱隔离可以限制这些命令能够访问哪些主机，但它[并非安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
 有关这些控制项所防御的威胁模型，请参阅[安全](https://code.claude.com/docs/zh-CN/security.md)。
 
@@ -197,7 +197,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 | 功能 | 您获得的内容 | 可用性 | 从何处开始 |
 | :- | :- | :- | :- |
-| 使用情况监控 | 会话、工具和令牌的 OpenTelemetry 导出 | 所有提供商 | [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
+| 使用情况监控 | 会话、工具和 token 的 OpenTelemetry 导出 | 所有提供商 | [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
 | 分析仪表板 | Teams / Enterprise 上具有排行榜的采用和贡献指标；Console 上的每用户使用情况和支出指标 | Teams / Enterprise 在 [claude.ai/analytics](https://claude.ai/analytics/claude-code)，Console 在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [分析](https://code.claude.com/docs/zh-CN/analytics.md) |
 | 编程式报告 | 通过 API 的每用户使用情况和成本数据 | Enterprise 的 [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)，Console 的 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
 | 支出控制 | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
@@ -211,8 +211,8 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | 主题 | 需要了解的内容 | 从何处开始 |
 | :- | :- | :- |
 | 数据使用政策 | Anthropic 收集的内容、保留多长时间、永远不会用于训练的内容 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md) |
-| Zero Data Retention (ZDR) | 请求完成后不存储任何内容。适用于 Claude for Enterprise 上符合条件的账户 | [Zero data retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) |
-| HIPAA configuration | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code（本地模式）功能会被关闭，其他功能默认关闭 | [Set up Claude Code (local mode) for a HIPAA-ready organization](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
+| Zero Data Retention (ZDR) | 请求完成后不存储任何内容。适用于 Claude for Enterprise 上符合条件的账户 | [零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md) |
+| HIPAA 配置 | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code 功能会被关闭，其他功能默认关闭 | [为 HIPAA 就绪组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
 | 安全架构 | 网络模型、加密、身份验证、审计跟踪 | [安全](https://code.claude.com/docs/zh-CN/security.md) |
 
 如果您需要请求级别的审计日志或按数据敏感性路由流量，我们建议您在开发人员和您的提供商之间放置网关：自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 记录带有 IdP 身份的每个请求审计日志，或者您也可以使用另一个 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。通过网关的会话不符合 HIPAA 配置的条件。[检查开发人员的登录和连接方式](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect) 列出了哪些登录和连接方式符合条件。有关监管要求和认证，请参阅 [法律和合规](https://code.claude.com/docs/zh-CN/legal-and-compliance.md)。
@@ -241,7 +241,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 * [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从 Claude 管理控制台传递托管策略
 * [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md)：每个设置键、文件位置和示例
-* [Which value Claude Code uses](https://code.claude.com/docs/zh-CN/settings.md#which-value-claude-code-uses)：跨托管、项目、本地和用户设置的优先级规则
+* [Claude Code 使用哪个值](https://code.claude.com/docs/zh-CN/settings.md#which-value-claude-code-uses)：跨托管、项目、本地和用户设置的优先级规则
 * [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)：通过托管设置在每台机器上安装共享插件
 * [Monorepo 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md)：为部署到 monorepo 的组织提供的按目录配置模式
 * [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)：提供商特定部署

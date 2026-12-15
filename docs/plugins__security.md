@@ -84,7 +84,7 @@ Claude Code 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)
 * `first-party-plugins`
 * `claude-tag-plugins`
 
-有关官方市场和社区市场的区别以及在哪里浏览每个市场列出的内容，请参阅 [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)。
+要浏览官方市场或从已弃用的市场迁移，请参阅 [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)。
 
 ## 在安装前审查插件
 
@@ -122,11 +122,11 @@ Claude Code 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)
 
 ## 识别 Claude Code 何时拒绝或警告
 
-您从 `/plugin` 中的**发现**或**市场**选项卡打开的详情窗格为每个插件显示相同的信任警告。Claude Code 在[不受信任的市场来源和失败的完整性检查](#untrusted-marketplace-sources-and-failed-integrity-checks)下的情况下拒绝而不是警告。
+您从 `/plugin` 中的 **Discover** 或 **Marketplaces** 选项卡打开的详情窗格为每个插件显示相同的信任警告。Claude Code 在诸如[不受信任的市场来源和失败的完整性检查](#untrusted-marketplace-sources-and-failed-integrity-checks)下所列的情况下会拒绝而不是警告。
 
 ### 安装前的信任警告
 
-警告读起来与插件来自的市场相同：
+无论插件来自哪个市场，警告内容都相同：
 
 ```text theme={null}
 Plugins can run code on your computer, with access to your files and shell. Make sure you trust a plugin before installing, updating, or using it. Anthropic does not control what MCP servers, files, or other software are included in plugins and cannot verify that they will work as intended or that they won't change. See each plugin's homepage for more information.

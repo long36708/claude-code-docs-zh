@@ -35,7 +35,7 @@ agent:
 
 对您的服务的两个后果：
 
-* 根据您的环境 ID（在[**Cloud environments**管理页面](https://claude.ai/admin-settings/cloud-environments)上与您的环境一起显示的 `ccpool_...` 值）验证 `aud` 声明，以拒绝发布给任何其他组织环境的令牌。
+* 根据您的环境 ID（在[**Cloud environments**管理页面](https://claude.ai/admin-settings/cloud-environments)上与您的环境一起显示的 `ccpool_...` 值）验证 `aud` 声明，以拒绝签发给任何其他组织的环境的令牌。
 * 将从令牌派生的凭证范围限制在单个编码会话应该能够做的事情，而不是会话创建者能够做的一切。请参阅[范围派生凭证](#scope-derived-credentials)。
 
 ### 令牌格式
@@ -228,25 +228,25 @@ https://api.anthropic.com/v1/code/.well-known/jwks.json
 | `act.attested_by` | 保留用于上游身份提供程序对创建用户的证明。预期它不存在，请勿依赖它。根据 `act.sub` 确定身份。如果您需要地址，请在 `act.email` 存在时读取它。 |
 | `act.act` | 生成会话的运行程序。`act.act.sub` 是 `ccr:runner:<runner_id>`。 |
 | `act.act.act` | 环境。`act.act.act.sub` 是 `ccr:pool:<pool_id>`。 |
-| `act.act.act.act` | 创建运行程序注册的环境机密的身份。链在此处结束。 |
+| `act.act.act.act` | 创建了运行程序注册时所用环境机密的身份。链在此处结束。 |
 
 ## 范围派生凭证
 
 会话令牌标识创建会话的用户或服务身份，但不要将其视为等同于该创建者直接登录。令牌位于会话内的环境变量中，因此 Claude 运行的任何代码以及会话启动的任何工具或 MCP 服务器都可以读取并呈现它。
 
-验证也是离线的：根据 JWKS 验证的令牌在其 `exp` 之前保持有效，无论自那以后会话发生了什么，Anthropic 不为会话令牌发布撤销源。相应地绑定您从令牌派生的任何内容。
+验证也是离线的：根据 JWKS 验证的令牌在其 `exp` 之前保持有效，无论自那以后会话发生了什么，而且 Anthropic 不为会话令牌发布撤销源。请相应地限制您从令牌派生的任何内容。
 
 当您的服务将令牌交换为内部凭证时，发布范围限制在一个编码会话应该能够到达的凭证：
 
 * **限制功能**：授予对会话编码任务所需资源的读写访问权限，而不是创建者在其他地方持有的管理功能。
-* **限制生命周期**：将派生凭证绑定到令牌的 `exp` 或更短。
+* **限制生命周期**：将派生凭证的有效期限制为令牌的 `exp` 或更短。
 * **作为会话审计**：记录 `ccr:session_id` 和 `jti` 以及创建者身份，以便您可以将操作追踪回特定会话。
 
 ## 相关环境变量
 
 创建者身份也以纯环境变量的形式出现在两个从不验证令牌的表面上：
 
-* **[`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook)，在编排器上**：hook 在任何运行程序存在于排队会话之前运行，并在 `CLAUDE_RUNNER_ACCOUNT_EMAIL` 和 `CLAUDE_RUNNER_ACCOUNT_ID` 等变量中接收创建者身份。编排器从工作订单（授权生成一个运行程序的签名单次使用令牌）读取它们，而不验证工作订单的签名本身；声明是受信任的，因为工作订单通过编排器与 Anthropic 的连接到达，环境机密对其进行身份验证。
+* **[`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook)，在编排器上**：hook 在任何运行程序存在于排队会话之前运行，并在 `CLAUDE_RUNNER_ACCOUNT_EMAIL` 和 `CLAUDE_RUNNER_ACCOUNT_ID` 等变量中接收创建者身份。编排器从工作订单（授权生成一个运行程序的签名单次使用令牌）读取它们，而不验证工作订单的签名本身；声明是受信任的，因为工作订单通过编排器与 Anthropic 的连接到达，而该连接由环境机密进行身份验证。
 * **[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)，在会话内**：包装脚本接收 `CCR_SESSION_ACCOUNT_EMAIL`，创建者的电子邮件从令牌中预提取，未经签名验证。该变量适合用于标记，例如提交 trailer，而不是用于身份验证决定。
 
 使用纯变量进行编排器端决定，例如选择机器映像。当下游服务需要独立的加密证明而不是信任运行程序的环境时，使用 `CLAUDE_CODE_SESSION_ACCESS_TOKEN`。

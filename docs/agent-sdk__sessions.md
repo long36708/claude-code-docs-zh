@@ -41,7 +41,7 @@ agent:
 
 Continue、resume 和 fork 是您在 `query()` 上设置的选项字段（Python 中的 [`ClaudeAgentOptions`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions)，TypeScript 中的 [`Options`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)）。
 
-**Continue** 和 **resume** 都会选择现有会话并添加到其中。区别在于它们如何找到该会话：
+**Continue** 和 **resume** 都会接续现有会话并向其中添加内容。区别在于它们如何找到该会话：
 
 * **Continue** 在当前目录中查找最近的会话。您无需跟踪任何内容。当您的应用一次运行一个对话时效果很好。
 * **Resume** 采用特定的会话 ID。您跟踪 ID。当您有多个会话（例如，多用户应用中每个用户一个）或想要返回到不是最近的会话时需要。

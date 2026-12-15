@@ -10,15 +10,15 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 使用 hooks 自动化操作
+# 使用 hook 自动化操作
 
 > 当 Claude Code 编辑文件、完成任务或需要输入时自动运行 shell 命令。格式化代码、发送通知、验证命令并强制执行项目规则。
 
 Hooks 是用户定义的 shell 命令。Claude Code 在其生命周期中的特定点运行它们，这为你提供确定性控制：某些操作总是会发生，而不是依赖 LLM 选择运行它们。使用 hooks 来强制执行项目规则、自动化重复任务，并将 Claude Code 与现有工具集成。
 
-对于需要判断而不是确定性规则的决策，你也可以使用 [基于提示的 hooks](#prompt-based-hooks) 或 [基于代理的 hooks](#agent-based-hooks)，它们使用 Claude 模型来评估条件。
+对于需要判断而不是确定性规则的决策，你也可以使用[基于提示词的 hook](#prompt-based-hooks) 或[基于 Agent 的 hook](#agent-based-hooks)，它们使用 Claude 模型来评估条件。
 
-有关扩展 Claude Code 的其他方式，请参阅 [skills](https://code.claude.com/docs/zh-CN/skills.md) 用于为 Claude 提供额外的指令和可执行命令，[subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 用于在隔离的上下文中运行任务，以及 [plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md) 用于打包要在项目间共享的扩展。
+有关扩展 Claude Code 的其他方式，请参阅 [skills](https://code.claude.com/docs/zh-CN/skills.md) 用于为 Claude 提供额外的指令和可执行命令，[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)用于在隔离的上下文中运行任务，以及[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)用于打包要在项目间共享的扩展。
 
 > [!TIP]
 >
@@ -26,7 +26,7 @@ Hooks 是用户定义的 shell 命令。Claude Code 在其生命周期中的特�
 
 ## 设置你的第一个 hook
 
-要创建 hook，请将 `hooks` 块添加到 [设置文件](#configure-hook-location)。本演练创建一个桌面通知 hook，这样每当 Claude 等待你的输入而不是监视终端时，你都会收到警报。
+要创建 hook，请将 `hooks` 块添加到 [设置文件](#configure-hook-location)。本演练创建一个桌面通知 hook，这样每当 Claude 等待你的输入时，你都会收到警报，而不必一直盯着终端。
 
 **1. 将 hook 添加到你的设置**
 
@@ -521,7 +521,7 @@ Claude Code 在其生命周期中的特定点触发 hook 事件。当事件触�
 每个 hook 都有一个 `type` 来确定它如何运行。大多数 hooks 使用 `"type": "command"`，它运行 shell 命令。还有四种其他类型可用：
 
 * `"type": "http"`：将事件数据 POST 到 URL。请参阅 [HTTP hooks](#http-hooks)。
-* `"type": "mcp_tool"`：在已配置的 MCP 服务器上调用工具。请参阅 [MCP tool hooks](https://code.claude.com/docs/zh-CN/hooks.md#mcp-tool-hook-fields)。
+* `"type": "mcp_tool"`：在已配置的 MCP 服务器上调用工具。请参阅 [MCP 工具 hook](https://code.claude.com/docs/zh-CN/hooks.md#mcp-tool-hook-fields)。
 * `"type": "prompt"`：单轮 LLM 评估。请参阅 [基于提示词的 hook](#prompt-based-hooks)。
 * `"type": "agent"`：具有工具访问权限的多轮验证。Agent hooks 是实验性的，可能会改变。请参阅 [基于 Agent 的 hook](#agent-based-hooks)。
 
@@ -845,9 +845,9 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 | `.claude/settings.json` | 单个项目 | 是，可以提交到仓库 |
 | `.claude/settings.local.json` | 单个项目 | 否，gitignored 当 Claude Code 保存设置到它时 |
 | 托管策略设置 | 组织范围 | 是，管理员控制 |
-| [Plugin](https://code.claude.com/docs/zh-CN/plugins/overview.md) `hooks/hooks.json` | 启用插件时 | 是，与插件捆绑 |
+| [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) `hooks/hooks.json` | 启用插件时 | 是，与插件捆绑 |
 | [Skill](https://code.claude.com/docs/zh-CN/skills.md) frontmatter | 请参阅 [skill 和 Agent 中的 hook](https://code.claude.com/docs/zh-CN/hooks.md#hooks-in-skills-and-agents) | 是，在 skill 文件中定义 |
-| [Subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) frontmatter | 该 subagent 运行时 | 是，在 subagent 文件中定义 |
+| [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) frontmatter | 该 subagent 运行时 | 是，在 subagent 文件中定义 |
 
 在 Claude Code 中运行 [`/hooks`](https://code.claude.com/docs/zh-CN/hooks#the-%2Fhooks-menu) 以浏览按事件分组的已配置 hook。
 
@@ -855,7 +855,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 
 如果你在 Claude Code 运行时直接编辑设置文件，文件监视器通常会自动拾取 hook 更改。
 
-## 基于提示的 hooks
+## 基于提示词的 hook
 
 对于需要判断而不是确定性规则的决策，使用 `type: "prompt"` hooks。Claude Code 不运行 shell 命令，而是将你的提示和 hook 的输入数据发送到 Claude 模型来做出决策。如果你需要更多功能，可以使用 `model` 字段指定不同的模型。
 
@@ -889,7 +889,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 
 有关完整的配置选项，请参阅参考中的 [基于提示的 hooks](https://code.claude.com/docs/zh-CN/hooks.md#prompt-based-hooks)。
 
-## 基于代理的 hooks
+## 基于 Agent 的 hook
 
 > [!WARNING]
 >
@@ -1011,7 +1011,7 @@ Hook 已配置但从不执行。
 * 运行 `/hooks` 并确认 hook 出现在正确的事件下
 * 对于 skill frontmatter 中的 hook，请调用该 skill 或让 Claude 调用它，然后再次运行 `/hooks`。`/hooks` 不会列出会话中尚未调用的 skill 中的 hook。如果 `/hooks` 仍未列出该 hook，请检查其他原因，例如[未能解析的 frontmatter](https://code.claude.com/docs/zh-CN/skills.md#skill-not-triggering) 或某项 [skill hook 的限制](https://code.claude.com/docs/zh-CN/hooks.md#limits-on-skill-hooks)
 * 检查匹配器模式是否与工具名称完全匹配。匹配器区分大小写
-* 验证你是否触发了正确的事件类型：`PreToolUse` 在工具执行前触发，`PostToolUse` 在之后触发。`PermissionRequest` hook 在 Claude Code 即将要求你获得权限时触发；有关非交互模式情况，请参阅[限制](#limitations)
+* 验证你是否触发了正确的事件类型：`PreToolUse` 在工具执行前触发，`PostToolUse` 在之后触发。`PermissionRequest` hook 在 Claude Code 即将向你请求权限时触发；有关非交互模式情况，请参阅[限制](#limitations)
 
 ### Hook 输出中的错误
 
@@ -1058,7 +1058,7 @@ fi
 
 ### Hook JSON 无效果
 
-你的 hook 打印有效的 JSON，但决策没有生效，成绩单中没有出现错误。检查哪个原因适用：
+你的 hook 打印有效的 JSON，但决策没有生效，会话记录中没有出现错误。检查哪个原因适用：
 
 * **JSON 前面有额外输出**：有其他内容先写入了 stdout，通常是您的 shell profile 中无条件的 `echo`，导致输出不再以 `{` 开头。请参阅 [JSON 之前的 shell profile 输出](#shell-profile-output-before-the-json)。
 * **字段位于错误的层级**：将每个字段的位置与 [JSON 输出](https://code.claude.com/docs/zh-CN/hooks.md#json-output)格式进行比较。例如，`permissionDecision` 应位于 `hookSpecificOutput` 内部，而不是顶层。请参阅[字段位于错误的层级](#fields-at-the-wrong-level)。

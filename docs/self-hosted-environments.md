@@ -40,7 +40,7 @@ agent:
 
 ![自托管环境的架构图：您的网络边界包含一个运行器、其中的两个 Claude Code 会话进程和您的 git 主机，api.anthropic.com 在外部持有队列、会话流和推理。运行器轮询队列并到达 git 主机，每个会话进程打开自己的流、推理和 git 连接，每个连接都是从您的网络出站的，没有入站的。](https://mintcdn.com/claude-code/Y0sJ2uDoOVbOVZrQ/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=Y0sJ2uDoOVbOVZrQ\&q=85\&s=8056103fc1c5564c7f0ef219d260b99d)
 
-图中的两个 Claude Code 框是会话进程：一个运行器同时执行两个会话，达到其配置的容量。运行器一次为一个[所有者](#key-concepts)服务，并在认领其第一个会话时锁定到该所有者，因此检出的代码永远不会在所有者之间混合；[运行器生命周期](#runner-lifecycle)涵盖了这个规则。
+图中的两个 Claude Code 框是会话进程：一个运行器同时执行两个会话，上限为其配置的容量。运行器一次为一个[所有者](#key-concepts)服务，并在认领其第一个会话时锁定到该所有者，因此检出的代码永远不会在所有者之间混合；[运行器生命周期](#runner-lifecycle)涵盖了这个规则。
 
 您可以自己启动运行器并保持它们运行，或运行[自动扩展编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，这是您托管的第二个进程，它在会话排队时启动运行器。无论哪种方式，您都只需设置一次环境，它会出现在每个支持的使用入口上的选择器中。
 
@@ -112,7 +112,7 @@ agent:
 
 这个生命周期隔离了每个所有者的检出代码，而无需运行器在所有者之间删除磁盘状态。
 
-您的基础设施停止运行器的方式决定了您是否需要 `--retire-at`。传递 `SIGTERM` 的杀死不需要标志：运行器按照[关闭时序](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#shutdown-timing)描述的方式排水，或当您设置 [`--defer-shutdown-max-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy#defer-the-drain-past-the-first-signal) 时保持为其已持有的会话服务。如果您的基础设施改为在已知的挂钟时间销毁主机而不发送信号，或者宽限期太短而无法排水，例如沙箱生命周期上限或现场实例回收，请传递 `--retire-at <epoch-seconds>` 设置为该时间前几分钟。在退休时间：
+您的基础设施停止运行器的方式决定了您是否需要 `--retire-at`。传递 `SIGTERM` 的终止不需要标志：运行器按照[关闭时序](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#shutdown-timing)描述的方式排空，或当您设置 [`--defer-shutdown-max-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy#defer-the-drain-past-the-first-signal) 时保持为其已持有的会话服务。如果您的基础设施改为在已知的挂钟时间销毁主机而不发送信号，或者宽限期太短而无法排空，例如沙箱生命周期上限或竞价实例回收，请传递 `--retire-at <epoch-seconds>` 设置为该时间前几分钟。在退休时间：
 
 1. 运行器停止接受新工作。
 2. 运行器通过 [`--release-idle-session-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 标志使用的相同释放路径释放每个活跃会话，因此当用户发送下一条消息时，会话在新运行器上恢复。运行器何时释放每个会话取决于其状态：
@@ -120,7 +120,7 @@ agent:
    * 当轮次完成并留下后台任务运行时，运行器等待最多 60 秒，然后释放会话，即使它们仍在运行。如果任务已完成但读取其结果的后续轮次还未运行，运行器保持会话直到该轮次完成，并等待不超过 [`SELF_HOSTED_RUNNER_BG_RESULT_GRACE_MS`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#environment-variable-only-settings) 以便该轮次开始。
 3. 运行器在所有会话都被释放后以 0 退出。
 
-超过杀死的转仍然丢失；[关闭时序](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#shutdown-timing)涵盖了调整边距的大小。没有 `--retire-at`，无信号主机杀死与崩溃无法区分：控制平面记录丢失的工作者而不是干净释放，会话重新排队给另一个运行器。
+到主机被终止时仍未完成的轮次仍会丢失；[关闭时序](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#shutdown-timing)说明了如何确定余量的大小。没有 `--retire-at`，无信号的主机终止与崩溃无法区分：控制平面记录丢失的工作者而不是干净释放，会话重新排队给另一个运行器。
 
 ### 网络路径
 

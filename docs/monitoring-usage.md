@@ -78,7 +78,7 @@ claude
 }
 ```
 
-在 Claude Desktop 应用中，Code 标签页会话从 [到达每种 Desktop 会话的源](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings) 读取这些托管设置。Cowork 在管理员控制台的 [数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls) 中的 **监控** 下的 OpenTelemetry 表单仅适用于 Cowork 会话，因此终端 CLI 和 Code 标签页都不会导出到您在那里设置的收集器。
+在 Claude Desktop 应用中，Code 标签页会话从 [到达每种 Desktop 会话的源](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings) 读取这些托管设置。管理员控制台的 [数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls) 中**监控**下的 Cowork OpenTelemetry 表单仅适用于 Cowork 会话，因此终端 CLI 和 Code 标签页都不会导出到您在那里设置的收集器。
 
 Claude Code 忽略存储库的 `.claude/settings.json` 和 `.claude/settings.local.json` 中的 [OpenTelemetry 导出器变量](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)，因此存储库无法使用它们来打开遥测、选择其去向或捕获内容。在托管设置中设置它们，或让每个开发者在其 shell 或 `~/.claude/settings.json` 中设置它们。存储库仍然可以通过将其导出器选择器（如 `OTEL_LOGS_EXPORTER`）设置为 `none` 来关闭信号，除非托管设置、`--settings` 文件或启动 Claude Code 的环境设置了该变量。
 
@@ -601,27 +601,27 @@ export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 ```
 
-## 云会话和 Claude Tag 的遥测
+## 云端会话和 Claude Tag 的遥测
 
-[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)（包括 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道会话）在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，而不是在用户的设备上运行，因此设备上的托管设置文件或 shell 配置文件不会配置其遥测。对于在 Anthropic 托管环境中的会话，本部分介绍了在何处设置遥测变量、如何使收集器可从环境访问，以及如何在导出的数据中区分云会话和 Claude Tag 会话。
+[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)（包括 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道会话）在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，而不是在用户的设备上运行，因此设备上的托管设置文件或 shell 配置文件不会配置其遥测。对于在 Anthropic 托管环境中的会话，本部分介绍了在何处设置遥测变量、如何使收集器可从环境访问，以及如何在导出的数据中区分云端会话和 Claude Tag 会话。
 
 要从这些会话导出遥测，请使用与[管理员配置](#administrator-configuration)示例相同的键，在以下两个位置之一中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量：
 
-* **服务器管理的设置**：将它们添加到您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 `env` 块中。Claude Code 在启动时会在[服务器管理的设置适用](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)的任何地方获取这些设置，这包括您用户的机器和除 Claude Tag 频道会话外的云会话。Claude Tag 会话不会接收您的服务器管理的设置，因此此路由不会配置它们。
+* **服务器管理的设置**：将它们添加到您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 `env` 块中。Claude Code 在启动时会在[服务器管理的设置适用](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)的任何地方获取这些设置，这包括您用户的机器和除 Claude Tag 频道会话外的云端会话。Claude Tag 会话不会接收您的服务器管理的设置，因此此路由不会配置它们。
 * **环境的变量**：将它们添加到云环境的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，以仅配置在该环境中运行的会话。这是到达 Claude Tag 会话的路由。
 
 任何使用环境的人都可以读取其变量，因此不要在其中放置凭据，例如 `OTEL_EXPORTER_OTLP_HEADERS` 中的收集器令牌。环境上的[网络密钥](https://code.claude.com/docs/zh-CN/cloud-environments.md#add-network-secrets)也无济于事，因为 Claude Code 自己的遥测导出是[从不获得该密钥的请求](https://code.claude.com/docs/zh-CN/cloud-environments.md#requests-that-never-get-the-credential)之一。如果您的收集器需要凭据，请改为通过服务器管理的设置配置整个导出，因为当您在那里设置凭据时，[Claude Code 会删除在托管设置外设置的端点变量](#how-managed-settings-lock-the-otlp-destination)。
 
-在为云会话配置遥测时，请记住这些约束：
+在为云端会话配置遥测时，请记住这些约束：
 
 * **让会话到达收集器**：Claude Code 通过会话的网络发送导出，因此它是否到达您的 `OTEL_EXPORTER_OTLP_ENDPOINT` 中的主机取决于环境的[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)。如果会话无法在您选择的级别上到达收集器的域，请[将域添加到环境的允许列表](https://code.claude.com/docs/zh-CN/cloud-environments.md#allow-specific-domains)，因为没有服务器管理的设置会将域添加到环境的网络允许列表。
 * **Claude Tag 频道**：请在设置为您组织默认环境或固定到频道的[共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)上进行允许列表和任何环境变量更改。
 * **更改允许列表后启动新会话**：在已经运行的会话中，遥测导出不会应用[允许列表更改](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。在 Claude Tag 频道中，请发送 [`@Claude !restart`](https://claude.com/docs/claude-tag/users/commands#restart-a-stuck-or-wrong-context-session)。
 * **Cowork 单独配置**：如[表面覆盖表](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)所示，Cowork 会话不会接收服务器管理的设置，因此服务器管理的 `env` 块不会配置其遥测。
 
-### 将遥测属性分配给云会话
+### 将遥测归因到云端会话
 
-默认情况下，来自云会话的指标和事件携带[标准属性](#standard-attributes)，包括 `session.id`、`ccr.session.id` 和 `organization.id`，因此您可以按会话或组织进行筛选，无需额外配置。`ccr.session.id` 值是会话的 `CLAUDE_CODE_REMOTE_SESSION_ID`。要将其转换为会话记录 URL，请参阅[将输出链接回会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#link-output-back-to-the-session)。
+默认情况下，来自云端会话的指标和事件携带[标准属性](#standard-attributes)，包括 `session.id`、`ccr.session.id` 和 `organization.id`，因此您可以按会话或组织进行筛选，无需额外配置。`ccr.session.id` 值是会话的 `CLAUDE_CODE_REMOTE_SESSION_ID`。要将其转换为会话记录 URL，请参阅[将输出链接回会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#link-output-back-to-the-session)。
 
 要区分不同的云端会话，请按 `ccr.session.id`（而不是 `session.id`）进行分组或筛选。
 
@@ -668,7 +668,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 * `workspace.host_paths`：在桌面应用中选择的主机工作区目录，以字符串数组形式表示
 * `workflow.run_id`：以 `wf_` 为前缀的运行标识符，出现在属于某次 [Workflow](https://code.claude.com/docs/zh-CN/workflows.md) 工具运行的 Agent 所发出的 API 和工具事件上。按某个 `workflow.run_id` 筛选事件即可重建该次运行的 API 请求和工具结果。该标识符涵盖工作流脚本生成的 Agent，以及这些 Agent 继而生成的任何 Agent，例如 skill 调用。它与 Workflow 工具结果中报告的运行标识符一致。
 * `workflow.name`：工作流的名称，即其脚本的 `meta.name`，与 `workflow.run_id` 一同发出。当运行执行的是未经修改的内置脚本时，内置工作流名称按原样显示。用户编写的名称（包括内置脚本的编辑副本）会被替换为 `custom`，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`。
-* `agent_id`：引发该事件的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的标识符，例如 `a3f2c1b4d5e6f7a80`。携带该属性的事件包括子代理的 API 和工具事件、其 [`assistant_response`](#assistant-response-event) 事件，以及已完成子代理的 [`subagent_completed`](#subagent-completed-event)。主会话和[进程内队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)的事件中不包含该属性。子代理的 [span `agent_id`](#span-attributes) 与此值相同，或在开头的 `a` 之后添加一个标签，如 `acompact-3f2c1b4d5e6f7a80`。需要 Claude Code v2.1.310 或更高版本
+* `agent_id`：引发该事件的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的标识符，例如 `a3f2c1b4d5e6f7a80`。携带该属性的事件包括子代理的 API 和工具事件、其 [`assistant_response`](#assistant-response-event) 事件，以及已完成子代理的 [`subagent_completed`](#subagent-completed-event)。主会话和[进程内队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)的事件中不包含该属性。子代理的[跨度 `agent_id`](#span-attributes) 与此值相同，或在开头的 `a` 之后添加一个标签，如 `acompact-3f2c1b4d5e6f7a80`。需要 Claude Code v2.1.310 或更高版本
 * `parent_agent_id`：生成或最后一次恢复引发该事件的子代理的那个 Agent 的 `agent_id`。当该 Agent 为主会话时不包含此属性。需要 Claude Code v2.1.310 或更高版本
 
 #### 仓库属性
@@ -1720,7 +1720,7 @@ OpenTelemetry 事件是 Claude Code 活动的审计数据源。每个事件都�
 
 每个事件上的 [标准属性](#standard-attributes) 包括已认证用户的身份：`user.email`、`user.account_uuid`、`user.account_id` 和 `organization.id`（使用 Claude 账户登录时或在 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 中，当会话自己的凭据携带它们时），加上 `user.id` 和每会话的 `session.id`。`user.id` 是安装范围的标识符，除了在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上通过 `/login` 登录时，其中它是来自网关颁发的令牌的 IdP 主体。
 
-在开发人员启动的会话中，MCP 工具调用、Bash 命令和文件编辑因此归属于该开发人员。Claude Code 不在单独的服务账户下运行；每个事件上记录的身份是开发人员自己的 Claude 账户，或开发人员在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上的 IdP 身份。在 Claude Tag 频道会话中，Claude 改为作为您组织的 [共享身份](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) 工作。
+在开发人员启动的会话中，MCP 工具调用、Bash 命令和文件编辑因此归属于该开发人员。在这类会话中，Claude Code 不在单独的服务账户下运行；每个事件上记录的身份是开发人员自己的 Claude 账户，或开发人员在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上的 IdP 身份。在 Claude Tag 频道会话中，Claude 改为作为您组织的 [共享身份](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) 工作。
 
 当 Claude Code 使用直接 API 密钥进行身份验证，或针对 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 进行身份验证时，会话中没有 Claude 账户，仅填充 `user.id` 和 `session.id`。在这些部署中，使用 `OTEL_RESOURCE_ATTRIBUTES` 自己附加用户身份，通过 [托管设置](#administrator-configuration) 文件或启动包装器按用户设置。Claude apps gateway 会话不需要任何这些：请参阅 [标准属性](#standard-attributes) 了解其导出携带的身份。
 

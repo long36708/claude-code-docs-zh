@@ -658,7 +658,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >
 > 在 Enterprise 计划中，[Claude Code 自身的分类器请求](#server-side-classifier-review)会计入您的 token 用量。在使用 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 的账户上，它们同样会计入。每个请求都会发送部分会话记录以及待执行的操作，从而在执行前增加一次往返。
 >
-> 分类器会在一次审查中将[沙箱化命令所指明的主机](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)与命令一起判断。随后，Claude Code 会根据获批的主机检查该命令的连接，而无需再次调用分类器。
+> 分类器会在一次审查中将[沙箱化命令所指明的主机](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)与命令一起判断。随后，Claude Code 会根据获批的主机检查该命令的连接，而无需再次调用分类器。
 
 ## 使用 dontAsk 模式拒绝需要批准的工具调用
 
@@ -866,7 +866,7 @@ Claude Code 也将以下 `rm` 和 `rmdir` 目标视为关键路径。最后一�
 | shell 变量下的 glob 或尾部斜杠 | `rm -rf "$DIR"/*` | 当变量为空时，命令变成从文件系统根目录的移除 |
 | 位置参数下的相同形式，如 `$1` 或 `$@`，当命令中没有任何内容给它赋值时 | `rm -rf "$1"/*` | 命令扩展为从根目录的移除 |
 | shell 变量后跟一个常见的顶级目录名称，如 `mnt`、`tmp`、`usr` 或 `Users` | `rm -rf "$TMPDIR/mnt"` | 当变量扩展为空时，命令移除 `/mnt` |
-| 变量由同一命令从会输出目录的替换分配，如 `$(pwd)` 或 `$(git rev-parse --show-toplevel)` | `D=$(pwd); rm -rf "$D"` | 该值可以命名您的工作目录或存储库根目录 |
+| 变量由同一命令从会输出目录的替换分配，如 `$(pwd)` 或 `$(git rev-parse --show-toplevel)` | `D=$(pwd); rm -rf "$D"` | 该值可能指向您的工作目录或存储库根目录 |
 | 仅命令替换的输出的目标，当 `rm` 是递归的时 | `rm -rf "$(pwd)"` | Claude Code 无法在命令运行前检查目标 |
 | 关键路径后的尾部命令替换 | `rm -rf ~/$(cmd)` | Claude Code 检查如果替换扩展为空将保留的路径，此处为您的主目录 |
 | 仅反斜杠的目标 | `rm -rf "\\"` | Windows 上的 Git Bash 将单个反斜杠读取为当前驱动器的根目录，因此检查适用于每个平台 |
@@ -912,7 +912,7 @@ Dangerous rm operation not ruled out — the shell may read this command differe
 This command could not be checked for dangerous rm operations: the shell may read it differently than it was parsed.
 ```
 
-Claude Code 会[根据您的权限模式](#critical-path-removals-in-each-permission-mode)将该命令作为关键路径移除处理。您无法通过 `Bash` 或 `Bash(*)` 允许规则、沙箱[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#auto-allow-mode)或返回 `"allow"` 的 `PreToolUse` hook 批准该命令。请阅读该命令，然后批准提示。被拒绝后，您可以在您的 shell 中运行它。
+Claude Code 会[根据您的权限模式](#critical-path-removals-in-each-permission-mode)将该命令作为关键路径移除处理。您无法通过 `Bash` 或 `Bash(*)` 允许规则、沙箱[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)或返回 `"allow"` 的 `PreToolUse` hook 批准该命令。请阅读该命令，然后批准提示。被拒绝后，您可以在您的 shell 中运行它。
 
 ### 挂载驱动器提示
 

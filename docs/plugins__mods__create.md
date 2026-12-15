@@ -50,7 +50,7 @@ Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/ov
 
 **3. 检查 mod 是否已加载**
 
-在 Claude Code 提示符处运行 `/plugin`，然后按 Tab 直到选中**已安装**选项卡。它列出了 mod，你可以在那里关闭它。
+在 Claude Code 提示符处运行 `/plugin`，然后按 Tab 直到选中 **Installed** 选项卡。它列出了 mod，你可以在那里关闭它。
 
 **4. 尝试 mod**
 
@@ -379,7 +379,7 @@ mod 是一个插件，所以您在清单中对其进行版本控制，人们使�
 ## 后续步骤
 
 * [在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)：打开一个窗格，在提示上方绘制，并添加按钮和文本字段
-* [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：hook 工具调用、提示和转折
+* [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：hook 工具调用、提示词和轮次
 * [使用 mods API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：添加命令和工具、调用模型、在计时器上运行工作
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：存根 Claude Code 会回答的内容，以及测试计时器和绘图
 * [排查 mod 故障](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：mod 什么都不做的原因和调试日志

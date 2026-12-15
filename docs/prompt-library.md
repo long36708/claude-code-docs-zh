@@ -102,7 +102,7 @@ agent:
 
 上面的提示词共享一些模式。识别它们有助于你将此处的任何提示词调整到你自己的任务。
 
-**描述结果，而不是步骤。** 说出你想要的内容，让 Claude 找到文件。下面的提示词无需命名单个文件路径即可工作。
+**描述结果，而不是步骤。** 说出你想要的内容，让 Claude 找到文件。下面的提示词无需指明任何文件路径即可工作。
 
 ```text wrap theme={null}
 add rate limiting to the public API and make sure existing tests still pass
@@ -114,7 +114,7 @@ add rate limiting to the public API and make sure existing tests still pass
 write the migration, run it against the dev database, and confirm the schema matches
 ```
 
-**指向参考。** 命名现有文件、测试或模式以匹配，以便新代码与你已有的内容一致。
+**指向参考。** 指明要匹配的现有文件、测试或模式，以便新代码与你已有的内容一致。
 
 ```text wrap theme={null}
 add a settings page that follows the same layout as the profile page
@@ -132,7 +132,7 @@ get the bundle size under 200KB and show me what you removed
 why is the build failing? @build.log
 ```
 
-**说出你想要答案的方式。** 命名格式、长度或受众，以便解释适合你将如何使用它。要使格式成为每个响应的默认值，请设置 [输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)。
+**说出你想要答案的方式。** 指明格式、长度或受众，以便解释适合你将如何使用它。要使格式成为每个响应的默认值，请设置 [输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)。
 
 ```text wrap theme={null}
 explain how the payment retry logic works as an HTML page with a diagram, then open it in my browser
@@ -153,6 +153,6 @@ explain how the payment retry logic works as an HTML page with a diagram, then o
 
 ## 相关资源
 
-此页面上的提示词是起点。一旦一个对你的项目有效，下一步是使其可重复：将其保存为 [技能](https://code.claude.com/docs/zh-CN/skills.md)，以便团队中的任何人都可以将其作为 `/command` 运行，并在 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 中记录 Claude 学到的约定，以便每个会话都以该上下文开始，而不是 Claude 重新学习它。对于更大或更危险的更改，[Plan Mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) 在任何编辑发生前显示文件列表。
+此页面上的提示词是起点。一旦一个对你的项目有效，下一步是使其可重复：将其保存为 [skill](https://code.claude.com/docs/zh-CN/skills.md)，以便团队中的任何人都可以将其作为 `/command` 运行，并在 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 中记录 Claude 学到的约定，以便每个会话都以该上下文开始，而不是 Claude 重新学习它。对于更大或更危险的更改，[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)在任何编辑发生前显示文件列表。
 
 如果你在团队中引入 Claude Code，请参阅[管理](https://code.claude.com/docs/zh-CN/admin-setup.md)以获取托管设置和策略，以及[成本和使用](https://code.claude.com/docs/zh-CN/costs.md)以了解此工作如何在你的计划上计费。

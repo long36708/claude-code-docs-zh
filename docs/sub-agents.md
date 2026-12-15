@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 创建自定义 subagents
+# 创建自定义子代理
 
 > 在 Claude Code 中创建和使用专门的 AI subagents，用于特定任务的工作流和改进的上下文管理。
 
@@ -20,7 +20,7 @@ Subagents 是处理特定类型任务的专门 AI 助手。当一个辅助任务
 
 > [!NOTE]
 >
-> Subagents 在单个会话中工作。要在并行运行许多独立会话并从一个地方监控它们，请参阅 [background agents](https://code.claude.com/docs/zh-CN/agent-view.md)。对于相互传递消息的单独会话，请参阅 [cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。对于 Claude 生成和监督的协调团队会话，请参阅 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md)。
+> Subagents 在单个会话中工作。要在并行运行许多独立会话并从一个地方监控它们，请参阅[后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md)。对于相互传递消息的单独会话，请参阅[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。对于 Claude 生成和监督的协调团队会话，请参阅 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md)。
 
 Subagents 帮助您：
 
@@ -46,7 +46,7 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 >
 > * **Model**: [父对话](#which-model-a-nested-subagent-runs-on)的模型。当父对话运行 Fable 时，Explore 会根据您的连接方式在 Opus 上运行或保持使用 Fable。
 >   * 使用 Claude 订阅、Anthropic Console 账户，或通过 `ANTHROPIC_BASE_URL` 访问的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)时，Explore 在 [`opus` 别名](https://code.claude.com/docs/zh-CN/model-config#model-aliases)解析到的 Opus 模型上运行。
->   * 在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry、[AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上，Explore 保持使用 Fable。
+>   * 在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上，Explore 保持使用 Fable。
 > * **Tools**: 包括 Bash 和 MCP 工具；不包括 Edit、Write 和 NotebookEdit
 > * **Purpose**: 文件发现、代码搜索、代码库探索
 >
@@ -1009,7 +1009,7 @@ Claude Code 会以两种方式之一从输入框下方的子代理面板中清�
 
 如果您在启用 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md#enable-agent-teams) 的情况下启动会话，Claude 可以在 Agent 工具调用中传递 `name` 参数来为子代理命名。它可能会自行这样做，而不事先询问您。名称使子代理可被寻址：在子代理完成后，Claude 可以[按名称向其发送消息或恢复它](#resume-subagents)。
 
-在启用了 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 的交互式会话中，Claude 从主对话生成的带有 `name` 的子代理会改为以队友身份启动，除非该调用是 [fork](#fork-the-current-conversation) 或在调用本身中传递了 `isolation`。子代理 frontmatter 中的 `isolation` 值无法阻止这一点，此时该队友会在主会话的工作目录中运行。请参阅 [Claude 如何启动 agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)。
+在启用了 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 的交互式会话中，Claude 从主对话生成的带有 `name` 的子代理会改为以队友身份启动，除非该调用是[分叉](#fork-the-current-conversation)或在调用本身中传递了 `isolation`。子代理 frontmatter 中的 `isolation` 值无法阻止这一点，此时该队友会在主会话的工作目录中运行。请参阅 [Claude 如何启动 agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)。
 
 ### 子代理中的 API 错误
 
@@ -1082,7 +1082,7 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 * 任务需要频繁来回交流或迭代完善
 * 多个阶段（例如规划、实现和测试）共享大量上下文
 * 您要进行快速、有针对性的更改
-* 延迟很重要。非 [fork](#fork-the-current-conversation) 的子代理从零开始，可能需要时间来收集上下文
+* 延迟很重要。非[分叉](#fork-the-current-conversation)的子代理从零开始，可能需要时间来收集上下文
 
 在以下情况下使用**子代理**：
 
@@ -1096,7 +1096,7 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 ### 让子代理生成自己的子代理
 
-默认情况下，子代理可以生成自己的子代理，最多可达主对话之下三层。达到深度限制时，Claude Code 会从除 [fork](#fork-the-current-conversation) 之外的所有子代理中移除 `Agent` 工具，因此处于限制层级的子代理会自己完成委托的工作并返回一份摘要。处于限制层级的 fork 在其继承的工具列表中仍保留 `Agent`，但该工具会返回错误而不是生成子代理。
+默认情况下，子代理可以生成自己的子代理，最多可达主对话之下三层。达到深度限制时，Claude Code 会从除[分叉](#fork-the-current-conversation)之外的所有子代理中移除 `Agent` 工具，因此处于限制层级的子代理会自己完成委托的工作并返回一份摘要。处于限制层级的分叉在其继承的工具列表中仍保留 `Agent`，但该工具会返回错误而不是生成子代理。
 
 嵌套子代理适用于本身可拆分为并行子任务的委托任务，例如一个审查子代理为每项发现分派一个验证者。默认情况下，发起启动的子代理会等待每个嵌套子代理的报告：
 
@@ -1138,7 +1138,7 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 
 #### 启动时加载的内容
 
-每个子代理都从一个全新的、隔离的上下文窗口开始。它看不到您的对话历史、您已调用的 skill 或 Claude 已读取的文件。Claude 会编写一条概括任务的委托消息，子代理以此为起点开展工作。例外是 [fork](#fork-the-current-conversation)，它会继承父对话，而不是从零开始。
+每个子代理都从一个全新的、隔离的上下文窗口开始。它看不到您的对话历史、您已调用的 skill 或 Claude 已读取的文件。Claude 会编写一条概括任务的委托消息，子代理以此为起点开展工作。例外是[分叉](#fork-the-current-conversation)，它会继承父对话，而不是从零开始。
 
 非 fork 子代理的初始上下文包含：
 
@@ -1155,7 +1155,7 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 
 某些主对话状态永远不会传递给非 fork 子代理：
 
-* **输出样式**：子代理运行自己的系统提示词，因此您的[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)不会影响其回复，[fork](#fork-the-current-conversation) 除外。
+* **输出样式**：子代理运行自己的系统提示词，因此您的[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)不会影响其回复，[分叉](#fork-the-current-conversation)除外。
 * **上下文窗口大小**：子代理的上下文窗口大小由其自身的模型决定，而不是由父级决定。委托给上下文窗口较小的模型时，该子代理获得的也是较小的窗口。
 
 #### 恢复子代理

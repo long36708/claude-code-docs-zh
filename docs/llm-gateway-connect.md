@@ -29,20 +29,21 @@ agent:
 
 **1. 启动 Claude Code**
 
-运行 `claude`。如果它打开到登录屏幕而不是会话，则没有分发网关凭证；[自行配置](#configure-claude-code-yourself)如下。
+运行 `claude`。如果它打开的是 **Sign in to your organization's gateway** 屏幕，请按 Enter 并使用您的公司账户登录。如果它打开的是其他登录屏幕，则说明没有分发网关凭据；请按下文[自行配置](#configure-claude-code-yourself)。
 
 **2. 检查状态选项卡**
 
-如果 Claude Code 启动了会话而没有显示登录屏幕，运行 `/status`，打开**状态**选项卡，并检查两行：
+进入会话后，运行 `/status`，它会打开 **Status** 选项卡，然后检查以下几行：
 
 * `Anthropic base URL`：仅当设置了网关地址时才显示此行。如果不存在，Claude Code 未指向网关；[自行配置](#configure-claude-code-yourself)如下。
-* `Auth token` 或 `API key`：命名 `ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_API_KEY` 或 `apiKeyHelper` 的行确认网关凭证处于活动状态。命名 claude.ai 账户的 `Login method` 行意味着凭证未被分发；[自行设置](#set-the-credential-variable)。
+* `Auth token` 或 `API key`：命名 `ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_API_KEY` 或 `apiKeyHelper` 的行确认网关凭据处于活动状态。如果显示的是命名 claude.ai 账户的 `Login method` 行，则意味着凭据未被分发；[自行设置](#set-the-credential-variable)。
+* `Gateway sign-in`：当您的组织要求您使用公司账户登录时，会显示此行。如果显示 `not signed in`，请运行 `/login`。
 
 **3. 发送测试消息**
 
 关闭 `/status` 菜单并在 Claude Code 中发送任何提示。来自 Claude 的正常响应，没有错误，确认网关连接有效。
 
-如果 `/status` 菜单中的两行看起来都正确，但向 Claude 的消息失败，请参阅[故障排除表](#troubleshoot-gateway-errors)。
+如果 `/status` 菜单中的各行看起来都正确，但向 Claude 发送的消息失败，请参阅[故障排除表](#troubleshoot-gateway-errors)。
 
 ## 自行配置 Claude Code
 
@@ -269,10 +270,12 @@ options = ClaudeAgentOptions(
 
 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)都依赖于 claude.ai 身份：Remote Control 将实时会话与您的账户配对，语音听写到达 claude.ai 转录端点。当 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 处于活动状态时，它们不可用。Remote Control 在 `ANTHROPIC_BASE_URL` 指向非 Anthropic 主机时也被禁用，因此仅使用 claude.ai 登录是不够的。
 
-要恢复任一功能，请使用 claude.ai 登录并取消设置该功能检查的网关变量。`claude doctor` 的远程控制部分命名当前阻止远程控制的内容。
+要恢复任一功能，请使用 claude.ai 登录并取消设置该功能检查的网关变量。`claude doctor` 的 Remote Control 部分会指出当前阻止 Remote Control 的内容。
 
 * 语音听写：取消设置网关凭证
-* 远程控制：取消设置网关凭证和 `ANTHROPIC_BASE_URL`
+* Remote Control：取消设置网关凭证和 `ANTHROPIC_BASE_URL`
+
+使用[公司账户登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)时，这两项功能仍然不可用。
 
 ## 其他配置
 
@@ -531,7 +534,7 @@ AWS auth skipped
 | `/fast` 在使用 `ANTHROPIC_API_KEY` 中网关颁发的密钥进行身份验证的会话中报告 `Fast mode is currently unavailable` | 当 `ANTHROPIC_BASE_URL` 指向您的网关且密钥不符合 Anthropic API 密钥的格式时，Claude Code 不会发送[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)可用性检查。在没有缓存先前成功检查结果的情况下，它会将快速模式视为不可用 | 设置 `CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS=1`；请参阅[在代理和 LLM 网关后面使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways) |
 | `/fast` 在使用 `ANTHROPIC_AUTH_TOKEN` 进行身份验证的会话中报告 `Fast mode has been disabled by your organization`，即使组织已启用快速模式 | 可用性检查需要 claude.ai 登录或 API 密钥；仅使用持有者令牌，Claude Code 会将快速模式视为已禁用，而不发送检查 | 设置 `CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK=1`；请参阅[在代理和 LLM 网关后面使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways) |
 | `/feedback` 在使用 `ANTHROPIC_BASE_URL` 的会话中保存本地文件 | 在网关后面，`ANTHROPIC_AUTH_TOKEN` 以及不符合 Anthropic API 密钥格式的密钥都不是 Anthropic 凭据。在没有此类凭据的情况下，Claude Code 会将报告写入 `~/.claude/feedback-bundles/` 下的本地归档，而不是发送它 | 将该文件发送给您的 Anthropic 客户代表，或将其附加到支持请求中。请参阅[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services) |
-| Claude Code 要求您登录，即使 [curl 测试](#verify-the-connection)成功 | CLI 没有自己的凭证：可达的基础 URL 不是一个，在交互会话中，项目的 `.claude/settings.json` 或 `.claude/settings.local.json` 中的 `env` 块仅在首次运行向导和[信任提示](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)之后应用 | 在 Claude Code 在首次运行设置之前读取的某处设置 `ANTHROPIC_AUTH_TOKEN`：shell 导出、`~/.claude/settings.json` 中的 `env` 块或托管设置 |
+| Claude Code 要求您登录，即使 [curl 测试](#verify-the-connection)成功 | CLI 没有自己的凭证：可达的基础 URL 并不是凭证，在交互会话中，项目的 `.claude/settings.json` 或 `.claude/settings.local.json` 中的 `env` 块仅在首次运行向导和[信任提示](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)之后应用 | 在 Claude Code 在首次运行设置之前读取的某处设置 `ANTHROPIC_AUTH_TOKEN`：shell 导出、`~/.claude/settings.json` 中的 `env` 块或托管设置 |
 | `ANTHROPIC_API_KEY` 已设置但被忽略，没有提示 | 密钥需要在交互会话中进行一次性批准，之前拒绝的密钥被忽略而不再询问 | 在 `/config` 下使用 `Use custom API key` 选项启用它 |
 | `This machine's managed settings require a first-party login`，或当托管设置将 `forceLoginMethod` 设置为 `"gateway"` 或也设置 `forceLoginGatewayUrl` 时 [`Administrator policy requires a Cloud gateway sign-in`](https://code.claude.com/docs/zh-CN/errors#administrator-policy-requires-a-cloud-gateway-sign-in) | 托管设置包括 `forceLoginMethod` 或 `forceLoginOrgUUID`，不能与 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 共存 | 您的管理员必须从托管设置中删除 `forceLoginMethod`、`forceLoginOrgUUID` 和 `forceLoginGatewayUrl` 以使用网关凭证，或删除网关凭证以使用托管设置要求的登录。两者不能组合 |
 | `403` 带有 HTML 正文，例如 `403 Forbidden`，当网关自己的日志显示没有收到请求时 | 网关前面的 Web 应用防火墙或反向代理在请求到达网关之前阻止了请求正文。Claude Code 提示包括 XML 样式标签和与跨站脚本正文规则匹配的源代码，因此短 curl 测试通过而实际会话不通过 | 从请求正文检查中豁免网关的 `/v1/messages` 路径。在 AWS WAF 上这是 `CrossSiteScripting_Body` 托管规则；在带有 ModSecurity 的 nginx 上它是等效的 OWASP CRS 正文规则 |

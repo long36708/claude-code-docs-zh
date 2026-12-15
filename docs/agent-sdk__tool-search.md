@@ -33,7 +33,7 @@ agent:
 
 > [!NOTE]
 >
-> Microsoft Foundry上的工具搜索不受支持，[部署在Azure上](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options)的部署会在服务器端拒绝它：SDK检测到拒绝并为该部署改为预先加载工具定义。[`ENABLE_TOOL_SEARCH`](#configure-tool-search)无法覆盖此行为，因为拒绝来自部署本身。
+> 工具搜索不支持[部署在Azure上](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options)的Microsoft Foundry部署，这些部署会在服务器端拒绝它：SDK检测到拒绝并为该部署改为预先加载工具定义。[`ENABLE_TOOL_SEARCH`](#configure-tool-search)无法覆盖此行为，因为拒绝来自部署本身。
 
 ## 配置工具搜索
 

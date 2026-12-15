@@ -127,16 +127,16 @@ Claude Code 会在 API 请求中包含以下标头。标头名称在传输时不
 
 | 标头 | 描述 |
 | :- | :- |
-| `Authorization`、`x-api-key` | 开发者的网关凭据，根据开发者设置的[凭据变量](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#set-the-credential-variable)，出现在其中一个或两个标头中。在使用 claude.ai 登录且没有网关凭据时，`Authorization` 携带该登录的令牌 |
+| `Authorization`、`x-api-key` | 开发者的网关凭据，根据开发者设置的[凭据变量](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#set-the-credential-variable)，出现在其中一个或两个标头中。使用[公司登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)时，`Authorization` 携带该登录的令牌。在使用 claude.ai 登录且既没有网关凭据也没有公司登录时，`Authorization` 携带该 claude.ai 登录的令牌 |
 | `anthropic-version` | API 版本，当前为 `2023-06-01`。Amazon Bedrock 格式和 Google Cloud's Agent Platform 格式的请求还会携带 `anthropic_version` 请求体字段，其值为提供商的方言字符串，而不是此标头的值 |
-| `anthropic-beta` | 请求的以逗号分隔的功能值。请原样转发此标头；不要对单个值设置允许列表，因为该集合会随 Claude Code 版本发布而变化。当开发者使用 claude.ai 登录进行身份验证时（在设置了 `ANTHROPIC_BASE_URL` 但未设置网关凭据变量的情况下可能出现），此标头还会携带上游所需的 OAuth 功能值，将其移除会导致这些请求以 `401` 失败 |
+| `anthropic-beta` | 请求的以逗号分隔的功能值。请原样转发此标头；不要对单个值设置允许列表，因为该集合会随 Claude Code 版本发布而变化。当开发者使用 claude.ai 登录进行身份验证时，此标头还会携带上游所需的 OAuth 功能值，将其移除会导致这些请求以 `401` 失败 |
 | `x-claude-code-session-id` | 当前 Claude Code 会话的唯一标识符。可用它汇总来自同一会话的所有请求，而无需解析请求体 |
 | `x-claude-code-agent-id` | 发出请求的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的标识符，仅出现在由 Claude Code 在会话内生成的 Agent 所发出的请求中。将其与会话 ID 结合使用，可将成本归因到并行运行的各个 Agent |
 | `x-claude-code-parent-agent-id` | 生成发出请求的 Agent 的那个 Agent 的标识符，仅在嵌套 Agent 时出现 |
 
 每次 Claude Code 生成子代理时，都会重新生成子代理 ID。队友 Agent（即 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 中的具名成员）在重新连接时会复用一个基于名称的稳定 ID。在这两种情况下，ID 标识的都是 Agent，而不是人员或设备，因此请勿将 Agent ID 标头视为用户标识符。
 
-如果您的开发者设置了 `ANTHROPIC_CUSTOM_HEADERS`，这些标头也会出现在请求中。
+如果您的开发者设置了 `ANTHROPIC_CUSTOM_HEADERS`，这些标头也会出现在请求中。使用[公司登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)时，Claude Code 会丢弃自定义的 `Authorization` 或 `x-api-key` 标头。
 
 ### 网关提示标头
 
@@ -206,7 +206,7 @@ Claude Code 在系统提示词前面加上一个短的归属块，其中包含�
 
 分类器请求跳过 Claude Code 系统提示的其余部分，因此在这些请求上该块是请求体中唯一标识它们为 Claude Code 流量的标记。当任一条件失败时，通过 LLM 网关、在第三方提供商上或使用活跃的配置文件或联合凭证，设置 `0` 也会从分类器请求中删除该块。在 v2.1.229 之前，此例外不存在：设置 `0` 会从这些分类器请求中删除该块，当 API 拒绝未识别的请求时，auto mode 在它发送给分类器的每个操作上都会失败。
 
-从 Claude Code v2.1.181 开始，当请求通过自定义基础 URL 路由时，该块在对话的生命周期内是稳定的，因此以完整请求体为键的网关端提示缓存可以在不禁用它的情况下工作，您的网关转发到的任何提供商都会接收稳定的提示前缀。在 v2.1.181 之前，该块包含每个请求的令牌，在系统提示的开始处改变了每个请求。在这些版本上，当您的网关执行以下任一操作时，请设置 `CLAUDE_CODE_ATTRIBUTION_HEADER=0`：
+从 Claude Code v2.1.181 开始，当请求通过自定义基础 URL 路由时，该块在对话的生命周期内是稳定的，因此以完整请求体为键的网关端提示缓存可以在不禁用它的情况下工作，您的网关转发到的任何提供商都会接收稳定的提示前缀。在 v2.1.181 之前，该块包含每个请求的令牌，使系统提示的开头在每个请求中都发生变化。在这些版本上，当您的网关执行以下任一操作时，请设置 `CLAUDE_CODE_ATTRIBUTION_HEADER=0`：
 
 * 实现以请求体为键的提示缓存。
 * 将请求转发到第三方提供商，例如 Amazon Bedrock、Microsoft Foundry 或 Google Cloud 的 Agent Platform，采用 Anthropic Messages 格式或提供商自己的格式，其中变化的前缀会减少该提供商上的提示缓存重用。
@@ -350,6 +350,38 @@ Claude Code 可能会在通过网关发送的请求中，向 `metadata.user_id` 
 
 Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字符串，请参阅 [beta 请求头参考](https://platform.claude.com/docs/en/api/beta-headers)；针对新的 Claude Code 版本测试您的 gateway，而不是固定到观察列表。
 
+## 调试自动模式检查
+
+如果您网关后面的开发者看到诸如 [`this session isn't eligible`](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing) 或 [`Auto mode can't check actions in this session`](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing#stop-approval-prompts-behind-a-gateway) 之类的消息，请检查自动模式的[服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)是否能到达他们。
+
+要测试会话，请在受影响开发者常用的 shell 中使用 Claude Code v2.1.319 或更高版本。通过网关运行 `claude --permission-mode auto`。在发送第一个提示词之前，查看 `/status` 中的 **Auto mode server** 行。然后让 Claude 运行一个 shell 命令，并在回复之后再次查看该行。
+
+这两个值会告诉您下一步应检查什么：
+
+* **两次均为 `Enabled`，且命令已运行**：您的网关正在返回 [`safeguard_results`](#beta-header-and-body-field-pairs)。如需同时检查工具使用 ID，请[比对一条已记录的请求](#compare-a-logged-auto-mode-request)。
+* **两次均为 `Enabled`，但会话显示 `auto mode's check had no usable answer` 或 [`gave no verdict`](https://code.claude.com/docs/zh-CN/errors#the-server-returned-no-safety-verdict)**：检查是否存在导致响应被截断的超时或缓冲。然后检查任何会重写响应正文的内容。对于网关之外的原因（例如 hook），请参阅链接的条目。
+* **值中包含 `not offered here`**：此会话无法使用这些检查，请联系支持团队。
+* **会话一启动就显示 `Disabled`**：Claude Code 发送的请求不带这些检查。对于您正在测试的会话，请从设置文件和 shell 中移除 [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/zh-CN/env-vars)。如果您的网关接受 beta 功能，也请移除 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities)。
+
+  如果您的 `ANTHROPIC_BASE_URL` 网关需要 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`，请保留它，并在 shell 或用户设置中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`。如果托管设置中设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`，也请在其中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`。
+* **Claude 回复后变为 `Disabled` 或 `Not reaching this session`**：[比对一条已记录的请求](#compare-a-logged-auto-mode-request)。
+
+每次更改后，请重启 Claude Code 并再次检查。
+
+### 比对已记录的自动模式请求
+
+要找出您的网关移除或更改了哪个请求头值或字段，请使用网关中来自[您所测试会话](#debug-auto-mode-checks)的日志。找到第一条带有 `safeguards` 字段并到达网关的请求，因为会话在出现故障后可能会停止发送该字段。
+
+比对该请求及其响应在网关两侧的情况，并对以下任何缺失或值不同的项进行[透传](#beta-header-and-body-field-pairs)：
+
+* 请求中的 `safeguards` 字段和 `dangerous-tool-use-2026-09-03` beta 值
+* 响应最后一个 `message_delta` 事件中的 `safeguard_results`
+* 响应中的 `tool_use` ID。如果开发者看到 `Auto mode couldn't check this action`，请首先检查这些 ID。
+
+如果上游的响应中没有 `safeguard_results` 字段，请检查该路由是否以[上游接受的格式](#format-mismatch-with-the-upstream)终止于 Claude 模型。这些检查也可能[尚未在该平台上提供](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#why-the-notice-appears)。
+
+如果开发者看到 `Request too large` 或其他大小相关错误，请检查您的请求大小限制，因为带有 `safeguards` 的请求最多可能会增大约 1 MB。
+
 ## 模型发现
 
 当 `ANTHROPIC_BASE_URL` 指向公开 Anthropic Messages 格式的 gateway 时，Claude Code 可以在启动时查询 gateway 的 `/v1/models` 端点，并将返回的模型添加到 `/model` 选择器。如果您或您的管理员在 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 配置中设置了 `replaceBuiltInOptions`，Claude Code 会从选择器中隐藏发现的模型。
@@ -373,10 +405,10 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 
 Claude Code 使用下面两个凭证请求头发送发现请求，并省略其值无法解析的请求头。发送两个请求头需要 Claude Code v2.1.248 或更高版本。早期版本在设置了 `ANTHROPIC_AUTH_TOKEN` 时仅发送 `Authorization`，否则仅发送 `x-api-key`。
 
-* `Authorization`：`ANTHROPIC_AUTH_TOKEN` 作为承载令牌，否则 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/llm-gateway-connect#rotate-credentials-with-apikeyhelper) 值作为承载令牌。
-* `x-api-key`：Claude Code 解析的 API 密钥，例如 `ANTHROPIC_API_KEY`。当助手值是唯一的凭证时，此请求头也会携带它，因此该值会在两个请求头中到达。
+* `Authorization`：`ANTHROPIC_AUTH_TOKEN` 作为承载令牌，否则 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/llm-gateway-connect#rotate-credentials-with-apikeyhelper) 值作为承载令牌。使用[公司账号登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)时，则改为使用登录所获得的令牌。
+* `x-api-key`：Claude Code 解析的 API 密钥，例如 `ANTHROPIC_API_KEY`。当助手值是唯一的凭证时，此请求头也会携带它，因此该值会在两个请求头中到达。使用公司账号登录时，Claude Code 会省略此请求头。
 
-Claude Code 还发送来自 `ANTHROPIC_CUSTOM_HEADERS` 的任何请求头。当自定义请求头具有非空值时，Claude Code 会发送它来代替同名的内置请求头，不区分大小写地匹配名称。
+Claude Code 还发送来自 `ANTHROPIC_CUSTOM_HEADERS` 的任何请求头。当自定义请求头具有非空值时，Claude Code 会发送它来代替同名的内置请求头，不区分大小写地匹配名称。使用公司账号登录时，Claude Code 会丢弃自定义的 `Authorization` 或 `x-api-key` 请求头。
 
 当两个凭证请求头的值都无法解析时，Claude Code 会跳过发现，并在 `claude --debug` 会话的调试日志中写入 `[gatewayDiscovery] skipped` 行。如果您仅通过 `ANTHROPIC_CUSTOM_HEADERS` 提供凭证，Claude Code 仍然会跳过发现。
 

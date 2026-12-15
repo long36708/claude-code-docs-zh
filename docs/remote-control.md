@@ -19,7 +19,7 @@ Remote Control 将 [claude.ai/code](https://claude.ai/code) 或 Claude 应用（
 当您在机器上启动 Remote Control 会话时，Claude 始终在本地运行，因此您的代码执行和文件系统访问保留在您的机器上。使用 Remote Control，您可以：
 
 * **远程使用您的完整本地环境**：您的文件系统、[MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)、工具和项目配置都保持可用。在 claude.ai/code 中，输入 `@` 会自动补全本地项目中的文件路径。
-* **同时从两个界面工作**：对话和 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 和 [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md) 的进度在所有连接的设备上保持同步，因此您可以从终端、浏览器和手机交替发送消息。
+* **同时从两个界面工作**：对话以及[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)的进度在所有连接的设备上保持同步，因此您可以从终端、浏览器和手机交替发送消息。
 * **从您的手机或浏览器发送图像和文件**：在 Claude 应用或 claude.ai/code 中附加照片或文件，可以带有或不带有标题。Claude 直接将附加的照片视为您消息的一部分。Claude Code 将其他文件下载到您的机器，并将其作为 `@` 文件引用传递给 Claude。
 * **在中断后恢复**：如果您的笔记本电脑进入睡眠状态或网络断开，当您的机器重新上线时，Claude Code 会自动重新连接，[限制](#limitations)中所列的情况除外。
 
@@ -38,7 +38,7 @@ Remote Control 将 [claude.ai/code](https://claude.ai/code) 或 Claude 应用（
 * **身份验证**：运行 `claude` 并使用 `/login` 通过 claude.ai 登录（如果您还没有登录）。如果没有符合条件的登录，`claude remote-control` 会以错误退出，而 `claude --remote-control` 会启动一个关闭了 Remote Control 的交互式会话。
 * **API 端点**：在以下任何配置中都不可用：
   * 您使用 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。
-  * 您将 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 指向 `api.anthropic.com` 以外的主机，例如 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway) 或代理。取消设置该变量以使用 Remote Control。
+  * 您将 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 指向 `api.anthropic.com` 以外的主机，例如 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)或代理。取消设置该变量以使用 Remote Control。
   * 您通过企业 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 登录。
 * **功能标志评估**：如果您设置了[关闭功能标志评估的环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，Remote Control 是否可用取决于您设置的是哪一个：
   * 如果您设置了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 或 [`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/zh-CN/env-vars#variables)，Remote Control 不可用。无论该变量设置在何处（您的 shell 环境中或 [`settings.json` 文件](https://code.claude.com/docs/zh-CN/settings-reference#all-settings)的 `env` 块中），都请取消设置它，以使用 Remote Control。
@@ -273,7 +273,9 @@ VS Code 扩展和 Desktop 应用也有自动连接开关：
 
 Remote Control 连接时，会话记录（包括您的消息、Claude 的响应和工具活动）存储在 Anthropic 服务器上。存储的记录保持您的设备之间的对话同步，并让会话在网络中断后重新连接。执行和文件系统访问保留在您的机器上，存储的记录根据[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)政策保留。
 
-要完全关闭 Remote Control，请使用 [`disableRemoteControl`](https://code.claude.com/docs/zh-CN/settings-reference#disableremotecontrol) 设置。启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织无法启用 Remote Control。
+### Remote Control 可用性
+
+启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)的组织无法启用 Remote Control。应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织在具备[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后即可启用它。要关闭 Remote Control，请使用 [`disableRemoteControl`](https://code.claude.com/docs/zh-CN/settings-reference#disableremotecontrol) 设置。
 
 ## 受信任的设备
 
@@ -486,7 +488,9 @@ Claude Code 无法访问功能标志服务来检查是否为您的账户启用�
 
 * **错误提到 `disableRemoteControl`**：从您的设置文件中删除该键。如果它位于[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，请询问您的管理员。更改您的登录方式或组织切换开关都无济于事。
 * **您的 claude.ai 套餐是 Pro、Max 或 Ultra**：Claude Code 仍然以来自较早登录的 Team 或 Enterprise 组织身份登录，因此它检查该组织的 Remote Control 策略。运行 `/status` 以查看您的登录使用的套餐和组织。运行 `claude auth logout` 然后 `claude auth login` 以在您当前的套餐下重新登录。
-* **消息未说联系您的组织管理员**：您的组织应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，该配置会关闭 Remote Control。要确认这一点，请运行 `/status` 并在 `Organization configuration` 行中查找 `HIPAA`。所有者会在[管理设置](https://claude.ai/admin-settings/claude-code)中看到 **Remote Control** 切换呈灰显状态，且无法将其打开。如果您对该配置有疑问，请询问所有者，所有者可以联系您组织的 Anthropic 客户团队。在 v2.1.267 之前，此情况显示"Remote Control isn't available for your organization due to its compliance policy"。
+* **消息未说联系您的组织管理员**：应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)后，Remote Control 默认关闭，在应用统一的 HIPAA 配置后，所有者可以将其打开。在 v2.1.267 之前，此情况显示的是"Remote Control isn't available for your organization due to its compliance policy"。
+  * **检查方法**：运行 `/status` 并在 `Organization configuration` 行中查找 `HIPAA`
+  * **打开方法**：请所有者按照[HIPAA 配置下的云端会话和 Remote Control](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) 操作，然后重新启动 Claude Code
 * **Remote Control 对组织中的其他人有效，但对您无效**：如果您的 Enterprise 组织使用[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，则原因可能在于您的角色。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。请让所有者检查您的角色是否同时包含这两项权限，并在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加缺少的权限。
 * **所有者在[管理设置](https://claude.ai/admin-settings/claude-code)中看到 [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) 横幅**：Remote Control 不适用于您的组织，且所有者无法将其打开。
 * **否则，所有者尚未为您的组织启用它**：Remote Control 在 Team 和 Enterprise 计划上默认关闭。所有者可以在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 通过打开 **Remote Control** 切换来启用它。此切换是服务器端组织设置。
@@ -586,8 +590,8 @@ Claude Code 无法恢复之前的 Remote Control 会话，而是停止了，而�
 ## 相关资源
 
 * [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在云中运行会话而不是在您的机器上，通过[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)配置
-* [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：让 Claude 在其他机器上或在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)上向您的会话发送消息
-* [Channels](https://code.claude.com/docs/zh-CN/channels.md)：将 Telegram、Discord 或 iMessage 转发到会话中，以便 Claude 在您离开时对消息做出反应
+* [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：让 Claude 向您在其他机器上的会话或您的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)发送消息
+* [频道](https://code.claude.com/docs/zh-CN/channels.md)：将 Telegram、Discord 或 iMessage 转发到会话中，以便 Claude 在您离开时对消息做出反应
 * [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)：设置 `/login` 并管理 claude.ai 的凭证
 * [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md)：包括 `claude remote-control` 的标志和命令的完整列表
 * [安全](https://code.claude.com/docs/zh-CN/security.md)：Remote Control 会话如何适应 Claude Code 安全模型

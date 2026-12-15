@@ -96,7 +96,7 @@ agent:
 
 ### 默认拒绝出站流量
 
-在网络段或命名空间中部署运行器和会话容器，其出站流量限制为[网络要求表](#network-requirements)中的主机、您的 git 主机和会话需要到达的特定内部服务。该产品无法验证或强制执行此操作，因此在每个环境的您自己的网络边界应用它。会话代码是模型指导的，可以尝试连接到任意主机；网络层的默认拒绝出站流量限制这些尝试可以到达的位置。这适用于任何权限模式：默认预批准工具集已包括 `Bash`，因此 shell 出站流量在没有[自动模式](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval)的情况下运行而不提示。
+在网络段或命名空间中部署运行器和会话容器，其出站流量限制为[网络要求表](#network-requirements)中的主机、您的 git 主机和会话需要到达的特定内部服务。该产品无法验证或强制执行此操作，因此在每个环境的您自己的网络边界应用它。会话代码是模型指导的，可以尝试连接到任意主机；网络层的默认拒绝出站流量限制这些尝试可以到达的位置。这适用于任何权限模式：默认预批准工具集已包括 `Bash`，因此即使没有[自动模式](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval)，shell 出站流量也会在没有权限提示的情况下运行。
 
 有关每个会话发出的遥测详情以及如何关闭它，请参阅[遥测](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#telemetry)。
 
@@ -314,7 +314,7 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 如果您在运行器的环境中设置 `GIT_SSL_CAINFO` 或 `GIT_SSL_NO_VERIFY`，其会话使用 Anthropic 管理的 git，本部分适用。它描述的处理需要运行器运行 Claude Code v2.1.283 或更高版本。
 
-当运行器上的 git 必须信任专用证书颁发机构 (CA)（例如 TLS 检查代理签署的证书颁发机构）时，通常的方法如下所示：
+当运行器上的 git 必须信任专用证书颁发机构 (CA)（例如 TLS 检查代理用于签名的证书颁发机构）时，通常的方法如下所示：
 
 * **系统证书存储**：在运行器主机的系统证书存储中安装您的 CA，git 无需任何变量即可信任它。
 * **`GIT_SSL_CAINFO`**：将其设置为您的 CA 的 PEM 文件，例如 `GIT_SSL_CAINFO=/etc/ssl/corp-ca.pem`。
@@ -327,7 +327,7 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
   * **会话内的 Git**：获得 `http.sslCAInfo` 配置，命名您的文件代替变量，加上 `http.<url>.sslCAInfo` 条目，根据按会话文件检查 Anthropic 管理的 git。
   * **`checkout` 和 `post-session` 钩子**：继承变量不变。
 * **`GIT_SSL_NO_VERIFY`**：哪些证书检查保持关闭取决于 git 运行的位置：
-  * **运行器自己的克隆和获取**：运行时不使用变量，并检查它们呈现的证书。
+  * **运行器自己的克隆和获取**：运行时不使用变量，并检查对方向它们出示的证书。
   * **会话内的 Git**：获得 `http.sslVerify=false` 配置代替变量，所以检查对其他主机保持关闭。它还获得 `http.<url>.sslVerify=true` 条目，为 Anthropic 管理的 git 保持检查打开。
   * **`checkout` 和 `post-session` 钩子**：当会话在 Anthropic 管理的 git 上有存储库时，获得 `http.sslVerify=false` 配置代替变量。它们还获得 `http.<url>.sslVerify=true` 条目，为 Anthropic 管理的 git 保持检查打开。
 
@@ -610,7 +610,7 @@ kubectl create secret generic claude-runner-environment-secret -n claude-runners
 
 ## Docker Compose
 
-下面的 Compose 服务在运行器退出时重启它，这涵盖崩溃和正常退出后的 drain。Docker 重启策略重启同一容器及其可写层完整，所以运行器以重用的文件系统而不是[加固态势](#harden-your-deployment)推荐的新文件系统回来；为评估使用此配方，对于生产要么每次运行重新创建容器，要么使用执行此操作的编排器。
+下面的 Compose 服务在运行器退出时重启它，这涵盖崩溃和排空后的正常退出。Docker 重启策略重启同一容器及其可写层完整，所以运行器以重用的文件系统而不是[加固态势](#harden-your-deployment)推荐的新文件系统回来；为评估使用此配方，对于生产要么每次运行重新创建容器，要么使用执行此操作的编排器。
 
 Docker 在容器不断退出时会在每次重启前等待更长时间，直到达到上限，所以在此配方下无法启动的运行器不会在紧密循环中不断重启。[当运行器退出时](#when-the-runner-exits)描述了发生这种情况时要检查的内容。
 
@@ -695,7 +695,7 @@ secrets:
 在信号后的前两个阶段，运行器释放会话，释放的会话在其用户发送下一条消息时在新运行器上恢复。从第一个信号开始计数，运行器经过三个阶段：
 
 * **在前 `n` 分钟内**：运行器正常为其会话提供服务，并继续执行 `--startup-timeout-min` 和 `--kill-session-after-min`。如果您还设置了 [`--release-idle-session-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)，运行器会释放用户空闲达到该时长的任何会话，除非您[保留该会话](#keep-an-idle-session-while-its-processes-run)。如果未设置该标志，空闲会话会保留在运行器上。
-* **当 `n` 分钟用完时**：运行器释放它仍然持有的每个会话，无论是否空闲。运行器等待中途轮次的轮次结束，以及最多 60 秒的轮次后台任务，然后释放该会话。
+* **当 `n` 分钟用完时**：运行器释放它仍然持有的每个会话，无论是否空闲。运行器等待处于轮次中途的会话结束该轮次，并为轮次的后台任务再等待最多 60 秒，然后释放该会话。
 * **当发布后宽限期用完时**：运行器排空它仍然持有的任何会话，控制平面立即将每个排空的会话重新排队到另一个运行器。发布后宽限期从 `n` 分钟用完时开始，默认为 75 秒。如果你设置 `--drain-wait-sec` 超过 60 秒，发布后宽限期是 `--drain-wait-sec` 加 15 秒。
 
 在任何阶段，运行器一旦不持有任何会话就以 0 退出。第二个信号缩短阶段：运行器立即排空，就像在没有 `--defer-shutdown-max-min` 的第一个信号上一样。一旦排空开始，下一个信号强制退出运行器。这适用于第二个信号或发布后宽限期用完是否启动了排空。
@@ -844,7 +844,7 @@ claude self-hosted-runner \
 
 ## 已知问题和限制
 
-以下是此版本中的限制，其中存在解决方法。
+以下是此版本中的限制，如有解决方法则一并列出。
 
 ### 连接器流量离开您的网络
 
@@ -870,8 +870,8 @@ Anthropic 从其自己的基础设施而不是从您的运行器调用连接器�
 
 `--kill-session-after-min` 是失控会话的后挡。在 v2.1.260 或更高版本的运行器上，达到限制的会话不会立即终止。运行器给它一个宽限窗口，默认 15 分钟，您可以使用 [`SELF_HOSTED_RUNNER_MAX_LIFETIME_GRACE_MS`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#environment-variable-only-settings) 更改：
 
-* 如果会话等待其用户，运行器释放它。如果其转向已结束并仅持有后台任务，运行器最多等待 60 秒以完成这些任务，然后释放它。会话在其用户发送下一条消息时恢复。
-* 如果转向仍在运行，运行器等待转向完成，或会话下一次等待其用户，然后释放它。
+* 如果会话等待其用户，运行器释放它。如果其轮次已结束并仅持有后台任务，运行器最多等待 60 秒以完成这些任务，然后释放它。会话在其用户发送下一条消息时恢复。
+* 如果轮次仍在运行，运行器等待轮次完成，或会话下一次等待其用户，然后释放它。
 * 如果会话在宽限窗口结束时仍在运行器上，运行器终止它，任何正在运行的轮次的工作都会丢失。例如，如果会话的轮次正在等待某个非 MCP 工具在运行时请求的批准，该会话可能会一直停留在运行器上直到那时。当会话的轮次正在等待 MCP 服务器的 `elicitation/create` 请求时，会话也可能一直停留在那里。
 
 释放的会话从新克隆恢复，所以它未推送的工作无论如何都消失了；请参阅[恢复的会话丢失未推送的工作](#resumed-sessions-lose-unpushed-work)。在 v2.1.260 之前，运行器在限制处终止每个会话，最多等待宽限窗口以完成正在运行的轮次。

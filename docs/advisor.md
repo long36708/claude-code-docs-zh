@@ -136,7 +136,7 @@ Claude Code 在发送请求之前验证配对，API 也会再次验证：
 | - | - |
 | Sonnet 主模型 + Opus 顾问 | Sonnet 处理常规工作，并将规划、模糊失败和完成检查升级到 Opus |
 | Sonnet 主模型 + Fable 顾问 | 在决策点进行 Fable 指导，无需全程运行 Fable。需要 Fable 访问权限 |
-| Haiku 主模型 + Opus 顾问 | 最低成本的主模型具有强大的规划能力。预期成本高于仅 Haiku，但低于将主模型切换到 Sonnet 或 Opus |
+| Haiku 主模型 + Opus 顾问 | 最低成本的主模型，配合强大的规划能力。预期成本高于仅 Haiku，但低于将主模型切换到 Sonnet 或 Opus |
 | Opus 主模型 + Opus 顾问 | 第二个 Opus 审查第一个。对于高风险任务很有用，其中独立检查比成本更重要 |
 | Fable 主模型 + Fable 顾问 | 当 Fable 可用时的最高能力配对。Claude Code 不会将 Opus 或 Sonnet 顾问应用于 Fable 主模型 |
 | Sonnet 主模型 + Sonnet 顾问 | 用于捕捉常规疏忽的低成本第二意见 |
@@ -149,7 +149,7 @@ Claude 决定何时调用顾问。它倾向于在提交方法之前、错误不�
 
 ## 会话期间您看到的内容
 
-当 Claude 调用顾问时，成绩单显示一条 `Advising` 行，其中包含顾问模型名称，同时调用正在进行中。当结果返回时，该行报告顾问是否提供了指导：
+当 Claude 调用顾问时，会话记录显示一条 `Advising` 行，其中包含顾问模型名称，同时调用正在进行中。当结果返回时，该行报告顾问是否提供了指导：
 
 * **Reviewed**：该行确认顾问已审查对话。当顾问返回可读的指导时，按 `Ctrl+O` 阅读。
 * **Declined**：该行显示 `Advisor declined to advise on this request`。如果顾问给出了原因，按 `Ctrl+O` 阅读。
@@ -164,7 +164,7 @@ Claude 通常遵循顾问的指导，但在其自己的证据与特定声明相�
 当 Claude 调用顾问时，顾问模型会读取对话，因此除了主模型的用量外，每次调用还会按顾问模型的费率消耗 token。这些顾问 token 如何计费取决于您的账户类型：
 
 * **API 计费**：顾问 token 按顾问模型的输入和输出费率计费
-* **订阅计划**：顾问使用计入您的计划使用限制，但 Fable 顾问在支持 Fable 使用的计划上计入[使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)
+* **订阅计划**：顾问使用计入您的计划使用限制，但 Fable 顾问在 Fable 使用本身计入使用额度的计划上计入[使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)
 
 有关 Fable 顾问如何与使用额度配合使用，请参阅[Fable 顾问和使用额度](#fable-advisor-and-usage-credits)。
 
@@ -174,9 +174,9 @@ Claude 在决策点而不是每一轮都调用顾问，因此将更快的主模�
 
 ## 对提示缓存的影响
 
-在会话中途启用或禁用顾问不会使主模型的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)失效。与[切换模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)不同，切换 `/advisor` 会保持缓存的前缀完整，顾问返回的指导在后续轮次中作为成绩单的一部分被缓存。
+在会话中途启用或禁用顾问不会使主模型的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)失效。与[切换模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)不同，切换 `/advisor` 会保持缓存的前缀完整，顾问返回的指导在后续轮次中作为会话记录的一部分被缓存。
 
-顾问模型自己对对话的读取不被缓存。每个顾问调用都会重新处理完整的成绩单，调用之间没有重用。
+顾问模型自己对对话的读取不被缓存。每个顾问调用都会重新处理完整的会话记录，调用之间没有重用。
 
 ## 要求
 

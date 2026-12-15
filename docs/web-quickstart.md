@@ -102,7 +102,11 @@ Claude Code 在任何地方的行为都相同。改变的是会话运行的位�
 
 > [!NOTE]
 >
-> 启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织无法使用 `/web-setup` 或其他云端会话功能。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织也无法启动云端会话。如果未安装 GitHub CLI 或未进行身份验证，Claude Code 会打开浏览器入门流程。
+> 启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)的组织无法使用 `/web-setup` 或其他云端会话功能。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织也无法启动云端会话。
+>
+> 如果您的组织应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则无法使用 `/web-setup`。应用[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后，所有者可以打开云端会话，因此请询问所有者是否已应用该配置以及云端会话是否已打开。
+
+如果未安装 GitHub CLI 或未进行身份验证，Claude Code 会打开浏览器入门流程。
 
 **1. 使用 GitHub CLI 进行身份验证**
 
@@ -158,7 +162,7 @@ gh auth login
 
 输入您想要的内容的描述并按 Enter。要具体：
 
-* 命名文件或函数："Add a README with setup instructions" 或 "Fix the failing auth test in `tests/test_auth.py`" 比 "fix tests" 更好
+* 指明文件或函数："Add a README with setup instructions" 或 "Fix the failing auth test in `tests/test_auth.py`" 比 "fix tests" 更好
 * 如果您有错误输出，请粘贴它
 * 描述预期行为，而不仅仅是症状
 
@@ -244,7 +248,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 该命令在另外两种情况下也被隐藏：
 
 * 您组织的 `allow_remote_sessions` 策略处于关闭状态。在这种情况下，提交 `/web-setup` 返回 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，这种情况也返回 `Unknown command: /web-setup`。
-* 您的 Enterprise 组织启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)，或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)。任一情况都会使云会话不可用。
+* 您的 Enterprise 组织启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)，或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)。
 
 ### 使用 `--cloud` 时出现 "Could not create a cloud environment" 或 "No cloud environment available"
 
@@ -271,7 +275,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 要解决此问题，修剪脚本使其可靠地在五分钟内完成：
 
 * 使用 `&` 和最后的 `wait` 并行运行独立安装，而不是按顺序运行它们。
-* 将最大的下载移出设置脚本，进入[SessionStart hook](https://code.claude.com/docs/zh-CN/cloud-environments.md#setup-scripts-vs-sessionstart-hooks)，在后台启动它们，以便会话在它们完成时变得可用。
+* 将最大的下载移出设置脚本，进入[SessionStart hook](https://code.claude.com/docs/zh-CN/cloud-environments.md#setup-scripts-vs-sessionstart-hooks)，在后台启动它们，以便在这些下载完成之前会话就可以使用。
 * 从设置脚本中删除长重试睡眠，因为停滞的重试循环会计入预算。
 
 ### 关闭选项卡后会话继续运行

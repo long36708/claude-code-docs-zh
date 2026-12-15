@@ -302,7 +302,7 @@ upstreams:
 [参考部署资产](https://github.com/anthropics/claude-code/tree/main/examples/gateway/gcp)自动化本页的 Cloud Run 路径；配置和镜像资产适用于两条路径：
 
 * `setup.sh`：一个幂等的 `gcloud` 配置程序，遍历完整的 Cloud Run 路径，从启用 API 到第一次部署
-* `terraform/`：相同的部署作为基础设施即代码，用于绿地部署：创建 Artifact Registry 存储库的目标应用，然后构建和推送镜像，然后完整应用
+* `terraform/`：相同的部署作为基础设施即代码，用于绿地部署：先执行一次定向 apply 以创建 Artifact Registry 存储库，然后构建和推送镜像，然后执行完整 apply
 * `gateway.yaml.example` 和用于 distroless 运行时镜像的 `Dockerfile`
 
 工件默认 Cloud Run 入口为 `internal`，与本页的部署命令相匹配；该设置适用于服务前面有或没有内部应用负载均衡器的情况，工件也不创建负载均衡器。工件还默认调用者层为 `allUsers` `run.invoker` 授予而不是 `--no-invoker-iam-check`，与本页演练相反；两者都有效，选择取决于您的组织的策略约束。

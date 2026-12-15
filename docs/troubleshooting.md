@@ -216,4 +216,4 @@ echo $VTE_VERSION
 3. 检查 [GitHub 存储库](https://github.com/anthropics/claude-code) 以了解已知问题
 4. 直接向 Claude 询问其功能和特性。Claude 可以内置访问其文档。
 
-如有账户、账单或订阅问题，请改为联系 Anthropic 支持：登录 [claude.ai](https://claude.ai)（Console 用户：[platform.claude.com](https://platform.claude.com)），点击左下角的您的首字母缩写，然后选择**获取帮助**。请参阅[如何获取支持](https://support.claude.com/en/articles/9015913-how-to-get-support)了解完整流程，包括每个计划中谁可以联系人工代理。
+如有账户、账单或订阅问题，请改为联系 Anthropic 支持：登录 [claude.ai](https://claude.ai)（Console 用户：[platform.claude.com](https://platform.claude.com)），点击左下角的您的首字母缩写，然后选择 **获取帮助**。请参阅[如何获取支持](https://support.claude.com/en/articles/9015913-how-to-get-support)了解完整流程，包括每个套餐中谁可以联系人工代理。

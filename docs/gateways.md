@@ -27,7 +27,7 @@ Claude Code 包含一个自托管网关，[Claude 应用网关](https://code.cla
 
 ## 网关的工作原理
 
-每个开发人员的 Claude Code 都指向网关的地址，并使用网关颁发的凭证进行身份验证。
+每个开发人员的 Claude Code 都将请求发送到网关的地址，并使用网关颁发的凭据或开发人员的[公司账户登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)进行身份验证。
 
 网关对开发人员进行身份验证，应用您配置的任何访问和预算规则，并使用组织的凭证将请求转发给您的提供商。提供商可以是 Anthropic 的 API 或 [云提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)，例如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry；网关的配置决定了这一点。使用 Claude 应用网关或另一个公开单个 Anthropic 格式端点的网关，更改提供商不需要触及开发人员的机器。
 
@@ -35,7 +35,7 @@ Claude Code 包含一个自托管网关，[Claude 应用网关](https://code.cla
 
 涉及两种凭证：
 
-* **开发人员凭证**：每个开发人员持有自己的凭证，由网关颁发。它向网关验证他们的身份，并在使用情况跟踪中识别他们
+* **开发人员凭据**：每个开发人员持有自己的凭据，由网关或您的身份提供商颁发。它向网关验证他们的身份，并在使用情况跟踪中识别他们
 * **提供商凭证**：网关为您的提供商账户持有一个凭证，由所有转发的流量共享
 
 ## 选择网关
@@ -60,7 +60,7 @@ Claude apps gateway 是 Anthropic 的自托管网关，包含在 `claude` 二进
 
 当开发人员通过具有网关凭据的网关连接时，使用情况按 API 费率计费到您的组织的提供商账户，他们的 claude.ai 订阅不被使用或收费。在该凭据下转发的每个请求都计费到网关提供商凭据后面的账户。
 
-例外是仅设置 `ANTHROPIC_BASE_URL`，没有网关凭证。请求仍然通过网关路由，但保存的 claude.ai 登录保持活跃凭证，因此订阅的使用限制和计费适用。[其他 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways) 涵盖该配置以及网关必须转发的内容才能使其工作。
+如果您仅设置 `ANTHROPIC_BASE_URL`，而没有网关凭据或[公司登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)，则保存的 claude.ai 登录仍为活跃凭据。请求仍然通过网关路由，但订阅的用量限制和计费适用。[其他 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways) 涵盖该配置以及网关必须转发的内容才能使其工作。
 
 ## 与网关分开配置
 
@@ -75,7 +75,7 @@ Claude apps gateway 是 Anthropic 的自托管网关，包含在 `claude` 二进
 
 ## 后续步骤
 
-下一页取决于谁运行网关。Anthropic 的网关从 `claude` 二进制文件运行，有自己的设置指南；您的组织已运行的网关有一个要实现的兼容性指南和一个管理员推出清单。
+下一页取决于谁运行网关。Anthropic 的网关从 `claude` 二进制文件运行，有自己的设置指南；您的组织已运行的网关有一个要遵循的兼容性指南和一个管理员推出清单。
 
 * [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 部署 Anthropic 的自托管网关，具有 SSO 登录和 OTLP 遥测
 * [其他 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway) 了解您的组织已运行的网关必须实现的内容，以及如何将 Claude Code 指向它

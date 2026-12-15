@@ -56,7 +56,7 @@ Skills、子代理、hooks 和 MCP 服务器都可以独立工作，无需插件
 
 启用的插件是每个会话的一部分，而不仅仅是您使用它的会话。这有几个后果值得在安装之前了解：
 
-* **上下文和使用情况**：对于每个 skill、agent 和 [Claude 可以自行调用](https://code.claude.com/docs/zh-CN/skills.md#control-who-invokes-a-skill)的命令，名称和描述在每个回合都在 Claude 的上下文中，以便 Claude 知道它存在。这些令牌计入您的使用情况，并在[上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)中留下更少的空间，即使在插件中没有任何内容运行的会话中也是如此。skill 或 agent 的完整文本仅在使用时加载。插件的 MCP 服务器每个回合添加的内容遵循 [MCP 工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)。
+* **上下文和使用情况**：对于 [Claude 可以自行调用](https://code.claude.com/docs/zh-CN/skills.md#control-who-invokes-a-skill)的每个 skill、agent 和命令，名称和描述在每轮都在 Claude 的上下文中，以便 Claude 知道它存在。这些 token 计入您的使用情况，并在[上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)中留下更少的空间，即使在插件中没有任何内容运行的会话中也是如此。skill 或 agent 的完整文本仅在使用时加载。插件的 MCP 服务器每轮添加的内容遵循 [MCP 工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)。
 * **进程**：插件定义的 MCP 服务器在启用它的每个会话旁边运行，其 hooks 在其事件处触发。
 * **权限**：插件运行的内容以您的身份运行。有关首先要审查的内容，请参阅[插件安全和信任](https://code.claude.com/docs/zh-CN/plugins/security.md)。
 
@@ -74,7 +74,7 @@ Skills、子代理、hooks 和 MCP 服务器都可以独立工作，无需插件
 >
 > 插件市场不是 [Claude Marketplace](https://claude.com/marketplace)。Claude Marketplace 是 claude.com/marketplace 上的网站，您可以在其中浏览插件、连接器、合作伙伴产品和服务合作伙伴。它不是您使用 `/plugin marketplace add` 添加的市场。
 
-Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官方市场，除非[托管策略](https://code.claude.com/docs/zh-CN/plugins/org.md#allow-the-official-marketplace-and-your-own)阻止它。Claude Code 不会自行添加 Anthropic 的社区市场。要区分 Anthropic 的各个市场，请阅读 [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)。要查看官方市场列出的内容，请在会话中打开 `/plugin` 的 **Discover** 选项卡，或浏览 [Claude Marketplace](https://claude.com/marketplace/plugins)。
+Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官方市场，除非[托管策略](https://code.claude.com/docs/zh-CN/plugins/org.md#allow-the-official-marketplace-and-your-own)阻止它。有关特定主题的市场和已弃用的市场，请参阅 [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)。要查看官方市场列出的内容，请在会话中打开 `/plugin` 的 **Discover** 选项卡，或浏览 [Claude Marketplace](https://claude.com/marketplace/plugins)。
 
 此图显示了从市场到您的会话的路径。市场列出一个插件，您安装该插件，Claude Code 加载其组件。
 
@@ -106,7 +106,7 @@ Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官
 
 ## 了解安装作用域
 
-当您安装插件时，您选择一个作用域，作用域决定谁启用了该插件：
+当您安装插件时，您选择一个作用域，作用域决定为谁启用该插件：
 
 * **用户作用域**：在此计算机上的每个项目中为您启用
 * **项目作用域**：通过提交的 `.claude/settings.json` 为在此存储库中工作的每个人启用。每个协作者仍然[在自己的计算机上安装它](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)
@@ -124,7 +124,7 @@ Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官
 
 大多数人首先从 Anthropic 的官方市场安装插件，Claude Code 在您第一次启动交互式终端会话时添加该市场。在终端会话中运行 `/plugin` 来浏览它，或按照[安装和管理插件](https://code.claude.com/docs/zh-CN/plugins/install.md)，其中也涵盖了桌面应用和 VS Code。要在打开 Claude Code 之前查看该市场中的内容，请在网络上浏览 [Claude Marketplace](https://claude.com/marketplace/plugins)。
 
-要构建您自己的，[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)从空目录开始，以工作插件结束。
+要构建您自己的，[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)从空目录开始，以可工作插件结束。
 
 安装或构建插件后，这些页面涵盖接下来的内容：
 

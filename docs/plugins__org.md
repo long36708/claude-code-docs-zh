@@ -95,7 +95,7 @@ Anthropic 的官方市场 `claude-plugins-official` 当 `enabledPlugins` 将其�
 要覆盖一个存储库的贡献者而不是整个机群，请在该存储库的 `.claude/settings.json` 中设置 `extraKnownMarketplaces` 和 `enabledPlugins`。`extraKnownMarketplaces` 条目仅在贡献者已信任的文件夹中应用，在不受信任的文件夹中 Claude Code 会无声地忽略它们：
 
 * **交互式会话**：Claude Code 仅在贡献者接受该文件夹的[工作区信任对话](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)后注册市场。
-* **[非交互式 `-p` 运行](https://code.claude.com/docs/zh-CN/headless)** ：条目仅在贡献者已交互式接受其信任的文件夹中应用，或您在 `~/.claude.json` 中设置其 `hasTrustDialogAccepted` 标志的文件夹中应用。
+* **[非交互式 `-p` 运行](https://code.claude.com/docs/zh-CN/headless)** ：条目仅在用户已交互式接受其信任的文件夹中应用，或您在 `~/.claude.json` 中设置其 `hasTrustDialogAccepted` 标志的文件夹中应用。
 
 在仓库中设置 `enabledPlugins` 不会安装插件。市场注册后，请让每位贡献者运行 `claude plugin install <name>@<marketplace> --scope project`。在他们运行之前，`/plugin` 的 **Errors** 选项卡可能会显示一行以 [`isn't installed here`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#plugin-is-enabled-in-project-settings-but-isnt-installed-here) 结尾的信息。当本地 `directory` 或 `file` 市场使用[相对路径 `source`](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#plugin-sources) 列出该插件时，贡献者无需执行安装。
 
@@ -103,11 +103,11 @@ Anthropic 的官方市场 `claude-plugins-official` 当 `enabledPlugins` 将其�
 
 要推出具有依赖关系的插件包，请将包插件放在 `enabledPlugins` 中，如[插件依赖关系](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)所述。
 
-### 每个表面何时应用插件键
+### 每个使用入口何时应用插件键
 
 该表显示每种 Claude Code 会话何时从托管设置和存储库的 `.claude/settings.json` 应用 `extraKnownMarketplaces` 和 `enabledPlugins`。对于 Desktop 应用和 IDE 扩展，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)。
 
-| 表面 | 托管 `extraKnownMarketplaces` 和 `enabledPlugins` | 存储库 `.claude/settings.json` |
+| 使用入口 | 托管 `extraKnownMarketplaces` 和 `enabledPlugins` | 存储库 `.claude/settings.json` |
 | :- | :- | :- |
 | 终端，交互式 | 在接收设置的每台机器上的会话开始时应用 | `extraKnownMarketplaces` 在信任后应用；`enabledPlugins` 在会话开始时应用 |
 | `-p` 和 CI | 在会话开始时应用，安装在后台运行 | 仅在受信任的文件夹中的 `extraKnownMarketplaces`；`enabledPlugins` 应用 |
@@ -124,7 +124,7 @@ Anthropic 的官方市场 `claude-plugins-official` 当 `enabledPlugins` 将其�
 
 ## 为容器和 CI 播种
 
-对于无法在运行时克隆的容器镜像和 CI 运行器，在构建时预填充插件目录并在 `CLAUDE_CODE_PLUGIN_SEED_DIR` 处指向它。Claude Code 在启动时注册播种的市场并从播种加载插件缓存，无需克隆。
+对于无法在运行时克隆的容器镜像和 CI 运行器，在构建时预填充插件目录并将 `CLAUDE_CODE_PLUGIN_SEED_DIR` 指向它。Claude Code 在启动时注册播种的市场并就地从播种加载插件缓存，无需克隆。
 
 播种也为没有 git 主机账户的用户服务。
 
@@ -253,9 +253,9 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 
 允许列表和阻止列表通过其主机匹配[在 claude.ai 上托管的市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)。要允许或阻止一个，将与 `claude.ai` 匹配的 `hostPattern` 条目添加到 `strictKnownMarketplaces` 或 `blockedMarketplaces`。在允许列表上，这样的条目允许您组织的 claude.ai 市场和 claude.ai 默认市场，但不允许由成员自己的 claude.ai 上传组成的市场或其范围 claude.ai 未声明的市场。需要 Claude Code v2.1.273 或更高版本。
 
-#### 锁定每个源
+#### 阻止每个源
 
-空允许列表 `[]` 锁定每个市场源，包括官方市场。
+空允许列表 `[]` 会阻止每个市场源，包括官方市场。
 
 此锁定不覆盖[从 claude.ai 同步](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)的插件，Claude Code 从每个用户的账户而不是从市场下载这些插件。要同时阻止它们，请在 claude.ai 上为您的组织关闭 **Plugins and skills** 设置。要在终端会话中阻止它们同时保持该设置开启，请在托管设置中将[`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins)设置为 `false`。
 
@@ -410,7 +410,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么
 
 ### Analytics API
 
-在 Enterprise 计划上，`GET /v1/organizations/analytics/plugins` 返回跨 Claude Code 和 Cowork 的每个插件、每天的安装和调用计数。您可以按用户或 RBAC 组对计数进行分组。到达 Anthropic 而没有插件名称的插件活动出现在一个聚合 `third-party` 行中。请参阅[端点参考](https://platform.claude.com/docs/en/api/admin/analytics/plugins/list)和[以编程方式访问数据](https://code.claude.com/docs/zh-CN/analytics.md#access-data-programmatically)了解它需要的键。
+在 Enterprise 计划上，`GET /v1/organizations/analytics/plugins` 返回跨 Claude Code 和 Cowork 的每个插件、每天的安装和调用计数。您可以按用户或 RBAC 组对计数进行分组。到达 Anthropic 而没有插件名称的插件活动出现在一个聚合 `third-party` 行中。请参阅[端点参考](https://platform.claude.com/docs/en/api/admin/analytics/plugins/list)和[以编程方式访问数据](https://code.claude.com/docs/zh-CN/analytics.md#access-data-programmatically)了解它需要的密钥。
 
 ## 规划托管设置无法执行的内容
 

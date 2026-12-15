@@ -22,7 +22,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 
 > [!NOTE]
 >
-> 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器决定大多数权限提示，而不是您。`需要权限` 列显示工具是否在[手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中为工作目录内的路径提示。标记为"否"的文件访问工具，包括 `Read`、`Grep` 和 `Glob`，仍然会为[工作目录和其他目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的路径提示，但 Claude Code 自身需要的文件除外。
+> 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器代替您决定大多数权限提示。`需要权限` 列显示工具是否在 [Manual 模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中为工作目录内的路径提示。标记为"否"的文件访问工具，包括 `Read`、`Grep` 和 `Glob`，仍然会为[工作目录和附加目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的路径提示，但 Claude Code 自身需要的文件除外。
 >
 > `Bash` 标记为"是"，但运行内置的[只读命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)而不提示。
 
@@ -52,12 +52,12 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `NotebookEdit` | 修改 Jupyter notebook 单元格。请参阅 [NotebookEdit 工具行为](#notebookedit-tool-behavior) | 是 |
 | `PowerShell` | 本地执行 PowerShell 命令。请参阅 [PowerShell 工具](#powershell-tool)了解可用性 | 是 |
 | `propose_skills` | 显示一张建议 skill 的卡片，供您审查并保存到您的 claude.ai 账户。在某些云端会话中可用，例如云端 [Cowork](https://claude.com/docs/cowork/overview) 会话 | 否 |
-| `PushNotification` | 从本地会话发送桌面通知，并在使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时或在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中发送手机推送。推送传递通过 Anthropic 托管的基础设施运行，无法从 Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform 或 Microsoft Foundry 访问 | 否 |
+| `PushNotification` | 从本地会话发送桌面通知，并在使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时或在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中发送手机推送。推送传递通过 Anthropic 托管的基础设施运行，无法从 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry 访问 | 否 |
 | `Read` | 读取文件的内容。请参阅 [Read 工具行为](#read-tool-behavior) | 否 |
 | `ReadMcpResourceTool` | 按 URI 读取特定 MCP 资源 | 否 |
-| `RemoteTrigger` | 在 claude.ai 上创建、更新、运行和列出[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)（以前称为 Routine）。支持 `/schedule` 命令。在 Claude Code v2.1.317 或更高版本上，创建、更改或运行任务需要权限。[`RemoteTrigger` 输入参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#remotetrigger)记录了其操作以及移除该工具的组织策略。需要 Pro、Max、Ultra、Team 或 Enterprise 计划。在 Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用 | 部分操作 |
+| `RemoteTrigger` | 在 claude.ai 上创建、更新、运行和列出[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)（以前称为 Routine）。支持 `/schedule` 命令。在 Claude Code v2.1.317 或更高版本上，创建、更改或运行任务需要权限。[`RemoteTrigger` 输入参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#remotetrigger)记录了其操作以及移除该工具的组织策略。需要 Pro、Max、Ultra、Team 或 Enterprise 计划。在 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用 | 部分操作 |
 | `REPL` | 运行 Claude 在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 中编写的 JavaScript。仅在 Code Mode 开启时可用。有关 Claude Code 如何检查该代码中的工具调用，请参阅[权限检查](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) | 否 |
-| `ReportFindings` | 将代码审查发现报告为结构化列表，每个发现都有文件、摘要和失败场景，以便 Claude Code 可以呈现它们而不是将其打印为文本。当活跃的代码审查指令要求它这样做时，Claude 会调用它。发现还可以携带可选的 `category` 段，例如 `correctness` 或 `test-coverage`，显示在呈现列表中的文件位置旁边 | 否 |
+| `ReportFindings` | 将代码审查发现报告为结构化列表，每个发现都有文件、摘要和失败场景，以便 Claude Code 可以呈现它们。当活跃的代码审查指令要求它这样做时，Claude 会调用它。Claude 还可以为发现指定可选的 `category` 段，例如 `correctness` 或 `test-coverage` | 否 |
 | `ScheduleWakeup` | 重新安排[自定步调 `/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval)的下一次迭代。Claude 在每次迭代结束时调用此工具以选择下一次运行的时间，在一分钟到一小时之间；您不直接调用它。要改为结束循环，Claude 使用 `stop: true` 调用它，这会取消待处理的唤醒。待处理的唤醒出现在 [Stop hook 输入](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)中的 `session_crons` 中 | 否 |
 | `SearchPlugins` | 搜索您的 claude.ai 插件目录。在与 `ListPlugins` 相同的会话中可用 | 否 |
 | `SearchSkills` | 搜索 claude.ai skill。在与 `ListPlugins` 相同的会话中可用 | 否 |
@@ -115,19 +115,19 @@ Hook `matcher` 字段使用裸工具名称，而不是带括号的规则格式�
 
 Agent tool 在单独的上下文窗口中生成一个子代理。子代理自主地完成其任务，然后向父对话返回其结果。父对话看不到子代理的中间 tool 调用或输出，只能看到最终结果。同一个 tool 也可以启动 teammate 或 fork：
 
-* **Teammate**：启用 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 后，携带 `name` 的调用可以改为启动一个 [teammate](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)，它通过团队消息而不是返回结果来报告
-* **Fork**：在 [fork mode](https://code.claude.com/docs/zh-CN/sub-agents.md#turn-fork-mode-on-or-off) 打开的任何地方，该 tool 都可以启动一个 [forked subagent](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它继承完整的父对话，而不是从头开始
+* **Teammate**：启用 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 后，携带 `name` 的调用可以改为启动一个[队友](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)，它通过团队消息而不是返回结果来报告
+* **Fork**：在[分叉模式](https://code.claude.com/docs/zh-CN/sub-agents.md#turn-fork-mode-on-or-off)打开的任何地方，该 tool 都可以启动一个[分叉子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它继承完整的父对话，而不是从头开始
 
-要限制子代理运行的轮数，请在 [subagent definition](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields) 中设置 `maxTurns`。
+要限制子代理运行的轮数，请在[子代理定义](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)中设置 `maxTurns`。
 
-非 fork 子代理可以使用哪些 tools 取决于 [subagent definition](https://code.claude.com/docs/zh-CN/sub-agents.md) 中的 `tools` 和 `disallowedTools` 字段：
+非 fork 子代理可以使用哪些 tools 取决于[子代理定义](https://code.claude.com/docs/zh-CN/sub-agents.md)中的 `tools` 和 `disallowedTools` 字段：
 
-* **两个字段都未设置**：子代理继承每个 [tool available to subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)。
+* **两个字段都未设置**：子代理继承每个[可供子代理使用的工具](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)。
 * **仅 `tools`**：子代理获得列出的 tools。启用 [`memory`](https://code.claude.com/docs/zh-CN/sub-agents#enable-persistent-memory) 后，它还会获得 Read、Write 和 Edit。
 * **仅 `disallowedTools`**：子代理无法使用列出的 tools。
 * **两者都设置**：`disallowedTools` 优先。同时列在两者中的 tool 被移除。
 
-在任何情况下，解析的集合都限于 [tools available to subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)：不可用于子代理的 tool 永远不会被授予，即使在 `tools` 中列出。在 `SubagentHandback` tools-table 条目中的条件成立的地方，Claude Code 也会给子代理该 tool，即使您将其排除在 `tools` 之外或在 `disallowedTools` 中列出它。
+在任何情况下，解析的集合都限于[可供子代理使用的工具](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)：不可用于子代理的 tool 永远不会被授予，即使在 `tools` 中列出。在 `SubagentHandback` tools-table 条目中的条件成立的地方，Claude Code 也会给子代理该 tool，即使您将其排除在 `tools` 之外或在 `disallowedTools` 中列出它。
 
 如果 `tools` 中没有任何条目与可用的 tool 匹配，请参阅 [Agent would be spawned with zero tools](https://code.claude.com/docs/zh-CN/errors.md#agent-would-be-spawned-with-zero-tools)。
 
@@ -138,7 +138,7 @@ Agent tool 在单独的上下文窗口中生成一个子代理。子代理自主
 * **前台子代理**显示您在主对话中会看到的相同权限提示，在每个 tool 调用发生时。
 * **后台子代理**在您的主会话中显示权限提示。提示会注明是哪个子代理在请求，按 Esc 会拒绝该单个 tool 调用而不停止子代理。
 
-要 [limit what a subagent can reach](https://code.claude.com/docs/zh-CN/sub-agents.md#control-subagent-capabilities)，首先缩小其 `tools` 字段，例如通过将 Bash 排除在列表之外，或在您的设置中设置拒绝规则。
+要从一开始就[限制子代理可以访问的内容](https://code.claude.com/docs/zh-CN/sub-agents.md#control-subagent-capabilities)，请缩小其 `tools` 字段，例如通过将 Bash 排除在列表之外，或在您的设置中设置拒绝规则。
 
 ## AskUserQuestion 工具行为
 
@@ -182,7 +182,7 @@ Bash 工具在单独的进程中运行每个命令。
 
 #### 输出限制
 
-Claude Code 在命令运行时将命令的输出流式传输到工作文件；输出超过 5 GB 的命令会被杀死。命令完成后，Claude Code 从该文件读取输出，最多读取下面描述的读回窗口。输出中有多少到达 Claude 取决于 Claude Code 是否将结果视为失败：
+Claude Code 在命令运行时将命令的输出流式传输到工作文件；输出超过 5 GB 的命令会被杀死。命令完成后，Claude Code 从该文件读取输出，最多读取下面描述的读回窗口。输出中有多少以内联方式到达 Claude 取决于 Claude Code 是否将结果视为失败：
 
 | 结果 | Claude 获得的内容 |
 | :- | :- |
@@ -252,11 +252,11 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 Claude Code 也可以将它启动的其他类型的进程计入同一限制。设置 [`CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 为逗号分隔的类型列表以豁免上限；Claude Code 对不在您列表中的每种类型应用上限。设置为 `none` 以限制每种类型，或设置为 `all-new` 以仅限制 Bash、PowerShell 和 Monitor 工具命令。需要 Claude Code v2.1.246 或更高版本。您可以命名的类型：
 
 * `mcp`: 本地 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)
-* `lsp`: [language servers](#lsp-tool-behavior)
+* `lsp`: [语言服务器](#lsp-tool-behavior)
 * `hooks`: [hook](https://code.claude.com/docs/zh-CN/hooks.md) 命令
 * `plugin`: [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)运行的命令
 * `helper`: Claude Code 自己的辅助命令，例如 `git`
-* `agent`: 子 Claude Code 进程，例如 [agent teammates](https://code.claude.com/docs/zh-CN/agent-teams.md)
+* `agent`: 子 Claude Code 进程，例如 [Agent 队友](https://code.claude.com/docs/zh-CN/agent-teams.md)
 
 无论您列出什么，这些规则适用：
 
@@ -303,7 +303,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `-p` 标志恢复已结束的会话会出错并以代码 1 退出，因此脚本不会将已结束的运行读取为成功。
 
-该工具从不提示权限，[PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。只要还有任何其他工具存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
+该工具从不提示权限，[PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。只要还有任何其他工具存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)永远不会获得该工具。共享主对话工具列表的后台任务会看到它，但在那里调用它不会结束任何内容。
 
@@ -389,7 +389,7 @@ LSP tool 从运行的语言服务器为 Claude 提供代码智能。在每次文
 * 查找接口的实现
 * 追踪调用层次结构
 
-Claude Code 会保持该工具处于非活动状态，直到您为您的语言安装 [code intelligence plugin](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md)。在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 不会启动 plugin 语言服务器，因此 LSP tool 在那里保持非活动状态。Claude Code 从 plugin 获取语言服务器的配置，您需要自己安装服务器二进制文件。
+Claude Code 会保持该工具处于非活动状态，直到您为您的语言安装[代码智能插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md)。在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 不会启动 plugin 语言服务器，因此 LSP tool 在那里保持非活动状态。Claude Code 从 plugin 获取语言服务器的配置，您需要自己安装服务器二进制文件。
 
 Claude Code 对于无法启动其语言服务器的文件上的每个 LSP 调用都会返回错误结果。
 
@@ -483,7 +483,7 @@ PowerShell 工具让 Claude 能够原生运行 PowerShell 命令。在 Windows �
 * **Windows 安装了 Git Bash**：对于 claude.ai 和 Console 账户，该工具默认启用；在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 会话中，设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` 以启用它，或设置 `0` 以关闭它。
 * **Linux、macOS 和 WSL**：该工具需要手动启用。
 
-您的 [PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#powershell) 在 `tool_input.command` 中接收该工具的命令字符串，字段与 Bash 工具相同。
+您的 [PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks.md#powershell) 在 `tool_input.command` 中接收该工具的命令字符串，字段与 Bash 工具相同。
 
 在检查 shell 命令的 hooks 中匹配 `Bash|PowerShell`；[PowerShell hook 输入部分](https://code.claude.com/docs/zh-CN/hooks.md#powershell)解释了为什么仅匹配 `Bash` 是不够的。
 
@@ -521,7 +521,7 @@ Claude Code 使用 `-ExecutionPolicy Bypass` 仅在进程范围内生成 PowerSh
 三个额外的设置控制 PowerShell 的使用位置：
 
 * [`settings.json`](https://code.claude.com/docs/zh-CN/settings-reference#all-settings) 中的 `"defaultShell": "powershell"`：通过 PowerShell 路由交互式 `!` 命令。需要启用 PowerShell 工具。
-* 单个 [command hooks](https://code.claude.com/docs/zh-CN/hooks.md#command-hook-fields) 上的 `"shell": "powershell"`：在 PowerShell 中运行该 hook。Hooks 直接生成 PowerShell，因此无论 `CLAUDE_CODE_USE_POWERSHELL_TOOL` 如何，这都有效。
+* 单个[命令 hook](https://code.claude.com/docs/zh-CN/hooks.md#command-hook-fields) 上的 `"shell": "powershell"`：在 PowerShell 中运行该 hook。Hooks 直接生成 PowerShell，因此无论 `CLAUDE_CODE_USE_POWERSHELL_TOOL` 如何，这都有效。
 * [skill frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference) 中的 `shell: powershell`：在 PowerShell 中运行 `` !`command` `` 块。需要启用 PowerShell 工具。
 
 ### PowerShell 命令中的工作目录和变量
@@ -540,7 +540,7 @@ PowerShell 工具可以将来自 `grep`、`rg`、`egrep`、`fgrep`、`findstr`�
 
 * 使用 `>` 和 `>>` 的重定向在 PowerShell 5.1 上写入 UTF-8 文件
 * Claude Code 将管道传输到本机命令标准输入的文本编码为 UTF-8
-* Claude Code 捕获没有 ANSI 转义序列的错误输出
+* Claude Code 捕获错误输出时不包含 ANSI 转义序列
 * 其子进程等待标准输入的命令接收文件结束而不是挂起
 * 如果 `where.exe` 未找到匹配项，或者 `fc.exe` 或 `diff.exe` 发现文件不同，结果可能会显示 `Error: Exit code 1`，但命令并未失败。您无需执行任何操作。
 * 如果 `robocopy` 的退出码 1 到 7 显示为错误，则复制并未失败，您无需执行任何操作。`robocopy` 以退出码 0 到 7 报告结果（例如已复制的文件），失败时以 8 或更高的退出码退出。
@@ -819,7 +819,7 @@ WebSearch 权限规则不需要指定符。`allow` 或 `deny` 中的单独 `WebS
 
 > [!NOTE]
 >
-> WebSearch 在 Claude API、[AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Google Cloud 上的 Claude Models（由 Anthropic 管理）](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 和 Microsoft Foundry 上可用。在 Google Cloud 的 Agent Platform 上，它适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。Amazon Bedrock 不公开服务器端网络搜索工具。
+> WebSearch 在 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 和 Microsoft Foundry 上可用。在 Google Cloud 的 Agent Platform 上，它适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。Amazon Bedrock 不公开服务器端网络搜索工具。
 
 ### 会话搜索限制
 
@@ -863,11 +863,11 @@ Claude 提供对话摘要。对于确切的 MCP 工具名称，请运行 `/mcp`�
 
 > [!NOTE]
 >
-> [advisor tool](https://code.claude.com/docs/zh-CN/advisor.md) 是一个 [server tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool)，由 API 运行，而不是 Claude Code 实现的工具。它没有您可以在权限规则或 hook 匹配器中引用的名称。
+> [顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)是一个 [server tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool)，由 API 运行，而不是 Claude Code 实现的工具。它没有您可以在权限规则或 hook 匹配器中引用的名称。
 
 ## 另请参阅
 
-* [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md)：通过连接外部服务器添加自定义工具
+* [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)：通过连接外部服务器添加自定义工具
 * [权限](https://code.claude.com/docs/zh-CN/permissions.md)：权限系统、规则语法和工具特定模式
-* [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)：为 subagents 配置工具访问
+* [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)：为 subagents 配置工具访问
 * [Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)：在工具执行前后运行自定义命令

@@ -254,7 +254,7 @@ Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform �
 * 提供商自己形状中的 `400` 或 `413`：`capability_rejected:` 令牌。当网关无法分类拒绝时，`400` 上的 `upstream rejected the request` 或 `413` 上的 `request too large for this upstream`。
 * 任何其他状态：通用的按状态副本，如 `429` 上的 `upstream rate limit exceeded`。
 
-例如，网关将 Amazon Bedrock 的 `Input is too long for requested model.` 替换为 `capability_rejected: prompt_too_long`。Claude Code [自动压缩](https://code.claude.com/docs/zh-CN/errors.md#prompt-is-too-long)该令牌，就像它对 `prompt is too long` 所做的那样。
+例如，网关将 Amazon Bedrock 的 `Input is too long for requested model.` 替换为 `capability_rejected: prompt_too_long`。Claude Code 遇到该标记时会[自动压缩](https://code.claude.com/docs/zh-CN/errors.md#prompt-is-too-long)对话，就像遇到 `prompt is too long` 时一样。
 
 保持云上游的 `400` 或 `413` 消息或将其替换为 `capability_rejected:` 令牌需要网关 v2.1.233 或更高版本。
 
@@ -487,11 +487,11 @@ upstreams:
 
 | 键 | 含义 |
 | - | - |
-| `role_arn` | 网关假设的 IAM 角色，作为 `arn:aws:iam::` 或 `arn:aws-us-gov:iam::` ARN。给它这个上游需要的 [Bedrock 权限](#amazon-bedrock)，包括 `bedrock:CountTokens`，加上当上游设置 `guardrail` 时的 `bedrock:ApplyGuardrail`。 |
+| `role_arn` | 网关承担的 IAM 角色，作为 `arn:aws:iam::` 或 `arn:aws-us-gov:iam::` ARN。给它这个上游需要的 [Bedrock 权限](#amazon-bedrock)，包括 `bedrock:CountTokens`，加上当上游设置 `guardrail` 时的 `bedrock:ApplyGuardrail`。 |
 | `external_id` | 可选。在每个 `sts:AssumeRole` 调用上作为外部 ID 发送。当角色的信任策略需要时设置它，如果它全是数字，请加引号。 |
 | `session_name` | 可选。`email` 或 `sub` 给每个开发人员他们自己的会话：请参阅[每开发人员 AWS 成本属性](#per-developer-aws-cost-attribution)。未设置，每个请求使用一个名为 `claude-apps-gateway` 的会话。 |
 
-角色的信任策略命名网关自己的主体，如其 IRSA 或 ECS 任务角色。该主体需要在角色上的 `sts:AssumeRole` 且没有 Bedrock 权限。如果您设置没有 `external_id`，删除 `Condition`。
+角色的信任策略指定网关自己的主体，如其 IRSA 或 ECS 任务角色。该主体需要对该角色的 `sts:AssumeRole` 权限，自身不需要任何 Bedrock 权限。如果您未设置 `external_id`，请删除 `Condition`。
 
 ```json theme={null}
 {
@@ -523,7 +523,7 @@ models:
 
 ##### 每开发人员 AWS 成本属性
 
-默认情况下，网关使用一个凭据签署每个 Bedrock 请求，因此 AWS 在单个 IAM 主体下看到所有开发人员的请求。将 `session_name: email` 添加到 [`assume_role`](#bedrock-in-another-aws-account)，网关每个开发人员每小时调用一次 `sts:AssumeRole`，会话名称设置为该开发人员的电子邮件，并使用返回的凭据签署其请求，因此每个开发人员的请求在 AWS 下以其自己的假设角色会话到达。角色可以在网关自己的帐户中。
+默认情况下，网关使用一个凭据签署每个 Bedrock 请求，因此 AWS 在单个 IAM 主体下看到所有开发人员的请求。将 `session_name: email` 添加到 [`assume_role`](#bedrock-in-another-aws-account)，网关每个开发人员每小时调用一次 `sts:AssumeRole`，会话名称设置为该开发人员的电子邮件，并使用返回的凭据签署其请求，因此每个开发人员的请求以其自己的承担角色会话到达 AWS。角色可以在网关自己的帐户中。
 
 需要网关运行 Claude Code v2.1.281 或更高版本。[AWS 上的成本属性](https://code.claude.com/docs/zh-CN/claude-apps-gateway-on-aws.md#cost-attribution)覆盖 IAM 角色和 AWS 计费显示会话的位置。
 
@@ -1080,9 +1080,9 @@ managed:
 >
 > 网关本身不保存用户目录。它根据用户的 IdP 令牌对每个请求进行授权，从令牌的 `groups` 声明中读取组成员身份，并据此评估策略。没有可枚举的名单，也没有需要预先创建的账户，因此也没有 SCIM 端点，因为没有任何内容可供 SCIM 同步。
 >
-> 请在事实来源处进行用户和组的生命周期管理，即您的 IdP 的原生 SCIM 预配或专用的身份治理平台。在那里管理的成员身份和取消预配会通过令牌自动传递到网关。如果您希望对 Claude 账户本身进行 SCIM 预配，那是 [Claude for Enterprise](https://code.claude.com/docs/zh-CN/admin-setup.md) 的功能。
+> 请在可信来源处进行用户和组的生命周期管理，即您的 IdP 原生 SCIM 预配或专用的身份治理平台。Claude 账户本身的 SCIM 预配是 [Claude for Enterprise](https://code.claude.com/docs/zh-CN/admin-setup.md) 的功能。
 >
-> 有两个传播时钟：
+> 策略编辑和组变更到达开发者所需的时间不同：
 >
 > * **策略内容**：编辑策略并重新部署后，已连接的 Claude Code 客户端会在下一次轮询托管设置时（一小时内）收到更改，[仅在下次启动时才生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外
 > * **组成员身份**：更改用户的组会在下一次[静默刷新](#session)时（在 `session.ttl_hours` 内）改变与其匹配的策略。正在运行的 Claude Code 会话会在下一次轮询托管设置时获得新策略的权限规则，即该刷新之后最多一小时。

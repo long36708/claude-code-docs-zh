@@ -40,7 +40,7 @@ on('command.run', { command: 'standup' }, async ($, e) => {
 })
 ```
 
-会话启动后，`/standup` 及其描述会出现在您键入 `/` 时看到的列表中。`argumentHint` 在您键入命令和空格后显示在提示中，如 `/standup [days]`。当您运行 `/standup 3` 时，第二个 hook 返回 `Summary for the last 3 day(s): ...`，并且成绩单在插件名称后显示该文本。hook 永远不会调用 `next`，因为该命令除了您的行为外没有其他行为。
+会话启动后，`/standup` 及其描述会出现在您键入 `/` 时看到的列表中。`argumentHint` 在您键入命令和空格后显示在提示中，如 `/standup [days]`。当您运行 `/standup 3` 时，第二个 hook 返回 `Summary for the last 3 day(s): ...`，并且会话记录在插件名称后显示该文本。hook 永远不会调用 `next`，因为该命令除了您的行为外没有其他行为。
 
 您返回的 `text` 会打印在会话记录中，Claude 会读取它，除非您[对 Claude 隐藏它](#hide-command-text-from-claude)。要不打印任何内容，如仅打开[窗格](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#pick-where-to-draw)的命令，请返回 `{}`。要让命令在 Claude 工作时运行，请在注册中添加 `immediate: true`。
 
@@ -403,7 +403,7 @@ on('command.run', { command: 'ping' }, async ($, e) => {
   const sent = await $.session.send({ to: { sessionId: e.args }, text: 'Status? One line.' })
   // 调用无论如何都解析，因此检查 isDelivered 以了解发生了什么
   if (!sent.isDelivered) $.ui.toast('Not delivered: ' + sent.reason)
-  // 空结果在此会话的成绩单中不打印任何内容
+  // 空结果在此会话的会话记录中不打印任何内容
   return {}
 })
 ```
@@ -474,7 +474,7 @@ mod 可以在命令已产生输出或已退出之后拒绝您的 `$.process.spaw
 
 ## 后续步骤
 
-* [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：hook 工具调用、提示和轮次
+* [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：hook 工具调用、提示词和轮次
 * [在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)：在窗格或提示上方显示您的 mod 收集的内容
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：在测试中存根这些调用中的任何一个
 * [Mods 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找方法，以及各项限制

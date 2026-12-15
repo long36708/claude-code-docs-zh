@@ -46,7 +46,7 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 
 1. 为试点设置[每月支出上限](#limit-your-spend)。
 2. 为几个具有代表性的仓库启用 Code Review，并将 **Review runs** 设为 **Once after PR creation** 或 **Manual (@claude review)**。
-3. 运行若干次审查后，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review)，在 **Repositories** 表中点击每个仓库所在行的 **Edit**。在 **Cost** 下查看其每次审查的平均费用。
+3. 运行若干次审查后，前往 [claude.ai/analytics/code-review](https://claude.ai/analytics/code-review)，选择试点大部分审查运行所在的那一周或那一个月。在 [**Repository breakdown**](#view-usage) 表中，查看每个仓库的 **Avg \$/run** 值，即 Claude 所发布审查在扣除额度前的估算平均费用。
 4. 将该平均值乘以该仓库每月打开的 Pull Request 数量。对于 **After every push**，还需再乘以每个 Pull Request 的典型推送次数。
 
 仓库的平均费用会随其 Pull Request 的大小以及您选择的审查级别而变化。

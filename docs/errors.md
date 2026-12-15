@@ -205,6 +205,7 @@ agent:
 | `403` 并带有 `x-deny-reason: host_not_allowed`，出现在云端会话或云端定时任务中 | [网络](#host-not-allowed-in-a-cloud-session) |
 | `proxy refused the connection` | [网络](#the-proxy-refused-the-connection) |
 | `403` 并带有 `GitHub GraphQL is not available from Claude Code sessions`，出现在云端会话中 | [GitHub 代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy) |
+| 云端会话或云端定时任务中出现带有 `Access restricted by network policy. Contact IT Administrator.` 的 `403` | [修复被阻止的 Claude API 调用](https://code.claude.com/docs/zh-CN/cloud-environments.md#call-the-claude-api) |
 | 带有 `In this cloud session a host fails to resolve like this` 的 `ENOTFOUND` | [网络](#host-not-allowed-in-a-cloud-session) |
 | `The cloud environments service returned an empty response` / `The cloud environments service returned a response in an unexpected format` | [网络](#the-cloud-environments-service-returned-an-empty-or-unexpected-response) |
 | `Failed to fetch session from Sessions API: Failed to fetch session logs` | [网络](#failed-to-fetch-session-from-sessions-api) |
@@ -300,8 +301,8 @@ agent:
 | `Cloud sessions aren't available:`，后跟无法加载您组织策略的原因 | [命令行错误](#couldnt-verify-your-organizations-policy-for-cloud-sessions) |
 | `Branch '<branch>' was not checked out` | [Teleport 要求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#teleport-requirements) |
 | `Loaded from the session's last compaction, so the messages it summarized aren't here.` | [在终端中继续云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#from-cloud-to-terminal) |
-| `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [无法获取组织 UUID](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
-| `Cloud sessions need a claude.ai sign-in` | [无法获取组织 UUID](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
+| `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [Unable to get organization UUID](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
+| `Cloud sessions need a claude.ai sign-in` | [Unable to get organization UUID](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Nothing was stashed: "<path>" is now a folder in place of a tracked file or link` / `are now folders in place of tracked files or links` | [命令行错误](#nothing-was-stashed-because-a-folder-replaced-a-tracked-file) |
 | `Nothing was stashed: this checkout has a MERGE_AUTOSTASH record` / `Nothing was stashed: refs/stash is set, but git lists no stash entries` / `the stash list holds something /teleport did not put there` | [Teleport 要求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#teleport-requirements) |
 | `Error: --json-schema is not a valid JSON Schema` | [命令行错误](#the-json-schema-value-is-not-a-valid-json-schema) |
@@ -685,7 +686,7 @@ Claude Code 重试这些故障：
 * 在 Claude 响应开始流式传输之前到达的服务器错误、过载响应和请求超时。
 * 在 Claude 完成思考之后、但在开始任何文本或工具调用之前到达的服务器错误或过载响应。Claude Code 会在该点重试服务器错误最多两次。在 v2.1.284 之前，Claude Code 会在该点以该错误结束轮次。
 * 连接断开。当连接在请求过程中途断开，且 Claude 尚未完成其响应的任何部分（包括其思考过程）时，Claude Code 会使用相同的退避重新发送请求，轮次继续进行，即使某些文本已经开始流式传输。当连接在 Claude 完成思考之后但在开始任何文本或工具调用之前断开时，Claude Code 改为快速连续重新发送请求最多两次，如果连接在该点继续断开，则以 `Connection lost before a response was produced` 结束轮次。
-* Claude Code 检测到的连接在您的计算机进入睡眠状态时在请求过程中途被破坏。Claude Code 将其计为上述规则下的断开连接；一旦重试标签命名了具体原因，它会读作 `Connection lost while your computer was asleep`，如果轮次在 Claude 完成思考之后但在任何文本或工具调用之前结束，消息会读作 `Your computer went to sleep before a response was produced`。
+* Claude Code 检测到的连接在您的计算机进入睡眠状态时在请求过程中途被破坏。Claude Code 将其计为上述规则下的断开连接；一旦重试标签指明了具体原因，它会读作 `Connection lost while your computer was asleep`，如果轮次在 Claude 完成思考之后但在任何文本或工具调用之前结束，消息会读作 `Your computer went to sleep before a response was produced`。
 * 停滞的响应流，当响应头已到达但 Claude 响应的任何部分都未到达，或当 Claude 完成思考但尚未开始任何文本或工具调用时：Claude Code 中止停滞连接，并最多再以流式方式发送一次请求。如果响应在 Claude 完成思考之后但在任何文本或工具调用之前第二次停滞，Claude Code 以 `The response stalled before a response was produced` 结束轮次。
 * API 从未以响应头回答的流式请求，前提是该连接上[首字节截止时间生效](https://code.claude.com/docs/zh-CN/network-config.md#streaming-idle-watchdogs)。到达截止时间时，Claude Code 会中止该请求，并在重试预算内重新发送。如果重新发送的请求也触发了截止时间，轮次将以 [No response from API](#no-response-from-api) 结束。当您设置 `CLAUDE_CODE_RETRY_WATCHDOG` 时，Claude Code 会改为在预算内持续重新发送。
 * 在 Claude 完成思考或开始任何文本或工具调用之前，被 API 输出内容过滤器拦截的流式响应。Claude Code 会在重试预算内重新发送一次请求，如果过滤器也拦截了第二次响应，则显示 [Output blocked by content filtering policy](#output-blocked-by-content-filtering-policy)。
@@ -696,7 +697,7 @@ Claude Code 重试这些故障：
   * 当重试无法进一步缩小 `max_tokens` 时。在 v2.1.218 之前，Claude Code 可以重新发送仍然不适应的减少请求，例如当扩展思考预算超过剩余上下文时，直到重试预算用尽。
 * 声称 Claude 正在调用工具但不包含任何工具调用的响应。Claude Code 会通过要求 Claude 提供该工具调用来重试，最多两次。如果两次重试都以同样的方式失败，您会看到 `The model's tool call could not be parsed (retry also failed).`，并且轮次结束。要再次尝试，请发送另一条消息。在 v2.1.307 之前，Claude Code 会在结束轮次之前重试一次。
 * [Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 上过期或缺失的 Google Cloud 凭据，或在您的机器上加载失败的 AWS 凭据。Claude Code 丢弃其缓存的凭据并重试最多两次，然后报告错误以便您可以立即重新身份验证，如 [Could not load AWS or Google Cloud credentials](#could-not-load-aws-or-google-cloud-credentials) 下所述。在 v2.1.228 之前，Claude Code 通过完整重试预算重试失败的 Google Cloud 凭据，然后显示错误。
-* 来自 Anthropic API 的 `401` 或 `403`，直接或通过 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway)，而 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本提供凭据。Claude Code 重新运行脚本并使用其新输出重试，在完整重试预算内。当脚本本身在重新运行时失败时，Claude Code 改为显示 [Your apiKeyHelper script is failing](#your-apikeyhelper-script-is-failing)。
+* 来自 Anthropic API 的 `401` 或 `403`，直接或通过 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，而 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本提供凭据。Claude Code 重新运行脚本并使用其新输出重试，在完整重试预算内。当脚本本身在重新运行时失败时，Claude Code 改为显示 [Your apiKeyHelper script is failing](#your-apikeyhelper-script-is-failing)。
 
 在 v2.1.227 之前，`Connection lost before a response was produced` 读作 `Connection closed while thinking, before producing a response`，`The response stalled before a response was produced` 读作 `Response stalled while thinking, before producing a response`。
 
@@ -711,19 +712,19 @@ Claude Code 不重试这些故障：
 
 ### Claude Code 重试或等待时您看到的内容
 
-重试时，加载指示器在错误标签后显示 `Retrying in Ns · attempt x/y` 倒计时。标签命名第一次尝试的具体原因，用于您可以立即采取行动的故障：网络已关闭、TLS 握手失败或您达到速率限制。对于其他错误，它最初读作 `API error`。从 v2.1.198 开始，它切换到第三次尝试的具体原因，或当 `CLAUDE_CODE_MAX_RETRIES` 允许少于三次时在最后一次尝试；较早版本仅在最后一次尝试时切换。
+重试时，加载指示器在错误标签后显示 `Retrying in Ns · attempt x/y` 倒计时。对于您可以立即采取行动的故障，标签从第一次尝试起就指明具体原因：网络已中断、TLS 握手失败或您达到速率限制。对于其他错误，它最初读作 `API error`。从 v2.1.198 开始，它会从第三次尝试起切换为具体原因，或当 `CLAUDE_CODE_MAX_RETRIES` 允许少于三次时在最后一次尝试切换；较早版本仅在最后一次尝试时切换。
 
-从 v2.1.198 开始，通常的加载指示器提示在重试期间被抑制。一旦错误原因被揭示，如果故障是 529 过载，倒计时下方的行也命名了检查服务状态的位置：Anthropic API 上的 `status.claude.com`，或在其他配置下为消息中指明的提供商或网关主机。
+从 v2.1.198 开始，通常的加载指示器提示在重试期间被抑制。一旦错误原因被揭示，如果故障是 529 过载，倒计时下方的行也指明了检查服务状态的位置：Anthropic API 上的 `status.claude.com`，或在其他配置下为消息中指明的提供商或网关主机。
 
 #### Waiting for API response
 
 `Waiting for API response · will retry in … · check your network` 横幅表示 Claude Code 已等待至少 20 秒，但未收到某个请求的任何数据。请求尚未失败：倒计时运行到 Claude Code 中止停滞连接的点。如果发生中止：
 
-* 在 Claude 完成文本块或工具调用之前，或在完成思考之后开始一个，Claude Code 重试请求或以错误结束轮次。[Automatic retries](#automatic-retries) 说明它重试哪些停滞以及多少次。
+* 在 Claude 完成文本块或工具调用之前，或在完成思考之后开始一个，Claude Code 重试请求或以错误结束轮次。[自动重试](#automatic-retries)说明它重试哪些停滞以及多少次。
 * 在 Claude 完成文本块或工具调用之后，或在完成思考之后开始一个，但在 Claude 完成响应之前，Claude Code 保留 Claude 完成的内容，从 Claude 完成的任何工具调用继续轮次，并显示 [The response above may be incomplete](#the-response-above-may-be-incomplete)。在非交互式会话中，以及对于任何会话中的子代理响应，Claude Code 可能首先提示 Claude 继续响应；该条目说明何时执行以及何时您仍然在那里看到通知。
 * 在 Claude 完成响应之后，Claude Code 正常结束轮次。
 
-一旦数据恢复或重试成功，横幅会自动清除。如果它在每次尝试时重新出现，将其视为 [network issue](#unable-to-connect-to-api)。如果您通过网关连接，请参阅[通过网关连接时等待横幅时隐时现](#waiting-banner-behind-a-gateway)。在 v2.1.185 之前，横幅在 10 秒后出现，措辞不同。
+一旦数据恢复或重试成功，横幅会自动清除。如果它在每次尝试时重新出现，将其视为[网络问题](#unable-to-connect-to-api)。如果您通过网关连接，请参阅[通过网关连接时等待横幅时隐时现](#waiting-banner-behind-a-gateway)。在 v2.1.185 之前，横幅在 10 秒后出现，措辞不同。
 
 #### 通过网关连接时等待横幅时隐时现
 
@@ -1086,13 +1087,13 @@ Claude Code 会阻止进一步的请求，直到消息中显示的重置时间�
 **要做什么：**
 
 * 等待错误中显示的重置时间
-* 在 [Desktop app](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 选项卡中，会话限制卡提供 **Auto-continue when limits reset** 复选框。选中后，Desktop app 会在重置后重试中断的轮次，并在卡上显示重试时间。要关闭自动继续，请取消选中该复选框，并同时[在 CLI 中关闭它](https://code.claude.com/docs/zh-CN/interactive-mode.md#turn-automatic-continue-off)。
+* 在 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)的 Code 选项卡中，会话限制卡提供 **Auto-continue when limits reset** 复选框。选中后，Desktop 应用会在重置后重试中断的轮次，并在卡上显示重试时间。要关闭自动继续，请取消选中该复选框，并同时[在 CLI 中关闭它](https://code.claude.com/docs/zh-CN/interactive-mode.md#turn-automatic-continue-off)。
 * 对于 Opus 或 Sonnet 限制，运行 `/model` 并切换到该系列之外的模型以继续工作。每个模型都有自己的提示缓存，因此下一个请求会重新读取整个对话，没有缓存命中；请参阅 [切换模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)
 * 运行 `/usage` 查看您的套餐限制以及何时重置
 * 运行 `/usage-credits` 在 Pro、Max 和 Ultra 上购买额外用量，或在 Team 和 Enterprise 上向您的管理员请求。有关如何计费的信息，请参阅 [usage credits for paid plans](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)。
 * 要升级您的套餐以获得更高的基础限制，请参阅 [claude.com/pricing](https://claude.com/pricing)
 
-在窗口用完之前，Claude Code 可以警告您已使用了大部分额度，显示类似 `You've used 85% of your session limit · resets 3:45pm` 的消息。要持续监视您的剩余额度，请将 `rate_limits` 字段添加到 [custom status line](https://code.claude.com/docs/zh-CN/statusline.md#rate-limit-usage)，或在 Desktop app 中单击 [usage ring](https://code.claude.com/docs/zh-CN/desktop.md#check-usage)。
+在窗口用完之前，Claude Code 可以警告您已使用了大部分额度，显示类似 `You've used 85% of your session limit · resets 3:45pm` 的消息。要持续监视您的剩余额度，请将 `rate_limits` 字段添加到[自定义状态栏](https://code.claude.com/docs/zh-CN/statusline.md#rate-limit-usage)，或在 Desktop 应用中单击[用量环形图](https://code.claude.com/docs/zh-CN/desktop.md#check-usage)。
 
 ### Usage credits required for 1M context
 
@@ -1102,7 +1103,7 @@ Claude Code 会阻止进一步的请求，直到消息中显示的重置时间�
 API Error: Usage credits required for 1M context · run /usage-credits to turn them on (they take effect after you restart Claude Code), or /model to switch to standard context
 ```
 
-在 Claude Desktop app 运行的会话中，提示不命名任何命令：它指向 claude.ai 用量设置页面，或在 Team 和 Enterprise 套餐上说在 claude.ai/admin-settings/usage 启用使用额度或向您的管理员请求。
+在 Claude Desktop app 运行的会话中，提示不提及任何命令：它指向 claude.ai 用量设置页面，或在 Team 和 Enterprise 套餐上说在 claude.ai/admin-settings/usage 启用使用额度或向您的管理员请求。
 
 这是权限检查，而非配额耗尽。即使您的会话和周额度有剩余容量，它也会触发。有关哪些套餐直接包含 1M 上下文以及哪些需要使用额度的信息，请参阅 [扩展上下文](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)。
 
@@ -1111,7 +1112,7 @@ API Error: Usage credits required for 1M context · run /usage-credits to turn t
 以下步骤适用于您明确选择 `[1m]` 模型的情况。
 
 * 运行 `/model` 并选择不带 `[1m]` 后缀的变体以回退到标准上下文窗口
-* 在消息命名 `/usage-credits` 的地方，运行它以在 Pro、Max 和 Ultra 上为 1M 变体启用按量计费，或在 Team 和 Enterprise 上向您的管理员请求使用额度。启用使用额度后，重启 Claude Code 或启动新会话，按消息所说的进行。在此之前，会话保持在标准上下文限制。
+* 在消息提到 `/usage-credits` 的地方，运行它以在 Pro、Max 和 Ultra 上为 1M 变体启用按量计费，或在 Team 和 Enterprise 上向您的管理员请求使用额度。启用使用额度后，重启 Claude Code 或启动新会话，按消息所说的进行。在此之前，会话保持在标准上下文限制。
 * 如果在 `/model` 后错误仍然存在，1M 模型 ID 可能在其他地方设置。有关要按优先级检查的配置位置，请参阅 [设置您的模型](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。
 * 要从模型选择器中完全删除 1M 变体，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/env-vars)
 
@@ -1121,7 +1122,7 @@ API Error: Usage credits required for 1M context · run /usage-credits to turn t
 
 ### The prompt to confirm went unanswered
 
-当您关闭会话中途出现的 [Fable usage-credits consent prompt](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，或它在无人回答的情况下关闭时，Claude Code 可能会以以下消息之一结束轮次：
+当您关闭会话中途出现的 [Fable 使用额度同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，或它在无人回答的情况下关闭时，Claude Code 可能会以以下消息之一结束轮次：
 
 ```text theme={null}
 Fable limit reached · continuing on Fable 5.1 uses usage credits, and the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change
@@ -1129,11 +1130,11 @@ Fable 5.1 now uses usage credits · the prompt to confirm went unanswered · not
 Claude stopped here because Fable 5.1 now requires usage credits.
 ```
 
-消息命名会话的 Fable 模型，因此在 Fable 5.2 上您会看到诸如 `continuing on Fable 5.2` 和 `Fable 5.2 now uses usage credits` 的文本。连接 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时，前两条消息可能改为以 `Claude stopped here · send a message to be asked again, or switch models` 结尾。在 v2.1.257 之前，第一条消息以 `Fable 5 limit reached` 开头。
+消息会指明会话的 Fable 模型，因此在 Fable 5.2 上您会看到诸如 `continuing on Fable 5.2` 和 `Fable 5.2 now uses usage credits` 的文本。连接 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时，前两条消息可能改为以 `Claude stopped here · send a message to be asked again, or switch models` 结尾。在 v2.1.257 之前，第一条消息以 `Fable 5 limit reached` 开头。
 
 **要做什么：**
 
-* 在会话运行的地方，在终端或托管它的应用程序中，发送另一个提示词并在同意提示重新出现时回答它。对于后台会话，首先从 [agents view](https://code.claude.com/docs/zh-CN/agent-view.md) 附加到它。
+* 在会话运行的地方，在终端或托管它的应用程序中，发送另一个提示词并在同意提示重新出现时回答它。对于后台会话，首先从 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)附加到它。
 * 当 Remote Control 连接到终端会话时，您也可以从您的设备回复，并在提示出现在那里时回答它
 * 运行 `/model` 切换到不计费使用额度的模型
 * 要给自己更多时间，请将 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 设置为更长的值或 `"never"`
@@ -1161,7 +1162,7 @@ Claude Code 通过真正的限制响应所携带的统一配额标头是否缺�
 API Error: Request rejected (429) · this may be a temporary capacity issue. If it persists, check https://status.claude.com.
 ```
 
-尾部句子命名检查服务健康的位置，并因提供商而异。Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 配置命名该提供商的服务状态，而不是 Anthropic 状态页面。自定义 `ANTHROPIC_BASE_URL` 命名网关主机。
+尾部句子指明检查服务健康的位置，并因提供商而异。Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 配置指明该提供商的服务状态，而不是 Anthropic 状态页面。自定义 `ANTHROPIC_BASE_URL` 指明网关主机。
 
 当代理、负载均衡器或 Claude Code 和 API 之间的网关用其自己的 HTML 429 页面回答时，`·` 后的文本是该页面的标题（如果有的话），例如 `Too Many Requests`。在 v2.1.281 之前，整个页面的标记被打印在 `·` 后。
 
@@ -1174,7 +1175,7 @@ API Error: Request rejected (429) · this may be a temporary capacity issue. If 
 
 ### You've hit your monthly spend limit
 
-您的套餐包含的用量无法覆盖此请求，而本应为其付款的 [usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) 已达到支出限制。当您的套餐的用量窗口之一用完时，或当请求仅由使用额度支付时，您的套餐就无法覆盖该请求。一个例子是对 [bills to usage credits](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits) 的模型的请求。
+您的套餐包含的用量无法覆盖此请求，而本应为其付款的 [usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans) 已达到支出限制。当您的套餐的用量窗口之一用完时，或当请求仅由使用额度支付时，您的套餐就无法覆盖该请求。一个例子是对[按使用额度计费](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)的模型的请求。
 
 `·` 之前的文字指明阻止您的限制，例如您组织的月度支出限制，其后的文本说明如何增加该限制。在云端会话中或在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 下，该文本不提供 URL，而关于您自己的 `monthly spend limit` 的消息不会说明如何提高它。其他会话会显示类似以下形式的消息：
 
@@ -1186,7 +1187,7 @@ You've hit your team's shared budget · ask your admin to raise it at https://cl
 You've hit your channel's monthly spend limit · an org owner or channel manager can raise it in the channel's Claude settings
 ```
 
-`team's shared budget` 是管理员分配给您所属的组的汇总预算；消息不命名该组。`channel's monthly spend limit` 是会话运行的一个 Slack 频道的预算，因此您的组织可能在其外部仍有预算。
+`team's shared budget` 是管理员分配给您所属的组的汇总预算；消息不指明该组。`channel's monthly spend limit` 是会话运行的一个 Slack 频道的预算，因此您的组织可能在其外部仍有预算。
 
 当您的套餐的窗口之一用完时，消息也会说该窗口何时重置，例如 `· your session limit resets 3:45pm`，访问权限会在那时恢复，无需任何人提高限制。在使用基于用量计费的组织中，消息说 `usage limit` 代替 `spend limit`，如 `You've hit your individual usage limit`。
 
@@ -1197,12 +1198,12 @@ You've hit your channel's monthly spend limit · an org owner or channel manager
 * 在 Pro、Max 和 Ultra 上，在 claude.ai 的 [**Settings > Usage**](https://claude.ai/settings/usage) 中增加您的月度支出限制，或运行 `/usage-credits`
 * 在 Team 和 Enterprise 上，如果您管理计费，在 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 中增加限制，或要求管理员这样做。`/usage-credits` 会代您向管理员发送该请求
 * 对于频道的限制，要求组织所有者或频道的管理员在 claude.ai 上提高它。请参阅 Claude Tag 文档中的 [Per-channel limits](https://claude.com/docs/claude-tag/admins/set-spend-limit#per-channel-limits)
-* 如果消息命名您的套餐窗口的重置时间，您可以改为等待它
+* 如果消息给出您的套餐窗口的重置时间，您可以改为等待它
 * 运行 `/usage` 查看您的套餐窗口以及每个何时重置
 
 ### Spend limit reached
 
-您通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 连接，并已达到您的网关操作员设置的 [spend cap](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)。网关会阻止您的请求，直到操作员提高上限，或者在上限高于 \$0 时直到上限重置。它将每个被阻止的 `429` 响应标记为 `x-should-retry: false`，因此在终端中 Claude Code 会显示此消息而不重试。
+您通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 连接，并已达到您的网关操作员设置的[支出上限](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)。网关会阻止您的请求，直到操作员提高上限，或者在上限高于 \$0 时直到上限重置。它将每个被阻止的 `429` 响应标记为 `x-should-retry: false`，因此在终端中 Claude Code 会显示此消息而不重试。
 
 ```text theme={null}
 spend limit reached · resets Dec 1
@@ -1215,14 +1216,14 @@ spend limit reached · resets Dec 1
 
 消息中的任何其他文本都是您的网关操作员的说明。
 
-在网关服务器上从 v2.1.225 到 v2.1.319 期间，消息会命名上限的期间和重置时间，如 `spend limit reached (daily; resets 2026-08-09 00:00 UTC)`。
+在网关服务器上从 v2.1.225 到 v2.1.319 期间，消息会指明上限的期间和重置时间，如 `spend limit reached (daily; resets 2026-08-09 00:00 UTC)`。
 
 **要做什么：**
 
 * 如果消息带有日期，请等待重置，或如果消息包含操作员的说明，请遵循该说明
 * 如果消息没有日期、日期过后您仍被阻止，或您经常达到上限，请要求您的网关操作员提高上限
 
-另一条网关消息 `This request exceeds your group's budget` 表示您所在组的 [pooled budget](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#pooled-budget-order) 已用完。请按照其中列出的步骤操作：
+另一条网关消息 `This request exceeds your group's budget` 表示您所在组的[共享预算](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#pooled-budget-order)已用完。请按照其中列出的步骤操作：
 
 ```text theme={null}
 This request exceeds your group's budget. Ask your organization's admins to raise it, or try again after it resets on November 1 at 00:00 UTC.
@@ -2458,6 +2459,8 @@ x-deny-reason: host_not_allowed
 
 **解决方法：**
 
+如果您的组织已应用统一 HIPAA 配置，请跳过以下步骤，并按照[该配置下的网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)操作。
+
 以下步骤用于更改您自己的环境。[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在选择器中以只读方式打开，因此请让 Owner 在[管理设置](https://claude.ai/admin-settings)的 **Cloud environments** 页面中更改其网络访问。
 
 * 打开您的环境进行编辑，可以从[云端定时任务的表单](https://code.claude.com/docs/zh-CN/routines.md#environments-and-network-access)打开，也可以从您启动云端会话的[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)打开。
@@ -2656,13 +2659,13 @@ Amazon Bedrock 将此条件报告为 `Input is too long for requested model.`，
 
 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) 在云上游以提供商自己的错误形状拒绝请求时，将此条件报告为 `capability_rejected: prompt_too_long`。Claude Code 将该错误标识视为与 `Prompt is too long` 相同。在 v2.1.228 之前，Claude Code 不识别该错误标识，因此自动压缩不会在其上触发。
 
-当自动压缩在此轮上运行并因底层错误（如不可用的模型或身份验证失败）而失败时，该消息在分隔符后命名该错误：
+当自动压缩在此轮上运行并因底层错误（如不可用的模型或身份验证失败）而失败时，该消息在分隔符后指明该错误：
 
 ```text theme={null}
 Prompt is too long · automatic compaction failed: <the underlying error>
 ```
 
-首先解决命名的错误；在您这样做之前，`/compact` 会因相同错误而失败。在 v2.1.229 之前，失败的自动压缩显示 `Prompt is too long` 而不显示原因。
+首先解决消息指明的错误；在您这样做之前，`/compact` 会因相同错误而失败。在 v2.1.229 之前，失败的自动压缩显示 `Prompt is too long` 而不显示原因。
 
 当自动压缩在此错误上运行时，它通常会总结您最早的交换并保留最新的。作为最后的手段，Claude Code 会以不同的方式总结：
 
@@ -2679,13 +2682,13 @@ Prompt is too long · automatic compaction failed: <the underlying error>
 Prompt is too long · this conversation is a single exchange and cannot be compacted — the request size comes mostly from system prompt, tool definitions, or attachments.
 ```
 
-当 API 在其错误中报告 token 计数时，Claude Code 将其与对话大小的自己估计进行比较，以判断请求的大部分是什么：对话自己的内容，还是 Claude Code 与其一起发送的系统提示词、工具定义和附件内容。当对话自己的内容是请求的大部分时，消息读取：
+当 API 在其错误中报告 token 计数时，Claude Code 将其与对话大小的自己估计进行比较，以判断请求的大部分是什么：对话自己的内容，还是 Claude Code 与其一起发送的系统提示词、工具定义和附件内容。当对话自己的内容是请求的大部分时，消息显示为：
 
 ```text theme={null}
 Prompt is too long · the request is ~<request tokens> tokens (limit <limit>) and this conversation's own content is most of it. A single-exchange conversation cannot be compacted; start with less content (smaller files or pasted text).
 ```
 
-当请求的大部分在对话之外时，消息读取：
+当请求的大部分在对话之外时，消息显示为：
 
 ```text theme={null}
 Prompt is too long · the request is ~<request tokens> tokens (limit <limit>) but this conversation is only ~<conversation tokens> tokens — the rest is system prompt, tool definitions, and attachment content. A single-exchange conversation cannot be compacted; reduce attached files/tools or start with less context.
@@ -2726,7 +2729,7 @@ Context exceeds the 200k-token limit by 94k tokens — run /compact or /clear to
 Context is 94k tokens past the 200k-token compaction window — run /compact to reduce usage.
 ```
 
-当您设置了 [`DISABLE_COMPACT`](https://code.claude.com/docs/zh-CN/env-vars) 时，两种形式都命名 `/clear` 而不是 `/compact`。
+当您设置了 [`DISABLE_COMPACT`](https://code.claude.com/docs/zh-CN/env-vars) 时，两种形式都提到 `/clear` 而不是 `/compact`。
 
 **要做什么：**
 
@@ -2806,7 +2809,7 @@ Claude Code 通常会自动调整大型图像的大小。这些错误意味着�
 
 * 如果消息要求您转换图像，请将其转换为 PNG、JPEG、GIF 或 WebP，然后再次附加。Claude Code 可以从文件头为这些格式验证尺寸，而无需解码图像。
 * 如果消息报告尺寸或大小限制，请在附加之前将图像调整或重新压缩到该限制以下。
-* 如果消息命名原因，例如 CMYK JPEG、动画 WebP 或可能损坏的文件，请以消息建议的格式重新保存图像并再次附加。
+* 如果消息指明原因，例如 CMYK JPEG、动画 WebP 或可能损坏的文件，请以消息建议的格式重新保存图像并再次附加。
 
 ### Request rejected as unprocessable by the model
 
@@ -2885,7 +2888,7 @@ Claude Code [在加载服务器的工具时排除其输入 schema 会失败此�
 **要做什么：**
 
 * 如果您的 Claude Code 版本早于 v2.1.300，请在 shell 中运行 [`claude update`](https://code.claude.com/docs/zh-CN/setup#update-claude-code)。在 v2.1.300 之前，Claude Code 不会[在不带被拒绝工具参数的情况下重试请求](https://code.claude.com/docs/zh-CN/mcp.md#tools-whose-input-schema-the-api-refuses)，因此每个包含该工具的请求都会重复出现此错误。
-* 删除或[禁用](https://code.claude.com/docs/zh-CN/mcp.md#disable-a-server-without-removing-it)声明无效 schema 的 MCP 服务器。该错误仅按位置命名工具。在 v2.1.216 或更高版本上，检查每个服务器的日志，查找命名其输入 schema 会被拒绝的工具的行。如果没有日志命名一个，一次禁用一个服务器。
+* 删除或[禁用](https://code.claude.com/docs/zh-CN/mcp.md#disable-a-server-without-removing-it)声明无效 schema 的 MCP 服务器。该错误仅按位置指明工具。在 v2.1.216 或更高版本上，检查每个服务器的日志，查找指明其输入 schema 会被拒绝的工具的行。如果没有日志指明这样的工具，一次禁用一个服务器。
 * 如果您维护服务器，请修复工具的 `input_schema`。schema 必须是有效的 JSON Schema，顶级属性名称必须为 1 到 64 个字符长，并仅使用 ASCII 字母和数字、`_`、`.` 和 `-`。请参阅[具有无效输入 schema 的工具](https://code.claude.com/docs/zh-CN/mcp.md#tools-with-invalid-input-schemas)。
 
 ### MCP 工具名称超过 128 个字符
@@ -2941,13 +2944,13 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 
 ### 模型不是公认的模型 ID
 
-您传递给模型切换的字符串不是 Claude Code 可以用作模型的字符串，因此它拒绝了切换而不发送请求，会话保持其当前模型。您可以在通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md) `setModel()` 方法设置模型时获得此错误，通过运行 Claude Code CLI 的应用程序（如 [Desktop app](https://code.claude.com/docs/zh-CN/desktop.md)），或当您从通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的设备选择模型时。在 v2.1.200 之前，Claude Code 保存字符串并在下一个请求时失败，显示[所选模型存在问题](#theres-an-issue-with-the-selected-model)。
+您传递给模型切换的字符串不是 Claude Code 可以用作模型的字符串，因此它拒绝了切换而不发送请求，会话保持其当前模型。您可以在通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md) `setModel()` 方法设置模型时获得此错误，通过运行 Claude Code CLI 的应用程序（如 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)），或当您从通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的设备选择模型时。在 v2.1.200 之前，Claude Code 保存字符串并在下一个请求时失败，显示[所选模型存在问题](#theres-an-issue-with-the-selected-model)。
 
 ```text theme={null}
 Model "Sonnet5" is not a recognized model id. Did you mean 'claude-sonnet-5'?
 ```
 
-在此示例中，应用程序发送了显示名称 `Sonnet 5`，消息重复时不带其空格。尾部提示命名最接近的匹配别名或模型 ID。当没有足够接近的内容时，它读取 `Run /model to see available models.`。在 [Desktop app](https://code.claude.com/docs/zh-CN/desktop.md) 启动的会话中，无匹配提示读取 `Switch to a different model.`
+在此示例中，应用程序发送了显示名称 `Sonnet 5`，消息重复时不带其空格。尾部提示给出最接近的匹配别名或模型 ID。当没有足够接近的内容时，它显示为 `Run /model to see available models.`。在 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)启动的会话中，无匹配提示显示为 `Switch to a different model.`
 
 当您通过 Agent SDK 或在 Anthropic API 上的应用程序切换时，只有无法成为模型 ID 的字符串（如显示名称或空字符串）会获得此错误。
 
@@ -2968,7 +2971,7 @@ Model "Sonnet5" is not a recognized model id. Did you mean 'claude-sonnet-5'?
 Model 'claude-opus-9' not found
 ```
 
-在具有提供商特定模型 ID 的提供商上，消息可能会添加 `Try '...' instead` 建议，该建议命名您提供商的备用模型 ID。
+在具有提供商特定模型 ID 的提供商上，消息可能会添加 `Try '...' instead` 建议，该建议给出您提供商的备用模型 ID。
 
 **要做什么：**
 
@@ -2985,7 +2988,7 @@ Model 'claude-opus-9' not found
 Couldn't confirm model "claude-sonnet-5" with the API. Try again, or run /model to see available models.
 ```
 
-在 [Desktop app](https://code.claude.com/docs/zh-CN/desktop.md) 启动的会话中，消息在 `Try again.` 处结束。
+在 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)启动的会话中，消息在 `Try again.` 处结束。
 
 **要做什么：**
 
@@ -3015,7 +3018,7 @@ API error: 429 <the server's explanation> · model not changed
 Claude Opus is not available with the Claude Pro plan. If you have updated your subscription plan recently, run /logout and /login for the plan to take effect.
 ```
 
-在 Claude Desktop app 运行的会话中，消息会提示 `sign out and sign in again`，而不是命名命令。
+在 Claude Desktop app 运行的会话中，消息会提示 `sign out and sign in again`，而不是列出命令。
 
 **要做什么：**
 
@@ -3031,7 +3034,7 @@ API 因您的 Claude Code 版本低于所需最低版本而拒绝了请求，返
 API Error: 400 Claude Code 2.1.219 does not support this model; version 2.1.255 or newer is required. Run 'claude update', or update the Claude desktop app, then try again.
 ```
 
-组织政策措辞读取：
+组织政策措辞为：
 
 ```text theme={null}
 API Error: 400 Claude Code 2.1.240 is older than the minimum version required by your organization's policy. Run 'claude update', or update the Claude desktop app, to continue.
@@ -3047,7 +3050,7 @@ API Error: 400 Claude Code 2.1.240 is older than the minimum version required by
 | :- | :- |
 | 您安装的 Claude Code | 运行 `claude update` |
 | Claude 桌面应用 | 更新应用 |
-| [VS Code extension](https://code.claude.com/docs/zh-CN/vs-code.md) 捆绑的二进制文件 | 更新扩展 |
+| [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)捆绑的二进制文件 | 更新扩展 |
 | Agent SDK 包捆绑的二进制文件 | [升级 SDK 包](https://code.claude.com/docs/zh-CN/agent-sdk/hosting.md#runtime-dependencies)，然后重启您的应用程序。在[编译的单文件可执行文件](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#compile-to-a-single-executable)中，重新构建它 |
 
 * 如果您在[稳定版发布渠道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)上运行 `claude update`，它不会让您越过最新的稳定版本，而该版本仍可能低于所需的最低版本。请切换到 latest 渠道，然后再次更新。如果您的组织通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)固定了您的渠道或版本，请让您的管理员进行更改
@@ -3056,17 +3059,17 @@ API Error: 400 Claude Code 2.1.240 is older than the minimum version required by
 
 ### 模型受您的组织设置限制
 
-您的组织管理员在 claude.ai 管理控制台中禁用了此模型，或托管设置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 允许列表或 [`deniedModels`](https://code.claude.com/docs/zh-CN/model-config#block-specific-models-or-versions) 列表排除了它。当 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置指定了受限制的模型时，通知在启动时出现，并命名会话改用的模型。如果托管设置没有为会话留下允许的模型，请参阅[托管设置阻止默认模型](#managed-settings-block-the-default-model)。在管理员于 claude.ai 管理控制台中禁用会话正在运行的模型之后，替换通知也可能在会话中途出现。
+您的组织管理员在 claude.ai 管理控制台中禁用了此模型，或托管设置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 允许列表或 [`deniedModels`](https://code.claude.com/docs/zh-CN/model-config#block-specific-models-or-versions) 列表排除了它。当 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置指定了受限制的模型时，通知在启动时出现，并指明会话改用的模型。如果托管设置没有为会话留下允许的模型，请参阅[托管设置阻止默认模型](#managed-settings-block-the-default-model)。在管理员于 claude.ai 管理控制台中禁用会话正在运行的模型之后，替换通知也可能在会话中途出现。
 
 ```text theme={null}
 Model "claude-opus-4-8" is restricted by your organization's settings. Using claude-sonnet-4-6 instead.
 ```
 
-为受限制的模型键入 `/model <name>` 被拒绝，会话保持其当前模型。对于在管理控制台中禁用的模型，拒绝读取 `Model '<name>' is restricted by your organization's settings. Run /model to choose a different model.`。对于托管设置排除的模型，它读取 `Model '<name>' is not available. Your organization restricts model selection.`
+为受限制的模型键入 `/model <name>` 被拒绝，会话保持其当前模型。对于在管理控制台中禁用的模型，拒绝消息为 `Model '<name>' is restricted by your organization's settings. Run /model to choose a different model.`。对于托管设置排除的模型，拒绝消息为 `Model '<name>' is not available. Your organization restricts model selection.`
 
 以 Agent、skill 或命令名称为前缀的通知意味着限制适用于该[子代理的请求模型](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)：子代理在替换模型上运行，您的会话模型保持不变。在 v2.1.223 之前，Claude Code 仅为使用 Agent 工具启动的子代理显示通知。
 
-Claude Code 将模型族别名（`opus`、`sonnet`、`haiku` 或 `fable` 之一）视为对该族的请求，而不是对其最新版本的请求。在 Anthropic API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上，受限制的族别名解析为您的组织的设置允许的族的最新版本，替换通知命名该版本。Claude Code 仅当族的每个版本都受限制时才拒绝 `/model <alias>`。在 v2.1.205 之前，族别名仅基于其最新版本被替换或拒绝，即使同一族的较旧版本被允许。
+Claude Code 将模型族别名（`opus`、`sonnet`、`haiku` 或 `fable` 之一）视为对该族的请求，而不是对其最新版本的请求。在 Anthropic API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上，受限制的族别名解析为您的组织的设置允许的族的最新版本，替换通知指明该版本。Claude Code 仅当族的每个版本都受限制时才拒绝 `/model <alias>`。在 v2.1.205 之前，族别名仅基于其最新版本被替换或拒绝，即使同一族的较旧版本被允许。
 
 **要做什么：**
 
@@ -3082,7 +3085,7 @@ Claude Code 将模型族别名（`opus`、`sonnet`、`haiku` 或 `fable` 之一�
 Can't switch to the default model: your organization's managed settings block it (claude-opus-4-6) in "deniedModels", and none of the models they allow can be used as the default instead. Ask your administrator to update "deniedModels" or "availableModels".
 ```
 
-冒号后的措辞命名阻止切换的内容：
+冒号后的措辞指明阻止切换的内容：
 
 * **`your organization's managed settings block it ... in "deniedModels"`**：托管拒绝列表阻止默认选项解析到的模型
 * **`your organization allows only the models listed in "availableModels"`**：托管 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 允许列表，其 [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) 设置为 `"exact"`，遗漏了默认选项解析到的模型
@@ -3091,14 +3094,14 @@ Can't switch to the default model: your organization's managed settings block it
 **要做什么：**
 
 * 对于 [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) 和 `availableModels` 措辞，运行 `/model` 并按名称选择您的组织允许的模型
-* 要求您的管理员更新消息命名的托管设置
+* 要求您的管理员更新消息中提到的托管设置
 * 对于 `couldn't read` 措辞，重启 Claude Code；如果它继续发生，要求您的管理员检查托管设置
 
 如果会话改为在这些托管设置下以 `Claude Code can't start` 消息启动失败，请参阅[托管设置阻止默认模型](#managed-settings-block-the-default-model)。
 
 ### 模型切换被 PreModelSwitch hook 阻止
 
-[PreModelSwitch hook](https://code.claude.com/docs/zh-CN/hooks.md#premodelswitch) 没有批准您或客户端请求的模型切换，因此会话保持其当前模型。当切换来自 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 主机或 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 而不是您键入的命令时，消息读取 `Model switch blocked by a PreModelSwitch hook` 而不命名目标模型。
+[PreModelSwitch hook](https://code.claude.com/docs/zh-CN/hooks.md#premodelswitch) 没有批准您或客户端请求的模型切换，因此会话保持其当前模型。当切换来自 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 主机或 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 而不是您键入的命令时，消息显示为 `Model switch blocked by a PreModelSwitch hook` 而不指明目标模型。
 
 ```text theme={null}
 Model switch to Opus 4.6 was blocked by a PreModelSwitch hook: Opus 4.6 is retired for this project. Use a newer model.
@@ -3112,7 +3115,7 @@ Model switch to Opus 4.6 was blocked by a PreModelSwitch hook: Opus 4.6 is retir
 * **`so organization-managed PreModelSwitch hooks could not be checked`**：v2.1.323 之前的 Claude Code 在无法判断您的[托管插件](https://code.claude.com/docs/zh-CN/settings-reference.md#enabledplugins)提供了哪些 PreModelSwitch hook 时会拒绝切换。此短语之前的文本指出了失败的内容。要停止拒绝，请更新 Claude Code。若还要让失败插件的 hook 运行起来，请修复该插件或联系管理员。有关详细信息，请在 shell 中启动 `claude --debug` 并切换模型，然后阅读[调试日志](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks)。
 * **`a PreModelSwitch hook failed before answering`** 或 **`PreModelSwitch hooks were cancelled (the control stream closed) before answering`**：hook 运行在没有判决的情况下结束，Claude Code 不将其视为批准。运行 `claude --debug` 以查看失败的内容，然后再次切换。
 
-在 v2.1.260 之前，托管插件拒绝读取 `plugin hooks could not be loaded, so PreModelSwitch hooks could not be checked; see the debug log`。Claude Code 重试了一次插件加载，然后在会话中拒绝了后来的切换，即使您的组织没有管理任何插件。在这些版本上重启会话以再次运行插件加载。
+在 v2.1.260 之前，托管插件的拒绝消息为 `plugin hooks could not be loaded, so PreModelSwitch hooks could not be checked; see the debug log`。Claude Code 重试了一次插件加载，然后在会话中拒绝了后来的切换，即使您的组织没有管理任何插件。在这些版本上重启会话以再次运行插件加载。
 
 ### 无法将其保存为您的默认值
 
@@ -3175,7 +3178,7 @@ API Error: 400 ... "thinking.type.enabled" is not supported for this model. Use 
 API Error: Effort 'xhigh' isn't available with thinking turned off on this model · run /effort high to continue, or turn thinking back on (unset MAX_THINKING_TOKENS=0)
 ```
 
-`·` 后的提示因会话而异：在非交互式会话中，它读取 `use --effort high (or the effortLevel setting)`，在 Claude Desktop app 运行的会话中，它读取 `you can lower effort to High`。
+`·` 后的提示因会话而异：在非交互式会话中，它显示为 `use --effort high (or the effortLevel setting)`，在 Claude Desktop app 运行的会话中，它显示为 `you can lower effort to High`。
 
 **要做什么：**
 
@@ -3273,7 +3276,7 @@ API Error: 400 messages.6: role 'system' must precede an 'assistant' message or 
 
 Claude Code 将其一些提醒和附件文本作为系统消息发送到对话中。当 API 拒绝其中一条的位置时，Claude Code 重试请求一次，将该文本作为普通用户消息发送。API 的同类位置措辞，如 `use the top-level 'system' parameter for the initial system prompt`，获得相同的恢复。
 
-当错误确实出现时，被拒绝的系统消息不是 Claude Code 可以删除的。这通常意味着 Claude Code 和 API 之间的代理或 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway) 添加了自己的系统消息。
+当错误确实出现时，被拒绝的系统消息不是 Claude Code 可以删除的。这通常意味着 Claude Code 和 API 之间的代理或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)添加了自己的系统消息。
 
 **要做什么：**
 
@@ -3284,7 +3287,7 @@ Claude Code 将其一些提醒和附件文本作为系统消息发送到对话�
 
 ### search\_result 块中的 encrypted\_content 无效
 
-API 拒绝了请求，返回 400，因为对话历史包含它无法解密的托管网络搜索内容。措辞命名它无法读取的字段：
+API 拒绝了请求，返回 400，因为对话历史包含它无法解密的托管网络搜索内容。措辞指明它无法读取的字段：
 
 ```text theme={null}
 API Error: 400 ... Invalid `encrypted_content` in `search_result` block
@@ -3293,16 +3296,16 @@ API Error: 400 ... Failed to decrypt web search result content
 API Error: 400 ... Invalid `encrypted_stdout` in `encrypted_code_execution_result` block
 ```
 
-来自 API 的托管[网络搜索工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)的结果携带只有 API 可以读取的加密字段。`encrypted_stdout` 措辞命名读取这样的结果的托管代码执行程序的输出，API 也会对其加密。API 拒绝重放它无法解密的内容的请求，如为不同组织生成的内容。
+来自 API 的托管[网络搜索工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)的结果携带只有 API 可以读取的加密字段。`encrypted_stdout` 措辞指的是读取这样的结果的托管代码执行程序的输出，API 也会对其加密。API 拒绝重放它无法解密的内容的请求，如为不同组织生成的内容。
 
-Claude Code 自己的 [WebSearch 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)将搜索结果记录为纯文本，因此这些块通常通过自己运行了托管网络搜索的代理或 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway) 到达对话。
+Claude Code 自己的 [WebSearch 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)将搜索结果记录为纯文本，因此这些块通常通过自己运行了托管网络搜索的代理或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)到达对话。
 
 对于三个网络搜索措辞，Claude Code 将搜索调用、结果和引用排除在它发送的内容之外并重试请求一次，因此会话继续而不显示错误。`encrypted_stdout` 措辞没有这样的恢复，因此该消息仍然会显示给您。在 v2.1.282 之前，Claude Code 也保留了被拒绝的网络搜索块，每个后来的轮次和 `/compact` 都以相同方式失败。
 
 **要做什么：**
 
 * 如果您在 v2.1.281 或更早版本上，每一轮都失败，显示网络搜索措辞之一，运行 `claude update` 并恢复会话
-* 如果错误持续，或消息命名 `encrypted_stdout`，运行 `/rewind` 回退到添加内容的轮次之前的检查点，或运行 `/clear` 启动不携带它的对话
+* 如果错误持续，或消息提到 `encrypted_stdout`，运行 `/rewind` 回退到添加内容的轮次之前的检查点，或运行 `/clear` 启动不携带它的对话
 * 如果您在代理或网关后运行 Claude Code，向运营它的人报告错误
 
 ### 使用政策拒绝
@@ -3319,11 +3322,11 @@ API Error: Opus 4.6 can't help with this. Start a new session to continue.
 Send feedback with /feedback or learn more: https://www.anthropic.com/legal/aup
 ```
 
-消息命名拒绝的模型，或当没有记录模型时命名 `Claude`。
+消息指明拒绝的模型，或当没有记录模型时显示 `Claude`。
 
 只要被标记的内容仍在对话中，您在发送下一条消息时就可能看到相同的拒绝，包括使用 `--continue` 或 `--resume` 重新打开会话之后。在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，此消息还涵盖被模型安全措施标记为网络安全主题的请求。请参阅[安全措施标记了网络安全主题](#safety-measures-flagged-a-cybersecurity-topic)。
 
-在 v2.1.219 之前，消息读取 `Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). Please double press esc to edit your last message or start a new session for Claude Code to assist with a different task.`
+在 v2.1.219 之前，消息显示为 `Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). Please double press esc to edit your last message or start a new session for Claude Code to assist with a different task.`
 
 **要做什么：**
 
@@ -3333,7 +3336,7 @@ Send feedback with /feedback or learn more: https://www.anthropic.com/legal/aup
 
 ### 安全措施标记了网络安全主题
 
-模型的安全措施将对话中的内容标记为网络安全主题。消息命名标记请求的模型：
+模型的安全措施将对话中的内容标记为网络安全主题。消息指明标记请求的模型：
 
 ```text theme={null}
 API Error: Opus 4.8's safeguards flagged this message. Our intentionally broad safeguards allow us to deliver more capabilities faster, but can sometimes flag legitimate cybersecurity work. Send feedback with /feedback or learn more: https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude
@@ -3485,7 +3488,7 @@ Cloud sessions are disabled by your organization's policy. Contact your organiza
 
 当您[从终端创建云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#from-terminal-to-cloud)时，以及当您提交需要云端会话的命令（例如 `/teleport`、`/remote-env` 或 `/web-setup`）时，会出现此消息。在 v2.1.268 之前，提交这些命令之一会返回 [`Unknown command`](#unknown-command)。
 
-如果消息中改为指出此会话正在使用的某个凭据，并以 `Cloud sessions use your claude.ai login.` 结尾，请参阅 [Cloud sessions use your claude.ai login](#cloud-sessions-use-your-claude-ai-login)。如果 Claude Code 完全无法加载您组织的策略，您会看到[另一条消息](#couldnt-verify-your-organizations-policy-for-cloud-sessions)。
+如果您的组织应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，请参阅 [HIPAA 配置下的云端会话和 Remote Control](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)。如果消息改为指出此会话正在使用的凭据，并以 `Cloud sessions use your claude.ai login.` 结尾，请参阅 [Cloud sessions use your claude.ai login](#cloud-sessions-use-your-claude-ai-login)。如果 Claude Code 根本无法加载您组织的策略，您会看到[另一条消息](#couldnt-verify-your-organizations-policy-for-cloud-sessions)。
 
 **解决方法：**
 
@@ -4693,7 +4696,7 @@ Marketplace "acme-tools" is already added from a different source (github:acme/p
 
 ### 插件命令在 shell 命令中引用了 user\_config
 
-某个插件 hook、[monitor](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors) 或 MCP [`headersHelper`](https://code.claude.com/docs/zh-CN/mcp#use-dynamic-headers-for-custom-authentication) 命令引用了 `${user_config.KEY}` [插件选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)，而替换后的字符串会被传递给 shell。配置值中若包含 `$(...)`、反引号或 `;`，就会在那里作为代码运行，因此 Claude Code 会拒绝启动该组件，而不是替换该值。此检查针对命令模板执行，因此即使尚未配置任何值，也会出现该错误。在 v2.1.207 之前，该值会被替换到 shell 命令中。
+某个插件 hook、[监视器](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors)或 MCP [`headersHelper`](https://code.claude.com/docs/zh-CN/mcp#use-dynamic-headers-for-custom-authentication) 命令引用了 `${user_config.KEY}` [插件选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)，而替换后的字符串会被传递给 shell。配置值中若包含 `$(...)`、反引号或 `;`，就会在那里作为代码运行，因此 Claude Code 会拒绝启动该组件，而不是替换该值。此检查针对命令模板执行，因此即使尚未配置任何值，也会出现该错误。在 v2.1.207 之前，该值会被替换到 shell 命令中。
 
 消息的措辞取决于引用该选项的组件类型。shell 形式的 hook 会报告：
 
@@ -5641,7 +5644,7 @@ Unable to verify if domain example.com is safe to fetch. This may be due to netw
 
 ### 在后台会话中被拒绝的命令
 
-在没有终端连接到后台会话时，会打开交互式对话框的命令无法打开对话框。`/install-github-app`、`/mcp` 设置列表以及 MCP 服务器菜单中的身份验证操作会以一条消息作为响应。对于 `/install-github-app` 和 `/mcp` 设置列表，该会话还会出现在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 的 **Needs input** 下，以便您找到它、连接并再次运行该命令。在有终端连接时，这些命令可正常工作。
+在没有终端连接到后台会话时，会打开交互式对话框的命令无法打开对话框。`/install-github-app`、`/mcp` 设置列表以及 MCP 服务器菜单中的身份验证操作会以一条消息作为响应。对于 `/install-github-app` 和 `/mcp` 设置列表，该会话还会出现在 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)的 **Needs input** 下，以便您找到它、连接并再次运行该命令。在有终端连接时，这些命令可正常工作。
 
 在 v2.1.216 之前，`/install-github-app` 或 `/mcp` 设置列表被拒绝后，会话不会出现在 **Needs input** 下。在 v2.1.213 至 v2.1.215 中，这些命令在有终端连接时仍可正常工作，拒绝消息会提示您连接并再次运行该命令。从 v2.1.208 至 v2.1.212，即使有终端连接，Claude Code 也会拒绝这些命令，并显示类似 `Can't open MCP settings in a background session` 的消息；在这些版本上，请改为在常规 `claude` 会话中运行该命令，或进行升级。在 v2.1.208 之前，这些命令会在后台会话内打开其对话框。仅在 v2.1.208 中，Claude Code 还会在后台会话中拒绝 `/model` 选择器，并且 `/upgrade` 会打印升级 URL 而不是打开浏览器。
 
@@ -5689,7 +5692,7 @@ This write was blocked because the path is network-shaped (a UNC share or /net a
 
 Claude 在[隔离在 worktree 中的会话](https://code.claude.com/docs/zh-CN/worktrees.md#how-claude-code-enforces-isolation)中运行了 Bash、[PowerShell](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool) 或 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 命令，而 Claude Code 拒绝了它。
 
-消息会显示 `is isolated in the worktree <path>, but`，后面跟着原因，例如 git 指向了主检出（消息中称之为共享检出）：
+消息会显示 `is isolated in the worktree <path>, but`，后面跟着原因，例如 git 指向了主检出（消息中称之为 shared checkout）：
 
 ```text wrap theme={null}
 This session is isolated in the worktree /path/to/worktree, but this command runs git outside it, in the shared checkout or another worktree (/path/to/main-checkout). Refusing to run it — a worktree-isolated session's git commands must stay in its own worktree. Run the equivalent there, without that path.
@@ -5721,7 +5724,7 @@ This session has no saved transcript — it was stopped before its first respons
 
 ### This session is running in another terminal
 
-您在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 中打开了一个已停止会话的行，而其已保存的对话已在本机另一个正在运行的 Claude Code 进程中打开，因此 Claude Code 拒绝启动第二个会写入同一会话记录的进程。您看到哪条消息取决于[占用该对话的是什么](https://code.claude.com/docs/zh-CN/agent-view.md#opening-a-session-says-the-conversation-is-already-open)：
+您在 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)中打开了一个已停止会话的行，而其已保存的对话已在本机另一个正在运行的 Claude Code 进程中打开，因此 Claude Code 拒绝启动第二个会写入同一会话记录的进程。您看到哪条消息取决于[占用该对话的是什么](https://code.claude.com/docs/zh-CN/agent-view.md#opening-a-session-says-the-conversation-is-already-open)：
 
 ```text theme={null}
 Can't open — this session is running in another terminal
@@ -5765,7 +5768,7 @@ kept 7c5dcf5d — its worktree is still at “/home/you/project/.claude/worktree
   push them and run 'claude rm 7c5dcf5d' again, or discard the worktree and its commits: claude rm 7c5dcf5d --discard-unpushed a1b2c3d000000000000000000000000000000000@0123456789abcdef0123456789abcdef
 ```
 
-当 Claude Code 无法汇总这些提交时，详情行会改为显示 `The worktree has unpushed commits`。在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 中，该会话的行会显示 `not removed` 以及相同的原因。
+当 Claude Code 无法汇总这些提交时，详情行会改为显示 `The worktree has unpushed commits`。在 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)中，该会话的行会显示 `not removed` 以及相同的原因。
 
 **解决方法：**
 
@@ -5893,7 +5896,7 @@ No LLM gateway: a gateway set in your shell isn't passed to a session opened fro
 
 * **您在一个其设置中设定了网关的项目中使用了 agent view**：将 `ANTHROPIC_BASE_URL` 及其 API 密钥或令牌放入[设置文件的 `env` 块](https://code.claude.com/docs/zh-CN/llm-gateway-connect#set-in-a-settings-file)中。使用 `~/.claude/settings.json`，或该会话自身项目中的 `.claude/settings.local.json`，重新启动的会话会读取这两者。然后在 shell 中从任意文件夹运行 `claude respawn <id>`。
 * **您在终端中导出了网关**：在已导出网关变量的终端中，`cd` 到消息所指的文件夹，并运行消息中的 `claude respawn <id>` 命令。该会话会从其已保存的对话重新启动。
-  * 只有当 [supervisor](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process) 本身是从导出了相同网关的 shell 启动时，网关才会传递到该会话。如果 supervisor 不是这样启动的，请按照 [Dispatch fails with `Could not resolve authentication method`](https://code.claude.com/docs/zh-CN/agent-view#dispatch-fails-with-could-not-resolve-authentication-method) 中的说明，从该终端重新启动它，然后再次运行 respawn 命令。
+  * 只有当[监督进程](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)本身是从导出了相同网关的 shell 启动时，网关才会传递到该会话。如果监督进程不是这样启动的，请按照[分派失败，显示 `Could not resolve authentication method`](https://code.claude.com/docs/zh-CN/agent-view#dispatch-fails-with-could-not-resolve-authentication-method) 中的说明，从该终端重新启动它，然后再次运行 respawn 命令。
 
 在 v2.1.302 之前，处于这种情况的后台会话会改为显示登录错误，例如 [`Not logged in · Please run /login`](#not-logged-in)，且不会指明文件夹。
 
@@ -5938,7 +5941,7 @@ Claude Code 通过 PowerShell 启动后台服务，以便在关闭终端后服�
 
 ### 启动后台会话时出现 EACCES
 
-Claude Code 无法运行自身的二进制文件来启动承载后台会话的[后台服务](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)。在 npm 安装中，这通常意味着 `npm install -g @anthropic-ai/claude-code` 当时正在替换该二进制文件，无论是您运行的还是[自动更新程序](https://code.claude.com/docs/zh-CN/setup.md#auto-updates)运行的。当您从 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 打开会话时会出现该错误：
+Claude Code 无法运行自身的二进制文件来启动承载后台会话的[后台服务](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)。在 npm 安装中，这通常意味着 `npm install -g @anthropic-ai/claude-code` 当时正在替换该二进制文件，无论是您运行的还是[自动更新程序](https://code.claude.com/docs/zh-CN/setup.md#auto-updates)运行的。当您从 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)打开会话时会出现该错误：
 
 ```text theme={null}
 Couldn't start the background service — spawn background service: EACCES: permission denied, posix_spawn '/usr/local/lib/node_modules/@anthropic-ai/claude-code/bin/claude'
@@ -5967,7 +5970,7 @@ Claude Code 作为[后台服务](https://code.claude.com/docs/zh-CN/agent-view.m
 Couldn't reach the background service (background service exited before it became reachable (exit code N): <the service's first error line>) — run 'claude daemon status'
 ```
 
-当您从 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 打开会话时，相同的原因会跟在 `Couldn't start the background service —` 之后。如果服务在退出前没有打印任何内容，消息会改为显示 `nothing on stderr`。
+当您从 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)打开会话时，相同的原因会跟在 `Couldn't start the background service —` 之后。如果服务在退出前没有打印任何内容，消息会改为显示 `nothing on stderr`。
 
 Claude Code 会连同服务的错误行一起报告失败。在 v2.1.246 之前，失败只会在等待 45 秒后才显示为 `background service did not become reachable within 45s`，且不包含服务的错误行。
 
@@ -6181,7 +6184,7 @@ Restored the code, but skipped 2 files: the tracked path is (or became) a link o
 
 **应该怎么做：**
 
-* 确定哪些文件被跳过，以便您可以使用下面的步骤处理每个文件。该消息仅给出计数；`~/.claude/debug/<session-id>.txt` 中的调试日志在恢复运行时命名每个跳过的路径，因此在下次恢复之前使用 `/debug` 打开调试日志。在 macOS 或 Linux 上，您可以直接找到链接：`find . -type l` 用于符号链接，`find . -type f -links +1` 用于硬链接文件。
+* 确定哪些文件被跳过，以便您可以使用下面的步骤处理每个文件。该消息仅给出计数；`~/.claude/debug/<session-id>.txt` 中的调试日志在恢复运行时列出每个跳过的路径，因此在下次恢复之前使用 `/debug` 打开调试日志。在 macOS 或 Linux 上，您可以直接找到链接：`find . -type l` 用于符号链接，`find . -type f -links +1` 用于硬链接文件。
 * 如果跳过的文件是您有意创建的链接，例如由点文件管理器管理的配置文件或由 pnpm 等工具硬链接的文件，rewind 保持其内容不变。要撤销会话对其所做的更改，请要求 Claude 反转编辑或自己编辑文件
 * 如果您没有创建该链接，请在信任其内容之前检查该路径
 
@@ -6194,7 +6197,7 @@ Failed to restore the code:
 No files were restored: 1 file failed (backup missing, or the file could not be updated)
 ```
 
-Claude Code 在 [retention sweep](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically) 中删除会话的备份，默认情况下在会话最后一次保存后约 30 天。如果您在之后恢复会话，`/rewind` 仍会列出其检查点，但恢复到其中一个可能会因此错误而失败。如果消息还说 `N paths were skipped for link safety`，请参阅 [Restored the code, but skipped files](#restored-the-code-but-skipped-files) 了解这些路径。
+Claude Code 在[保留期清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)中删除会话的备份，默认情况下在会话最后一次保存后约 30 天。如果您在之后恢复会话，`/rewind` 仍会列出其检查点，但恢复到其中一个可能会因此错误而失败。如果消息还说 `N paths were skipped for link safety`，请参阅 [Restored the code, but skipped files](#restored-the-code-but-skipped-files) 了解这些路径。
 
 当您分叉会话时，例如使用 [`--fork-session`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 或 [`/branch`](https://code.claude.com/docs/zh-CN/sessions#branch-a-session)，Claude Code 会将原始会话的备份复制到分叉中。当 Claude Code 无法复制备份时，例如因为磁盘已满，该备份在分叉中丢失。恢复到需要它的检查点可能会因此错误而失败。
 
@@ -6983,14 +6986,14 @@ Make this change again later: /home/user/.claude.json could not be updated, so i
 
 如果在检查上述内容后质量仍然似乎有问题，运行 `/feedback` 并描述你期望的内容与你得到的内容。以这种方式提交的反馈包括对话记录，这是 Anthropic 诊断真实回归的最快方式。如果 `/feedback` 在你的环境中不可用，请参阅[报告错误](#report-an-error)。
 
-如果 Claude 警告可疑的提示注入，或因可疑注入而拒绝请求，并且警告命名的文本是 Claude Code 自动添加到对话中的上下文而不是文件或网络内容，运行 `claude update` 并重试。如果更新后警告重复出现，[报告它](#report-an-error)而不是将标记的内容粘贴回提示中。在 v2.1.201 之前，Sonnet 5 以相同的方式拒绝了一些请求。
+如果 Claude 警告可疑的提示注入，或因可疑注入而拒绝请求，并且警告指出的文本是 Claude Code 自动添加到对话中的上下文而不是文件或网络内容，运行 `claude update` 并重试。如果更新后警告重复出现，[报告它](#report-an-error)而不是将标记的内容粘贴回提示中。在 v2.1.201 之前，Sonnet 5 以相同的方式拒绝了一些请求。
 
 ## 报告错误
 
 对于此页面未涵盖的组件错误，请参阅相关指南：
 
 * MCP 服务器连接或身份验证失败：[MCP](https://code.claude.com/docs/zh-CN/mcp.md)
-* Hook 脚本失败或阻止了工具：[调试 hooks](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks)
+* Hook 脚本失败或阻止了工具：[调试 hook](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks)
 * 安装期间权限被拒绝或文件系统错误：[排查安装和登录问题](https://code.claude.com/docs/zh-CN/troubleshoot-install.md)
 
 如果此处未列出错误或建议的修复方法无法帮助：

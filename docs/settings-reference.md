@@ -137,6 +137,7 @@ agent:
 | [`idleCompaction`](#idlecompaction) | 阻止 Claude Code 压缩您暂时离开的长对话 | 记忆与上下文 | Any file |
 | [`includeCoAuthoredBy`](#includecoauthoredby) | 已弃用；请使用 `attribution` 隐藏或更改提交和 PR 署名 | Git 与署名 | Any file |
 | [`includeGitInstructions`](#includegitinstructions) | 从 Claude 的上下文中移除内置的提交和 PR 指令 | Git 与署名 | Any file |
+| [`inferenceIdpOidc`](#inferenceidpoidc) | 让开发者使用其公司账户登录您的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway) | 身份验证与提供商 | Managed |
 | [`inputNeededNotifEnabled`](#inputneedednotifenabled) | 在 Claude 等待您操作时接收[推送通知](https://code.claude.com/docs/zh-CN/remote-control.md#mobile-push-notifications) | 远程、桌面与通知 | Any file |
 | [`isolatePeerMachines`](#isolatepeermachines) | 在 Claude [向您在另一台机器上的会话发送消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#require-approval-for-cross-machine-messages)之前先询问您 | Agent、会话与 worktree | Any file |
 | [`keybindingFlavor`](#keybindingflavor) | 已弃用且无效；单词编辑快捷键始终[遵循 readline 约定](https://code.claude.com/docs/zh-CN/interactive-mode.md#make-ctrl-w-delete-back-to-whitespace) | 界面与终端 | Any file |
@@ -1348,7 +1349,7 @@ no approval surface in this session; permission request denied automatically
 }
 ```
 
-在 Linux 和 WSL2 上，沙箱需要 `bubblewrap` 和 `socat`；请参阅[设置 Linux 和 WSL2](https://code.claude.com/docs/zh-CN/sandboxing.md#set-up-linux-and-wsl2)。当沙箱无法启动时，Claude Code 会在沙箱外运行命令，除非您还设置了 [`failIfUnavailable`](#sandbox-failifunavailable)。
+在 Linux 和 WSL2 上，沙箱需要 `bubblewrap` 和 `socat`；请参阅[设置 Linux 和 WSL2](https://code.claude.com/docs/zh-CN/sandbox-setup.md#set-up-linux-and-wsl2)。当沙箱无法启动时，除非您还设置了 [`failIfUnavailable`](#sandbox-failifunavailable)，否则 Claude Code 会在沙箱外运行命令。
 
 ### `sandbox.failIfUnavailable`
 
@@ -1375,7 +1376,7 @@ no approval surface in this session; permission request denied automatically
 
 ### `sandbox.autoAllowBashIfSandboxed`
 
-让 Claude Code 在没有权限提示的情况下运行沙箱中的 Bash 命令。无法在沙箱中运行的命令仍会经过常规权限流程。在计划模式和自动模式之外，沙箱中的命令可以跳过单独的 `Bash` ask 规则。要在托管设置中将此键设置为 `true`，请将其添加到您的[优先级最高的托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的 `sandbox` 块中。
+让 Claude Code 在没有权限提示的情况下运行沙箱中的 Bash 命令。无法在沙箱中运行的命令仍会经过常规权限流程。在计划模式和自动模式之外，沙箱中的命令可以跳过不带说明符的 `Bash` ask 规则。要在托管设置中将此键设置为 `true`，请将其添加到您的[优先级最高的托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的 `sandbox` 块中。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
@@ -1455,7 +1456,7 @@ no approval surface in this session; permission request denied automatically
 
 ### `sandbox.filesystem`
 
-控制沙箱中的命令可以读取和写入哪些路径。默认情况下，它们可以读取大部分文件系统，包括未被[默认隐藏](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)的凭据文件，并可以写入以下路径：
+控制沙箱中的命令可以读取和写入哪些路径。默认情况下，它们可以读取大部分文件系统，包括未被[默认隐藏](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)的凭据文件，并可以写入如下这类路径：
 
 * 工作目录和每用户临时目录
 * 您通过 `--add-dir`、`/add-dir` 或 `permissions.additionalDirectories` 添加的目录
@@ -1875,7 +1876,7 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 
 ### `sandbox.credentials`
 
-声明要[对沙箱中的命令加以保护](https://code.claude.com/docs/zh-CN/sandbox-setup.md#protect-credentials)的凭据文件和环境变量。每个条目指定一个文件 `path` 或变量 `name`，以及一个 `mode`。`deny` 会隐藏文件的内容，或从 Claude Code 启动沙箱中命令时使用的环境中移除变量。`mask` 会将值替换为占位符，而沙箱代理会在出站请求中将其替换为真实值。
+声明要[防止沙箱中的命令访问](https://code.claude.com/docs/zh-CN/sandbox-setup.md#protect-credentials)的凭据文件和环境变量。每个条目指定一个文件 `path` 或变量 `name`，以及一个 `mode`。`deny` 会隐藏文件的内容，或从 Claude Code 启动沙箱中命令时使用的环境中移除变量。`mask` 会将值替换为占位符，而沙箱代理会在出站请求中将其替换为真实值。
 
 Claude Code 还会默认隐藏常见的凭据位置。[`preset`](#sandbox-credentials-preset) 键控制该列表。
 
@@ -2309,7 +2310,7 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 * **作用域**：[`User or managed`](#scopes)，以及 `--settings`。仓库无法启用或关闭它。
 * **类型**：布尔值
   * `true`：Claude Code 拒绝沙箱化命令访问允许列表之外的主机
-  * `false`：Claude Code [根据权限模式](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)允许、提示或拒绝允许列表之外的主机，除非另一个受信任的设置文件将其设为 `true`
+  * `false`：Claude Code 会[根据权限模式](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)允许、提示或拒绝允许列表之外的主机，除非另一个受信任的设置文件将其设为 `true`
 * **默认值**：`false`
 
 ```json settings.json theme={null}
@@ -2355,7 +2356,7 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 
 让沙箱使用您自己的 HTTP 代理，而不是 Claude Code 运行的代理。组织这样做是为了检查 HTTPS 流量、应用自己的过滤规则或记录请求日志。您的代理接管过滤工作，Claude Code 不再对发送到那里的流量应用其域名列表和网络提示。未设置时，Claude Code 会为 HTTP 流量启动自己的代理。
 
-* **作用域**：[`任意文件`](#scopes)。设置了 [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) 时仅限托管设置。在以下情况下，Claude Code 会忽略项目和本地设置中的端口：
+* **作用域**：[`Any file`](#scopes)。设置了 [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) 时仅限托管设置。在以下情况下，Claude Code 会忽略项目和本地设置中的端口：
   * [`allowUnsandboxedCommands`](https://code.claude.com/docs/zh-CN/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox) 设置项在托管设置中为 `false`，或在 `--settings` 中为 `false`（除非托管设置将其设为 `true`）
   * [`strictAllowlist`](#sandbox-network-strictallowlist) 设置项已启用
   * 托管设置或 `--settings` 拒绝了某个域名
@@ -2710,7 +2711,7 @@ Compacted using a summary written while you were away · turn off with "idleComp
 }
 ```
 
-在以下情况下，Claude Code 会将计划存储在 `~/.claude/plans` 中，而不是您设置的目录中：
+在以下这类情况下，Claude Code 会将计划存储在 `~/.claude/plans` 中，而不是您设置的目录中：
 
 * **位于项目根目录之外**：路径解析到项目根目录之外，例如 `"../plans"`。
 * **在 macOS、Linux 和 WSL 上包含反斜杠**：解析后的路径包含反斜杠，例如 Windows 风格的 `"docs\\plans"`。请写成 `"docs/plans"`，它在 Windows 上同样适用。
@@ -4314,7 +4315,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 锁定 `skills` 类别。Claude Code 停止加载来自 `~/.claude/skills/` 和 `.claude/skills/` 的 skill、来自 `~/.claude/commands/` 和 `.claude/commands/` 的自定义命令，以及 `--add-dir` 目录下的 skill 和命令。它会继续加载随附 skill、托管策略目录中的 skill，以及来自 [skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)以外插件的 skill。
 
-锁定开启后，由用户、项目和 `--mcp-config` 添加的 [MCP 服务器中的 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers) 不会加载。来自 claude.ai 连接器的 skill 仍会加载。
+该锁定还会阻止用户、项目和 `--mcp-config` 添加的[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers)。来自 claude.ai 连接器的 skill 仍会加载。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：[`strictPluginOnlyCustomization`](#strictpluginonlycustomization) 数组中的字符串 `"skills"`
@@ -4705,11 +4706,12 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 * **作用域**：[`Managed`](#scopes)。如果您使用多个[托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)，请在排名最高的来源中设置 `false`。Claude Code 会忽略 Windows HKCU 注册表中的 `false`
 * **类型**：Boolean
-  * `true`：Claude Code 不会列出或加载来自这些服务器的 skill。这些服务器保留其工具，claude.ai 连接器保留其 skill
+  * `true`：关闭来自这些服务器的 skill。这些服务器保留其工具，claude.ai 连接器保留其 skill
   * `false`：在 Team 和 Enterprise 计划中，允许这些 skill。对于您通过 `strictPluginOnlyCustomization` 锁定的服务器，以及在您的组织不[符合条件](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers)时，这些 skill 仍保持关闭。在其他计划中，`false` 与未设置相同
-* **默认值**：未设置。对于使用 `/login` 登录 claude.ai 的 Team 和 Enterprise 成员，这些 skill 处于关闭状态。有关其他登录方式，请参阅 [MCP skill 可用性](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers)
+  * 在云服务提供商上设置 `false`：在 Claude Code v2.1.347 或更高版本中允许这些 skill。请先阅读[端点和合规性检查](https://code.claude.com/docs/zh-CN/mcp.md#mcp-skills-on-cloud-providers)
+* **默认值**：未设置。在云服务提供商上，以及对于使用 `/login` 登录 claude.ai 的 Team 和 Enterprise 成员，这些 skill 处于关闭状态。有关其他登录方式，请参阅 [MCP skill 可用性](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers)
 
-此示例为 Team 和 Enterprise 成员允许这些 skill：
+此示例允许这些 skill：
 
 ```json managed-settings.json theme={null}
 {
@@ -5635,6 +5637,47 @@ Claude Code 会缓存这些标头，并在以下情况下为请求重新运行�
 
 请参阅[高级凭据配置](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#advanced-credential-configuration)。
 
+### `inferenceIdpOidc`
+
+让开发者使用其公司账户登录您的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。请参阅[设置使用公司账户登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)。需要 Claude Code v2.1.347 或更高版本。
+
+* **作用域**：[`Managed`](#scopes)。仅从机器上的来源读取：`managed-settings.json`、macOS plist 或 Windows HKLM 注册表。Claude Code 会忽略按用户注册表策略、服务器托管设置和[策略辅助程序](#policyhelper)输出中的此项。
+* **类型**：对象
+* **默认值**：未设置，因此开发者使用[网关凭据](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#set-the-credential-variable)进行身份验证
+
+此示例将此项与网关地址一起设置，网关地址必须以 `https` 开头：
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.example.com"
+  },
+  "inferenceIdpOidc": {
+    "clientId": "YOUR_CLIENT_ID",
+    "issuer": "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0"
+  }
+}
+```
+
+下表列出了该对象的字段。
+
+| 字段 | 类型 | 描述 |
+| :- | :- | :- |
+| `clientId` | 字符串 | 必填。您的身份提供商为您提供的客户端 ID |
+| `issuer` | 字符串 | 您的身份提供商的颁发者 URL。除非您同时设置了 `authorizationUrl` 和 `tokenUrl`，否则为必填 |
+| `authorizationUrl` | 字符串 | 您的身份提供商的授权端点 |
+| `tokenUrl` | 字符串 | 您的身份提供商的令牌端点 |
+| `bearerTokenType` | 字符串 | Claude Code 向网关发送哪种令牌：`"id_token"`（默认值），其受众为您的客户端 ID；或 `"access_token"`，其受众为您的网关 |
+| `scopes` | 字符串 | 要请求的作用域，以空格分隔。当 `bearerTokenType` 为 `"access_token"` 时必填。默认值为 `openid profile email offline_access` |
+| `appendOfflineAccess` | 布尔值 | 当 `bearerTokenType` 为 `"access_token"` 时，是否将 `offline_access` 添加到 `scopes`。默认值为 `true` |
+| `resource` | 字符串 | 访问令牌所针对的网关，以 RFC 8707 资源指示符的形式发送 |
+| `redirectHost` | 字符串 | [重定向地址](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)中的主机：`"127.0.0.1"`（默认值）或 `"localhost"` |
+| `redirectPort` | 数字 | 重定向地址中的端口。默认情况下，Claude Code 会为每次登录选择一个空闲端口 |
+
+在使用公司账户登录的会话中，Claude Code 只向网关发送该登录的令牌，而不会发送开发者自己的 API 密钥、身份验证令牌、`apiKeyHelper` 输出或 claude.ai 登录。
+
+Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设置项](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc)。如果您通过 `CLAUDE_CODE_USE_BEDROCK` 等变量选择了云提供商，Claude Code 会忽略 `inferenceIdpOidc`。
+
 ### `otelHeadersHelper`
 
 运行您自己的命令来生成 Claude Code 随 OpenTelemetry 导出发送的标头，适用于令牌会轮换的后端。Claude Code 会在启动时运行它，之后定期运行，并期望在 stdout 上得到一个由字符串标头值组成的 JSON 对象。
@@ -6137,6 +6180,7 @@ Claude Code 在不带参数的情况下运行辅助程序，在其环境中设�
 
 * **[`forceRemoteSettingsRefresh`](#forceremotesettingsrefresh)**：启动检查在辅助程序之前运行，并读取任何管理员来源
 * **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**：Claude Code 从 MDM 策略或托管设置文件中读取此键
+* **[`inferenceIdpOidc`](#inferenceidpoidc)**：Claude Code 从指定该辅助程序的 MDM 策略或托管设置文件中读取此键以及与之配套的网关地址
 
 如果辅助程序以 `0` 退出，但输出的封装对象中省略了 `managedSettings`，则它不提供任何托管设置，其他来源照常生效。
 

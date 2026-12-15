@@ -26,11 +26,11 @@ Commands 从会话内部控制 Claude Code。它们提供了一种快速方式�
 
 大多数命令在会话的特定阶段很有用，从设置项目到发布更改。
 
-**首次在仓库中的会话。** 运行 `/init` 生成一个启动 `CLAUDE.md`，然后运行 `/memory` 来完善它。使用 `/mcp` 设置项目需要的任何服务器，要求 Claude 创建你想要的任何 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)，并运行 `/permissions` 来设置你的批准规则。
+**首次在仓库中的会话。** 运行 `/init` 生成一个启动 `CLAUDE.md`，然后运行 `/memory` 来完善它。使用 `/mcp` 设置项目需要的任何服务器，要求 Claude 创建你想要的任何[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，并运行 `/permissions` 来设置你的批准规则。
 
 **执行任务期间。** `/plan` 在大型更改前切换到 plan mode。`/model` 和 `/effort` 调整你使用的模型以及它应用多少推理。当对话变得很长时，`/context` 显示什么在填充窗口，`/compact` 总结它以释放空间。使用 `/btw` 提出不应添加到对话历史的附带问题。
 
-**并行运行工作。** Claude 将附带任务委派给 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)，`/tasks` 列出当前会话的后台工作，包括已完成的 subagents。`/background` 分离整个会话以继续作为 [后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md) 运行并释放你的终端。对于跨越代码库的大型更改，`/batch` 将其分解为独立单元并在各自的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 中运行每个单元。请参阅 [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 了解这些方法如何相关。
+**并行运行工作。** Claude 将附带任务委派给[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，`/tasks` 列出当前会话的后台工作，包括已完成的 subagents。`/background` 分离整个会话以继续作为 [后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md) 运行并释放你的终端。对于跨越代码库的大型更改，`/batch` 将其分解为独立单元并在各自的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 中运行每个单元。请参阅 [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 了解这些方法如何相关。
 
 **在你发布之前。** `/diff` 显示更改的内容。`/code-review` 检查当前 diff 是否存在正确性错误，并可以使用 `--fix` 应用发现的问题；传递 PR 号码，例如 `/code-review high 1234`，以改为审查拉取请求。`/review` 是一个别名。`/code-review ultra` 在云中运行多代理审查。`/security-review` 检查 diff 是否存在安全漏洞。
 
@@ -88,9 +88,9 @@ Commands 从会话内部控制 Claude Code。它们提供了一种快速方式�
 | `/debug [description]` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 为当前会话启用调试日志记录，并通过读取会话调试日志来排除问题。除非您使用 `claude --debug` 启动，否则调试日志记录默认关闭，因此在会话中途运行 `/debug` 会从该时刻开始捕获日志。可选择描述问题以聚焦分析 |
 | `/deep-research <question>` | **[工作流](https://code.claude.com/docs/zh-CN/workflows.md#bundled-workflows)。** 针对一个问题分散进行网络搜索，获取并交叉核对来源，并综合生成带引用的报告 |
 | `/design [brief]` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 在一个画布上以画板形式起草 UI 模型、屏幕流程、着陆页或海报，并发布为 Claude Design [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#draft-a-design-canvas)，例如 `/design a settings screen for a mobile banking app`。您可以在桌面浏览器中编辑画板，编辑内容会自动保存。您可以将每个画板导出为 PNG 或 PDF。需要 Claude Code v2.1.265 或更高版本、[Artifact 可用](https://code.claude.com/docs/zh-CN/artifacts.md#availability)的会话，以及 [Design 模板可用](https://code.claude.com/docs/zh-CN/artifacts.md#start-from-a-slides-design-or-docs-template)的账户；如果您的组织已关闭该模板，`/design` 不会起草设计。可在 Anthropic API 上使用。在 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry 和 Claude Platform on AWS 上，Artifact 不可用，因此该命令在这些平台上不可用 |
-| `/design consent`, `/design revoke` | 授予 Claude 访问 [Claude Design](https://claude.ai/design) 的权限，或撤销该权限。当 Claude 的回复要求您运行 `/design consent` 时，请自行在 Claude Code 输入框中输入该命令 |
-| `/design-login` | 使用您的 claude.ai 账户为 `/design-sync` 授权设计系统访问。每当 `/design-sync` 或 `/design consent` 提示您登录时，请使用 `/design-login` 登录。此登录用于位于 claude.ai/design 的独立 Claude Design 站点，该站点将于 2026 年 12 月 14 日前关闭；请参阅[从独立 Claude Design 迁移到 Claude](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude) |
-| `/design-sync [hint]` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 将您仓库中的 React 设计系统作为 [Design System Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#sync-a-design-system-from-your-repository) 发布到 claude.ai。可选择为设计系统命名，例如 `/design-sync Acme DS`。发布 Artifact 需要 Claude Code v2.1.329 或更高版本，以及[满足要求](https://code.claude.com/docs/zh-CN/artifacts.md#design-sync-requirements)的会话。否则，同步会停止，或上传到独立的 claude.ai/design。该命令在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上以及通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway#availability-and-limitations) 使用时不可用 |
+| `/design consent`, `/design revoke` | 管理您是否同意 Claude 访问位于 claude.ai/design 的独立 Claude Design，该站点已关闭。当 Claude 的回复要求您运行 `/design consent` 时，请自行在 Claude Code 输入框中输入该命令 |
+| `/design-login` | 使用您的 claude.ai 账户为 `/design-sync` 授权设计系统访问。每当 `/design-sync` 或 `/design consent` 提示您登录时，请使用 `/design-login` 登录。此登录用于位于 claude.ai/design 的独立 Claude Design 站点，该站点已关闭。在您[同步到已迁移的设计系统](https://code.claude.com/docs/zh-CN/artifacts.md#move-a-design-system-from-standalone-claude-design)时，Claude 仍可能要求您登录 |
+| `/design-sync [hint]` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 将您仓库中的 React 设计系统作为 [Design System Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#sync-a-design-system-from-your-repository) 发布到 claude.ai。可选择为设计系统命名，例如 `/design-sync Acme DS`。发布 Artifact 需要 Claude Code v2.1.329 或更高版本，以及[满足要求](https://code.claude.com/docs/zh-CN/artifacts.md#design-sync-requirements)的会话。否则，同步会停止。该命令在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上以及通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway#availability-and-limitations) 使用时不可用 |
 | `/desktop` | 在 Claude Code Desktop 应用中继续当前会话。需要 Claude 订阅。有关支持的平台及其最低版本，请参阅 [`/desktop` 要求](https://code.claude.com/docs/zh-CN/desktop#coming-from-the-cli)。别名：`/app` |
 | `/diff` | 审查工作树中的更改，包括 Claude 到目前为止所做的编辑。请参阅[使用 /diff 审查更改](https://code.claude.com/docs/zh-CN/interactive-mode.md#review-changes-with-%2Fdiff) |
 | `/doctor [prompt-audit [path]]` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 运行设置检查，诊断安装、设置、扩展和 `CLAUDE.md` 方面的问题，并提出修复建议，Claude 会在您确认后应用这些修复。有关检查涵盖的内容，或要改用 `prompt-audit` 审计您的指令，请参阅[使用 `/doctor` 检查您的设置](https://code.claude.com/docs/zh-CN/skills#check-your-setup-with-/doctor)。`prompt-audit` 子命令需要 Claude Code v2.1.283 或更高版本。别名：`/checkup` |
@@ -165,6 +165,7 @@ Commands 从会话内部控制 Claude Code。它们提供了一种快速方式�
 | `/stickers` | 查看 Claude Code 贴纸的可用情况 |
 | `/stop` | 停止您已附加到的[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)，或您以[窥视回复](https://code.claude.com/docs/zh-CN/agent-view.md#peek-and-reply)方式发送此命令的目标会话；会话记录和任何 worktree 都会保留。要分离而不停止，请使用 `/exit` 或按 `←` |
 | `/subtask <task>` | 生成一个[分叉子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)：一个继承完整对话的后台子代理，在您继续工作的同时处理该任务。完成后，其结果会返回到此对话。要改为将对话复制到单独的后台会话中，请使用 `/fork`。当[关闭 Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md#turn-off-agent-view)时，`/subtask` 不可用，`/fork` 会改为生成分叉子代理 |
+| `/tags [tag=value ...\|clear]` | 在某些 Enterprise 组织中，从管理员设置的标签中为此会话的用量选择最多五个。单独运行 `/tags` 可从列表中选择。在 VS Code 的聊天面板中，重新加载窗口后需再次选择标签。需要 Claude Code v2.1.345 或更高版本、claude.ai 登录、[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，以及管理员已为 **Chats and sessions** 开启的、具有预定义值的标签。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中不可用 |
 | `/tasks` | 查看和管理当前会话中的后台工作，包括已完成的子代理。也可作为 `/bashes` 使用 |
 | `/team-onboarding` | 根据您的 Claude Code 使用历史生成团队入门指南。Claude 会分析您过去 30 天的会话、命令和 MCP 服务器使用情况，并生成一份 markdown 指南，队友可以将其作为第一条消息粘贴以快速完成设置。对于 Team 和 Enterprise 套餐的 claude.ai 订阅者，还会返回一个分享链接，队友可以直接在 Claude Code 中打开 |
 | `/teleport` | 将[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#from-cloud-to-terminal)拉取到此终端。打开选择器，然后加载对话。也可作为 `/tp` 使用。需要 claude.ai 订阅 |
@@ -196,7 +197,7 @@ Claude Code 在你输入时过滤 `/` 菜单。下面的每个要点涵盖了你
 
 ## MCP 提示词
 
-MCP 服务器可以公开显示为命令的提示。有关详细信息，请参阅 [MCP prompts](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)。
+MCP 服务器可以公开显示为命令的提示。有关详细信息，请参阅 [MCP 提示词](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)。
 
 ## 另请参阅
 

@@ -220,7 +220,7 @@ Claude Code 在启动时下载存档。要加载多个，重复该标志或在�
 
 仅将该标志指向您控制或信任的存档。
 
-如果 Claude Code 无法获取存档或存档无效，它会在没有插件的情况下启动，并记录一个插件加载错误，您可以在 `/plugin` 管理器的**错误**选项卡中查看。
+如果 Claude Code 无法获取存档或存档无效，它会在没有插件的情况下启动，并记录一个插件加载错误，您可以在 `/plugin` 管理器的 **Errors** 选项卡中查看。
 
 #### 从环境变量加载插件
 
@@ -261,8 +261,8 @@ claude plugin init my-tool
 当对插件的更改没有显示时，按顺序完成这些检查。每一个都告诉您 Claude Code 对插件做了什么：
 
 1. 在您的 shell 中，运行 `claude plugin validate <path>`。它检查清单和每个技能、代理和命令文件的 frontmatter，并在 `Validation passed` 时退出 `0`。添加 `--strict` 也会在警告时失败。退出代码和目录处理在[插件命令参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-validate)上。
-2. 在运行的会话中，运行 `/reload-plugins` 以应用您在磁盘上所做的编辑。它打印一个 `Reloaded:` 行，其中包含计数。然后通过键入其 `/plugin-name:skill` 命令或在 `/plugin` **已安装**选项卡中找到插件来确认技能已加载。
-3. 在同一会话中，运行 `/plugin`。**已安装**选项卡列出您的插件，在插件的详细信息中，Claude Code 找到的组件。**错误**选项卡列出了什么未能加载以及原因，例如清单中不存在的路径。
+2. 在运行的会话中，运行 `/reload-plugins` 以应用您在磁盘上所做的编辑。它打印一个 `Reloaded:` 行，其中包含计数。然后通过键入其 `/plugin-name:skill` 命令或在 `/plugin` **Installed** 选项卡中找到插件来确认技能已加载。
+3. 在同一会话中，运行 `/plugin`。**Installed** 选项卡列出您的插件，并在插件的详细信息中列出 Claude Code 找到的组件。**Errors** 选项卡列出了什么未能加载以及原因，例如清单中指定的路径不存在。
 4. 回到您的 shell，运行 `claude plugin list`。它在各自的部分中打印仅会话和技能目录插件，带有 `Status: ✔ loaded` 或加载错误。要包括您正在开发的插件，请在 `plugin list` 之前使用其路径传递 `--plugin-dir`。
 5. 如果您的插件位于 skills 目录中，而 `claude plugin list` 没有打印它，且该处和 `/plugin` 中都没有错误，请参阅[被托管设置阻止的 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)。
 
@@ -274,7 +274,7 @@ claude plugin init my-tool
 
 ### 找不到组件路径
 
-`/plugin` 的**错误**选项卡显示 `<component> path not found: <path>`，例如 `commands path not found`。清单中的组件路径（例如 `commands`、`skills`、`agents` 或 `hooks`）指向不存在的内容。修复路径或创建目录，然后在会话中运行 `/reload-plugins`。请参阅[`commands path not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#commands-path-not-found)。
+`/plugin` 的 **Errors** 选项卡显示 `<component> path not found: <path>`，例如 `commands path not found`。清单中的组件路径（例如 `commands`、`skills`、`agents` 或 `hooks`）指向不存在的内容。修复路径或创建目录，然后在会话中运行 `/reload-plugins`。请参阅[`commands path not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#commands-path-not-found)。
 
 ### `--plugin-dir` 在市场根目录不加载 `plugins/` 下的插件
 
@@ -375,7 +375,7 @@ claude --plugin-dir ./my-plugin
 
 如果缺少什么，请完成[测试和调试](#test-and-debug)。
 
-虽然原始文件仍在 `.claude/` 下，但它们与插件的副本一起保持加载：
+只要原始文件仍在 `.claude/` 下，它们就会与插件的副本一起保持加载：
 
 * **Skill 和 Agent**：插件的 skill 和 Agent 带有 `my-plugin:` 前缀。`/deploy` 和 `/my-plugin:deploy` 都有效，Claude 将 `reviewer` 和 `my-plugin:reviewer` 视为两个子代理。
 * **Hooks**：hooks 没有前缀，因此同时在您的设置文件和 `hooks/hooks.json` 中的 hook 在其事件每次触发时运行两次。

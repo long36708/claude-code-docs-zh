@@ -50,7 +50,7 @@ agent:
 
 只有 **Default** 可用时，每个会话都在其中运行。当您有多个环境时，会话会按界面选择一个：
 
-* 在网页、Desktop 应用和移动应用上，会话使用[选择器](#configure-your-environment)中显示的环境。当您尚未选择时，所有者设置的[组织默认值](#organization-shared-environments)会填入选择。线程在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#project-settings-reference)中使用项目设置中设置的环境。
+* 在 Desktop 应用、移动应用和 claude.ai/code 上，您自己启动的会话使用[选择器](#configure-your-environment)中显示的环境。当您尚未选择时，所有者设置的[组织默认值](#organization-shared-environments)会填入选择。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#project-settings-reference)中的线程则改用项目设置中设置的环境。
 * 从 CLI，Claude Code 使用您的 [`/remote-env` 选择](#select-an-environment-from-the-cli)，或在您的列表中有一个 Anthropic 托管环境时回退到该环境，否则回退到您列表中第一个不是桥接环境的环境。桥接环境是 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 注册的条目，用于代表您自己的机器而不是云环境。对于[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，在[分派会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop)时使用其 `ccpool_` ID 传递 `--environment <environment-id>` 会覆盖该调用的 `/remote-env` 选择和回退。Claude Code 拒绝传递给该标志的 Anthropic 托管 `env_` ID，因此请使用 `/remote-env` 来定位这些。该标志需要 Claude Code v2.1.224 或更高版本。
 
 当默认环境不够用时，请配置环境：当 Claude 需要访问[默认允许列表](#default-allowed-domains)之外的域、需要为其会话设置环境变量，或需要在开始工作前安装依赖项时。
@@ -152,12 +152,14 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 当请求的主机与您在某个机密上列出的主机匹配时，Agent 代理会将该机密附加到请求中。即使环境的[网络访问级别](#access-levels)原本不允许访问这些主机，会话也可以访问它们，但[永远不会获得机密的主机](#requests-that-never-get-the-credential)除外。机密适用于该环境的会话，无论由谁启动。
 
+应用[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)后，所有者必须先允许该主机。
+
 #### 永远不会获得机密的请求
 
 Agent 代理永远不会将您添加的机密附加到以下请求：
 
 * **GitHub**：[GitHub 代理](#github-proxy)会代为对发往 GitHub 的请求进行身份验证，因此您无需为其设置网络机密
-* **Anthropic API 和公共包注册表**：`api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io` 和 `proxy.golang.org`
+* **Anthropic API 和公共包注册表**：`api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io` 和 `proxy.golang.org`。如果您的程序使用 Console API 密钥调用 Claude API，请参阅[修复被阻止的 Claude API 调用](#call-the-claude-api)
 * **设置脚本请求**：Claude Code 在启动时才连接到 Agent 代理，此时[设置脚本](#setup-scripts)已经运行完毕
 * **Claude Code 的遥测导出**：Claude Code 自行发送其[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)，而不是通过它运行的命令发送，该请求不会经过 Agent 代理
 
@@ -229,7 +231,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 ## 网络访问
 
-每个环境都设置一个网络访问级别，控制其会话可以进行的出站连接。新环境默认为 **Limited** 并勾选 **Allow package managers**，因此其会话可以访问包注册表和其他[允许列表中的域](#default-allowed-domains)。
+每个环境都设置一个网络访问级别，控制其会话可以进行的出站连接。新环境默认为 **Limited** 并勾选 **Allow package managers**，因此其会话可以访问包注册表和其他[允许列表中的域](#default-allowed-domains)。如果您的组织已应用统一 HIPAA 配置，请先阅读[统一 HIPAA 配置下的网络访问](#network-access-with-the-unified-hipaa-configuration)。
 
 要更改环境的网络访问，[打开它进行编辑](#configure-your-environment)并在对话框中使用 **Network access** 选择器。[共享环境](#organization-shared-environments)在那里以只读方式打开，因此 Owner 改为从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面更改其网络访问。打开选择器的控件出现在[Default 环境](#the-default-environment)下列出的应用使用入口上，以及[云端定时任务编辑器](https://code.claude.com/docs/zh-CN/routines.md#environments-and-network-access)中。
 
@@ -256,7 +258,9 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 * GitHub，通过其[单独的代理](#github-proxy)
 * 您在自己的环境中启用的 [MCP 连接器](#network-access)，通过 Anthropic 的服务器
 * 您在环境的[网络密钥](#add-network-secrets)上列出的主机，除了[永远不会获得该密钥的主机](#requests-that-never-get-the-credential)
+  * 在应用了[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)的情况下，Owner 必须先允许该主机
 * Anthropic API，用于 Claude Code 自己的请求，即使在 **None** 下也是如此，如[安全性和隔离](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#security-and-isolation)下所述
+* Anthropic API，用于您的代码发出的调用，[被阻止的调用](#call-the-claude-api)除外
 
 保存为 **Trusted** 或 **Custom** 的环境仍可访问相同的主机，并按以下方式打开：
 
@@ -264,6 +268,8 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 * **保存为 Custom**：以 **Limited** 打开，其 **Allowed domains** 列表和 **Allow package managers** 保持您的设置；如果列表包含单独的 `*`，则以 **Full** 打开
 
 ### 允许特定域
+
+如果已应用统一 HIPAA 配置，请改为按照[统一 HIPAA 配置下的网络访问](#network-access-with-the-unified-hipaa-configuration)操作。
 
 要允许不在[默认允许列表](#default-allowed-domains)中的域，请在环境的 **Network access** 选择器中选择 **Limited**，然后在 **Allowed domains** 字段中每行列出一个域。前导 `*.` 匹配每个子域。此示例允许内部项目可能需要的三个主机。
 
@@ -280,7 +286,77 @@ registry.example.com
 * **此环境中的会话打开另一个组织的公开 Artifact**：Claude Code 直接从主机获取这些 Artifact，因此将其添加到此列表。
 * **您正在配置本地 CLI 或自托管运行器**：在该允许列表中保留主机。请参阅[网络访问要求](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)和自托管[网络要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#network-requirements)。
 
-每个环境都有自己的允许域列表；没有组织级别的允许列表可供管理员推送到每个成员的环境。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)也不会将域添加到环境的网络允许列表。要为团队提供一个标准列表，Owner 可以创建一个具有 **Limited** 网络访问和该列表的[组织共享环境](#organization-shared-environments)。要阻止成员使用自己的列表，Owner 可以[关闭个人环境](#turn-off-personal-environments)。
+在[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)之外，每个环境都有自己的允许域列表；没有组织级别的允许列表可供管理员推送到每个成员的环境。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)也不会将域添加到环境的网络允许列表。要为团队提供一个标准列表，Owner 可以创建一个具有 **Limited** 网络访问和该列表的[组织共享环境](#organization-shared-environments)。
+
+要阻止成员使用自己的列表，Owner 可以[关闭个人环境](#turn-off-personal-environments)。
+
+### 统一 HIPAA 配置下的网络访问
+
+如果您的组织已应用[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)，并且云端会话[无法访问某个域](https://code.claude.com/docs/zh-CN/errors.md#host-not-allowed-in-a-cloud-session)（例如包注册表），请让 Owner 允许该域。将该域、您的会话运行所在的环境以及下文中与之对应的操作步骤发送给 Owner。
+
+要检查是否已应用该配置，请打开 **Default** 或其他个人环境的[环境对话框](#configure-your-environment)并选择 **Network access**。如果对话框显示 "Your organization's policy sets which domains cloud sessions can reach."，则表示已应用。
+
+#### 为个人环境允许域
+
+在应用了统一 HIPAA 配置的情况下，对于 **Default** 以及成员的其他个人环境中的会话，由 Owner 完成前两个步骤，由开发者完成第三个步骤：
+
+**1. 启用网络出站**
+
+前往 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities)，打开 **Allow network egress** 开关，如果出现提示则接受。聊天和 Cowork 中的代码执行也可以访问您在其下允许的域。
+
+开关一打开，之前保存的值就会重新生效，因此请立即检查下一步中的各行，并更改任何您不再需要的值。
+
+**2. 允许域**
+
+设置 **Allow network egress** 开关下方出现的各行：
+
+* **Domain allowlist**：选择 **Package managers only** 以允许 npm、Yarn、PyPI 和 crates.io 注册表以及其他一些主机，例如 Ubuntu 的软件包归档和 `raw.githubusercontent.com`。会话不会获得完整的[默认允许列表](#default-allowed-domains)。选择 **None** 则仅允许 **Additional allowed domains** 下列出的主机。
+* **Additional allowed domains**：按确切名称添加其他每个主机，例如 `registry.example.com`。云端会话会跳过通配符条目（例如 `*.example.com`）和内部名称（例如以 `.internal` 或 `.local` 结尾的名称）。
+
+当 **Domain allowlist** 设置为 **All domains** 时，云端会话无法访问您在此处允许的任何域，因此请选择 **Package managers only** 或 **None**。更改后如果出现提示，请接受。
+
+**3. 选择 Limited 并启动新会话**
+
+在您的环境对话框中，在 **Network access** 选择器中选择 **Limited**，该选择器保持可用。然后保存并启动新会话。**Full** 无法保存，并且 Owner 仍需先允许[网络密钥](#add-network-secrets)的主机，会话才能访问该主机。
+
+#### 在共享环境中允许域
+
+[共享环境](#organization-shared-environments)中的会话不会获得为个人环境允许的域。在应用了统一 HIPAA 配置的情况下，要为某个共享环境中的会话允许域，Owner 需按以下步骤操作：
+
+**1. 在共享环境中选择 Limited**
+
+前往[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面，打开该环境进行编辑。在 **Network access** 下选择 **Limited**。保持 **Organization settings > Capabilities** 中的 **Allow network egress** 不变。
+
+**2. 允许域**
+
+使用 **Limited** 下方出现的任一字段或两个字段：
+
+* **Allow package managers**：勾选此项以允许 npm、Yarn、PyPI 和 crates.io 注册表以及其他一些主机，例如 Ubuntu 的软件包归档和 `raw.githubusercontent.com`。会话不会获得完整的[默认允许列表](#default-allowed-domains)。
+* **Allowed domains**：按确切名称添加其他每个主机。
+
+**3. 保存环境**
+
+保存环境，如果出现提示则接受。即使所有内容都已设置好，也请仍然保存，因为在 Owner 于已应用统一 HIPAA 配置的情况下保存该环境之前，会话不会获得其任何域。
+
+Owner 保存后，开发者在该共享环境中启动新会话。
+
+### 修复被阻止的 Claude API 调用
+
+自 2026 年 12 月 14 日起，在[网络访问](#access-levels)为 **None** 或 **Limited** 的 Anthropic 托管会话中，您的代码使用另一个组织的凭据发出的某些 Claude API 调用会失败。您的 Claude Console API 密钥属于另一个组织的凭据，因为会话在您的 claude.ai 组织中运行。被阻止的调用包括 Messages、Files 和 [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) 请求，以及[定时任务触发器](https://code.claude.com/docs/zh-CN/routines.md#trigger-a-scheduled-task)。
+
+使用 API 密钥时，大多数被阻止的调用会返回 HTTP 403 以及以下消息：
+
+```text theme={null}
+Access restricted by network policy. Contact IT Administrator.
+```
+
+文件上传和下载会返回 HTTP 404。某些 Managed Agents 错误以 `Requests sent from a sandbox with restricted network access` 或 `The organization that sent this request is not allowed from this sandbox` 开头。
+
+要继续使用 Console API 密钥，请在您的机器上、CI 中或您的服务器上运行程序。然后从以下位置移除该密钥，使会话不再使用它：
+
+* 环境的[变量](#set-environment-variables)和[设置脚本](#setup-scripts)。对于[共享环境](#organization-shared-environments)，请联系 Owner。
+* 您的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)的提示词
+* 会话使用的 `.env` 文件和仓库
 
 ### GitHub 代理
 
@@ -455,7 +531,7 @@ VM 可能会停止需要明显更多内存的任务，例如大型构建作业�
 
 * **Claude 运行的命令**：云环境不设置自己的命令超时时间，因此 Bash 工具的默认值适用。Claude 默认为前台命令等待 2 分钟，最多可以要求 10 分钟。
 
-  当命令达到其[超时](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)时，Claude Code 可以[将其移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)。以这种方式移动的命令可以继续运行，直到 Claude Code 在其[后台时间限制](https://code.claude.com/docs/zh-CN/tools-reference.md#time-limit-for-background-commands)处停止它。将 `BASH_DEFAULT_TIMEOUT_MS` 设置为 `1800000` 毫秒以上会延长该限制以及前台默认值。
+  当命令达到其[超时](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)时，Claude Code 可以[将其移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)。以这种方式移动的命令可以继续运行，直到 Claude Code 在其[后台时间限制](https://code.claude.com/docs/zh-CN/tools-reference.md#time-limit-for-background-commands)处停止它。将 `BASH_DEFAULT_TIMEOUT_MS` 设置为大于 `1800000` 毫秒的值会延长该限制以及前台默认值。
 * **SessionStart hook**：Claude Code 在 600 秒后取消 `command` hook，除非您在 hook 条目上设置 [`timeout`](https://code.claude.com/docs/zh-CN/hooks#common-fields)（以秒为单位）。Claude Code 不会对您使用 [`async: true`](https://code.claude.com/docs/zh-CN/hooks#run-hooks-in-the-background) 运行的 hook 强制执行超时。
 * **设置脚本**：花费超过大约五分钟的脚本不会被缓存。[脚本要求](#script-requirements)涵盖如何保持在该时间以下。
 * **空闲会话**：在几分钟没有活动后，会话的 VM 会暂停并保存其文件，暂停的 VM 之后可能会被回收。[设置环境变量](#set-environment-variables)描述会话在每种情况下会获取什么，[环境已过期](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)涵盖如何重新打开 VM 被回收的会话。如果您的组织[关闭了个人环境](#turn-off-personal-environments)，个人环境中暂停的 VM 将无法重新启动。
@@ -515,7 +591,7 @@ apt update && apt install -y shellcheck
 | **它们何时运行** | 在 Claude Code 启动之前，当存在[缓存环境](#environment-caching)时跳过 | 在 Claude Code 启动后，在每个会话（包括已恢复的会话）上 |
 | **它们在哪里运行** | 仅限云会话 | 本地和云会话 |
 
-如果您在用户级 `~/.claude/settings.json` 中有 SessionStart hooks，不要期望它们在云端生效。用户级设置保留在您的机器上。其他 hooks 运行的位置取决于会话运行的位置：
+如果您在用户级 `~/.claude/settings.json` 中有 SessionStart hooks，不要期望它们在云端生效。用户级设置保留在您的机器上。哪些其他 hooks 会运行取决于会话运行的位置：
 
 * **Anthropic 托管环境**：Claude Code 运行来自您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 hook，并且在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)线程之外，还运行来自仓库的 hook。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话不会接收服务器管理的设置，因此来自服务器管理的设置的 hook 不会在那里运行。
 * **[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval)**：Claude Code 还运行运行程序主机的 `~/.claude/` 中的运行程序操作员播种的 hooks，以及运行程序镜像的托管设置文件中的 hooks，当该文件是 [Claude Code 应用的托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)之一时。
@@ -593,6 +669,8 @@ SessionStart hooks 在云端的行为与本地相同，但有以下注意事项�
 要自定义基础镜像，请使用设置脚本在[提供的镜像](#installed-tools)上安装您需要的内容，或使用 `docker compose` 将您自己的镜像作为 Claude 旁边的容器运行。目前不支持完全替换基础镜像。
 
 ## 默认允许的域
+
+如果您的组织已应用统一 HIPAA 配置，请参阅[统一 HIPAA 配置下的网络访问](#network-access-with-the-unified-hipaa-configuration)，了解会话可以访问的域。
 
 在 **Limited** 网络访问下勾选 **Allow package managers** 时（新环境中默认即为此状态），会话可以访问以下域。标记为 `*` 的域表示通配符子域匹配，因此 `*.gcr.io` 允许 `gcr.io` 的任何子域。
 

@@ -79,7 +79,7 @@ their codebase. Spawn three teammates to explore this from different angles:
 one on UX, one on technical architecture, one playing devil's advocate.
 ```
 
-从那里，Claude 会填充一个 [共享任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)，在 [具有 Task 工具的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 中为每个角度生成队友，让他们探索问题，并在完成时综合发现。
+从那里，Claude 会在 [具有 Task 工具的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 中填充一个 [共享任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)，为每个角度生成队友，让他们探索问题，并在完成时综合发现。
 
 Claude 有时可能会使用 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 而不是创建一个 team。Subagents 在 agent 面板中与队友显示在同一位置，因此仅凭面板无法确认是否形成了 team。如果 Claude 生成了 subagents，请再次询问并明确请求一个 agent team。
 
@@ -109,6 +109,8 @@ Agent team 支持两种显示模式：
 > [!NOTE]
 >
 > `tmux` 在某些操作系统上存在已知限制，传统上在 macOS 上效果最佳。建议在 iTerm2 中使用 `tmux -CC` 作为进入 `tmux` 的方式。
+>
+> 如果您使用分屏窗格并通过 [`/tags`](https://code.claude.com/docs/zh-CN/commands) 设置用量标签，请使用 tmux，包括在 iTerm2 中使用 `tmux -CC`。在不使用 tmux 的 iTerm2 窗格中，队友产生的用量不会被添加标签。
 
 在 agent team 已[启用](#enable-agent-teams)的情况下，按照以下步骤为每个队友分配独立的窗格：
 

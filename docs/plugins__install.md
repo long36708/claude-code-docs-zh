@@ -199,7 +199,7 @@ claude plugin install formatter@your-org --scope project
 
 ## 添加市场
 
-当您想要的插件不在 Anthropic 官方市场中时，您只需要本节，例如同事发布的插件或来自 Anthropic 社区市场的插件。
+当您想要的插件不在 Anthropic 官方市场中时，您才需要本节，例如同事发布的插件。
 
 市场是插件的目录，Claude Code 必须了解市场才能从中安装。您添加一次市场。之后，其插件出现在 **Discover** 选项卡上，并使用 `/plugin install <plugin>@<marketplace>` 在会话中或 `claude plugin install <plugin>@<marketplace>` 在 shell 中安装，其中 `<marketplace>` 是市场注册的名称。要在一个步骤中同时执行两者，请参阅 [用一条命令添加市场并安装](#add-a-marketplace-and-install-in-one-command)。
 
@@ -436,7 +436,7 @@ claude plugin uninstall formatter@your-org --scope project
 
 ## 后续步骤
 
-* [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)：官方市场和社区市场的区别以及在哪里浏览每个市场
+* [Anthropic 的市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)：在哪里浏览官方市场的插件
 * [插件加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md)：为什么插件加载、未加载或在更新后未更改
 * [插件安全和信任](https://code.claude.com/docs/zh-CN/plugins/security.md)：在从您不认识的市场安装插件前要查看的内容
 * [排查插件问题](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)：安装和市场错误消息及其修复

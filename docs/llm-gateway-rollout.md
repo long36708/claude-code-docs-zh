@@ -40,7 +40,7 @@ agent:
 * **流式传输响应**：按到达时传递服务器发送的事件，包括保活 ping，而不是缓冲整个响应；[流式传输](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#streaming)涵盖了缓冲或剥离 ping 会破坏什么
 * **路由 Claude 模型名称**：将开发者使用的每个名称映射到上游模型。Claude Code 在每个请求中发送模型名称，例如 `claude-sonnet-4-6`；在大多数网关产品中，映射是网关自己配置中的模型列表或路由表
 * **转发标头和正文不变**：在两个方向上传递 `anthropic-beta`、`anthropic-version` 和请求正文；[功能传递表](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)将每个映射到没有它就会中断的功能
-* **返回未修改的上游错误**：Claude Code 的自动恢复与错误措辞匹配，因此在网关自己的信封中包装错误会破坏它，除非信封的消息包含 [Claude apps 网关为云提供商的错误措辞替换](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages)的 `capability_rejected:` 令牌之一
+* **返回未修改的上游错误**：Claude Code 的自动恢复与错误措辞匹配，因此在网关自己的信封中包装错误会破坏它，除非信封的消息包含 [Claude apps 网关用来替换云提供商错误措辞](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages)的 `capability_rejected:` 令牌之一
 * **豁免路径免受请求正文 WAF 检查**：Claude Code 提示包含源代码和 XML 样式标签，与跨站脚本正文规则匹配；网关前面的 WAF 在真实会话中返回 `403`，而短测试请求通过
 
 可选地，提供 `GET /v1/models` 以便 Claude Code 可以使用[模型发现](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#model-discovery)从您的网关填充模型选择器。
@@ -99,7 +99,9 @@ agent:
 
 ### 颁发开发者凭证
 
-每个开发者需要自己的网关密钥来进行身份验证。按照您的产品的凭证管理文档在网关处为每个开发者创建凭证。
+如果开发者将[使用其公司账户登录](#set-up-sign-in-with-company-accounts)，请颁发一个密钥用于测试网关。
+
+否则，每个开发者需要自己的网关密钥来进行身份验证。按照您的产品的凭据管理文档在网关处为每个开发者创建凭据。
 
 使用与[确认网关路由您的模型](#confirm-the-gateway-routes-your-models)相同的请求确认新颁发的密钥对网关有效，将 `<gateway-key>` 替换为新的 `<developer-key>`：
 
@@ -168,14 +170,15 @@ claude -p "Reply with one word: connected"
 | 变量或设置 | 它的作用 | 包括时间 |
 | :- | :- | :- |
 | `ANTHROPIC_BASE_URL` | 将 Claude Code 的 API 请求发送到网关而不是 `api.anthropic.com` | 总是 |
-| `apiKeyHelper`，或 `ANTHROPIC_AUTH_TOKEN` 或 `ANTHROPIC_API_KEY` 中的凭证 | 对网关的每个请求进行身份验证。助手运行命令来获取密钥；变量保存静态密钥，分别作为 `Authorization: Bearer` 和 `x-api-key` 发送 | 总是；三个中的一个 |
+| `apiKeyHelper`，或 `ANTHROPIC_AUTH_TOKEN` 或 `ANTHROPIC_API_KEY` 中的凭据 | 对网关的每个请求进行身份验证。助手运行命令来获取密钥；变量保存静态密钥，分别作为 `Authorization: Bearer` 和 `x-api-key` 发送 | 三个中的一个，除非开发者使用其公司账户登录 |
+| [`inferenceIdpOidc`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc) | 让开发者[使用其公司账户登录](#set-up-sign-in-with-company-accounts)。需要 Claude Code v2.1.347 或更高版本 | 您通过托管设置分发，并且您的网关接受来自您的身份提供商的令牌 |
 | `ANTHROPIC_CUSTOM_HEADERS` | 向每个 API 请求添加额外的 HTTP 标头 | 您的网关在每个请求上需要租户或路由标头 |
 | `CLAUDE_CODE_GATEWAY_HINT_HEADERS` | 发送[网关提示标头](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#gateway-hint-headers)，它们为网关处的路由和调度决策对每个请求进行分类。需要 Claude Code v2.1.273 或更高版本 | 您的网关读取提示标头 |
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | 在启动时查询网关的 `/v1/models` 并将返回的名称添加到 `/model` 选择器 | 您的网关提供 `/v1/models` 并且您希望开发者的选择器从中填充 |
 | `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` | 停止 Claude Code 发送预发布功能标头和正文字段。[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)涵盖了确切的范围 | 您的网关转发到拒绝 beta 字段的 Amazon Bedrock 或 Google Cloud 的 Agent Platform 上游。请参阅[网关要求](#gateway-requirements) |
 | `CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS` 或 `CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK` | 当其可用性检查（直接调用 `api.anthropic.com` 而不是遵循 `ANTHROPIC_BASE_URL`）失败、被拦截或因缺少 Anthropic 凭证而被跳过时，恢复[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) | 您的组织使用快速模式，开发者仅使用 `ANTHROPIC_AUTH_TOKEN` 进行身份验证，在 `ANTHROPIC_API_KEY` 中使用网关颁发的密钥或来自 `apiKeyHelper`，或您的网络阻止或拦截对 `api.anthropic.com` 的直接请求；[在代理和 LLM 网关后面使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways)涵盖了哪两个变量中的哪一个与您的配置匹配 |
 | `ANTHROPIC_MODEL` 或 [`ANTHROPIC_DEFAULT_HAIKU_MODEL`](https://code.claude.com/docs/zh-CN/model-config) | 设置 Claude Code 为主会话和后台流量请求的模型名称 | 您的网关路由与 Claude Code 默认值不匹配的模型名称，或您将[后台功能](https://code.claude.com/docs/zh-CN/model-config.md#environment-variables)路由到不同的模型。既要路由覆盖名称，也要路由未设置覆盖时 Claude Code 请求的内置模型 ID，因为某些后台子调用无论覆盖如何都会请求内置 ID |
-| `ANTHROPIC_BEDROCK_BASE_URL`、`ANTHROPIC_VERTEX_BASE_URL`、`ANTHROPIC_FOUNDRY_BASE_URL` 或 `ANTHROPIC_AWS_BASE_URL` 以及[该提供商的变量](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#route-to-a-cloud-provider-through-a-gateway) | 通过提供商特定的基础 URL 将 Claude Code 指向网关。Amazon Bedrock 和 Google Cloud 的 Agent Platform 也切换到这些提供商的原生请求格式 | 您的网关前置 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 AWS 上的 Claude 平台；请参阅 [API 格式](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#api-formats) |
+| `ANTHROPIC_BEDROCK_BASE_URL`、`ANTHROPIC_VERTEX_BASE_URL`、`ANTHROPIC_FOUNDRY_BASE_URL` 或 `ANTHROPIC_AWS_BASE_URL` 以及[该提供商的变量](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#route-to-a-cloud-provider-through-a-gateway) | 通过提供商特定的基础 URL 将 Claude Code 指向网关。Amazon Bedrock 和 Google Cloud 的 Agent Platform 也切换到这些提供商的原生请求格式 | 您的网关前置 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS；请参阅 [API 格式](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#api-formats) |
 
 #### 通过托管设置分发
 
@@ -202,6 +205,71 @@ claude -p "Reply with one word: connected"
 * CI 运行器需要在[运行器的环境](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#configure-each-surface)中设置 `ANTHROPIC_BASE_URL` 和凭证
 * 托管 Windows 机器上的 WSL 仅在 [`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 为 `true` 时读取 Windows 托管设置
 
+#### 设置使用公司账户登录
+
+如果开发者通过 `ANTHROPIC_BASE_URL` 访问您的网关，并且网关接受来自您的身份提供商的令牌，他们就可以使用公司账户登录网关，而无需网关密钥。这适用于 Microsoft Entra ID、Okta 以及其他不要求客户端密钥的 OpenID Connect 提供商。需要 Claude Code v2.1.347 或更高版本。
+
+要设置登录，请按以下步骤操作：
+
+**1. 在您的身份提供商中注册 Claude Code**
+
+将 Claude Code 注册为原生客户端或公共客户端，并复制客户端 ID。将该应用程序分配给可以使用您的网关的用户或组。在您[限制该应用程序](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users)之前，Microsoft Entra ID 允许您租户中的所有人登录。
+
+**2. 添加重定向地址**
+
+添加您的身份提供商在开发者登录后将其送回的地址：
+
+* **Microsoft Entra ID**：在 **Mobile and desktop applications** 下，添加 `http://127.0.0.1/gateway-sign-in/callback`。如果门户拒绝该地址，请在应用清单中将其添加为公共客户端的重定向 URI
+* **Okta，或其他要求确切端口的提供商**：选择一个端口，例如 `53180`，然后添加 `http://127.0.0.1:53180/gateway-sign-in/callback`
+
+**3. 让您的网关检查每个令牌**
+
+将您的网关配置为仅在令牌的受众（即 `aud` 声明）为您的客户端 ID 时才接受您的身份提供商的令牌。如果没有这项检查，网关也会接受您的身份提供商为其他应用程序颁发的令牌。
+
+**4. 编写登录设置**
+
+要将 Claude Code 指向您的网关和身份提供商，请设置网关的地址和 [`inferenceIdpOidc`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc)，如以下示例所示：
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.example.com"
+  },
+  "inferenceIdpOidc": {
+    "clientId": "YOUR_CLIENT_ID",
+    "issuer": "https://YOUR_ORG.okta.com",
+    "redirectPort": 53180
+  }
+}
+```
+
+对于 Microsoft Entra ID，请省略 `redirectPort`，并将 `issuer` 设置为 `https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0`。
+
+**5. 选择要发送的令牌**
+
+Claude Code 在 `Authorization: Bearer` 标头中向网关发送 ID 令牌。如果您的网关需要访问令牌，请将 [`bearerTokenType` 和 `scopes`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc) 添加到 `inferenceIdpOidc`，并让网关检查其自身的受众。
+
+**6. 部署登录设置**
+
+要启用登录，请在一个[托管设置文件或设备范围的 MDM 策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)中部署这些设置。以下情况决定选择哪一个：
+
+* **如果您已经有针对 Claude Code 的设备范围 MDM 策略**：将设置添加到其中，因为此时 Claude Code 仅从那里读取 `inferenceIdpOidc`
+* **如果您使用[策略助手](https://code.claude.com/docs/zh-CN/settings-reference.md#policyhelper)**：将设置添加到指定该助手的 MDM 策略或托管设置文件中
+
+**7. 告诉开发者如何登录**
+
+在每台计算机上，开发者按如下方式登录：
+
+* **终端**：运行 `claude`，如果登录屏幕没有自动打开，则运行 `/login`。按 Enter，然后在浏览器中打开的页面上登录
+* **VS Code**：发送一条消息。在打开的登录屏幕上，点击 **Cloud gateway**，然后点击 **Sign in**
+
+在以下机器上使用不同的设置：
+
+* **CI 运行器、[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments)以及其他无人可以登录的机器**：省略 `inferenceIdpOidc`。对于 CI 运行器，请设置一个[凭据](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#configure-each-surface)来代替它。
+* **Claude Code 版本早于 v2.1.347 的机器**：在更新之前，保留它们当前使用的凭据，例如 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper)。早期版本会忽略 `inferenceIdpOidc`。
+
+**检查点**：让一名开发者登录并运行 `/status`。`Gateway sign-in` 行会显示其账户。
+
 #### 网关后的 HIPAA 配置
 
 通过网关的会话不符合 HIPAA 配置的条件。[检查开发者如何登录和连接](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)列出了哪些登录和连接方式符合条件。
@@ -224,7 +292,12 @@ claude -p "Reply with one word: connected"
 
 [连接页面](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#configure-claude-code-yourself)指导开发者设置每一个。
 
-**检查点**：在开发者机器上，`claude` 启动会话而不显示登录屏幕，因为分发的凭证满足身份验证。然后运行 `/status` 并打开**状态**选项卡：`Anthropic base URL` 行显示网关地址，对于托管分发，`Setting sources` 行包括托管设置。登录屏幕或缺少 `Anthropic base URL` 行意味着配置没有到达机器。
+**检查点**：在开发者机器上，检查配置是否已到达：
+
+* `claude` 启动会话而不显示登录屏幕，因为分发的凭据满足身份验证。使用[公司登录](#set-up-sign-in-with-company-accounts)时，开发者会在首次运行设置期间或运行 `/login` 时看到 **Sign in to your organization's gateway** 屏幕
+* 在 `/status` 的 **Status** 选项卡上，基础 URL 行（例如 `Anthropic base URL`）显示网关地址。对于托管分发，`Setting sources` 行包括托管设置
+
+如果您看到公司登录屏幕以外的登录屏幕，或者没有基础 URL 行，则说明配置没有到达机器。
 
 ### 验证推出
 
@@ -255,11 +328,12 @@ claude -p "Reply with one word: connected"
 
 然后启动 `claude`，发送消息，并对照您看到的情况：
 
+* **Sign in to your organization's gateway** 屏幕，或 `You are not signed in to your organization's gateway`：使用您的[公司账户](#set-up-sign-in-with-company-accounts)登录。在该屏幕上按 Enter，或者如果您在会话中，则运行 `/login`
 * 登录屏幕，或 `Not logged in` 且网关日志中没有新内容，意味着凭据缺口。运行 `/status` 并打开 **Status** 选项卡：当 `Setting sources` 行不包括托管设置时，分发没有到达机器；当它包括时，开发者凭据没有被交付，因此设置 `ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper`
 * `Please run /login · API Error: 401`、`Not logged in` 或 `Invalid API key`，且网关日志中有 `401`：检查是谁返回了该 `401`。如果是网关返回的，请修复开发者密钥或其标头；如果它来自 `api.anthropic.com` 或您的提供商端点，请修复网关持有的提供商凭据
 * 当网关期望密钥在 `x-api-key` 标头中（设置为 `ANTHROPIC_API_KEY`）时，首次使用时出现针对该密钥的一次性批准提示是预期行为
 
-如果您的组织使用[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)，也在这里运行 `/fast`：可用性检查直接调用 `api.anthropic.com` 而不是遵循网关基础 URL，因此网关路由的会话可以报告快速模式不可用或禁用，即使推理有效。[在代理和 LLM 网关后面使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways)将每条消息映射到恢复它的变量，与[配置的其余部分](#distribute-the-configuration)一起分发。
+如果您的组织使用[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)，也在这里运行 `/fast`：可用性检查直接调用 `api.anthropic.com` 而不是遵循网关基础 URL，因此网关路由的会话可能报告快速模式不可用或禁用，即使推理有效。[在代理和 LLM 网关后面使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways)将每条消息映射到恢复快速模式的变量，该变量与[配置的其余部分](#distribute-the-configuration)一起分发。
 
 最后，检查网关的日志以查看您发送的消息：凭证标识开发者，[`x-claude-code-session-id` 标头](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#request-headers)按会话对请求进行分组。如果功能因[故障排除症状](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#troubleshoot-gateway-errors)而失败，网关正在剥离标头或重写错误；请参阅上面的[网关要求](#gateway-requirements)。
 

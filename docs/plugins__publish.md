@@ -16,7 +16,7 @@ agent:
 
 发布 Claude Code 插件意味着在市场中列出它，市场是一个 JSON 目录，列出插件及其获取位置，这样其他人可以按名称安装它并接收您的更新。您可以运行自己的市场或将您的插件提交到 Anthropic 的目录。要在不发布的情况下共享插件，请将插件的目录或其 `.zip` 发送给人们以供他们自己加载。
 
-本页面适用于已准备好共享的工作插件的作者。
+本页面适用于已准备好共享的可工作插件的作者。
 
 > [!NOTE]
 >
@@ -45,7 +45,7 @@ agent:
 
 **1. 选择永久名称**
 
-用户通过 `name@marketplace` 安装、启用和配置您的插件，因此重命名的插件对每个现有安装都是不同的插件。选择一个 kebab-case 名称，例如 `deploy-helper`，因为 `claude plugin validate` 会对其他形式发出警告，并将其视为永久的。在 `plugin.json` 中设置 `displayName` 以获取用户看到的标签。
+用户通过 `name@marketplace` 安装、启用和配置您的插件，因此重命名的插件对每个现有安装都是不同的插件。选择一个 kebab-case 名称，例如 `deploy-helper`，因为 `claude plugin validate` 会对其他形式发出警告。请将此名称视为永久的。在 `plugin.json` 中设置 `displayName` 以获取用户看到的标签。
 
 **2. 决定如何版本化**
 
@@ -82,7 +82,7 @@ agent:
 
 将 `.claude-plugin/marketplace.json` 添加到同一存储库是让人们按名称安装和使用命令更新的方式；请参阅[通过您自己的市场发布](#publish-through-your-own-marketplace)。
 
-### 使用您自己的工具发布插件
+### 随您自己的工具一起发布插件
 
 如果您维护 CLI 或 SDK，在市场中发布插件，并让您的安装程序或安装后消息运行或打印用户需要的两个命令：`claude plugin marketplace add <source>`，然后 `claude plugin install <name>@<marketplace>`。对于当某人使用您的工具时的会话内发现，请参阅[从您的 CLI 推荐您的插件](https://code.claude.com/docs/zh-CN/plugins/cli-hints.md)。
 
@@ -171,7 +171,7 @@ claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plug
 
 ### 发布新版本
 
-如果您通过您自己的市场发布，并且您的 `plugin.json` 设置了 `version`，请增加它并推送。运行 `claude plugin update` 或启用自动更新的用户然后接收新版本，如[向用户发布更新](#ship-updates-to-users)下所述。对于目录列表，请参阅[更新已发布的插件](https://claude.com/docs/plugins/submit#update-a-published-plugin)。
+如果您通过您自己的市场发布，并且您的 `plugin.json` 设置了 `version`，请增加它并推送。运行 `claude plugin update` 或启用自动更新的用户然后接收新版本，如[向用户发布更新](#ship-updates-to-users)下所述。对于在目录中列出的插件，请参阅[更新已发布的插件](https://claude.com/docs/plugins/submit#update-a-published-plugin)。
 
 ### 标记发布
 

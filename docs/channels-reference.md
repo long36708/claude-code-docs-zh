@@ -465,9 +465,9 @@ await mcp.notification({ ... })
 
 ## 中继权限提示
 
-当 Claude 调用需要批准的工具时，本地终端对话打开，会话等待。双向频道可以选择加入以在并行接收相同的提示，并将其中继到您的另一台设备。两者都保持活动：您可以在终端或手机上回答，Claude Code 应用先到达的任何答案并关闭另一个。
+当 Claude 调用需要批准的工具时，本地终端对话框打开，会话等待。双向频道可以选择加入以在并行接收相同的提示，并将其中继到您的另一台设备。两者都保持活动：您可以在终端或手机上回答，Claude Code 应用先到达的任何答案并关闭另一个。
 
-中继涵盖工具使用批准，如 `Bash`、`Write` 和 `Edit`。项目信任和 MCP 服务器同意对话不中继；这些仅在本地终端中出现。
+中继涵盖工具使用批准，如 `Bash`、`Write` 和 `Edit`。项目信任和 MCP 服务器同意对话框不中继；这些仅在本地终端中出现。
 
 Claude Code v2.1.234 及更高版本仅向其为会话注册为频道的服务器发送权限请求，因此中继位于与[会话选择加入和组织控制](https://code.claude.com/docs/zh-CN/channels.md#security)相同的后面。中继还要求您使用 `--channels` 或开发标志选择加入服务器，并要求服务器声明权限能力。
 
@@ -480,7 +480,7 @@ Claude Code v2.1.234 及更高版本仅向其为会话注册为频道的服务�
 3. 远程用户使用该 ID 回复是或否
 4. 您的入站处理程序将回复解析为判决，Claude Code 仅在 ID 匹配开放请求时应用它
 
-本地终端对话在所有这一切中保持打开。如果终端上的某人在远程判决到达之前回答，该答案将被应用，待处理的远程请求将被删除。
+本地终端对话框在所有这一切中保持打开。如果终端上的某人在远程判决到达之前回答，该答案将被应用，待处理的远程请求将被删除。
 
 ![序列图：Claude Code 向频道服务器发送 permission\_request 通知，服务器格式化并将提示发送到聊天应用，人类使用判决回复，服务器将该回复解析为权限通知回到 Claude Code](https://mintcdn.com/claude-code/9FG0ZKj9uKYiHmbi/images/channel-permission-relay.svg?fit=max\&auto=format\&n=9FG0ZKj9uKYiHmbi\&q=85\&s=97d57f128f0da55f105ab1e3a7e10240)
 
@@ -490,15 +490,15 @@ Claude Code v2.1.234 及更高版本仅向其为会话注册为频道的服务�
 
 | 字段 | 描述 |
 | - | - |
-| `request_id` | 从 `a`-`z` 中抽取的五个小写字母，不包括 `l`，因此在手机上输入时永远不会读作 `1` 或 `I`。将其包含在您的出站提示中，以便可以在回复中回显。Claude Code 仅接受携带其发出的 ID 的判决。本地终端对话不显示此 ID，因此您的出站处理程序是了解它的唯一方式。 |
+| `request_id` | 从 `a`-`z` 中抽取的五个小写字母，不包括 `l`，因此在手机上输入时永远不会读作 `1` 或 `I`。将其包含在您的出站提示中，以便可以在回复中回显。Claude Code 仅接受携带其发出的 ID 的判决。本地终端对话框不显示此 ID，因此您的出站处理程序是了解它的唯一方式。 |
 | `tool_name` | Claude 想要使用的工具的名称，例如 `Bash` 或 `Write`。 |
 | `description` | 此特定工具调用执行的操作的人类可读摘要，永远不是命令本身。对于 Bash 调用，这是 Claude 对命令的描述；当模型不给出描述时，该字段是常数 `Run shell command`，不包含任何命令详情。在有空间时呈现 `input_preview`。 |
 | `input_preview` | 工具的参数作为 JSON 形状的显示文本，以各顶级字段为键。对于 Bash，这是命令；对于 Write，是文件路径和内容。如果您只有一行消息的空间，请从您的提示中省略它。您的服务器决定显示什么。 |
 
 Claude Code v2.1.211 或更高版本的客户端在中继前以三种方式清理 `description` 和 `input_preview`：
 
-* Claude Code 中和方向覆盖字符、不可见字符以及引号和角括号外观。
-* Claude Code 将每次空白运行折叠为单个空格。
+* Claude Code 中和方向覆盖字符、不可见字符以及形似引号和尖括号的字符。
+* Claude Code 将每段连续空白折叠为单个空格。
 * Claude Code 中继文本最多 3,500 个代码点。对于更长的值，您会收到其开始和结束，围绕计数的 `⋯ N code points elided ⋯` 标记。长命令的结束仍然到达批准者。
 
 对于 `input_preview`，Claude Code 分别对参数的每个顶级字段应用 3,500 限制，并保持 JSON 自己的结构引号。v2.1.211 之前的客户端原始中继 `description` 并将 `input_preview` 切割为 200 个 UTF-16 单位，带有尾随省略号。
@@ -543,7 +543,7 @@ capabilities: {
 
 **2. 处理传入请求**
 
-在您的 `Server` 构造函数和 `mcp.connect()` 之间注册一个通知处理程序。当权限对话打开时，Claude Code 使用[四个请求字段](#permission-request-fields)调用它。您的处理程序为您的平台格式化提示，并包括使用 ID 回复的说明：
+在您的 `Server` 构造函数和 `mcp.connect()` 之间注册一个通知处理程序。当权限对话框打开时，Claude Code 使用[四个请求字段](#permission-request-fields)调用它。您的处理程序为您的平台格式化提示，并包括使用 ID 回复的说明：
 
 ```ts theme={null}
 import { z } from 'zod'
@@ -611,7 +611,7 @@ async function onInbound(message: PlatformMessage) {
 }
 ```
 
-如果远程回复没有任何效果，且本地终端对话保持打开，请检查以下原因：
+如果远程回复没有任何效果，且本地终端对话框保持打开，请检查以下原因：
 
 * **格式错误**：您的入站处理程序的正则表达式无法匹配，因此 `approve it` 或 `yes` 之类的文本（没有 ID）会作为正常消息落入 Claude。
 * **ID 错误**：您的服务器发出判决，但 Claude Code 找不到具有该 ID 的开放请求并静默删除它。
@@ -774,9 +774,9 @@ Bun.serve({
 claude --dangerously-load-development-channels server:webhook
 ```
 
-本演练测试权限对话本身，因此一旦会话打开，按 `Shift+Tab` 直到状态栏显示 `⏸ manual mode on`。在自动模式下，分类器会代替您决定 `reply` 调用，远程端不会打开对话来回答。
+本演练测试权限对话框本身，因此一旦会话打开，按 `Shift+Tab` 直到状态栏显示 `⏸ manual mode on`。在自动模式下，分类器会代替您决定 `reply` 调用，不会打开供远程端回答的对话框。
 
-在第二个中，流出站端，以便您可以看到 Claude 的回复和任何权限提示在它们触发时到达：
+在第二个中，流式读取出站端，以便您可以看到 Claude 的回复和任何权限提示在它们触发时到达：
 
 ```bash theme={null}
 curl -N localhost:8788/events
@@ -788,18 +788,18 @@ curl -N localhost:8788/events
 curl -d "list the files in this directory" -H "X-Sender: dev" localhost:8788
 ```
 
-列出文件是只读的，所以 Claude 在没有批准的情况下运行它。当 Claude 调用 `reply` 工具发送其答案回复时，权限对话打开。本地对话在您的 Claude Code 终端中打开，片刻后，`mcp__webhook__reply` 的提示出现在 `/events` 流中，包括五字母 ID。从远程端批准它：
+列出文件是只读的，所以 Claude 在没有批准的情况下运行它。当 Claude 调用 `reply` 工具发送其答案回复时，权限对话框打开。本地对话框在您的 Claude Code 终端中打开，片刻后，`mcp__webhook__reply` 的提示出现在 `/events` 流中，包括五字母 ID。从远程端批准它：
 
 ```bash theme={null}
 curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 ```
 
-本地对话关闭，`reply` 工具运行，Claude 的回复在流中着陆。
+本地对话框关闭，`reply` 工具运行，Claude 的回复在流中着陆。
 
 此文件中的三个频道特定部分：
 
 * **`Server` 构造函数中的能力**：`claude/channel` 注册通知侦听器，`claude/channel/permission` 选择加入权限中继，`tools` 让 Claude 发现回复工具。
-* **出站路径**：`reply` 工具处理程序是 Claude 为会话响应调用的；`PermissionRequestSchema` 通知处理程序是当权限对话打开时 Claude Code 调用的。两者都调用 `send()` 通过 `/events` 广播，但它们由系统的不同部分触发。
+* **出站路径**：`reply` 工具处理程序是 Claude 为会话响应调用的；`PermissionRequestSchema` 通知处理程序是当权限对话框打开时 Claude Code 调用的。两者都调用 `send()` 通过 `/events` 广播，但它们由系统的不同部分触发。
 * **HTTP 处理程序**：`GET /events` 保持 SSE 流打开，以便 curl 可以实时观看出站；`POST` 是入站，根据 `X-Sender` 标头进行门控。`yes <id>` 或 `no <id>` 主体作为判决通知进入 Claude Code，永远不会到达 Claude；其他任何东西都作为频道事件转发给 Claude。
 
 ## 打包为插件

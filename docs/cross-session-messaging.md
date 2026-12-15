@@ -12,7 +12,7 @@ agent:
 
 # 消息传递到您的其他 Claude Code 会话
 
-> 让 Claude 列出并消息传递到您在此机器上的其他 Claude Code 会话，并到达您在其他机器或网络上的会话。
+> 让 Claude 列出并消息传递到您在此机器上的其他 Claude Code 会话，并到达您在其他机器或云端的会话。
 
 > [!NOTE]
 >
@@ -29,7 +29,7 @@ agent:
 * **移交发现**：当一个会话发现破坏性更改或做出决定时，Claude 为处理受影响区域的会话总结它，而不是您在那里重新解释。
 * **协调并行 worktrees**：当会话在单独的 [worktrees](https://code.claude.com/docs/zh-CN/worktrees.md) 中处理同一存储库时，Claude 可以告诉其他会话已合并的内容。
 * **获取长期运行工作的状态**：让迁移或测试运行报告回您正在观看的会话，或从那里自己询问。如果该会话在此机器上，Claude 还可以[在它下次空闲或退出时要求一条通知](#get-a-notice-when-another-session-goes-idle)。
-* **跨机器发送消息**：到达您在另一台机器或网络上的一个会话。
+* **跨机器发送消息**：到达您在另一台机器或云端的一个会话。
 
 ## 向另一个会话发送消息
 
@@ -101,7 +101,7 @@ Claude 使用 `SendMessage` 工具的 `notify_when_idle` 输入订阅，要么�
 
 #### 每个会话显示什么
 
-被监视的会话显示一行说另一个进程要求在会话下一次空闲时被告知。要求会话显示通知为一行命名被监视的会话。该行可以包括该会话轮次完成的时间和该轮次的单行状态。如果要求会话处于空闲状态，Claude Code 会用通知启动新的轮次。
+被监视的会话显示一行说另一个进程要求在会话下一次空闲时被告知。请求方会话将通知显示为一行，其中写明被监视的会话。该行可以包括该会话轮次完成的时间和该轮次的单行状态。如果请求方会话处于空闲状态，Claude Code 会用通知启动新的轮次。
 
 #### 限制
 
@@ -109,8 +109,8 @@ Claude 使用 `SendMessage` 工具的 `notify_when_idle` 输入订阅，要么�
 
 每一方的 [入站控制](#control-inbound-messages) 适用于像消息一样的通知：
 
-* **任一方的 `refuse`**：什么都不会到达。被监视的会话删除请求而不记录或回答它，所以订阅在 12 小时后无答复过期，具有 `refuse` 的要求会话永远不会订阅。
-* **任一方的 `hold`**：通知到达时内容较少。被监视的会话省略单行状态，要求会话在你的记录中显示通知而不将其传递给 Claude。
+* **任一方的 `refuse`**：什么都不会到达。被监视的会话删除请求而不记录或回答它，所以订阅在 12 小时后无答复过期，具有 `refuse` 的请求方会话永远不会订阅。
+* **任一方的 `hold`**：通知到达时内容较少。被监视的会话省略单行状态，请求方会话在你的记录中显示通知而不将其传递给 Claude。
 
 只有你主要对话中的 Claude 可以订阅，并且仅订阅你在这台机器上的会话。当 Claude 要求来自任何其他目标的通知时，例如队友、子代理或这台机器之外的会话，Claude Code 拒绝整个调用，包括附加到它的任何消息。
 
@@ -342,8 +342,8 @@ Claude Code 会为每个启用了跨会话消息传递的会话绑定一个收�
 这里的限制是消息传递通道本身的属性，在该功能运行的任何地方适用。对于平台和提供商差距，请改为参阅[可用性](#availability)。
 
 * **仅纯文本**：Claude 仅在会话之间发送纯文本。结构化[代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md)协议消息保留在团队内。
-* **同机器消息大小有上限**：Claude Code 拒绝到此机器上的会话的消息，一旦其序列化形式超过约一百万个字符。拒绝[命名确切大小](https://code.claude.com/docs/zh-CN/errors.md#message-too-large-for-cross-session-delivery)。什么都不到达接收会话。
-* **对一个会话的快速突发在发送者处被拒绝**：一旦对此机器上的会话的快速突发消息达到该会话的收件箱接受的内容，Claude Code 拒绝发送会话中的进一步发送。[拒绝命名突发](https://code.claude.com/docs/zh-CN/errors.md#too-many-messages-to-this-session-just-now)并告诉 Claude 将其余的批处理为一条消息或等待。
+* **同机器消息大小有上限**：Claude Code 拒绝到此机器上的会话的消息，一旦其序列化形式超过约一百万个字符。拒绝消息[写明确切大小](https://code.claude.com/docs/zh-CN/errors.md#message-too-large-for-cross-session-delivery)。什么都不到达接收会话。
+* **对一个会话的快速突发在发送者处被拒绝**：一旦对此机器上的会话的快速突发消息达到该会话的收件箱可接受的上限，Claude Code 拒绝发送会话中的进一步发送。[拒绝消息会指明此次突发](https://code.claude.com/docs/zh-CN/errors.md#too-many-messages-to-this-session-just-now)并告诉 Claude 将其余的批处理为一条消息或等待。
 * **消息循环被限制**：在接收会话中，Claude Code 对每个发送者的重复消息进行速率限制，删除在短窗口内到达的相同重复，并最多为 Claude 读取排队 50 条接受的消息。
 * **此机器上较慢的循环可以继续**：两个会话如果彼此回复的速度足够慢而不会被限流，就可以在无需您输入提示词的情况下交换数千条消息，并且每条已送达的消息都[计入用量](#message-delivery)。要停止这种交换，请结束其中一个会话，或[阻止其接收消息](#turn-off-cross-session-messaging)。要结束[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#attach-to-a-session)，请附加到该会话并运行 `/stop`。
 * **长时间交换后发送可能暂停**：如果某个会话的 `SendMessage` 结果以 `Not delivered: this session keeps answering other sessions` 开头，请在该会话中输入提示词以恢复发送。

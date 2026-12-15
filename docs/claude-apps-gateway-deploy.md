@@ -53,7 +53,7 @@ agent:
 
 > [!WARNING]
 >
-> 刷新令牌让网关可以在不将开发者发送回浏览器的情况下无声地续订开发者的会话。它们也驱动取消配置，因为当 IdP 禁用用户时，下一次刷新失败，会话在 `ttl_hours` 内结束。网关默认请求 `offline_access` 以获取刷新令牌。如果您的 IdP 需要明确同意离线访问，配置 OAuth 客户端以允许它。
+> 刷新令牌让网关可以无声地续订开发者的会话。当 IdP 禁用用户并拒绝下一次刷新时，会话在 [`ttl_hours`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#session) 内结束。网关默认请求 `offline_access` 以获取刷新令牌。如果您的 IdP 需要明确同意离线访问，配置 OAuth 客户端以允许它。
 >
 > 如果您的 IdP 根本无法发出刷新令牌，网关仍然可以工作，但没有无声续订，因此开发者在会话过期时重新运行浏览器登录。为了防止每小时都发生这种情况，将 [`session.ttl_hours`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#session) 提高到 `8` 或 `12`。权衡是取消配置延迟，因为没有刷新令牌，禁用的用户在更长的 TTL 过期之前保持访问权限。
 
@@ -360,7 +360,7 @@ export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 
 ### 威胁模型摘要
 
-网关位于您的网络周边内，但个别开发者笔记本电脑不被视为受信任。设计通过三种方式考虑这一点：
+网关位于您的网络周边内，但各个开发者的笔记本电脑均不被视为受信任。设计通过三种方式考虑这一点：
 
 * 开发者持有短期 JWT 而不是原始上游密钥。CLI 到网关的腿使用 RFC 8628 设备授权，网关与 IdP 的授权代码交换在默认配置中运行 PKCE，因此拦截的 IdP 授权代码是无用的。
 * 设备验证页面强制执行同源 POST 和每个 RFC 8628 §5.1 的每 IP 速率限制。请参阅 [用户代码暴力破解抵抗](#user-code-brute-force-resistance)。
@@ -372,7 +372,7 @@ export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 
 如果您添加自己的出口控制，网关必须在使用实例元数据凭证（如工作负载身份）时到达元数据服务器。
 
-两个威胁超出范围，因为它们是您的基础设施来保护：
+两个威胁超出范围，因为它们属于需要您自行保护的基础设施：
 
 * **受损的网关主机**：主机既持有上游凭证，又向每个连接的开发者分发 [托管设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)，因此对网关配置的控制与对您的 MDM 的控制相当。CLI 的 [批准对话框](https://code.claude.com/docs/zh-CN/server-managed-settings.md#approval-memory) 用于 shell 能力设置限制无声更改，但不替代主机安全。
 * **恶意 OIDC 提供商**：提供商签署网关信任的 id\_tokens，因此它可以声称任何身份。审查和保护您的 IdP 是您的责任。
@@ -391,7 +391,7 @@ export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 * **错误报告**：每当 CLI 的模型请求去往 Anthropic 的第一方 API 以外的任何端点（如 Amazon Bedrock 或自定义 `ANTHROPIC_BASE_URL`）时，CLI 关闭错误报告。
 * **客户端机器**：开发者的 CLI 仍然向 Anthropic 发送 WebFetch 主机名检查和版本检查，除非设置了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 和 `skipWebFetchPreflight: true`。[插件市场请求](#plugin-marketplace-requests) 有各自的关闭开关。请参阅 [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)。
 * **调查评分**：在登录到网关时，CLI 禁用 Anthropic 绑定的评分上传以及分析流，因此它不向 Anthropic 发送评分。
-* **成绩单共享**：在调查的成绩单共享提示上选择"是"会在 `~/.claude/feedback-bundles/` 下写入本地文件，而不是上传到 Anthropic。
+* **会话记录共享**：在调查的会话记录共享提示上选择 Yes 会在 `~/.claude/feedback-bundles/` 下写入本地文件，而不是上传到 Anthropic。
 * **客户端更新**：更新检查与网关流量分开。通过您自己的分发固定版本，如果笔记本电脑不得获取版本，设置 `DISABLE_UPDATES`。`DISABLE_AUTOUPDATER` 仅停止后台更新，而 `claude update` 仍然有效。
 * **TLS**：在生产中通过 HTTPS 提供 `public_url`，要么从网关自己的监听器通过 `listen.tls`，要么从 TLS 终止入口在普通 HTTP 副本前面，在两种情况下都设置 `listen.public_url`。网关不拒绝普通 HTTP。IdP 必须在生产中提供 HTTPS，Postgres 支持 `?sslmode=require`。在您的入口处设置 `Strict-Transport-Security`。
 * **漏洞披露**：遵循 [报告安全问题](https://code.claude.com/docs/zh-CN/security.md#reporting-security-issues)

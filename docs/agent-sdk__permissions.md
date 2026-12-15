@@ -40,7 +40,7 @@ Claude Agent SDK 提供权限控制来管理 Claude 如何使用工具。使用�
 
 需要用户交互的工具行为相同。`AskUserQuestion` 以及其服务器设置了 [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具会传递到回调，即使允许规则匹配也是如此。在 `dontAsk` 模式下，这两种情况都会被拒绝，因为该模式会将每个权限提示转为拒绝。MCP 注解需要 Claude Code v2.1.199 或更高版本。
 
-您的组织设置为 `ask` 的 [claude.ai connector](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools) 工具也在此步骤离开流程。每个调用都传递到回调，即使在 `bypassPermissions` 模式下，即使当允许规则匹配时也是如此。回调接收原因 `Your organization requires approval for this tool`。在 `dontAsk` 模式下，调用被拒绝，因为该模式从不提示。
+您的组织设置为 `ask` 的 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools)工具也在此步骤离开流程。每个调用都传递到回调，即使在 `bypassPermissions` 模式下，即使当允许规则匹配时也是如此。回调接收原因 `Your organization requires approval for this tool`。在 `dontAsk` 模式下，调用被拒绝，因为该模式从不提示。
 
 在 TypeScript SDK 中，如果您将自定义工具的 `permission_policy` 设置为 [`always_ask`](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools)，任何允许规则都不会批准其调用，即使是 `allowedTools` 条目也不行。在 `dontAsk` 模式下，Claude Code 会拒绝这些调用；在 `auto`、`plan` 或 `bypassPermissions` 模式下，它[可以在您的回调运行之前批准它们](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)。
 

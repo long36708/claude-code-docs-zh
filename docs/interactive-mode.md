@@ -103,7 +103,7 @@ agent:
 | `:` | 表情符号简码 | 键入完整的 `:name:` 以插入表情符号，或键入两个或更多字符以获取建议。请参阅[表情符号简码](#emoji-shortcodes) |
 | `?` 在空输入上 | 切换快捷键帮助面板 | 当输入已包含文本时键入 `?` 会插入该字符 |
 
-### 记录查看器
+### 会话记录查看器
 
 当记录查看器打开时（使用 `Ctrl+O` 切换），这些快捷键可用。运行不带参数的 `/tui` 以检查哪个渲染器处于活动状态。`Ctrl+E` 可以通过 [`transcript:toggleShowAll`](https://code.claude.com/docs/zh-CN/keybindings) 重新绑定。
 
@@ -124,15 +124,15 @@ agent:
 
 ## 命令
 
-在 Claude Code 中输入 `/` 可以查看可用的命令，或输入 `/` 后跟任何字母来筛选。`/` 菜单列出了内置命令、捆绑的和用户编写的 [skills](https://code.claude.com/docs/zh-CN/skills.md)，以及由 [plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md) 和 [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands) 贡献的命令。并非所有内置命令对每个用户都可见，因为某些命令取决于您的平台或计划，而且 [少数可用命令在设计上从菜单中隐藏](https://code.claude.com/docs/zh-CN/commands.md#how-the-command-menu-matches-what-you-type)，当您输入其全名时运行。
+在 Claude Code 中输入 `/` 可以查看可用的命令，或输入 `/` 后跟任何字母来筛选。`/` 菜单列出了内置命令、捆绑的和用户编写的 [skills](https://code.claude.com/docs/zh-CN/skills.md)，以及由[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)贡献的命令。并非所有内置命令对每个用户都可见，因为某些命令取决于您的平台或计划，而且 [少数可用命令在设计上从菜单中隐藏](https://code.claude.com/docs/zh-CN/commands.md#how-the-command-menu-matches-what-you-type)，当您输入其全名时运行。
 
 在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md#use-the-mouse) 中，`/` 命令和 `@` 文件建议列表也响应鼠标：悬停突出显示一行，点击接受它。
 
-有关 Claude Code 中包含的命令的完整列表，请参阅 [commands reference](https://code.claude.com/docs/zh-CN/commands.md)。
+有关 Claude Code 中包含的命令的完整列表，请参阅[命令参考](https://code.claude.com/docs/zh-CN/commands.md)。
 
 ### 在提示中途完成命令
 
-命令完成也适用于提示的中途：在空格后输入 `/`，然后输入名称的前几个字母，如 `run the tests, then /com`。只有名称以这些字母开头的命令才会匹配，因此文件路径（如 `/tmp/notes.md`）不会保持列表打开。Claude Code 仅在命令 [starts your message](https://code.claude.com/docs/zh-CN/commands.md) 时自己运行命令。
+命令完成也适用于提示的中途：在空格后输入 `/`，然后输入名称的前几个字母，如 `run the tests, then /com`。只有名称以这些字母开头的命令才会匹配，因此文件路径（如 `/tmp/notes.md`）不会保持列表打开。Claude Code 仅在命令[位于消息开头](https://code.claude.com/docs/zh-CN/commands.md)时自己运行命令。
 
 * **在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md) 中**：匹配项在您输入时以列表形式打开，没有突出显示的行，因此 `Enter` 仍会按输入的方式发送您的提示。按 `Tab` 插入顶部匹配项，或使用箭头键和 `Enter` 选择一行。
 * **在 fullscreen 之外**：顶部匹配项的其余部分在您的光标处显示为幽灵文本，当有更多命令匹配时显示 `+2` 之类的计数。按 `Tab` 插入唯一的匹配项，或在有多个匹配项时打开列表，然后使用箭头键和 `Enter` 选择一行。
@@ -259,7 +259,7 @@ Claude Code 从你的用户设置文件、`--settings` 标志和[托管设置](h
 | `c`/`s` | 更改选择 |
 | `p`/`P` | 用寄存器内容替换选择 |
 | `r{char}` | 将每个选定的字符替换为 `{char}` |
-| `~`/`u`/`U` | 切换、小写或大写选择 |
+| `~`/`u`/`U` | 切换选择的大小写，或将其转为小写或大写 |
 | `>`/`<` | 缩进或取消缩进选定的行 |
 | `J` | 合并选定的行 |
 | `o` | 交换光标和锚点 |
@@ -619,7 +619,7 @@ Claude Code 没有自己的单词列表：当您的检查器说一个单词拼�
 * 检查器连续失败两次，在启动时或会话中稍后。Claude Code 在第一次失败后重新启动它，在第二次失败后停止检查，直到您重新启动 Claude Code
 * 检查器需要超过 15 秒来回答，三次。每次，Claude Code 都会将它等待的单词保持未标记；在第三次之后，它停止检查，直到您重新启动 Claude Code
 
-要找出发生了哪种情况，请使用 `claude --debug` 启动拼写检查并输入一个单词。然后在 `~/.claude/debug/<session-id>.txt` 的调试日志中查找 `[spellcheck]` 行。一行命名 Claude Code 启动的程序，或列出它查找但未找到的程序。后面的行说明它为什么停止。那里的缺少字典错误意味着检查器没有您的 `language` 值的字典，或当 `language` 未设置时没有默认字典。安装一个，或将 `language` 设置为您拥有的字典。
+要找出发生了哪种情况，请在打开拼写检查的情况下启动 `claude --debug` 并输入一个单词。然后在 `~/.claude/debug/<session-id>.txt` 的调试日志中查找 `[spellcheck]` 行。一行命名 Claude Code 启动的程序，或列出它查找但未找到的程序。后面的行说明它为什么停止。那里的缺少字典错误意味着检查器没有您的 `language` 值的字典，或当 `language` 未设置时没有默认字典。安装一个，或将 `language` 设置为您拥有的字典。
 
 ## 提示词中的隐形字符
 
@@ -696,7 +696,7 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 * **Claude 工作时可用**：即使 Claude 正在处理回复，您也可以运行 `/btw`。附加问题独立运行，不会中断主要轮次。它可以看到到目前为止对话中的所有内容，除了 Claude 仍在编写的回复。
 * **无工具访问**：附加问题仅从上下文中已有的内容回答。
 * **单一响应**：覆盖层中没有后续回合。要继续线程，请提出另一个 `/btw` 问题。要在本地会话中继续使用完整的工具访问，按 `f` 将此问题和答案分叉到 [后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)。
-* **低成本**：当对话的 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md) 预热时，附加问题的成本仅略高于答案本身。
+* **低成本**：当对话的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)预热时，附加问题的成本仅略高于答案本身。
 
 您最新的五个之前的附加问题以暗淡的列表形式出现在当前答案上方，并显示任何较旧问题的计数。
 
@@ -761,7 +761,7 @@ Usage limit reached · wrapping up · limit resets 3:45pm · clau.de/wrap-up
 
 如需在额度用完后继续工作，请在 Claude Code 输入框中运行 [`/usage-credits`](https://code.claude.com/docs/zh-CN/costs#add-usage-credits-to-your-subscription)，或[等待重置](#wait-for-a-usage-limit-to-reset)。有关哪些用户符合条件以及该额度的适用频率，请参阅帮助中心的 [Claude Code Wrap-Up Allowance](https://support.claude.com/en/articles/17040437-claude-code-wrap-up-allowance)。
 
-## 等待使用限制重置
+## 等待用量限制重置
 
 当 claude.ai [使用限制](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit) 在任务中途停止 Claude 时，Claude Code 会在打开的会话中等待，并在限制重置后自动继续该任务。在使用 claude.ai 订阅登录的交互式会话中，自动继续功能默认处于启用状态。需要 Claude Code v2.1.234 或更高版本。
 
@@ -812,7 +812,7 @@ Claude Code 在这些情况下根本不提供等待：
 
 * **后台会话和 `-p` 运行**：菜单行不可用。
 * **API 密钥、云提供商和基于使用情况的计费**：那里的使用情况按请求计量，因此没有重置可等待。
-* **没有保存的 claude.ai 登录的 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)**：Claude Code 仅在保存的 claude.ai 登录是活跃凭证时才提供等待。
+* **没有保存的 claude.ai 登录的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)**：Claude Code 仅在保存的 claude.ai 登录是活跃凭证时才提供等待。
 
 ### 关闭自动继续
 
@@ -887,7 +887,7 @@ Claude Code 根据它从您的 git remote 识别出的仓库主机来构建链�
 ## 另请参阅
 
 * [Skills](https://code.claude.com/docs/zh-CN/skills.md) - 自定义提示和工作流
-* [Checkpointing](https://code.claude.com/docs/zh-CN/checkpointing.md) - 回退 Claude 的编辑并恢复以前的状态
+* [检查点功能](https://code.claude.com/docs/zh-CN/checkpointing.md) - 回退 Claude 的编辑并恢复以前的状态
 * [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md) - 命令行标志和选项
 * [设置](https://code.claude.com/docs/zh-CN/settings.md) - 配置选项
 * [内存管理](https://code.claude.com/docs/zh-CN/memory.md) - 管理 CLAUDE.md 文件

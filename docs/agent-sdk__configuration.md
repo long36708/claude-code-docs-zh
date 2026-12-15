@@ -14,7 +14,7 @@ agent:
 
 > 配置 Agent SDK 会话：组合选项对象、设置模型、环境和限制，并找到每个功能选项的页面。
 
-Agent SDK 会话从设置文件、环境变量和启动时传递的 `options` 对象读取配置。本页面展示如何组合 `options` 对象以及哪些设置文件和环境变量控制配置。
+Agent SDK 会话从设置文件、环境变量和启动时传递的 `options` 对象读取配置。本页面展示如何组合 `options` 对象以及设置文件和环境变量控制哪些内容。
 
 有关每个选项的类型和默认值，请参阅 [`Options`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)（TypeScript）和 [`ClaudeAgentOptions`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions)（Python）参考。
 
@@ -85,9 +85,9 @@ asyncio.run(main())
 
 除非 `model` 选项、你的设置或你的环境选择了模型，否则新会话在[Claude Code 的默认模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)上启动。有关这些源的顺序，请参阅[设置你的模型](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。设置 `model` 以固定特定模型，或选择较小的模型以获得更快、更便宜的代理。该值采用模型别名或完整模型名称；别名及其解析到的版本列在[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)下。
 
-设置 `fallbackModel`（TypeScript）或 `fallback_model`（Python）以命名备份模型。当主模型过载或不可用时，会话切换到备份。在每个用户轮次开始时重试主模型，因此一旦中断通过，会话就会返回到它。
+设置 `fallbackModel`（TypeScript）或 `fallback_model`（Python）以指定备用模型。当主模型过载或不可用时，会话切换到备用模型。在每个用户轮次开始时重试主模型，因此一旦中断结束，会话就会返回到它。
 
-在任一语言中，该选项接受单个模型或逗号分隔的备份列表。有关顺序和链上限，请参阅[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)。在 TypeScript 中，等于 `model` 的备用模型在启动时会抛出错误。
+在任一语言中，该选项接受单个模型或逗号分隔的备用模型列表。有关顺序和链上限，请参阅[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)。在 TypeScript 中，等于 `model` 的备用模型在启动时会抛出错误。
 
 下面的示例显示 TypeScript 中的备用列表和 Python 中的单个备用：
 
@@ -176,7 +176,7 @@ Claude Code 读取工作目录以确定：
 TypeScript 还有 `applyFlagSettings()` 和 `updateSettings()`：
 
 * **`applyFlagSettings()`**：在运行时应用设置，如 `await session.applyFlagSettings({ effortLevel: "high" })`。该方法采用设置文件键而不是选项字段，因此检查[`applyFlagSettings()` 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#applyflagsettings)以了解架构以及哪些键在会话中途生效。
-* **`updateSettings()`**：将一个允许列表中的键写入设置文件。[`updateSettings()` 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#updatesettings)命名每个源接受的键和版本下限。
+* **`updateSettings()`**：将一个允许列表中的键写入设置文件。[`updateSettings()` 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#updatesettings)列出每个源接受的键和版本下限。
   * 传递 `"localSettings"` 以写入项目的本地设置文件，如 `await session.updateSettings("localSettings", { outputStyle: "Explanatory" })`。写入的键在会话的下一个请求时生效，并为加载 `local` 设置的后续会话持久化。
   * 传递 `"userSettings"` 以写入 `effortLevel`，这是该源接受的唯一键。Claude Code 将其保存为会话当前模型的默认努力级别，运行中的会话的努力不会改变。
 
@@ -291,7 +291,7 @@ asyncio.run(main())
 
 ## 后续步骤
 
-要查看配置组合成工作代理：
+要查看配置组合成可工作的 Agent：
 
 * **[快速入门](https://code.claude.com/docs/zh-CN/agent-sdk/quickstart.md)**：端到端构建和运行第一个代理
 * **[示例](https://code.claude.com/docs/zh-CN/agent-sdk/examples.md)**：找到完整的、可运行的项目或与你想要构建的内容匹配的指导 Claude Cookbook 配方

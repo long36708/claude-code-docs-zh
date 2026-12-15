@@ -127,7 +127,7 @@ Claude Code 在启动时读取证书和密钥文件，并在每次应用设置�
 
 Claude Code 根据失败的请求重新读取文件，而不是通过监视文件更改：
 
-* **时间**：Claude Code 在您替换文件时不执行任何操作。它在符合条件的失败后的重试时或在下次应用设置时呈现新的密钥对，以先发生者为准。
+* **时间**：Claude Code 在您替换文件时不执行任何操作。它在符合条件的失败后的重试时或在应用设置后的下一个请求中呈现新的密钥对，以先发生者为准。
 * **网关拒绝**：如果您的网关通过重置连接或拒绝 TLS 握手来拒绝旧证书，Claude Code 会重新读取证书和密钥文件。如果替换文件后请求仍持续因 HTTP 错误而失败，请重启 Claude Code 以加载新的证书和密钥。
 * **半写入轮换**：当 Claude Code 在您的轮换进行中期重新读取时，例如读取不匹配的证书和密钥，它会保持之前的密钥对并在下次失败时重新读取。
 * **OTLP 遥测导出器**：Claude Code 保持[导出器](https://code.claude.com/docs/zh-CN/monitoring-usage.md#mtls-authentication)在首次使用时加载的证书，因此请重启 Claude Code 以使轮换的证书到达您的遥测收集器。
@@ -194,9 +194,9 @@ mTLS: Loaded client key from CLAUDE_CODE_CLIENT_KEY
 
 ### 将企业启动器配置为设置
 
-某些组织要求每个 Claude Code 进程都通过应用沙箱、网络控制或凭证注入的企业启动器启动。监督进程及其工作进程从固定路径启动 Claude Code，而不是在 `PATH` 上查找 `claude`，因此每个后台代理都绕过你在 `PATH` 上放置的包装器。
+某些组织要求每个 Claude Code 进程都通过应用沙箱、网络控制或凭证注入的企业启动器启动。监督进程及其工作进程从固定路径启动 Claude Code，而不是在 `PATH` 上查找 `claude`，因此每个后台代理都绕过你在 `PATH` 中靠前位置放置的包装器。
 
-设置 [`processWrapper`](https://code.claude.com/docs/zh-CN/settings-reference#processwrapper) 设置以使用你的启动器为监督进程、其工作进程和[启动器覆盖的内容](https://code.claude.com/docs/zh-CN/corporate-launcher.md#what-the-launcher-covers)下列出的其他后台进程添加前缀。等效的 [`CLAUDE_CODE_PROCESS_WRAPPER`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量在两者都设置时优先，它受相同规则约束：通过托管设置或 `~/.claude/settings.json` 传递它，而不是 shell 导出。[在企业启动器后面运行 Claude Code](https://code.claude.com/docs/zh-CN/corporate-launcher.md)涵盖启动器必须满足的合同、它做什么和不做什么，以及如何推出它。
+设置 [`processWrapper`](https://code.claude.com/docs/zh-CN/settings-reference#processwrapper) 设置以使用你的启动器为监督进程、其工作进程和[启动器覆盖的内容](https://code.claude.com/docs/zh-CN/corporate-launcher.md#what-the-launcher-covers)下列出的其他后台进程添加前缀。等效的 [`CLAUDE_CODE_PROCESS_WRAPPER`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量在两者都设置时优先，它受相同规则约束：通过托管设置或 `~/.claude/settings.json` 传递它，而不是 shell 导出。[在企业启动器后面运行 Claude Code](https://code.claude.com/docs/zh-CN/corporate-launcher.md)涵盖启动器必须满足的契约、它能覆盖和不能覆盖的范围，以及如何推出它。
 
 > [!NOTE]
 >

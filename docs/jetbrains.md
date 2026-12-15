@@ -41,7 +41,7 @@ Claude Code 插件适用于大多数 JetBrains IDE，包括：
 
 **1. 安装 Claude Code CLI**
 
-如果您还没有安装 CLI，请按照[快速入门](https://code.claude.com/docs/zh-CN/quickstart.md)进行安装。当 `claude` 不在您的 PATH 中时，插件会显示"无法启动 Claude Code"通知。
+如果您还没有安装 CLI，请按照[快速入门](https://code.claude.com/docs/zh-CN/quickstart.md)进行安装。当 `claude` 不在您的 PATH 中时，插件会显示"Cannot launch Claude Code"通知。
 
 **2. 安装 JetBrains 插件**
 
@@ -126,7 +126,7 @@ claude
 
 ### WSL 配置
 
-如果您在 WSL2 上使用 Claude Code 和 JetBrains IDE，并看到"未检测到可用的 IDE"，原因通常是 WSL2 的 NAT 网络或 Windows 防火墙阻止了 WSL2 和在 Windows 主机上运行的 IDE 之间的连接。WSL1 直接使用主机的网络，不受影响。
+如果您在 WSL2 上使用 Claude Code 和 JetBrains IDE，并看到"No available IDEs detected"，原因通常是 WSL2 的 NAT 网络或 Windows 防火墙阻止了 WSL2 和在 Windows 主机上运行的 IDE 之间的连接。WSL1 直接使用主机的网络，不受影响。
 
 #### 允许 WSL2 流量通过 Windows 防火墙
 
@@ -180,7 +180,7 @@ networkingMode=mirrored
 
 ### IDE 未检测到
 
-如果 `/ide` 命令显示"未检测到可用的 IDE"：
+如果 `/ide` 命令显示"No available IDEs detected"：
 
 * 验证插件已安装并启用
 * 完全重启 IDE

@@ -14,7 +14,7 @@ agent:
 
 > 选择沙箱模式，启用 Bash 沙箱隔离，检查其是否正常工作，并更改沙箱中运行的命令可以访问哪些文件夹、主机和凭据。
 
-[Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)会限制 Claude 的 shell 命令可以写入的位置，以及它们可以连接的网站和服务器。本页介绍如何启用它并更改这些限制。Bash 沙箱隔离[并不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
+[Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)会限制 Claude 的 shell 命令可以写入的位置，以及它们可以连接的网站和服务器。本页介绍如何启用它并更改这些限制。Bash 沙箱隔离[并不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
 ## 前提条件
 

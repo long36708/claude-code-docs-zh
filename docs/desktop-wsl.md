@@ -40,7 +40,7 @@ agent:
 
 发行版中的第一个会话需要稍长时间，因为 Claude 需要在其中进行设置。您也可以从普通文件夹选择器打开 `\\wsl.localhost\...` 文件夹，它会在该发行版内重新打开。
 
-## WSL 会话中的工作内容
+## WSL 会话中可用的功能
 
 并行会话、侧边聊天、可视化差异审查、分支和拉取请求状态以及 worktrees 都可以工作，由发行版内的 git 和工具链支持。"在编辑器中打开"会打开通过 [Remote - WSL](https://code.visualstudio.com/docs/remote/wsl) 连接到发行版的 VS Code。
 

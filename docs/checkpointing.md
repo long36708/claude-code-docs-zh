@@ -98,7 +98,7 @@ Checkpoints 在以下情况下特别有用：
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)使用 Claude 的文件编辑工具进行编辑，但 Claude Code 通常不会在您的会话检查点中捕获这些编辑。回溯是否恢复这些编辑取决于子代理的运行方式：
 
-* **前台分叉技能**：[具有 `context: fork` 的技能](https://code.claude.com/docs/zh-CN/skills#run-skills-in-a-subagent)在前台运行，在您自己的回合期间编辑您的工作树，因此回溯会照常恢复其编辑。设置 `background: false` 以在前台运行分叉；有几种情况（[列在技能页面上](https://code.claude.com/docs/zh-CN/skills.md#run-skills-in-a-subagent)）无论设置如何都会在那里运行。
+* **前台分叉 skill**：在前台运行的[具有 `context: fork` 的 skill](https://code.claude.com/docs/zh-CN/skills#run-skills-in-a-subagent)会在您自己的轮次期间编辑您的工作树，因此回溯会照常恢复其编辑。设置 `background: false` 以在前台运行分叉；有几种情况（[列在 skill 页面上](https://code.claude.com/docs/zh-CN/skills.md#run-skills-in-a-subagent)）无论设置如何都会在那里运行。
 * **任何其他子代理**：回溯只会恢复 Claude 已在您的对话中编辑过的文件。子代理对其他文件的编辑会保留，因此请使用版本控制（例如 Git）来还原它们。这包括在后台运行的分叉 skill（默认设置）和后台 [`/code-review --fix`](https://code.claude.com/docs/zh-CN/code-review-local) 运行。
 
 ### 外部更改可能会丢失

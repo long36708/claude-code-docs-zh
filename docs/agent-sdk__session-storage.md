@@ -101,7 +101,7 @@ class SessionSummaryEntry(TypedDict):
 | 方法 | 必需 | 调用时机 |
 | :- | :- | :- |
 | `append` | 是 | 在每批记录条目本地写入后。条目是 JSON 安全的对象，本地 JSONL 中每行一个。 |
-| `load` | 是 | 在子进程生成之前，当设置 `resume` 时，以及在列表从 `listSessionSummaries` 回退时每个会话一次。如果会话未知，返回 `null`。 |
+| `load` | 是 | 在子进程生成之前，当设置 `resume` 或 `continue: true` 解析到最新的存储会话时，以及在列表从 `listSessionSummaries` 回退时每个会话一次。如果会话未知，返回 `null`。 |
 | `listSessions` | 否 | 由 `listSessions({ sessionStore })` 和 `query()`/`startup()` 与 `continue: true` 调用。如果未定义，`continue: true` 会抛出异常，`listSessions({ sessionStore })` 会抛出异常，除非实现了 `listSessionSummaries`。 |
 | `listSessionSummaries` | 否 | 由 `listSessions({ sessionStore })` 在一次调用中读取所有会话的元数据。在 `append` 中维护摘要。如果未定义，列表会回退到 `listSessions` 加上每个会话的 `load`。 |
 | `delete` | 否 | 由 `deleteSession({ sessionStore })` 调用。删除主键（无 `subpath`）必须级联到该会话的所有子键，并且还要删除会话的摘要条目，以便删除的会话停止出现在 `listSessionSummaries` 中。如果未定义，删除是无操作的，这适合仅追加的后端。 |

@@ -40,7 +40,7 @@ agent:
 
 一个界面，您可以在其中启动[后台会话](#background-session)并查看哪些会话需要您的输入。使用 `claude agents` 打开它。Agent view 目前为研究预览版。
 
-了解更多：[使用 agent view 管理多个 Agent](https://code.claude.com/docs/zh-CN/agent-view.md)
+了解更多：[使用 Agent 视图管理多个 Agent](https://code.claude.com/docs/zh-CN/agent-view.md)
 
 ### Agentic coding
 
@@ -62,7 +62,7 @@ Claude 为每个任务所经历的循环：收集上下文、采取行动、验�
 
 ### Artifact
 
-Claude Code 从您的会话发布到 claude.ai 上私有 URL 的实时交互式网页，因此您可以直观地查看输出或共享它，而不是阅读终端文本。当会话重新发布时，页面会就地更新。您从 Claude Code 创建的 Artifacts 出现在与 claude.ai 对话中创建的 artifacts 相同的库中。共享选项取决于您的计划：请参阅[共享 artifact](https://code.claude.com/docs/zh-CN/artifacts.md#share-an-artifact)。
+Claude Code 从您的会话发布到 claude.ai 上私有 URL 的实时交互式网页，因此您可以直观地查看输出或共享它，而不是阅读终端文本。当会话重新发布时，页面会就地更新。您从 Claude Code 创建的 Artifacts 出现在与 claude.ai 对话中创建的 artifacts 相同的库中。共享选项取决于您的计划：请参阅[分享 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#share-an-artifact)。
 
 了解更多：[将会话输出共享为 artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)
 
@@ -105,9 +105,9 @@ Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存�
 
 ### Channel
 
-一个 [MCP server](#mcp-model-context-protocol)，将事件推送到您正在运行的会话中，以便 Claude 可以对您离开终端时发生的事情做出反应。Channels 可以是双向的：Claude 读取入站事件并通过同一 channel 回复。Telegram、Discord 和 iMessage 包含在研究预览中。
+一个 [MCP 服务器](#mcp-model-context-protocol)，将事件推送到您正在运行的会话中，以便 Claude 可以对您离开终端时发生的事情做出反应。Channels 可以是双向的：Claude 读取入站事件并通过同一 channel 回复。Telegram、Discord 和 iMessage 包含在研究预览中。
 
-了解更多：[Channels](https://code.claude.com/docs/zh-CN/channels.md)
+了解更多：[频道](https://code.claude.com/docs/zh-CN/channels.md)
 
 ### Checkpoint
 
@@ -115,17 +115,17 @@ Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存�
 
 检查点会与对话一起保存，因此恢复的会话仍然可以 `/rewind` 到它们。回退不会撤销 Bash 命令对文件所做的更改，除非 Claude 已在您的对话中对该文件使用过其文件编辑工具。
 
-了解更多：[Checkpointing](https://code.claude.com/docs/zh-CN/checkpointing.md)
+了解更多：[检查点功能](https://code.claude.com/docs/zh-CN/checkpointing.md)
 
 ### `.claude` directory
 
 Claude Code 读取项目范围配置的目录：settings、hooks、skills、subagents 和 rules。项目在其根目录有 `.claude/`；您的用户级默认值在 `~/.claude/`。
 
-了解更多：[The `.claude` directory](https://code.claude.com/docs/zh-CN/claude-directory)
+了解更多：[`.claude` 目录](https://code.claude.com/docs/zh-CN/claude-directory)
 
 ### CLAUDE.md
 
-一个 markdown 文件，包含您为 Claude 编写的持久指令，在每个会话开始时作为系统提示后的用户消息加载。在此处放置项目约定、架构笔记和"始终执行 X"规则。Project-root CLAUDE.md 在 [compaction](#compaction) 期间保留，之后从磁盘重新读取。
+一个 markdown 文件，包含您为 Claude 编写的持久指令，在每个会话开始时作为系统提示后的用户消息加载。在此处放置项目约定、架构笔记和"始终执行 X"规则。Project-root CLAUDE.md 在[压缩](#compaction)期间保留，之后从磁盘重新读取。
 
 您可以在项目作用域内的 `./CLAUDE.md` 或 `./.claude/CLAUDE.md`、用户作用域内的 `~/.claude/CLAUDE.md` 或作为组织的[托管策略](#managed-settings)放置 CLAUDE.md。所有发现的文件都被连接到上下文中，而不是相互覆盖，按从最广泛的作用域到最具体的作用域排序。Claude Code 也可以加载项目的 [AGENTS.md](#agents-md) 文件来代替 CLAUDE.md。
 
@@ -153,9 +153,9 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Command
 
-一个可重用的指令，您可以通过在提示中键入 `/name` 来调用。内置命令（如 `/clear`、`/model` 和 `/compact`）控制会话。您可以在 `.claude/commands/` 中将自己的命令定义为文件，或从 [plugin](#plugin) 安装它们。[Skills](#skill) 是打包多步骤命令的推荐方式。
+一个可重用的指令，您可以通过在提示中键入 `/name` 来调用。内置命令（如 `/clear`、`/model` 和 `/compact`）控制会话。您可以在 `.claude/commands/` 中将自己的命令定义为文件，或从[插件](#plugin)安装它们。[Skills](#skill) 是打包多步骤命令的推荐方式。
 
-这个词的另外两种用法是无关的：`claude` CLI 子命令，如 `claude mcp add`，列在 [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md#cli-commands) 中，以及 stdio [MCP server](#mcp-server) 条目的 `command` 字段，它指定 Claude Code 启动以启动服务器的可执行文件。
+这个词的另外两种用法是无关的：`claude` CLI 子命令，如 `claude mcp add`，列在 [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md#cli-commands) 中，以及 stdio [MCP 服务器](#mcp-server)条目的 `command` 字段，它指定 Claude Code 启动以启动服务器的可执行文件。
 
 了解更多：[命令](https://code.claude.com/docs/zh-CN/commands.md) · [Skills](https://code.claude.com/docs/zh-CN/skills.md)
 
@@ -167,13 +167,13 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Connector
 
-一个 [MCP server](#mcp-server)，添加到您的 claude.ai 账户而不是在 Claude Code 中配置。当您使用该账户登录 Claude Code 时，您的 connectors 会在 `/mcp` 中与您本地添加的服务器一起出现。组织也可以配置 connectors 并对其设置按工具控制。
+一个 [MCP 服务器](#mcp-server)，添加到您的 claude.ai 账户而不是在 Claude Code 中配置。当您使用该账户登录 Claude Code 时，您的 connectors 会在 `/mcp` 中与您本地添加的服务器一起出现。组织也可以配置 connectors 并对其设置按工具控制。
 
 了解更多：[使用来自 claude.ai 的 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)
 
 ### Context window
 
-会话的工作内存，保存对话历史、文件内容、命令输出、CLAUDE.md、auto memory、加载的 skills 和系统指令。当您工作时，上下文会填满直到 [compaction](#compaction) 总结它。运行 `/context` 查看什么在使用空间。对于底层模型概念，请参阅[平台术语表](https://platform.claude.com/docs/zh-CN/about-claude/glossary#context-window)。
+会话的工作内存，保存对话历史、文件内容、命令输出、CLAUDE.md、auto memory、加载的 skills 和系统指令。当您工作时，上下文会填满直到[压缩](#compaction)总结它。运行 `/context` 查看什么在使用空间。对于底层模型概念，请参阅[平台术语表](https://platform.claude.com/docs/zh-CN/about-claude/glossary#context-window)。
 
 了解更多：[探索上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)
 
@@ -201,7 +201,7 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Extended thinking
 
-模型在响应前执行的逐步推理。您可以使用 [effort level](#effort-level) 调整它，或在具有固定思考预算的模型上使用 `MAX_THINKING_TOKENS` 限制思考 token。
+模型在响应前执行的逐步推理。您可以使用 [effort 级别](#effort-level)调整它，或在具有固定思考预算的模型上使用 `MAX_THINKING_TOKENS` 限制思考 token。
 
 了解更多：[使用 extended thinking](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)
 
@@ -217,7 +217,7 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 Markdown 文件最顶部的一个 YAML 设置块，位于开头的 `---` 行和结尾的 `---` 行之间。Skills、subagents、output styles 和 rules 各自从 frontmatter 读取其配置，例如 skill 的 `description` 或 subagent 的 `tools`，并将结尾 `---` 之后的所有内容视为说明。开头的 `---` 必须是文件的第一行。每种文件类型都接受其自己的一组字段。
 
-了解更多：[Skill frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference)、[Subagent frontmatter](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)、[Output style frontmatter](https://code.claude.com/docs/zh-CN/output-styles.md#frontmatter)、[Rule frontmatter](https://code.claude.com/docs/zh-CN/memory.md#rules-frontmatter-reference)
+了解更多：[Skill frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference)、[子代理 frontmatter](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)、[输出样式 frontmatter](https://code.claude.com/docs/zh-CN/output-styles.md#frontmatter)、[规则 frontmatter](https://code.claude.com/docs/zh-CN/memory.md#rules-frontmatter-reference)
 
 ## H
 
@@ -249,7 +249,7 @@ Hook 配置有三个级别：
 
 ### MCP server
 
-一个为 Claude 提供工具、提示或资源的程序，通过 [MCP](#mcp-model-context-protocol)。您可以使用 `claude mcp add` 添加服务器，在 `.mcp.json` 中添加，通过 [plugin](#plugin) 添加，或作为 claude.ai [connector](#connector) 添加。本地 stdio 服务器作为一个进程运行，Claude Code 从其配置的 `command` 和 `args` 字段启动该进程，这与您在提示符处键入的 [commands](#command) 无关。
+一个为 Claude 提供工具、提示或资源的程序，通过 [MCP](#mcp-model-context-protocol)。您可以使用 `claude mcp add` 添加服务器，在 `.mcp.json` 中添加，通过[插件](#plugin)添加，或作为 claude.ai [连接器](#connector)添加。本地 stdio 服务器作为一个进程运行，Claude Code 从其配置的 `command` 和 `args` 字段启动该进程，这与您在提示符处键入的[命令](#command)无关。
 
 了解更多：[Model Context Protocol](https://code.claude.com/docs/zh-CN/mcp.md)
 
@@ -293,13 +293,13 @@ Hook 配置有三个级别：
 
 ### Permission rule
 
-一个设置条目，根据工具名称和参数模式允许、询问或拒绝工具调用。规则按 deny→ask→allow 顺序评估，首先匹配获胜。Permission rules 是分层在更广泛的 [permission mode](#permission-mode) 之上的细粒度控制。
+一个设置条目，根据工具名称和参数模式允许、询问或拒绝工具调用。规则按 deny→ask→allow 顺序评估，首先匹配获胜。Permission rules 是分层在更广泛的[权限模式](#permission-mode)之上的细粒度控制。
 
 了解更多：[配置权限](https://code.claude.com/docs/zh-CN/permissions.md)
 
 ### Plan mode
 
-一种 [permission mode](#permission-mode)，其中 Claude 研究并提议更改。它可以读取、搜索和运行探索命令，然后在开始工作之前提出计划供您批准。使用 `/plan` 或按 `Shift+Tab` 进入 plan mode。
+一种[权限模式](#permission-mode)，其中 Claude 研究并提议更改。它可以读取、搜索和运行探索命令，然后在开始工作之前提出计划供您批准。使用 `/plan` 或按 `Shift+Tab` 进入 plan mode。
 
 了解更多：[使用 plan mode 分析后再编辑](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
 
@@ -307,7 +307,7 @@ Hook 配置有三个级别：
 
 一个由 skill、hook、子代理和 MCP 服务器组成的包，打包为单个可安装单元。插件 skill 的命名空间为 `plugin-name:skill-name`，以便多个插件共存。通过[市场](#plugin-marketplace)跨团队分发插件。
 
-了解更多：[Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)
+了解更多：[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)
 
 ### Plugin marketplace
 
@@ -317,7 +317,7 @@ Hook 配置有三个级别：
 
 ### Projects
 
-一项让 Claude 在一个持续进行的对话中协调一系列相关工作的功能。Claude 在一个称为线程的独立[会话](#session)中运行每个任务。Projects 目前处于公测阶段。
+一项让 Claude 在一个持续进行的对话中协调一系列相关工作的功能。Claude 将每个任务分别放在称为线程的独立[会话](#session)中运行。Projects 目前处于公测阶段。
 
 了解更多：[让 Claude 通过 Projects 协调持续进行的工作](https://code.claude.com/docs/zh-CN/claude-projects.md)
 
@@ -345,9 +345,9 @@ Hook 配置有三个级别：
 
 ### Sandboxing
 
-Bash 工具的操作系统级文件系统和网络隔离。沙箱隔离是与 [permission rules](#permission-rule) 分开的一层。
+Bash 工具的操作系统级文件系统和网络隔离。沙箱隔离是与[权限规则](#permission-rule)分开的一层。
 
-了解更多：[Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md)
+了解更多：[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)
 
 ### Scheduled task
 
@@ -367,9 +367,9 @@ Bash 工具的操作系统级文件系统和网络隔离。沙箱隔离是与 [p
 
 ### Settings layers
 
-Claude Code 读取配置的层次结构。按优先级从高到低，这些层级依次为 [managed policy](#managed-settings)、通过 `--settings` 标志传递的设置、`.claude/settings.local.json` 处的本地设置、`.claude/settings.json` 处的项目设置，以及 `~/.claude/settings.json` 处的用户设置。大多数列表（例如 `permissions.allow`）会[跨文件合并](https://code.claude.com/docs/zh-CN/settings.md#lists-merge-instead-of-overriding)。请参阅 [设置优先级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。
+Claude Code 读取配置的层次结构。按优先级从高到低，这些层级依次为[托管策略](#managed-settings)、通过 `--settings` 标志传递的设置、`.claude/settings.local.json` 处的本地设置、`.claude/settings.json` 处的项目设置，以及 `~/.claude/settings.json` 处的用户设置。大多数列表（例如 `permissions.allow`）会[跨文件合并](https://code.claude.com/docs/zh-CN/settings.md#lists-merge-instead-of-overriding)。请参阅 [设置优先级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。
 
-了解更多：[Settings files](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)
+了解更多：[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)
 
 ### Skill
 
@@ -395,18 +395,18 @@ Skills 是自定义命令的推荐后继。`.claude/commands/deploy.md` 处的�
 
 ### System prompt
 
-Claude Code 在每个请求中置于您的对话之前发送的指令，涵盖 Claude 如何使用工具、安全行为和格式化回复。您可以使用 `--append-system-prompt` 添加到系统提示词或使用 `--system-prompt` 替换它。系统提示词是 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md#how-the-cache-is-organized) 的第一层。
+Claude Code 在每个请求中置于您的对话之前发送的指令，涵盖 Claude 如何使用工具、安全行为和格式化回复。您可以使用 `--append-system-prompt` 添加到系统提示词或使用 `--system-prompt` 替换它。系统提示词是[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#how-the-cache-is-organized)的第一层。
 
-您的 [CLAUDE.md](#claude-md) 文件和您的 [output style](#output-style) 的指令不是系统提示词的一部分。Claude Code 在对话中将它们作为 [system reminders](#system-reminder) 传递。
+您的 [CLAUDE.md](#claude-md) 文件和您的[输出样式](#output-style)的指令不是系统提示词的一部分。Claude Code 在对话中将它们作为[系统提醒](#system-reminder)传递。
 
 了解更多：[系统提示词标志](https://code.claude.com/docs/zh-CN/cli-reference.md#system-prompt-flags)
 
 ### System reminder
 
-Claude Code 作为 [harness](#agentic-harness) 添加到对话中的消息，为 Claude 提供上下文。您不会自己发送系统提醒。Claude Code 在会话运行时插入它们，例如当会话启动时或当 hook 返回文本时。Claude 与您的消息一起读取它们。以下所有内容都作为系统提醒到达 Claude：
+Claude Code 作为[运行框架](#agentic-harness)添加到对话中的消息，为 Claude 提供上下文。您不会自己发送系统提醒。Claude Code 在会话运行时插入它们，例如当会话启动时或当 hook 返回文本时。Claude 与您的消息一起读取它们。以下所有内容都作为系统提醒到达 Claude：
 
 * 您的 [CLAUDE.md](#claude-md) 文件
-* 您的 [output style](#output-style) 的指令
+* 您的[输出样式](#output-style)的指令
 * [hook](#hook) 作为 `additionalContext` 返回的文本
 * 可用 [skills](#skill) 的列表
 * Claude 之前编辑过的文件此后已在磁盘上更改的注记
@@ -426,19 +426,19 @@ Claude Code 作为 [harness](#agentic-harness) 添加到对话中的消息，为
 
 ### Tool
 
-Claude 可以采取的操作：读取文件、编辑代码、运行 shell 命令、搜索 web、生成 subagent。Tools 是使 Claude Code agentic 的原因。没有它们，Claude 只能用文本响应。每个工具使用都会返回一个结果，为 [agentic loop](#agentic-loop) 中 Claude 的下一个决策提供信息。
+Claude 可以采取的操作：读取文件、编辑代码、运行 shell 命令、搜索 web、生成 subagent。Tools 是使 Claude Code agentic 的原因。没有它们，Claude 只能用文本响应。每个工具使用都会返回一个结果，为[智能体循环](#agentic-loop)中 Claude 的下一个决策提供信息。
 
 了解更多：[Claude 可用的工具](https://code.claude.com/docs/zh-CN/tools-reference.md)
 
 ### Transcript
 
-[session](#session) 的存储记录。对话是您和 Claude 之间的交换；transcript 是将该对话保存为文件，默认位置为 `~/.claude/projects/<project>/<session-id>.jsonl`。Claude Code 在您恢复时读取该文件，这就是会话结束后对话如何继续的方式。有关同一对话的屏幕视图，请参阅 [会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)。
+[会话](#session)的存储记录。对话是您和 Claude 之间的交换；transcript 是将该对话保存为文件，默认位置为 `~/.claude/projects/<project>/<session-id>.jsonl`。Claude Code 在您恢复时读取该文件，这就是会话结束后对话如何继续的方式。有关同一对话的屏幕视图，请参阅 [会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)。
 
-了解更多：[Transcripts 存储位置](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)
+了解更多：[会话记录存储位置](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)
 
 ### Turn
 
-Claude 在一个 [session](#session) 中的一个完整响应。一个 turn 从您发送消息开始，到 Claude 完成响应结束，中间可能有任意数量的 [tool](#tool) 调用。[Stop hooks](#hook) 在每个 turn 的末尾触发。一个 session 由许多 turn 组成，[agentic loop](#agentic-loop) 描述了在一个 turn 内发生的情况。
+Claude 在一个[会话](#session)中的一个完整响应。一个 turn 从您发送消息开始，到 Claude 完成响应结束，中间可能有任意数量的[工具](#tool)调用。[Stop hook](#hook) 在每个 turn 的末尾触发。一个 session 由许多 turn 组成，[智能体循环](#agentic-loop)描述了在一个 turn 内发生的情况。
 
 了解更多：[Claude Code 如何工作](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#the-agentic-loop)
 

@@ -34,9 +34,9 @@ Steward 的设计不会批准或合并 Pull Request。请使用分支保护来�
 
 ### PR Steward 何时开始
 
-在 Owner 已将 PR Steward 设置为 **On** 的仓库中，当您打开 Pull Request、重新打开 Pull Request 或将草稿标记为可供审查时，PR Steward 就会开始工作。对于它此前尚未开始处理的打开状态的 Pull Request，它也会在下一次推送时开始工作。
+在 Owner 已将 PR Steward 设置为 **On** 的仓库中，当您打开 Pull Request、重新打开 Pull Request 或将草稿标记为可供审查时，PR Steward 就会开始工作。对于它此前尚未开始处理的打开状态的 Pull Request，它也会在下一次推送时开始工作。对于 bot 的 Pull Request，它仅在[某项检查失败后](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#when-pr-steward-starts-on-pull-requests-from-bots)才会自行开始工作。
 
-PR Steward 会跳过草稿、来自 fork 的 Pull Request，以及由 bot 或对仓库没有写入权限的人员打开的 Pull Request。Owner 可以[更改仓库的设置](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)，使 PR Steward 也处理草稿，或者通常仅在有人请求时才开始工作。
+PR Steward 会跳过草稿、来自 fork 的 Pull Request，以及由对仓库没有写入权限的人员打开的 Pull Request。它会跳过 bot 的 Pull Request，除非该仓库位于 github.com、已设置为 **On**，并且[列出了该 bot](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#run-pr-steward-on-pull-requests-from-bots)。Owner 可以[更改仓库的设置](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)，使 PR Steward 也处理草稿，或者通常仅在有人请求时才开始工作。
 
 ### PR Steward 修复的内容
 

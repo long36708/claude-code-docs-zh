@@ -18,7 +18,7 @@ agent:
 
 `CLAUDE_CODE_PROCESS_WRAPPER` 通过您的启动器启动 Claude Code 从其自身二进制文件启动的每个进程：[后台服务](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)、它在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 中托管的每个会话，以及 Claude Code 在更新后的重新启动。将其设置为启动器的绝对路径，Claude Code 将使用 Claude Code 命令作为其参数运行启动器。
 
-在您的 `PATH` 上包装 `claude` 命令的启动器无法到达这些进程，因为它们从二进制文件的直接路径启动，不查询 `claude`。
+在您的 `PATH` 上包装 `claude` 命令的启动器无法到达后台服务或它托管的会话，因为它们从二进制文件的直接路径启动，不查询 `claude`。
 
 > [!NOTE]
 >
@@ -87,7 +87,7 @@ exec "$@"
 
 当多个源设置变量时，托管设置值覆盖 `~/.claude/settings.json` 和 shell 中导出的值，因此用户无法将自生成指向不同的启动器。
 
-[`processWrapper` 设置](https://code.claude.com/docs/zh-CN/settings-reference#processwrapper) 与命名的顶级设置键具有相同的值。当您的组织将设置作为单个键而不是 `env` 块推送时，请设置它。`processWrapper` 设置需要 Claude Code v2.1.210 或更高版本。以下设置文件通过该键设置相同的启动器：
+[`processWrapper` 设置](https://code.claude.com/docs/zh-CN/settings-reference#processwrapper) 以具名顶级设置键的形式承载相同的值。当您的组织将设置作为单个键而不是 `env` 块推送时，请设置它。`processWrapper` 设置需要 Claude Code v2.1.210 或更高版本。以下设置文件通过该键设置相同的启动器：
 
 ```json theme={null}
 {
@@ -113,7 +113,7 @@ exec "$@"
 
 ## 启动器契约
 
-当启动器无法运行时，Claude Code 拒绝启动进程，而不是启动它未包装。在 Windows 上，[该变量被忽略](#what-the-launcher-covers)并且进程启动未包装。Claude Code 对脚本持有这些规则：
+当启动器无法运行时，Claude Code 拒绝启动进程，而不是以未包装的方式启动它。在 Windows 上，[该变量被忽略](#what-the-launcher-covers)并且进程以未包装的方式启动。Claude Code 要求脚本遵守以下规则：
 
 * **以 `exec "$@"` 结尾。** 启动器分叉子进程并退出会留下孤立的 Claude Code 进程，后台服务无法跟踪。代理视图用命名启动器的消息标记此类会话失败，服务收割启动器留下的内容。
 * **不要重新排序、吸收或添加 Claude Code 的参数。** 移除排在最前面的启动器[自身参数](#pass-arguments-to-the-launcher)，并将其余参数按原样传递给 `exec`。
@@ -166,5 +166,5 @@ exec "$@"
 
 * [Agent view](https://code.claude.com/docs/zh-CN/agent-view.md)：启动器覆盖的后台会话和监督进程
 * [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)：`CLAUDE_CODE_PROCESS_WRAPPER` 参考条目
-* [托管设置](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)：在整个车队中传递 `env` 块
-* [Launcher error reference](https://code.claude.com/docs/zh-CN/errors.md#claude_code_process_wrapper-launcher-errors)：拒绝消息和如何恢复
+* [托管设置](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)：在整个机群中传递 `env` 块
+* [启动器错误参考](https://code.claude.com/docs/zh-CN/errors.md#claude_code_process_wrapper-launcher-errors)：拒绝消息和如何恢复

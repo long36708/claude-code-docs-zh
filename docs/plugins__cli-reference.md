@@ -817,7 +817,7 @@ Claude Code 打印 `Configured marketplaces:` 和每个市场一行 `Source:`，
 | `ref` | 固定的分支、标签或提交 SHA。`github` 和 `git` 源，仅在固定时 |
 | `installLocation` | Claude Code 缓存市场的位置 |
 
-添加的 [claude.ai 市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)没有本地克隆，因此其条目在 `installLocation` 的位置携带其 claude.ai 标识符 `marketplaceId` 和 `organizationUuid`。它也在记录时携带 `scope` 和 `status`。
+添加的 [claude.ai 市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)没有本地克隆，因此其条目在 `installLocation` 的位置携带其 claude.ai 标识符 `marketplaceId` 和 `organizationUuid`。它还携带 `status`，并在已记录时携带 `scope`。
 
 如果您的终端会话[从您的 claude.ai 账户同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，文本列表以 `From claude.ai:` 部分结尾。该部分列出 claude.ai 为您的账户列出但您尚未添加的市场，包括基于 git 的和托管的。它需要 Claude Code v2.1.273 或更高版本。
 
@@ -925,7 +925,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 
 | 标志 | 描述 |
 | :- | :- |
-| `--force` | 应用重新加载，即使它会使 prompt 缓存失效。不带破折号的 `force` 也可以 |
+| `--force` | 应用重新加载，即使它会使提示缓存失效。不带破折号的 `force` 也可以 |
 
 ### 重新加载摘要
 
@@ -939,7 +939,7 @@ skill 计数涵盖插件提供的每个 skill，包括其 `commands/` 条目和�
 
 ### 更改 MCP 工具的重新加载
 
-当重新加载会添加或删除插件 MCP 服务器或 `LSP` 工具时，该更改会使[prompt 缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#enabling-or-disabling-a-plugin)失效，Claude Code 不会应用重新加载。它会打印一行，例如 `This reload changes MCP tools (<server>) — your next message will re-read the whole conversation instead of using the cache. Run /reload-plugins --force to apply.` 传递 `--force` 以应用它。
+当重新加载会添加或删除插件 MCP 服务器或 `LSP` 工具，且该更改会使[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#enabling-or-disabling-a-plugin)失效时，Claude Code 不会应用重新加载。它会打印一行，例如 `This reload changes MCP tools (<server>) — your next message will re-read the whole conversation instead of using the cache. Run /reload-plugins --force to apply.` 传递 `--force` 以应用它。
 
 ### 没有交互式终端的会话
 
@@ -964,7 +964,7 @@ Plugin 作者使用它们在发布前测试 plugin。对于加载-编辑-重新�
 
 当会话内 plugin 与已安装的 plugin 共享名称时，Claude Code 为该会话加载会话内副本并跳过已安装的副本。如果您使用 `claude plugin disable <name>@inline` 禁用了会话内副本，或托管设置锁定该 plugin 名称，已安装的副本改为加载。有关优先级，请参阅 [Plugin 加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
 
-管理员可以拒绝两个标志和 [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 变量中命名的文件夹，使用托管 [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) 设置。Claude Code 然后打印标志被您组织的托管设置禁用，并退出 `1` 而不启动。
+管理员可以拒绝两个标志和 [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 变量中指定的文件夹，使用托管 [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) 设置。Claude Code 然后打印标志被您组织的托管设置禁用，并退出 `1` 而不启动。
 
 从 Agent SDK，[`plugins`](https://code.claude.com/docs/zh-CN/agent-sdk/plugins) 选项等同于 `--plugin-dir`。
 

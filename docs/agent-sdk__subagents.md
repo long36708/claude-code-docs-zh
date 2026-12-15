@@ -711,7 +711,7 @@ try {
 
 * **在支出上限以下**：您会看到 `success` 和估计成本。
 * **当某个轮次达到支出上限时**：您会看到 `error_max_budget_usd`，成本为 `5` 或以上，然后您的错误处理程序运行。
-* **在并发限制处**：您会在消息流中看到一个 `tool_result` 块，其中包含 `Concurrent subagent limit reached`。Claude 收到与 Agent 工具结果相同的块。
+* **在并发限制处**：您会在消息流中看到一个 `tool_result` 块，其中包含 `Concurrent subagent limit reached`。Claude 收到同一个块，作为 Agent 工具的结果。
 
 ### 使用子代理运行 Opus 5
 
@@ -734,7 +734,7 @@ Claude Opus 5 比早期模型更容易委派给子代理，因此[深度、并�
 
 如果 Claude 直接完成任务而不是委派给您的子代理：
 
-* **使用显式提示**：在您的提示词中按名称提及子代理，例如"使用代码审查员代理来检查身份验证模块"
+* **使用显式提示**：在您的提示词中按名称提及子代理，例如"使用 code-reviewer Agent 来检查身份验证模块"
 * **编写清晰的描述**：准确解释何时应使用子代理，以便 Claude 可以适当地匹配任务
 
 ### 基于文件系统的代理未加载
@@ -752,5 +752,5 @@ Claude Code 监视 `~/.claude/agents/` 和 `.claude/agents/`，并在几秒内�
 ## 相关文档
 
 * [Claude Code 子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)：子代理文档，包括基于文件系统的定义
-* [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)：从脚本编排许多子代理，用于对话过大的工作
+* [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)：从脚本编排许多子代理，用于对单个对话而言过大的工作
 * [SDK 概述](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)：Claude Agent SDK 入门

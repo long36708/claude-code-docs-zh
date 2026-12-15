@@ -14,7 +14,7 @@ agent:
 
 > 安装 security-guidance 插件，让 Claude 在编写代码时自动审查其代码更改中的漏洞，并在同一会话中修复这些问题。
 
-security-guidance 插件让 Claude 在工作时审查自己的代码更改中是否存在常见漏洞，并在同一会话中修复发现的问题。该插件可以捕获注入、不安全的反序列化和不安全的 DOM API 等问题，防止代码进入拉取请求，减少人工审查人员的工作量。
+security-guidance 插件让 Claude 在工作时审查自己的代码更改中是否存在常见漏洞，并在同一会话中修复发现的问题。该插件可以在代码进入拉取请求之前捕获注入、不安全的反序列化和不安全的 DOM API 等问题，减少下游人工审查人员需要承担的安全审查工作量。
 
 安装后，该插件会自动运行。
 
@@ -44,7 +44,7 @@ security-guidance 插件让 Claude 在工作时审查自己的代码更改中是
 
 如果系统要求您选择[作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)，请选择用户作用域，这样插件会在您在此机器上启动的每个新本地会话中加载。
 
-如果安装失败，请匹配 Claude Code 报告的消息：
+如果安装失败，请在下面找到与 Claude Code 报告的消息对应的条目：
 
 * `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
 * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过时。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后仍显示相同的消息，请参阅[插件在市场中未找到](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
@@ -104,7 +104,7 @@ security-guidance 插件让 Claude 在工作时审查自己的代码更改中是
 * 服务器端请求伪造
 * 弱密码学
 
-您可以在会话中直接看到发现和 Claude 的解决方案。审查涵盖每个回合最多 30 个更改的文件，在最多连续三次后才会让步给您。
+您可以在会话中直接看到发现和 Claude 的解决方案。审查涵盖每个回合最多 30 个更改的文件，最多连续触发三次，之后便将控制权交还给您。
 
 ### Claude 每次提交或推送时的检查
 

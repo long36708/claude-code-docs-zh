@@ -23,7 +23,7 @@ plugin marketplace 是一个目录或仓库，包含一个 `.claude-plugin/marke
 > 这些情况在其他页面上有介绍：
 >
 > * **与少数人共享一个 plugin**：将 plugin 的目录或其 `.zip` 文件发送给他们。请参阅[不使用 marketplace 共享 plugin](https://code.claude.com/docs/zh-CN/plugins/publish.md#share-a-plugin-without-a-marketplace)。
-> * **向所有人提供一个 plugin**：将其提交到 Anthropic 的社区 marketplace。请参阅[提交到社区 marketplace](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)。
+> * **向所有人提供一个 plugin**：将其提交到 Anthropic 的目录。请参阅[提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)。
 > * **自己使用一个 plugin**：使用 `--plugin-dir` 加载它或将其保存在你的 skills 目录中。请参阅[不使用 marketplace 开发](https://code.claude.com/docs/zh-CN/plugins/create.md#develop-without-a-marketplace)。
 
 从[创建一个 marketplace](#create-a-marketplace) 开始，在你自己的机器上构建一个并从中安装一个 plugin，然后[添加更多 plugin 条目](#add-plugin-entries)。
@@ -43,7 +43,7 @@ mkdir -p my-marketplace/.claude-plugin my-marketplace/plugins
 cp -r my-first-plugin my-marketplace/plugins/
 ```
 
-检查 plugin 现在所在的位置是否有效，以便任何后续错误都是关于 marketplace 而不是 plugin 的：
+检查位于当前位置的 plugin 是否有效，以便任何后续错误都是关于 marketplace 而不是 plugin 的：
 
 ```bash theme={null}
 claude plugin validate ./my-marketplace/plugins/my-first-plugin

@@ -23,7 +23,7 @@ agent:
 > * **其他版本控制系统**：worktrees 需要 git 仓库；请[配置 hooks 来替换 git 逻辑](#non-git-version-control)
 > * **桌面应用**：请参阅[在独立的 worktree 中运行会话](https://code.claude.com/docs/zh-CN/desktop.md#run-a-session-in-its-own-worktree)
 
-Worktrees 是运行 Claude 并行的几种方式之一。它们隔离文件编辑。[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内分割工作，[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)让 Claude 在您的 worktrees 中的会话之间传递发现。请参阅[并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)来比较这些方法，或跳到[使用 worktrees 隔离子代理](#isolate-subagents-with-worktrees)以同时使用 worktrees 和子代理。
+Worktrees 是运行 Claude 并行的几种方式之一。它们隔离文件编辑。[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内分割工作，[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)让 Claude 在您的 worktrees 中的会话之间传递发现。请参阅[并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 来比较这些方法，或跳到[使用 worktrees 隔离子代理](#isolate-subagents-with-worktrees)以同时使用 worktrees 和子代理。
 
 大多数会话只需要前两个部分：[在 worktree 中启动 Claude](#start-claude-in-a-worktree)，然后[退出时清理](#clean-up-worktrees)。当您需要[恢复会话](#resume-a-worktree-session)、[更改 worktrees 的创建方式](#customize-worktree-creation)或[调试失败](#troubleshooting)时，请返回页面的其余部分。
 
@@ -126,10 +126,10 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 Claude Code 应用以下检查：
 
 * **文件编辑**：Claude Code 阻止针对主检出中的路径的 `Edit`、`Write` 或 `NotebookEdit`。要更改主检出中的文件，请自行编辑，或在那里启动交互式会话。
-* **命令工作目录**：Claude Code 阻止其工作目录解析为主检出的 Bash、PowerShell 或 Monitor 命令，或其工作目录它无法验证保持在其外的命令。
+* **命令工作目录**：Claude Code 阻止其工作目录解析为主检出的 Bash、PowerShell 或 Monitor 命令，或无法验证其工作目录保持在主检出之外的命令。
 * **Git 重定向**：当 Claude Code 能够从命令文本判断出该命令将 git 重定向到主检出时，它会阻止该 Bash 或 Monitor 命令。重定向可以通过 `git -C`、`--git-dir`、`GIT_DIR` 或 `GIT_WORK_TREE` 变量，或在运行 git 之前 `cd` 到主检出来进行。
 
-命令仍可能通过以下方式触及主检出：
+命令仍可能通过以下这类方式触及主检出：
 
 * **不使用 git**：命令在那里写入文件，例如使用 `cp` 或 shell 重定向
 * **使用 git，但 Claude Code 无法从文本判断 git 在何处运行**：例如在脚本内部，或者命令在运行时才计算出路径

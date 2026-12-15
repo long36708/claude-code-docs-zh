@@ -633,7 +633,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 ### 我的 CLAUDE.md 太大了
 
-超过 200 行的文件消耗更多上下文并可能降低遵守度。Claude Code 会跳过超过 4 MiB 的文件。使用 [path-scoped rules](#path-specific-rules) 仅在 Claude 处理匹配文件时加载指令，或修剪不是每个会话都需要的内容。分割到 [`@path` imports](#import-additional-files) 有助于组织，但不会减少上下文，因为导入的文件会与导入它们的 CLAUDE.md 一起加载。
+超过 200 行的文件消耗更多上下文并可能降低遵守度。Claude Code 会跳过超过 4 MiB 的文件。使用[路径范围规则](#path-specific-rules)仅在 Claude 处理匹配文件时加载指令，或修剪不是每个会话都需要的内容。分割到 [`@path` 导入](#import-additional-files)有助于组织，但不会减少上下文，因为导入的文件会与导入它们的 CLAUDE.md 一起加载。
 
 在终端中，当某个在会话开始时加载的 CLAUDE.md、规则文件或 `@path` 导入过大时，您会在启动时和 `/status` 中看到警告。在 200K 上下文窗口下，当单个文件达到 40,000 个字符时开始出现警告。当各自都低于该大小的文件加起来超过组合限制时，您也会看到警告。
 
@@ -673,7 +673,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 ## 相关资源
 
-* [调试你的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么 CLAUDE.md 或设置未生效
+* [调试您的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么 CLAUDE.md 或设置未生效
 * [Skills](https://code.claude.com/docs/zh-CN/skills.md)：打包按需加载的可重复工作流
-* [Settings](https://code.claude.com/docs/zh-CN/settings.md)：使用设置文件配置 Claude Code 行为
+* [设置](https://code.claude.com/docs/zh-CN/settings.md)：使用设置文件配置 Claude Code 行为
 * [Subagent 记忆](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory)：让 subagents 维护自己的自动记忆

@@ -340,7 +340,7 @@ npm uninstall -g @anthropic-ai/claude-code
 > Remove-Item -Recurse -Force "$env:USERPROFILE\.claude\local"
 > ```
 
-在 macOS 上删除 Homebrew 安装。如果您安装了 `claude-code@latest` cask，请替换该名称：
+在 macOS 上删除 Homebrew 安装。如果您安装了 `claude-code@latest` cask，请改用该名称：
 
 ```bash theme={null}
 brew uninstall --cask claude-code
@@ -754,7 +754,7 @@ Remove-Item -Recurse -Force "$env:USERPROFILE\.claude\downloads"
 irm https://claude.ai/install.ps1 | iex
 ```
 
-### `claude.exe` 在 Windows 更新后丢失
+### Windows 上更新后 `claude.exe` 丢失
 
 如果您的终端在 Claude Code 在 Windows 上更新后报告 `'claude' is not recognized`，请检查 `%USERPROFILE%\.local\bin` 是否仍然包含 `claude.exe`。如果该目录根本不在您的 PATH 上，请改为参阅[验证您的 PATH](#verify-your-path)。要在 Windows 上更新，Claude Code 将现有的 `claude.exe` 重命名为备份，并将新版本移动到其位置。如果将新版本移动到位失败，Claude Code 也无法重命名备份，则该目录保留备份但没有 `claude.exe`。
 
@@ -891,7 +891,7 @@ Git for Windows 是可选的。Claude Code 在没有 Git Bash 时使用 [PowerSh
 1. 默认安装位置 `C:\Program Files\Git` 和 `C:\Program Files (x86)\Git`。
 2. 您的 `PATH` 上的 `git`，使用该 Git 安装中的 `bin\bash.exe`。
 
-在第 2 步中，Claude Code 跳过位于您启动 Claude Code 的文件夹中的 `git`，或在包含 `node_modules` 或虚拟环境文件夹（如 `.venv` 或 `env`）的路径下方的 `git`，例如当您从 `C:\dev\env\myproject` 启动时的 `C:\dev\env\myproject\Git`。这防止 Claude Code 运行项目放在那里的可执行文件。如果您的 Git 在这样的位置，请将 `CLAUDE_CODE_GIT_BASH_PATH` 指向它。
+在第 2 步中，Claude Code 跳过位于您启动 Claude Code 的文件夹中的 `git`，或位于该文件夹下方、路径包含 `node_modules` 或虚拟环境文件夹（如 `.venv` 或 `env`）的 `git`，例如当您从 `C:\dev\env\myproject` 启动时的 `C:\dev\env\myproject\Git`。这防止 Claude Code 运行项目放在那里的可执行文件。如果您的 Git 在这样的位置，请将 `CLAUDE_CODE_GIT_BASH_PATH` 指向它。
 
 **要将 Claude Code 指向特定的 Git 安装**，通过在 PowerShell 中运行 `where.exe git` 找到它，然后将该安装中的 `bin\bash.exe` 路径设置为您的[settings.json 文件](https://code.claude.com/docs/zh-CN/settings.md)中的 `CLAUDE_CODE_GIT_BASH_PATH`：
 
@@ -1028,7 +1028,7 @@ export NVM_DIR="$HOME/.nvm"
 source ~/.nvm/nvm.sh
 ```
 
-如果 nvm 已加载但 Windows 路径仍然优先，请显式预置您的 Linux Node 路径：
+如果 nvm 已加载但 Windows 路径仍然优先，请显式将您的 Linux Node 路径添加到 PATH 开头：
 
 ```bash theme={null}
 export PATH="$HOME/.nvm/versions/node/$(node -v)/bin:$PATH"
@@ -1199,7 +1199,7 @@ npm install -g @anthropic-ai/claude-code@latest
 1. 请您的 Claude 组织的所有者将授予 Claude Code 访问权限的自定义角色分配给您的某个组，或将您的角色从"Custom"更改为标准角色（如"User"）。所有者在组织的[角色设置](https://claude.ai/admin-settings/roles)中管理角色。
 2. 所有者进行更改后，运行 `claude` 并再次登录。
 
-### 此组织已被禁用，但有活跃订阅
+### 有活跃订阅时出现 This organization has been disabled
 
 API 拒绝了该请求，因为 Claude Code 发送的凭据属于一个已被禁用的组织。该凭据可能是覆盖您订阅登录的 API 密钥。要查找并替换它，请参阅错误参考中的 [This organization has been disabled](https://code.claude.com/docs/zh-CN/errors.md#this-organization-has-been-disabled)。
 
@@ -1324,4 +1324,4 @@ az login
 1. 检查 [GitHub repository](https://github.com/anthropics/claude-code/issues) 以了解已知问题，或使用您的操作系统、您运行的安装命令和完整错误输出打开新问题
 2. 如果 `claude --version` 有效但其他内容有问题，运行 `claude doctor` 以获取自动诊断报告
 3. 如果您可以启动会话，在 Claude Code 内使用 `/feedback` 报告问题
-4. 如果问题与您的账户而非安装有关，例如登录循环、无法识别的订阅或被禁用的组织，请联系 Anthropic 支持：在 [claude.ai](https://claude.ai)（Console 用户：[platform.claude.com](https://platform.claude.com)）登录，点击左下角的您的首字母缩写，然后选择**获取帮助**。有关完整流程，请参阅 [How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+4. 如果问题与您的账户而非安装有关，例如登录循环、无法识别的订阅或被禁用的组织，请联系 Anthropic 支持：在 [claude.ai](https://claude.ai)（Console 用户：[platform.claude.com](https://platform.claude.com)）登录，点击左下角的您的首字母缩写，然后选择 **获取帮助**。有关完整流程，请参阅 [How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)。

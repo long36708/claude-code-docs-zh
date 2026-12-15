@@ -106,7 +106,7 @@ Claude 仅在它引导运行出错时编辑记录的文件，例如失败的命�
 | `latency-optimize` | 找出您现有 Claude API 代码中时间花在哪里，并提议缩短用户等待时间的更改 | v2.1.319 或更高版本 |
 | `build-eval` | 为您的 Claude 驱动的应用构建评估集 | v2.1.259 或更高版本 |
 | `hillclimb` | 针对现有评估迭代改进您的应用 | v2.1.259 或更高版本 |
-| `preserved-thinking-migration` | 查找您的集成对早期轮次、其系统提示或其工具列表所做的编辑，这些编辑使[保留的思考](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking)块失效，测量每个块丢弃多少推理，并提议一次一个修复，在每次更改后重新测量 | v2.1.282 或更高版本 |
+| `preserved-thinking-migration` | 查找您的集成对早期轮次、其系统提示或其工具列表所做的编辑，这些编辑使[保留的思考](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking)块失效，测量每项编辑丢弃多少推理，并提议一次一个修复，在每次更改后重新测量 | v2.1.282 或更高版本 |
 
 ## 开始使用
 
@@ -338,14 +338,14 @@ Claude Code 对同步 skill 的正文的处理取决于会话运行的位置：
 
 [MCP 服务器可以提供 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers)。使用它们需要 Claude Code v2.1.331 或更高版本。Claude 将 skill 的支持文件作为 [MCP 资源](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-resources) 从服务器读取。有关提示词和规则，请参阅 [MCP skill 的批准](https://code.claude.com/docs/zh-CN/mcp.md#approvals-for-mcp-skills)。
 
-#### 不适用的 skill 功能
+#### Claude Code 在 MCP skill 中忽略的功能
 
 由于内容由服务器提供，您无法在 MCP skill 中使用 [本地 skill](#where-skills-live) 的以下功能：
 
-* **Frontmatter 字段**：Claude Code 忽略 `allowed-tools`、`disallowed-tools`、`hooks`、`model`、`effort`、`context`、`agent`、`background`、`shell`、`paths` 和 `metadata`
-* **[`!` 命令](#inject-dynamic-context)**：它们不会运行
-* **`@` 引用**：文件不会被附加
-* **`${CLAUDE_PROJECT_DIR}` 和 `${CLAUDE_SESSION_ID}`**：它们不会被替换
+* **Frontmatter 字段**：`allowed-tools`、`disallowed-tools`、`hooks`、`model`、`effort`、`context`、`agent`、`background`、`shell`、`paths` 和 `metadata`
+* [`!` 命令](#inject-dynamic-context)
+* `@` 文件引用
+* `${CLAUDE_PROJECT_DIR}` 和 `${CLAUDE_SESSION_ID}` 替换
 
 ### 在会话期间编辑 skill
 
@@ -1095,7 +1095,7 @@ Skills 可以根据你的受众在不同的范围内分发：
 
 ### Skill 描述被截断
 
-Claude Code 将 skill 名称和描述的列表加载到上下文中，以便 Claude 知道有哪些可用。列表始终包含每个 skill 名称，但如果你有很多 skills，Claude Code 会缩短描述以适应列表的字符预算，这可能会删除 Claude 需要匹配你的请求的关键词。预算按模型上下文窗口的 1% 进行缩放。当列表溢出时，Claude Code 从你调用最少的 skills 开始删除描述，所以你使用最多的 skills 保持其完整文本。
+Claude Code 将 skill 名称和描述的列表加载到上下文中，以便 Claude 知道有哪些可用。列表始终包含每个 skill 名称，但如果你有很多 skills，Claude Code 会删除部分描述以适应列表的字符预算，这会移除 Claude 需要匹配你的请求的关键词。预算按模型上下文窗口的 1% 进行缩放。当列表溢出时，Claude Code 从你调用最少的 skills 开始删除描述，所以你使用最多的 skills 保持其完整文本。
 
 运行 `/doctor` 以估计列表的上下文成本及其最大贡献者。要找到值得关闭的 skills，运行 [`/skill-doctor`](#find-unused-skills)。当列表超过其预算时，Claude Code 也会向调试日志写入警告，可通过 [`--debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 查看。
 

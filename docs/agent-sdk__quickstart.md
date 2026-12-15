@@ -363,4 +363,4 @@ const _ = {
 * **[MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md)**：连接到数据库、浏览器、API 和其他外部系统
 * **[托管](https://code.claude.com/docs/zh-CN/agent-sdk/hosting.md)**：将代理部署到 Docker、云和 CI/CD
 * **[示例代理](https://github.com/anthropics/claude-agent-sdk-demos)**：查看完整示例：电子邮件助手、研究代理等
-* **[故障排除](https://code.claude.com/docs/zh-CN/agent-sdk/troubleshooting.md)**：修复 CLI 无法启动或退出时的错误，或结果到达时没有结构化输出
+* **[故障排除](https://code.claude.com/docs/zh-CN/agent-sdk/troubleshooting.md)**：修复 CLI 启动失败或退出时的错误，或结果到达时没有结构化输出

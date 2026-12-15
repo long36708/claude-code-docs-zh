@@ -31,7 +31,7 @@ agent:
 Claude Code 将这些内容保留到重新启动的会话中：
 
 * 对话在屏幕上显示的样子。在 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing#rewind-and-summarize) 之后，这意味着：
-  * 如果您在会话早期倒带，Claude Code 会从倒带点而不是保存在磁盘上的较长记录中重新启动。例如，如果您倒带过了最后三条消息，重新启动的会话会在没有它们的情况下打开
+  * 如果您之前在会话中倒带过，Claude Code 会从倒带点而不是保存在磁盘上的较长记录中重新启动。例如，如果您倒带过了最后三条消息，重新启动的会话会在没有它们的情况下打开
   * 如果您倒带到第一条消息之前，Claude Code 会以空对话重新启动
 * 您的[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)和[努力级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)
 * 您最后用 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 选择的模型
@@ -101,7 +101,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **在多选菜单中单击选项**以切换它，然后单击提交按钮以确认您的选择。单击自由文本行（例如多选题中的 `Other` 行）会聚焦其输入字段，以便您可以输入答案。
 * **单击 `/config` 面板中的设置值**以更改它，并使用鼠标滚轮滚动设置列表。需要 Claude Code v2.1.271 或更高版本。
 * **用鼠标滚轮滚动选择或多选菜单**当它显示的选项多于一次显示的选项时，例如短终端窗口中的 `/model` 列表。当指针悬停在其选项上时，滚轮会滚动列表。需要 Claude Code v2.1.280 或更高版本。
-* **用其滚动条滚动溢出的列表。** 在列表面板（例如 `/skills`、`/mcp` 和 `/plugin` 的已安装列表）中，当指针悬停在列表上时，滚动条会出现在有超过适应行数的列表旁边。单击轨道以跳转到该点，或拖动滑块。需要 Claude Code v2.1.281 或更高版本。
+* **用其滚动条滚动溢出的列表。** 在列表面板（例如 `/skills`、`/mcp` 和 `/plugin` 的 Installed 列表）中，当指针悬停在列表上时，滚动条会出现在有超过适应行数的列表旁边。单击轨道以跳转到该点，或拖动滑块。需要 Claude Code v2.1.281 或更高版本。
   * 当滚动条两端带有 `↑` 和 `↓` 箭头时，单击箭头可滚动一行，按住箭头可持续滚动。箭头需要 Claude Code v2.1.286 或更高版本。
 * **单击列表边缘的 `↑ N more` 或 `↓ N more` 行**以跳转到列表的该端，而不选择任何选项。需要 Claude Code v2.1.286 或更高版本。
 * **单击折叠的工具结果**以展开它并查看完整输出。再次单击以折叠。工具调用及其结果一起展开。只有有更多内容要显示的消息才可点击。
@@ -163,7 +163,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 
 按钮的键盘提示反映您的键盘可以发送的内容。在 macOS 上，它建议点击或 `Fn+↓` 滚动，因为 `Ctrl+End` 无法从 Mac 键盘到达 Claude Code。重新绑定 [`scroll:bottom`](https://code.claude.com/docs/zh-CN/keybindings#scroll-actions)，按钮会在每个平台上显示您的快捷键。
 
-在终端太窄而无法显示完整标签的情况下，按钮会缩短提示，而不是换行到记录行下方。
+在终端太窄而无法显示完整标签的情况下，按钮会缩短提示，而不是换行到下方的会话记录行上。
 
 #### 关闭 Auto-scroll
 
@@ -207,11 +207,11 @@ export CLAUDE_CODE_SCROLL_SPEED=3
 | :- | :- |
 | `/` | 打开搜索。输入以查找匹配项，按 `Enter` 接受，按 `Esc` 取消并恢复您的滚动位置 |
 | `n` / `N` | 跳转到下一个或上一个匹配项。在您关闭搜索栏后有效 |
-| `j` / `k` 或 `↑` / `↓` | 向下滚动一行 |
+| `j` / `k` 或 `↑` / `↓` | 滚动一行 |
 | `g` / `G` 或 `Home` / `End` | 跳转到顶部或底部 |
 | `{` / `}` | 跳转到上一个或下一个提示 |
-| `Ctrl+u` / `Ctrl+d` | 向下滚动半页 |
-| `Ctrl+b` / `Ctrl+f` 或 `Space` / `b` | 向下滚动整页 |
+| `Ctrl+u` / `Ctrl+d` | 滚动半页 |
+| `Ctrl+b` / `Ctrl+f` 或 `Space` / `b` | 滚动整页 |
 | `Ctrl+o`、`Esc` 或 `q` | 退出记录模式并返回提示 |
 
 您的终端的 `Cmd+f` 和 tmux 搜索看不到对话，因为它位于备用屏幕缓冲区中，而不是本机滚动返回。要将内容返回到您的终端，请按 `Ctrl+o` 首先进入记录模式，然后：
@@ -268,7 +268,7 @@ Claude Code 将选择内容写入您的系统剪贴板，它使用的路径取�
 
 按住该键同时点击和拖动。您的终端自己处理选择，而不是将其传递给 Claude Code，因此复制快捷键如 `Cmd+C` 可以作用于您选择的内容。Claude Code 也会在其屏幕提示中显示正确的键。
 
-通过 SSH 或在 tmux 内部，Claude Code 无法总是检测到您连接的终端，因此提示会列出候选键。
+通过 SSH 或在 tmux 内部，Claude Code 无法总是检测到您发起连接所用的终端，因此提示会列出候选键。
 
 如果您一直依赖原生选择，设置 `CLAUDE_CODE_DISABLE_MOUSE=1` 以选择退出鼠标捕获，同时保持无闪烁渲染和平坦内存：
 
@@ -321,7 +321,7 @@ CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT=1 claude
 #### Claude Code 如何计算失败的启动
 
 * 计数的会话：仅限因您的 `tui` 设置而在全屏渲染中启动的会话、您接受了 [启动对话框](#fullscreen-by-default)，或 Claude Code 默认以全屏启动您的会话
-* `CLAUDE_CODE_NO_FLICKER=1`：如果您设置了它，Claude Code 会在失败的启动后以全屏方式渲染该会话，并且不计数
+* `CLAUDE_CODE_NO_FLICKER=1`：如果您设置了它，Claude Code 即使在失败的启动后也会以全屏方式渲染该会话，并且不计数
 * 计数重置：Claude Code 按 Claude Code 版本计算失败的启动，成功的全屏启动会重置计数
 * 启动对话框：如果您接受了对话框，重新启动的会话崩溃了，Claude Code 不会打印任何行，也不会在此 Claude Code 版本上再次显示对话框
 

@@ -37,13 +37,13 @@ Claude 应用网关是一个自托管服务，位于开发人员的 Claude Code 
 
 [网关概述](https://code.claude.com/docs/zh-CN/gateways.md)涵盖网关的功能以及为什么要运行它。Claude apps gateway 是 Anthropic 自己的网关，内置于 `claude` 二进制文件中，并与每个 Claude Code 版本一起测试，因此它转发 Claude Code 发送的 `anthropic-beta` 值和请求字段，无需操作员维护单独的允许列表。部署后，它为您提供：
 
-* **凭据**：上游 API 密钥或云凭据仅存在于您的基础设施中。开发人员使用公司 SSO 进行身份验证并接收短期的持有者令牌，因此离职发生在您的 IdP 中。取消配置用户，其网关访问权限在会话生命周期内过期，默认为一小时。
-* **访问控制**：您的 IdP 组映射到模型允许列表、[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)策略和[上游](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)。网关在服务器端强制执行模型访问，拒绝非授予模型的请求，并选择每个组的托管设置策略，CLI 在[托管设置层](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用该策略。不同的团队获得不同的模型、工具和权限，开发人员无法覆盖其策略锁定的内容。
+* **凭据**：上游 API 密钥或云凭据仅存在于您的基础设施中。开发人员使用公司 SSO 进行身份验证并接收[短期的持有者令牌](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#session)。
+* **访问控制**：您的 IdP 组映射到模型允许列表、[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)策略和[上游](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)。网关在服务器端强制执行模型访问，拒绝非授予模型的请求，并选择每个组的托管设置策略，CLI 在[托管设置层](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用该策略。不同的团队获得不同的模型、工具和权限。
 * **设置交付**：网关本身将托管设置交付给已登录的客户端，取代来自 claude.ai 管理员控制台的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)。
 * **遥测**：每个配置的目标接收[OpenTelemetry Protocol (OTLP) 指标](https://code.claude.com/docs/zh-CN/monitoring-usage.md)，默认包含 token 计数、模型、用户身份和延迟，日志和跟踪作为按目标的选择加入。
-* **上游路由**：客户端向网关发送 Anthropic Messages API，网关为每个上游进行转换，无论是 Amazon Bedrock、[AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Google Cloud 的 Agent Platform、Microsoft Foundry 还是 Anthropic API，并在它们之间进行故障转移。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
+* **上游路由**：客户端向网关发送 Anthropic Messages API，网关为每个上游进行转换，无论是 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Google Cloud 的 Agent Platform、Microsoft Foundry 还是 Anthropic API，并在它们之间进行故障转移。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
 
-![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
+![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
 
 > [!NOTE]
 >
@@ -118,7 +118,7 @@ oidc:
 
 session:
   jwt_secret: ${GATEWAY_JWT_SECRET}        # openssl rand -base64 32
-  ttl_hours: 1                             # 也限制 IdP 取消配置时的撤销延迟
+  ttl_hours: 1                             # 会话生命周期
 
 store:
   postgres_url: ${GATEWAY_POSTGRES_URL}    # 为托管 Postgres 添加 ?sslmode=require
@@ -127,7 +127,7 @@ upstreams:
   - provider: bedrock
     region: us-east-1
     auth: {} # 空：AWS 默认凭据链
-# (IRSA, EC2/ECS task role, env vars, ~/.aws)
+# （IRSA、EC2/ECS 任务角色、环境变量、~/.aws）
 
 # 模型会自动按上游转换。内置目录
 # 将 claude-opus-4-8 映射到 us.anthropic.claude-opus-4-8 等，
@@ -210,7 +210,7 @@ volumes: { pgdata: }
 
 三个检查确认网关可以在将其交给开发人员之前对真实用户进行身份验证。
 
-示例使用网关的公共 URL；对于没有入口的本地 Compose 设置，在前两个检查中替换 `http://localhost:8080`。第三个检查打开 `verification_uri_complete`，它从 `public_url` 构建，因此对于本地 Compose，在 `gateway.yaml` 中设置 `public_url: http://localhost:8080`，并在步骤 1 的 OAuth 客户端上添加 `http://localhost:8080/oauth/callback` 作为第二个重定向 URI，因为网关从 `public_url` 构建 IdP `redirect_uri`。验证链接然后在您的本地浏览器中打开。
+示例使用网关的公共 URL；对于没有入口的本地 Compose 设置，在前两个检查中改用 `http://localhost:8080`。第三个检查打开 `verification_uri_complete`，它从 `public_url` 构建，因此对于本地 Compose，在 `gateway.yaml` 中设置 `public_url: http://localhost:8080`，并在步骤 1 的 OAuth 客户端上添加 `http://localhost:8080/oauth/callback` 作为第二个重定向 URI，因为网关从 `public_url` 构建 IdP `redirect_uri`。验证链接然后在您的本地浏览器中打开。
 
 在 Windows PowerShell 中，运行 `curl.exe`；裸 `curl` 是 `Invoke-WebRequest` 的别名，拒绝这些标志。
 
@@ -542,7 +542,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
 
 ### 对开发人员强制执行的内容
 
-以下保证适用于通过 `/login` 登录的每个会话。Claude Desktop 启动的嵌入式会话按照[向 Claude Desktop 会话传递策略](#deliver-policy-to-claude-desktop-sessions)中所述的方式获取策略，遥测一项说明了它们的导出数据发往何处。
+以下控制措施适用于通过 `/login` 登录的会话。Claude Desktop 启动的嵌入式会话按照[向 Claude Desktop 会话传递策略](#deliver-policy-to-claude-desktop-sessions)中所述的方式获取策略，遥测一项说明了它们的导出数据发往何处。
 
 * **模型访问**：针对策略未授予的模型的请求会返回 400，`/model` 选择器会被筛选为策略的 `availableModels` 允许列表。这也包括开发人员选择模型之前会话所使用的起始模型；请参阅[让会话以策略允许的模型启动](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#start-sessions-on-a-model-the-policy-allows)。
 * **遥测目标**：在通过 `/login` 登录的会话中，CLI 会将其 OTLP/HTTP 导出数据发送到网关，而不是发送到本地设置的 `OTEL_EXPORTER_OTLP_ENDPOINT`，除非策略[将您的收集器指定为端点](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#export-directly-to-your-collector)。网关会将收到的导出数据中继到 [`telemetry.forward_to`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry) 中的目标。
@@ -550,10 +550,10 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
   * 如果某个信号没有配置目标，网关会接收并丢弃它。
   * 如果您已经在直接收集 Claude Code 遥测数据，请将您的收集器添加为 `forward_to` 目标，或者在策略中指定它以跳过中继。
 * **凭据**：Claude Code 使用网关令牌对模型请求进行身份验证，而不是使用 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)或之前的 claude.ai 登录。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
-* **托管设置**：已锁定的键无法在本地覆盖。CLI 在启动时应用策略，并在每小时一次的轮询中应用更改，但[仅在下次启动时生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外。
-* **网关不可达时启动**：已登录的会话会在大约 10 秒后以错误退出，而不是在没有设置的情况下启动。
+* **托管设置**：CLI 在启动时以[托管设置层级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用策略。之后，它会在每小时一次的轮询中应用更改，但[仅在下次启动时生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外。
+* **网关不可达时启动**：已登录的会话会在启动时以错误退出。
 * **网关终止会话后启动**：有关以网关注销状态打开的启动，以及在网关返回 `401` 时退出的启动，请参阅[强制执行失败即关闭的启动](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup)。
-* **取消配置**：当用户在 IdP 中被禁用时，其会话会在下一次刷新失败时于 `ttl_hours` 内过期。
+* **取消配置**：如果 IdP 拒绝已禁用用户的下一次刷新，其会话会在 [`ttl_hours`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#session) 内过期。
 * **注销**：`/logout` 会从开发人员的机器上删除网关凭据。
   * 当网关的发现文档在与网关 URL 相同的协议、主机和端口上公布了 `revocation_endpoint` 时，`/logout` 还会将存储的令牌发送到该端点，以便网关在其一侧终止会话。该请求为尽力而为，因此无论端点是否响应，开发人员机器上的注销都会完成。该撤销功能要求开发人员机器上的 Claude Code 为 v2.1.275 或更高版本。
   * `claude` 二进制文件中的网关服务器不公布任何撤销端点，因此从它注销只会终止开发人员机器上的会话。要在服务器端强制终止会话，请参阅 [JWT 密钥轮换](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#jwt-secret-rotation)。

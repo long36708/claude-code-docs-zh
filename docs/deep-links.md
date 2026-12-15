@@ -87,7 +87,7 @@ Check recent commits to main and the last successful build.
 * `repo` 打开你最近运行 `claude` 的链接仓库的克隆或 worktree。每次你在 Git 仓库中运行 `claude` 时，Claude Code 都会针对仓库的 GitHub `owner/name` slug 记录该目录的路径。Claude Code 单独跟踪克隆和 worktrees。
 * 链接不改变检出的分支。会话在该目录当前所处的任何状态下打开。
 
-启动的会话显示它选择了哪个路径，所以你可以确认正确的克隆已打开。
+欢迎标题显示它选择了哪个路径，所以你可以确认正确的克隆已打开。
 
 ## 示例
 

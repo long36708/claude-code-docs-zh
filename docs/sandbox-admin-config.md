@@ -33,7 +33,7 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 在 Windows 上，Bash 沙箱隔离仅在 WSL2 中运行。如果您的策略将 `sandbox.enabled` 和 `sandbox.failIfUnavailable` 键设置为 `true`，Claude Code 会在原生 Windows 上启动时退出。在部署策略之前，请通过以下方式之一处理 Windows 计算机：
 
 * **将开发者迁移到 WSL2**：让他们[在 WSL2 中安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-in-wsl)，然后[准备其 WSL2 环境](#prepare-linux-and-windows-machines)。如果您使用[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，请选择此方式，因为这些设置也会下发到原生 Windows 计算机。
-* **跳过 Windows 计算机**：仅通过 MDM 或 `managed-settings.json` 文件将策略下发到 macOS 和 Linux 计算机
+* **跳过 Windows 计算机**：通过 MDM 或 `managed-settings.json` 文件将策略仅下发到 macOS 和 Linux 计算机
 
 如果您设置了 `enabled` 键但省略了 `failIfUnavailable` 键，Bash 命令会在原生 Windows 上以非沙箱方式运行。如果 `allowUnsandboxedCommands` 键也为 `false`，Claude Code 会在原生 Windows 上拒绝 PowerShell 命令，部分[排除的命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)除外。
 
@@ -43,7 +43,7 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 
 > [!WARNING]
 >
-> 在您的策略下，部分工具和命令会[以非沙箱方式运行](#plan-for-what-runs-outside-the-sandbox)，并且开发者可以通过 [`excludedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-excludedcommands) 键排除更多命令。Bash 沙箱隔离[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
+> 在您的策略下，部分工具和命令会[以非沙箱方式运行](#plan-for-what-runs-outside-the-sandbox)，并且开发者可以通过 [`excludedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-excludedcommands) 键排除更多命令。Bash 沙箱隔离[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
 此示例策略强制启用 Bash 沙箱隔离，设置托管的允许主机列表，并拒绝两个凭据路径和一个环境变量。请将其中的主机和凭据条目替换为您自己的内容。
 

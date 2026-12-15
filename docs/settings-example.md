@@ -20,7 +20,7 @@ agent:
 * 团队的 `.claude/settings.json`，提交到仓库
 * 组织的 `managed-settings.json`
 
-每个文件都是该读者的合理文件，因此你可以看到其结构并复制你想要的部分。它们都不是推荐的基线。每个值都来自 [settings reference](https://code.claude.com/docs/zh-CN/settings-reference.md) 上的键条目，该条目包含其类型、默认值和可以设置的位置。
+每个文件都是该读者的合理文件，因此你可以看到其结构并复制你想要的部分。它们都不是推荐的基线。每个值都来自[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)上的键条目，该条目包含其类型、默认值和可以设置的位置。
 
 每个示例有两个选项卡。**可复制的设置文件**是你保存的文件。**每个键的作用**是同一个文件，每个键上方都有注释；Claude Code 不接受设置文件中的注释，因此请从第一个选项卡复制。
 
@@ -251,7 +251,7 @@ agent:
 * `cleanupPeriodDays` 将会话记录和其他本地数据的保留期缩短为七天
 * `companyAnnouncements` 在启动时显示消息
 
-管理员将这样的文件部署为 `managed-settings.json`，或通过 MDM 或[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)部署相同的 JSON。一个部署的文件适用于它到达的每台机器或帐户。要为一个组提供不同的值，请将不同的文件或配置文件部署到该组。在 Enterprise 计划中，您也可以改为在服务器托管设置中[为该组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。
+管理员将这样的文件部署为 `managed-settings.json`，或通过 MDM 或[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)部署相同的 JSON。一个部署的文件适用于它到达的每台机器或帐户。要为一个组提供不同的值，请将不同的文件或描述文件部署到该组。在 Enterprise 计划中，您也可以改为在服务器托管设置中[为该组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。
 
 > [tab] 可复制的设置文件
 >

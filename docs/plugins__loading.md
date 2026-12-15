@@ -89,7 +89,7 @@ agent:
 
 信任检查和这些组件限制均不适用于您自己的 `~/.claude/skills/` 下的插件。
 
-有关如何编写 `--plugin-dir` 和技能目录插件，请参阅[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)。
+有关如何编写 `--plugin-dir` 和 skill 目录插件，请参阅[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)。
 
 #### 检查仓库插件未加载的原因
 
@@ -118,7 +118,7 @@ agent:
 
 您为 claude.ai 账户打开的插件也会在 Claude Code 中加载，与您从市场安装的插件一起。这包括您的组织为其成员打开的插件。这些插件中的每一个都作为 `<name>@synced` 加载，没有市场，也没有[安装记录](#check-which-stage-a-plugin-reached)。
 
-在终端会话中，同步插件的技能、代理、hooks、MCP 服务器和 LSP 服务器都加载，具有与您安装的市场插件相同的信任。
+在终端会话中，同步插件的 skill、Agent、hooks、MCP 服务器和 LSP 服务器都加载，具有与您安装的市场插件相同的信任。
 
 有关 Cowork 加载的组件，请参阅 claude.com 上的[组件支持表](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)。
 
@@ -180,7 +180,7 @@ Claude Code 在这些终端会话中既不下载也不加载同步插件，即�
 
 ### 在用户设置中禁用但仍然加载
 
-如果您在 `~/.claude/settings.json` 中将插件设置为 `false` 并且它仍然加载，较高优先级源中的 `true` 正在覆盖它。插件在 `claude plugin list` 和 `/plugin` 中的行显示 `Disabled in ~/.claude/settings.json but still loads — project settings enable it, which overrides your user setting`。该消息命名覆盖您的源：`project`、`project, gitignored`（对于 `.claude/settings.local.json`）、`cli flag` 或 `managed`。
+如果您在 `~/.claude/settings.json` 中将插件设置为 `false` 并且它仍然加载，较高优先级源中的 `true` 正在覆盖它。插件在 `claude plugin list` 和 `/plugin` 中的行显示 `Disabled in ~/.claude/settings.json but still loads — project settings enable it, which overrides your user setting`。该消息指明覆盖您的源：`project`、`project, gitignored`（对于 `.claude/settings.local.json`）、`cli flag` 或 `managed`。
 
 要在您的机器上选择退出项目启用的插件，请在 `.claude/settings.local.json` 中将 id 设置为 `false`，它的优先级高于项目文件。
 
@@ -247,7 +247,7 @@ Claude Code 在一个插件根目录下保存插件文件和状态记录，该�
 | `.trash/` | claude.ai 同步删除的插件，例如在您在 claude.ai 上关闭一个或停止同步后 |
 | `installed_plugins.json` 和 `known_marketplaces.json` | Claude Code 已安装的内容和已获取的市场的记录，在[检查插件达到的阶段](#check-which-stage-a-plugin-reached)下描述。[托管在 claude.ai 上的市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)改为记录在 `known_marketplaces_claudeai.json` 中 |
 | `flagged-plugins.json` | 因其市场将其除名而被 Claude Code 标记为已移除的插件；请参阅[托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
-| `installed_plugins.set-aside.<date>.<hash>.json` 和 `installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code 在删除任何版本的 Claude Code 都无法使用的安装记录或重建不可读的 `installed_plugins.json` 之前保留的日期副本。请参阅[恢复说明](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#installed-plugins-json-could-not-be-read-and-was-rebuilt)。它们按照 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划老化 |
+| `installed_plugins.set-aside.<date>.<hash>.json` 和 `installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code 在删除任何版本的 Claude Code 都无法使用的安装记录或重建不可读的 `installed_plugins.json` 之前保留的日期副本。请参阅[恢复说明](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#installed-plugins-json-could-not-be-read-and-was-rebuilt)。它们按照 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划过期清除 |
 
 因为 `${CLAUDE_PLUGIN_ROOT}` 指向版本目录，插件的根路径随每个版本更改。改为在 `${CLAUDE_PLUGIN_DATA}` 中保留插件的持久文件。
 
@@ -255,7 +255,7 @@ Claude Code 在一个插件根目录下保存插件文件和状态记录，该�
 
 Claude Code 根据插件的来源，从您保存它们的位置就地加载某些插件，并将其余的复制到缓存中：
 
-* **`--plugin-dir` 和技能目录插件**：在您的机器上，目录就地加载。`--plugin-url` 存档或 `--plugin-dir` `.zip` 首先被提取到会话临时目录中
+* **`--plugin-dir` 和 skill 目录插件**：在您的机器上，目录就地加载。`--plugin-url` 存档或 `--plugin-dir` `.zip` 首先被提取到会话临时目录中
 * **您从本地路径添加的市场中的相对路径插件**：插件从市场文件夹内的其路径就地加载。您对源目录的编辑在下次会话启动或 `/reload-plugins` 时生效，您不需要增加版本。插件的 hook 进程以及 MCP 和 LSP 服务器接收指向源目录的 `CLAUDE_PLUGIN_ROOT`。有关其 Node.js 包依赖项，请参阅[依赖项安装何时运行](#when-the-dependency-install-runs)
 * **[链接模式](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#command-plugin-source)下的 `command` 来源插件**：该命令输出的目录通过缓存条目中的链接原地加载
 * **每个其他市场插件**：Claude Code 在安装时将插件复制到 `cache/<marketplace>/<plugin>/<version>/` 中，并从该副本加载。插件目录外的文件不会被复制，因此当复制的插件内的脚本读取插件根目录上方的路径（如 `../shared`）时，它找不到它们
@@ -265,7 +265,7 @@ Claude Code 根据插件的来源，从您保存它们的位置就地加载某�
 无论插件就地加载还是从缓存副本加载，Claude Code 都不允许它声明其自己目录外的组件。它拒绝解析到插件根目录外的组件路径，无论路径是在 `plugin.json` 还是市场条目中声明的：
 
 * **按书写指向插件外的路径**，例如 `../shared-utils`
-* **导致插件外的符号链接**，除了[市场内插件之间的链接](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#share-files-within-a-marketplace-with-symlinks)
+* **指向插件外的符号链接**，除了[市场内插件之间的链接](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#share-files-within-a-marketplace-with-symlinks)
 * **在 macOS 和 Linux 上，路径中任何地方包含反斜杠的路径**，即使路径保留在插件内。因此使用反斜杠路径声明的组件仅在 Windows 上加载，所以使用正斜杠编写组件路径，例如 `./commands/deploy.md`
 
 被拒绝的路径显示为[`path escapes plugin directory`](https://code.claude.com/docs/zh-CN/errors#path-escapes-plugin-directory)错误，插件加载时不包含该组件。
@@ -353,9 +353,9 @@ Claude Code 为它安装的每个插件计算一个版本，这就是它如何�
 
 ### Claude Code 如何计算版本
 
-对于您添加的市场，Claude Code 按插件市场条目的 `source` 类型选择规则。[市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)列出源类型。对于该列表中除 `command` 外的每个源类型：
+对于您通过源添加的市场，Claude Code 按插件市场条目的 `source` 类型选择规则。[市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)列出源类型。对于该列表中除 `command` 外的每个源类型：
 
-1. 插件清单中的 `version` 字段首先出现
+1. 插件清单中的 `version` 字段优先
 2. 然后是插件市场条目中的 `version` 字段
 3. 当都未设置时，版本来自源类型：
 
@@ -371,15 +371,15 @@ Claude Code 不从包含安装路径的存储库（如 git 管理的 `~/.claude`
 
 对于 `command` 源，Claude Code 始终从命令生成的内容派生版本：单独的 12 字符哈希，或当清单设置一个时的 `<manifest version>-<hash>`。市场条目的 `version` 对命令源被忽略。有关哈希覆盖的内容，请参阅[复制模式和链接模式](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#copy-mode-and-link-mode)。
 
-因为清单首先出现，固定 `"version": "1.0.0"` 的清单将每个用户保留在缓存副本上，直到其作者更改字符串，无论他们推送多少提交。要让用户跟踪提交，请从清单和条目中都省略 `version`。[托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)涵盖哪个选择适合哪个发布设置。
+因为清单优先，固定 `"version": "1.0.0"` 的清单将每个用户保留在缓存副本上，直到其作者更改字符串，无论他们推送多少提交。要让用户跟踪提交，请从清单和条目中都省略 `version`。[托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)涵盖哪个选择适合哪个发布设置。
 
 ### Claude Code 在安装前何时刷新市场
 
-当您安装插件时，Claude Code 在其市场目录的本地副本中查找它。您可以在会话中运行 `/plugin install` 或在 shell 中运行 `claude plugin install`，并使用或不使用其市场命名插件。该表显示这些组合中哪些刷新本地副本。
+当您安装插件时，Claude Code 在其市场目录的本地副本中查找它。您可以在会话中运行 `/plugin install` 或在 shell 中运行 `claude plugin install`，并使用或不使用其市场指定插件。该表显示这些组合中哪些刷新本地副本。
 
 | 插件名称 | 命令 | Claude Code 刷新什么 |
 | :- | :- | :- |
-| `name@marketplace` | `/plugin install` 或 `claude plugin install` | 命名的市场，在查找之前 |
+| `name@marketplace` | `/plugin install` 或 `claude plugin install` | 指定的市场，在查找之前 |
 | 仅 `name` | `/plugin install` | 仅具有自动更新的市场，仅在查找失败后 |
 | 仅 `name` | `claude plugin install` | 无。它读取缓存的目录而不刷新 |
 
@@ -403,7 +403,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 #### 哪些市场和插件自动更新
 
-市场是否自动更新遵循首先设置的以下内容：
+市场是否自动更新遵循以下各项中第一个已设置的项：
 
 1. **其 `extraKnownMarketplaces` 条目中的 `autoUpdate`** 在设置文件中
 2. **其 `known_marketplaces.json` 条目中的 `autoUpdate`**，由 `/plugin` **Marketplaces** 下的自动更新开关写入。当您的用户、项目或本地设置也在 `extraKnownMarketplaces` 下声明该市场时，该开关也会将 `autoUpdate` 写入那里
@@ -434,10 +434,10 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 当来自不同来源的已启用插件共享清单名称时，此顺序决定哪个加载，从最高优先级到最低：
 
 1. 其 id 出现在托管设置 `enabledPlugins` 中的插件，作为 `true` 或 `false`。其清单名称与 id 的名称部分匹配的 `--plugin-dir` 副本不被加载，您会看到 `--plugin-dir copy of "<name>" ignored: plugin is locked by managed settings`
-2. 已启用的 `--plugin-dir`、`--plugin-url` 或 `CLAUDE_CODE_PLUGIN_DIRS` 插件。它替换同名的已安装市场插件或技能目录插件：
+2. 已启用的 `--plugin-dir`、`--plugin-url` 或 `CLAUDE_CODE_PLUGIN_DIRS` 插件。它替换同名的已安装市场插件或 skill 目录插件：
    * **已安装的市场插件**：无声替换。`claude plugin list` 仍然显示市场行为已启用，因为该行反映您的设置。仅当您使用 `--debug` 启动时 Claude Code 在 `~/.claude/debug/` 下写入的日志记录 `Plugin "<name>" from --plugin-dir overrides installed version`
-   * **技能目录插件**：替换为 `/plugin` **Errors** 选项卡行，读取 `Not loaded — the name "<name>" is already taken by a session-only plugin (--plugin-dir / --plugin-url), which takes precedence`
-3. 已安装的市场插件。同名的技能目录插件获得相同的 `Not loaded` 行，命名已安装的插件
+   * **skill 目录插件**：替换为 `/plugin` **Errors** 选项卡行，内容为 `Not loaded — the name "<name>" is already taken by a session-only plugin (--plugin-dir / --plugin-url), which takes precedence`
+3. 已安装的市场插件。同名的 skill 目录插件获得相同的 `Not loaded` 行，其中指明已安装的插件
 4. skill 目录插件。在这两者之间，`~/.claude/skills/` 下的副本加载，项目的 `.claude/skills/` 副本不被加载，并带有一行说明哪个路径遮蔽了它
 5. [从 claude.ai 同步的](#synced-plugins)插件。当您机器上启用的来自其他来源的插件与其同名时，Claude Code 加载该插件并报告同步副本未加载。要改为使用 claude.ai 副本，请禁用您自己的副本
 
@@ -453,11 +453,11 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 ### 防止会话专用插件加载
 
-要防止 `--plugin-dir` 插件遮蔽任何内容，或在父进程为您传递标志时关闭一个，请在任何设置文件中将其 id 设置为 `false`。对于清单名称为 `hello-plugin` 的插件，条目是 `"enabledPlugins": {"hello-plugin@inline": false}`。禁用的会话专用插件不遮蔽，因此市场或技能目录副本加载。
+要防止 `--plugin-dir` 插件遮蔽任何内容，或在父进程为您传递标志时关闭一个，请在任何设置文件中将其 id 设置为 `false`。对于清单名称为 `hello-plugin` 的插件，条目是 `"enabledPlugins": {"hello-plugin@inline": false}`。禁用的会话专用插件不遮蔽，因此市场或 skill 目录副本加载。
 
 ## 后续步骤
 
 * [安装和管理插件](https://code.claude.com/docs/zh-CN/plugins/install.md)：安装、启用、禁用和更新步骤本身
 * [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)：按生成它们的阶段分类的错误消息
-* [插件命令参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md)：此页面上命名的标志和命令
+* [插件命令参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md)：此页面上提到的标志和命令
 * [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)：强制启用或阻止插件的托管设置

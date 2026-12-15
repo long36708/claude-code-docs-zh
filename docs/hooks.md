@@ -16,7 +16,7 @@ agent:
 
 > [!TIP]
 >
-> 有关包含示例的快速入门指南，请参阅[使用 hooks 自动化工作流](https://code.claude.com/docs/zh-CN/hooks-guide.md)。
+> 有关包含示例的快速入门指南，请参阅[使用 hook 自动化操作](https://code.claude.com/docs/zh-CN/hooks-guide.md)。
 
 Hooks 是用户定义的 shell 命令、HTTP 端点、MCP 工具调用、LLM 提示词或子代理，在 Claude Code 生命周期中的特定点自动执行。hook 可在终端、IDE 扩展、[桌面应用](https://code.claude.com/docs/zh-CN/desktop-quickstart.md)和[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中运行。使用此参考查找事件 schema、配置选项、JSON 输入/输出格式以及异步 hook、HTTP hook 和 MCP 工具 hook 等高级功能。
 
@@ -268,15 +268,15 @@ Hooks 在 JSON 设置文件中定义。配置有三个嵌套级别：
 | `.claude/settings.json` | 单个项目 | 是，可以提交到仓库 |
 | `.claude/settings.local.json` | 单个项目 | 否，当 Claude Code 保存设置时被 gitignored |
 | 托管策略设置 | 组织范围 | 是，由管理员控制 |
-| [Plugin](https://code.claude.com/docs/zh-CN/plugins/overview.md) `hooks/hooks.json` | 启用插件时 | 是，与插件捆绑 |
+| [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) `hooks/hooks.json` | 启用插件时 | 是，与插件捆绑 |
 | [Skill](https://code.claude.com/docs/zh-CN/skills.md) frontmatter | 请参阅 [skill 和 Agent 中的 hook](#hooks-in-skills-and-agents) | 是，在 skill 文件中定义 |
-| [Subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) frontmatter | 该子代理运行时 | 是，在子代理文件中定义 |
+| [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) frontmatter | 该子代理运行时 | 是，在子代理文件中定义 |
 
 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 不读取本地 `~/.claude/settings.json`。在 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval) 中，Claude Code 还运行操作员从运行程序主机的 `~/.claude/` 中植入的 hooks，并在该文件属于 [Claude Code 应用的托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources) 时运行运行程序镜像的托管设置文件中的 hooks，默认情况下仅当服务器托管设置和 MDM 交付的 Claude Code 策略都不提供托管层时才运行。有关哪些设置文件和插件（以及哪些 hooks）到达云会话，请参阅 [从设置中继承的内容](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
 
-有关设置文件解析的详细信息，请参阅 [settings](https://code.claude.com/docs/zh-CN/settings.md)。
+有关设置文件解析的详细信息，请参阅[设置](https://code.claude.com/docs/zh-CN/settings.md)。
 
-来自设置文件、托管策略设置和插件的 Hooks 也在 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 内运行。当子代理调用工具时，工具事件（如 `PreToolUse` 和 `PostToolUse`）会触发与主对话中配置的相同 hooks，输入包含标识子代理的 `agent_id` 和 `agent_type` [通用输入字段](#common-input-fields)。
+来自设置文件、托管策略设置和插件的 Hooks 也在[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)内运行。当子代理调用工具时，工具事件（如 `PreToolUse` 和 `PostToolUse`）会触发与主对话中配置的相同 hooks，输入包含标识子代理的 `agent_id` 和 `agent_type` [通用输入字段](#common-input-fields)。
 
 管理员可以在 [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) 中使用 [`allowManagedHooksOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedhooksonly) 来限制哪些 hooks 运行：
 
@@ -430,7 +430,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 * **[HTTP hooks](#http-hook-fields)**（`type: "http"`）：将事件的 JSON 输入作为 HTTP POST 请求发送到 URL。端点通过响应体使用与命令 hooks 相同的 [JSON 输出格式](#json-output) 传回结果。
 * **[MCP 工具 hook](#mcp-tool-hook-fields)**（`type: "mcp_tool"`）：在配置的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) 上调用工具。
 * **[提示 hooks](#prompt-and-agent-hook-fields)**（`type: "prompt"`）：向 Claude 模型发送提示以进行单轮评估。模型以 JSON 形式返回其决定。请参阅 [基于提示的 hooks](#prompt-based-hooks)。
-* **[Agent hooks](#prompt-and-agent-hook-fields)**（`type: "agent"`）：生成一个子代理，可以使用 Read、Grep 和 Glob 等工具来验证条件，然后返回决定。Agent hooks 是实验性的，可能会改变。请参阅 [基于 Agent 的 hooks](#agent-based-hooks)。
+* **[Agent hook](#prompt-and-agent-hook-fields)**（`type: "agent"`）：生成一个子代理，可以使用 Read、Grep 和 Glob 等工具来验证条件，然后返回决定。Agent hooks 是实验性的，可能会改变。请参阅 [基于 Agent 的 hooks](#agent-based-hooks)。
 
 当事件触发时，其匹配的 hook 并行运行。如果其中超过 12 个是提示词或 Agent hook，则其中 12 个同时运行，其余的在正在运行的 hook 完成后开始。每个等待中的 hook 的 [`timeout`](#common-fields) 从该 hook 开始运行时开始计时。
 
@@ -478,7 +478,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | :- | :- | :- |
 | `command` | 是 | 要执行的 shell 命令。使用 `args` 时，直接生成的可执行文件。请参阅 [Exec 形式和 shell 形式](#exec-form-and-shell-form) |
 | `args` | 否 | 参数列表。存在时，`command` 被解析为可执行文件并直接使用 `args` 作为参数向量生成，不涉及 shell。请参阅 [Exec 形式和 shell 形式](#exec-form-and-shell-form) |
-| `async` | 否 | 如果为 `true`，在后台运行而不阻止。在 [`Interrupt`](#interrupt) 上被忽略。请参阅 [在后台运行 hooks](#run-hooks-in-the-background) |
+| `async` | 否 | 如果为 `true`，在后台运行而不阻止。在 [`Interrupt`](#interrupt) 上被忽略。请参阅[在后台运行 hook](#run-hooks-in-the-background) |
 | `asyncRewake` | 否 | 如果为 `true`，在后台运行并在退出码 2 时唤醒 Claude。hook 的 stderr 或 stdout（如果 stderr 为空）显示给 Claude 作为 [系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)，以便它可以对长时间运行的后台失败做出反应。在 `Interrupt` 上被忽略 |
 | `shell` | 否 | 用于此 hook 的 shell。值 `"bash"` 在 Windows 上通过 Git Bash 运行命令，在 macOS 和 Linux 上通过 `sh` 运行，`"powershell"` 则通过 PowerShell 运行。默认为 `"bash"`，或在未安装 Git Bash 时在 Windows 上默认为 `"powershell"`。不需要 `CLAUDE_CODE_USE_POWERSHELL_TOOL`，因为 hook 直接生成 PowerShell。设置 `args` 时被忽略 |
 | `onFailure` | 否 | hook 失败时触发该 hook 的操作是否继续进行：`"continue"` 或 `"block"`。有关 `"block"` 以及不设置该字段时的行为，请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails)。需要 Claude Code v2.1.295 或更高版本 |
@@ -706,7 +706,7 @@ MCP tool "security_scan" on server "my_server" answered without its text, which 
 
 ### Skills 和 Agent 中的 Hooks
 
-除了设置文件和插件外，hooks 可以直接在 [skills](https://code.claude.com/docs/zh-CN/skills.md) 和 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 中使用 frontmatter 定义，采用与基于设置的 hooks 相同的配置格式。Claude Code 保持它们注册多长时间取决于组件：
+除了设置文件和插件外，hooks 可以直接在 [skills](https://code.claude.com/docs/zh-CN/skills.md) 和[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)中使用 frontmatter 定义，采用与基于设置的 hooks 相同的配置格式。Claude Code 保持它们注册多长时间取决于组件：
 
 * **Subagent hooks**：Claude Code 仅在该子代理运行时运行它们，并在其完成时删除它们。Claude Code 在此处将 `Stop` hook 转换为 `SubagentStop`，这是它在子代理完成时触发的事件。
 * **Skill hook**：在您或 Claude 调用该 skill 之前，它们不会运行。当您退出，或通过 `/clear` 或 `/resume` 等命令离开对话时，它们会被删除。要更早删除某个 hook，请参阅 [`once`](#common-fields)。
@@ -3542,7 +3542,7 @@ Claude Code 使用 git 查找已更改或未跟踪的文件，因此对于既不
 
 Claude Code 从不删除属于由 hook 创建的 worktree 的分支，因为它只知道您的 WorktreeCreate hook 返回的路径。如果您的 WorktreeCreate hook 创建了分支，请在您的 WorktreeRemove hook 中将其删除。Claude Code 会丢弃 WorktreeRemove hook 的 [JSON 输出字段](#json-output)，例如 `systemMessage` 和 `continue`。
 
-对于后台会话删除，Claude Code 会在运行 hook 之前验证存储的 worktree 路径，拒绝本身是符号链接或在仓库根目录之下经过符号链接的路径。在这种情况下，仅当您在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md#what-deleting-a-session-removes) 中确认删除时，hook 才会针对仍包含文件的 worktree 运行。对于这样的 worktree，[`claude rm`](https://code.claude.com/docs/zh-CN/agent-view#manage-sessions-from-the-shell) 则会保留会话和 worktree。
+对于后台会话删除，Claude Code 会在运行 hook 之前验证存储的 worktree 路径，拒绝本身是符号链接或在仓库根目录之下经过符号链接的路径。在这种情况下，仅当您在 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md#what-deleting-a-session-removes)中确认删除时，hook 才会针对仍包含文件的 worktree 运行。对于这样的 worktree，[`claude rm`](https://code.claude.com/docs/zh-CN/agent-view#manage-sessions-from-the-shell) 则会保留会话和 worktree。
 
 Claude Code 会在 hook 输入中将 WorktreeCreate 返回的路径作为 `worktree_path` 传入。此示例读取该路径并移除目录：
 
@@ -3579,7 +3579,7 @@ Claude Code 会在 hook 输入中将 WorktreeCreate 返回的路径作为 `workt
 
 当 hook 以非零值退出，且 `worktree_path` 处的目录之后仍然存在时，移除失败：
 
-* 如果您正在删除后台会话，该会话也会保留。[agent view](https://code.claude.com/docs/zh-CN/agent-view.md#what-deleting-a-session-removes) 中的拒绝消息会报告 hook 的结束方式（例如 `exited 1`），引用其 stderr 的开头部分，并说明再次删除该会话是否仍会移除该目录。
+* 如果您正在删除后台会话，该会话也会保留。[Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md#what-deleting-a-session-removes)中的拒绝消息会报告 hook 的结束方式（例如 `exited 1`），引用其 stderr 的开头部分，并说明再次删除该会话是否仍会移除该目录。
 * 如果 `claude remote-control` 正在清理会话的 worktree，运行它的终端会显示 `worktree removal failed, kept: <path>`。
 
 ### PreCompact
@@ -4378,7 +4378,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 Agent hook 在 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)下运行，因此 Claude Code 会拒绝需要批准的命令。要让此 hook 运行您的测试，请添加一条[允许规则](https://code.claude.com/docs/zh-CN/permissions.md#bash)，例如 `Bash(npm test *)`。
 
-## 在后台运行 Hooks
+## 在后台运行 hook
 
 在大多数事件上，hook 会阻止 Claude 的执行，直到它们完成。对于长时间运行的任务，如部署、测试套件或外部 API 调用，设置 `"async": true` 以在后台运行 hook，同时 Claude 继续工作。异步 hooks 无法阻止或控制 Claude 的行为：响应字段如 `decision`、`permissionDecision` 和 `continue` 无效，因为它们会控制的操作已经完成。
 
@@ -4542,7 +4542,7 @@ Claude Code 在运行来自设置文件的任何 hook 之前会检查工作区�
 
 要从 PowerShell shell 形式命令引用项目根目录，请写入 `${CLAUDE_PROJECT_DIR}` 或 `$env:CLAUDE_PROJECT_DIR`。Claude Code 会将 PowerShell shell 形式命令中的 `${CLAUDE_PROJECT_DIR}`、`${CLAUDE_PLUGIN_ROOT}` 和 `${CLAUDE_PLUGIN_DATA}` 占位符重写为 PowerShell 的 `${env:NAME}` 形式，无论 hook 是在 `settings.json`、插件还是 skill 中定义。PowerShell 随后在解析后从导出的环境中解析该值，因此占位符在双引号字符串内有效，但在单引号字符串内无效，PowerShell 在单引号字符串中永远不会展开变量。
 
-不要在 PowerShell hook 中写入裸 `$CLAUDE_PROJECT_DIR` 拼写。PowerShell 将其解析为未定义的本地变量，并将其解析为 `$null`，这会导致脚本路径没有其项目根前缀。Claude Code 不会重写该形式；它会在 [debug log](#debug-hooks) 中记录警告。
+不要在 PowerShell hook 中写入裸 `$CLAUDE_PROJECT_DIR` 拼写。PowerShell 将其解析为未定义的本地变量，并将其解析为 `$null`，这会导致脚本路径没有其项目根前缀。Claude Code 不会重写该形式；它会在[调试日志](#debug-hooks)中记录警告。
 
 下面的示例显示了一个 `settings.json` hook，它使用 `$env:` 形式运行项目脚本：
 
@@ -4554,7 +4554,7 @@ Claude Code 在运行来自设置文件的任何 hook 之前会检查工作区�
 }
 ```
 
-## 调试 hooks
+## 调试 hook
 
 Hook 执行详细信息被写入调试日志文件。使用 `claude --debug-file <path>` 启动 Claude Code 以将日志写入已知位置，或运行 `claude --debug` 并在 `~/.claude/debug/<session-id>.txt` 读取日志。`--debug` 标志不打印到终端。
 
@@ -4569,4 +4569,4 @@ Hook 执行详细信息被写入调试日志文件。使用 `claude --debug-file
 
 对于更细粒度的 hook 匹配详细信息，设置 `CLAUDE_CODE_DEBUG_LOG_LEVEL=verbose` 以查看额外的日志行，例如 hook 匹配器计数和查询匹配。
 
-有关故障排除常见问题，如 hooks 不触发、Stop hooks 持续阻止或配置错误，请参阅指南中的[限制和故障排除](https://code.claude.com/docs/zh-CN/hooks-guide.md#limitations-and-troubleshooting)。有关涵盖 `/context`、`/doctor` 和设置优先级的更广泛的诊断演练，请参阅[调试你的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)。
+有关故障排除常见问题，如 hooks 不触发、Stop hooks 持续阻止或配置错误，请参阅指南中的[限制和故障排除](https://code.claude.com/docs/zh-CN/hooks-guide.md#limitations-and-troubleshooting)。有关涵盖 `/context`、`/doctor` 和设置优先级的更广泛的诊断演练，请参阅[调试您的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)。

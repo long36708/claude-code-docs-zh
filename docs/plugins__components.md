@@ -633,7 +633,7 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 ### 将依赖项安装到数据目录
 
-对于市场安装的插件，Claude Code 在缓存插件时自动安装符合条件的 [Node.js 包依赖项](https://code.claude.com/docs/zh-CN/plugins/loading.md#node-js-package-dependencies)，所以您可能不需要自己安装它们。当您这样做时，此 `SessionStart` hook 在首次运行时将 `node_modules` 安装到 `${CLAUDE_PLUGIN_DATA}` 中，并在更新改变 `package.json` 后再次安装：
+对于市场安装的插件，Claude Code 在缓存插件时自动安装符合条件的 [Node.js 包依赖项](https://code.claude.com/docs/zh-CN/plugins/loading.md#node-js-package-dependencies)，所以您可能不需要自己安装它们。当您确实需要自己安装时，此 `SessionStart` hook 在首次运行时将 `node_modules` 安装到 `${CLAUDE_PLUGIN_DATA}` 中，并在更新改变 `package.json` 后再次安装：
 
 ```json hooks/hooks.json theme={null}
 {

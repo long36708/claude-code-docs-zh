@@ -600,7 +600,7 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 在云端会话中，来自 `.mcp.json` 或插件的服务器无法获得任务，因此只能作为任务工作的工具会返回服务器的错误。请改为将远程服务器添加为连接器。
 
-在以下情况中，预计调用不会成为任务，请从终端会话运行需要任务的工具：
+在以下这类情况中，预计调用不会成为任务，请从终端会话运行需要任务的工具：
 
 * Free、Team 和 Enterprise 计划中的无痕聊天
 * [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的 Claude Code 云端定时任务
@@ -1077,7 +1077,7 @@ claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
 
 当一个或多个配置的服务器需要身份验证时，Claude Code 也会显示启动通知，因此您不必打开 `/mcp` 来发现哪些服务器需要登录。该通知仅计算您可以从 Claude Code 登录的服务器。在 v2.1.218 之前，它还计算了在 claude.ai 中未连接的 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)，您只能从 claude.ai 设置中连接这些连接器。
 
-该通知每次宣布每个服务器一次，并在后续启动时将其排除在计数之外，直到该服务器已连接并再次需要登录。`/mcp` 仍然列出每个需要登录的服务器。
+该通知对每个服务器只提示一次，并在后续启动时将其排除在计数之外，直到该服务器已连接并再次需要登录。`/mcp` 仍然列出每个需要登录的服务器。
 
 `claude -p` 或 Agent SDK 运行没有 `/mcp` 面板，因此 Claude Code 无法在其中运行 OAuth 流程。要使用需要身份验证的服务器，请先在交互式会话中完成登录：在会话中运行 `/mcp`，或在 shell 中运行 `claude mcp login <name>`。当配置的服务器在启用了 [工具搜索](#scale-with-mcp-tool-search) 的 `claude -p` 或 Agent SDK 运行期间需要身份验证时，Claude Code 会告诉 Claude 该服务器的工具在您授权之前不可用。
 
@@ -1584,7 +1584,7 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 | `Claude Code can't read your claude.ai connectors, so it won't check again` | 命令会继续，但停止检查。按 Enter 重试。如果仍然失败，请运行 `claude auth login`，然后再次运行该命令。 |
 | `Claude Code can't tell yet whether` | 命令会继续。在 claude.ai 上完成操作后，按 Enter。 |
 
-### Connectors 如何到达 Claude Code
+### 连接器如何到达 Claude Code
 
 下表显示 claude.ai 连接器如何到达每种会话，以及在那里由哪些设置控制它们。桌面应用的 WSL 会话没有对应的行，因为连接器[仍在逐步向其推出](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)。
 
@@ -1903,7 +1903,7 @@ MCP 服务器可以在任务进行中使用引出功能向您请求结构化输�
 
 如果您构建 MCP 服务器，Claude Code 在连接时发送的客户端功能会告知您的服务器可以请求哪些引出模式。Claude Code 在以下连接上声明 `elicitation: {form: {}, url: {}}`，因此其中任何连接上的服务器都可以请求这两种模式：
 
-* 使用 [protocol revision 2026-07-28](#mcp-client-runtimes) 的连接
+* 使用[协议修订版 2026-07-28](#mcp-client-runtimes) 的连接
 * 在较早的协议修订版（2025-11-25 及更早版本）上，与用户 Claude Code MCP 配置中的 stdio、`sse`、`http` 和 `ws` 服务器建立的连接。需要 Claude Code v2.1.287 或更高版本
 
 在较早修订版上的其他连接中，例如与 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)的连接，Claude Code 声明的是不带内容的 `elicitation: {}`，这仅允许表单模式的引出请求。
@@ -1973,9 +1973,9 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 ### MCP skill 的批准
 
-当 Claude 在默认的[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下加载 MCP skill 时，您不会看到确认提示。分类器会在不读取 skill 内容的情况下决定是否加载该 skill。在 Manual 或 `acceptEdits` 模式下，您会看到确认提示。选择 **Allow this version** 可跳过确认提示和分类器，直到服务器更改该 skill 的文件为止。要在终端中撤销该批准，请在 `/permissions` 中删除对应的规则。
+当 Claude 尝试在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下加载 MCP skill 时，分类器会取代[大多数确认提示](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)，并在不读取 skill 内容的情况下做出决定。在 Manual 或 `acceptEdits` 模式下，您会看到确认提示。在终端中，如果显示 **Allow this version**，选择它可跳过确认提示和分类器，直到该 skill 的文件发生更改为止。要撤销该批准，请在 `/permissions` 中删除对应的规则。
 
-如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)，或连接器设置为 [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations)，则 Claude 每次都需要您的批准，包括在自动模式和 `bypassPermissions` 模式下。在计划模式下，即使是您已允许的版本也会显示确认提示，除非您的终端会话[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅 [MCP skill 的支持范围](#where-mcp-skills-are-supported)。
+如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)或 [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations) 选项，Claude 每次加载 skill 时都需要您的批准，包括在自动模式、计划模式和 `bypassPermissions` 模式下。在计划模式下，如果两者均未设置，即使是已允许的版本也会显示确认提示，但在[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) 的终端会话中，skill 可以在没有确认提示的情况下加载。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅[支持的环境](#where-mcp-skills-are-supported)。
 
 #### 为服务器的 skill 设置规则
 
@@ -2010,7 +2010,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 ### MCP skill 的可用性
 
-当您在 Pro、Max 或 Ultra 计划下使用 `/login` 登录时，MCP skill 处于开启状态。在 Team 或 Enterprise 计划下使用 `/login` 登录时，MCP skill 处于关闭状态，直到您的组织[将其开启](#turn-on-skills-for-an-organization)。
+当您在 Pro、Max 或 Ultra 计划下使用 `/login` 登录时，MCP skill 处于开启状态。在 Team 或 Enterprise 计划下使用 `/login` 登录时，MCP skill 处于关闭状态，直到您的组织[将其开启](#turn-on-skills-for-an-organization)。在 Amazon Bedrock 等云提供商上，MCP skill 处于关闭状态，直到您的管理员[将其开启](#mcp-skills-on-cloud-providers)。
 
 使用 API 密钥或 Console 登录时，MCP skill 处于开启状态。使用 Pro、Max、Ultra、Team 或 Enterprise 计划的[长期令牌](https://code.claude.com/docs/zh-CN/authentication.md#generate-a-long-lived-token)时，MCP skill 也处于开启状态。使用这些登录方式时，claude.ai 连接器不会加载，因此您只能使用来自其他 MCP 服务器的 skill。
 
@@ -2018,12 +2018,12 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 您可以在 VS Code 扩展中、在 Desktop 应用中启动的本地会话中，以及在终端中（包括在 JetBrains IDE 中）使用 MCP skill。
 
-您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本，并直接连接到 Anthropic，同时开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
+您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本。除非您使用[云提供商](#mcp-skills-on-cloud-providers)，否则您需要直接连接到 Anthropic，并开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
 
 * **会话**：云端会话、`claude -p`、`claude remote-control` 服务器模式、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 以及 Agent SDK
 * **Desktop 应用中的服务器**：连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
-* **连接**：云提供商、自定义的 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 以及 `ANTHROPIC_AUTH_TOKEN`
-* **合规设置**：启用了 [HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)等设置的组织。对于连接器，这还包括[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)。
+* **连接**：自定义的 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 以及 `ANTHROPIC_AUTH_TOKEN`。在云提供商上，请改为参阅[端点要求](#mcp-skills-on-cloud-providers)。
+* **合规设置**：启用了 [HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)等设置的组织。对于连接器，这还包括[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)。在云提供商上，则改为[由您的管理员决定](#mcp-skills-on-cloud-providers)。
 
 使用 API 密钥、Console 登录或长期令牌时，如果您的组织使用客户管理的加密密钥或已关闭产品反馈，MCP skill 也会处于关闭状态。
 
@@ -2034,7 +2034,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 每个服务器最多显示 100 个 skill。[经过扫描的 skill](#safety-of-mcp-skills) 有以下限制：
 
 * **大小**：每个文本文件 100 KB，每个 skill 400 KB
-* **不扫描的文件**：PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 以及依赖锁定文件不会被扫描，也不计入限制
+* **扫描和上述大小限制会跳过的文件**：PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 以及常见的依赖锁定文件
 * **不支持的文件**：包含归档文件、其他二进制文件（如 WebP 或 OTF）或者在 `dist/` 等文件夹中包含文本的 skill 不会加载
 
 ### 为组织开启 MCP skill
@@ -2048,6 +2048,18 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 >
 > 仅当您信任成员的服务器时才开启 skill：skill 的指令或代码可能会使 Claude 执行非预期的操作，包括通过[提示词注入](https://code.claude.com/docs/zh-CN/security.md#protect-against-prompt-injection)。
 
+#### 在云提供商上开启 MCP skill
+
+要在云提供商上开启 MCP skill，请在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于[可作用于云提供商会话](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`。如果该来源已为 Team 或 Enterprise 成员将 `disableDirectMcpSkills` 设置为 `false`，则 MCP skill 也会在云提供商会话中开启。
+
+以下云提供商支持 MCP skill：Amazon Bedrock、Claude Platform on AWS、Google Cloud's Agent Platform、Claude Models on Google Cloud (Anthropic managed) 以及 Microsoft Foundry。您的开发人员需要 Claude Code v2.1.347 或更高版本，以及[受支持的模型和会话类型](#where-mcp-skills-are-supported)。
+
+在将 `disableDirectMcpSkills` 设置为 `false` 之前，请检查您的 MCP 服务器、端点和合规要求：
+
+* **MCP 服务器**：仅当您信任开发人员添加的服务器时才开启 skill。Anthropic [不会扫描这些 skill](#safety-of-mcp-skills)。
+* **端点**：将 Claude Code 连接到您的云提供商的端点。当 Claude Code 通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 连接时，或当 `ANTHROPIC_BEDROCK_BASE_URL` 或类似变量指向代理或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)时，MCP skill 会保持关闭状态。
+* **合规**：确定您的 HIPAA 或零数据保留要求是否允许使用 MCP skill。在云提供商上，Claude Code 不会检查您的 Anthropic 组织的合规设置。
+
 #### 为组织限制 MCP skill
 
 要限制某个连接器的 skill，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中打开该连接器，并更改 **Default restriction for unconfigured tools**：
@@ -2055,7 +2067,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 * **Restrict to Always ask**：Claude 每次加载 skill 时都需要批准
 * **Restrict to Blocked**：不加载任何 skill，包括键入的命令
 
-无论选择哪种方式，您也会同时限制该连接器中没有单独设置限制的工具。[按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
+无论哪种方式，您还会限制该连接器中未配置的工具。[按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
 
 在您管理的设备上，用户也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)中将以下键设置为 `true`：
 
@@ -2087,7 +2099,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 | 确认提示中出现 `Claude Code could not read whether your organization limits this connector` | 重启 Claude Code |
 | `scan of this skill has no result yet` | 一分钟后重试，然后告知服务器所有者。某些[不支持的文件](#limitations-of-mcp-skills)不会得到结果。 |
 | `scan cannot take it` 或 `scan stopped this version` | 告知服务器所有者 |
-| 连接器显示工具但不显示 skill | 询问其提供方是否向 Claude Code 提供 skill。在测试期间，Anthropic 会为部分连接器关闭 skill，任何设置都无法更改这一点。 |
+| 连接器或服务器显示工具但不显示 skill | 询问其提供方是否向 Claude Code 提供 skill。在测试期间，Anthropic 会为部分连接器关闭 skill。 |
 | 已连接服务器的 `/mcp` 页面上没有 **Protocol** 行 | 确认该服务器通过 HTTP 或 stdio 支持 [MCP 修订版](#mcp-client-runtimes) 2026-07-28 或更高版本。如果 stdio 服务器启动时间超过 3 秒，请将其命令从 `npx` 更改为已安装的程序，然后选择 **Reconnect**。 |
 | 在 v2.1.331 上，已连接服务器的 `/mcp` 页面上有 **Protocol** 行，但没有 **View skills** 选项 | 更新到 Claude Code v2.1.332 或更高版本。某些服务器不会向更早的版本列出 skill。 |
 

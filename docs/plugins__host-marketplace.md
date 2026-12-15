@@ -106,7 +106,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ## 授予对私有 marketplace 的访问权限
 
-当用户添加、从或更新你的 marketplace 时，Claude Code 在他们的机器上运行 `git`，交互式提示关闭，并依赖该机器已经持有的任何凭证。Claude Code 没有自己的 git 令牌，`marketplace.json` 也没有字段来存储一个。
+当用户添加你的 marketplace、从中安装或更新它时，Claude Code 在他们的机器上运行 `git`，交互式提示关闭，并依赖该机器已经持有的任何凭证。Claude Code 没有自己的 git 令牌，`marketplace.json` 也没有字段来存储一个。
 
 你通过发送给用户的添加命令的形式选择克隆是通过 SSH 还是 HTTPS 运行：
 
@@ -144,7 +144,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 * **SSH 远程**：加载到 `ssh-agent` 中的密钥认证检查。
 * **具有存储凭证的 HTTPS 远程**：可以在不提示的情况下提供存储凭证的助手认证检查。Git Credential Manager、macOS Keychain 助手和 `git-credential-store` 一旦为主机持有凭证就以这种方式工作。
-* **具有需要提示的助手的 HTTPS 远程**：助手无法在后台回答。更新失静地失败，现有检出保持原位，因此用户的插件继续从最后同步的状态工作。
+* **具有需要提示的助手的 HTTPS 远程**：助手无法在后台回答。更新静默失败，现有检出保持原位，因此用户的插件继续从最后同步的状态工作。
 
 检查后，Claude Code 执行以下操作之一：
 
@@ -162,13 +162,13 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 向公司推出插件涉及你作为 marketplace 所有者、控制托管设置的管理员和使用 Claude Code 的每个人。你可以在没有管理员的情况下运行推出，在这种情况下每个人自己添加 marketplace 并安装插件。
 
-| 谁 | 他们做什么 | 它在哪里被覆盖 |
+| 谁 | 他们做什么 | 在哪里介绍 |
 | :- | :- | :- |
 | 你，marketplace 所有者 | 将目录保留在只有公司可以读取的仓库中，发送你的主机的添加命令，并说明每个人的机器上需要什么 | [托管你的 marketplace](#host-your-marketplace) 和 [授予对私有 marketplace 的访问权限](#grant-access-to-a-private-marketplace) |
 | 管理员 | 使用托管设置中的 `extraKnownMarketplaces` 和 `enabledPlugins` 为每个人注册 marketplace 并打开其插件，并在那里设置 `autoUpdate` | [要求一个 marketplace 及其插件](https://code.claude.com/docs/zh-CN/plugins/org.md#require-a-marketplace-and-its-plugins) 和 [设置更新策略](https://code.claude.com/docs/zh-CN/plugins/org.md#set-update-policy) |
 | 每个人 | 需要对私有 git 仓库的读取访问权限，凭证已经存储在他们的机器上。没有管理员，他们也运行添加和安装命令 | [添加私有市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-private-marketplace) |
 
-对于没有 git 主机账户的人，这些部分各覆盖一种到达他们的方式：
+对于没有 git 主机账户的人，这些部分各介绍一种触达他们的方式：
 
 * **不需要 git 账户的条目源**：[为没有 git 主机账户的用户提供服务](#serve-users-who-have-no-git-host-account)
 * **预填充的插件目录**：[为容器和 CI 播种](https://code.claude.com/docs/zh-CN/plugins/org.md#seed-containers-and-ci)，也为没有 git 主机账户的用户提供服务
@@ -206,7 +206,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 要将用户保持在某一版本，请选择他们获取的 ref、提交或标签：
 
-* **插件条目上的 `ref` 和 `sha`**：`ref` 命名分支或标签，`sha` 为 `github`、`url` 或 `git-subdir` 源命名提交。请参阅 [插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)。
+* **插件条目上的 `ref` 和 `sha`**：`ref` 指定分支或标签，`sha` 为 `github`、`url` 或 `git-subdir` 源指定提交。请参阅 [插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)。
 * **添加命令上的 `#<ref>`**：添加 `your-org/your-marketplace#stable` 的用户获得该目录的分支或标签。对于两条发布线同时进行，请参阅 [运行发布渠道](#run-release-channels)。
 * **`<plugin>--v<version>` 标签**：依赖的版本范围针对这些标签解析。请参阅 [发布其他人依赖的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#tag-plugin-releases-for-version-resolution)。
 
@@ -323,7 +323,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ### 向插件条目添加 headersHelper
 
-此条目在 `source` 旁边设置 `headersHelper`。它也设置 [`"strict": false`](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#strict-mode)，Claude Code 要求设置 `headersHelper` 的 `marketplace.json` 条目：
+此条目在 `source` 旁边设置 `headersHelper`。它也设置 [`"strict": false`](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#strict-mode)，这是 Claude Code 对设置 `headersHelper` 的 `marketplace.json` 条目的要求：
 
 ```json theme={null}
 {
@@ -344,7 +344,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 无论你在 marketplace 的 `url` 源还是插件条目上设置 `headersHelper`，编写命令以满足这些要求：
 
-* **命令文本**：最多 500 个可打印 ASCII 字符，没有四个或更多空格的运行。
+* **命令文本**：最多 500 个可打印 ASCII 字符，不含四个或更多连续空格。
 * **输出**：在 stdout 上打印一个标头名称和字符串值的 JSON 对象，然后在 10 秒内退出 0。
 * **Shell 和工作目录**：Claude Code 通过 `sh` 运行命令，或在 Windows 上通过 `cmd.exe`。工作目录是配置目录，即 `~/.claude` 或 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables)。给出绝对路径或 `PATH` 上的命令，因为相对路径针对该目录解析，而不是用户的项目。
 * **Claude Code 删除的变量**：当命令在 `marketplace.json` 条目中设置，或在项目的 `.claude/settings.json` 或 `.claude/settings.local.json` 中设置时，Claude Code 从环境中删除每个名称看起来像凭证的变量，通过 [它应用于 MCP `headersHelper` 的相同规则](https://code.claude.com/docs/zh-CN/mcp#which-variables-a-helper-can-read)。`ANTHROPIC_API_KEY` 和 `MY_REGISTRY_TOKEN` 都被删除，所以让命令从文件或凭证存储读取其凭证。此删除不适用于在用户设置、`--settings` 文件或托管设置中设置的命令。
@@ -360,7 +360,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 当以下任一情况适用时，`headersHelper` 命令不运行，或来自 `headers` 或命令输出的标头被删除：
 
-* **命令失败**：如果命令退出非零、运行超过 10 秒或打印除 JSON 对象的字符串值以外的任何内容，命令运行的获取或下载不会发生。
+* **命令失败**：如果命令退出非零、运行超过 10 秒或打印除值均为字符串的 JSON 对象以外的任何内容，该命令所服务的那次获取或下载不会发生。
 * **Marketplace URL 不以 `https://` 开头**：该 `url` 源的命令不运行，请求仅携带其 `headers` 字段中列出的标头。
 * **重定向离开源**：当下载被重定向离开存档 URL 的源时，重定向的请求不携带来自 marketplace `url` 源或插件条目的 `headers` 值或命令输出。
 * **条目设置路由或身份标头**：Claude Code 从条目的 `headers` 和命令输出中删除请求路由和客户端身份名称，如 `Host`、`Cookie` 和 `X-Forwarded-*`，并保持认证名称，如 `Authorization`。每个 `marketplace.json` 条目都以这种方式过滤。对于设置中的内联插件条目，请参阅 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces)。

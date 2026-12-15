@@ -67,9 +67,9 @@ Claude Code 可以在任何终端中工作，无需配置。此页面适用于�
 
 > [tab] iTerm2
 >
-> 打开"设置"→"描述文件"→"键"→"常规"并将"Left Option key"和"Right Option key"设置为"Esc+"。
+> 打开 Settings → Profiles → Keys → General 并将"Left Option key"和"Right Option key"设置为"Esc+"。
 >
-> 在 iTerm2 中运行 `/terminal-setup` 会在"设置"→"常规"→"选择"下启用"Applications in terminal may access clipboard"，以便 `/copy` 命令可以写入您的系统剪贴板。该命令即使在 tmux 内运行时也能检测到 iTerm2。重启 iTerm2 以使更改生效。
+> 在 iTerm2 中运行 `/terminal-setup` 会在 Settings → General → Selection 下启用"Applications in terminal may access clipboard"，以便 `/copy` 命令可以写入您的系统剪贴板。该命令即使在 tmux 内运行时也能检测到 iTerm2。重启 iTerm2 以使更改生效。
 
 > [tab] VS Code
 >
@@ -99,11 +99,11 @@ Claude Code 可以在任何终端中工作，无需配置。此页面适用于�
 
 **1. 打开 iTerm2 通知设置**
 
-转到"设置"→"配置文件"→"终端"。
+转到 Settings → Profiles → Terminal。
 
 **2. 启用警报**
 
-勾选"通知中心警报"，然后单击"筛选警报"并启用"发送转义序列生成的警报"。
+勾选"Notification Center Alerts"，然后单击"Filter Alerts"并启用"Send escape sequence-generated alerts"。
 
 如果通知仍未出现，请确认您的终端应用程序在操作系统设置中具有通知权限，如果您在 tmux 内运行，请[启用传递](#configure-tmux)。
 
@@ -155,7 +155,7 @@ set -as terminal-features 'xterm*:extkeys'
 
 ## 修复 Windows 上 Backspace 删除整个单词的问题
 
-在 Windows 上，Claude Code 将到达的 Backspace 读取为 `^H`，将其解释为 Ctrl+Backspace，这会[删除前一个单词](https://code.claude.com/docs/zh-CN/interactive-mode.md#text-editing)，除非 `TERM_PROGRAM` 是 `mintty` 或 `TERM` 是 `cygwin`。在 macOS 和 Linux 上，Claude Code 将其读取为普通 Backspace。
+在 Windows 上，Claude Code 将以 `^H` 形式到达的 Backspace 读取为 Ctrl+Backspace，这会[删除前一个单词](https://code.claude.com/docs/zh-CN/interactive-mode.md#text-editing)，除非 `TERM_PROGRAM` 是 `mintty` 或 `TERM` 是 `cygwin`。在 macOS 和 Linux 上，Claude Code 将其读取为普通 Backspace。
 
 如果每次按 Backspace 都会删除整个单词，说明你的终端为普通 Backspace 发送了 `^H`。设置 [`CLAUDE_CODE_BS_AS_CTRL_BACKSPACE=0`](https://code.claude.com/docs/zh-CN/env-vars)。此时 Backspace 和 Ctrl+H 将各删除一个字符。如果在 macOS 或 Linux 上 Ctrl+Backspace 仅删除一个字符，因为你的终端为它发送了 `^H`，则改为将变量设置为 `1`。
 

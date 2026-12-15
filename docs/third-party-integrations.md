@@ -160,7 +160,7 @@ Contact sales
 
 ## 组织的最佳实践
 
-### 投资文档和内存
+### 投资于文档和记忆
 
 投资文档，以便 Claude Code 理解您的代码库。组织可以在多个级别部署 CLAUDE.md 文件。请参阅[CLAUDE.md 文件可以存放的位置](https://code.claude.com/docs/zh-CN/memory.md#choose-where-to-put-claude-md-files)和[如何部署组织范围的 CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md#deploy-organization-wide-claude-md)。
 

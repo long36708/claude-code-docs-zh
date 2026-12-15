@@ -228,7 +228,7 @@ try {
 每个 `query()` 调用都会在其结果中返回 `total_cost_usd`。如何组合这些值取决于调用是否共享一个会话：
 
 * **独立调用，没有 `resume` 或 `continue` 选项**：每个结果仅涵盖其自己的调用，因此您需要自己添加总计，如下面的示例所做的那样。
-* **恢复同一会话的调用**：Claude Code 在进程正常退出时将会话的总计保存到其[记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，并在稍后的调用恢复或分叉会话时恢复它们。每个结果已经包括会话的早期支出。读取会话的最新结果以获得会话总计；对结果求和会重复计算恢复的支出。在 v2.1.277 之前，通过 SDK 或 `claude -p` 恢复的会话将其总计从零开始，因此每个调用的结果仅涵盖该调用。
+* **恢复同一会话的调用**：Claude Code 在进程正常退出时将会话的总计保存到其[会话记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，并在稍后的调用恢复或分叉会话时恢复它们。每个结果已经包括会话的早期支出。读取会话的最新结果以获得会话总计；对结果求和会重复计算恢复的支出。在 v2.1.277 之前，通过 SDK 或 `claude -p` 恢复的会话将其总计从零开始，因此每个调用的结果仅涵盖该调用。
 
 无论哪种情况，合并后的数值仍然是[客户端估算值](#estimates-not-billing)。
 

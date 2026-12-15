@@ -47,7 +47,7 @@ gateway 在您的网络上作为私有 HTTPS 端点运行，开发人员通过�
 * 安装了 [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) 并[已认证](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-authentication.html)，以及本地安装了 [Docker](https://docs.docker.com/get-started/get-docker/)
 * 一个 [VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)，至少有两个[私有子网](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html)在不同的可用区中，通过 [NAT 网关](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html)具有出站互联网访问；内部负载均衡器需要两个 AZ 中的子网，gateway 需要到 Bedrock 和您的 IdP 的出站访问
 * 一个 Okta OIDC web 应用程序，重定向 URI 为 `https://<gateway-host>/oauth/callback`；请参阅[身份提供商设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#identity-provider-setup)
-* gateway 的 TLS 主机名，通常是 [Route 53 私有托管区域](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-private.html)中的内部 DNS 名称，指向负载均衡器，具有该名称的 [ACM 证书](https://docs.aws.amazon.com/acm/latest/userguide/gs.html)，由 [AWS Private CA](https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html) 导入或颁发
+* gateway 的 TLS 主机名，通常是 [Route 53 私有托管区域](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-private.html)中的内部 DNS 名称，指向负载均衡器，具有该名称的 [ACM 证书](https://docs.aws.amazon.com/acm/latest/userguide/gs.html)，可导入，也可由 [AWS Private CA](https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html) 颁发
 
 ### 设置您的环境变量
 
@@ -161,7 +161,7 @@ aws iam put-role-policy --role-name claude-gateway-execution \
   --policy-name read-gateway-secrets --policy-document file://secrets-read.json
 ```
 
-该策略为每个机密命名一个 ARN，而不是裸 `gateway-*` 通配符，在共享账户中，这也会匹配不相关的机密；尾部的 `-??????` 完全匹配 Secrets Manager 附加到每个机密 ARN 的随机六字符后缀。尾部的 `-*` 将是一个普通前缀 glob，也会匹配更长的名称，例如 `gateway-postgres-url-prod`。
+该策略为每个机密指定一个 ARN，而不是裸 `gateway-*` 通配符，在共享账户中，这也会匹配不相关的机密；尾部的 `-??????` 完全匹配 Secrets Manager 附加到每个机密 ARN 的随机六字符后缀。尾部的 `-*` 将是一个普通前缀 glob，也会匹配更长的名称，例如 `gateway-postgres-url-prod`。
 
 IAM 策略授予 gateway 调用 Bedrock 的权限，Bedrock 在商业区域中默认启用模型访问。剩余的账户级门槛是 Anthropic 的一次性用例表单：如果您账户中没有人提交过，请打开 [Amazon Bedrock 控制台](https://console.aws.amazon.com/bedrock/)，从模型目录中选择一个 Anthropic 模型，并完成表单。提交后立即授予访问权限；有关 AWS Organizations 表单和提交者需要的 IAM 权限，请参阅 [Claude Code on Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#1-submit-use-case-details)。
 
@@ -250,8 +250,8 @@ oidc:
 
 session:
   jwt_secret: ${GATEWAY_JWT_SECRET}              # EKS: ${file:/secrets/jwt-secret}
-  ttl_hours: 8 # 限制取消配置延迟；降低
-# 朝向 1 以获得更紧密的撤销
+  ttl_hours: 8 # 会话生命周期；降低至接近 1
+# 以获得更严格的撤销
 
 store:
   postgres_url: ${GATEWAY_POSTGRES_URL}          # EKS: ${file:/secrets/postgres-url}
@@ -485,7 +485,7 @@ gateway 现在正在运行，但在 gateway URL 出现在开发人员的机器�
 * **`setup.sh`** 使用相同的 `aws` 命令在 ECS Fargate 轨道上编写上面的配置演练。它是幂等的：检测并跳过现有资源，因此重新运行它是安全的，任何默认值都可以通过环境变量覆盖。您仍然自己创建 Okta OIDC 客户端机密和 ACM 证书：没有它们的运行会跳过 ECS/ALB 部署，命名缺失的输入，并打印 `create-secret` 命令；创建两者并重新运行。Bedrock 用例表单和 Route 53 别名打印为下一步而不是自动运行，客户端 MDM 推送保持从本页的手动步骤。
 * **`gateway.yaml.example`** 是来自 gateway.yaml 步骤的配置模板，包含可选键注释掉。将其复制到 `gateway.yaml` 并在构建之前替换每个 `REPLACE_ME`。
 * **`Dockerfile`** 从预构建的 `linux-x64` 二进制文件构建运行时镜像，并将您填充的 `gateway.yaml` 复制到 `/etc/claude/gateway.yaml`，加上锚定存储 `sslmode=verify-full` 的 AWS RDS 证书包。`setup.sh` 仅在构建上下文中不存在文件时下载 bundle；删除文件并在新标签下重建以拾取 AWS CA 轮换。配置文件不包含机密值，因为每个凭证在启动时通过 `${VAR}` 扩展解析。因此配置编辑意味着在新标签下重建；`setup.sh` 通过使用文件的哈希标记镜像来自动化这一点。
-* **`terraform/`** 声明性地配置相同的 ECS Fargate 范围：安全组、IAM 角色、ECR 存储库、RDS 实例、Secrets Manager 机密和内部 ALB 后面的 ECS 服务。VPC 和私有子网保持前置条件，作为变量传入。Terraform 创建 ECR 存储库但不构建镜像，服务定义引用镜像，因此应用是两个通过：存储库的目标应用，然后构建和推送，然后完整应用。bundle 的 `terraform/README.md` 涵盖变量、远程状态和拆卸。
+* **`terraform/`** 声明性地配置相同的 ECS Fargate 范围：安全组、IAM 角色、ECR 存储库、RDS 实例、Secrets Manager 机密和内部 ALB 后面的 ECS 服务。VPC 和私有子网保持前置条件，作为变量传入。Terraform 创建 ECR 存储库但不构建镜像，服务定义引用镜像，因此 apply 分两遍进行：先针对存储库执行定向 apply，然后构建和推送，然后执行完整 apply。bundle 的 `terraform/README.md` 涵盖变量、远程状态和拆卸。
 
 像本页一样，bundle 是客户管理基础设施的工作示例，而不是受支持的生产部署；在依赖它之前查看并将其调整到您自己的环境。
 
@@ -497,9 +497,9 @@ gateway 现在正在运行，但在 gateway URL 出现在开发人员的机器�
 | - | - | - |
 | CLI `/login`：`Gateway hosts must be on your organization's private network; <host> resolves to the public (or unrecognized) address <ip>` | gateway 名称解析为至少一个公共地址。双栈内部 ALB 发布公共范围 AAAA 记录，[私有网络检查](https://code.claude.com/docs/zh-CN/claude-apps-gateway#prerequisites)要求每个解析的地址都是私有的 | 使用 `--ip-address-type ipv4` 创建 ALB，或提供没有公共 AAAA 记录的单独内部 DNS 名称 |
 | 每个 Bedrock 请求返回 502；日志显示 `Could not load credentials from any providers` | 任务在没有任务角色的 ECS EC2 启动类型上运行，或 pod 在没有 IRSA 的 EKS 节点上运行，因此凭证来自实例元数据，IMDSv2 的默认跳跃限制 1 在容器内停止。本页上的两个轨道都不受影响：Fargate 任务角色和 IRSA 不使用实例元数据 | 更喜欢任务角色和 IRSA。在实例凭证不可避免的地方，使用 `aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` 提高跳跃限制；[平台无关表](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#troubleshooting)涵盖权衡 |
-| Bedrock 请求返回 `403 AccessDeniedException` | 账户未提交 Anthropic 的一次性用例表单，启动自动 AWS Marketplace 订阅的账户首次调用尚未完成，或任务角色的策略缺少推理配置文件或基础模型 ARN | 从 Bedrock 控制台的模型目录提交用例表单；如果刚刚提交或这是账户的首次调用，请在几分钟后重试。在两个 ARN 系列上授予 `bedrock:InvokeModel` 和 `bedrock:InvokeModelWithResponseStream`。 |
+| Bedrock 请求返回 `403 AccessDeniedException` | 账户未提交 Anthropic 的一次性用例表单，在账户首次调用时启动的自动 AWS Marketplace 订阅尚未完成，或任务角色的策略缺少推理配置文件或基础模型 ARN | 从 Bedrock 控制台的模型目录提交用例表单；如果刚刚提交或这是账户的首次调用，请在几分钟后重试。在两个 ARN 系列上授予 `bedrock:InvokeModel` 和 `bedrock:InvokeModelWithResponseStream`。 |
 | Bedrock 返回 `ValidationException` 说按需吞吐量不受支持 | 自定义 `models:` 条目映射到区域仅通过推理配置文件提供的裸基础模型 ID | 改为将模型映射到其跨区域推理配置文件 ID (`us.anthropic.*`)；内置目录已经这样做了 |
-| ECS 任务在 gateway 记录任何内容之前以 `ResourceInitializationError` 停止 | 执行角色无法读取 Secrets Manager 机密，或私有子网没有到 Secrets Manager 或 ECR 的路径 | 在三个 `gateway-` 机密的 ARN 上向执行角色授予 `secretsmanager:GetSecretValue`，并通过 NAT 网关提供出站，或者没有一个，Secrets Manager、ECR 和 CloudWatch Logs 的接口端点，`awslogs` 驱动程序在同一阶段需要，加上 S3 网关端点 |
+| ECS 任务在 gateway 记录任何内容之前以 `ResourceInitializationError` 停止 | 执行角色无法读取 Secrets Manager 机密，或私有子网没有到 Secrets Manager 或 ECR 的路径 | 在三个 `gateway-` 机密的 ARN 上向执行角色授予 `secretsmanager:GetSecretValue`，并通过 NAT 网关提供出站，或者在没有 NAT 网关时，提供 Secrets Manager、ECR 和 CloudWatch Logs 的接口端点（`awslogs` 驱动程序在同一阶段需要 CloudWatch Logs），以及 S3 网关端点 |
 | Gateway 启动退出，出现 Postgres 连接超时错误 | 数据库安全组不允许 gateway 的安全组在 5432 上，或服务在数据库的 VPC 之外运行 | 在数据库的安全组上允许来自 gateway 安全组的 5432，并在与 DB 子网组相同的 VPC 中运行服务 |
 | Gateway 启动退出，出现 Postgres TLS 证书验证错误 | 连接字符串设置 `sslmode=verify-full` 但镜像不信任 RDS CA 包：包未复制到镜像中，或 `NODE_EXTRA_CA_CERTS` 不指向它 | 添加构建步骤的两个 Dockerfile 行，复制包并设置 `NODE_EXTRA_CA_CERTS`，然后重建、在新标签下推送并重新部署 |
 | 流式响应在安静期间中途中断 | v2.1.229 之前的 gateway 在 Bedrock 或 Claude Platform on AWS 上游上在上游安静时不发送任何内容，例如在没有流式输出的扩展思考期间。ALB 在默认情况下 60 秒无数据后关闭连接，因此它在该间隙处切断流。v2.1.229 及更高版本的 gateway 在该超时内保持安静流：在这些上游上，gateway 在大约 15 秒无流数据后发出 SSE `ping` 事件，在 Anthropic API 上游上它中继 API 自己的 ping | 将 gateway 更新到 v2.1.229 或更高版本，或通过 `modify-load-balancer-attributes` 或 EKS 上的 `load-balancer-attributes` Ingress 注解将 `idle_timeout.timeout_seconds` 属性设置为 `3600` |
@@ -516,7 +516,7 @@ gateway 现在正在运行，但在 gateway URL 出现在开发人员的机器�
 
 将 `telemetry.forward_to` 指向 OpenTelemetry 收集器，例如 [AWS Distro for OpenTelemetry (ADOT) 收集器](https://aws-otel.github.io/)，并从那里导出到 Amazon CloudWatch、Amazon Managed Service for Prometheus 或任何 OTLP 后端。
 
-将收集器作为其自己的内部服务运行，可通过 `https://` 访问；[`telemetry` 参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry)涵盖了环回异常和 `CLAUDE_GATEWAY_ALLOW_LOOPBACK`。
+将收集器作为其自己的内部服务运行，可通过 `https://` 访问；[`telemetry` 参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry)涵盖了环回例外和 `CLAUDE_GATEWAY_ALLOW_LOOPBACK`。
 
 ### 网关日志
 
@@ -528,7 +528,7 @@ gateway 现在正在运行，但在 gateway URL 出现在开发人员的机器�
 
 ### 支出
 
-遥测显示事后使用情况；[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)是网关的实时每个开发者视图和执行。
+遥测显示事后使用情况；[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)是网关的实时每个开发者视图和强制执行。
 
 ## 成本归属
 
@@ -536,7 +536,7 @@ gateway 现在正在运行，但在 gateway URL 出现在开发人员的机器�
 
 ### 使用 `assume_role` 按开发者拆分
 
-创建第二个 IAM 角色来持有 Bedrock 权限并信任网关的主体，授予该主体对其的 `sts:AssumeRole` 权限，并在 Bedrock 上游上设置 [`assume_role`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#per-developer-aws-cost-attribution)，其中 `session_name: email`。网关随后会每小时为每个开发者假设该角色一次，并将会话名称设置为其电子邮件，然后使用结果对其请求进行签名。需要运行 Claude Code v2.1.281 或更高版本的网关。该角色也可以位于另一个 AWS 账户中：请参阅 [Bedrock 在另一个 AWS 账户中](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#bedrock-in-another-aws-account)。在 Terraform 中，在 [Terraform 包](#terraform-reference) 中的任务角色旁边：
+创建第二个 IAM 角色来持有 Bedrock 权限并信任网关的主体，授予该主体对其的 `sts:AssumeRole` 权限，并在 Bedrock 上游上设置 [`assume_role`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#per-developer-aws-cost-attribution)，其中 `session_name: email`。网关随后会每小时为每个开发者承担该角色一次，并将会话名称设置为其电子邮件，然后使用结果对其请求进行签名。需要运行 Claude Code v2.1.281 或更高版本的网关。该角色也可以位于另一个 AWS 账户中：请参阅 [Bedrock 在另一个 AWS 账户中](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#bedrock-in-another-aws-account)。在 Terraform 中，在 [Terraform 包](#terraform-reference) 中的任务角色旁边：
 
 ```hcl theme={null}
 resource "aws_iam_role" "bedrock_user" {
@@ -559,7 +559,7 @@ resource "aws_iam_role_policy" "task_assume_bedrock_user" {
 }
 ```
 
-设置 `assume_role` 后，网关会使用假设角色的凭证对每个 Bedrock 调用进行签名，包括用于支出计量的免费 `CountTokens` 调用，因此网关的主体仅在没有 `assume_role` 的上游上才需要自己的 Bedrock 策略。
+设置 `assume_role` 后，网关会使用所承担角色的凭证对每个 Bedrock 调用进行签名，包括用于支出计量的免费 `CountTokens` 调用，因此网关的主体仅在没有 `assume_role` 的上游上才需要自己的 Bedrock 策略。
 
 由于网关在请求时调用 STS，私有子网需要到 `sts.<region>.amazonaws.com` 的路径。先决条件中的 NAT 网关提供了一条路径，STS 接口 VPC 端点也提供了一条路径，该端点可以应答该主机名。每个活跃开发者每小时每个网关副本需要一个 STS 调用。
 
@@ -595,7 +595,7 @@ managed:
 成本：
 
 * 配置随着团队乘以模型而增长
-* 对此上游的 Bedrock 请求进行签名的角色也必须被允许调用 `application-inference-profile/*` ARN。该角色是网关的主体，或者使用 `assume_role` 时是它假设的角色。
+* 对此上游的 Bedrock 请求进行签名的角色也必须被允许调用 `application-inference-profile/*` ARN。该角色是网关的主体，或者使用 `assume_role` 时是它承担的角色。
 
 请参阅[请求如何定价](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md#how-requests-are-priced)了解网关自身的支出计量如何对这些 id 进行定价。
 

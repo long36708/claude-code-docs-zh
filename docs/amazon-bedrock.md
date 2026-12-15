@@ -536,7 +536,7 @@ Claude Code 从 AWS 区域构造端点 URL，使用与[上面的 Amazon Bedrock]
 
 ### 选择 Mantle 模型
 
-Mantle 使用以 `anthropic.` 为前缀且没有版本后缀的模型 ID，例如 `anthropic.claude-sonnet-5` 或 `anthropic.claude-haiku-4-5`。您的账户可用的模型取决于您的组织被授予的内容；其他模型 ID 列在您来自 AWS 的入职材料中。联系您的 AWS 账户团队以请求访问允许列表中的模型。
+Mantle 使用以 `anthropic.` 为前缀且没有版本后缀的模型 ID，例如 `anthropic.claude-sonnet-5` 或 `anthropic.claude-haiku-4-5`。您的账户可用的模型取决于您的组织被授予的内容；其他模型 ID 列在您来自 AWS 的入门材料中。联系您的 AWS 账户团队以请求访问允许列表中的模型。
 
 使用 `--model` 标志或在 Claude Code 内使用 `/model` 设置模型：
 

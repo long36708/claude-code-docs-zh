@@ -103,7 +103,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
     <tr>
       <td>[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)</td>
-      <td>✓（[所有者启用](https://code.claude.com/docs/zh-CN/fast-mode.md#enable-fast-mode-for-your-organization) Team 和 Enterprise）</td>
+      <td>✓（Team 和 Enterprise 需[由 Owner 启用](https://code.claude.com/docs/zh-CN/fast-mode.md#enable-fast-mode-for-your-organization)）</td>
       <td>✓（Opus 5 需要预配置）</td>
       <td>✗</td>
       <td>✗</td>

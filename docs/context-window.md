@@ -80,7 +80,7 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 | 调用的 skill 主体 | 在每个 skill 的上限和总 [token 上限](https://code.claude.com/docs/zh-CN/skills.md#skill-content-lifecycle)内重新添加；最旧的首先删除 |
 | [后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)和后台[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background) | 继续运行。Claude Code 提醒 Claude 哪些仍在运行，以便它不会启动重复的 |
 | hook 先前添加的上下文 | 与对话的其余部分一起总结 |
-| 匹配 `compact` 源的 [SessionStart hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md#re-inject-context-after-compaction) | Claude Code 运行它们并将其输出添加到压缩的上下文中 |
+| 匹配 `compact` 源的 [SessionStart hook](https://code.claude.com/docs/zh-CN/hooks-guide.md#re-inject-context-after-compaction) | Claude Code 运行它们并将其输出添加到压缩的上下文中 |
 
 如果您在压缩后看到 `Referenced file` 标签和某个文件的名称，则 Claude 只有该文件的路径。
 

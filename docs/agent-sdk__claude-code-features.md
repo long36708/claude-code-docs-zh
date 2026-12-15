@@ -298,7 +298,7 @@ Agent SDK 为您提供了多种方式来扩展代理的行为。如果您不确�
 | 在工具调用上运行确定性逻辑（审计、阻止、转换） | [Hooks](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) | `hooks` 参数带回调，或通过 `settingSources` 加载的 shell 脚本 |
 | 为 Claude 提供对外部服务的结构化工具访问 | [MCP](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md) | `mcpServers` 参数 |
 
-您启用的每个功能都会增加代理的上下文窗口。有关每个功能的成本以及这些功能如何分层组合，请参阅 [扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md#understand-context-costs)。
+您启用的每个功能都会占用 Agent 的上下文窗口。有关每个功能的成本以及这些功能如何分层组合，请参阅 [扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md#understand-context-costs)。
 
 ## 相关资源
 

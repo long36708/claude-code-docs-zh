@@ -252,7 +252,7 @@ options = ClaudeAgentOptions(
 
 要查看 MCP 服务器提供的工具，请检查服务器的文档或检查 `system` init 消息中的 `tools` 数组。MCP 工具名称以 `mcp__` 开头。
 
-Claude Code 在 [首次连接等待](#connection-timing) 之后为在 `options.mcpServers` 中传递的服务器发出 init 消息，因此 `tools` 数组列出了到那时已连接的每个服务器的 `mcp__` 工具，以及具有 [缓存工具列表](#connection-timing) 的服务器的工具，这些服务器在首次使用时连接。任何其他尚未连接的服务器的工具不存在；请参阅 [错误处理](#error-handling) 了解如何读取每个服务器的状态。
+Claude Code 在 [首轮连接等待](#connection-timing) 之后为在 `options.mcpServers` 中传递的服务器发出 init 消息，因此 `tools` 数组列出了到那时已连接的每个服务器的 `mcp__` 工具，以及具有 [缓存工具列表](#connection-timing) 的服务器的工具，这些服务器在首次使用时连接。任何其他尚未连接的服务器的工具不存在；请参阅 [错误处理](#error-handling) 了解如何读取每个服务器的状态。
 
 此过滤器打印 MCP 工具名称：
 
@@ -729,11 +729,11 @@ asyncio.run(main())
 
 MCP 服务器可能因各种原因连接失败：服务器进程可能未安装、凭证可能无效，或远程服务器可能无法访问。
 
-Claude Code 在每个查询开始时发出一条 `system` 类型、子类型为 `init` 的消息。此消息包括每个 MCP 服务器的连接状态。`status` 字段可以是 `"pending"`、`"connected"`、`"failed"`、`"needs-auth"` 或 `"disabled"`。Claude Code 在 [首次转换连接等待](#connection-timing) 之后为在 `options.mcpServers` 中传递的服务器发出 init 消息，因此在等待时间内连接的服务器会显示 `"connected"`。
+Claude Code 在每个查询开始时发出一条 `system` 类型、子类型为 `init` 的消息。此消息包括每个 MCP 服务器的连接状态。`status` 字段可以是 `"pending"`、`"connected"`、`"failed"`、`"needs-auth"` 或 `"disabled"`。Claude Code 在 [首轮连接等待](#connection-timing) 之后为在 `options.mcpServers` 中传递的服务器发出 init 消息，因此在等待时间内连接的服务器会显示 `"connected"`。
 
 在 init 消息中，不要将 `"pending"` 本身视为失败。它可能意味着以下任何一种情况：
 
-* 服务器尚未连接。请参阅 [Claude Code 在首次转换前等待多长时间](#connection-timing)
+* 服务器尚未连接。请参阅 [Claude Code 在首轮之前等待多长时间](#connection-timing)
 * 服务器的工具列表是 [从缓存提供的](#connection-timing)，连接在首次使用时建立
 * 连接截止时间已过期。此类服务器根据时间报告 `"pending"` 或 `"failed"`
 

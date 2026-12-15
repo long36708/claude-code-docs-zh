@@ -242,5 +242,5 @@ Claude Code 永远不会自己安装具有 `command` 源的依赖，所以用户
 
 ## 另请参阅
 
-* [`claude plugin prune`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-prune)：删除任何 plugin 不再需要的自动安装依赖
+* [`claude plugin prune`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-prune)：删除不再被任何 plugin 需要的自动安装依赖
 * [托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：发布渠道和推荐其他 plugin

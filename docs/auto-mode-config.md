@@ -23,7 +23,7 @@ agent:
 > * **在会话中期切换到自动模式，或退出自动模式**：请参阅[切换权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)
 > * **在自动模式下启动会话**：请参阅[以不同的权限模式启动](https://code.claude.com/docs/zh-CN/permission-modes.md#start-in-a-different-mode)
 
-自动模式可供所有提供商上的所有用户使用，包括 Anthropic API、[AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 和已登录的 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话。如果 Claude Code 报告您的账户无法使用自动模式，请检查[完整要求](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，其中还涵盖了支持的模型和 Team 和 Enterprise 计划上的组织级控制。
+自动模式可供所有提供商上的所有用户使用，包括 Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 和已登录的 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话。如果 Claude Code 报告您的账户无法使用自动模式，请检查[完整要求](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，其中还涵盖了支持的模型和 Team 和 Enterprise 计划上的组织级控制。
 
 默认情况下，分类器仅信任工作目录和当前代码库的已配置远程。推送到您公司的源代码控制组织或写入团队云存储桶等操作会被阻止，直到您将它们添加到 `autoMode.environment`。
 
@@ -280,7 +280,7 @@ Claude Code 在后台进行扫描，然后向您展示草稿。您只能整体�
 
 要在不打开设置文件的情况下查看和编辑分类器规则和 `environment` 条目，请在 CLI 中运行 [`/permissions`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 并选择 **Auto mode** 选项卡。该选项卡需要 Claude Code v2.1.246 或更高版本，仅当 [自动模式对您的会话可用](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 时才会显示。
 
-Claude Code 将来自 [managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 或 `--settings` 标志的条目显示为只读，并将您在该选项卡上所做的每项更改保存到 `~/.claude/settings.json`。
+Claude Code 将来自[托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)或 `--settings` 标志的条目显示为只读，并将您在该选项卡上所做的每项更改保存到 `~/.claude/settings.json`。
 
 > [!NOTE]
 >
@@ -447,6 +447,6 @@ claude auto-mode reset
 ## 另请参阅
 
 * [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是自动模式、它默认阻止什么，以及哪些会话在其中启动
-* [Managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：在整个组织中部署 `autoMode` 配置
+* [托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：在整个组织中部署 `autoMode` 配置
 * [权限](https://code.claude.com/docs/zh-CN/permissions.md)：在分类器运行之前应用的允许、询问和拒绝规则
 * [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md#automode)：每个设置键，包括 `autoMode`

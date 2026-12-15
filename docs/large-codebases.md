@@ -131,7 +131,7 @@ Never edit a migration after it has merged. Add a new migration instead.
 
 对你从不处理的目录使用此功能，例如其他团队的包、遗留代码或 vendored 子树。排除列表是静态的，不是按任务的开关。要今天专注于一个包，明天专注于另一个包，[从该包的目录启动 Claude](#choose-where-to-start-claude) 而不是编辑排除。
 
-如果你只想为自己排除这些，将设置放在 `.claude/settings.local.json` 中。Claude Code 在保存设置时会将该文件添加到你的全局 gitignore。由于你在这里手动创建它，请将其添加到你的 gitignore。模式使用 glob 语法与绝对文件路径匹配，所以以相对样式模式开头的 `**/` 以在树中的任何地方匹配。下面的示例排除其他团队拥有的包：
+如果你只想为自己排除这些，将设置放在 `.claude/settings.local.json` 中。Claude Code 在保存设置时会将该文件添加到你的全局 gitignore。由于你在这里手动创建它，请将其添加到你的 gitignore。模式使用 glob 语法与绝对文件路径匹配，所以相对样式的模式要以 `**/` 开头，以便在树中的任何地方匹配。下面的示例排除其他团队拥有的包：
 
 ```json .claude/settings.local.json theme={null}
 {
@@ -304,7 +304,7 @@ claude --add-dir ../shared
 | 添加方式 | 加载 CLAUDE.md 和规则 | 加载 skills |
 | :- | :- | :- |
 | `additionalDirectories` 设置 | 从不 | 从不 |
-| `--add-dir` 标志或 `/add-dir` 命令 | 仅使用下面的环境变量 | 是 |
+| `--add-dir` 标志或 `/add-dir` 命令 | 仅在设置下面的环境变量时 | 是 |
 
 要从使用 `--add-dir` 或 `/add-dir` 添加的目录加载 CLAUDE.md 和规则文件，设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 环境变量：
 
@@ -395,7 +395,7 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 
 ### 在会话启动时推荐正确的插件
 
-一旦约定位于插件中，在树的陌生部分启动 Claude 的队友就没有关于该区域所有者维护哪个插件的信号。[`SessionStart` hook](https://code.claude.com/docs/zh-CN/hooks#sessionstart) 可以弥补这个差距，因为 hook 打印到 stdout 的任何内容都会在第一个提示之前添加到 Claude 的上下文中。
+一旦约定位于插件中，在树的陌生部分启动 Claude 的队友就没有关于该区域所有者维护哪个插件的信号。[`SessionStart` hook](https://code.claude.com/docs/zh-CN/hooks#sessionstart) 可以弥补这个差距，因为 hook 打印到 stdout 的纯文本会在第一个提示之前添加到 Claude 的上下文中。
 
 例如，你可以编写一个脚本，从[hook 输入](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields)读取启动目录，在提交到存储库的路径到插件映射中查找它，并打印建议供 Claude 在其第一个回复中中继。查看[使用 hooks 自动化操作](https://code.claude.com/docs/zh-CN/hooks-guide.md)来编写和注册 hook。
 
@@ -470,7 +470,7 @@ monorepo/
 * 有 api-testing skill 按需可用
 * 创建包含 `.claude/`、`packages/api/`、`packages/shared/` 和根级文件的 worktrees，拒绝规则从根设置文件应用于整个 worktree
 
-## 范围和计划跨包的更改
+## 界定和规划跨包的更改
 
 上面的配置控制 Claude 看到的内容。当单个更改涉及多个包时，例如更新共享类型以及使用它的每个调用站点，你如何范围和排序任务也会影响结果。
 

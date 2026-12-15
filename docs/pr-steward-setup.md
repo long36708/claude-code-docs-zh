@@ -118,7 +118,7 @@ agent:
 | 选项 | PR Steward 的启动时机 |
 | :- | :- |
 | **Manual (@claude steward)** | 当拥有写入权限的人员评论 `@claude steward` 或添加 `claude-pr-steward-watching` 标签时 |
-| **On** | 当一个[符合条件的 Pull Request](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts) 被打开、重新打开或标记为可供审查时。此外，对于它此前尚未启动过的已打开 Pull Request，会在下一次推送时启动 |
+| **On** | 当[符合条件的 Pull Request](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts) 被打开、重新打开或标记为可供审阅时。此外，对于它此前尚未启动过的已打开 Pull Request，在下一次推送时也会启动。对于所列机器人的 Pull Request，仅在[检查失败后](#when-pr-steward-starts-on-pull-requests-from-bots)或有人请求时启动 |
 | **On (including drafts)** | 与 **On** 相同，并且也会在草稿 Pull Request 上启动 |
 | **Off** | PR Steward 不会在该仓库中启动 |
 
@@ -129,6 +129,122 @@ agent:
 ### 限制 PR Steward 为哪些作者工作
 
 要跳过某位作者，请将其 GitHub 用户名添加到 **Steward** 开关下方的 **Excluded users** 中。
+
+## 在来自 bot 的 Pull Request 上运行 PR Steward
+
+PR Steward 可以处理其他服务的 bot 打开的 Pull Request，例如来自 `renovate[bot]` 或 `dependabot[bot]` 的依赖更新。当其中某个 Pull Request 上的检查失败时，PR Steward 可以自行启动并尝试修复。仓库必须位于 github.com 上，并在其 `.claude/skills/steward/SKILL.md` 文件中列出该 bot。
+
+在列出 bot 之前，请先[添加分支规则](#require-reviews-with-branch-rules)，然后[启用 PR Steward 并添加仓库](#turn-on-pr-steward-and-add-repositories)。
+
+### 决定信任哪些 bot 并限制 PR Steward 可访问的范围
+
+仅当您对某个 bot 的 Pull Request 的信任程度与对拥有写入权限的团队成员的 Pull Request 相同时，才列出该 bot。例如，请不要列出其 Pull Request 包含外部贡献者提交的 bot，例如镜像 bot 或导入 bot。
+
+为了复现失败的检查，PR Steward 会检出 Pull Request 的分支，并可以运行仓库的安装、构建和测试。随后，更新后的依赖代码会在 [PR Steward 运行的位置](https://code.claude.com/docs/zh-CN/pr-steward-security.md#pr-steward’s-session-environment)运行。来自依赖扫描器或其他拦截软件包的工具的失败检查也可能启动 PR Steward，因此 PR Steward 可能会安装您的 CI 拒绝的版本。
+
+在列出 bot 之前，请检查[修复何时可能在有人阅读之前就被合并](#pull-requests-from-bots-with-auto-merge-on)，以及 [PR Steward 会话](https://code.claude.com/docs/zh-CN/pr-steward-security.md)可以访问的内容：
+
+* **分支**：会话可以推送到[仓库中 GitHub 允许 Claude GitHub App 推送的任何分支](https://code.claude.com/docs/zh-CN/pr-steward-security.md#requests-left-to-github’s-branch-rules)。请为默认分支和发布分支[添加分支规则](#require-reviews-with-branch-rules)。不要将该应用以及任何[自托管环境的 runner](#run-pr-steward-in-a-self-hosted-environment) 的 git 身份加入这些规则的绕过列表
+* **工作流文件**：检查您安装的应用是否[授予了工作流的写入权限](https://code.claude.com/docs/zh-CN/pr-steward-security.md#pr-steward’s-github-access)，该权限允许 PR Steward 推送对工作流文件的更改。拥有该权限时，会话可以将工作流文件推送到新分支，而 GitHub Actions 可以在该分支上使用您的 Actions secrets 运行它。默认分支和发布分支上的分支规则不适用于该分支
+* **环境和凭据**：将 PR Steward 的[环境](#choose-the-environment-pr-steward-runs-in)和[凭据](#give-pr-steward-credentials-from-a-claude-tag-bundle)限制在构建和测试代码所需的范围内。环境的[设置脚本](https://code.claude.com/docs/zh-CN/cloud-environments.md#setup-scripts)可以在 Claude Code 启动之前在 Pull Request 的分支上运行。如果该脚本安装了仓库的依赖，更新后的依赖代码可能会在 PR Steward 开始工作之前运行
+
+### 检查 PR Steward 触发的 GitHub Actions 工作流
+
+PR Steward 的推送以及它添加和移除的[标签](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#what-pr-steward-adds-to-a-pull-request)可能会触发您的 GitHub Actions 工作流。这些工作流随后可能会运行更新后的依赖。
+
+在列出 Dependabot 之前，请检查您的 Actions secrets 和 `GITHUB_TOKEN` 权限，因为由 PR Steward 触发的工作流与由 Dependabot 触发的工作流获得的访问权限不同：
+
+* **由 Dependabot 触发运行，或有人重新运行该次运行**：对于大多数事件，GitHub 会为其提供默认只读的 `GITHUB_TOKEN`，并以 [Dependabot secrets 代替 Actions secrets](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
+* **由 PR Steward 的推送或其某个标签触发运行**：该次运行获得的 `GITHUB_TOKEN` 权限和 Actions secrets 与团队成员触发的运行相同
+
+如果您通过基于 `github.actor` 的条件（例如 `github.actor != 'dependabot[bot]'`）为任何已列出的 bot 跳过某个作业，那么当 PR Steward 触发该工作流时，该作业可能会运行。请检查该作业可以访问的内容。
+
+### 为 bot 启用 PR Steward
+
+一个仓库最多可以列出 20 个 bot，即登录名以 `[bot]` 结尾的其他服务的账户。请不要列出 `claude[bot]`，因为如果列表中包含该账户，PR Steward 会拒绝整个列表。第 2 步和第 3 步需要 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 角色。
+
+要为 bot 启用 PR Steward，请列出该 bot、检查组织的设置并测试结果：
+
+**1. 在 .claude/skills/steward/SKILL.md 中列出 bot**
+
+在默认分支上，如果仓库中没有 `.claude/skills/steward/SKILL.md`，请创建该文件，并在其 front matter 中添加一个 `steward:` 块。
+
+此示例列出了 `renovate[bot]` 并设置了[支出限额](#spending-limit-for-pull-requests-from-bots)：
+
+```markdown theme={null}
+---
+name: steward
+description: 此仓库中 PR Steward 的内部规则
+user-invocable: false
+disable-model-invocation: true
+steward:
+  bot_authors: ["bot:renovate"]
+  max_usd_per_pr: 10
+---
+```
+
+front matter 必须从文件的第一行开始。将每个 bot 写为 `bot:` 加上不含 `[bot]` 的登录名。如果该文件[已有 front matter](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository)，只需添加 `steward:` 块。
+
+**2. 为仓库将 Steward 设置为 On**
+
+前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，然后点击仓库旁边的 **Edit**。要让 PR Steward 在该 bot 的 Pull Request 上启动（无论是自行启动还是在有人请求时启动），请将 **Steward** 设置为 **On** 或 **On (including drafts)**。无论选择哪个选项，PR Steward 也会在人员提交的[符合条件的 Pull Request](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts) 上自行启动。
+
+**3. 检查 PR Steward 为哪些作者工作**
+
+关闭 **Edit** 对话框。在 **Claude Ship** 页面上，查看 **Steward** 开关下方的 **Runs for** 设置。如果该设置为 **Listed users only**，请将该 bot 的登录名（例如 `renovate[bot]`）添加到列出的用户中。
+
+**4. 在该 bot 的一个 Pull Request 上测试 PR Steward**
+
+如果仓库此前没有 `steward:` 块，请在该块进入默认分支后等待最多一小时。然后，使用拥有写入权限的账户，在该 bot 的一个非草稿且已关闭自动合并的打开的 Pull Request 上评论 `@claude steward`。随后会出现 `claude-pr-steward-watching` 标签和一条标题为 **Claude PR Steward** 的评论。
+
+如果 `claude-pr-steward-watching` 标签没有出现，请参阅 [PR Steward 未在来自 bot 的 Pull Request 上启动](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request-from-a-bot)。
+
+### PR Steward 何时在来自 bot 的 Pull Request 上启动
+
+在已列出 bot 的 Pull Request 上，一旦最新提交上的某项检查失败或超时，PR Steward 就会自行启动。该检查必须在 Pull Request 被打开、重新打开、标记为可供审查或被推送后的 24 小时内失败或超时。
+
+PR Steward 不会在来自已列出 bot 的某些 Pull Request 上自行启动，例如：
+
+* **在您为该 bot 启用 PR Steward 时已处于打开状态的 Pull Request**：PR Steward 可以在该 bot 下一次推送后启动。要更早启动它，请评论 `@claude steward`
+* **草稿**：除非将 **Steward** 设置为 **On (including drafts)**，否则请将其标记为可供审查。如果其检查已经失败，还需评论 `@claude steward`
+* **来自 `github-actions[bot]` 的 Pull Request**：评论 `@claude steward`
+* **已开启自动合并的 Pull Request**：请参阅[已开启自动合并的来自 bot 的 Pull Request](#pull-requests-from-bots-with-auto-merge-on)
+
+有关其他原因，请参阅 [PR Steward 未在来自 bot 的 Pull Request 上启动](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request-from-a-bot)。
+
+### 来自 bot 的 Pull Request 的支出限额
+
+来自已列出 bot 的每个 Pull Request 都有各自的支出限额，涵盖 PR Steward 在该 Pull Request 上的所有会话。除非您设置了 `max_usd_per_pr` 键（取值为 5 到 50 之间的数字），否则限额为 \$10。对该键的更改最多可能需要五分钟才能生效，并会在 PR Steward 下一次在某个 Pull Request 上启动时应用于该 Pull Request。
+
+达到限额时，PR Steward 会在该 Pull Request 上停止，并在评论中说明。支出在停止之前可能会超过限额。拥有写入权限的人员可以再次启动它，并获得完整的限额。
+
+以下费用和限制同样适用：
+
+* **仓库的支出上限和组织的限制**：请参阅[设置 PR Steward 的支出限额](#set-pr-steward’s-spend-limits)。每个会话启动时采用支出上限与 Pull Request 剩余限额中较低的一个
+* **Code Review**：在[每次推送后都运行审查](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)的情况下，PR Steward 的推送可能会启动一次审查，该审查有[其自身的费用](https://code.claude.com/docs/zh-CN/code-review-costs.md)
+
+### 已开启自动合并的来自 bot 的 Pull Request
+
+PR Steward 不会在已开启 GitHub 自动合并的已列出 bot 的 Pull Request 上自行启动，因为 GitHub 可能会在任何人阅读修复之前将其合并。拥有写入权限的人员可以通过 `@claude steward` 在此类 Pull Request 上启动它。
+
+要让 PR Steward 在已开启自动合并时自行启动，请在默认分支上的 `.claude/skills/steward/SKILL.md` 中，在 `steward:` 下添加 `allow_auto_merge: true`。如果 PR Steward 在您添加该键之前跳过了某个 Pull Request，请让该 bot 再次推送到该 Pull Request。
+
+> [!WARNING]
+>
+> PR Steward 的修复可能会在任何人阅读之前被合并，例如：
+>
+> * 您设置了 `allow_auto_merge: true`
+> * 有人在已开启自动合并的 Pull Request 上启动了 PR Steward
+> * 在 PR Steward 启动后开启了自动合并
+> * 该 bot 会合并自己的 Pull Request
+>
+> 您的[分支规则](#require-reviews-with-branch-rules)决定修复是否需要先经过审查。
+
+### 在来自 bot 的 Pull Request 上停止 PR Steward
+
+要阻止 PR Steward 在某个 bot 的 Pull Request 上启动，请从默认分支上 `.claude/skills/steward/SKILL.md` 中的 `bot_authors` 列表中移除该 bot。该更改最多可能需要五分钟才能生效。
+
+PR Steward 会继续处理已带有 `claude-pr-steward-watching` 标签的 Pull Request。要在其中某个 Pull Request 上停止它，请移除该标签或[评论 `@claude stop`](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests#start-or-stop-pr-steward-on-one-pull-request)。
 
 ## 控制 PR Steward 的支出
 
@@ -144,6 +260,7 @@ agent:
 
 * **其每月限额，或您组织的使用额度限额**：PR Steward 暂停。一旦使用额度可以再次支付，它会在下一次推送或评论时恢复工作
 * **支出上限**：PR Steward 在该 Pull Request 上停止。在停止之前，支出可能会超过上限。拥有写入权限的人员可以再次启动它，并获得完整的上限。当 PR Steward 在某个 Pull Request 上工作超过大约一周时，它可以启动一个新的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，此时完整的上限会再次适用
+* **机器人 Pull Request 的限额**：请参阅[来自机器人的 Pull Request 的支出限额](#spending-limit-for-pull-requests-from-bots)
 
 当没有剩余可用的使用额度时，PR Steward 不会启动，**Claude Ship** 页面会显示 **Steward cannot start on pull requests**。请在 **Usage** 页面上添加使用额度或提高限额。
 

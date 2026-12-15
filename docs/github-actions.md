@@ -342,7 +342,7 @@ jobs:
 
 您可以通过给 Claude 更清晰的上下文和限制每次运行可以做多少工作来降低两种成本：
 
-* 编写特定的 `@claude` 请求，以便 Claude 需要更少的轮次来完成
+* 编写具体的 `@claude` 请求，以便 Claude 需要更少的轮次来完成
 * 使用 issue 模板提前提供上下文
 * 保持您的 `CLAUDE.md` 简洁，因为 Claude 在每次运行时都会读取它
 * 在 `claude_args` 中设置 `--max-turns` 以限制迭代

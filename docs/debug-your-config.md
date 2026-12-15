@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 调试你的配置
+# 调试您的配置
 
 > 诊断为什么 CLAUDE.md、settings、hooks、MCP 服务器或 skills 没有生效。使用 /context、/doctor、/hooks 和 /mcp 来查看实际加载了什么。
 
@@ -49,7 +49,7 @@ agent:
 
 ## 检查已解析的设置
 
-设置在托管、用户、项目和本地范围内合并。当存在时，托管设置总是优先。在其余的中，更接近的范围按本地、项目、用户的顺序覆盖更广泛的范围。某些设置也可以由命令行标志或[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)设置，它们充当另一个覆盖层。当设置似乎不适用时，你设置的值通常被另一个范围或环境变量覆盖。
+设置在托管、用户、项目和本地范围内合并。当存在时，托管设置会优先应用。在其余的中，更接近的范围按本地、项目、用户的顺序覆盖更广泛的范围。某些设置也可以由命令行标志或[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)设置，它们充当另一个覆盖层。当设置似乎不适用时，你设置的值通常被另一个范围或环境变量覆盖。
 
 要查找无效的设置文件，请从终端运行 `claude doctor`。它打印只读安装和设置诊断，而不启动会话。要进行完整检查，同时提议修复并在应用前询问，请在会话内运行 [`/doctor`](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 
@@ -168,8 +168,8 @@ agent:
 | Hook 永远不触发 | `matcher` 是 JSON 数组而不是字符串 | 使用单个字符串，其中 `\|` 匹配多个工具，例如 `"Edit\|Write"`。请参阅[匹配器模式](https://code.claude.com/docs/zh-CN/hooks.md#matcher-patterns)。 |
 | Hook 永远不触发 | `matcher` 在 v2.1.191 之前的版本中使用 `,` 作为分隔符 | Claude Code v2.1.191 或更高版本将 `,` 视为列表分隔符，如 `\|`。早期版本将逗号评估为字面字符，因此 `"Edit,Write"` 不匹配任何内容。改用 `\|`，或升级 Claude Code。 |
 | Hook 永远不触发 | `matcher` 值是小写的，例如 `"bash"` | 匹配是区分大小写的。工具名称是大写的：`Bash`、`Edit`、`Write`、`Read`。 |
-| Hook 永远不触发 | Hooks 在独立文件而不是 `settings.json` 中定义 | 项目或用户配置没有独立的 hooks 文件。在 `settings.json` 中的 `"hooks"` 键下定义 hooks。只有[plugins](https://code.claude.com/docs/zh-CN/plugins/components.md#hooks)加载单独的 `hooks/hooks.json`。请参阅[hook 配置](https://code.claude.com/docs/zh-CN/hooks.md)。 |
-| 全局设置的权限、hooks 或 env 被忽略 | 配置被添加到 `~/.claude.json` | `~/.claude.json` 保存应用状态和 UI 切换。`permissions`、`hooks` 和 `env` 属于 `~/.claude/settings.json`。这是两个不同的文件。 |
+| Hook 永远不触发 | Hooks 在独立文件而不是 `settings.json` 中定义 | 项目或用户配置没有独立的 hooks 文件。在 `settings.json` 中的 `"hooks"` 键下定义 hooks。只有[插件](https://code.claude.com/docs/zh-CN/plugins/components.md#hooks)加载单独的 `hooks/hooks.json`。请参阅[hook 配置](https://code.claude.com/docs/zh-CN/hooks.md)。 |
+| 全局设置的权限或 hooks 被忽略 | 配置被添加到 `~/.claude.json` | `~/.claude.json` 保存应用状态和 UI 切换。`permissions`、`hooks` 和 `env` 属于 `~/.claude/settings.json`。这是两个不同的文件。 |
 | `settings.json` 值似乎被忽略 | 相同的键在 `settings.local.json` 中设置 | `settings.local.json` 覆盖 `settings.json`，两者都覆盖 `~/.claude/settings.json`。请参阅[设置优先级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。 |
 | Skill 没有出现在 `/skills` 中 | Skill 文件在 `.claude/skills/name.md` 而不是在文件夹中 | 使用包含 `SKILL.md` 的文件夹：`.claude/skills/name/SKILL.md`。 |
 | Skill 出现在 `/skills` 中但 Claude 从不调用它 | Skill 在其 frontmatter 中有 `disable-model-invocation: true`，或其描述与你表述请求的方式不匹配 | 检查 `/skills` 中的徽章：一个"user-only"标签意味着 Claude 不会自动触发它。请参阅[skill 调用](https://code.claude.com/docs/zh-CN/skills.md)。 |
@@ -188,7 +188,7 @@ agent:
 有关每个配置表面的完整参考，请参阅专用页面：
 
 * **[`.claude` 目录参考](https://code.claude.com/docs/zh-CN/claude-directory)**：每个配置文件位置及其读取方式
-* **[Settings](https://code.claude.com/docs/zh-CN/settings.md)**：使用哪个文件以及 Claude Code 使用哪个值；[settings 参考](https://code.claude.com/docs/zh-CN/settings-reference.md)包含完整的键列表
+* **[设置](https://code.claude.com/docs/zh-CN/settings.md)**：使用哪个文件以及 Claude Code 使用哪个值；[settings 参考](https://code.claude.com/docs/zh-CN/settings-reference.md)包含完整的键列表
 * **[Hooks 参考](https://code.claude.com/docs/zh-CN/hooks.md)**：事件名称、有效负载和 `--debug` 输出格式
 * **[MCP](https://code.claude.com/docs/zh-CN/mcp.md)**：服务器配置、批准和 `/mcp` 输出
 * **[故障排除安装和登录](https://code.claude.com/docs/zh-CN/troubleshoot-install.md)**：`command not found`、PATH 和身份验证问题

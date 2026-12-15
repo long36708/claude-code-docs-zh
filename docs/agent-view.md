@@ -810,7 +810,7 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
 
 ### 从脚本读取会话状态
 
-`claude agents --json` 是从 Claude Code 外部读取会话状态的受支持方式，例如从状态栏、调度程序或监督后台工作的另一个 Claude 会话。轮询 `claude agents --json --all`，它会继续列出进程已退出的会话，并读取每个条目的 `state`、`status` 和 `waitingFor`。
+`claude agents --json` 是从 Claude Code 外部读取会话状态的受支持方式，例如从状态栏、调度程序或监督后台工作的另一个 Claude 会话。轮询 `claude agents --json --all`（它会继续列出进程已退出的会话），并读取每个条目的 `state`、`status` 和 `waitingFor`。
 
 | `state` | 含义 |
 | :- | :- |
@@ -819,7 +819,7 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
 | `done` | 最后一个轮次完成了您要求的内容，会话已准备好接收您的下一个提示词，无论其进程是否仍然活跃 |
 | `failed`、`stopped` | 任务以错误结束，或会话被停止 |
 
-完成其轮次并等待您的下一条指令的会话读取 `done`，而不是 `blocked`。`blocked` 总是意味着会话在继续之前需要您提供的东西。
+完成其轮次并等待您的下一条指令的会话显示为 `done`，而不是 `blocked`。`blocked` 总是意味着会话在继续之前需要您提供的东西。
 
 `~/.claude/jobs/<id>/` 下的文件不是稳定的接口。会话或其他程序写入 `state`、`detail`、`tempo` 或 `needs` 的值会在下一次更新时被替换。
 
@@ -1012,7 +1012,7 @@ claude daemon stop --any --keep-workers
 
 当已完成或等待您下一条消息的会话保持未附加约一小时时，主管停止其进程以释放资源。附加从中断的地方启动新进程，并在进程重新启动时立即切换到会话。正在工作、暂停在权限提示或其他对话框上的会话，或[固定](#organize-the-list)的会话不会以这种方式停止，所以使用 `Ctrl+T` 固定会话以保持其响应性。
 
-进程启动时，Claude Code 显示会话记录的尾部，格式化为实时会话呈现的方式，带有 markdown、突出显示的代码块和作为暗淡行的工具调用，上方是带有 `Session is starting` 注释的暗淡提示区域。实时会话在准备好后立即替换它。
+进程启动时，Claude Code 显示会话记录的尾部，格式化为实时会话呈现的方式，带有 markdown、突出显示的代码块和作为暗淡行的工具调用，下方是带有 `Session is starting` 注释的暗淡提示区域。实时会话在准备好后立即替换它。
 
 ### `.claude/worktrees/` 正在填满
 

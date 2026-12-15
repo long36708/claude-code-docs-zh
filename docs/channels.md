@@ -101,23 +101,23 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 >
 > **1. 创建 Discord 机器人**
 >
-> 转到 [Discord 开发者门户](https://discord.com/developers/applications)，点击**新应用程序**，并为其命名。在**机器人**部分中，创建用户名，然后点击**重置令牌**并复制令牌。
+> 转到 [Discord 开发者门户](https://discord.com/developers/applications)，点击 **New Application**，并为其命名。在 **Bot** 部分中，创建用户名，然后点击 **Reset Token** 并复制令牌。
 >
-> **2. 启用消息内容意图**
+> **2. 启用 Message Content Intent**
 >
-> 在您的机器人设置中，滚动到**特权网关意图**并启用**消息内容意图**。
+> 在您的机器人设置中，滚动到 **Privileged Gateway Intents** 并启用 **Message Content Intent**。
 >
 > **3. 邀请机器人加入您的服务器**
 >
-> 转到 **OAuth2 > URL 生成器**。选择 `bot` 作用域并启用这些权限：
+> 转到 **OAuth2 > URL Generator**。选择 `bot` 作用域并启用这些权限：
 >
-> * 查看频道
-> * 发送消息
-> * 在线程中发送消息
-> * 创建公共线程
-> * 读取消息历史记录
-> * 附加文件
-> * 添加反应
+> * View Channels
+> * Send Messages
+> * Send Messages in Threads
+> * Create Public Threads
+> * Read Message History
+> * Attach Files
+> * Add Reactions
 >
 > 打开生成的 URL 以将机器人添加到您的服务器。
 >
@@ -266,7 +266,7 @@ Fakechat 是一个官方支持的演示 channel，在 localhost 上运行聊天 
 claude --channels plugin:fakechat@claude-plugins-official
 ```
 
-fakechat 服务器会自动启动。启动屏幕显示一个 channels 通知，说明来自 `plugin:fakechat@claude-plugins-official` 的消息直接注入此会话。如果插件未安装或不在批准的允许列表中，问题名称下方会出现警告行。
+fakechat 服务器会自动启动。启动屏幕显示一个 channels 通知，说明来自 `plugin:fakechat@claude-plugins-official` 的消息直接注入此会话。如果插件未安装或不在批准的允许列表中，该通知下方会出现一行指明问题的警告。
 
 > [!TIP]
 >

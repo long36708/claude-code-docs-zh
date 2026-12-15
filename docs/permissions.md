@@ -63,7 +63,7 @@ Claude Code 根据您的回答方式以不同的方式传递注释：
 
 规则按顺序评估：deny、ask，然后 allow。该顺序中的第一个匹配项决定结果，规则特异性不会改变顺序。
 
-一个宽泛的 deny 规则（如 `Bash(aws *)`）会阻止每个匹配的调用，包括也匹配更具体的 allow 规则（如 `Bash(aws s3 ls)`）的调用，因此 deny 规则不能包含允许列表例外。ask 和 allow 之间也适用相同的优先级：匹配的 ask 规则即使更具体的 allow 规则也匹配同一调用，也会提示。
+一个宽泛的 deny 规则（如 `Bash(aws *)`）会阻止每个匹配的调用，包括也匹配更具体的 allow 规则（如 `Bash(aws s3 ls)`）的调用。allow 规则无法为 deny 规则开辟例外。ask 和 allow 之间也适用相同的优先级：匹配的 ask 规则即使更具体的 allow 规则也匹配同一调用，也会提示。
 
 Deny 规则的行为取决于它们是命名工具还是在工具内范围化模式。像 `Bash` 这样的裸工具名称会将工具从 Claude 的上下文中完全移除，因此 Claude 永远看不到它。如果您在会话中途添加此类规则，Claude 无法从其下一个工具调用开始调用该工具；[拒绝整个工具](https://code.claude.com/docs/zh-CN/prompt-caching.md#denying-an-entire-tool) 涵盖了 Claude 已经看到的定义会发生什么。像 `Bash(rm *)` 这样的范围化规则会保留工具的可用性，并在 Claude 尝试时阻止匹配的调用。
 
@@ -73,7 +73,7 @@ Deny 规则的行为取决于它们是命名工具还是在工具内范围化模
 >
 > 权限规则由 Claude Code 强制执行，而不是由模型强制执行。您的提示词或 `CLAUDE.md` 中的说明会影响 Claude 尝试执行的操作，但它们不会改变这些规则。要授予或撤销访问权限，请使用 `/permissions`、此处描述的规则、[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md) 或 [PreToolUse hook](#extend-permissions-with-hooks)。
 
-当 [auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 对您的会话可用时，此对话框还包括 [auto mode 分类器规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#edit-rules-from-permissions)。选择 **Auto mode** 选项卡以查看它们。
+当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)对您的会话可用时，此对话框还包括 [auto mode 分类器规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#edit-rules-from-permissions)。选择 **Auto mode** 选项卡以查看它们。
 
 ## 权限模式
 
@@ -594,7 +594,7 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 两种形式也在 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的读取上有所不同，即 Artifact 工具在 claude.ai 上发布的页面。裸 `WebFetch` deny 或 ask 规则不适用于 Artifact 工具的读取。覆盖 `claude.ai` 或 `*.claudeusercontent.com` 内容主机的 `domain:` 规则，如 `WebFetch(domain:claude.ai)` 或 `WebFetch(domain:*)`，拒绝每次读取或在读取前提示。
 
-当规则阻止读取时，拒绝命名规则。在 v2.1.268 之前，裸 `WebFetch` deny 规则阻止每次 Artifact 读取，裸 ask 规则在每次读取前提示。
+当规则阻止读取时，拒绝信息会指明该规则。在 v2.1.268 之前，裸 `WebFetch` deny 规则阻止每次 Artifact 读取，裸 ask 规则在每次读取前提示。
 
 要让 Claude 自由获取同时保持沙箱允许列表不变，请使用裸形式。此 `settings.json` 这样做：
 
@@ -672,7 +672,7 @@ Claude Code 自己获取的连接器工具显示为 `mcp__claude_ai_<server>__<t
 
 ## 使用 hooks 扩展权限
 
-[Claude Code hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md) 让您可以注册自定义 shell 命令，在运行时评估权限。PreToolUse hook 在权限提示之前运行。hook 输出可以拒绝工具调用、强制提示或跳过提示以让调用继续。[`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 调用会跳过 PreToolUse hook。
+[Claude Code hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) 让您可以注册自定义 shell 命令，在运行时评估权限。PreToolUse hook 在权限提示之前运行。hook 输出可以拒绝工具调用、强制提示或跳过提示以让调用继续。[`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 调用会跳过 PreToolUse hook。
 
 ### 规则、hook 和 mod 之间的优先级
 
@@ -752,11 +752,11 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 移动后，Claude Code 立即应用新目录的项目配置：
 
 * 其项目设置，包括其权限规则和 [hooks](https://code.claude.com/docs/zh-CN/hooks.md)
-* 其 [`.mcp.json` 服务器](https://code.claude.com/docs/zh-CN/mcp#project-scope)，受与启动时相同的[服务器批准](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)约束，以及您在其中注册的[本地范围](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器
-* 其设置启用的 [plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)、其 [skills](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和其 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)
+* 其 [`.mcp.json` 服务器](https://code.claude.com/docs/zh-CN/mcp#project-scope)，受与启动时相同的[服务器批准](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)约束，以及您在其中注册的[本地作用域](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器
+* 其设置启用的[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)、其 [skills](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和其[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)
 * 其 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值，应用在前一个目录的设置中的环境变量之上，这些变量保持有效
 
-Claude Code 还断开前一个目录的项目和[本地范围](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器，以及移动后不再启用的 [plugins](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 的服务器。它用新目录的[附加目录](#working-directories)替换前一个目录的附加目录，并保留您在本次会话中使用 `--add-dir` 或 `/add-dir` 添加的目录。
+Claude Code 还断开前一个目录的项目和[本地作用域](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器，以及移动后不再启用的[插件](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)的服务器。它用新目录的[附加目录](#working-directories)替换前一个目录的附加目录，并保留您在本次会话中使用 `--add-dir` 或 `/add-dir` 添加的目录。
 
 当新目录尚未被信任时，Claude Code 在信任提示中列出目录的设置将激活的允许规则、附加目录、hooks 和辅助命令，以便您可以在接受前查看它们。如果您拒绝，会话保持在原位置。在 v2.1.246 之前，`/cd` 不会应用新目录的设置、hooks、MCP 服务器或 skills，直到您恢复会话，其信任提示也不会列出目录的设置将激活的内容。
 
@@ -768,7 +768,7 @@ Claude Code 还断开前一个目录的项目和[本地范围](https://code.clau
 
 这些例外仅适用于使用 `--add-dir` 标志或 `/add-dir` 命令添加的目录，包括 Agent SDK 通过该标志添加的目录。在设置文件中的 `permissions.additionalDirectories` 中列出的目录仅授予文件访问权限，不加载以下任何配置。
 
-Agent SDK 在 TypeScript 中的 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 选项和在 Python 中的 [`add_dirs`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 选项也接收这些例外，尽管 TypeScript 选项与设置键共享其名称。SDK 将每个条目作为 `--add-dir` 传递给 Claude Code，因此这些目录的行为类似于标志添加的目录。来自任何标志添加目录的 Skills、命令和 subagents 通过 `project` [setting source](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources) 加载，因此当您在 CLI 上使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 或在 SDK 中使用 `settingSources` 排除该源时，它们不会加载，[bare mode](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode) 跳过其中的命令和 subagents。
+Agent SDK 在 TypeScript 中的 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 选项和在 Python 中的 [`add_dirs`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 选项也接收这些例外，尽管 TypeScript 选项与设置键共享其名称。SDK 将每个条目作为 `--add-dir` 传递给 Claude Code，因此这些目录的行为类似于标志添加的目录。来自任何标志添加目录的 Skills、命令和 subagents 通过 `project` [设置源](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)加载，因此当您在 CLI 上使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 或在 SDK 中使用 `settingSources` 排除该源时，它们不会加载，[bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)跳过其中的命令和 subagents。
 
 以下配置类型从 `--add-dir` 目录加载：
 
@@ -776,7 +776,7 @@ Agent SDK 在 TypeScript 中的 [`additionalDirectories`](https://code.claude.co
 | :- | :- |
 | `.claude/skills/` 中的 [Skills](https://code.claude.com/docs/zh-CN/skills.md) | 是，带有实时重新加载 |
 | `.claude/commands/` 中的[命令文件](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live) | 是，不带实时重新加载。当添加的目录和您的项目都定义了同名命令时，Claude Code 运行您的项目的命令 |
-| `.claude/agents/` 中的 [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) | 是，不带实时重新加载 |
+| `.claude/agents/` 中的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) | 是，不带实时重新加载 |
 | `.claude/settings.json` 和 `.claude/settings.local.json` 中的[设置](https://code.claude.com/docs/zh-CN/settings.md) | 仅 `enabledPlugins` 和 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 键。有关 Claude Code 何时跳过它们，请参阅[在 `--add-dir` 目录中启用但未加载](https://code.claude.com/docs/zh-CN/plugins/loading#enabled-in-an-add-dir-directory-but-not-loaded) |
 | [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 文件、`.claude/rules/` 和 `CLAUDE.local.md` | 仅当设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` 时。`CLAUDE.local.md` 另外需要 `local` 设置源，默认启用 |
 
@@ -799,22 +799,22 @@ Claude Code 从当前工作目录及其父目录、您在 `~/.claude/` 的用户
 权限和[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)协同工作：
 
 * **权限**控制 Claude Code 可以使用哪些工具以及它可以访问哪些文件或域。它们适用于 Bash、Read、Edit、WebFetch、MCP 和其他工具。只要还有任何其他工具存在，deny 或 ask 规则就无法阻止 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior)。
-* **沙箱隔离**提供 OS 级别的强制执行，限制 shell 命令的文件系统和网络访问。它适用于 Bash、PowerShell 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 工具命令及其子进程，并且它[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
+* **沙箱隔离**提供 OS 级别的强制执行，限制 shell 命令的文件系统和网络访问。它适用于 Bash、PowerShell 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 工具命令及其子进程，并且它[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
 Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://code.claude.com/docs/zh-CN/sandbox-reference.md#permission-rules)的路径和域合并到最终的沙箱配置中。
 
-当您启用沙箱隔离并将 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置为 `true` 时，在沙箱中运行的 Bash 命令无需确认提示即可运行。即使存在单独的 `Bash` ask 规则或[等效的 `Bash(*)` 形式](#match-all-uses-of-a-tool)，这一点同样适用：沙箱会取代针对整个工具的确认提示。
+当您启用沙箱隔离并将 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置为 `true` 时，在沙箱中运行的 Bash 命令无需确认提示即可运行。即使存在不带说明符的 `Bash` ask 规则或[等效的 `Bash(*)` 形式](#match-all-uses-of-a-tool)，这一点同样适用：沙箱会取代针对整个工具的确认提示。
 
-在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中，Claude Code 跳过此替代。没有 ask 规则时，[内置只读命令](#read-only-commands)仍然无需提示即可运行，任何其他 shell 命令在您仍在计划时通过常规权限流程；请参见[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)了解 Claude Code 如何在那里控制命令。使用裸 `Bash` ask 规则时，每个 Bash 命令都会提示，包括沙箱化的只读命令，与沙箱隔离之外相同。
+在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中，Claude Code 跳过此替代。没有 ask 规则时，[内置只读命令](#read-only-commands)仍然无需提示即可运行，任何其他 shell 命令在您仍在计划时通过常规权限流程；请参见[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)了解 Claude Code 如何在那里控制命令。使用不带说明符的 `Bash` ask 规则时，每个 Bash 命令都会提示，包括沙箱化的只读命令，与沙箱隔离之外相同。
 
 这些检查仍然适用：
 
 * 内容范围的 ask 规则（如 `Bash(git push *)`）仍然强制提示
 * 其他沙箱化的命令也可能通过常规权限流程，如[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)中所述
 
-不会在沙箱中运行的命令（如排除的命令）按照通常的方式遵守裸 `Bash` ask 规则。请参见[沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)以更改此行为。
+不会在沙箱中运行的命令（如排除的命令）按照通常的方式遵守不带说明符的 `Bash` ask 规则。请参见[沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)以更改此行为。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，`sandbox.autoAllowBashIfSandboxed` 不会批准命令，因此裸 `Bash` ask 规则适用于每个 Bash 命令。这需要 Claude Code v2.1.345 或更高版本。若要改由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)决定，请删除该规则或将其缩小到特定命令，例如 `Bash(git push *)`。
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，`sandbox.autoAllowBashIfSandboxed` 不会批准命令，因此不带说明符的 `Bash` ask 规则适用于每个 Bash 命令。这需要 Claude Code v2.1.345 或更高版本。若要改由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)决定，请删除该规则或将其缩小到特定命令，例如 `Bash(git push *)`。
 
 ## 托管设置
 
@@ -822,7 +822,7 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 其中一个键[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
 
-`disableBypassPermissionsMode`通常放在托管设置中以强制执行组织策略，但它可以从任何范围工作。用户可以在自己的设置中设置它以将自己锁定在绕过模式之外。
+`disableBypassPermissionsMode`通常放在托管设置中以强制执行组织策略，但它可以从任何作用域工作。用户可以在自己的设置中设置它以将自己锁定在绕过模式之外。
 
 ## 设置优先级
 
@@ -830,7 +830,7 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 如果工具在任何级别被拒绝，没有其他级别可以允许它。例如，托管设置 deny 无法被 `--allowedTools` 覆盖，`--disallowedTools` 可以添加超出托管设置定义的限制。
 
-同样的规则也适用于设置范围：如果用户设置允许某个权限而项目设置拒绝它，deny 规则会阻止它。反之亦然：用户级别的 deny 会阻止项目级别的 allow，因为来自任何范围的 deny 规则在 allow 规则之前被评估。
+同样的规则也适用于设置作用域：如果用户设置允许某个权限而项目设置拒绝它，deny 规则会阻止它。反之亦然：用户级别的 deny 会阻止项目级别的 allow，因为来自任何作用域的 deny 规则在 allow 规则之前被评估。
 
 这个优先级是在设置文件和命令行参数之间的。关于 deny 规则是否对你安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 有效，请参阅[使用 hooks 扩展权限](#extend-permissions-with-hooks)。
 

@@ -39,7 +39,7 @@ Claude Code 支持两种集中配置方法。服务器管理的设置从 Anthrop
 | **服务器管理的设置** | 没有 MDM 的组织，或非托管设备上的用户 | Claude Code 在启动时从 Anthropic 的服务器获取的设置，并在会话期间每小时刷新一次 |
 | **[端点管理的设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)** | 具有 MDM 或端点管理的组织 | 通过 MDM 配置文件、注册表策略或托管设置文件部署到设备的设置 |
 
-如果您的设备已在 MDM 或端点管理解决方案中注册，端点管理的设置提供更强的安全保证，因为设置文件可以在操作系统级别受到保护，防止用户修改。端点管理的设置不会到达 Anthropic 托管环境中的[云会话](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)，因此在网络上使用 Claude Code 的组织也应该配置服务器管理的设置。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话也会读取运行器镜像中的托管设置文件。下面的[设置优先级](#settings-precedence)说明了该文件何时适用。
+如果您的设备已在 MDM 或端点管理解决方案中注册，端点管理的设置提供更强的安全保证，因为设置文件可以在操作系统级别受到保护，防止用户修改。端点管理的设置不会到达 Anthropic 托管环境中的[云会话](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)，因此有开发者运行云会话的组织也应该配置服务器管理的设置。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话也会读取运行器镜像中的托管设置文件。下面的[设置优先级](#settings-precedence)说明了该文件何时适用。
 
 ## 配置服务器管理的设置
 

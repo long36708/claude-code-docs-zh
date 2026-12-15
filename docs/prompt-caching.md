@@ -94,7 +94,7 @@ Claude Code 还会在对话中途附加系统上下文，例如文件更改通�
 
 [`opusplan` 模型设置](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting)在计划模式下解析为 Opus，在执行期间解析为 Sonnet，因此每次切换计划模式都是一次模型切换并启动新的缓存。
 
-Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)也是一次模型切换。当安全分类器将某个请求标记为属于具有备用模型的类别时，Claude Code 会在该模型上重新运行请求，会话也会在该模型上继续。
+Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)也是一次模型切换。当安全分类器将某个请求标记为属于具有备用模型的类别，且 Claude Code 在该模型上重新运行请求时，会话会在该模型上继续。
 
 #### 设置模型的 skill 和命令
 
@@ -258,15 +258,15 @@ API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值�
 
 ## 恢复会话
 
-当你[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，Claude Code 会重新发送整个对话，请求会从缓存中读取其前缀中未更改且仍在[缓存生命周期](#cache-lifetime)内的任何部分。本页顶部的层表说明了每一层的变化。
+当你[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，Claude Code 会重新发送整个对话，请求会从缓存中读取其前缀中未更改且仍在[缓存生命周期](#cache-lifetime)内的任何部分。本页顶部的层表说明了哪些因素会改变每一层。
 
-系统提示词会在[Claude Code 升级](#upgrading-claude-code)后或在恢复时使用不同的[`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags)文本时发生变化。默认情况下，恢复的对话会保持其启动时的系统提示词，因此其历史记录仍然位于相同的提示词后面，更改会在对话被压缩或在新对话中生效。[恢复的对话中的系统提示词标志](https://code.claude.com/docs/zh-CN/cli-reference.md#system-prompt-flags-in-resumed-conversations)涵盖了系统提示词标志在恢复的对话中的情况。
+系统提示词会在[Claude Code 升级](#upgrading-claude-code)后或在恢复时使用不同的[`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags)文本时发生变化。默认情况下，恢复的对话会保持其启动时的系统提示词，因此其历史记录仍然位于相同的提示词后面，更改会在对话被压缩或在新对话中生效。[恢复的对话中的系统提示词标志](https://code.claude.com/docs/zh-CN/cli-reference.md#system-prompt-flags-in-resumed-conversations)涵盖了 Claude Code 改为在每个请求上重新构建系统提示词的情况。
 
 ## 缓存生命周期
 
-缓存的前缀在不活动期间后过期。每个命中缓存的请求都会重置计时器，所以只要您继续工作，缓存就保持温暖。在足够长的间隙之后，下一个请求重新计算完整输入并重新建立缓存，这就是为什么步开后的第一个回合可能明显更慢。
+缓存的前缀在不活动期间后过期。每个命中缓存的请求都会重置计时器，所以只要您继续工作，缓存就保持温暖。在足够长的间隙之后，下一个请求重新计算完整输入并重新建立缓存，这就是为什么离开后回来的第一个回合可能明显更慢。
 
-生存时间 (TTL) 控制缓存存活的间隙有多长。API 提供两个：五分钟 TTL 和[一小时 TTL](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#1-hour-cache-duration)，它通过更长的中断保持缓存温暖，但[以更高的速率计费缓存写入](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing)。较长的 TTL 在您让会话空闲并返回到它时很有帮助，因为您跳过了过期前缀成本的重新处理。对于从不空闲超过五分钟的短工作突发，它成本更高，其中更高的写入速率适用，较长的缓存生命周期未被使用。
+生存时间 (TTL) 控制缓存存活的间隙有多长。API 提供两个：五分钟 TTL 和[一小时 TTL](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#1-hour-cache-duration)，它通过更长的中断保持缓存温暖，但[以更高的费率计费缓存写入](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pricing)。较长的 TTL 在您让会话空闲并返回到它时很有帮助，因为您跳过了过期前缀成本的重新处理。对于从不空闲超过五分钟的短工作突发，它成本更高，其中更高的写入费率适用，较长的缓存生命周期未被使用。
 
 ### 每个请求获得哪个 TTL
 
@@ -329,8 +329,8 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 
 | 字段 | 含义 |
 | - | - |
-| `cache_creation_input_tokens` | 在此回合写入缓存的令牌，按缓存写入速率计费 |
-| `cache_read_input_tokens` | 在此回合从缓存提供的令牌，按模型的[缓存令牌速率](https://platform.claude.com/docs/en/about-claude/pricing)计费，低于标准输入速率 |
+| `cache_creation_input_tokens` | 在此回合写入缓存的令牌，按缓存写入费率计费 |
+| `cache_read_input_tokens` | 在此回合从缓存提供的令牌，按模型的[缓存令牌费率](https://platform.claude.com/docs/en/about-claude/pricing)计费，低于标准输入费率 |
 
 高读取与创建比率意味着缓存工作良好。如果创建在回合之间保持高位，您的前缀中有什么在改变。[使缓存失效的操作](#actions-that-invalidate-the-cache)部分列出了常见原因。
 
@@ -366,7 +366,7 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 * **会话副本**：你[使用 `/fork` 复制的会话](https://code.claude.com/docs/zh-CN/agent-view#copy-the-session-with-%2Ffork)在复制的对话末尾作为消息接收其隔离指令，所以原始对话构建的缓存保持完整。
 * **压缩**：[压缩对话](#compacting-the-conversation)中描述的摘要调用使用相同的前缀共享方法。
 * **恢复的子代理**：当 Claude [恢复子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#resume-subagents)时，恢复运行的第一个请求可以读取原始运行预热的缓存。
-* **工作流扇出**：在[工作流扇出](https://code.claude.com/docs/zh-CN/workflows.md#prompt-caching-in-a-fan-out)中，相同前缀的代理，Claude Code 默认将除第一个外的所有代理保留最多 5 秒，所以它们的第一个请求可以读取第一个代理缓存的前缀。
+* **工作流扇出**：在相同前缀 Agent 的[工作流扇出](https://code.claude.com/docs/zh-CN/workflows.md#prompt-caching-in-a-fan-out)中，Claude Code 默认让除第一个外的所有 Agent 等待最多 5 秒，以便它们的第一个请求可以读取第一个 Agent 缓存的前缀。
 
 ## 禁用 prompt caching
 

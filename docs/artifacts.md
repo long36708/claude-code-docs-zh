@@ -66,7 +66,7 @@ Claude 会为 Artifact 选择标题，以及与页面内容相匹配的浏览器
 
 ### Claude Code 何时会在发布前询问
 
-Claude 根据您输入的提示词发布的新 Artifact 可以直接通过，无需权限提示或分类器审查。
+根据您的权限模式，Claude 根据您输入的提示词发布的新 Artifact 可以直接通过，无需权限提示。
 
 在 `bypassPermissions` 模式之外，在以下这类情况下，发布需要您的批准，或在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下需要分类器的审查：
 
@@ -381,32 +381,41 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 * **提交 `.design-sync/artifact.json`**：Claude 会在此文件中记录 Artifact 的链接，这样您和您的团队成员在之后的同步中会更新同一个 Artifact。
 * **允许团队成员同步**：在 Team 和 Enterprise 计划中，将他们设为该 Artifact 的[编辑者](#let-someone-edit-with-you)，以便他们的同步可以发布到该 Artifact。
 
-### 从独立版 Claude Design 迁移设计系统
+### 同步到从独立版 Claude Design 迁移而来的设计系统
 
-如果您的仓库曾同步到独立版 Claude Design（即位于 claude.ai/design 的独立站点），请将设计系统迁移到 Artifact。该站点将于 2026 年 12 月 14 日前关闭。如果设计系统已经迁移，`/design-sync` 会直接跟随它而不询问迁移事宜，因此请转到第 4 步。
+如果您的仓库曾同步到位于 claude.ai/design 的独立版 Claude Design（该站点已关闭），请找到您的设计系统所迁移到的 Artifact，并将其链接提供给 `/design-sync`。
 
-**1. 获取设计系统的链接**
+**1. 找到 Artifact 的链接**
 
-当 `/design-sync` 询问"Move this design system to Claude now?"时，选择 **Move it to Claude**。Claude 会给出该设计系统在独立版 Claude Design 中页面的链接，并等待您告知迁移结果。若要将本次同步发送到独立版 Claude Design 并在下次再次收到此问题，请选择 **Not now**。
+在 claude.ai 上打开 [**Settings > Design systems**](https://claude.ai/settings/design-systems)，选择该设计系统，然后复制 Artifact 的链接。如果该设计系统不存在或带有 **Standalone** 标签，下一步取决于其所有者是谁：
 
-**2. 开始迁移**
+* **您是所有者**：查看[是否可以迁移以及如何迁移](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)，然后重复此步骤。
+* **所有者是其他人**：向对方索要链接。如果该设计系统尚未迁移，请将[迁移指南](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)发送给对方。
 
-如果您是该设计系统的所有者，请打开链接并[开始迁移](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)。如果所有者是其他人，请将链接发送给对方，并请对方在迁移完成时告知您，同时将您设为该 Artifact 的[编辑者](#let-someone-edit-with-you)。
+**2. 获取 Artifact 的编辑权限**
 
-**3. 同步到已迁移的设计系统**
+如果 Artifact 的所有者是其他人，请让对方将您设为[编辑者](#let-someone-edit-with-you)。
 
-迁移完成后，告诉 Claude 已完成，或再次运行 `/design-sync`。
+**3. 开始同步**
 
-**4. 检查文件并确认**
+运行 `/design-sync`。Claude 会先查找旧的设计系统，因此请完成它要求的任何登录或授权步骤，例如输入 `/design-login`。
+
+**4. 向 Claude 提供 Artifact 的链接**
+
+当 Claude 报告无法访问独立版项目并询问要同步到何处时，请回复 Artifact 的链接。如果同步在未询问的情况下停止，请检查 [`/design-sync` 的要求](#design-sync-requirements)。
+
+**5. 检查文件并确认**
 
 本次同步对 Artifact 所做的更改无法撤销。当 Claude 显示 Artifact 的链接以及要替换或删除的文件时，请判断您是否需要这些文件的当前版本：
 
 * **您不需要它们**：确认。
 * **您需要它们或不确定**：拒绝，打开 Artifact 的链接，并在标题菜单中选择 **Duplicate** 以保留备份。如果 **Duplicate** 不可用，请让所有者复制该 Artifact。然后再次运行 `/design-sync` 并确认。
 
+如果要改为同步到新的 Artifact，请在 Claude 询问要同步到何处时，要求创建一个新的 Design System Artifact。如果旧的设计系统已经迁移或之后迁移，您将为同一个设计系统拥有两个 Artifact。
+
 ### 检查 `/design-sync` 未发布 Artifact 的原因
 
-如果 `/design-sync` 提示无法发布、仅提供本地构建选项，或在您未选择的情况下上传到了独立版 Claude Design，请在下表中找出您缺少的要求。修复该项后，启动一个新会话并再次运行 `/design-sync`。
+如果 `/design-sync` 提示无法发布、仅提供本地构建选项，或最终提示无法访问独立版项目，请修复下表中您缺少的任何要求。然后启动一个新会话并再次运行 `/design-sync`。
 
 | 检查项 | 您需要满足的条件 |
 | :- | :- |

@@ -357,9 +357,14 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 
 在 Team 计划上，claude.ai 会将您的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中非空的 `availableModels` 列表应用于 Cowork。在 Enterprise 计划上，您无法使用该列表来限制成员的 Cowork 会话或他们在[新的统一 Claude 体验](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)中的对话。claude.ai 已于 2026 年 11 月 30 日停止将该列表应用于它们。Cowork 之外的 Claude Code 仍然遵循该列表。
 
-要在 Enterprise 计划上将某个模型排除在 Cowork 和这些对话之外，请在 [**Organization settings > Models**](https://claude.ai/admin-settings/models) 中禁用它，这会设置[组织模型限制](#organization-model-restrictions)。Models 页面没有针对 Haiku 模型或尚未全面推出的模型的开关。您无法在那里仅针对某一个产品禁用模型，因此成员在 Claude Code 和聊天以及 Cowork 中都会失去该模型。
+要在 Enterprise 计划上将某个模型排除在 Cowork 和这些对话之外，请在 [**Organization settings > Models**](https://claude.ai/admin-settings/models) 中禁用它，这会设置[组织模型限制](#organization-model-restrictions)。如果您在那里启用 **Auto model for unified Chat and Cowork**，获得该功能的成员仍可以在 Cowork 和统一对话中使用[其涵盖的模型](https://support.claude.com/en/articles/18415222)中已禁用的模型。
 
-在 Team 计划上，成员会在 Cowork 的选择器和远程运行的会话中遇到该列表：
+Models 页面有以下限制：
+
+* 它没有针对 Haiku 模型或尚未全面推出的模型的开关。
+* 您无法在那里仅针对某一个产品禁用模型。
+
+在 Team 计划上，成员会在 Cowork 的选择器和远程运行的会话中遇到 `availableModels` 列表：
 
 * **模型选择器**：无论会话在何处运行，Cowork 的选择器通常会隐藏或灰显列表外的模型
 * **远程 Cowork 会话**：服务器还会检查用户选择的模型，并拒绝列表外的模型
@@ -470,12 +475,12 @@ Claude Console 没有模型限制控制。没有 Claude Enterprise 计划的组�
 
 限制适用于组织范围或按角色：
 
-* 在组织级别禁用模型会为每个成员删除它。
+* 在组织级别禁用模型会为每个成员删除它，但在 [Auto 模型设置](#when-the-allowlist-limits-cowork)涵盖该模型的 Cowork 和统一对话中除外。
 * 角色级别访问向不同的自定义角色授予不同的模型，持有多个角色的成员可以使用其任何角色授予的模型。
 * Haiku 模型始终可用，无法禁用，因此每个成员至少保留一个可用模型。
 * 访问更改在约一分钟内对新请求生效；`/model` 选择器在下次会话启动时反映它。
 
-两个限制一起适用：仅当模型由 `availableModels` 允许且不受组织限制时，模型才可选择。组织限制仅到达 Anthropic API 和[LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)部署上的会话；使用[网关凭据](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)时或在任何其他提供商上，改为使用 `availableModels`。
+两个限制一起适用：仅当模型由 `availableModels` 允许且不受组织限制时，模型才可选择。组织限制仅到达 Anthropic API 和[LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)部署上的会话。使用[网关凭据](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)时、使用[公司登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)时或在任何其他提供商上，请改为使用 `availableModels`。
 
 ## 组织默认模型
 
