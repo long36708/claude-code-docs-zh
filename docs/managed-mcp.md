@@ -113,7 +113,7 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 当会话通过 `--mcp-config` 接收服务器，同时部署了 Claude Code 可以读取和解析的 `managed-mcp.json` 时，用户看到的内容在工作站和云会话之间有所不同：
 
 * 在工作站上，Claude Code 在启动时退出，显示 `You cannot dynamically configure MCP servers when an enterprise MCP config is present`。
-* 在部署了该文件的主机上的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 会跳过 claude.ai 连接器以及云主机通过 `--mcp-config` 交付的其他服务器，[少数例外](#exclusive-control-with-managed-mcp-json)除外。[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)就是这样的主机之一。会话中没有任何内容告诉用户 Claude Code 跳过了哪些服务器。Claude Code 在其 stderr 上以警告的形式命名它们，自托管运行器在 `debug` 日志级别记录这些警告。
+* 在部署了该文件的主机上的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 会跳过 claude.ai 连接器以及云主机通过 `--mcp-config` 交付的其他服务器，[少数例外](#exclusive-control-with-managed-mcp-json)除外。[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)就是这样的主机之一。会话中没有任何内容告诉用户 Claude Code 跳过了哪些服务器。Claude Code 在其 stderr 上以警告的形式列出它们，自托管运行器在 `debug` 日志级别记录这些警告。
 
 `--strict-mcp-config` 标志要求替换托管集合。如果用户在部署了这样的文件时传递它，Claude Code 在工作站和云会话中都会在启动时退出。
 
@@ -477,7 +477,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 > | 名为 `github` 的 HTTP 服务器 | 允许：匹配名称 |
 > | 任何名为 `other` 的服务器 | 阻止：名称不匹配 |
 
-> [accordion] 带拒绝列表覆盖的允许列表
+> [accordion] 拒绝列表优先的允许列表
 >
 > ```json theme={null}
 > {

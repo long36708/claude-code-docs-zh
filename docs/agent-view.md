@@ -472,11 +472,9 @@ fork 之后，两个对话彼此独立：副本所做的任何事情都不会自
 
 当您将会话转入后台时，每种进行中的后台工作要么继承到后台会话，要么仅在 Claude 于那里重新启动它时才继续，要么停止：
 
-* **继承**：正在运行的后台 shell 命令、已转入后台的子代理，以及您使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 创建的定时任务会在后台会话中继续运行。子代理会与其启动的所有内容一起移动，因此只有当所有这些工作也都能移动时它才会被继承。
+* **继承**：正在运行的后台 shell 命令、已转入后台的子代理，以及您使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 创建的定时任务会在后台会话中继续运行。子代理会与其启动的所有内容一起移动，因此只有当所有这些工作也都能移动时它才会被继承。远程服务器上的 MCP 任务 [也可以继承](https://code.claude.com/docs/zh-CN/mcp.md#exit-clear-or-resume-while-an-mcp-task-runs)。
 * **仅在 Claude 重新启动时继续**：正在运行的 [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)。如果您查看后台会话时该工作流尚未继续，请 [让 Claude 重新启动它](#dynamic-workflows-when-you-background)。
 * **停止**：无法移到后台会话的工作，例如正在运行的 [monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool)。当有任何此类工作正在运行时，Claude Code 会显示 `Background this session?` 对话框，以便您在它停止工作前确认。拥有 monitor 的已转入后台的子代理会随 monitor 一起停止。
-
-进入后台后，会话可以启动新的子代理、monitor 和后台命令，这些在之后的分离和重新附加过程中会持续运行。
 
 原始启动时的配置标志会传递到后台会话，因此其 MCP 服务器、设置和备用模型保持有效：
 
@@ -837,13 +835,15 @@ Claude Code 将 agent view 中列出的每个会话都视为后台会话，无�
 
 每个会话都是监督进程下的独立 Claude Code 进程，该进程发生的情况取决于会话的状态：
 
-* **工作中、暂停在权限提示或其他对话框上，或已连接**：进程继续运行。运行中的子代理、工作流或监视器计为工作中，待执行的[会话范围定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)（例如 `/loop` 唤醒）也同样计为工作中。
-* **已完成或等待您的下一条消息，且未连接约一小时**：监督进程停止该进程以释放资源。以向您提问结束其轮次的会话计为等待您的下一条消息。对话保存在磁盘上，下次您连接或回复时，会话从中断处恢复。使用 `Ctrl+T` 固定会话以保持其进程运行。
+* **工作中、暂停在权限提示或其他对话框上，或已连接**：进程继续运行。运行中的子代理、工作流、监视器或 [MCP 任务](https://code.claude.com/docs/zh-CN/mcp.md#exit-clear-or-resume-while-an-mcp-task-runs)计为工作中，待执行的[会话范围定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)（例如 `/loop` 唤醒）也同样计为工作中。
+* **已完成或等待您的下一条消息，且未连接一小时或更久**：监督进程可以停止该进程以释放资源。对话保存在磁盘上，下次您连接或回复时，会话从中断处恢复。使用 `Ctrl+T` 固定会话以保持其进程运行。
 * **在监督进程运行时意外退出**：监督进程可以重新启动该进程。如果通过 `kill` 等方式结束您自己使用 `←` 或 `/background` 后台化的会话，该会话会被标记为已停止，而不是重新启动。如果会话所在行显示 `∙`，请选中它并按 `Enter` 以重新启动该会话。对于以关闭结束的会话，请参阅[会话在关闭后显示为失败或已停止](#sessions-show-as-failed-after-shutdown)。
-* **自动更新后**：监督进程重新启动自身到新版本，并在后台将空闲会话移到新版本。工作中、等待您或已连接的会话不会被中断。
+* **自动更新后**：监督进程重新启动自身到新版本，并在后台将空闲会话移到新版本。
 * **监督进程本身停止**，例如因为其进程被 Claude Code 外部结束：在 macOS 和 Linux 上，除非新的监督进程在约一分钟内连接，否则您的会话会停止。要启动新的监督进程，请在 shell 中运行 `claude agents`。超过这一分钟后，请参阅[在监督进程停止后保持会话运行](#keep-sessions-running-after-the-supervisor-stops)。
 
-当会话的进程停止或重新启动时，Claude 在其中启动的后台 shell 命令和后台子代理会转移到其下一个进程。动态工作流[仅在 Claude 重新启动它时才会继续](#dynamic-workflows-when-you-background)。运行中的监视器和子代理启动的 shell 命令会随进程停止。如果您删除该会话，它转移的所有内容都会停止。要改为让所有内容随进程一起停止，请将 [`CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。
+当会话的进程停止或重新启动时，Claude 在其中启动的后台 shell 命令和后台子代理会转移到其下一个进程。动态工作流[仅在 Claude 重新启动它时才会继续](#dynamic-workflows-when-you-background)。运行中的监视器和子代理启动的 shell 命令会随进程停止。
+
+要停止已转移的命令和子代理，请[删除该会话](#what-deleting-a-session-removes)。要让会话的进程停止其启动的命令而不是转移它们，请将 [`CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。
 
 监督进程及其会话使用与您的交互式会话相同的存储凭据进行身份验证。关于哪些设置和 shell 变量到达会话（包括 `PATH`），请参阅[设置和提供商](#settings-and-provider)。关于网关端点，请参阅 [LLM 网关](#llm-gateway)。
 

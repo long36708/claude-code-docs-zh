@@ -58,7 +58,7 @@ Claude apps gateway 是 Anthropic 的自托管网关，包含在 `claude` 二进
 
 ## 订阅和网关
 
-当开发人员通过具有网关凭据的网关连接时，使用情况按 API 费率计费到您的组织的提供商账户，他们的 claude.ai 订阅不被使用或收费。在该凭据下转发的每个请求都计费到网关提供商凭据后面的账户。
+当开发人员通过具有网关凭据的网关连接时，使用情况按 API 费率计费到您的组织的提供商账户，他们的 claude.ai 订阅不被使用或收费。在该凭据下转发的每个请求都计费到网关的提供商凭据后面的账户。
 
 如果您仅设置 `ANTHROPIC_BASE_URL`，而没有网关凭据或[公司登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)，则保存的 claude.ai 登录仍为活跃凭据。请求仍然通过网关路由，但订阅的用量限制和计费适用。[其他 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways) 涵盖该配置以及网关必须转发的内容才能使其工作。
 
@@ -68,7 +68,7 @@ Claude apps gateway 是 Anthropic 的自托管网关，包含在 `claude` 二进
 
 * **哪个模型回答**：使用 `/model` 命令或 [模型环境变量](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model) 选择模型。网关决定请求去向，而不是开发人员选择的模型。Claude 应用网关可以使用每个组的 `availableModels` 允许列表限制选择，但开发人员仍在其中选择。
 * **其他网络流量**：Claude Code 本身将版本检查和下载直接发送到 Anthropic，与网关路径分开。您的网络仍需要出口到 [必需的域](https://code.claude.com/docs/zh-CN/network-config.md)，或设置 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 以关闭可选流。
-* **客户端遥测**：当会话登录到 Claude 应用网关时，Claude Code 会禁用其 Anthropic 绑定的客户端分析。要在登录前启动分析也保持关闭，请在每个设备上的 [客户端托管设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#client-side-managed-settings) 中提供 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/managed-settings#turn-telemetry-off-for-your-organization)。
+* **客户端遥测**：当会话登录到 Claude 应用网关时，Claude Code 会禁用其发往 Anthropic 的客户端分析。要在登录前启动分析也保持关闭，请在每个设备上的 [客户端托管设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#client-side-managed-settings) 中提供 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/managed-settings#turn-telemetry-off-for-your-organization)。
 * **其他网关上的客户端遥测**：Claude Code 是否发送可选的客户端遥测流取决于您的提供商，[遥测默认值表](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider) 涵盖每种情况。
 * **遥测目标**：Claude Code 发送网关会话遥测的位置取决于会话如何登录，[开发人员上强制执行的内容](https://code.claude.com/docs/zh-CN/claude-apps-gateway#whats-enforced-on-developers) 说明每种会话的导出去向。
 * **企业 HTTP 代理**：Claude Code 通过 `HTTPS_PROXY` 中的代理发送其请求，包括发往网关的请求。如果您的网络需要代理，请[配置代理](https://code.claude.com/docs/zh-CN/network-config.md)。如果该代理适用于您托管的 Claude 应用网关，[登录](https://code.claude.com/docs/zh-CN/claude-apps-gateway#prerequisites)要求代理的主机名解析为私有地址，或者要求将网关主机添加到 `NO_PROXY` 中。

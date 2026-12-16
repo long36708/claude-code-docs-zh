@@ -195,7 +195,7 @@ volumes: { pgdata: }
 
 启动横幅每次都会提醒您将网关保持在私有网络上。使用此配置时，网关会为任何客户端地址提供服务。要限制其服务的地址，请设置 `access_control`；[`access_control` 参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#http-tuning)有推荐的范围。
 
-如果启动在 `claude gateway listening on` 行之前退出，stderr 的最后一行命名问题：
+如果启动在 `claude gateway listening on` 行之前退出，stderr 的最后一行指出问题：
 
 * 无法访问的 Postgres
 * 没有 DDL 权限的 Postgres 角色
@@ -208,7 +208,7 @@ volumes: { pgdata: }
 
 **5. 验证身份验证表面**
 
-三个检查确认网关可以在将其交给开发人员之前对真实用户进行身份验证。
+在将网关交给开发人员之前，通过三项检查确认网关可以对真实用户进行身份验证。
 
 示例使用网关的公共 URL；对于没有入口的本地 Compose 设置，在前两个检查中改用 `http://localhost:8080`。第三个检查打开 `verification_uri_complete`，它从 `public_url` 构建，因此对于本地 Compose，在 `gateway.yaml` 中设置 `public_url: http://localhost:8080`，并在步骤 1 的 OAuth 客户端上添加 `http://localhost:8080/oauth/callback` 作为第二个重定向 URI，因为网关从 `public_url` 构建 IdP `redirect_uri`。验证链接然后在您的本地浏览器中打开。
 
@@ -578,7 +578,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
 | OIDC 身份提供商 | 可用 | 任何符合 OIDC 的 IdP；网关运行标准 OIDC 发现和授权代码流。请参阅[身份提供商设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#identity-provider-setup)了解每个 IdP 的配置 |
 | 按用户和按组支出限制 | 可用 | 请参阅[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md) |
 | 服务器端网络搜索 | 不可用 | CLI 无法看到网关路由到哪个上游提供商，因此无法验证网络搜索支持并在网关会话上禁用 WebSearch |
-| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 不可用 | CLI 显示[命名网关的错误](https://code.claude.com/docs/zh-CN/errors.md#remote-control-requires-the-anthropic-api) |
+| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 不可用 | CLI 显示[提及网关的错误](https://code.claude.com/docs/zh-CN/errors.md#remote-control-requires-the-anthropic-api) |
 | [`/design-sync`](https://code.claude.com/docs/zh-CN/commands#all-commands) 和 `/design-login` | 不可用 | 两者都需要 claude.ai，CLI 在网关会话上不联系，因此两个命令都不会出现 |
 | 需要功能标志获取的功能，例如 `/import` 和 `claude import` | 不可用 | CLI 在网关会话上跳过标志获取。[需要功能标志获取的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)列出了关闭的内容 |
 | 标准提示缓存 | 可用 | 网关将 `cache_control` 断点转发到每个上游。[缓存位置](https://code.claude.com/docs/zh-CN/prompt-caching.md#where-the-cache-lives)涵盖 CLI 标记的块，包括它在对话中途追加的系统上下文 |

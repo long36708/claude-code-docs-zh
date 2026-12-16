@@ -67,7 +67,7 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 
 对于 `"0"` 上限，由于重置不会解除该上限，消息中不包含日期。当开发者同时超过多个上限时，消息描述最后重置的上限。响应还包含一个 `retry-after` 标头，其中包含直到该上限期间结束的剩余秒数。
 
-在网关服务器上的 v2.1.319 之前，消息会命名期间和重置时间，例如 `spend limit reached (daily; resets 2026-08-08 00:00 UTC)`。在 v2.1.225 之前，消息是 `spend limit reached`，没有期间、重置时间或 `retry-after` 标头。
+在网关服务器上的 v2.1.319 之前，消息会指明期间和重置时间，例如 `spend limit reached (daily; resets 2026-08-08 00:00 UTC)`。在 v2.1.225 之前，消息是 `spend limit reached`，没有期间、重置时间或 `retry-after` 标头。
 
 在 v2.1.227 或更高版本上，`<public_url>/protocol` 处的协议参考也列出了确切的使用限制响应标头和 `429` 正文。
 

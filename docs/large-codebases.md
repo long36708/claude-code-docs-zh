@@ -186,7 +186,7 @@ Claude 的内容搜索默认尊重 `.gitignore`，所以已列在其中的路径
 }
 ```
 
-拒绝规则涵盖 Claude 的内置文件工具。在 Bash 中，当拒绝的路径作为参数出现时，它们[可以涵盖](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover) Claude Code 识别的文件命令，例如 `cat` 和 `head`，以及[重定向](https://code.claude.com/docs/zh-CN/permissions.md#redirections)的目标，例如 `< file`。
+拒绝规则涵盖 Claude 的内置文件工具。在 Bash 中，它们[可以涵盖](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover) Claude Code 识别的文件命令（例如 `cat` 和 `head`，在拒绝的路径作为参数出现时），以及[重定向](https://code.claude.com/docs/zh-CN/permissions.md#redirections)的目标，例如 `< file`。
 
 Claude Code 还尽力尝试将拒绝的路径排除在内置 Grep 和 Glob 工具的结果之外。对包含拒绝文件的目录进行的 Bash 搜索（例如 `grep -r` 或 `find`）会在其输出中包含它们。有关完整的模式语法，请参阅 [Read 和 Edit 权限规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
 

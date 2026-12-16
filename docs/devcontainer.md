@@ -138,7 +138,7 @@ COPY managed-settings.json /etc/claude-code/managed-settings.json
 }
 ```
 
-`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 也禁用了[远程控制](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)和其他[需要功能标志获取的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)所依赖的功能标志评估，因此容器中的会话无法使用它们。
+`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 也禁用了 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements) 和其他[需要功能标志获取的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)所依赖的功能标志评估，因此容器中的会话无法使用它们。
 
 Dev Container Feature 始终安装最新的 Claude Code 版本。要为可重现的构建固定特定的 Claude Code 版本，请从您的 Dockerfile 使用 `npm install -g @anthropic-ai/claude-code@X.Y.Z` 安装它，而不是使用该功能，并在 `containerEnv` 中将 `DISABLE_AUTOUPDATER` 设置为 `1`。
 
@@ -156,7 +156,7 @@ Dev Container Feature 始终安装最新的 Claude Code 版本。要为可重现
 
 因为容器以非 root 用户身份运行 Claude Code 并将命令执行限制在容器内，您可以传递 `--dangerously-skip-permissions` 以进行无人值守操作。当以 root 身份启动时，CLI 会拒绝此标志，因此请确认 `remoteUser` 设置为非 root 账户。
 
-跳过权限提示会移除您在工具调用运行前审查它们的机会。Claude 仍然可以修改绑定挂载的工作区中的任何文件（这直接显示在您的主机上），并访问容器的网络策略允许的任何内容。将此标志与上面的[网络出站流量限制](#restrict-network-egress)配对，以限制绕过的会话可以访问的内容。
+跳过权限提示会移除您在工具调用运行前审查它们的机会。Claude 仍然可以修改绑定挂载的工作区中的任何文件（这直接显示在您的主机上），并访问容器的网络策略允许的任何内容。将此标志与上面的[网络出站流量限制](#restrict-network-egress)配对，以限制绕过权限的会话可以访问的内容。
 
 如果您想要更少的提示而不禁用安全检查，请考虑改为[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，它有一个分类器在运行前审查操作。要完全防止工程师使用 `--dangerously-skip-permissions`，请在[托管设置](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"`。
 

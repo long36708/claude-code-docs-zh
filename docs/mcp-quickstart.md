@@ -285,7 +285,7 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 * **Claude Code 桌面应用**：通过[连接器 UI](https://code.claude.com/docs/zh-CN/desktop.md#connect-external-tools)添加服务器。
 * **Claude 桌面聊天应用**：与 Claude Code 不同的应用。要将其 `claude_desktop_config.json` 中的服务器复制到 CLI，请在 macOS 或 WSL 上运行 `claude mcp add-from-claude-desktop`。
 * **VS Code**：请参阅[使用 MCP 连接到外部工具](https://code.claude.com/docs/zh-CN/vs-code-guide.md#connect-to-external-tools-with-mcp)。
-* **云端会话**：在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)的线程之外，将 `.mcp.json` 提交到您的仓库；包含一个仓库的会话会加载它。项目中的云端线程则改用您的 claude.ai 连接器。请参阅[直接编辑 .mcp.json](#edit-mcp-json-directly) 和[您的设置中保留的内容](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
+* **云端会话**：在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)的线程之外，将 `.mcp.json` 提交到您的仓库；仅包含一个仓库的会话会加载它。项目中的云端线程则改用您的 claude.ai 连接器。请参阅[直接编辑 .mcp.json](#edit-mcp-json-directly) 和[您的设置中保留的内容](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
 * **Claude.ai**：您在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 添加的连接器在您使用该帐户登录 CLI 时自动加载。请参阅[从 Claude.ai 使用 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。
 
 ## 故障排除

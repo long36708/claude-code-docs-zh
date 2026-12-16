@@ -201,7 +201,7 @@ Claude Code 在系统提示词前面加上一个短的归属块，其中包含�
 
 该变量存在是为了网关和第三方缓存兼容性，而不是作为隐私控制：在直接连接上，完整请求无论如何都已经发送到 Anthropic API。当以下两个条件都成立时，Claude Code 即使在您将变量设置为 `0` 时也会在 [auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 分类器请求上保留该块：
 
-* 请求发送到 `api.anthropic.com`，`ANTHROPIC_BASE_URL` 未设置或命名该主机，且未选择第三方提供商。
+* 请求发送到 `api.anthropic.com`，`ANTHROPIC_BASE_URL` 未设置或已指定该主机，且未选择第三方提供商。
 * 活跃凭证不是 [Anthropic 配置文件或联合凭证](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)。
 
 分类器请求跳过 Claude Code 系统提示的其余部分，因此在这些请求上该块是请求体中唯一标识它们为 Claude Code 流量的标记。当任一条件失败时，通过 LLM 网关、在第三方提供商上或使用活跃的配置文件或联合凭证，设置 `0` 也会从分类器请求中删除该块。在 v2.1.229 之前，此例外不存在：设置 `0` 会从这些分类器请求中删除该块，当 API 拒绝未识别的请求时，auto mode 在它发送给分类器的每个操作上都会失败。
@@ -225,14 +225,14 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 
 | 功能 | 请求头和请求体对 | 破坏时的症状 | 补救 |
 | :- | :- | :- | :- |
-| [自适应推理](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) | 无 beta 请求头。Claude Code 为 Claude Opus 4.6、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Fable 5 及更高版本的模型发送 `thinking: {"type": "adaptive"}`，并将它不识别的模型名称（如 gateway 别名）视为接收该字段的当前模型 | 当上游模型构建不接受它时，命名 `thinking` 字段或 `adaptive` 标签的 `400` | 升级上游。在 Opus 4.6 和 Sonnet 4.6 上，开发者可以改为设置 `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` |
+| [自适应推理](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) | 无 beta 请求头。Claude Code 为 Claude Opus 4.6、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Fable 5 及更高版本的模型发送 `thinking: {"type": "adaptive"}`，并将它不识别的模型名称（如 gateway 别名）视为接收该字段的当前模型 | 当上游模型构建不接受它时，提及 `thinking` 字段或 `adaptive` 标签的 `400` | 升级上游。在 Opus 4.6 和 Sonnet 4.6 上，开发者可以改为设置 `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` |
 | [上下文管理](https://platform.claude.com/docs/en/build-with-claude/context-editing) | 上下文管理 beta 请求头与 `context_management` 请求体字段配对 | `400` 带有 `Extra inputs are not permitted`。常见于网关接受 Anthropic 格式请求但将其转发到 Amazon Bedrock 时。在 v2.1.304 或更高版本上，Claude Code 会[自行在不带该对的情况下重试](#automatic-retry-and-error-forwarding) | 转发两者，或 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) |
 | [扩展上下文](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)和[交错思考](https://platform.claude.com/docs/en/build-with-claude/extended-thinking#interleaved-thinking) | 仅 Beta 请求头，无请求体字段 | 当请求头被删除时无声地不可用；上游永远不会看到功能请求 | 逐字转发 `anthropic-beta` |
-| Beta [工具字段](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) | 工具相关的 beta 请求头与工具 schema 字段（如 `strict` 和 `defer_loading`）配对 | 当请求体通过而没有其请求头时，命名无法识别的工具 schema 字段的 `400`。关于 `defer_loading`，请参阅[不带工具搜索的重试](#retry-without-tool-search) | 转发两者，或 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) |
-| [努力](https://platform.claude.com/docs/en/build-with-claude/effort)和[结构化输出](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | `output_config` 请求体字段携带努力、结构化输出格式和任务预算设置；每个都与自己的 beta 请求头配对 | 在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 上游上命名 `output_config` 的 `400`，通常是 `Extra inputs are not permitted` | 一起转发该字段及其请求头，或让开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities)，这会移除格式和任务预算设置，但不会移除努力。若只想移除格式，开发者可以改为设置 [`CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS=1`](https://code.claude.com/docs/zh-CN/env-vars)，这需要 v2.1.288 或更高版本 |
+| Beta [工具字段](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) | 工具相关的 beta 请求头与工具 schema 字段（如 `strict` 和 `defer_loading`）配对 | 当请求体通过而没有其请求头时，提及无法识别的工具 schema 字段的 `400`。关于 `defer_loading`，请参阅[不带工具搜索的重试](#retry-without-tool-search) | 转发两者，或 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) |
+| [努力](https://platform.claude.com/docs/en/build-with-claude/effort)和[结构化输出](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) | `output_config` 请求体字段携带努力、结构化输出格式和任务预算设置；每个都与自己的 beta 请求头配对 | 在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 上游上提及 `output_config` 的 `400`，通常是 `Extra inputs are not permitted` | 一起转发该字段及其请求头，或让开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities)，这会移除格式和任务预算设置，但不会移除努力。若只想移除格式，开发者可以改为设置 [`CLAUDE_CODE_DISABLE_STRUCTURED_OUTPUTS=1`](https://code.claude.com/docs/zh-CN/env-vars)，这需要 v2.1.288 或更高版本 |
 | 对话中途的系统消息 | 无 beta 请求头。对于 Claude Opus 4.8、在其之后发布的模型以及无法识别的模型 ID，Claude Code 会将部分提醒和附件文本作为 `messages` 中的 `role: "system"` 条目发送 | `400`，例如 `Unexpected role "system"` | Claude Code 会[在不带系统消息的情况下重试](#automatic-retry-and-error-forwarding)。若要在 Claude Opus 4.8 之前发布的模型的别名上停止系统消息，请在您分发的设置中添加 [`modelOverrides` 条目](#settings-for-unrecognized-model-ids) |
 | [按轮次设置的努力](https://code.claude.com/docs/zh-CN/prompt-caching.md#changing-effort-level) | 在 Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 和 Fable 5.1 上，beta 请求头与 `role: "system"` 条目上的 `output_config.effort` 配对，这些条目可以是系统消息，也可以是内容为空的条目 | 当您的网关从空条目中删除该字段时，出现带有 `messages.N: system content must contain at least one block` 的 `400` | 转发两者，或让开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities) 以停止发送该字段和空条目 |
-| 自动模式下的[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) | 请求该审查的 `anthropic-beta` 值（当前为 `dangerous-tool-use-2026-09-03`）与 `safeguards` 请求体字段配对。审查结果在响应的 `safeguard_results` 字段中返回 | 当该对或结果被丢弃，或工具使用 ID 被重写时，Claude Code 可能会回退到其自身的分类器请求。遇到命名该值或该字段的 `400` 时，Claude Code 也会以同样方式回退。随后开发者可能会看到[有关分类器请求费用的通知](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)。在 v2.1.319 或更高版本上，通过 `ANTHROPIC_BASE_URL` 连接且已通过变量关闭[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的开发者可能没有回退可用。此时 Claude Code 会对每个需要该审查的操作进行询问或直接拒绝。当响应被截断或无法读取结果时，Claude Code 会[拒绝没有裁定结果的操作](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict) | 原封不动地转发该请求头和该字段。如果您的网关按名称放行 `anthropic-beta` 值，请放行该值，并且仍要转发该字段。原封不动地返回响应和流式事件，包括 `safeguard_results` 和工具使用 ID |
+| 自动模式下的[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) | 请求该审查的 `anthropic-beta` 值（当前为 `dangerous-tool-use-2026-09-03`）与 `safeguards` 请求体字段配对。审查结果在响应的 `safeguard_results` 字段中返回 | 当该对或结果被丢弃，或工具使用 ID 被重写时，Claude Code 可能会回退到其自身的分类器请求。遇到提及该值或该字段的 `400` 时，Claude Code 也会以同样方式回退。随后开发者可能会看到[有关分类器请求费用的通知](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)。在 v2.1.319 或更高版本上，通过 `ANTHROPIC_BASE_URL` 连接且已通过变量关闭[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的开发者可能没有回退可用。此时 Claude Code 会对每个需要该审查的操作进行询问或直接拒绝。当响应被截断或无法读取结果时，Claude Code 会[拒绝没有裁定结果的操作](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict) | 原封不动地转发该请求头和该字段。如果您的网关按名称放行 `anthropic-beta` 值，请放行该值，并且仍要转发该字段。原封不动地返回响应和流式事件，包括 `safeguard_results` 和工具使用 ID |
 | [提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md) | 无 beta 配对。Claude Code 将 `cache_control` 标记附加到 `system` 块和 `messages` 条目，包括在对话中途附加的 `role: "system"` 条目 | 无错误：对话在每个回合都作为未缓存的输入计费，在 `usage` 中可见为高 `input_tokens` 且缓存活动很少或没有 | 在任何地方原封不动地转发 `cache_control`，并且不要将块形式的 `system` 或消息内容转换为纯字符串 |
 | [令牌计数](https://platform.claude.com/docs/en/build-with-claude/token-counting) | 无 beta 配对；使用 `count_tokens` 端点 | 无错误：Claude Code 回退到基于字符的估计，因此 `/context` 显示近似计数 | 公开该端点以获得精确的令牌计数 |
 
@@ -246,9 +246,9 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 * 当上游拒绝 `messages` 数组中的 `role: "system"` 条目时，Claude Code 会将对话中途的系统文本移入用户消息并重试一次。重试成功后，在开发者运行 `/clear` 命令或对话被压缩之前，该对话中的后续请求会继续将该文本保留在用户消息中
 * 当上游仅拒绝对话中途系统消息上的 `cache_control` 标记时，Claude Code 会保留系统消息，并在移动该标记后重试一次。该标记会放在 `messages` 中最后一个非系统消息的条目上，在该次重试以及 Claude Code 退出之前的后续请求中均是如此
 * 当上游拒绝[思考签名](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)时，包括带有 `400` 的拒绝，其消息说该块被 `bound to a different conversation`，Claude Code 会从请求中删除早期思考块，重试，并将其排除在每个后续请求之外。新响应仍然包括思考
-* 当网关或其上游将[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)条目在 `tools` 中拒绝为无法识别的工具类型时，Claude Code 会重试一次请求，不包含该条目及其 `anthropic-beta` 值。[后续请求](#how-long-a-rejected-beta-value-stays-out)会省略它们。Claude Code 通过 `400` 或 `422` 响应识别此拒绝，其消息在 `Input tag` 之后命名工具类型，例如 `Input tag 'advisor_20260301'`。在 v2.1.280 之前，Claude Code 没有重试此拒绝
+* 当网关或其上游将[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)条目在 `tools` 中拒绝为无法识别的工具类型时，Claude Code 会重试一次请求，不包含该条目及其 `anthropic-beta` 值。[后续请求](#how-long-a-rejected-beta-value-stays-out)会省略它们。Claude Code 通过 `400` 或 `422` 响应识别此拒绝，其消息在 `Input tag` 之后指明工具类型，例如 `Input tag 'advisor_20260301'`。在 v2.1.280 之前，Claude Code 没有重试此拒绝
 * 当上游拒绝 `output_config.effort` 或其 `anthropic-beta` 值时，网关会再次收到不带它们的该请求。[后续请求](#how-long-a-rejected-beta-value-stays-out)会省略它们。如果您的网关原封不动地转发上游的 `400`，且其消息满足以下条件之一，则网关无需任何更改：
-  * 同时命名 `output_config.effort` 和 `Extra inputs are not permitted`
+  * 同时提及 `output_config.effort` 和 `Extra inputs are not permitted`
   * 说明该模型不支持 effort 参数
   * 以 `Unexpected value(s)` 开头，并针对 `anthropic-beta` 请求头列出 `effort-2025-11-24`。需要 v2.1.310 或更高版本。如果开发者的 [`ANTHROPIC_BETAS`](https://code.claude.com/docs/zh-CN/env-vars) 中列出了该值，他们会继续发送该值并收到 `400`，因此请让他们移除该条目
 * 当上游拒绝 `context_management` 字段或其 `anthropic-beta` 值时，网关会再次收到不带它们的该请求。[后续请求](#how-long-a-rejected-beta-value-stays-out)会省略它们。Claude Code 通过消息识别此拒绝，例如包含 `context_management: Extra inputs are not permitted` 的消息。在 v2.1.304 之前，Claude Code 没有重试此拒绝
@@ -287,11 +287,11 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 * **API 的语句**：针对 `anthropic-beta` 请求头列出该值的 `Unexpected value(s)` 语句
 * **`beta_header:` 标记**：`capability_rejected: beta_header:` 后跟该值，即一种 [`capability_rejected:` 标记](#automatic-retry-and-error-forwarding)
 
-该重试不涵盖以下情况，例如具有自身重试的值、Claude Code 无法识别的值，或未命名任何值的消息：
+该重试不涵盖以下情况，例如具有自身重试的值、Claude Code 无法识别的值，或未指明任何值的消息：
 
 * **具有自身重试的值，例如顾问或工具搜索**：网关会改为看到[该功能自身的重试](#automatic-retry-and-error-forwarding)
 * **Claude Code 无法识别的值**：开发者通过 `ANTHROPIC_BETAS` 设置的值会保留在每个请求中，因此该开发者的请求会持续因 `400` 而失败。请让开发者移除该条目
-* **单独的 `invalid beta flag`**：Claude Code 会猜测上游拒绝了哪个值。如果请求携带了它所猜测的值，网关会再次收到不带该值的请求。如果 `400` 仍然到达开发者，请让您的网关以上述形式之一命名被拒绝的值
+* **单独的 `invalid beta flag`**：Claude Code 会猜测上游拒绝了哪个值。如果请求携带了它所猜测的值，网关会再次收到不带该值的请求。如果 `400` 仍然到达开发者，请让您的网关以上述形式之一指明被拒绝的值
 
 #### 被拒绝的 beta 值被排除多久
 
@@ -304,7 +304,7 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 
 #### 不带工具搜索的重试
 
-在 v2.1.305 或更高版本上，在出现命名工具搜索或 Claude Code 无法识别原因的 `400` 或 `422` 之后，Claude Code 会重新发送不带 [`defer_loading` 字段和 `tool_reference` 块](https://code.claude.com/docs/zh-CN/mcp#tool-search-through-a-gateway)的请求。重试成功后，该对话中的后续请求也会省略它们。
+在 v2.1.305 或更高版本上，在出现提及工具搜索或 Claude Code 无法识别原因的 `400` 或 `422` 之后，Claude Code 会重新发送不带 [`defer_loading` 字段和 `tool_reference` 块](https://code.claude.com/docs/zh-CN/mcp#tool-search-through-a-gateway)的请求。重试成功后，该对话中的后续请求也会省略它们。
 
 开发者的请求无需在网关上做任何更改即可继续正常工作，其 MCP 工具会预先加载。当 Claude Code 再次尝试工具搜索时，网关会看到又一个被拒绝的请求，随后是该请求的重试。对于工具搜索本身，Claude Code 要求网关转发 `defer_loading` 字段和 `tool_reference` 块，以及它们对应的 `anthropic-beta` 值。
 
@@ -440,7 +440,7 @@ Claude Code 在其 `id` 中任何位置包含 `claude` 或 `anthropic` 的条目
 当发现的 ID 与选择器中已有的行匹配时，它不会获得自己的行：
 
 * 相同 ID：发现的 ID 完全匹配现有行的 ID，或两个 ID 是同一 [Fable](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable) 版本的拼写。
-* 与内置别名相同的模型：当发现的显式 ID 命名内置别名当前解析到的模型时，选择器仅显示别名行。例如，当 `sonnet` 解析为 `claude-sonnet-5-5` 时，发现的 `claude-sonnet-5-5` 会折叠到 `sonnet` 行中，而发现的 `claude-sonnet-5` 仍会获得自己的行。
+* 与内置别名相同的模型：当发现的显式 ID 指向内置别名当前解析到的模型时，选择器仅显示别名行。例如，当 `sonnet` 解析为 `claude-sonnet-5-5` 时，发现的 `claude-sonnet-5-5` 会折叠到 `sonnet` 行中，而发现的 `claude-sonnet-5` 仍会获得自己的行。
 
 结果被缓存到 `~/.claude/cache/gateway-models.json`，或在 Windows 上 `%USERPROFILE%\.claude\cache\gateway-models.json`，并在每次启动时刷新。如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars)，缓存会改为位于该目录下。如果请求失败或 gateway 未实现 `/v1/models`，选择器会回退到上次启动的缓存列表或内置模型列表。如果您的 gateway 在不匹配发现过滤器的别名下提供 Claude 模型，开发者可以使用[模型配置](https://code.claude.com/docs/zh-CN/model-config.md)变量手动添加这些别名。
 

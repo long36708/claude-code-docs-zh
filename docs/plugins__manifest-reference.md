@@ -27,7 +27,7 @@ Plugin manifest 是 plugin 的 `.claude-plugin/` 目录中的 `plugin.json` 文�
 
 从与您要查找的内容相匹配的部分开始：
 
-* 一个字段：[字段表](#fields)给出每个字段的类型、是否必需、其默认值以及它接受的内容。[路径规则](#path-rules)涵盖 `./` 前缀和每个组件路径的包含
+* 一个字段：[字段表](#fields)给出每个字段的类型、是否必需、其默认值以及它接受的内容。[路径规则](#path-rules)涵盖 `./` 前缀和每个组件路径的范围限制
 * 一个 `userConfig` 选项或一个 `channels` 条目：[用户配置](#user-configuration)和[频道](#channels)模式
 * `${CLAUDE_PLUGIN_ROOT}` 或 plugin 可以引用的另一个变量：[环境变量](#environment-variables)
 * 每个组件的文件位置：[标准布局](#standard-layout)
@@ -127,7 +127,7 @@ claude plugin validate ./my-plugin
 
 下表列出了 `plugin.json` 中的顶级键。`name` 是唯一必需的键。如果字段名称是链接，则链接的部分包含其完整规则。
 
-对于组件键（如 `commands` 和 `hooks`），[组件路径形式](#component-path-forms)显示每个接受的形式及示例，每个路径遵循 `./` 前缀、扩展名和包含的[路径规则](#path-rules)。
+对于组件键（如 `commands` 和 `hooks`），[组件路径形式](#component-path-forms)显示每个接受的形式及示例，每个路径遵循 `./` 前缀、扩展名和范围限制的[路径规则](#path-rules)。
 
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
@@ -406,11 +406,11 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 
 `experimental.evals` 不是组件路径，因此本节中的规则不适用于它，而是由 `claude plugin eval` 在运行时检查该值。它指定插件根目录下的一个目录，例如 `"quality/evals"`，可以带或不带 `./` 前缀。如果是数组，则仅使用第一个条目。有关该值接受的内容以及值不可用时会发生什么，请参阅[使用不同的 eval 目录](https://code.claude.com/docs/zh-CN/plugin-evals.md#use-a-different-eval-directory)。
 
-### 包含和存在
+### 范围限制和存在
 
 每个组件路径必须在 plugin 根目录内解析并且必须存在。`claude plugin validate` 检查每个组件键下的路径：
 
-* **包含**：在插件根目录外解析的路径不加载，`/plugin` **Errors** 选项卡显示 `<component> path escapes plugin directory: <path>`。包含 `..` 的路径是常见情况，`claude plugin validate` 报告错误 `Path contains ".." which could be a path traversal attempt`。对于 `mcpServers` 或 `lspServers` 文件，[`path not read`](https://code.claude.com/docs/zh-CN/errors#server-file-path-not-read) 消息表示该路径是绝对路径或包含 `..`
+* **范围限制**：在插件根目录外解析的路径不加载，`/plugin` **Errors** 选项卡显示 `<component> path escapes plugin directory: <path>`。包含 `..` 的路径是常见情况，`claude plugin validate` 报告错误 `Path contains ".." which could be a path traversal attempt`。对于 `mcpServers` 或 `lspServers` 文件，[`path not read`](https://code.claude.com/docs/zh-CN/errors#server-file-path-not-read) 消息表示该路径是绝对路径或包含 `..`
 * **存在**：不存在的路径不加载，`/plugin` **Errors** 选项卡显示 `<component> path not found: <path>`。`claude plugin validate` 将其报告为 `Path not found`
 
 对于 `outputStyles`、`lspServers`、`monitors` 和 `themes` 路径，`claude plugin validate` 检查需要 Claude Code v2.1.283 或更高版本。

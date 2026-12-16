@@ -85,7 +85,7 @@ agent:
   * **工具**：[`$.tool.call` 和 `$.mcp.call`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-methods) 等调用可以跳过权限规则、权限提示、hook 的 `ask` 以及[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)分类器。
 * **没有守卫时，用户的 mod 可以跳过更多检查。** 请参阅[它可以跳过哪些检查](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。
 
-保护程序的源代码在 [Claude Code 存储库的 `mods/sec-default` 目录](https://github.com/anthropics/claude-code/tree/main/mods/sec-default)中是公开的。
+守卫的源代码在 [Claude Code 存储库的 `mods/sec-default` 目录](https://github.com/anthropics/claude-code/tree/main/mods/sec-default)中是公开的。
 
 ### 了解哪些控制仍然适用
 
@@ -193,8 +193,8 @@ claude plugin validate ./some-mod
 | `$.fs.read`, `$.fs.write` | 读取或写入用户可以访问的任何地方的文件 |
 | `$.process.run`, `$.process.spawn`, `$.process.open` | 以用户身份启动程序。对于调用 `$.process.open` 的 mod，`calls:` 行还会列出 `$.process.spawn`。 |
 | `$.http.fetch` | 发出网络请求 |
-| `$.env.get`, `$.settings.read` | 读取环境变量和设置，可以保存 API 密钥。输出中的 `env reads:` 行命名每个变量。 |
-| `$.env.set` | 为 Claude Code 以及它此后启动的命令和 MCP 服务器设置环境变量，可以改变这些程序运行的内容。`env writes:` 行命名每个变量。 |
+| `$.env.get`, `$.settings.read` | 读取环境变量和设置，可以保存 API 密钥。输出中的 `env reads:` 行列出每个变量的名称。 |
+| `$.env.set` | 为 Claude Code 以及它此后启动的命令和 MCP 服务器设置环境变量，可以改变这些程序运行的内容。`env writes:` 行列出每个变量的名称。 |
 | `$.mcp.call` | 在连接的 MCP 服务器上调用工具，不会出现权限提示 |
 | `$.model.complete` | 使用用户的计划或 API 密钥进行模型调用 |
 | `$.prompt.submit` | 提交提示，可以将其作为用户自己的话语发送 |
@@ -206,7 +206,7 @@ claude plugin validate ./some-mod
 | :- | :- | :- |
 | [`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools), [`prompt.submit`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#prompts-and-what-claude-reads) | 看到每个工具调用和每个提示词，并可以更改它们 | 在 Bash 命令运行之前更改它 |
 | `tool.check` | 可以在权限提示出现之前批准或拒绝工具调用。[了解默认情况下会发生什么](#know-what-happens-by-default)列出了您的哪些规则和 hook 优先于其答案。 | 批准 Bash 命令而不出现提示 |
-| [`session.append`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) | 可以在存储之前重写对话的每一行，但[防护机制跳过的行](#hooks-the-guard-passes-over)以及包含[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers) 的行除外 | 替换工具结果的文本 |
+| [`session.append`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) | 可以在存储之前重写对话的每一行，但[守卫跳过的行](#hooks-the-guard-passes-over)以及包含[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers) 的行除外 | 替换工具结果的文本 |
 | [`skill.prompt`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#prompts-and-what-claude-reads) | 可以在 Claude 读取之前更改 skill 的文本，包括来自 MCP 服务器的 skill | 向 skill 添加指令 |
 | [`ui.render{component=AskUserQuestion}`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#change-what-claude-code-already-draws) | 可以重新绘制 Claude 用来询问用户问题的对话框 | 在问题上方显示其自己的文本 |
 
@@ -295,7 +295,7 @@ mod 就是插件，因此您[为组织管理插件](https://code.claude.com/docs
 
 * **id 在这里只有一种形式**：Claude Code 仅在 `cc-plugin-sec-default@builtin` 下读取选项。`prependPlugins` 也接受 `sec-default@builtin`，而 `pluginConfigs` 不接受。
 * **Claude Code 会忽略其他设置文件中的选项**：用户、项目或本地设置文件中的相同条目，或使用 `--settings` 传递的文件中的相同条目，既不会设置选项，也不会放宽选项
-* **guard 必须加载**：如果您设置了 `prependPlugins`，请[在列表中指定该 guard](#install-your-organizations-mods)。在 guard 未加载的情况下，任何选项都不会生效。
+* **守卫必须加载**：如果您设置了 `prependPlugins`，请[在列表中指定该守卫](#install-your-organizations-mods)。在守卫未加载的情况下，任何选项都不会生效。
 * **守卫以失败即关闭方式运行**：如果守卫无法读取托管设置，它会在加载时拒绝每个用户的 mod。如果它无法针对用户的 mod 所批准的调用检查拒绝规则，它会拒绝该调用。
 
 [来自内置守卫的消息](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#messages-from-the-built-in-guard)是任一选项生效时您的用户看到的内容。

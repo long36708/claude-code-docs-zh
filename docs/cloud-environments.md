@@ -400,9 +400,9 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 | | 在云端会话中可用 | 原因 |
 | :- | :- | :- |
 | 您的仓库的 `CLAUDE.md` | 是 | 克隆的一部分 |
-| 您的仓库的 `.claude/settings.json` hook，以及 `deny` 和 `ask` 权限规则 | 是，在具有一个仓库的会话中 | 克隆的一部分。对于具有多个仓库的会话，请参阅[它读取哪些设置](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions) |
+| 您的仓库的 `.claude/settings.json` hook，以及 `deny` 和 `ask` 权限规则 | 是，在仅包含一个仓库的会话中 | 克隆的一部分。对于具有多个仓库的会话，请参阅[它读取哪些设置](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions) |
 | 您的仓库的 `.claude/settings.json` `allow` 规则和 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-additionaldirectories) | 否，在 Anthropic 托管的环境中 | 这些需要[工作区信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，而会话启动时不具备该信任 |
-| 您的仓库的 `.mcp.json` MCP 服务器 | 是，在具有一个仓库的会话中 | 克隆的一部分，从会话的工作目录中找到。对于自托管环境，请参阅[哪个仓库的设置适用](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
+| 您的仓库的 `.mcp.json` MCP 服务器 | 是，在仅包含一个仓库的会话中 | 克隆的一部分，从会话的工作目录中找到。对于自托管环境，请参阅[哪个仓库的设置适用](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
 | 您的仓库的 `.claude/rules/` | 是 | 克隆的一部分 |
 | 您的仓库的 `.claude/skills/`、`.claude/agents/`、`.claude/commands/` | 是 | 克隆的一部分 |
 | 在您的仓库的 `.claude/settings.json` 中声明的市场 | 否，在 Anthropic 托管的环境中 | 会话不会添加仓库在 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 下列出的市场。对于自托管环境，请参阅[哪个仓库的设置适用](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
@@ -410,7 +410,7 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 | 您的用户 `~/.claude/CLAUDE.md` | 否 | 位于您的机器上，不在仓库中。请参阅[添加个人偏好而无需提交到仓库](#add-personal-preferences-without-committing-to-the-repo) |
 | 您的用户 `~/.claude/skills/`、`~/.claude/agents/`、`~/.claude/commands/` | 否 | 位于您的机器上，不在仓库中。请改为将它们提交到仓库的 `.claude/` 目录。云端会话会自动加载[您在 claude.ai 上启用的 skill](https://code.claude.com/docs/zh-CN/skills.md#skills-in-cowork-and-cloud-sessions) |
 | 仅在您的用户设置中启用的插件 | 否 | 用户作用域的 `enabledPlugins` 位于您机器上的 `~/.claude/settings.json`。要使用此类插件，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的**云端会话**标签页 |
-| 您使用 `claude mcp add` 在默认本地作用域或用户作用域添加的 MCP 服务器 | 否 | 在这些作用域下，该命令会写入您机器上的 `~/.claude.json`。请从仓库根目录运行 `claude mcp add --scope project` 以写入仓库的 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope)，并提交该文件。具有一个仓库的会话会加载它 |
+| 您使用 `claude mcp add` 在默认本地作用域或用户作用域添加的 MCP 服务器 | 否 | 在这些作用域下，该命令会写入您机器上的 `~/.claude.json`。请从仓库根目录运行 `claude mcp add --scope project` 以写入仓库的 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope)，并提交该文件。仅包含一个仓库的会话会加载它 |
 | 您的仓库的 `.claude/settings.json` `env` 块中的传输变量，例如 `NODE_EXTRA_CA_CERTS` 和 [mTLS 客户端证书变量](https://code.claude.com/docs/zh-CN/network-config.md#mtls-authentication) | 否 | 托管环境管理会话的 API 连接，因此 Claude Code 忽略这些键，并在会话的调试日志中记录每个被忽略的键 |
 | Claude 调用的服务的 API 密钥和令牌 | 在 Anthropic 托管的环境中，作为[网络密钥](#add-network-secrets) | 您在环境中添加一次密钥，Agent 代理会将其附加到发往您列出的主机的请求。Agent 代理[无法附加](#requests-that-never-get-the-credential)的密钥保留在环境变量中 |
 | 交互式身份验证，例如 AWS SSO | 否 | 不支持。SSO 需要基于浏览器的登录，无法在云端会话中执行 |

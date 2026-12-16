@@ -64,7 +64,7 @@ agent:
 | `--server-auto-mode-lists <mode>` | `SELF_HOSTED_RUNNER_SERVER_AUTO_MODE_LISTS` | `no-allow` | 控制平面随会话发送的[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)分类器规则列表中，哪些可以作用于该会话：`all`、`no-allow` 或 `none`。有关每个值应用的内容，请参阅[自动模式规则列表](#auto-mode-rule-lists)。无效值会使 runner 在启动时停止。需要 Claude Code v2.1.295 或更高版本。 |
 | `--session-stop-grace-sec <n>` | `SELF_HOSTED_RUNNER_SESSION_STOP_GRACE_MS` | `5` | 会话结束后，在强制终止 Claude 进程之前等待其正常退出的时长。如果子进程自身的 `SessionEnd` hook 需要更多时间，请调高此值。 |
 | `--startup-timeout-min <n>` | `SELF_HOSTED_RUNNER_STARTUP_TIMEOUT_MS` | `15` | 在释放会话槽位之前，等待尚未初始化的子进程的时长。有关计时从何处开始以及哪些会话会继续运行，请参阅[会话启动超时](#session-startup-timeout)。`0` 表示禁用超时。在 v2.1.337 或更高版本中，如果 `--release-idle-session-min` 限制先到达，runner 可以将其应用于加载后没有任何待运行内容的已恢复会话。 |
-| `--trust-workspace [bool]` | `SELF_HOSTED_RUNNER_TRUST_WORKSPACE` | 开启 | 为每个会话的仓库路径预置持久化信任，以便遵循仓库中已提交的 `permissions.allow` 和 `additionalDirectories`。设置为 `false` 可丢弃仓库中已提交的权限授予，并改为在主机配置的 `settings.json` 中配置允许规则；无论哪种方式，仓库中已提交的 `sandbox.*` 设置仍然适用，这也是[仓库设置防护机制](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)无论此标志如何都会扫描它们的原因。 |
+| `--trust-workspace [bool]` | `SELF_HOSTED_RUNNER_TRUST_WORKSPACE` | 开启 | 遵循仓库的 `permissions.allow` 和 `additionalDirectories`。设置为 `false` 可忽略这两者、仓库的 hook、`model`，以及授予访问权限的 `sandbox.*` 键（例如 `sandbox.network.allowedDomains`）。然后，将会话所需的设置放入[主机配置目录](#environment-variable-only-settings)的 `settings.json` 中，并在 `additionalDirectories` 中使用绝对路径。包装脚本或 runner [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command) 必须传递 `CLAUDE_CODE_IGNORE_PERSISTED_TRUST`，否则可能会使 `false` 失效。忽略 hook 需要 v2.1.319 或更高版本。忽略 `model` 和这些键需要 v2.1.339 或更高版本。 |
 | `--use-anthropic-git-proxy` | `CLAUDE_RUNNER_USE_GIT_PROXY=1` | 关闭 | 通过 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)克隆 github.com 上的仓库，而不是使用客户自管的 git 身份验证。需要 `--capacity 1` 和 git 2.32 或更高版本，否则 runner 会拒绝启动。还需要 Claude Code v2.1.267 或更高版本。此标志取代改写类标志。 |
 
 大多数时长类标志都有上限，其选择是为了使每个超时都保持在运行时约 24.85 天的 32 位计时器上限之内。`--*-min` 标志的上限为 10080 分钟，即 7 天；`--drain-grace-sec` 为 604800 秒，同样是 7 天；`--drain-wait-sec` 为 86400 秒，即 24 小时。`--session-stop-grace-sec` 和 `--post-session-hook-timeout-sec` 没有上限。超出上限时，不同使用方式的行为有所不同：
@@ -105,8 +105,8 @@ agent:
 | `--hook-label <label>=<values>` | 未设置 | 将会话的 [`--metadata`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标签作为 `CLAUDE_RUNNER_META_<LABEL>` 传递给 hook。以 `size=small,large` 或 `cpus=1..64` 的形式列出允许的值。带有其他值的生成请求会[阻止该会话生成](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#the-spawn-runner-hook)。固定机群运行器会忽略标签，并且可以接收该会话。每个标签重复一次，并在每个副本上保持完全一致。需要 `--min-idle 0` 以及 Claude Code v2.1.328 或更高版本。 |
 | `--expected-spawn-seconds <sec>` | `120` | 从编排器收到生成请求到运行器注册的预期 p99 时间，包括在您的平台上等待容量的任何时间。服务器强制的范围为 10 到 3600。在每次轮询时作为服务器端租约发送；如果没有运行器在其过期前注册，会话将使用新的订单 ID 重新提供。所有副本必须共享此值。 |
 | `--min-idle <n>` | `0` | 通过主动生成待命运行器来保持至少 N 个空闲会话槽。`0` 禁用预热。与运行器的 `--exit-if-unused-min` 配对，以便多余的待命运行器自行退出。 |
-| `--shutdown-drain-sec <n>` | `0` | 收到 `SIGTERM` 时，停止轮询生成请求，并给正在运行的 `spawn-runner` hook 和任何尚未得到响应的轮询最多这么多秒来完成，之后停止剩余的部分。设为 `0` 时立即停止。最大值为 `3600`，编排器在启动时强制执行此限制。要选择合适的值，请参阅[确定 `--shutdown-drain-sec` 和编排器的停止超时时间](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)。需要 Claude Code v2.1.299 或更高版本。 |
-| `--debug-dir <path>` | 未设置 | 将每个生成请求的工作订单和钩子 stderr 写入磁盘。仅用于调试；永远不要在生产中设置。 |
+| `--shutdown-drain-sec <n>` | `0` | 收到 `SIGTERM` 时，停止轮询生成请求，并给正在运行的 `spawn-runner` hook 和任何尚未得到响应的轮询最多这么多秒来完成，之后停止剩余的部分。设为 `0` 时，立即停止正在运行的 hook。最大值为 `3600`，编排器在启动时强制执行此限制。要选择合适的值，请参阅[确定 `--shutdown-drain-sec` 和编排器的停止超时时间](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)。需要 Claude Code v2.1.299 或更高版本。 |
+| `--debug-dir <path>` | 未设置 | 将每个生成请求的调试文件写入磁盘。仅用于调试；请勿在生产环境中设置。 |
 
 ### SCM 连接器标志
 
@@ -181,6 +181,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_capacity` | 配置的 `--capacity` |
 | `claude_code_self_hosted_runner_active_sessions` | 当前正在运行的会话 |
 | `claude_code_self_hosted_runner_locked_account{email}` | 当运行器已锁定到某个用户，并且已签发携带 `act.email` 声明的会话令牌后出现。对于锁定到 Claude Tag Agent 的运行器，该序列不存在，因为其会话令牌不携带 `act.email`。标签值为账户电子邮件；如果您的指标存储可被广泛读取，请在抓取时删除该标签或对其进行哈希处理，例如使用 Prometheus `metric_relabel_configs`。 |
+| `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | 运行器的环境密钥过期的 Unix 时间。请在此之前于环境的 **Configuration** 选项卡上创建新密钥，因为任何运行器都无法使用已过期的密钥注册。对于使用[工单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)启动的运行器，该序列不存在。需要 v2.1.346 或更高版本。 |
 | `claude_code_self_hosted_runner_last_poll_age_seconds` | 距上次成功轮询的秒数。超过 60 时告警。 |
 | `claude_code_self_hosted_runner_poll_errors_total{error_kind}` | 按类型累计的 PollWork 失败次数：`transport`、`timeout`、`5xx`、`429` 或 `4xx`。这五个序列从进程启动时即存在；在 `rate(...[5m]) > 0` 时告警。 |
 | `claude_code_self_hosted_runner_sessions_started_total{client_platform}` | 运行器生命周期内生成的会话子进程数，每个会话来源一个序列，例如 `web_claude_ai`、`ios`、`android`、`desktop_app` 或 `claude_code_cli`，服务器未发送来源时为 `unknown`。Slack 会话根据创建它们的 Slack 集成不同，携带 `claude_in_slack` 或 `claude-in-slack`，因此请使用正则选择器同时匹配两者，例如 `{client_platform=~"claude[-_]in[-_]slack"}`。使用 `sum()` 获取整个机群的总数。 |
@@ -189,6 +190,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_sessions_interrupted_total{client_platform}` | 运行器出于运维原因而非会话结果终止的会话，标签方式相同。请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
 | `claude_code_self_hosted_runner_initializing_sessions` | 当前处于初始化阶段的会话，从分配开始直到子进程的 init 事件 |
 | `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` 计数中已加载完成但没有任何内容需要运行的会话，例如用户打开后未发送消息的已暂停会话。需要运行器和子进程均为 v2.1.337 或更高版本。 |
+| `claude_code_self_hosted_runner_session_queue_wait_seconds` | 每个会话在轮询将其分配给运行器之前在环境队列中等待的秒数的直方图。可用于在没有[编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的情况下进行队列时间告警。仍在等待的会话不会被采样。需要 v2.1.346 或更高版本。 |
 | `claude_code_self_hosted_runner_session_init_duration_seconds` | 会话初始化时长的直方图 |
 | `claude_code_self_hosted_runner_session_init_step_duration_seconds{step}` | 按步骤区分的会话初始化时长直方图：`connect`、`prepare`、`sources`、`branches` 或 `launch`。需要 Claude Code v2.1.345 或更高版本。 |
 | `claude_code_self_hosted_runner_checkout_hook_duration_seconds{result}` | 按结果区分的 [`checkout` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout) 时长直方图：`ok`、`failed` 或 `timeout`。需要 Claude Code v2.1.345 或更高版本。 |
@@ -202,6 +204,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | 序列 | 说明 |
 | :- | :- |
 | `claude_code_self_hosted_orchestrator_info{version,pool_id,orchestrator_uuid,hostname}` | 始终为 `1` |
+| `claude_code_self_hosted_orchestrator_environment_secret_expiration_timestamp_seconds` | 编排器的环境密钥过期的 Unix 时间。在此之前，请将新密钥放入其 [`--environment-secret-file`](#runner-cli-flags) 中，否则 Anthropic 会拒绝其轮询，编排器随之退出。需要 v2.1.346 或更高版本。在 v2.1.347 或更高版本上，它无需重启即可获取新密钥，并记录日志 `holds a new environment secret`。对于更早的版本，或从变量或 Kubernetes `subPath` 挂载读取密钥的编排器，请将其重启。 |
 | `claude_code_self_hosted_orchestrator_connected` | 最近一次轮询成功时为 `1`；任何轮询失败后降为 `0`，无论失败类型如何 |
 | `claude_code_self_hosted_orchestrator_last_poll_age_seconds` | 距上次轮询尝试（无论成功或失败）的秒数，这与运行器的同名指标不同，后者衡量的是距上次成功的时间；请与 `connected` 搭配使用以捕获失败的轮询。编排器的轮询循环会等待 hook 执行，因此告警阈值应设为 `--hook-timeout` 加上一定余量（默认情况下约 90 秒），而不是固定的 60。 |
 | `claude_code_self_hosted_orchestrator_poll_errors_total{error_kind}` | 按类型累计的 PollSpawnHints 失败次数：`transport`、`timeout`、`5xx`、`429` 或 `4xx`。这五个序列从进程启动时即存在；在 `rate(...[5m]) > 0` 时告警。 |

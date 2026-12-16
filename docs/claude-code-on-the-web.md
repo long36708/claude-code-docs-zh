@@ -154,7 +154,7 @@ claude --cloud "Refactor the logger to use structured output"
 * **macOS、Linux 和 WSL**：Claude Code 会将名称类似于凭据或密钥的文件的未提交更改排除在上传之外。这涵盖 `.env` 文件、Terraform `*.tfvars` 文件以及密钥文件，例如 `id_rsa` 和 `*.pem`。它还会排除由 git 过滤器（例如 Git LFS）管理的文件的未提交更改。`Left on this machine:` 通知会列出被排除的文件，会话以每个文件的已提交版本启动，如果该文件没有任何已提交版本，则不包含该文件。
 * **原生 Windows**：对已跟踪文件的未提交更改会按原样上传，无论文件名称如何。在启动云端会话之前，请先 stash 或还原您不希望出现在云端会话中的编辑。
 
-要在 Claude Code 会克隆远程时上传捆绑包，请设置 `CCR_FORCE_BUNDLE=1`：
+要在 Claude Code 原本会从远程克隆时也改为上传捆绑包，请设置 `CCR_FORCE_BUNDLE=1`：
 
 ```bash theme={null}
 CCR_FORCE_BUNDLE=1 claude --cloud "Run the test suite and fix any failures"

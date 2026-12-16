@@ -47,16 +47,16 @@ Claude 会自己编写实际的消息，所以你的提示可以将内容留给 
 Explain what we just did to the session working on the payments API
 ```
 
-要自己命名目标，在你的提示中提及会话：输入 `@` 后跟会话名称的首字母，然后从类型提示中选择会话，方式与 [@-提及子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#invoke-subagents-explicitly) 相同。需要 Claude Code v2.1.232 或更高版本。Claude Code 会插入提及，例如 `@api-worker`，并告诉 Claude 它命名的是哪个会话，这样 Claude 可以向该会话发送消息而无需先列出你的会话。这个提示用提及命名目标：
+要自己命名目标，在你的提示中提及会话：输入 `@` 后跟会话名称的首字母，然后从自动补全列表中选择会话，方式与 [@-提及子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#invoke-subagents-explicitly) 相同。需要 Claude Code v2.1.232 或更高版本。Claude Code 会插入提及，例如 `@api-worker`，并告诉 Claude 它命名的是哪个会话，这样 Claude 可以向该会话发送消息而无需先列出你的会话。这个提示用提及命名目标：
 
 ```text wrap theme={null}
 Let @api-worker know the schema migration finished
 ```
 
-类型提示列出你在这台机器上的其他活跃会话。两种情况需要超过名称的首字母：
+自动补全列表列出你在这台机器上的其他活跃会话。两种情况需要超过名称的首字母：
 
-* **这台机器之外的会话**：云会话或远程控制会话仅在 Claude 列出或向你这台机器之外的会话发送消息后才会出现在类型提示中，所以请先要求 Claude 列出它们。
-* **包含空格或字母、数字、连字符和下划线以外字符的名称**：用双引号输入，例如 `@"release notes"`。当你从类型提示中选择会话时，Claude Code 会为你插入引号。
+* **这台机器之外的会话**：云会话或 Remote Control 会话仅在 Claude 列出或向你这台机器之外的会话发送消息后才会出现在自动补全列表中，所以请先要求 Claude 列出它们。
+* **包含空格或字母、数字、连字符和下划线以外字符的名称**：用双引号输入，例如 `@"release notes"`。当你从自动补全列表中选择会话时，Claude Code 会为你插入引号。
 
 你也可以不使用选择器直接输入提及。当多个活跃会话响应提及的名称时，Claude 会在发送前询问你指的是哪一个。
 
@@ -121,10 +121,10 @@ Claude 自己找到消息的目标，所以你不需要在要求它发送之前�
 * **子代理**：在当前会话内运行的代理。
 * **队友**：这个会话自己的 [代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友。
 * **你的其他本地会话**：在同一台机器上运行的 Claude Code 会话，包括 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)。会话仅在绑定 [收件箱套接字](#the-sessions-inbox-socket) 时出现。
-* **你的 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：在此会话连接到 [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) 时显示。
-* **你在其他机器上的远程控制会话**：在此会话连接到 [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) 时显示，并标记为 `Remote Control`。Claude Code 显示 `offline` 作为远程控制连接已断开的会话的状态。
+* **你的 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：在此会话连接到 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时显示。
+* **你在其他机器上的 Remote Control 会话**：在此会话连接到 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时显示，并标记为 `Remote Control`。Claude Code 显示 `offline` 作为 Remote Control 连接已断开的会话的状态。
 
-当此会话连接到 [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) 时，Claude Code 从 `/list-agents` 输出中隐瞒你的本地会话的一些详细信息，而不改变 Claude 本身在寻找要向其发送消息的会话时看到的内容：
+当此会话连接到 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时，Claude Code 从 `/list-agents` 输出中隐瞒你的本地会话的一些详细信息，而不改变 Claude 本身在寻找要向其发送消息的会话时看到的内容：
 
 * **工作目录**：它省略每个本地会话的工作目录。
 * **会话名称**：它省略任何它不能归属于某个人的会话名称，所以没有名称的行读作 `(unnamed session)`。
@@ -146,7 +146,7 @@ Claude 自己找到消息的目标，所以你不需要在要求它发送之前�
 | 其他会话运行的位置 | 消息如何传播 |
 | :- | :- |
 | 在这台机器上 | 在 macOS 和 Linux 上通过每个会话的套接字，或在本机 Windows 上通过每个会话的命名管道，永远不通过 Anthropic 服务器 |
-| 在你的另一台机器上 | 通过 Anthropic 服务器，通过该机器的 [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到达 |
+| 在你的另一台机器上 | 通过 Anthropic 服务器，通过该机器的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到达 |
 | 在 [云中](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 通过 Anthropic 服务器，直接到云会话 |
 
 与您另一台机器上的会话开始对话需要 Claude Code v2.1.225 或更高版本。
@@ -353,7 +353,7 @@ Claude Code 会为每个启用了跨会话消息传递的会话绑定一个收�
 
 * [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#resume-subagents)和[代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md#messages-between-agents)：单个会话或团队内的消息传递
 * [后台代理](https://code.claude.com/docs/zh-CN/agent-view.md)：分派和监控您可能向其发送消息的并行会话
-* [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)：连接此会话以到达您在其他机器上的会话
+* [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：连接此会话以到达您在其他机器上的会话
 * [频道](https://code.claude.com/docs/zh-CN/channels.md)：将外部事件（如 CI 结果或聊天消息）推送到会话中
 * [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings)：`crossSessionInbound`、`isolatePeerMachines` 和 `dialogExpiry`
 * [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)：入站默认的两个类背后的模式

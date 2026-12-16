@@ -107,7 +107,7 @@ Claude Code 基于 Anthropic 的 API 构建。有关 API 安全控制的详情�
 
 ## 遥测服务
 
-Claude Code 发送两种操作遥测：使用指标和错误报告。您可以使用下面的环境变量分别关闭每一种，或通过设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 一次性禁用所有非必要流量。设置 `DISABLE_TELEMETRY` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 也会禁用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements) 所依赖的功能标志评估；`DISABLE_ERROR_REPORTING` 则不会。
+Claude Code 发送两种操作遥测：使用指标和错误报告。您可以使用下面的环境变量分别关闭每一种，或通过设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 一次性禁用所有非必要流量。设置 `DISABLE_TELEMETRY` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 也会禁用功能标志评估，这可能导致 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements) 不可用；`DISABLE_ERROR_REPORTING` 则不会。
 
 **指标**：延迟、可靠性和使用模式，通过 TLS 发送到 Anthropic 和第三方日志记录基础设施。指标永远不包括您的代码、提示或文件路径。设置 `DISABLE_TELEMETRY=1` 以选择退出。
 

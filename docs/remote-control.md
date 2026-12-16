@@ -203,7 +203,7 @@ Remote Control 会话处于活动状态后，您可以通过以下几种方式�
 
 使用 `--spawn session` 启动的 `claude remote-control` 服务器只能容纳其唯一的一个会话，因此无法运行分叉。
 
-在以下情况下，Claude Code 会拒绝分叉：
+在以下这类情况下，Claude Code 会拒绝分叉：
 
 * 会话正忙。请在其空闲时再分叉。
 * 会话由 VS Code 扩展或其他基于 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 构建的应用托管。

@@ -169,7 +169,7 @@ Claude Code 的系统提示未发布。要给 Claude 常设指令，使用 [`CLA
 * **该键的标志**：某些键有自己的标志，如 `--model` 用于 `model` 和 `--effort` 用于 `effortLevel` 和 `modelSettings`。
 * **环境变量**：在运行 `claude` 之前导出键的配对变量，如 `ANTHROPIC_MODEL` 用于 `model`。
 
-每个键在[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)上的条目列出其每个会话覆盖以及哪个优先，因此检查您想更改的键的条目。
+每个键在[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)上的条目列出其单会话覆盖以及哪个优先，因此检查您想更改的键的条目。
 
 您在会话内运行的命令大多保存您的选择：当您在 `/config` 中更改设置时，Claude Code 将其写入您的设置文件，`/model` 将值保存为您新会话的默认值。
 

@@ -96,7 +96,7 @@ Claude Code 在任何地方的行为都相同。改变的是会话运行的位�
 
 如果您已经使用 GitHub CLI (`gh`)，可以从终端为云端会话连接 GitHub。这需要[Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md)。在 Team 和 Enterprise 计划上，只有在所有者打开[Quick setup](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)后，`/web-setup` 才可用。
 
-运行 `/web-setup` 时，Claude Code 读取 `gh auth token` 打印的令牌，要求您确认，并将令牌发送给 Anthropic。Anthropic 使用您的 claude.ai 账户加密存储它，您的云会话使用它进行 GitHub 访问，直到您[删除它](#remove-the-web-setup-token)。您自己启动的云会话随后可以访问该令牌可以访问的任何存储库，无需安装 Claude GitHub App。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#set-up-github-access)中的线程仍然需要该应用。
+运行 `/web-setup` 时，Claude Code 读取 `gh auth token` 打印的令牌，要求您确认，并将令牌发送给 Anthropic。Anthropic 在您的 claude.ai 账户下加密存储它，您的云会话使用它进行 GitHub 访问，直到您[删除它](#remove-the-web-setup-token)。您自己启动的云会话随后可以访问该令牌可以访问的任何存储库，无需安装 Claude GitHub App。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#set-up-github-access)中的线程仍然需要该应用。
 
 如果您已经在浏览器中连接了 GitHub，`/web-setup` 会警告您继续将替换您的云会话的该连接。
 

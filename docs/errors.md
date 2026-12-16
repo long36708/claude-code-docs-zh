@@ -420,7 +420,7 @@ agent:
 | `The packages it lists are not installed` / `The packages it lists were not installed, because` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#the-packages-it-lists-are-not-installed) |
 | `does not load (...), so Claude Code ignores the whole file` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#does-not-load-so-claude-code-ignores-the-whole-file) |
 | `path escapes plugin directory` | [插件错误](#path-escapes-plugin-directory) |
-| `path not loaded: <path> — it leads into .mcpb-cache` | [包含关系与存在性](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#containment-and-existence) |
+| `path not loaded: <path> — it leads into .mcpb-cache` | [范围限制和存在](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#containment-and-existence) |
 | `path not read: <path> is absolute or has a ".." part` | [插件错误](#server-file-path-not-read) |
 | `Plugin path not found: <path>` | 修复启动会话时使用的插件路径。对于从 claude.ai 同步的插件，请重新启动 Claude Code。 |
 | `commands path not found: <path>` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#commands-path-not-found) |
@@ -2773,7 +2773,7 @@ An image in the conversation exceeds the dimension limit for many-image requests
 
 `could not be processed and was removed` 行表示 API 拒绝了对话中的某张图片，例如超出大小或尺寸限制的图片。
 
-如果其中某个错误反复出现，请更新 Claude Code。在较旧的版本中，图片错误可能由于以下原因而重复出现：
+如果其中某个错误反复出现，请更新 Claude Code。在较旧的版本中，图片错误可能由于以下这类原因而重复出现：
 
 * 在 v2.1.299 之前，在包含许多图片的长对话中，Claude Code 可能会移除您最后附加的图片，而不是超出限制的那张。于是 `was removed` 行会在每一轮重复出现，且 Claude 看不到您新添加的图片。
 * 在 v2.1.299 之前，在 VS Code、Desktop 应用和 Agent SDK 中，您在 Claude 工作期间附加的图片不会像其他附加图片那样被调整大小。它们以原始大小到达 API，导致长对话中反复出现图片错误。
@@ -6077,9 +6077,9 @@ Subprocess initialization did not complete within 60000ms. Claude Code did not a
 Error: Claude Code process exited with code 1
 ```
 
-在 Windows 上，本机构建可能在回合完成后立即以代码 `4294967295` 退出。当该退出发生在回合边界处，没有等待的消息且没有后台任务运行时，[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)会静默关闭会话而不显示此错误。您的下一条消息将恢复对话。
+在 Windows 上，本机构建可能在轮次完成后立即以代码 `4294967295` 退出。当该退出发生在轮次边界处，没有等待的消息且没有后台任务运行时，[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)会静默关闭会话而不显示此错误。您的下一条消息将恢复对话。
 
-在 v2.1.273 之前，扩展在每个回合边界处显示该退出的错误，即使没有任何内容丢失。
+在 v2.1.273 之前，扩展在每个轮次边界处显示该退出的错误，即使没有任何内容丢失。
 
 **应该怎么做：**
 

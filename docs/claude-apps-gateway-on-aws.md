@@ -414,7 +414,7 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 >   --attributes Key=idle_timeout.timeout_seconds,Value=3600
 > ```
 >
-> 创建服务。部署断路器将其任务持续失败的部署（来自坏镜像或无法启动的配置）回滚到最后的稳定状态，而不是永远重新启动失败的任务：
+> 创建服务。部署断路器将其任务持续失败的部署（因坏镜像或无法启动的配置）回滚到最后的稳定状态，而不是永远重新启动失败的任务：
 >
 > ```bash theme={null}
 > aws ecs create-service --cluster claude-gateway --service-name claude-gateway \
@@ -472,7 +472,7 @@ docker push "${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/claude-gateway:<v
 > * `alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06`，因此侦听器不会回退到接受 TLS 1.0 和 1.1 的遗留默认策略
 > * `alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=3600`，gateway 流式保活上方的余量；请参阅[故障排除](#troubleshooting)
 >
-> 使用 IRSA，AWS SDK 读取投影的服务账户令牌并与 AWS STS 交换它，因此 pod 永远不需要 EC2 实例元数据服务；出站 NetworkPolicy 可能会为 gateway pod 阻止 `169.254.169.254`。下面[故障排除](#troubleshooting)中的节点跳跃限制问题仅适用于跳过 IRSA 并依赖节点实例角色的集群。
+> 使用 IRSA，AWS SDK 读取投影的服务账户令牌并与 AWS STS 交换它，因此 pod 永远不需要 EC2 实例元数据服务；出站 NetworkPolicy 可以为 gateway pod 阻止 `169.254.169.254`。下面[故障排除](#troubleshooting)中的节点跳跃限制问题仅适用于跳过 IRSA 并依赖节点实例角色的集群。
 
 **8. 将 gateway URL 推送到开发人员机器**
 
@@ -482,7 +482,7 @@ gateway 现在正在运行，但在 gateway URL 出现在开发人员的机器�
 
 位于 [`examples/gateway/aws`](https://github.com/anthropics/claude-code/tree/main/examples/gateway/aws) 的伴随 bundle 将本页打包为代码：
 
-* **`setup.sh`** 使用相同的 `aws` 命令在 ECS Fargate 轨道上编写上面的配置演练。它是幂等的：检测并跳过现有资源，因此重新运行它是安全的，任何默认值都可以通过环境变量覆盖。您仍然自己创建 Okta OIDC 客户端机密和 ACM 证书：没有它们的运行会跳过 ECS/ALB 部署，命名缺失的输入，并打印 `create-secret` 命令；创建两者并重新运行。Bedrock 用例表单和 Route 53 别名打印为下一步而不是自动运行，客户端 MDM 推送保持从本页的手动步骤。
+* **`setup.sh`** 使用相同的 `aws` 命令在 ECS Fargate 轨道上以脚本方式执行上面的配置步骤。它是幂等的：检测并跳过现有资源，因此重新运行它是安全的，任何默认值都可以通过环境变量覆盖。您仍然自己创建 Okta OIDC 客户端机密和 ACM 证书：没有它们的运行会跳过 ECS/ALB 部署，指出缺失的输入，并打印 `create-secret` 命令；创建两者并重新运行。Bedrock 用例表单和 Route 53 别名打印为下一步而不是自动运行，客户端 MDM 推送保持从本页的手动步骤。
 * **`gateway.yaml.example`** 是来自 gateway.yaml 步骤的配置模板，包含可选键注释掉。将其复制到 `gateway.yaml` 并在构建之前替换每个 `REPLACE_ME`。
 * **`Dockerfile`** 从预构建的 `linux-x64` 二进制文件构建运行时镜像，并将您填充的 `gateway.yaml` 复制到 `/etc/claude/gateway.yaml`，加上锚定存储 `sslmode=verify-full` 的 AWS RDS 证书包。`setup.sh` 仅在构建上下文中不存在文件时下载 bundle；删除文件并在新标签下重建以拾取 AWS CA 轮换。配置文件不包含机密值，因为每个凭证在启动时通过 `${VAR}` 扩展解析。因此配置编辑意味着在新标签下重建；`setup.sh` 通过使用文件的哈希标记镜像来自动化这一点。
 * **`terraform/`** 声明性地配置相同的 ECS Fargate 范围：安全组、IAM 角色、ECR 存储库、RDS 实例、Secrets Manager 机密和内部 ALB 后面的 ECS 服务。VPC 和私有子网保持前置条件，作为变量传入。Terraform 创建 ECR 存储库但不构建镜像，服务定义引用镜像，因此 apply 分两遍进行：先针对存储库执行定向 apply，然后构建和推送，然后执行完整 apply。bundle 的 `terraform/README.md` 涵盖变量、远程状态和拆卸。

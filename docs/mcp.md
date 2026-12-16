@@ -493,9 +493,9 @@ Claude Code 默认会向 stdio 服务器请求该修订版。要让 stdio 频道
 
 ### 在服务器上运行的 MCP 任务
 
-MCP 任务是 MCP 服务器使用 [MCP 任务扩展](https://modelcontextprotocol.io/extensions/tasks/overview)自行运行的长时间作业，例如报告导出或构建。在主对话中，一旦服务器接受了该作业，Claude 的工具调用就会返回，因此除非您[让 Claude 等待](#make-claude-wait-for-the-result-of-an-mcp-task)，否则 Claude 会继续工作。作业结束时，会话记录中会说明这一点，Claude 会获得结果。请向 Claude 询问结果。
+MCP 任务是 MCP 服务器使用 [MCP tasks 扩展](https://modelcontextprotocol.io/extensions/tasks/overview)自行运行的长时间作业，例如报告导出或构建。在主对话中，服务器接受作业后 Claude 的工具调用就会返回，因此 Claude 会继续工作，除非您[让 Claude 等待](#make-claude-wait-for-the-result-of-an-mcp-task)。
 
-与此同时，页脚会显示诸如 `1 MCP task` 的计数，Claude Code 会通过向服务器检查任务状态来跟踪该任务。远程服务器上的任务在您退出后仍会继续运行。要再次跟踪它，请[恢复同一会话](#exit-clear-or-resume-while-an-mcp-task-runs)。
+与此同时，页脚会显示诸如 `1 MCP task` 的计数，Claude Code 会通过检查任务状态来跟踪任务。
 
 > [!NOTE]
 >
@@ -503,7 +503,7 @@ MCP 任务是 MCP 服务器使用 [MCP 任务扩展](https://modelcontextprotoco
 
 #### 停止 MCP 任务或获取其结果
 
-要停止正在运行的任务，请在 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands) 中选择它并按 `x`，或让 Claude 来停止。Claude Code 会停止跟踪该任务并请求服务器取消它，但服务器仍可能完成它。请先从 `/mcp` 重新连接已断开的服务器，以便发出取消请求。Claude Code 无法再次跟踪已停止的任务。按 `Esc` 不会停止后台任务。
+要停止正在运行的任务，请在 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands) 中选择它并按 `x`，或让 Claude 来做。Claude Code 会永久停止跟踪该任务并请求服务器取消它，不过服务器仍可能完成它。请先从 `/mcp` 重新连接已断开的服务器，以便取消请求能够发出。
 
 任务结束时，会话记录中会出现类似下面这样的一行：
 
@@ -511,11 +511,11 @@ MCP 任务是 MCP 服务器使用 [MCP 任务扩展](https://modelcontextprotoco
 MCP task <server task id> (<server>/<tool>) completed.
 ```
 
-结果会发送给 Claude，而不是写入会话记录，因此请向 Claude 询问结果。如果结果到达时 Claude 处于空闲状态，Claude 会主动开始处理它。当[子代理的调用](#requirements-for-mcp-tasks)在终端会话中成为任务时，子代理会等待结果。
+向 Claude 询问结果。当[子代理的调用](#requirements-for-mcp-tasks)在终端会话中成为任务时，子代理会等待结果。
 
 #### 回答来自 MCP 任务的问题
 
-正在运行的任务可以打开[征询对话框](#respond-to-mcp-elicitation-requests)来请求您提供输入。当 `/tasks` 打开时，该对话框会保持隐藏，因此请关闭 `/tasks` 来回答。拒绝也是对服务器的一种回答，服务器随后决定任务是否继续。
+正在运行的任务可以打开[征询对话框](#respond-to-mcp-elicitation-requests)来请求您输入。如果 `/tasks` 处于打开状态，请关闭它以查看对话框。
 
 除非您已设置 Claude [等待结果](#make-claude-wait-for-the-result-of-an-mcp-task)，否则可以在对话框中按 `Esc` 稍后再回答。要重新打开该问题，请运行 `/tasks`，打开该任务的详情，然后按 `Enter`。稍后回答需要 Claude Code v2.1.324 或更高版本。
 
@@ -527,22 +527,23 @@ MCP task <server task id> (<server>/<tool>) completed.
 
 #### 在 MCP 任务运行时退出、清除或恢复
 
-远程服务器上的任务在您退出后仍会继续运行。stdio 服务器的进程会在 Claude Code 退出时停止，即使 `/tasks` 显示该服务器的任务会继续运行。除非该服务器的文档说明其工作会在进程结束后继续，否则请先让这些任务完成，或在 `/tasks` 中停止它们。
+下表显示了当您离开、后台化或返回会话时，正在运行的任务会发生什么：
 
 | 情况 | 任务会怎样 | 您可以做什么 |
 | - | - | - |
-| 您运行 `/clear` 或 `/branch`，或 `/resume` 另一个会话 | 只要 Claude Code 保持打开，结果就会到达您当前的对话 | 退出后，使用 `claude --resume` 恢复任务启动时所在的会话 |
-| 您退出 Claude Code | 没有任何退出选项会取消远程服务器的任务，即使退出对话框将其列在 `The following will stop when you exit:` 下 | 先在 `/tasks` 中停止它，或稍后恢复同一会话 |
-| 您以交互方式返回任务所在的会话：`claude --resume`、`claude --continue` 或 `/resume` | 服务器连接后，Claude Code 会再次跟踪该任务；如果任务在此期间已完成且服务器仍知道它，Claude 会获得结果 | 保持服务器的名称和连接设置不变 |
-| 您在一次性 `claude -p "<prompt>"` 运行中使用 `--resume` 或 `--continue` 恢复任务所在的会话 | 该运行不会跟踪该任务 | 以交互方式恢复，或使用 `--input-format stream-json` 恢复 |
-| 您启动新会话或使用 `--fork-session` | 新会话不会跟踪该任务 | 恢复启动该任务的会话 |
+| 您运行 `/clear` 或 `/branch`，或 `/resume` 另一个未[在后台运行](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-running-background-session)的会话 | 只要 Claude Code 保持打开，结果会到达您当前的对话中 | 退出后，使用 `claude --resume` 恢复任务开始时所在的会话 |
+| 您在未将会话后台化的情况下退出 Claude Code | 远程服务器的任务会继续运行 | 先在 `/tasks` 中停止它，或稍后恢复同一会话 |
+| 您[将会话发送到后台](https://code.claude.com/docs/zh-CN/agent-view.md#send-the-session-to-the-background)，且尚未[让 Claude 等待](#make-claude-wait-for-the-result-of-an-mcp-task) | 如果在当前主对话中启动的任务的服务器是远程的，且未配置 `headers` 或 [`headersHelper`](#use-dynamic-headers-for-custom-authentication)，该任务会转到后台会话。需要 Claude Code v2.1.330 或更高版本 | 如果任务已转移，请[附加到后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#attach-to-a-session)并向 Claude 询问结果 |
+| 您以交互方式返回到拥有该任务且未在后台运行的会话：`claude --resume`、`claude --continue` 或 `/resume` | 服务器连接后，Claude Code 会再次跟踪该任务，如果任务在此期间已完成且服务器仍知道它，Claude 会获得结果 | 保持服务器的名称和连接设置不变 |
+| 您启动新会话、使用 `--fork-session`，或在一次性 `claude -p "<prompt>"` 运行中恢复 | 该会话或运行不会跟踪该任务 | 附加到拥有该任务的会话，或以交互方式或使用 `--input-format stream-json` 恢复该会话 |
+
+如果 MCP 任务在 stdio 服务器上运行，请在退出前让它完成或在 `/tasks` 中停止它，除非服务器文档说明任务在服务器停止后会继续。stdio 服务器的进程会在 Claude Code 退出时停止。
 
 #### 调用成为 MCP 任务所需的条件
 
 关于云端，请参阅[云端会话和 claude.ai 聊天中的 MCP 任务](#mcp-tasks-in-the-cloud)。在其他地方，只有满足以下所有条件时，工具调用才能成为 MCP 任务，并且服务器仍会针对每次调用决定是否启动任务：
 
-* 服务器支持任务
-* 服务器是以[协议修订版 2026-07-28](#mcp-client-runtimes) 连接的 HTTP、stdio 或 claude.ai 连接器服务器。设置 [`MCP_SDK_GENERATION=v1` 或 `MCP_PROTOCOL_NEGOTIATION=legacy`](https://code.claude.com/docs/zh-CN/env-vars) 会排除这种情况
+* 服务器支持任务，并且是以[协议修订版 2026-07-28](#mcp-client-runtimes) 连接的 HTTP、stdio 或 claude.ai 连接器服务器
 * Anthropic 已为您的会话类型启用 MCP 任务：
   * 终端 CLI 会话、[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 会话和 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 运行在 v2.1.304 或更高版本上可以使用
   * 关于 VS Code 扩展和桌面应用中的本地会话，请参阅 [VS Code 和桌面应用中的 MCP 任务](#mcp-tasks-in-vs-code-and-desktop)
@@ -555,9 +556,7 @@ MCP task <server task id> (<server>/<tool>) completed.
   * `CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND` 不为 `1`
   * `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 不为 `0`
 
-其他任何调用都是普通工具调用，[长时间工具调用的自动后台化](#automatic-backgrounding-of-long-tool-calls)说明了其中哪些会转到后台。
-
-请保持 Agent SDK 或 stream-json 会话的输入处于打开状态，因为输入关闭后，运行[不会等待 MCP 任务](https://code.claude.com/docs/zh-CN/headless.md#mcp-work-when-a-non-interactive-run-ends)。一次性 `claude -p "<prompt>"` 运行不会获得 MCP 任务。
+要在 Agent SDK 或 stream-json 会话中获取任务的结果，请保持会话的输入处于打开状态，[直到任务结束](https://code.claude.com/docs/zh-CN/headless.md#mcp-work-when-a-non-interactive-run-ends)。
 
 #### VS Code 和桌面应用中的 MCP 任务
 
@@ -633,20 +632,18 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 #### MCP 任务的状态消息
 
-以下消息出现在任务的 `/tasks` 条目或其结束时的会话记录行中，表示 Claude Code 无法联系到服务器或任务。当其中某条消息显示在 `/tasks` 中时，作业可能仍在运行：Claude Code 不会干预它，并会继续检查。即使恢复联系，`300s` 消息和配置消息也会保留在条目上。
+这些消息出现在任务的 `/tasks` 条目或其最终会话记录行中，表示 Claude Code 无法联系到服务器或任务。当其中某条显示在 `/tasks` 中时，作业可能仍在运行，Claude Code 会继续检查。即使恢复联系后，`300s` 消息和配置相关消息仍会保留在条目上。
 
-| 消息 | 发生了什么 | 您可以做什么 |
-| - | - | - |
-| `reconnecting…` | 自恢复以来服务器尚未应答，或状态检查没有得到应答 | 如果该消息持续存在，请从 `/mcp` 重新连接 |
-| `needs a sign-in to <server>` | 服务器拒绝了状态检查 | 从 `/mcp` 登录 |
-| `status requests come back with errors; retrying…` | 服务器或其前面的代理以错误应答状态检查 | 在 Claude Code 重试期间等待 |
-| `server '<name>' did not reconnect within 300s` | 五分钟内没有任何检查得到应答，例如连接中断或服务器被禁用 | 从 `/mcp` 重新连接 |
-| `server '<name>' asked for a sign-in, and none was accepted within 300s` | 五分钟后服务器仍然要求登录 | 从 `/mcp` 登录 |
-| `status requests to server '<name>' came back with errors, and none succeeded in 300s` | 五分钟内均为错误应答 | 检查服务器自身的健康状况或日志 |
-| `server '<name>' is not configured in this session; the task may still be running on it` | 会话中没有该名称的服务器，例如它被移除、重命名或未包含在 `--mcp-config` 中，或者 claude.ai 连接器仍在加载 | 以相同名称恢复该服务器，然后再次恢复会话。对于正在加载的连接器，无需操作：一旦它出现，Claude Code 就会跟踪该任务 |
-| 以 `server '<name>' was reconfigured to a different transport since this task was created` 开头的消息 | 存在该名称的服务器，但其连接设置自任务启动以来已更改，例如其 URL、command、args、env、headers 或 timeout | 恢复之前的设置，然后再次恢复会话 |
-| `the server rejected this task's id; asking again…` | 服务器表示它不知道该任务 ID。Claude Code 会持续询问最多五分钟 | 等待：如果服务器再次识别该 ID，该消息会清除，否则会出现 `outcome unknown.` 行 |
-| 以 `outcome unknown.` 结尾的会话记录行，其中一种形式为 `expired on the server: outcome unknown.` | 服务器拒绝了该 ID 或以其他永久性错误拒绝，Claude Code 已停止跟踪该任务 | 再次调用可能会重复执行工作。在再次调用该工具之前，请从服务器查明已完成的工作，例如让 Claude 使用服务器的其他工具 |
+| 消息 | 您可以做什么 |
+| - | - |
+| `reconnecting…` | 如果它一直存在，请从 `/mcp` 重新连接 |
+| `server '<name>' did not reconnect within 300s` | 从 `/mcp` 重新连接 |
+| `needs a sign-in to <server>` 或 `server '<name>' asked for a sign-in, and none was accepted within 300s` | 从 `/mcp` 登录 |
+| `status requests come back with errors; retrying…` 或 `the server rejected this task's id; asking again…` | 在 Claude Code 重试期间等待 |
+| `status requests to server '<name>' came back with errors, and none succeeded in 300s` | 检查服务器的健康状况或日志 |
+| `server '<name>' is not configured in this session; the task may still be running on it` | 如果 claude.ai 连接器仍在加载，请等待它。否则，以相同名称恢复该服务器，然后再次恢复会话 |
+| 以 `server '<name>' was reconfigured to a different transport since this task was created` 开头的消息 | 恢复之前的连接设置，例如 URL、command、args、env、headers 或 timeout，然后再次恢复会话 |
+| 以 `outcome unknown.` 结尾的会话记录行 | Claude Code 已停止跟踪该任务，再次调用可能会重复该工作。在再次调用该工具之前，请从服务器了解已完成的内容，例如让 Claude 使用服务器的其他工具 |
 
 #### MCP 任务的时间限制
 
@@ -657,11 +654,11 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 要在交互式终端会话中让 Claude 等待任务的结果，请设置以下两个环境变量之一，例如在 [`settings.json`](https://code.claude.com/docs/zh-CN/settings) 的 `env` 块中设置：
 
 * **将 [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0`**：Claude 会等待每个 MCP 工具调用，直到调用结束
-* **将 [`CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`**：Claude 会等待任务的结果。当[自动转入后台](#automatic-backgrounding-of-long-tool-calls)处于开启状态时，默认在两分钟后将该调用移至后台，因此短任务会就地完成，而长任务不会阻塞您。被移至后台的调用是普通的后台调用，而不是 MCP 任务。它在退出会话后不会保留
+* **[`CLAUDE_CODE_DISABLE_MCP_TASK_BACKGROUND`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`**：Claude 会等待任务的结果。当[自动后台化](#automatic-backgrounding-of-long-tool-calls)开启时，调用默认在两分钟后转为后台任务。请留在会话中直到调用结束，因为当您退出或后台化会话时，会丢失其结果
 
 在 Claude 等待期间，按 `Esc` 或达到[挂钟时间限制或空闲超时](#time-limits-on-mcp-tasks)都会结束该调用，并且 Claude Code 会请求服务器取消该任务。
 
-如果您将 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` 设置为 `1` 或以 [bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)启动，仅凭这一点并不会让 Claude 等待 MCP 任务。以下示例将 `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` 设置为 `0`，因此 Claude 会等待每个 MCP 工具调用：
+以下示例让 Claude 等待每个 MCP 工具调用：
 
 ```json settings.json theme={null}
 {
@@ -1975,7 +1972,11 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 当 Claude 尝试在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下加载 MCP skill 时，分类器会取代[大多数确认提示](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)，并在不读取 skill 内容的情况下做出决定。在 Manual 或 `acceptEdits` 模式下，您会看到确认提示。在终端中，如果显示 **Allow this version**，选择它可跳过确认提示和分类器，直到该 skill 的文件发生更改为止。要撤销该批准，请在 `/permissions` 中删除对应的规则。
 
-如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)或 [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations) 选项，Claude 每次加载 skill 时都需要您的批准，包括在自动模式、计划模式和 `bypassPermissions` 模式下。在计划模式下，如果两者均未设置，即使是已允许的版本也会显示确认提示，但在[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) 的终端会话中，skill 可以在没有确认提示的情况下加载。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅[支持的环境](#where-mcp-skills-are-supported)。
+如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)或 [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations) 选项，Claude 每次加载 skill 时都需要您的批准，包括在自动模式、计划模式和 `bypassPermissions` 模式下。在计划模式下，如果两者均未设置，即使是已允许的版本也会显示确认提示，但在[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) 的终端会话中，skill 可以在没有确认提示的情况下加载。
+
+> [!NOTE]
+>
+> 在本地会话中，在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅[支持的环境](#where-mcp-skills-are-supported)。
 
 #### 为服务器的 skill 设置规则
 
@@ -2016,33 +2017,34 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 #### MCP skill 的支持范围
 
-您可以在 VS Code 扩展中、在 Desktop 应用中启动的本地会话中，以及在终端中（包括在 JetBrains IDE 中）使用 MCP skill。
+您可以在 VS Code 扩展中、在 Desktop 应用中启动的本地会话中，以及在终端中（包括在 JetBrains IDE 中）使用 MCP skill。您还可以在从 claude.ai/code 或 Desktop 应用、移动应用中启动的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中使用它们。
 
 您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本。除非您使用[云提供商](#mcp-skills-on-cloud-providers)，否则您需要直接连接到 Anthropic，并开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
 
-* **会话**：云端会话、`claude -p`、`claude remote-control` 服务器模式、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 以及 Agent SDK
-* **Desktop 应用中的服务器**：连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
+* **会话**：`claude -p`、`claude remote-control` 服务器模式、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 以及 Agent SDK
+* **云端会话**：通过 `claude --cloud` 或从 Slack 启动的云端会话、[定时任务](https://code.claude.com/docs/zh-CN/routines.md)、[claude.ai 项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程以及[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)
+* **Desktop 应用中的服务器**：云端会话之外的 claude.ai 连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
 * **连接**：自定义的 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 以及 `ANTHROPIC_AUTH_TOKEN`。在云提供商上，请改为参阅[端点要求](#mcp-skills-on-cloud-providers)。
 * **合规设置**：启用了 [HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)等设置的组织。对于连接器，这还包括[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)。在云提供商上，则改为[由您的管理员决定](#mcp-skills-on-cloud-providers)。
 
 使用 API 密钥、Console 登录或长期令牌时，如果您的组织使用客户管理的加密密钥或已关闭产品反馈，MCP skill 也会处于关闭状态。
 
-要从手机或浏览器使用 MCP skill，请通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到交互式终端会话，然后让 Claude 使用该 skill。在 Claude Code v2.1.332 或更高版本中，您也可以发送该 skill 的命令。您发送的命令与 Claude 加载的 skill 需要相同的[批准](#approvals-for-mcp-skills)。
+要从手机或浏览器使用交互式终端会话的 MCP skill，请通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到该会话，然后让 Claude 使用 skill。在 Claude Code v2.1.332 或更高版本中，您也可以发送该 skill 的命令。您发送的命令与 Claude 加载的 skill 需要相同的[批准](#approvals-for-mcp-skills)。
 
 ### MCP skill 的限制
 
 每个服务器最多显示 100 个 skill。[经过扫描的 skill](#safety-of-mcp-skills) 有以下限制：
 
-* **大小**：每个文本文件 100 KB，每个 skill 400 KB
-* **扫描和上述大小限制会跳过的文件**：PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 以及常见的依赖锁定文件
-* **不支持的文件**：包含归档文件、其他二进制文件（如 WebP 或 OTF）或者在 `dist/` 等文件夹中包含文本的 skill 不会加载
+* **大小**：每个 skill 最多 16 MiB 和 512 个文件
+* **扫描可以跳过的文件**：PNG、JPEG、GIF、BMP、ICO、SVG、PDF、WOFF、WOFF2、TTF、EOT、MP3、MP4、WAV、AVI、MOV 以及常见的依赖锁定文件
+* **不支持的文件**：包含 `.zip` 归档文件或 `.DS_Store` 等系统文件的 skill 不会加载。如果 skill 包含编译后的代码、压缩过的（minified）代码或扫描无法打开的归档文件，则可能无法通过扫描。
 
 ### 为组织开启 MCP skill
 
 要为使用 `/login` 登录的 Team 或 Enterprise 成员开启 MCP skill：
 
 * **连接器**：由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中开启 **Skills over MCP** 设置。您组织的 [**Plugins and skills** 设置](https://claude.ai/admin-settings/skills?tab=policy)也必须处于开启状态。
-* **其他服务器（包括插件服务器）**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于您使用的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`
+* **其他服务器（包括插件服务器）**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于您使用的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`。对于云端会话，请在服务器托管设置中进行设置，但需先查看[它们如何影响您的设备设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#settings-precedence)
 
 > [!WARNING]
 >
@@ -2097,8 +2099,8 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 | `/status` 中的 **Features** 行列出了某个变量，例如 `DISABLE_TELEMETRY` | 取消设置该变量以开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，然后重启 Claude Code |
 | `Unknown command`，或 Claude 将命令视为文本 | 重新发送。 |
 | 确认提示中出现 `Claude Code could not read whether your organization limits this connector` | 重启 Claude Code |
-| `scan of this skill has no result yet` | 一分钟后重试，然后告知服务器所有者。某些[不支持的文件](#limitations-of-mcp-skills)不会得到结果。 |
-| `scan cannot take it` 或 `scan stopped this version` | 告知服务器所有者 |
+| `scan of this skill has no result yet` | 一分钟后重试，15 分钟后再重试一次。如果仍然看到该消息，请让连接器的提供方检查原因，例如[不支持的 `.zip` 归档文件](#limitations-of-mcp-skills)。 |
+| `scan stopped this version` | 告知连接器的提供方 |
 | 连接器或服务器显示工具但不显示 skill | 询问其提供方是否向 Claude Code 提供 skill。在测试期间，Anthropic 会为部分连接器关闭 skill。 |
 | 已连接服务器的 `/mcp` 页面上没有 **Protocol** 行 | 确认该服务器通过 HTTP 或 stdio 支持 [MCP 修订版](#mcp-client-runtimes) 2026-07-28 或更高版本。如果 stdio 服务器启动时间超过 3 秒，请将其命令从 `npx` 更改为已安装的程序，然后选择 **Reconnect**。 |
 | 在 v2.1.331 上，已连接服务器的 `/mcp` 页面上有 **Protocol** 行，但没有 **View skills** 选项 | 更新到 Claude Code v2.1.332 或更高版本。某些服务器不会向更早的版本列出 skill。 |

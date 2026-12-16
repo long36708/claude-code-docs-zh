@@ -535,7 +535,7 @@ claude self-hosted-runner orchestrator \
 
 当已发送的轮询和每个 hook 都完成后，编排器即退出。当 `--shutdown-drain-sec` 的秒数用尽时，仍在运行的 hook 会收到 `SIGTERM`，编排器随即退出。第二个 `SIGTERM` 或任何 `SIGINT` 会产生相同效果，且不再等待。包含 `[runner:orchestrator] stop summary:` 的日志行会按每个 hook 和生成请求的结束方式进行计数。
 
-如果不使用 `--shutdown-drain-sec`，编排器会在收到 `SIGTERM` 或 `SIGINT` 时立即停止。每个正在运行的 hook 都会收到 `SIGTERM`，且不会通知 Anthropic。这样，运行器从未启动的会话可能会一直停留在队列中，直到 Anthropic [重新请求它](#the-spawn-runner-hook)，这会在 `--expected-spawn-seconds`（默认 120 秒）过后发生。
+如果您向未使用 `--shutdown-drain-sec` 的编排器发送 `SIGTERM` 或 `SIGINT`，每个正在运行的 hook 都会立即收到 `SIGTERM`，且 Anthropic 不会获知该 hook 已被停止。这样，运行器未能启动的会话可能会一直停留在队列中，直到 Anthropic [重新请求它](#the-spawn-runner-hook)，这会在 `--expected-spawn-seconds`（默认 120 秒）过后发生。
 
 > [!NOTE]
 >
@@ -708,7 +708,7 @@ Anthropic 的控制平面会将其自己的 MCP 服务器（名为 Claude Code R
 
 指定整个服务器的规则也会覆盖该服务器以后新增的工具。要关闭某一个工具并保留其余工具，请在每条规则后追加两个下划线和工具名称，例如 `mcp__Claude_Code_Remote__add_repo`。如果要完全阻止该服务器连接，而不仅是移除其工具，请改为将这三个名称（不带 `mcp__` 前缀）作为 `serverName` 条目添加到 [`deniedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp#policy-based-control-with-allowlists-and-denylists) 下。
 
-将这些规则放在[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中，无需更改运行器即可作用于会话；也可以放在运行器上的 `~/.claude/settings.json` 中。在[将模型请求发送到 Bedrock 或 Agent Platform](#send-model-requests-to-bedrock-or-agent-platform) 的运行器上，请使用该文件，因为服务器托管设置不会作用于这些会话。[权限和工具批准](#permissions-and-tool-approval)说明了运行器上的设置如何作用于会话。
+将这些规则放在[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中，无需更改运行器即可作用于会话；也可以放在运行器上的 `~/.claude/settings.json` 中。在[将模型请求发送到 Bedrock 或 Agent Platform](#send-model-requests-to-bedrock-or-agent-platform) 或提供 Claude Tag 频道会话的运行器上，请使用该文件，因为服务器托管设置不会作用于这些会话。[权限和工具批准](#permissions-and-tool-approval)说明了运行器上的设置如何作用于会话。
 
 要确认规则已生效，请在该环境上启动一个会话，并让 Claude 列出其 MCP 工具。Claude Code 会从 Claude 的上下文中移除被拒绝的工具，因此被拒绝的工具不会出现在其回答中。
 
@@ -906,6 +906,14 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --permission-mode auto
 除 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话外，自托管环境中的会话默认关闭[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)。对于需要跨会话保留的指令，请使用运行器镜像或仓库中的 `CLAUDE.md`。
 
 运行器对主机 `~/.claude/` 的快照不包含 `projects/` 目录。自动记忆的默认存储位置就在该目录下。如果您将记忆文件放在那里，运行器不会将它们填充到会话中，它们也不会启用自动记忆。
+
+#### 从 Kubernetes ConfigMap 或 Secret 填充初始内容
+
+要在 Linux 上从 Kubernetes ConfigMap 或 Secret 为会话填充初始内容，请将其以只读方式挂载到运行器的[主机配置目录](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#environment-variable-only-settings)（默认为 `~/.claude`）。您也可以将其挂载到该目录中的某个 Claude Code 文件夹（例如 `hooks/` 或 `skills/`）或其下级路径。需要 Claude Code v2.1.339 或更高版本。对于 hook 脚本，请在卷上设置 `defaultMode: 0755`。请勿将凭据放入该卷，因为会话可以读取其中的文件。
+
+> [!WARNING]
+>
+> 在更新到 v2.1.339 或更高版本之前，请检查您挂载在主机配置目录或其下级路径的所有 ConfigMap 或 Secret。更新后，会话会使用其中的设置、规则、hook 和 `env`。如果您的包装脚本或某个 hook 将卷中的文件复制或链接到会话的 `CLAUDE_CONFIG_DIR` 中，请让它仅添加其中缺少的文件。
 
 ### 在获取服务器托管设置失败时阻止会话启动
 

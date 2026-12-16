@@ -303,7 +303,7 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 * 按 **Space** 启用或禁用所选插件，按 **f** 将其收藏。
 * 按 **Enter** 打开插件的详细信息。
 
-插件的详细信息菜单提供 **Disable plugin** 或 **Enable plugin**、**Update now** 和 **Uninstall**。采用设置的插件还会显示两个更多项目，一个插件可以同时显示两者：
+插件的详细信息菜单提供 **Disable plugin** 或 **Enable plugin**、**Update now** 和 **Uninstall**。接受设置的插件还会显示两个更多项目，一个插件可以同时显示两者：
 
 * **Configure options**：当插件的清单声明您可以更改的 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration)时显示。打开这些选项的对话框
 * **Configure**：当市场插件包含[捆绑的 MCP 服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)时显示。设置该服务器自身的 `user_config` 设置

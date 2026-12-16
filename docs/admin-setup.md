@@ -65,7 +65,7 @@ Claude Code 在启动时获取 server-managed 设置，并在会话期间每小�
 
 如果您的组织混合使用提供商，请为 claude.ai 用户配置 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 加上 [基于文件或 plist/注册表的备用方案](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)，以便其他用户仍然接收托管策略。
 
-plist 和 HKLM 注册表位置适用于任何提供商，并且由于需要管理员权限才能写入，因此可以抵抗篡改。Windows 用户注册表中的 HKCU 可以在没有提升权限的情况下写入，因此将其视为便利默认值而不是执行通道。
+plist 和 HKLM 注册表位置适用于任何提供商，并且由于需要管理员权限才能写入，因此可以抵抗篡改。Windows 用户注册表中的 HKCU 可以在没有提升权限的情况下写入，因此将其视为便利默认值而不是强制执行通道。
 
 默认情况下，WSL 仅读取 `/etc/claude-code` 处的 Linux 文件路径。要将您的 Windows 注册表和 `C:\Program Files\ClaudeCode` 策略扩展到同一台机器上的 WSL，请在这些仅限管理员的 Windows 来源之一中设置 [`wslInheritsWindowsSettings: true`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings)。
 
