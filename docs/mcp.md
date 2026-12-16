@@ -110,9 +110,6 @@ claude mcp add --transport http secure-api https://api.example.com/mcp \
 # 基本语法
 claude mcp add --transport sse <name> <url>
 
-# 实际示例：连接到 Asana
-claude mcp add --transport sse asana https://mcp.asana.com/sse
-
 # 使用身份验证标头的示例
 claude mcp add --transport sse private-api https://api.company.com/sse \
   --header "X-API-Key: your-key-here"
@@ -122,7 +119,7 @@ claude mcp add --transport sse private-api https://api.company.com/sse \
 
 Stdio 服务器作为本地进程在您的计算机上运行。它们非常适合需要直接访问系统的工具或自定义脚本。
 
-Claude Code 会在所启动服务器的环境中设置 `CLAUDE_PROJECT_DIR`，其值与 [hook 接收到的](https://code.claude.com/docs/zh-CN/hooks.md#reference-scripts-by-path)该变量的目录相同。要在不依赖工作目录的情况下解析路径，请在服务器进程内部读取它，例如在 Node 中使用 `process.env.CLAUDE_PROJECT_DIR`，在 Python 中使用 `os.environ["CLAUDE_PROJECT_DIR"]`。
+Claude Code 会在所启动服务器的环境中设置 [`CLAUDE_PROJECT_DIR`](https://code.claude.com/docs/zh-CN/hooks#reference-scripts-by-path)。要在不依赖工作目录的情况下解析路径，请在服务器进程内部读取它，例如在 Node 中使用 `process.env.CLAUDE_PROJECT_DIR`，在 Python 中使用 `os.environ["CLAUDE_PROJECT_DIR"]`。
 
 此变量设置在服务器的环境中，而不是 Claude Code 自身的环境中，因此在项目作用域的 `.mcp.json` 条目，或 `~/.claude.json` 中本地或用户作用域服务器条目的 `command` 或 `args` 中通过 `${VAR}` 展开引用它时，需要提供默认值，例如 `${CLAUDE_PROJECT_DIR:-.}`。插件提供的 MCP 配置会直接替换 `${CLAUDE_PROJECT_DIR}`，不需要默认值。
 
@@ -279,7 +276,11 @@ Claude Code 还会应用来自未跟踪的 `.claude/settings.local.json` 的批�
 
 #### 服务器状态详情
 
-在 `/mcp`（包括其中某个服务器的菜单）以及 [`/plugin`](https://code.claude.com/docs/zh-CN/plugins/install) 管理器中，您之前使用过的远程 HTTP 或 SSE 服务器可能会显示 `cached` 状态，例如 `cached 2h ago · connects on first use · 5 tools`。Claude Code 从先前会话中保存的发现缓存加载了该服务器的工具列表，而不是在启动时连接，并且会在 Claude 首次调用该服务器的某个工具时连接该服务器。这些工具从您的第一条消息起即可使用，因此您无需执行任何操作。发现缓存及其 `cached` 状态需要 Claude Code v2.1.221 或更高版本。
+在 `/mcp`（包括其中某个服务器的菜单）以及 [`/plugin`](https://code.claude.com/docs/zh-CN/plugins/install) 管理器中，您之前使用过的远程 HTTP 或 SSE 服务器可能会显示 `cached` 状态，例如 `cached 2h ago · connects on first use · 5 tools`。Claude Code 从先前会话中保存的发现缓存加载了该服务器的工具列表。这些工具从您的第一条消息起即可使用。
+
+> [!NOTE]
+>
+> 发现缓存及其 `cached` 状态需要 Claude Code v2.1.221 或更高版本。
 
 除非逐步推出已为您的账户启用了发现缓存，否则它默认处于关闭状态。设置 [`MCP_DISCOVERY_CACHE=1`](https://code.claude.com/docs/zh-CN/env-vars) 可将其打开，设置为 `0` 则即使逐步推出已启用它也保持关闭。在 v2.1.238 之前，该缓存默认处于打开状态。
 
@@ -452,7 +453,7 @@ Claude Code 默认会向 stdio 服务器请求该修订版。要让 stdio 频道
 > 提示：
 >
 > * 使用 `-s` 或 `--scope` 标志指定配置的存储位置：
->   * `local`（默认）：仅在当前项目中对您可用
+>   * `local`（默认）：在当前项目中仅对您本人可用
 >   * `project`：通过 `.mcp.json` 文件与项目中的所有人共享
 >   * `user`：在所有项目中对您可用
 > * 使用 `-e` 或 `--env` 标志设置环境变量（例如 `-e KEY=value`）
@@ -839,10 +840,10 @@ Claude Code 接受省略 `createdAt`、`lastUpdatedAt` 或 `ttlMs`，或将 `pol
 **插件 MCP 功能**：
 
 * **自动生命周期**：服务器在以下时间点连接和断开：
-  * 在会话启动时，Claude Code 会自动连接已启用插件的服务器。在 `/mcp` 中，您以前使用过的远程（HTTP 或 SSE）插件服务器可能会显示 [`cached` 状态](#server-status-detail)；Claude Code 会在 Claude 首次调用其某个工具时连接它。当 stdio 插件服务器的连接在不到 15 分钟前失败时，Claude Code 会[跳过该连接](https://code.claude.com/docs/zh-CN/errors.md#skipping-connection-recent-failure-cached)
+  * 在会话启动时，Claude Code 会自动连接已启用插件的服务器。在 `/mcp` 中，您以前使用过的远程（HTTP 或 SSE）插件服务器可能会改为显示 [`cached` 状态](#server-status-detail)。当 stdio 插件服务器的连接在不到 15 分钟前失败时，Claude Code 会[跳过该连接](https://code.claude.com/docs/zh-CN/errors.md#skipping-connection-recent-failure-cached)
   * 如果您在会话期间启用或禁用插件，Claude Code 会在更改生效时连接或断开其 MCP 服务器。[无需重启即可应用插件更改](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)介绍了生效时机。在没有交互式终端的会话中，`/reload-plugins` 不会连接或断开插件 MCP 服务器；这些更改会在您的下一个会话中生效
   * 当您重新加载时，Claude Code 会保留配置未更改的插件服务器的活动连接；当您从 Agent SDK [替换会话的 MCP 服务器列表](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#mcpsetserversresult)而未指定它们时，也会这样做
-  * 在 v2.1.246 或更高版本上，当您[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)时，Claude Code 会连接新目录的设置所启用插件的服务器，并断开不再启用的插件的服务器，因此移动后无需运行 `/reload-plugins`
+  * 在 v2.1.246 或更高版本上，当您[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)时，Claude Code 会连接新目录的设置所启用插件的服务器。它会跳过[需要安装的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)，并断开不再启用的插件的服务器。
   * 在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，对尚未连接的插件服务器的 MCP 调用（例如在空闲会话刚唤醒时）会按需启动该服务器并等待其连接
 * **路径占位符**：`${CLAUDE_PLUGIN_ROOT}` 解析为插件的安装目录，`${CLAUDE_PLUGIN_DATA}` 解析为其[持久状态](https://code.claude.com/docs/zh-CN/plugins/components.md#path-variables-and-persistent-data)目录，`${CLAUDE_PROJECT_DIR}` 解析为稳定的项目根目录。替换适用于：
   * `stdio` 服务器：`command`、`args`、`env`
@@ -1851,11 +1852,10 @@ claude
 
 ### API 拒绝其输入 schema 的工具
 
-如果调试日志中的某一行包含 `the API refused this tool's input schema`，则该行指明了一个在请求中被 API 拒绝其 schema 的工具。Claude Code 会重新发送该请求，并将该工具声明为不带参数。
+如果调试日志中的某一行包含 `the API refused this tool's input schema`，则该行指明了一个在请求中被 API 拒绝其 schema 的工具。Claude Code 会使用该工具的简化 schema 重新发送该请求，因此 Claude 仍然可以调用该工具。
 
 * **如果会话因按位置指明某个工具的 400 错误而失败**：请按照[工具输入 schema 无效](https://code.claude.com/docs/zh-CN/errors.md#tool-input-schema-is-invalid)中的步骤操作
-* **如果您使用该服务器**：无需执行任何操作。Claude 仍然可以调用该工具，但看不到其参数
-* **如果您维护该服务器**：在服务器上修复该工具的输入 schema。该日志行以 `The API said:` 以及 API 拒绝该 schema 的原因结尾。请验证服务器收到的参数，因为 Claude 在调用该工具时看不到其参数
+* **如果您维护该服务器**：在服务器上修复该工具的输入 schema。该日志行以 `The API said:` 以及 API 拒绝该 schema 的原因结尾。请验证服务器收到的参数，因为 Claude 的调用可能与您的 schema 不匹配
 
 在 v2.1.300 之前，每个包含被拒绝 schema 的轮次都会因[按位置指明该工具的 400 错误](https://code.claude.com/docs/zh-CN/errors.md#tool-input-schema-is-invalid)而失败。
 

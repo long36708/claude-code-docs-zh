@@ -10,25 +10,25 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# AWS 上的 Claude Platform 中的 Claude Code
+# Claude Platform on AWS 上的 Claude Code
 
 > 配置 Claude Code 以使用 Anthropic 运营的 Claude API，支持 AWS 身份验证、IAM 访问控制和 AWS Marketplace 计费。
 
-AWS 上的 Claude Platform 是 Anthropic 运营的 Claude API，支持 AWS 身份验证、IAM 访问控制和 AWS Marketplace 计费。请求直接到达 Anthropic 的 API，因此您可以使用与 [Claude API](https://platform.claude.com/docs) 相同的模型和 API 功能，并遵循相同的发布计划。您可以使用 AWS 凭据或工作区 API 密钥进行身份验证。
+Claude Platform on AWS 是 Anthropic 运营的 Claude API，支持 AWS 身份验证、IAM 访问控制和 AWS Marketplace 计费。请求直接到达 Anthropic 的 API，因此您可以使用与 [Claude API](https://platform.claude.com/docs) 相同的模型和 API 功能，并遵循相同的发布计划。您可以使用 AWS 凭据或工作区 API 密钥进行身份验证。
 
-使用本指南将 Claude Code 指向您已通过 AWS 上的 Claude Platform 配置的工作区。有关在此之前的 AWS 订阅和工作区设置，请参阅 [AWS 上的 Claude Platform 文档](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)。
+使用本指南将 Claude Code 指向您已通过 Claude Platform on AWS 配置的工作区。有关在此之前的 AWS 订阅和工作区设置，请参阅 [Claude Platform on AWS 文档](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)。
 
 > [!NOTE]
 >
 > 通过 AWS Marketplace 订阅会配置一个与您的 AWS 账户关联的新 Anthropic 组织。此组织与您已有的任何 Anthropic 组织分开，凭证不会在它们之间转移。使用来自 AWS 关联组织的工作区 ID 和 API 密钥，而不是来自预先存在的 Claude Console 账户的凭证。
 
-部分 Claude Code 功能在 AWS 上的 Claude Platform 中不可用或工作方式有所不同。请参阅[功能可用性矩阵](https://code.claude.com/docs/zh-CN/feature-availability.md#summary-by-provider)以及[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
+部分 Claude Code 功能在 Claude Platform on AWS 中不可用或工作方式有所不同。请参阅[功能可用性矩阵](https://code.claude.com/docs/zh-CN/feature-availability.md#summary-by-provider)以及[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
 
 ## 前置条件
 
 在配置 Claude Code 之前，您需要：
 
-* 通过 AWS Marketplace 的活跃 AWS 上的 Claude Platform 订阅
+* 通过 AWS Marketplace 的活跃 Claude Platform on AWS 订阅
 * 您的 AWS 关联 Anthropic 组织中的工作区及其工作区 ID
 * 具有调用 Anthropic 服务权限的 IAM 主体，或限定于工作区的 API 密钥
 * 您环境中的 AWS 凭证、`~/.aws/credentials` 中的凭证，或来自附加 IAM 角色的凭证（如果您想要 SigV4 身份验证）。AWS CLI 仅在 SSO 登录流程中是必需的。
@@ -37,7 +37,7 @@ AWS 上的 Claude Platform 是 Anthropic 运营的 Claude API，支持 AWS 身�
 
 ### 1. 配置 AWS 凭证
 
-Claude Code 支持两种 AWS 上的 Claude Platform 身份验证方法。请根据您的团队管理访问的方式选择合适的方法：
+Claude Code 支持两种 Claude Platform on AWS 身份验证方法。请根据您的团队管理访问的方式选择合适的方法：
 
 * [使用 SigV4 的 AWS 凭据](#use-aws-credentials-with-sigv4)：以 IAM 主体身份进行身份验证，凭据来自标准 AWS 凭据链
 * [工作区 API 密钥](#use-a-workspace-api-key)：使用您在 AWS Console 中生成的长期有效密钥进行身份验证
@@ -85,7 +85,7 @@ export ANTHROPIC_AWS_API_KEY=your-workspace-api-key
 
 ### 2. 配置 Claude Code
 
-设置环境变量，将 Claude Code 路由通过 AWS 上的 Claude Platform，而不是默认的 Anthropic API。
+设置环境变量，将 Claude Code 路由通过 Claude Platform on AWS，而不是默认的 Anthropic API。
 
 ```bash theme={null}
 export CLAUDE_CODE_USE_ANTHROPIC_AWS=1
@@ -93,17 +93,17 @@ export ANTHROPIC_AWS_WORKSPACE_ID=wrkspc_01ABCDEFGHIJKLMN
 export AWS_REGION=us-east-1
 ```
 
-`ANTHROPIC_AWS_WORKSPACE_ID` 是必需的。Claude Code 在每个请求中将其作为 `anthropic-workspace-id` 标头发送。将示例 `wrkspc_01ABCDEFGHIJKLMN` 值替换为您从 AWS 上的 Claude Platform 设置中获得的工作区 ID。
+`ANTHROPIC_AWS_WORKSPACE_ID` 是必需的。Claude Code 在每个请求中将其作为 `anthropic-workspace-id` 标头发送。将示例 `wrkspc_01ABCDEFGHIJKLMN` 值替换为您从 Claude Platform on AWS 设置中获得的工作区 ID。
 
 Claude Code 从 AWS 区域计算基础 URL 为 `https://aws-external-anthropic.{region}.api.aws`，它使用[与 Amazon Bedrock 相同的优先级](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#3-configure-claude-code)进行解析。要直接覆盖 URL，请设置 `ANTHROPIC_AWS_BASE_URL`。
 
-即使您的环境中存在 AWS 凭证，AWS 上的 Claude Platform 也需要显式启用。Amazon Bedrock 和 Microsoft Foundry 在提供程序路由中优先，因此如果设置了 `CLAUDE_CODE_USE_BEDROCK` 和 `CLAUDE_CODE_USE_FOUNDRY`，请取消设置它们。
+即使您的环境中存在 AWS 凭证，Claude Platform on AWS 也需要显式启用。Amazon Bedrock 和 Microsoft Foundry 在提供程序路由中优先，因此如果设置了 `CLAUDE_CODE_USE_BEDROCK` 和 `CLAUDE_CODE_USE_FOUNDRY`，请取消设置它们。
 
 ### 3. 固定模型版本
 
-AWS 上的 Claude Platform 使用与直接 Claude API 相同的模型 ID。
+Claude Platform on AWS 使用与直接 Claude API 相同的模型 ID。
 
-默认别名 `fable`、`opus`、`sonnet` 和 `haiku` 解析为 Claude Code 为 AWS 上的 Claude Platform 内置的默认值，这些值可能滞后于最新版本。如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，`opus` 别名解析为 Opus 5.5。在 v2.1.280 之前，它从 v2.1.219 开始解析为 Opus 5。
+默认别名 `fable`、`opus`、`sonnet` 和 `haiku` 解析为 Claude Code 为 Claude Platform on AWS 内置的默认值，这些值可能滞后于最新版本。如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，`opus` 别名解析为 Opus 5.5。在 v2.1.280 之前，它从 v2.1.219 开始解析为 Opus 5。
 
 如果您将 Claude Code 部署到团队，请显式固定模型 ID，以便新版本不会一次性移动所有人：
 
@@ -132,7 +132,7 @@ claude
 
 ## 使用 Agent SDK
 
-[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 读取与 CLI 相同的环境变量，因此任何生成 Claude Code 子进程的程序都可以通过在调用前导出 `CLAUDE_CODE_USE_ANTHROPIC_AWS`、`ANTHROPIC_AWS_WORKSPACE_ID` 和 `ANTHROPIC_AWS_API_KEY` 或 AWS 凭证来针对 AWS 上的 Claude Platform。
+[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 读取与 CLI 相同的环境变量，因此任何生成 Claude Code 子进程的程序都可以通过在调用前导出 `CLAUDE_CODE_USE_ANTHROPIC_AWS`、`ANTHROPIC_AWS_WORKSPACE_ID` 和 `ANTHROPIC_AWS_API_KEY` 或 AWS 凭证来针对 Claude Platform on AWS。
 
 ```typescript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -150,7 +150,7 @@ for await (const msg of query({ prompt: "What's in this repo?" })) {
 
 ## 通过企业代理路由
 
-要通过代理或 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway) 路由流量，请将 `ANTHROPIC_AWS_BASE_URL` 设置为代理的地址。Claude Code 将请求发送到该 URL，并使用相同的工作区和身份验证标头，因此任何转发它们不变的网关都可以工作。
+要通过代理或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)路由流量，请将 `ANTHROPIC_AWS_BASE_URL` 设置为代理的地址。Claude Code 将请求发送到该 URL，并使用相同的工作区和身份验证标头，因此任何转发它们不变的网关都可以工作。
 
 ```bash theme={null}
 export CLAUDE_CODE_USE_ANTHROPIC_AWS=1
@@ -169,13 +169,13 @@ export ANTHROPIC_AWS_BASE_URL=https://anthropic-proxy.example.com
 
 ## 故障排除
 
-运行 `/status` 以查看已解析的提供程序以及任何显式配置的工作区 ID、区域、基础 URL 覆盖和身份验证跳过设置。这是确认 Claude Code 是否针对 AWS 上的 Claude Platform 的最快方法。
+运行 `/status` 以查看已解析的提供程序以及任何显式配置的工作区 ID、区域、基础 URL 覆盖和身份验证跳过设置。这是确认 Claude Code 是否针对 Claude Platform on AWS 的最快方法。
 
 ### `403 Forbidden` 或 `AccessDenied` 在每个请求上
 
-Claude Code 解析的 IAM 主体可能缺少在您的工作区中调用 Anthropic 服务的权限。检查附加到您的 AWS 配置文件或启动 Claude Code 的运行程序的角色，并验证它具有 [IAM action reference](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions) 中记录的 `aws-external-anthropic` 操作。
+Claude Code 解析的 IAM 主体可能缺少在您的工作区中调用 Anthropic 服务的权限。检查附加到您的 AWS 配置文件或启动 Claude Code 的运行程序的角色。验证它具有 [IAM action reference](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions) 中记录的 `aws-external-anthropic` 操作，以及 API 调用同样需要的 [AWS STS 操作](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)。
 
-如果您设置了 `ANTHROPIC_AWS_API_KEY`，该密钥优先于 SigV4，过期的密钥会产生相同的错误。在 AWS Console 中的 **Claude Platform on AWS → API keys** 下重新生成密钥，或取消设置变量以回退到您的 AWS 凭证。
+如果您设置了 `ANTHROPIC_AWS_API_KEY`，该密钥优先于 SigV4，并且使用该密钥的主体还需要具有 [`aws-external-anthropic:CallWithBearerToken` 操作](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)。如果密钥已过期，请在 AWS Console 中的 **Claude Platform on AWS → API keys** 下重新生成密钥。要回退到您的 AWS 凭据，请取消设置该变量。
 
 ### 请求失败，出现缺少工作区错误
 
@@ -183,11 +183,11 @@ Claude Code 解析的 IAM 主体可能缺少在您的工作区中调用 Anthropi
 
 ### 请求仍然转到 `api.anthropic.com`
 
-`CLAUDE_CODE_USE_ANTHROPIC_AWS` 可能未设置或设置为不解析为真值的值。将其设置为 `1` 并运行 `/status` 以确认已解析的提供程序。如果还设置了 `CLAUDE_CODE_USE_BEDROCK` 或 `CLAUDE_CODE_USE_FOUNDRY`，这些会优先于 AWS 上的 Claude Platform。
+`CLAUDE_CODE_USE_ANTHROPIC_AWS` 可能未设置或设置为不解析为真值的值。将其设置为 `1` 并运行 `/status` 以确认已解析的提供程序。如果还设置了 `CLAUDE_CODE_USE_BEDROCK` 或 `CLAUDE_CODE_USE_FOUNDRY`，这些会优先于 Claude Platform on AWS。
 
 ## 其他资源
 
-配置 Claude Code 之前的 AWS 上的 Claude Platform 订阅、工作区和 IAM 设置在平台文档中介绍：
+配置 Claude Code 之前的 Claude Platform on AWS 订阅、工作区和 IAM 设置在平台文档中介绍：
 
 * [Claude Platform on AWS overview](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)：订阅、工作区设置和产品参考
 * [IAM action reference](https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions)：权限和托管策略

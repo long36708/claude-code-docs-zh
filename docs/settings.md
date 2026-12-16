@@ -24,7 +24,7 @@ Claude Code 从 JSON 设置文件（如 `~/.claude/settings.json`）读取设置
 
 > [!NOTE]
 >
-> 本页涵盖在您的机器上运行的 Claude Code：终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展，以及[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)，它们都读取相同的设置文件。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在不同的机器上运行并仅读取其中一些；请参阅[云会话中的设置](#settings-in-cloud-sessions)。
+> 本页涵盖在您的机器上运行的 Claude Code：终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展，以及[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)，它们都读取相同的设置文件。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在不同的机器上运行并仅读取其中一些；请参阅[云端会话中的设置](#settings-in-cloud-sessions)。
 
 ## 设置文件及其影响范围
 
@@ -208,7 +208,7 @@ Claude Code 会在交互式会话启动时报告损坏的 JSON 和某些无效�
 
 * **设置错误**：用户、项目或本地文件有无效的 JSON 或架构拒绝的值。在交互式会话启动时，Claude Code 显示一个对话框，让您在 Claude 的帮助下修复文件、退出，或在不加载这些损坏设置的情况下继续。
 * **设置警告**：仅单个条目失败，如格式错误的权限规则或未知的 hook 事件名称。Claude Code 跳过这些值并保持文件的其余部分生效。
-* **托管设置**：Claude Code 继续强制执行文件的其余部分。[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)说明它删除什么以及哪些键回退到更严格的值，直到您修复它们。对于不是有效 JSON 的托管设置文档，请参阅[托管设置文档无法解析](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。
+* **托管设置**：Claude Code 继续强制执行文件的其余部分。[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)说明它删除什么以及哪些键回退到更严格的值，直到您修复它们。对于不是有效 JSON 的托管设置文档，请参阅 [Managed settings document could not be parsed](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。
 * **配置错误**：[`~/.claude.json`](https://code.claude.com/docs/zh-CN/claude-directory#ce-claude-json) 无法解析。`claude -p` 运行会退出。请参阅 [Configuration error in \~/.claude.json](https://code.claude.com/docs/zh-CN/errors.md#configuration-error-in-claude-json) 以恢复较早的副本。Claude Code 将损坏的文件复制到 `~/.claude/backups/.claude.json.corrupted.<timestamp>`，并在交互式会话中询问是退出并修复它，还是重置为默认配置。当文件为空且没有可恢复的备份时，Claude Code 以默认设置启动。
 
 在您继续后，运行 `/status` 以查看受影响的文件，`claude doctor` 以查看每个错误的详情。
@@ -348,7 +348,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 在自身内部运行 Claude Code 并设置了 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的应用也是一种例外情况。Claude Code 会采用该应用的模型配置，而不是所有托管来源中的 `model`、`fallbackModel`、`modelPicker` 和 `modelOverrides` 键，也不是托管 `env` 块中的模型选择变量（例如 `ANTHROPIC_MODEL` 和 `ANTHROPIC_DEFAULT_*_MODEL` 系列）。除非该应用提供了自己的允许列表，否则 Claude Code 会继续执行托管的 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 允许列表。
 
-## 云会话中的设置
+## 云端会话中的设置
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，基于您的仓库的全新克隆。这会改变哪些设置能够作用于它：
 

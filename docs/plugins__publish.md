@@ -80,7 +80,7 @@ agent:
 * **对于一个会话**：他们从他们的 shell 启动 Claude Code，使用 `claude --plugin-dir ./deploy-helper`，其中路径是克隆、解压的文件夹或 `.zip` 本身。请参阅[为一个会话加载插件的标志](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#flags-that-load-a-plugin-for-one-session)。
 * **对于每个会话**：他们将插件目录（带有其 `.claude-plugin/plugin.json`）移到 `~/.claude/skills/` 下。此后 Claude Code 会在启动时加载它，除非他们的管理员已[阻止 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)。
 
-将 `.claude-plugin/marketplace.json` 添加到同一存储库是让人们按名称安装和使用命令更新的方式；请参阅[通过您自己的市场发布](#publish-through-your-own-marketplace)。
+要让人们按名称安装并使用命令更新，请[通过您自己的市场发布](#publish-through-your-own-marketplace)。
 
 ### 随您自己的工具一起发布插件
 

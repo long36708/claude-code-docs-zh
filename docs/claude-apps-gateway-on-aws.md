@@ -163,7 +163,7 @@ aws iam put-role-policy --role-name claude-gateway-execution \
 
 该策略为每个机密指定一个 ARN，而不是裸 `gateway-*` 通配符，在共享账户中，这也会匹配不相关的机密；尾部的 `-??????` 完全匹配 Secrets Manager 附加到每个机密 ARN 的随机六字符后缀。尾部的 `-*` 将是一个普通前缀 glob，也会匹配更长的名称，例如 `gateway-postgres-url-prod`。
 
-IAM 策略授予 gateway 调用 Bedrock 的权限，Bedrock 在商业区域中默认启用模型访问。剩余的账户级门槛是 Anthropic 的一次性用例表单：如果您账户中没有人提交过，请打开 [Amazon Bedrock 控制台](https://console.aws.amazon.com/bedrock/)，从模型目录中选择一个 Anthropic 模型，并完成表单。提交后立即授予访问权限；有关 AWS Organizations 表单和提交者需要的 IAM 权限，请参阅 [Claude Code on Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#1-submit-use-case-details)。
+IAM 策略授予 gateway 调用 Bedrock 的权限，Bedrock 在商业区域中默认启用模型访问。剩余的账户级门槛是 Anthropic 的一次性用例表单：如果您账户中没有人提交过，请打开 [Amazon Bedrock 控制台](https://console.aws.amazon.com/bedrock/)，从模型目录中选择一个 Anthropic 模型，并完成表单。提交后立即授予访问权限；有关 AWS Organizations 表单和提交者需要的 IAM 权限，请参阅 [Amazon Bedrock 上的 Claude Code](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#1-submit-use-case-details)。
 
 EKS 轨道改为在 IRSA 角色上重用两个策略文档，而不是两个 ECS 角色；请参阅部署步骤。
 

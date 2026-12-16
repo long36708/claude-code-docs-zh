@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 快速开始
+# 快速入门
 
 > 使用 Python 或 TypeScript Agent SDK 开始构建能够自主工作的 AI 代理
 

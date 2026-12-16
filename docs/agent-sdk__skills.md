@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 使用 skills 扩展 agents
+# 使用 skill 扩展 Agent
 
 > 控制 Claude 在 Claude Agent SDK 会话中可以调用哪些 skills，按名称分派命令，以及编写会话发现的 skills
 
@@ -165,7 +165,7 @@ asyncio.run(main())
 Available commands: ["clear", "compact", "context", "usage", "code-review", "verify", "security-check", ...]
 ```
 
-在其 frontmatter 中具有 [`user-invocable: false`](https://code.claude.com/docs/zh-CN/skills#control-who-invokes-a-skill) 的 skill 不会出现在此列表或 [确认 skills 已加载](#confirm-skills-loaded) 中的 `skills` 数组中。配置 [MCP servers](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md) 的会话也可以公开 [MCP prompts 作为命令](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)。
+在其 frontmatter 中具有 [`user-invocable: false`](https://code.claude.com/docs/zh-CN/skills#control-who-invokes-a-skill) 的 skill 不会出现在此列表或 [确认 skills 已加载](#confirm-skills-loaded) 中的 `skills` 数组中。配置 [MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md)的会话也可以公开 [MCP prompts 作为命令](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)。
 
 ### 按名称分派命令
 

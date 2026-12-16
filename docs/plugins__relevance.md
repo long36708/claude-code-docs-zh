@@ -225,7 +225,7 @@ Claude Code 限制建议给定插件的频率：
 
 ## 另请参阅
 
-* [托管 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：运行托管您的插件的 marketplace
+* [托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：运行托管您的插件的 marketplace
 * [Marketplace 参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-entries)：插件条目接受的每个字段
 * [从您的 CLI 推荐您的插件](https://code.claude.com/docs/zh-CN/plugins/cli-hints.md)：从您自己的 CLI 而不是从 Claude Code 的会话信号提示用户
 * [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)：`extraKnownMarketplaces`、`strictKnownMarketplaces` 和其余的插件策略键

@@ -20,7 +20,7 @@ agent:
 >
 > 以下情况在其他页面中介绍：
 >
-> * **对事件进行实时反应而不是轮询**：请参阅 [Channels](https://code.claude.com/docs/zh-CN/channels.md)。您的 CI 可以直接将失败推送到会话中。
+> * **对事件进行实时反应而不是轮询**：请参阅[频道](https://code.claude.com/docs/zh-CN/channels.md)。您的 CI 可以直接将失败推送到会话中。
 > * **让会话逐轮次持续工作直到满足某个条件，而不是按间隔运行**：请参阅 [`/goal`](https://code.claude.com/docs/zh-CN/goal)。
 
 任务是会话范围的。当您使用 `--resume` 或 `--continue` 恢复时，Claude Code 会恢复尚未[过期](#recurring-task-expiry)的任务，除了[限制](#limitations)下列出的任务。对于独立于任何会话而存在的调度，请创建[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)、设置 [Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)，或使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)。

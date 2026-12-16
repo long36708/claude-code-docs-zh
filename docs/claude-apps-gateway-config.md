@@ -240,7 +240,7 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 相同提供商的多个上游必须设置不同的 `name:`。
 
-Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform 和 Microsoft Foundry 客户端在启动时构建一次，其 SDK 在内部刷新凭据，因此轮换云凭据不需要重启。静态 Anthropic API 密钥和持有者令牌在启动时读取；请参阅 [Anthropic API](#anthropic-api)。
+Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 和 Microsoft Foundry 客户端在启动时构建一次，其 SDK 在内部刷新凭据，因此轮换云凭据不需要重启。静态 Anthropic API 密钥和持有者令牌在启动时读取；请参阅 [Anthropic API](#anthropic-api)。
 
 #### 上游错误消息
 
@@ -251,9 +251,9 @@ Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform �
 
 当网关返回上游的响应时，它保持上游的状态代码。它是否保持上游的消息取决于提供商。Anthropic API 上游的错误正文不变地到达开发人员。
 
-Amazon Bedrock、AWS 上的 Claude Platform、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上游可以在其错误文本中命名您的帐户 ID、角色 ARN 和项目 ID。网关在[操作日志](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#logs)中记录该完整文本。开发人员从这些上游看到的内容取决于拒绝：
+Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上游可以在其错误文本中命名您的帐户 ID、角色 ARN 和项目 ID。网关在[操作日志](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#logs)中记录该完整文本。开发人员从这些上游看到的内容取决于拒绝：
 
-* Anthropic 标准错误信封中的 `400` 或 `413`：上游自己的消息，如 `prompt is too long`。AWS 上的 Claude Platform、Agent Platform 和 Microsoft Foundry 为模型 API 拒绝返回此信封。
+* Anthropic 标准错误信封中的 `400` 或 `413`：上游自己的消息，如 `prompt is too long`。Claude Platform on AWS、Agent Platform 和 Microsoft Foundry 在模型 API 拒绝请求时会返回此信封。
 * 提供商自己形状中的 `400` 或 `413`：`capability_rejected:` 令牌。当网关无法分类拒绝时，`400` 上的 `upstream rejected the request` 或 `413` 上的 `request too large for this upstream`。
 * 任何其他状态：通用的按状态副本，如 `429` 上的 `upstream rate limit exceeded`。
 
@@ -590,11 +590,11 @@ upstreams:
 
 有关 Mantle 自身错误响应的含义，请参阅 [Mantle 端点错误](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#mantle-endpoint-errors)。
 
-#### AWS 上的 Claude Platform
+#### Claude Platform on AWS
 
-AWS 上的 Claude Platform 在 AWS 基础设施上提供第一方 Anthropic API，位于 `aws-external-anthropic.<region>.api.aws`。它使用第一方模型 ID，按原样遵守 `anthropic-beta` 标头，并提供 `count_tokens`，因此没有 Bedrock 特定的转换适用。`anthropicAws` 提供商需要 Claude Code v2.1.198 或更高版本；早期网关版本在启动时拒绝它。
+Claude Platform on AWS 在 AWS 基础设施上提供第一方 Anthropic API，位于 `aws-external-anthropic.<region>.api.aws`。它使用第一方模型 ID，按原样遵守 `anthropic-beta` 标头，并提供 `count_tokens`，因此没有 Bedrock 特定的转换适用。`anthropicAws` 提供商需要 Claude Code v2.1.198 或更高版本；早期网关版本在启动时拒绝它。
 
-对于相同平台的客户端部署，请参阅 [AWS 上的 Claude Platform 上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。网关端上游：
+对于相同平台的客户端部署，请参阅 [Claude Platform on AWS 上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。网关端上游：
 
 ```yaml theme={null}
 upstreams:
@@ -732,7 +732,7 @@ upstreams:
 | Amazon Bedrock 的 `CountTokens` 调用用于客户端放弃的请求 | 否 |
 | Workload Identity Federation 令牌交换 | 否 |
 
-在使用 AWS SigV4 签署请求的 Amazon Bedrock 或 AWS 上的 Claude Platform 上游上，这些标头是签名的一部分，因此您的代理必须原样通过它们。
+在使用 AWS SigV4 签署请求的 Amazon Bedrock 或 Claude Platform on AWS 上游上，这些标头是签名的一部分，因此您的代理必须原样通过它们。
 
 如果您使用网关保留的名称，它拒绝启动，启动错误指出标头。保留名称包括：
 
@@ -1953,7 +1953,7 @@ telemetry:
 
 Claude Code 从机器上的托管源读取并遵循 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值：`managed-settings.json`、macOS plist 或 Windows HKLM 注册表，或策略助手。在网关负载中设置它们不会配置网关登录。关于开发者自己的 `~/.claude/settings.json`，请参阅[在用户设置中设置网关 URL](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-gateway-url-in-user-settings)。
 
-不要在有效负载中包含 `forceLoginMethod` 和 `forceLoginOrgUUID`。Claude Code 仍然从有效负载中读取这两个键以进行启动凭证检查，因此在机器上保留 Anthropic 颁发的凭证的开发者会获得[管理员策略需要云网关登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)下描述的启动退出，即使他们已经登录。
+不要在有效负载中包含 `forceLoginMethod` 和 `forceLoginOrgUUID`。Claude Code 仍然从有效负载中读取这两个键以进行启动凭证检查，因此在机器上保留 Anthropic 颁发的凭证的开发者会遇到 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) 中描述的启动时退出，即使他们已经登录。
 
 ## 相关
 

@@ -416,6 +416,6 @@ try {
 ## 相关资源
 
 * [代理循环如何工作](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md)：了解会话中的轮次、消息和上下文累积
-* [文件检查点](https://code.claude.com/docs/zh-CN/agent-sdk/file-checkpointing.md)：快照和还原代理在会话中所做的文件更改
+* [文件检查点](https://code.claude.com/docs/zh-CN/agent-sdk/file-checkpointing.md)：快照和还原 Agent 在会话中所做的文件更改
 * [Python `ClaudeAgentOptions`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions)：Python 的完整会话选项参考
 * [TypeScript `Options`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)：TypeScript 的完整会话选项参考

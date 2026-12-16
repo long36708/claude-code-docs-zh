@@ -22,7 +22,7 @@ agent:
 
 > [!NOTE]
 >
-> 此集成基于 [Claude Code CLI and Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 构建，可在您的 CI/CD 作业和自定义自动化工作流中以编程方式使用 Claude。
+> 此集成基于 [Claude Code CLI 和 Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 构建，可在您的 CI/CD 作业和自定义自动化工作流中以编程方式使用 Claude。
 
 ## 为什么在 GitLab 中使用 Claude Code？
 

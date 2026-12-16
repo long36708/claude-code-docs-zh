@@ -179,7 +179,7 @@ PR 合并日期前 21 天到后 2 天的会话被考虑用于归属匹配。
 
 ## 访问 API 客户的分析
 
-使用 Claude Console 的 API 客户可以在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) 访问分析。您需要 UsageView 权限来访问仪表板。开发者、计费、管理员、所有者和主要所有者角色拥有此权限。要以编程方式拉取每日每用户指标，请使用 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) 和管理员 API 密钥。
+使用 Claude Console 的 API 客户可以在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) 访问分析。开发者、计费、管理员、所有者和主要所有者角色可以打开仪表板。要以编程方式拉取每日每用户指标，请使用 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) 和管理员 API 密钥。
 
 > [!NOTE]
 >

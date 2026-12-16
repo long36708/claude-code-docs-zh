@@ -295,7 +295,7 @@ openssl x509 -noout -fingerprint -sha256 -in cert.pem | cut -d= -f2 | tr -d : | 
 }
 ```
 
-开发人员按 Enter 即可连接。[首次连接的 TLS 指纹提示](#connect-developers)仍会出现。文件部署到机器上后，尚未完成网关登录的开发人员会看到[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)中描述的某条消息。通过 `CLAUDE_CODE_USE_BEDROCK` 等环境变量选择云提供商的开发人员不需要进行网关登录。
+开发人员按 Enter 即可连接。[首次连接的 TLS 指纹提示](#connect-developers)仍会出现。文件部署到机器上后，尚未完成网关登录的开发人员会看到 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) 中描述的某条消息。通过 `CLAUDE_CODE_USE_BEDROCK` 等环境变量选择云提供商的开发人员不需要进行网关登录。
 
 终端的登录选择器中没有网关选项，而在托管设置中只设置 `forceLoginMethod` 而不设置 URL，会让开发人员停留在“Contact your IT administrator”消息处。登录相关的键应放在您推送到机器的文件中，因为网关的 `managed.policies[].cli` 块只会到达已连接的客户端。
 
@@ -344,7 +344,7 @@ Claude Code 会在 `/login` 联系任何网关之前验证该列表：
 
 来自 `managed-settings.json` 及其 `managed-settings.d/` 附加文件的地址块会合并为一个列表，上述限制适用于合并后的列表。要缩小某个地址块，请替换其条目，而不是在附加文件中再添加一个重叠的条目；`/login` 会拒绝重叠。
 
-如果某个条目违反规则，或者值不是字符串列表，Claude Code 会拒绝该机器上的新网关登录。请先在一台机器上试用该值，再进行部署。Claude Code 还会将类型错误的值列入[其报告的无效托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-that-fail-closed)中。
+如果某个条目违反规则，或者值不是字符串列表，Claude Code 会拒绝在该机器上进行新的网关登录。请先在一台机器上试用该值，再进行部署。Claude Code 还会将类型错误的值列入[其报告的无效托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-that-fail-closed)中。
 
 在列表有效的情况下，`/login` 会对地址位于已列出地址块内的网关执行三项检查：
 
@@ -552,7 +552,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
   * 在 [Claude Desktop 启动](#connect-claude-desktop)的嵌入式会话中，CLI 会将其导出数据发送到已配置的 `OTEL_EXPORTER_OTLP_ENDPOINT`。只有当该端点指向网关本身时，CLI 才会在这些导出数据中附加网关会话令牌。
   * 如果某个信号没有配置目标，网关会接收并丢弃它。
   * 如果您已经在直接收集 Claude Code 遥测数据，请将您的收集器添加为 `forward_to` 目标，或者在策略中指定它以跳过中继。
-* **凭据**：Claude Code 使用网关令牌对模型请求进行身份验证，而不是使用 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)或之前的 claude.ai 登录。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
+* **凭据**：Claude Code 使用网关令牌对模型请求进行身份验证，而不是使用 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)或之前的 claude.ai 登录。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
 * **托管设置**：CLI 在启动时以[托管设置层级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用策略。之后，它会在每小时一次的轮询中应用更改，但[仅在下次启动时生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外。
 * **网关不可达时启动**：已登录的会话会在启动时以错误退出。
 * **网关终止会话后启动**：有关以网关注销状态打开的启动，以及在网关返回 `401` 时退出的启动，请参阅[强制执行失败即关闭的启动](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup)。

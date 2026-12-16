@@ -68,9 +68,9 @@ asyncio.run(main())
 | `CLAUDE.md` 记忆文件 | 用户层级：`~/.claude/CLAUDE.md`，或如果设置了 `CLAUDE_CONFIG_DIR` 则为其下的 `CLAUDE.md`。项目层级：会话的工作目录 |
 | 工作目录工件 | 会话的工作目录 |
 
-要在主机间持久化记录，请配置 [`SessionStore` 适配器](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage)。内存文件和其他工作目录工件需要自己的存储策略，例如挂载卷或对象存储同步。
+要在主机间持久化记录，请配置 [`SessionStore` 适配器](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage)。记忆文件和其他工作目录工件需要自己的存储策略，例如挂载卷或对象存储同步。
 
-有关会话、恢复和分叉在 API 级别如何工作的信息，请参阅 [Sessions](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。
+有关会话、恢复和分叉在 API 级别如何工作的信息，请参阅[会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。
 
 ## 选择会话模式
 
@@ -225,7 +225,7 @@ SDK 需要对 `api.anthropic.com` 的出站 HTTPS，或在 Amazon Bedrock 或 Go
 
 关于 `SessionStore` 行为的三个要点：
 
-* **仅限记录**：`SessionStore` 镜像记录，不镜像 `CLAUDE.md` 内存文件或其他工作目录工件。挂载共享卷或单独同步这些文件。
+* **仅限记录**：`SessionStore` 镜像记录，不镜像 `CLAUDE.md` 记忆文件或其他工作目录工件。挂载共享卷或单独同步这些文件。
 * **镜像，不替换**：子进程首先写入本地磁盘，SDK 将每个批次的副本转发到存储。新会话的本地记录比运行时间更长；从存储恢复的运行在结束时删除其本地副本，因此存储保存唯一的持久副本。查看[双写架构](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md#dual-write-architecture)。
 * **`mirror_error` 消息**：当 SDK 无法将批次传递到存储时，它会丢弃该批次，发出 `{ type: "system", subtype: "mirror_error" }` 消息，并继续查询。如果存储持久性很重要，请对这些消息进行警报。查看[镜像写入是尽力而为](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md#mirror-writes-are-best-effort)了解重试和超时行为。
 
@@ -275,18 +275,18 @@ Anthropic 令牌成本通常比容器基础设施成本高一个数量级或更�
 
 ### 多租户隔离
 
-默认 SDK 行为从文件系统读取设置和 `CLAUDE.md` 内存文件。在为多个租户服务的共享容器中，这些文件可能会将一个租户的上下文泄露到另一个租户的会话中。
+默认 SDK 行为从文件系统读取设置和 `CLAUDE.md` 记忆文件。在为多个租户服务的共享容器中，这些文件可能会将一个租户的上下文泄露到另一个租户的会话中。
 
 要在共享容器内隔离租户，请执行以下操作：
 
 * 在 TypeScript 中传递 `settingSources: []` 或在 Python 中传递 `setting_sources=[]` 以跳过用户、项目和本地设置。
-* 在 `env` 中设置 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。[自动内存](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)在 `~/.claude/projects/<project>/memory/` 加载到系统提示中，无论 `settingSources` 如何。查看[settingSources 不控制的内容](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control)了解无条件加载的其他输入。
+* 在 `env` 中设置 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)在 `~/.claude/projects/<project>/memory/` 加载到系统提示中，无论 `settingSources` 如何。查看[settingSources 不控制的内容](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control)了解无条件加载的其他输入。
 * 将 `CLAUDE_CONFIG_DIR` 指向每个租户目录，以便租户不共享 `~/.claude.json` 全局配置。当每个配置目录服务一个工作目录，并且您没有传递 [`SessionStore`](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage) 时，您也可以在 `env` 中设置 [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/zh-CN/sessions#name-the-project-directory-yourself) 以保持其下的会话记录路径简短。需要 TypeScript Agent SDK v0.3.234 或更高版本，或 Python Agent SDK v0.2.140 或更高版本。
 * 使用每个租户工作目录。在每个 `query()` 调用上显式传递 `cwd`。
 * 如果您传递了 `SessionStore`，请为每个租户提供其自己的存储位置，例如在您的适配器中使用单独的键前缀。
 * 在您的代理处应用每个租户出站规则，例如不同的出站 IP、凭据或域名白名单，以便受损的租户无法通过另一个租户的出站策略泄露数据。
 
-下面的示例将设置、自动内存、配置目录和工作目录选项应用在一起。构造 `tenantDir` 和 `configDir`，以便每个租户获得其他租户无法读取的路径。在 TypeScript 中，`env` 替换子进程环境，因此展开 `...process.env` 以保持继承的变量，如 `PATH` 和 `ANTHROPIC_API_KEY`。在 Python 中，`env` 合并到继承的环境之上。
+下面的示例将设置、自动记忆、配置目录和工作目录选项应用在一起。构造 `tenantDir` 和 `configDir`，以便每个租户获得其他租户无法读取的路径。在 TypeScript 中，`env` 替换子进程环境，因此展开 `...process.env` 以保持继承的变量，如 `PATH` 和 `ANTHROPIC_API_KEY`。在 Python 中，`env` 合并到继承的环境之上。
 
 ```typescript TypeScript theme={null}
 import { query } from "@anthropic-ai/claude-agent-sdk";

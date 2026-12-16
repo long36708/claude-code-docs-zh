@@ -133,7 +133,7 @@ agent:
 
 如需让审查在前台运行，请执行以下操作之一：
 
-* 在非交互模式下运行，使用 `-p` 标志或 Agent SDK。Claude Code 会等待审查完成，并在响应中包含发现的问题，但 `ultra` 除外，它[不会等待云端审查](https://code.claude.com/docs/zh-CN/ultrareview.md#run-ultrareview-non-interactively)。
+* 在非交互模式下运行，使用 `-p` 标志或 Agent SDK。Claude Code 会等待本地审查完成，并在响应中包含发现的问题。对于云端审查，请参阅[以非交互方式运行 ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md#run-ultrareview-non-interactively)。
 * 将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`，这也会关闭其他后台任务功能
 * 在之前的审查仍在进行时再次运行 `/code-review`
 
@@ -170,7 +170,9 @@ Ultrareview 使用自己的范围：
 
 > [!NOTE]
 >
-> Ultrareview 需要使用 claude.ai 账户进行身份验证。它不适用于 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry，也不适用于启用了零数据保留或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织。在这些情况下，`/code-review ultra` 会改为在您的会话中运行本地审查。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织无法运行 ultrareview。如需在本地审查您的变更，请运行 `/code-review`。
+> Ultrareview 需要使用 claude.ai 账户进行身份验证，以及满足[其他要求](https://code.claude.com/docs/zh-CN/ultrareview.md#requirements)。如果您的组织启用了零数据保留、对 Claude Code 和 Cowork 应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，或使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK），则无法运行它。如需在本地审查您的变更，请运行 `/code-review`。
+>
+> Ultrareview 不适用于 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您在这些提供商上运行 `/code-review ultra`，Claude Code 会改为在您的会话中运行本地审查。
 
 如需从脚本或 CI 作业运行云端审查，请使用 [`claude ultrareview` 子命令](https://code.claude.com/docs/zh-CN/ultrareview#run-ultrareview-non-interactively)，它会等待发现的问题并将其打印到 stdout。
 
@@ -180,7 +182,7 @@ Ultrareview 使用自己的范围：
 
 ## 修改或基于审查进行构建
 
-`/code-review` 是一个[随附 skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)：其指令内置于 Claude Code 中，因此磁盘上没有可打开或编辑的 `SKILL.md` 文件。如需为每次审查提供需遵循的项目规则，请将其添加到您的 `CLAUDE.md` 中。如需更进一步，请从以下页面之一开始：
+`/code-review` 是一个[随附 skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)：其指令内置于 Claude Code 中，因此磁盘上没有可打开或编辑的 `SKILL.md` 文件。如需为审查提供需遵循的项目规则，请将其添加到 [`REVIEW.md` 文件](#what-the-review-reads-and-edits)中。如需更进一步，请从以下页面之一开始：
 
 * **替换命令**：编写一个名为 `code-review` 的项目或个人 skill 来替换 `/code-review`。请参阅[解决同名 skill 的冲突](https://code.claude.com/docs/zh-CN/skills.md#resolve-skills-that-share-a-name)。
 * **构建您自己的审查器**：编写一个审查[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)或审查 [skill](https://code.claude.com/docs/zh-CN/skills.md)

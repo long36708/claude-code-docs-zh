@@ -26,7 +26,15 @@ Ultrareview 是在 Anthropic 基础设施上运行的[云会话](https://code.cl
 * **更广泛的覆盖范围**：许多审查代理并行探索更改，这会发现本地审查可能遗漏的问题
 * **无本地资源使用**：审查完全在云沙箱中运行，因此您的终端在运行时保持空闲，可用于其他工作
 
-Ultrareview 需要使用 claude.ai 账户进行身份验证，因为它在 Anthropic 基础设施上作为云端会话运行。如果您仅使用 API 密钥登录，请先运行 `/login` 并使用 claude.ai 进行身份验证。当使用 Claude Code 与 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 时，Ultrareview 不可用；对于已启用零数据保留或已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织也不可用。在这些情况下，`/code-review ultra` 会改为在您的会话中运行本地审查。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织无法运行 ultrareview。要在本地审查您的更改，请运行 `/code-review`。
+## 要求
+
+Ultrareview 需要使用 claude.ai 账户进行身份验证，因为它作为云端会话在 Anthropic 的基础设施上运行。如果您仅使用 API 密钥登录，请先运行 `/login` 并通过 claude.ai 进行身份验证。您的套餐、提供商和组织也会影响您能否运行 ultrareview：
+
+* **Team 和 Enterprise 套餐**：您需要 Claude Code v2.1.321 或更高版本、[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)的访问权限，并且您的组织需要[开启使用额度](#pricing-and-free-runs)。在较早的版本上，`/code-review ultra` 会改为在您的会话中运行本地审查。
+* **Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry**：ultrareview 不可用，`/code-review ultra` 会改为在您的会话中运行本地审查
+* **合规设置**：如果您的组织已启用 Zero Data Retention、已对 Claude Code 和 Cowork 应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，或使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK），则无法运行 ultrareview
+
+如果您无法运行 ultrareview，请运行 `/code-review` 在本地审查您的更改。
 
 ## 从 CLI 运行 ultrareview
 
@@ -125,9 +133,10 @@ Ultrareview 是一项高级功能，按使用额度而不是您计划的包含�
 | Pro | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
 | Max | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
 | Ultra | 3 次免费运行 | 按 [使用额度](https://support.claude.com/zh-CN/articles/12429409-extra-usage-for-paid-claude-plans) 计费 |
+| Team 和 Enterprise | 无 | 向您的组织计费 |
 
 * **免费运行**：Pro、Max 和 Ultra 的三次运行是每个账户的一次性分配，不会刷新。
-* **每次审查的成本**：使用完免费运行后，通常花费 \$5 到 \$25 的使用额度，具体取决于更改的大小，与启动对话框显示的估计相匹配。
+* **每次审查的成本**：在用完任何免费运行后，通常为 \$5 到 \$25，具体取决于更改的大小，与启动对话框显示的估计相匹配。
 * **何时计数一次运行**：一旦云会话启动。您提前停止或未能完成的审查仍然会使用一次免费运行；付费审查仅对运行的部分计费。
 
 由于 ultrareview 在免费运行之外始终按使用额度计费，您的账户或组织必须在启动付费审查之前启用使用额度。如果未启用使用额度，Claude Code 会阻止启动。如果您可以管理您账户的计费，Claude Code 会将您链接到计费设置，您可以在那里启用使用额度。
@@ -166,7 +175,7 @@ claude ultrareview origin/main
 
 > [!NOTE]
 >
-> `claude -p '/code-review ultra'` 无法获取发现的问题，因此请在脚本中使用 `claude ultrareview`。`-p` 运行会启动云端审查，但不等待其完成就退出。如果该审查会消耗使用额度，`-p` 运行会停止且不启动审查。
+> 在[可以使用 ultrareview](#requirements) 的情况下，`claude -p '/code-review ultra'` 无法获取发现的问题，因此请在脚本中使用 `claude ultrareview`。使用 `claude -p` 时，Claude Code 会启动云端审查，但不等待其完成就退出。如果该审查会消耗使用额度，`-p` 运行可能会停止且不启动审查。
 
 | 标志 | 描述 |
 | - | - |
@@ -217,12 +226,12 @@ claude ultrareview 1234 --trust-workspace
 | 运行位置 | 在您的会话中本地运行 | 在云沙箱中运行 |
 | 深度 | 随着 effort 参数扩展 | 具有独立验证的多代理机群 |
 | 持续时间 | 几秒到几分钟 | 大约 5 到 15 分钟 |
-| 成本 | 计入正常使用量 | 免费运行，然后大约 \$5 到 \$25 每次审查作为使用额度 |
+| 成本 | 计入正常使用量 | 用完免费运行次数（如有）后，每次审查大约 \$5 到 \$25 |
 | 最适合 | 迭代时的快速反馈 | 合并前对重大更改的信心 |
 
 使用 `/code-review` 获得工作时的快速反馈，或传递 PR 编号以在批准前审查团队成员的 pull request。在合并重大更改前使用 `/code-review ultra`，当您想要更深入的审查来捕捉本地审查可能遗漏的问题时。
 
 ## 相关资源
 
-* [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：了解云会话和云沙箱如何工作
+* [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：了解云端会话和云沙箱如何工作
 * [有效管理成本](https://code.claude.com/docs/zh-CN/costs.md)：跟踪使用情况并设置支出限制

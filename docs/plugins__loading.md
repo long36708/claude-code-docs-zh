@@ -46,10 +46,10 @@ agent:
 
 插件在会话启动时从 `installed_plugins.json` 和缓存加载，不使用网络。会话启动后，Claude Code 在后台检查声明的市场：
 
-* **设置声明但 `known_marketplaces.json` 缺少的市场**：Claude Code 克隆它，然后重新加载插件并下载未缓存的已启用插件
+* **设置声明但 `known_marketplaces.json` 缺少的市场**：Claude Code 克隆该市场，并可以下载尚未缓存的已启用插件。在交互式会话中，Claude Code 随后会重新加载插件
 * **声明的市场其源在设置中更改**：Claude Code 从新源重新获取它
 
-既未被任何路径获取且没有可用缓存目录的已启用插件会在 `/plugin` **Errors** 选项卡中显示 `Plugin "<name>" not cached at <path>`。有关修复，请参阅[`Plugin "<name>" not cached at <path>`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#plugin-not-cached-at)。
+如果您在 `/plugin` **Errors** 选项卡中看到 `Plugin "<name>" not cached at <path>`，请按照[插件故障排除中的修复方法](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-cached-at)进行操作。
 
 ## 查找插件的来源
 
@@ -134,7 +134,7 @@ agent:
 
 #### 终端会话中的同步时间
 
-因为终端同步在后台运行，它可能在您的会话启动后完成。当它在交互式会话中添加、更新或删除同步插件时，您会看到 `Plugins changed. Run /reload-plugins to activate.` 运行 `/reload-plugins` 以在该会话中加载更改，或将其留到下次启动 Claude Code 时。
+因为终端同步在后台运行，它可能在您的会话启动后完成。当它在交互式会话中添加、更新或删除同步插件时，您可能会在该会话中看到 `Plugins changed. Run /reload-plugins to activate.`。在该会话中运行 `/reload-plugins` 以加载更改，或将其留到下次启动 Claude Code 时。
 
 如果您在终端会话期间为 claude.ai 账户打开或关闭插件，Claude Code 会在您下次启动 Claude Code 时下载或删除该插件。
 
@@ -272,7 +272,7 @@ Claude Code 根据插件的来源，从您保存它们的位置就地加载某�
 
 ### 以前版本的清理
 
-当您更新或卸载插件时，Claude Code 将 `.orphaned_at` 标记写入以前的版本目录。它在 14 天后的后台清理中删除该目录，因此已加载旧版本的会话继续运行。
+当您更新或卸载插件时，Claude Code 将 `.orphaned_at` 标记写入以前的版本目录。后台清理会在该标记存在至少 14 天后删除该目录，并跳过它发现同一台机器上仍有会话在使用的版本。
 
 扫描仅在 `installed_plugins.json` 记录至少一个安装时运行。卸载最后一个插件后，孤立目录保留到您安装另一个。
 
@@ -407,7 +407,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 1. **其 `extraKnownMarketplaces` 条目中的 `autoUpdate`** 在设置文件中
 2. **其 `known_marketplaces.json` 条目中的 `autoUpdate`**，由 `/plugin` **Marketplaces** 下的自动更新开关写入。当您的用户、项目或本地设置也在 `extraKnownMarketplaces` 下声明该市场时，该开关也会将 `autoUpdate` 写入那里
-3. **默认值**：对于 Anthropic 的官方市场（如 `claude-plugins-official`）打开，对于 `knowledge-work-plugins` 和 `first-party-plugins` 关闭，对于[从 claude.ai 添加的市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)打开，对于每个其他市场关闭
+3. **默认值**：对于 Anthropic 的官方市场（如 `claude-plugins-official`）打开，对于 `knowledge-work-plugins` 和 `first-party-plugins` 关闭，对于[从 claude.ai 添加的市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)打开，对于大多数其他市场关闭
 
 如果您设置 `DISABLE_UPDATES=1`、`DISABLE_AUTOUPDATER=1` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`，整个自动更新流程都会关闭，自动更新开关也会被隐藏，除非您也设置 `FORCE_AUTOUPDATE_PLUGINS=1`。[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md)涵盖每个变量的更广泛影响。
 
@@ -431,7 +431,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 ## 名称冲突
 
-当来自不同来源的已启用插件共享清单名称时，此顺序决定哪个加载，从最高优先级到最低：
+当来自不同来源的已启用插件共享清单名称时，此顺序决定在终端会话中加载哪一个，从最高优先级到最低：
 
 1. 其 id 出现在托管设置 `enabledPlugins` 中的插件，作为 `true` 或 `false`。其清单名称与 id 的名称部分匹配的 `--plugin-dir` 副本不被加载，您会看到 `--plugin-dir copy of "<name>" ignored: plugin is locked by managed settings`
 2. 已启用的 `--plugin-dir`、`--plugin-url` 或 `CLAUDE_CODE_PLUGIN_DIRS` 插件。它替换同名的已安装市场插件或 skill 目录插件：
@@ -439,9 +439,11 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
    * **skill 目录插件**：替换为 `/plugin` **Errors** 选项卡行，内容为 `Not loaded — the name "<name>" is already taken by a session-only plugin (--plugin-dir / --plugin-url), which takes precedence`
 3. 已安装的市场插件。同名的 skill 目录插件获得相同的 `Not loaded` 行，其中指明已安装的插件
 4. skill 目录插件。在这两者之间，`~/.claude/skills/` 下的副本加载，项目的 `.claude/skills/` 副本不被加载，并带有一行说明哪个路径遮蔽了它
-5. [从 claude.ai 同步的](#synced-plugins)插件。当您机器上启用的来自其他来源的插件与其同名时，Claude Code 加载该插件并报告同步副本未加载。要改为使用 claude.ai 副本，请禁用您自己的副本
+5. [从 claude.ai 同步的](#synced-plugins)插件。在终端会话中，当来自其他来源的已启用插件与其同名时，Claude Code 加载该插件并报告同步副本未加载。要改为使用 claude.ai 副本，请禁用您自己的副本
 
 因为顺序比较清单名称，名为 `hello-plugin` 的 `--plugin-dir` 插件在该插件的清单也说 `"name": "hello-plugin"` 时替换 `hello@example-marketplace`。
+
+在 Desktop 应用中，您的组织要求的插件会优先于同名的 `--plugin-dir` 插件或 skill 目录插件加载。
 
 ### 两个已启用插件同名时的 hook
 

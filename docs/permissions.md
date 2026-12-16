@@ -753,7 +753,8 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 
 * 其项目设置，包括其权限规则和 [hooks](https://code.claude.com/docs/zh-CN/hooks.md)
 * 其 [`.mcp.json` 服务器](https://code.claude.com/docs/zh-CN/mcp#project-scope)，受与启动时相同的[服务器批准](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)约束，以及您在其中注册的[本地作用域](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器
-* 其设置启用的[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)、其 [skills](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和其[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)
+* 其设置启用的[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，但[需要安装的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)除外
+* 其 [skill](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)
 * 其 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值，应用在前一个目录的设置中的环境变量之上，这些变量保持有效
 
 Claude Code 还断开前一个目录的项目和[本地作用域](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器，以及移动后不再启用的[插件](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)的服务器。它用新目录的[附加目录](#working-directories)替换前一个目录的附加目录，并保留您在本次会话中使用 `--add-dir` 或 `/add-dir` 添加的目录。

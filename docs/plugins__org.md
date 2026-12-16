@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 为您的组织管理 Claude Code plugins
+# 为您的组织管理 Claude Code 插件
 
 > 通过托管设置控制 Claude Code 在组织中每台机器上安装和允许的 plugins。
 
@@ -232,7 +232,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 * **`url`**：`{ "source": "url", "url": "https://plugins.example.com/marketplace.json" }`。
 * **`file` 和 `directory`**：`{ "source": "file", "path": "/opt/marketplace/marketplace.json" }` 或 `{ "source": "directory", "path": "/opt/marketplace/plugins" }`，带绝对路径。
 * **`hostPattern`**：`{ "source": "hostPattern", "hostPattern": "^github\\.example\\.com$" }`，与 `github`、`git` 和 `url` 源的主机匹配。该模式在主机名中的任何地方匹配，因此如所示用 `^` 和 `$` 锚定以匹配整个主机。`github` 源始终计为 `github.com`。对于开发人员创建自己的市场的 GitHub Enterprise Server 或 GitLab 主机，使用 `hostPattern` 条目。[GHES 页面](https://code.claude.com/docs/zh-CN/github-enterprise-server.md#allowlist-ghes-marketplaces-in-managed-settings)有工作示例。
-* **`pathPattern`**：`{ "source": "pathPattern", "pathPattern": "^/opt/approved/" }`，与 `file` 和 `directory` 源的 `path` 匹配。该模式在路径中的任何地方匹配，因此以 `^` 开头以固定目录前缀。`".*"` 允许每个本地路径。
+* **`pathPattern`**：`{ "source": "pathPattern", "pathPattern": "^/opt/approved/" }`，与 `file` 和 `directory` 源的 `path` 匹配。该模式在路径中的任何地方匹配，因此以 `^` 开头以固定目录前缀。
 * **`skills-dir`**：`{ "source": "skills-dir" }` 不匹配任何市场。有关其作用，请参阅[保持 skill 目录插件加载](#keep-skills-directory-plugins-loading)。
 
 #### 条目如何匹配

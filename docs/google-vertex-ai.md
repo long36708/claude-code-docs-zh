@@ -149,7 +149,7 @@ export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 * `VERTEX_REGION_CLAUDE_*`：Claude Code 回退到 `CLOUD_ML_REGION`。
 * `CLOUD_ML_REGION`：Claude Code 回退到 `us-east5`。
 
-[Prompt caching](https://code.claude.com/docs/zh-CN/prompt-caching.md) 会自动启用。要禁用它，请设置 `DISABLE_PROMPT_CACHING=1`。要请求 1 小时的缓存 TTL 而不是 5 分钟的默认值，请设置 `ENABLE_PROMPT_CACHING_1H=1`；具有 1 小时 TTL 的缓存写入按更高费率计费。要为您的主对话和 Claude Code 在其外部进行的请求设置不同的 TTL，请[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
+[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)会自动启用。要禁用它，请设置 `DISABLE_PROMPT_CACHING=1`。要请求 1 小时的缓存 TTL 而不是 5 分钟的默认值，请设置 `ENABLE_PROMPT_CACHING_1H=1`；具有 1 小时 TTL 的缓存写入按更高费率计费。要为您的主对话和 Claude Code 在其外部进行的请求设置不同的 TTL，请[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 
 要提高您的速率限制，请联系 Google Cloud 支持。使用 Google Cloud 的 Agent Platform 时，`/logout` 命令不可用，因为身份验证通过 Google Cloud 凭证处理。
 

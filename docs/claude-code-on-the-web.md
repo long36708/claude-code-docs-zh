@@ -298,7 +298,8 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 Claude 将其更改推送到分支后，聊天旁面板中的 **Changes** 卡片会显示添加和删除的行数，例如 `+42 -18`。点击 **Changes** 卡片上的行数即可打开 diff 视图。
 
-* 面板隐藏时，要显示面板，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。如果这两个按钮都看不到，请在标题栏的 **⋯** 菜单中，于 **View options** 下选择 **Show session rail**。
+* 面板隐藏时，要显示面板，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。
+  * 如果这两个按钮都看不到，请打开标题栏的 **⋯** 菜单。选择 **View options** 或 **More > View options**，然后选择 **Show session rail**。
 * 您也可以[将 **Changes** 作为窗格打开](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)。
 
 在 diff 视图中，您可以对行添加评论，并与其他分支进行比较：
@@ -391,7 +392,7 @@ Claude 可以使用 Agent 工具生成[子代理](https://code.claude.com/docs/z
 
 ### 删除会话
 
-删除会话会永久删除会话及其数据。此操作无法撤销。您可以从侧边栏、会话菜单删除会话；如果会话已归档，也可以从 **Archived** 标签页删除：
+删除会话会永久删除会话及其数据。此操作无法撤销。您可以从侧边栏、会话菜单或已归档会话列表中删除会话：
 
 * **从侧边栏**：将鼠标悬停在会话上，打开其 **⋯** 菜单，然后选择 **Delete**
 * **从会话菜单**：打开会话，打开会话标题旁的 **⋯** 菜单，然后选择 **Delete**
@@ -465,7 +466,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 当您的会话在 Claude Code 版本早于 v2.1.246 的[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments)上运行时，对除最新消息之外的任何消息执行 **Rewind to here** 都会因此错误而失败。请让负责运行您组织运行器的人员[升级它们](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
 
-### 无法获取组织 UUID
+### Unable to get organization UUID
 
 `claude --cloud` 和 `claude --teleport` 需要使用 claude.ai 账户登录。如果您改为使用 API 密钥或 Console 登录进行身份验证，或者存储的账户详情已过期，您会看到以下消息之一：
 
@@ -476,7 +477,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 在 shell 中运行 [`claude auth login`](https://code.claude.com/docs/zh-CN/cli-reference#cli-commands) 以使用您的 claude.ai 账户登录，然后重试该命令。在正在运行的会话中，`/login` 的作用相同。如果错误中提到的是您的提供商，请参阅[错误表](#errors-when-sending-to-a-cloud-session)：云端会话无法通过第三方提供商使用。
 
-### 分支不在 GitHub 上
+### Branch is not on GitHub
 
 当 `claude --cloud` 打印以 `Branch <name> is not on GitHub` 开头的一行时，云端会话仍会启动，但不是从您的分支启动。该行会指出会话改为从何处启动：您分支历史中一个已推送的提交，或仓库的默认分支。仅存在于您本机上的提交以及未提交的更改不会出现在会话中。
 
@@ -497,7 +498,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 | 消息 | 含义 |
 | - | - |
 | `Cloud sessions aren't available with <provider>. They run on Anthropic's infrastructure and require an Anthropic account.` | Claude Code 配置为使用第三方提供商。消息会使用您的配置中的标签显示提供商名称，例如 `Amazon Bedrock` 或 `Google Vertex AI`。请移除该提供商的配置（例如取消设置 `CLAUDE_CODE_USE_BEDROCK`），并使用 Anthropic 账户登录（`claude auth login`）。 |
-| `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | 您组织的 `allow_remote_sessions` 策略已关闭；请参阅[Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy)。如果消息中提到的是此会话正在使用的某个凭据，请参阅[云端会话使用您的 claude.ai 登录](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-use-your-claude-ai-login)。 |
+| `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | 您组织的 `allow_remote_sessions` 策略已关闭；请参阅 [Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy)。如果消息中提到的是此会话正在使用的某个凭据，请参阅 [Cloud sessions use your claude.ai login](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-use-your-claude-ai-login)。 |
 | `Couldn't verify your organization's policy for cloud sessions. Check your network connection and try again.` | Claude Code 尚未完成加载您组织的策略，因此拒绝发送，而不是假定云端会话已被允许。请检查网络连接并重试。 |
 | `Cloud sessions aren't available:` 后跟原因 | 加载您组织的策略失败，消息的其余部分说明了失败方式。请根据其中指出的原因采取相应措施；请参阅[Couldn't verify your organization's policy for cloud sessions](https://code.claude.com/docs/zh-CN/errors.md#couldnt-verify-your-organizations-policy-for-cloud-sessions)。 |
 | `Attaching to an existing cloud session is not enabled for your account.` | 您在运行 `--cloud <session-id>` 时未带 `-p`。请使用 `claude -p "your message" --cloud <session-id>` 发送消息。 |

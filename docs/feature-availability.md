@@ -36,10 +36,10 @@ Claude Code CLI 可在每个提供商上运行。有关每个提供商的设置�
 
 * [CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)
 * [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展
-* [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)、[hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)、[命令](https://code.claude.com/docs/zh-CN/commands.md) 和 [skills](https://code.claude.com/docs/zh-CN/skills.md)
-* [CLAUDE.md memory](https://code.claude.com/docs/zh-CN/memory.md)、[plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md) 和 [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md)
-* [Checkpoints](https://code.claude.com/docs/zh-CN/checkpointing.md)、[sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md) 和 [Workflows](https://code.claude.com/docs/zh-CN/workflows.md)
-* [OpenTelemetry metrics](https://code.claude.com/docs/zh-CN/monitoring-usage.md) 和[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)
+* [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、[hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)、[命令](https://code.claude.com/docs/zh-CN/commands.md) 和 [skills](https://code.claude.com/docs/zh-CN/skills.md)
+* [CLAUDE.md 记忆](https://code.claude.com/docs/zh-CN/memory.md)、[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)
+* [检查点](https://code.claude.com/docs/zh-CN/checkpointing.md)、[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)和[工作流](https://code.claude.com/docs/zh-CN/workflows.md)
+* [OpenTelemetry 指标](https://code.claude.com/docs/zh-CN/monitoring-usage.md)和[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)
 
 这些有提供商特定的差异：
 
@@ -114,7 +114,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
     </tr>
 
     <tr>
-      <td>[Auto mode](https://code.claude.com/docs/zh-CN/auto-mode-config.md)</td>
+      <td>[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)</td>
       <td>✓</td>
       <td>✓</td>
       <td>参见注释 <sup>[2](#fn2)</sup></td>
@@ -158,7 +158,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
     </tr>
 
     <tr>
-      <td>[Channels](https://code.claude.com/docs/zh-CN/channels.md)</td>
+      <td>[频道](https://code.claude.com/docs/zh-CN/channels.md)</td>
       <td>✓</td>
       <td>✓</td>
       <td>✗</td>
@@ -212,7 +212,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
   <tbody>
     <tr>
-      <td>[Analytics dashboard and API](https://code.claude.com/docs/zh-CN/analytics.md)</td>
+      <td>[分析仪表板和 API](https://code.claude.com/docs/zh-CN/analytics.md)</td>
       <td>✓（仪表板：Team 和 Enterprise；API：Enterprise）</td>
       <td>✓ <sup>[4](#fn4)</sup></td>
       <td>✗</td>
@@ -258,7 +258,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
 > [!NOTE]
 >
-> 如果您通过 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway) 进行身份验证，功能可用性与网关转发到的基础提供商相匹配，除了 Claude Code 本身关闭的功能。每当 `ANTHROPIC_BASE_URL` 指向 `api.anthropic.com` 以外的主机时，Claude Code 会关闭功能，例如 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)，无论网关转发什么。某些功能，例如 [Advisor](https://code.claude.com/docs/zh-CN/advisor.md#requirements)，仅在网关完整转发请求时才有效。
+> 如果您通过 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)进行身份验证，功能可用性与网关转发到的基础提供商相匹配，除了 Claude Code 本身关闭的功能。每当 `ANTHROPIC_BASE_URL` 指向 `api.anthropic.com` 以外的主机时，Claude Code 会关闭功能，例如 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)，无论网关转发什么。某些功能，例如 [Advisor](https://code.claude.com/docs/zh-CN/advisor.md#requirements)，仅在网关完整转发请求时才有效。
 >
 > 有关 Claude Code 发送的请求在 Amazon Bedrock 或 Agent Platform 格式网关、`ANTHROPIC_BASE_URL` 网关和 Claude apps gateway 登录之间如何不同，请参阅[按连接方法的客户端行为](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#how-the-connection-method-changes-client-behavior)。
 
@@ -268,20 +268,20 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
 > [tab] Amazon Bedrock
 >
-> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [网络搜索](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)、[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[Channels](https://code.claude.com/docs/zh-CN/channels.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [网络搜索](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)、[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
 > **部分支持：**
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：仅通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
-> * [Auto mode](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
+> * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 AWS 协议约束
 >
-> **替代方案：** 对于调度，使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 而不是 `/schedule`。对于云会话，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 或 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)。对于网络查询，使用带有特定 URL 的 [WebFetch tool](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior)。
+> **替代方案：** 对于调度，使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 而不是 `/schedule`。对于云会话，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 或 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)。对于网络查询，使用带有特定 URL 的 [WebFetch 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior)。
 
 > [tab] Claude Platform on AWS
 >
-> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[Channels](https://code.claude.com/docs/zh-CN/channels.md)、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
 > **此处可用但 Amazon Bedrock 上不可用：** [网络搜索](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)，以及 Claude Code v2.1.300 或更高版本中的 [顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)。
 >
@@ -293,7 +293,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
 > [tab] Google Cloud (Anthropic managed)
 >
-> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[Channels](https://code.claude.com/docs/zh-CN/channels.md)、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
 > **此处可用但 Google Cloud (Google managed) 上不可用：** Claude Code v2.1.300 或更高版本中的 [顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)。
 >
@@ -308,14 +308,14 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > 如果您设置 `CLAUDE_CODE_USE_VERTEX` 以将 Claude Code 与 Google Cloud's Agent Platform 配合使用，那么您使用的就是此提供商。
 >
-> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[Channels](https://code.claude.com/docs/zh-CN/channels.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
 > **部分支持：**
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
 > * [网络搜索](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型
-> * [Fast mode](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us` 和 `eu` 区域中的 Fable 5.2；如果 Agent Platform 拒绝快速模式，则使用标准速度
-> * [Auto mode](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
+> * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us` 和 `eu` 区域中的 Fable 5.2；如果 Agent Platform 拒绝快速模式，则使用标准速度
+> * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 Google Cloud 协议约束
 >
@@ -323,12 +323,12 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
 > [tab] Microsoft Foundry
 >
-> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[Channels](https://code.claude.com/docs/zh-CN/channels.md)、[GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
 > **部分支持：**
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：仅通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
-> * [Auto mode](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
+> * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 Azure 协议约束
 >
@@ -356,7 +356,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | 由 Owner 启用 | 由 Owner 启用 |
 | 语音通话（[Desktop 和 claude.ai/code](https://code.claude.com/docs/zh-CN/desktop.md#talk-to-claude-in-a-voice-call)） | ✓ | ✓ | ✓ | ✓ | ✗ |
-| [Channels](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
+| [频道](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
 | [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | 由 Owner 启用 | 由 Owner 启用 |

@@ -82,7 +82,7 @@ Claude Code 设计用于大多数开发环境，但在处理大型代码库时�
 
 1. 要求 Claude 以较小的块读取超大文件，例如特定行范围或函数，而不是整个文件
 2. 运行 `/compact`，重点是删除大输出，例如 `/compact keep only the plan and the diff`
-3. 将大文件工作移到 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md)，以便它在单独的上下文窗口中运行
+3. 将大文件工作移到[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，以便它在单独的上下文窗口中运行
 4. 在 Claude Code 输入框中运行 `/autocompact`。如果您看到 `auto (400k tokens)`，请运行 `/autocompact 1M` 以[将自动压缩窗口提高到 1M](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)，然后重新发送您的提示词
 5. 如果早期对话不再需要，运行 `/clear`
 
@@ -214,6 +214,6 @@ echo $VTE_VERSION
 1. 运行 `/doctor` 进行设置检查，运行 `/mcp` 检查 MCP 服务器状态
 2. 在 Claude Code 中使用 `/feedback` 命令直接向 Anthropic 报告问题
 3. 检查 [GitHub 存储库](https://github.com/anthropics/claude-code) 以了解已知问题
-4. 直接向 Claude 询问其功能和特性。Claude 可以内置访问其文档。
+4. 直接向 Claude 询问其功能和特性
 
 如有账户、计费或订阅问题，请改为联系 Anthropic 支持。请参阅[如何获取支持](https://support.claude.com/en/articles/9015913-how-to-get-support)了解具体步骤，以及每个套餐中谁可以联系人工客服。

@@ -153,7 +153,7 @@ Claude Code 永远不会因插件的 skill、命令、Agent、hook、监视器�
 
 * 对于具有 `command` 源的插件，Claude Code [可以自行重新加载插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-a-command-source-re-runs)。
 * 当您[从 `/plugin` 界面安装插件](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin)时，Claude Code 可以在安装期间激活它。安装摘要会告诉您是否已激活。
-* 当您在 v2.1.246 或更高版本上[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)时，Claude Code 会在移动过程中应用新目录的设置所启用的插件，而不会出现会搁置 `/reload-plugins` 的完整重新读取警告。
+* 当您在 v2.1.246 或更高版本上[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)时，Claude Code 会应用新目录的设置所启用的插件，[需要安装的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)除外。该更改是移动过程的一部分，不会出现会搁置 `/reload-plugins` 的完整重新读取警告。
 * 在交互式会话中，当您在使用 `--plugin-dir` 传入的[插件文件夹](https://code.claude.com/docs/zh-CN/plugins/create.md#load-a-directory-or-archive-for-one-session)中添加或移除插件时，更改会立即应用。如果应用它会触发完整重新读取，Claude Code 会搁置该更改，并显示一条通知提示运行 `/reload-plugins`。需要 Claude Code v2.1.265 或更高版本。
 
 当 `/reload-plugins` 运行且重新加载会触发完整重新读取时，Claude Code 会显示警告且不应用重新加载。运行 `/reload-plugins --force` 可强制应用。

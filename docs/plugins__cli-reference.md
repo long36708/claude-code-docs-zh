@@ -529,7 +529,7 @@ claude plugin eval [target] [options]
 | 退出码 | 含义 |
 | :- | :- |
 | `0` | 套件通过：每个用例都达到阈值，且没有其他因素导致运行失败 |
-| `1` | 用例失败、加载错误、插件目录不受信任、运行[因 API 错误而结束](https://code.claude.com/docs/zh-CN/plugin-evals.md#runs-ended-on-an-api-error)，或[在 CI 中运行 eval](https://code.claude.com/docs/zh-CN/plugin-evals.md#run-evals-in-ci) 中列出的其他原因 |
+| `1` | 用例失败、加载错误、插件目录不受信任、运行[因 API 错误而结束](https://code.claude.com/docs/zh-CN/plugin-evals.md#runs-ended-on-an-api-error)，或其他失败 |
 | `2` | 部分运行 |
 | `130` | 被中断 |
 | `143` | 被终止 |
@@ -880,7 +880,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 
 在交互式会话中，`/plugin` 打开 plugin 面板。每个子命令在选项卡上打开面板、在那里运行操作或内联打印结果。`/plugins` 和 `/marketplace` 是 `/plugin` 的别名。
 
-您只能在交互式终端会话中运行这些命令。在非交互式运行（例如 `claude -p`）中，Claude Code 回复 `/plugin` 在此环境中不可用。
+您只能在交互式终端会话中运行这些命令。在 `claude -p` 运行中，Claude Code 回复 `/plugin` 在此环境中不可用。
 
 有关哪些使用入口提供 `/plugin`、如何在没有它的情况下安装以及每个面板选项卡显示的内容，请参阅 [安装和管理 plugins](https://code.claude.com/docs/zh-CN/plugins/install.md)。
 
@@ -903,7 +903,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | `/plugin disable <plugin>` | | 在 **Installed** 或 **Built-in** 选项卡上打开该插件并禁用它 |
 | `/plugin uninstall <plugin>` | | 在 plugin 处打开 **Installed** 选项卡并卸载它 |
 | `/plugin configure <plugin>` | `config` | 打开插件的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference) 对话框，或报告该插件未声明任何配置 |
-| `/plugin validate <path>` | | 打印与 `claude plugin validate` 相同的报告，内联 |
+| `/plugin validate <path>` | | 内联打印验证结果 |
 | `/plugin tag [path] [--push] [--dry-run] [--force]` | | 创建发布标签，如 `claude plugin tag` 所做的那样。接受 `--push`、`--dry-run` 和 `--force` 或 `-f`；使用任何其他标志或额外参数，Claude Code 改为打印使用 |
 | `/plugin marketplace` | `market` | 不做任何可见的事情。传递 `add`、`list`、`update` 或 `remove` |
 | `/plugin marketplace add [source]` | `market add` | 使用源，添加它并报告结果。不使用源，打开 **Add marketplace** 输入 |
@@ -949,7 +949,7 @@ skill 计数涵盖插件提供的每个 skill，包括其 `commands/` 条目和�
 
 这些会话中的重新加载不连接或断开插件 MCP 服务器。这些更改在你的下一个会话中生效。
 
-## 为一个会话加载 plugin 的标志
+## 为一个会话加载插件的标志
 
 两个 `claude` 标志仅为一个会话加载 plugin，而不安装它。两者都是可重复的。
 

@@ -253,5 +253,5 @@ patterns:
 要深入了解此页面涉及的部分：
 
 * [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)：设置 PR 时间多代理审查
-* [使用 hooks 自动化工作流](https://code.claude.com/docs/zh-CN/hooks-guide.md)：在相同的生命周期点构建您自己的检查
+* [使用 hook 自动化操作](https://code.claude.com/docs/zh-CN/hooks-guide.md)：在相同的生命周期点构建您自己的检查
 * [在官方市场中查找插件](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md#find-plugins-in-the-official-marketplace)：浏览其他官方插件

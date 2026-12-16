@@ -68,7 +68,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 | 您一直在要求 Claude 更简洁、解释更多或以相同格式回答 | 设置[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md) |
 | 您一直在输入相同的提示来启动任务 | 将其保存为用户可调用的 [skill](https://code.claude.com/docs/zh-CN/skills.md) |
 | 您第三次将相同的剧本或多步骤过程粘贴到聊天中 | 将其捕获为 [skill](https://code.claude.com/docs/zh-CN/skills.md) |
-| 您一直在从 Claude 看不到的浏览器标签页复制数据 | 将该系统连接为 [MCP server](https://code.claude.com/docs/zh-CN/mcp.md) |
+| 您一直在从 Claude 看不到的浏览器标签页复制数据 | 将该系统连接为 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) |
 | Claude 读取许多文件以查找符号的定义或使用位置 | 为您的语言安装[代码智能插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md) |
 | 一个辅助任务用您不会再次引用的输出淹没您的对话 | 通过[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)路由它 |
 | 您希望每次都发生某事而无需询问 | 编写 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) |
@@ -159,7 +159,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > 当一个工作[超出少数子代理的范围](https://code.claude.com/docs/zh-CN/workflows.md#when-to-use-a-workflow)时，或当您想在看到发现之前交叉检查它们时，**使用动态工作流**，例如代码库范围的审计、大型迁移或从多个角度起草的计划。要启动一个，[在您的提示中要求一个工作流](https://code.claude.com/docs/zh-CN/workflows.md#ask-for-a-workflow-in-your-prompt)。
 >
-> **要将一个发现从您的一个会话传递到另一个会话**，要求第一个会话的 Claude 发送它。Claude 使用[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)传递它。[并行运行代理](https://code.claude.com/docs/zh-CN/agents.md) 比较了运行多个 Claude 的其他方式，包括您交接并稍后检查的会话。
+> **要将一个发现从您的一个会话传递到另一个会话**，要求第一个会话的 Claude 发送它。Claude 使用[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)传递它。[并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 比较了运行多个 Claude 的其他方式，包括您交接并稍后检查的会话。
 
 > [tab] MCP vs Skill
 >
@@ -235,7 +235,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 | **Skills** | 会话开始 + 使用时 | 启动时的描述，使用时的完整内容 | 低（每个请求的描述）\* |
 | **MCP 服务器** | 会话开始 | 工具名称；完整架构按需 | 低，直到使用工具 |
 | **代码智能** | 文件编辑后和按需 | 编辑后的诊断；符号查找时的位置信息 | 低；减少其他地方的文件读取 |
-| **子代理** | 生成时 | 具有指定 skills 的新鲜上下文，或用于 [fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 的父对话 | 与主会话隔离 |
+| **子代理** | 生成时 | 具有指定 skills 的新鲜上下文，或用于[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)的父对话 | 与主会话隔离 |
 | **Hooks** | 触发时 | 无（外部运行） | 零，除非 hook 返回额外上下文 |
 
 \*在 skill 的 frontmatter 中设置 [`disable-model-invocation: true`](https://code.claude.com/docs/zh-CN/skills#control-who-invokes-a-skill)，可使其描述不进入 Claude 的上下文。对于您未编写的 skill，在设置中设置 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 以在不编辑其文件的情况下执行相同操作。
@@ -311,7 +311,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 > * CLAUDE.md 和 git 状态。内置的 Explore 和 Plan Agent [启动时两者都不包含](https://code.claude.com/docs/zh-CN/sub-agents.md#what-loads-at-startup)，而定义中设置了 [`omitClaudeMd`](https://code.claude.com/docs/zh-CN/sub-agents#supported-frontmatter-fields) 的 Agent 启动时不包含用户、项目和本地 CLAUDE.md 文件。
 > * 主 Agent 在提示词中传递的任何上下文
 >
-> 对于 [fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，Claude Code 改为加载父对话到目前为止的内容、系统提示和工具。
+> 对于[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，Claude Code 改为加载父对话到目前为止的内容、系统提示和工具。
 >
 > **上下文成本：** 与主会话隔离。
 >

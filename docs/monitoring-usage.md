@@ -800,13 +800,13 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 #### 代码编辑工具决策计数器
 
-当用户接受或拒绝 Edit、Write 或 NotebookEdit 工具的使用时递增。
+在 Edit、Write 和 NotebookEdit 的权限决策时递增，包括由权限模式、规则或 hook 做出的决策。被 `Read` 或 `Edit` 拒绝规则拒绝的大多数 Edit 和 Write 调用不会使其递增。
 
 **属性**：
 
 * 所有[标准属性](#standard-attributes)
 * `tool_name`：工具名称（`"Edit"`、`"Write"`、`"NotebookEdit"`）
-* `decision`：用户决策（`"accept"`、`"reject"`）
+* `decision`：`"accept"` 或 `"reject"`
 * `source`：决策的来源。取值为 `"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"`、`"user_abort"` 或 `"user_reject"` 之一。各值的含义请参阅[工具决策事件](#tool-decision-event)。
 * `language`：被编辑文件的编程语言，例如 `"TypeScript"`、`"Python"`、`"JavaScript"` 或 `"Markdown"`。对于无法识别的文件扩展名返回 `"unknown"`。
 
@@ -1049,7 +1049,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 
 #### 工具决策事件
 
-在做出工具权限决策（接受/拒绝）时记录。
+在做出工具权限决策（接受/拒绝）时记录。被 `Read` 或 `Edit` 拒绝规则拒绝的大多数 Read、Write 和 Edit 调用仍会被拒绝，但不会发送此事件。
 
 **事件名称**：`claude_code.tool_decision`
 
@@ -1134,7 +1134,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * **v2.1.312 及更高版本**：这些版本不发送该事件，且没有任何设置可以启用它
 * **v2.1.307 至 v2.1.311**：会话在下一次功能标志刷新时停止发送该事件。不[获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上）可能会继续发送该事件。
 
-要查看被拒绝的工具调用，请查询 [`tool_decision`](#tool-decision-event) 事件，这些事件会显示调用被拒绝，但并不总是显示是哪项检查拒绝了它。
+对于被拒绝的工具调用，请使用[工具决策事件](#tool-decision-event)。
 
 此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下这类[情况](#safety-event-categories)：
 
@@ -1785,7 +1785,7 @@ OpenTelemetry 事件是 Claude Code 活动的审计数据源。每个事件都�
 | 登录、注销和身份验证失败 | `auth` | `action`、`success`、`error_category` |
 | MCP 服务器连接或失败 | `mcp_server_connection` | `status`、`server_name`、`is_plugin`、`error_code` |
 | 插件已安装及其来源 | `plugin_installed` | `plugin.name`、`marketplace.name`、`marketplace.is_official` |
-| 运行的命令和触及的文件 | `tool_result`（已执行）或 `tool_decision`（已拒绝），带有 `OTEL_LOG_TOOL_DETAILS=1` | `tool_parameters`；`tool_input`（仅 `tool_result`） |
+| 运行的命令和触及的文件 | `tool_result`（已执行）或 [`tool_decision`](#tool-decision-event)（被拒绝的 Bash 命令），带有 `OTEL_LOG_TOOL_DETAILS=1` | `tool_parameters`；`tool_input`（仅 `tool_result`） |
 | 机器使用哪些托管设置源、其策略助手是否健康，以及机器拒绝启动的原因 | `managed_settings_resolved` | `managed_settings.trigger`、`managed_settings.sources`、`managed_settings.source_behavior`、`managed_settings.helper.state`、`error.type`；`managed_settings.settings` 和 `managed_settings.resolved_sha256`，带有 `OTEL_LOG_MANAGED_SETTINGS=1` |
 
 Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关联和警报是您的 SIEM 或可观测性后端的责任。

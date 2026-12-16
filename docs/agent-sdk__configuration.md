@@ -107,7 +107,7 @@ options = ClaudeAgentOptions(
 
 > [!NOTE]
 >
-> [Messages API](https://platform.claude.com/docs/en/api/messages) 请求参数 `temperature`、`top_p` 和 `max_tokens` 在任一语言的选项对象上都没有字段。改为设置[努力级别](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#effort-level)或[支出上限](#limit-turns-and-spend)，或在需要这些参数时直接调用 Messages API。
+> [Messages API](https://platform.claude.com/docs/en/api/messages) 请求参数 `temperature`、`top_p` 和 `max_tokens` 在任一语言的选项对象上都没有字段。改为设置 [effort 级别](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#effort-level)或[支出上限](#limit-turns-and-spend)，或在需要这些参数时直接调用 Messages API。
 
 ## 设置环境变量
 
@@ -132,7 +132,7 @@ options = ClaudeAgentOptions(
 )
 ```
 
-你传递的变量也可以配置 Claude Code 本身。有关 Claude Code 进程读取的变量，请参阅[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)。要以这种方式调整 API 超时和停滞检测，请按照[TypeScript 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#handle-slow-or-stalled-api-responses)或[Python 参考](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#handle-slow-or-stalled-api-responses)中的处理缓慢或停滞的 API 响应部分进行操作。
+您传递的变量也可以配置 Claude Code 本身。有关 Claude Code 进程读取的变量，请参阅[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)。要以这种方式调整 API 超时和停滞检测，请按照[TypeScript 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#handle-slow-or-stalled-api-responses)或[Python 参考](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#handle-slow-or-stalled-api-responses)中的处理缓慢或停滞的 API 响应部分进行操作。
 
 ## 设置工作目录
 
@@ -280,13 +280,13 @@ asyncio.run(main())
 | `agents` | `agents` | 子代理定义 | [子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md) |
 | `hooks` | `hooks` | 生命周期点处的回调 | [Hooks](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) |
 | `skills` | `skills` | 加载哪些 skills | [使用 skills 扩展代理](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md) |
-| `plugins` | `plugins` | 加载哪些 plugins | [Plugins](https://code.claude.com/docs/zh-CN/agent-sdk/plugins.md) |
+| `plugins` | `plugins` | 加载哪些 plugins | [插件](https://code.claude.com/docs/zh-CN/agent-sdk/plugins.md) |
 | `outputFormat` | `output_format` | 结构化输出架构 | [结构化输出](https://code.claude.com/docs/zh-CN/agent-sdk/structured-outputs.md) |
 | `resume` | `resume` | 继续存储的会话 | [会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md) |
 | `forkSession` | `fork_session` | 分支会话 | [会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md) |
 | `sessionStore` | `session_store` | 外部会话持久化 | [会话存储](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md) |
 | `enableFileCheckpointing` | `enable_file_checkpointing` | 可回退的文件编辑 | [文件检查点](https://code.claude.com/docs/zh-CN/agent-sdk/file-checkpointing.md) |
-| `effort` | `effort` | Claude 在响应中投入多少工作 | [努力级别](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#effort-level) |
+| `effort` | `effort` | Claude 在响应中投入多少工作 | [effort 级别](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#effort-level) |
 | `sandbox` | `sandbox` | 工具执行的沙箱行为 | [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#sandbox-configuration) 和 [Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#sandbox-configuration) 参考，部署上下文在[安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)中 |
 
 ## 后续步骤

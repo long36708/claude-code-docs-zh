@@ -76,7 +76,7 @@ Microsoft Foundry 和 [AWS 上的 Claude Platform](https://code.claude.com/docs/
 Claude Code 会在每个流式推理响应到达时逐个事件地读取它，因此您的网关中继流的方式会影响用户看到的内容：
 
 * 如果您的网关将响应一直缓冲到完整为止，Claude Code 会停滞。
-* Claude Code 期望按顺序收到每个响应的完整事件序列，直到最终的 `message_delta` 和 `message_stop` 事件。如果正文在内容块已启动之后、但在最终 `message_delta` 之前正常结束，Claude Code 会将该响应视为连接断开。[上述响应可能不完整](https://code.claude.com/docs/zh-CN/errors.md#the-response-above-may-be-incomplete)描述了此时用户看到的内容，[自动重试](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)则说明了 Claude Code 何时会改为重新发出请求。
+* Claude Code 期望按顺序收到每个响应的完整事件序列，直到最终的 `message_delta` 和 `message_stop` 事件。如果正文在内容块已启动之后、但在最终 `message_delta` 之前正常结束，Claude Code 会将该响应视为连接断开。[The response above may be incomplete](https://code.claude.com/docs/zh-CN/errors.md#the-response-above-may-be-incomplete) 描述了此时用户看到的内容，[自动重试](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)则说明了 Claude Code 何时会改为重新发出请求。
 * 当 Amazon Bedrock 护栏拦截回复时，Bedrock 发送的事件可能会引用其 `content_block_stop` 已经到达的内容块，而 Claude Code 依赖于按原样接收这些事件。[AWS Guardrails](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#aws-guardrails) 描述了该回复如何结束。
 * 一旦超过其[流式空闲超时时间](https://code.claude.com/docs/zh-CN/network-config.md#streaming-idle-watchdogs)仍没有任何字节到达，Claude Code 就会中止流式响应。在长时间的思考暂停期间，上游的 SSE `ping` 事件可能是流上唯一的字节，因此剥离或缓冲这些事件的网关可能会在响应中途触发该超时。从不发送 ping 的上游（如 Amazon Bedrock 的二进制事件流）进行转换的网关也存在同样的间隙，除非它发出自己的 `ping` 事件。
 * 在 [Amazon Bedrock InvokeModel 格式](#api-formats)下，Claude Code 会将 `/model/{model}/invoke-with-response-stream` 响应作为 Bedrock 返回的二进制 `application/vnd.amazon.eventstream` 正文来读取，一旦网关将其转换为服务器发送事件或重写该 `Content-Type` 头，Claude Code 就无法解析它。[网关或代理后面的流式传输错误](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#streaming-errors-behind-a-gateway-or-proxy)描述了此时用户看到的内容。

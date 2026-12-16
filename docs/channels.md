@@ -28,7 +28,7 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 
 当 Claude 通过 channel 回复时，您会在终端中看到入站消息，但看不到回复文本。终端显示工具调用和确认（如"sent"），实际回复出现在其他平台上。
 
-如果您管理 Team、Enterprise 或控制台组织，请参阅[为您的组织启用 channels](#enterprise-controls)。要构建您自己的 channel，请参阅 [Channels 参考](https://code.claude.com/docs/zh-CN/channels-reference.md)。
+如果您管理 Team、Enterprise 或控制台组织，请参阅[为您的组织启用 channels](#enterprise-controls)。要构建您自己的 channel，请参阅[频道参考](https://code.claude.com/docs/zh-CN/channels-reference.md)。
 
 ## 支持的频道
 
@@ -325,7 +325,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 启用后，您组织中的用户可以使用 `--channels` 将 channel 服务器选择加入到各个会话中。如果设置被禁用或未设置，MCP 服务器仍会连接，其工具可以工作，但 channel 消息不会到达。启动警告会告诉用户让管理员启用该设置。
 
-### 限制哪些 channel 插件可以运行
+### 限制哪些频道插件可以运行
 
 默认情况下，Anthropic 维护的允许列表上的任何插件都可以注册为频道。Team、Enterprise 和控制台管理员可以通过在托管设置中设置 `allowedChannelPlugins`，用自己的允许列表替换该允许列表。使用此功能来限制允许哪些官方插件、批准来自您自己的内部市场的频道，或两者兼有。
 

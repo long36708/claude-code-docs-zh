@@ -79,7 +79,7 @@ Anthropic 维护表格中的每个插件，除了 `liquid-lsp`，由 Shopify 维
 
 运行语言服务器后，Claude 获得诊断和代码导航：
 
-* **编辑后的诊断**：每次 Claude 编辑或写入服务器处理的文件时，Claude 都会获得服务器报告的错误和警告。它会看到它引入的类型错误、缺失导入或语法错误，而无需运行编译器。
+* **编辑后的诊断**：在 Claude 编辑或写入服务器处理的文件后，Claude 会收到服务器报告的错误和警告。它会看到它引入的类型错误、缺失导入或语法错误，而无需运行编译器。
 * **代码导航**：Claude 拥有一个 `LSP` 工具，通过服务器查找符号。该工具是只读的。有关 Claude 可以使用该工具查找的内容，请参阅 [LSP 工具行为](https://code.claude.com/docs/zh-CN/tools-reference.md#lsp-tool-behavior)。
 
 ### 自己阅读诊断

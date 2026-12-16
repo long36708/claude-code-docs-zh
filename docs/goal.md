@@ -35,7 +35,7 @@ agent:
 
 `/goal` 和 Stop hook 都在每个回合后触发。`/goal` 是一个会话范围的快捷方式：你输入一个条件，它仅在当前会话中活跃。Stop hook 存在于你的设置文件中，适用于其范围内的每个会话，可以运行脚本进行确定性检查或运行提示进行模型评估的检查。
 
-[Auto mode](https://code.claude.com/docs/zh-CN/auto-mode-config.md) 本身在单个回合内批准工具调用，但不会启动新的回合。Claude 在判断工作完成时停止。`/goal` 添加了一个单独的评估器，在每个回合后检查你的条件，因此完成由一个新鲜的模型而不是执行工作的模型决定。这两者是互补的：auto mode 消除了每个工具的提示，`/goal` 消除了每个回合的提示。
+[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)本身在单个回合内批准工具调用，但不会启动新的回合。Claude 在判断工作完成时停止。`/goal` 添加了一个单独的评估器，在每个回合后检查你的条件，因此完成由一个新鲜的模型而不是执行工作的模型决定。这两者是互补的：auto mode 消除了每个工具的提示，`/goal` 消除了每个回合的提示。
 
 > [!TIP]
 >
@@ -154,7 +154,7 @@ claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --perm
 在任何其他失败之后，目标保持设置。在 Claude Code v2.1.269 或更高版本的交互式会话中，Claude Code 也会打印一行说明原因，并自动重试或等待你：
 
 * **重试**：在倾向于自行清除的失败之后，例如服务器过载或连接断开，一个以 `Goal still active` 开头的通知显示下一次尝试之前的等待时间。在三次自动重试之后，目标会暂停。
-* **暂停**：在重试只会重复的失败之后，例如 API 速率限制、claude.ai [使用限制](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)或结束回合的 hook，一个以 `Goal paused` 开头的通知说明原因。如果会话[在使用限制重置时等待自动继续](https://code.claude.com/docs/zh-CN/interactive-mode.md#wait-for-a-usage-limit-to-reset)，Claude 会在那时恢复朝着目标的工作。
+* **暂停**：在重试只会重复的失败之后，例如 API 速率限制、claude.ai [用量限制](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)或结束回合的 hook，一个以 `Goal paused` 开头的通知说明原因。如果会话[在用量限制重置时等待自动继续](https://code.claude.com/docs/zh-CN/interactive-mode.md#wait-for-a-usage-limit-to-reset)，Claude 会在那时恢复朝着目标的工作。
 
 随时发送消息以立即开始下一个回合。要关闭自动重试，请将 [`CLAUDE_CODE_GOAL_CHECKIN_MINUTES`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0`，这也会关闭[检查](#background-work-defers-evaluation)。
 
@@ -194,6 +194,6 @@ Claude Code 在与 [设置文件中的 hooks 相同的工作区信任规则](htt
 ## 另请参阅
 
 * [使用 `/loop` 重复运行提示](https://code.claude.com/docs/zh-CN/scheduled-tasks#run-a-prompt-repeatedly-with-%2Floop)：按时间间隔重新运行，而不是直到条件满足
-* [基于提示的 hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md#prompt-based-hooks)：当你需要自定义评估逻辑时编写你自己的 Stop hook
+* [基于提示词的 hook](https://code.claude.com/docs/zh-CN/hooks-guide.md#prompt-based-hooks)：当你需要自定义评估逻辑时编写你自己的 Stop hook
 * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：自动批准工具调用，以便每个目标回合无人值守运行
 * [调度比较](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#compare-scheduling-options)：独立于任何打开的会话按计划运行工作

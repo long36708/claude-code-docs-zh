@@ -169,10 +169,10 @@ Claude 收到的返回内容可能包含 `could not be given to a hook that chec
 
 如果您运行了 mod 添加的命令，并看到类似 `first-mod registered /tally but no answer came back` 的回复，请检查以下原因：
 
-* **没有 hook 回答命令**：模块没有 `command.run` hook，hook 的 [filter](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles) 命名了不同的命令，或 hook 返回了 `next(e)`
+* **没有 hook 回答命令**：模块没有 `command.run` hook，hook 的[过滤器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)命名了不同的命令，或 hook 返回了 `next(e)`
 * **Claude Code 跳过了 hook**：[`hook skipped`](#hook-skipped) 列出了原因。将 `focus: false` 传递给 [`$.ui.open`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#open-a-pane-at-the-right-time) 是到达那里的一种方式。
 
-如果模块已经有针对该命令的 `command.run` hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行该命令的 [test](https://code.claude.com/docs/zh-CN/plugins/mods/test.md) 会以相同的原因失败。
+如果模块已经有针对该命令的 `command.run` hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行该命令的[测试](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)会以相同的原因失败。
 
 ### `it crashed the hooks worker`
 

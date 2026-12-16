@@ -332,7 +332,7 @@ API 在响应结束时报告真实输出计数，Claude Code 将其添加到结�
    * 崩溃前的那一轮是 `/clear` 本身，因此其结果仅涵盖重置。
 2. 改为对助手消息上的 `usage` 求和，每个 API 响应计数一次，如 [跟踪每步使用情况](#track-per-step-usage) 示例所示。在单次模式中，对所有消息求和；在流式输入模式中，对最后一个结果之后到达的消息求和。这给您主循环的输入和缓存令牌。子代理使用情况无法通过这种方式恢复，输出令牌或美元成本也无法恢复，因为 [每步 `output_tokens` 是占位符](#read-output-tokens-from-the-result-message)。
 
-### 跟踪缓存令牌
+### 跟踪缓存 token
 
 Agent SDK 自动使用 [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) 来减少重复内容的成本。您无需自己配置缓存。使用对象包括两个额外的字段用于缓存跟踪：
 
@@ -345,7 +345,7 @@ Agent SDK 自动使用 [prompt caching](https://platform.claude.com/docs/en/buil
 
 您自己的轮次落在 [主对话 TTL 存储桶](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets) 中，与 Claude Code 与它们内联运行的助手一起。Claude Code 在该对话之外进行的请求，例如 [子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，有 [单独的 TTL 控制](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 
-当您使用 API 密钥进行身份验证或在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上运行时，您自己的轮次的缓存条目默认使用 5 分钟 TTL。如果您的工作负载针对相同的系统提示和上下文运行许多短会话，且会话之间的间隔超过 5 分钟，缓存会在会话之间过期，每个新会话都需要支付完整的输入价格。
+当您使用 API 密钥进行身份验证或在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上运行时，您自己的轮次的缓存条目默认使用 5 分钟 TTL。如果您的工作负载针对相同的系统提示和上下文运行许多短会话，且会话之间的间隔超过 5 分钟，缓存会在会话之间过期，每个新会话都需要支付完整的输入价格。
 
 要请求缓存写入的 1 小时 TTL，请设置 [`ENABLE_PROMPT_CACHING_1H`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量。您可以在 shell 或容器环境中导出它，或通过 `options.env` 传递它。
 

@@ -26,7 +26,7 @@ agent:
 要完成推出，您需要：
 
 * 在您的基础设施上部署的网关，在您将分发给开发者的确切地址上提供 HTTPS，而不是重定向到它的地址，并配置为将 Claude 模型名称路由到您的提供商
-* 网关转发的提供商凭证：
+* 网关转发请求时使用的提供商凭证：
   * 对于 Anthropic API：来自 [Claude 控制台](https://platform.claude.com/settings/keys)的 API 密钥
   * 对于云提供商：具有模型访问权限的云凭证。请参阅 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#prerequisites)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#prerequisites) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md#prerequisites) 页面上的前置条件
 * 一种向开发者机器交付设置文件的方式，例如 MDM 或配置管理

@@ -20,7 +20,7 @@ Claude Code 可以在任何终端中工作，无需配置。此页面适用于�
 * [macOS 上的 Option 键快捷键无效](#enable-option-key-shortcuts-on-macos)
 * [Claude 完成时没有声音或警报](#get-a-terminal-bell-or-notification)
 * [您在 tmux 内运行 Claude Code](#configure-tmux)
-* [Windows 上的退格键删除整个单词](#fix-backspace-deleting-a-whole-word-on-windows)
+* [Windows 上的 Backspace 键删除整个单词](#fix-backspace-deleting-a-whole-word-on-windows)
 * [显示闪烁或滚动条跳跃](#switch-to-fullscreen-rendering)
 * [您想在提示符中使用 Vim 快捷键](#edit-prompts-with-vim-keybindings)
 

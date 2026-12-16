@@ -3084,7 +3084,7 @@ Claude Code 根据子代理的最后一次 API 请求（而非整个运行过程
     "filenames": list[str],  # files_with_matches 模式下的匹配文件；其他模式下为空
     "content": str | None,  # content 模式下的匹配行，或 count 模式下每个文件的计数
     "numLines": int | None,  # content 中的行数，在 content 模式下存在
-    "numMatches": int | None,  # 匹配总数，在 count 模式下存在
+    "numMatches": int | None,  # 匹配行总数，在 count 模式下存在；当 multiline 为 True 且模式可以匹配换行符时，为匹配总数
     "totalFiles": int | None,  # 可选；应用 head_limit 和 offset 之前的总数，在 files_with_matches 模式下
     "totalLines": int | None,  # 可选；应用 head_limit 和 offset 之前的总数，在 content 模式下
     "appliedLimit": int | None,  # 当 head_limit 截断了结果时存在

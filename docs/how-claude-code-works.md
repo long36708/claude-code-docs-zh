@@ -63,7 +63,7 @@ Claude 根据您的提示和沿途学到的内容选择使用哪些工具。当�
 
 每个工具使用都给 Claude 新的信息，告知下一步。这就是智能体循环的实际应用。
 
-**扩展基本功能：** 内置工具是基础。您可以使用 [skills](https://code.claude.com/docs/zh-CN/skills.md) 扩展 Claude 知道的内容、使用 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 连接到外部服务、使用 [hooks](https://code.claude.com/docs/zh-CN/hooks.md) 自动化工作流，以及将任务卸载给 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)。这些扩展形成了核心智能体循环之上的一层。有关为您的需求选择正确扩展的指导，请参阅[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md)。
+**扩展基本功能：** 内置工具是基础。您可以使用 [skills](https://code.claude.com/docs/zh-CN/skills.md) 扩展 Claude 知道的内容、使用 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 连接到外部服务、使用 [hooks](https://code.claude.com/docs/zh-CN/hooks.md) 自动化工作流，以及将任务卸载给[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。这些扩展形成了核心智能体循环之上的一层。有关为您的需求选择正确扩展的指导，请参阅[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md)。
 
 ## Claude 可以访问什么
 
@@ -74,7 +74,7 @@ Claude 根据您的提示和沿途学到的内容选择使用哪些工具。当�
 * **您的 git 状态。** 当前分支、未提交的更改和最近的提交历史。
 * **您的 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md)。** 一个 markdown 文件，您可以在其中存储项目特定的说明、约定和 Claude 应该在每个会话中了解的上下文。如果您的仓库有用于其他编码 Agent 的 AGENTS.md，Claude [可以读取它](https://code.claude.com/docs/zh-CN/memory.md#agents-md)来代替 CLAUDE.md。
 * **[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)。** Claude 在您工作时自动保存的学习内容，如您的偏好。在自动记忆开启时，MEMORY.md 的前 200 行或 25KB（以先到者为准）会在会话开始时加载。
-* **您配置的扩展。** 用于外部服务的 [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md)、用于工作流的 [skills](https://code.claude.com/docs/zh-CN/skills.md)、用于委派工作的 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 和用于浏览器交互的 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md)。
+* **您配置的扩展。** 用于外部服务的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)、用于工作流的 [skills](https://code.claude.com/docs/zh-CN/skills.md)、用于委派工作的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和用于浏览器交互的 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md)。
 
 因为 Claude 看到您的整个项目，它可以跨越它工作。当您要求 Claude"修复身份验证错误"时，它搜索相关文件、读取多个文件以理解上下文、跨它们进行协调编辑、运行测试以验证修复，并在您要求时提交更改。这与只看到当前文件的内联代码助手不同。
 
@@ -151,7 +151,7 @@ Claude Code 在您接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/
 
 [Skills](https://code.claude.com/docs/zh-CN/skills.md) 按需加载。Claude 在会话开始时看到 skill 描述，但完整内容仅在使用 skill 时加载。对于您手动调用的 skills，设置 `disable-model-invocation: true` 以将描述保留在上下文之外，直到您需要它们。对于您没有编写的 skills，使用 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 从设置中执行相同操作。
 
-[Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 在自己的上下文窗口中工作。subagent 会从新开始，除非它是一个[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它会从您到目前为止的对话副本开始。无论哪种方式，subagent 的工具调用都保留在您的上下文之外，当 subagent 完成时 Claude 会获得一个摘要。
+[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在自己的上下文窗口中工作。subagent 会从新开始，除非它是一个[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它会从您到目前为止的对话副本开始。无论哪种方式，subagent 的工具调用都保留在您的上下文之外，当 subagent 完成时 Claude 会获得一个摘要。
 
 有关每个功能的成本，请参阅[上下文成本](https://code.claude.com/docs/zh-CN/features-overview.md#understand-context-costs)，有关管理上下文的提示，请参阅[减少令牌使用](https://code.claude.com/docs/zh-CN/costs.md#reduce-token-usage)。
 

@@ -67,8 +67,15 @@ agent:
 
 **2. 添加或编辑环境**
 
-* **添加环境**：选择菜单底部的 **New environment** 以打开 **New environment** 对话框。填写表单并选择 **Add environment**。随后您的新会话将使用您添加的环境。
-* **编辑环境**：在 **Cloud** 下找到该环境所在的行。如果 **Cloud** 只是单独一行，请选择它以打开列表。如果您的环境未列在 **Cloud** 下，请选择该标题下的 **More** 行。悬停在该环境的行上，然后选择其右侧出现的设置图标以打开其对话框。
+菜单在何处列出您的环境，取决于消息框在您屏幕上的位置：
+
+* **位于窗口中间**：打开 **Environments** 子菜单。要找到 **Default** 环境，请在第一个菜单顶部的搜索字段中输入其名称
+* **位于其他任何位置**：选择 **Cloud** 以打开列表，或选择 **Cloud** 标题下的 **More** 行
+
+然后添加或编辑环境：
+
+* **添加环境**：选择 **New environment** 以打开 **New environment** 对话框。填写表单并选择 **Add environment**。随后您的新会话将使用您添加的环境。
+* **编辑环境**：悬停在该环境的行上，然后选择其右侧出现的设置图标以打开其对话框。
 
 当您添加环境或编辑您自己的环境时，选择对话框中的 [**Network access**](#network-access)、[**Setup script**](#add-a-setup-script) 或 [**Environment variables**](#set-environment-variables) 行以打开相应设置。完成最后一项更改后，对于新环境请使用 **Add environment** 保存，对于现有环境请使用 **Save changes** 保存。要将 API 密钥存储在会话之外，请参阅[添加网络机密](#add-network-secrets)。
 
@@ -84,7 +91,10 @@ LOG_LEVEL=debug
 DATABASE_URL=postgres://localhost:5432/myapp
 ```
 
-会话会将环境的值读入普通环境变量中，Claude 运行的任何命令都可以读取这些变量，`OTEL_*` 变量除外。Claude Code 使用这些变量进行自己的[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)，不会将它们传递给它运行的命令。
+会话会将环境的值读入普通环境变量中，Claude 运行的命令可以读取这些变量，但以下情况除外：
+
+* **`OTEL_*` 变量**：Claude Code 保留这些变量用于其自己的[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
+* **模型提供商凭据**：Anthropic 托管的环境不会将 `ANTHROPIC_API_KEY` 等变量提供给命令
 
 在 Anthropic 托管的环境中，会话在创建时读取环境的值，之后每次 Claude Code 在会话的 VM 中启动时也会再次读取，这发生在两种情况下：
 

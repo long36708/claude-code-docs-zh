@@ -2123,6 +2123,7 @@ Claude Code 还会默认隐藏常见的凭据位置。[`preset`](#sandbox-creden
 每个指定的变量都必须是 [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) 中完整值的 `mask` 条目，不带 `extract` 或 `decode`，并且在所有配对中只能占据一个位置。以下规则同样适用：
 
 * 代理可以对访问密钥 ID 条目的 `injectHosts` 中列出的主机上的请求重新签名
+* 对于 AWS STS 和 IAM，除非该 `injectHosts` 列表包含主机的确切名称（例如 `sts.us-east-1.amazonaws.com`），否则代理仅对 `GetCallerIdentity` 调用重新签名。其他调用可能会返回沙箱无法掩码的凭据。设置该列表会替换默认值，因此请在列表中保留该密钥的其他主机
 * 设置了 `sessionTokenVar` 时，代理会在重新签名的请求中以 `x-amz-security-token` 发送真实令牌
 * 在配对中指定任何常规变量都会替换自动配对
 
@@ -2572,8 +2573,9 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 
 #### Claude Code 何时应用 `env` 值
 
-* 来自用户设置、`--settings` 和托管设置的值：在启动时应用；当保存的更改改变了合并后的 `env` 时，会在正在运行的会话中再次应用。
-* 来自项目设置和本地设置的值：在您信任工作区之后应用，或在 `-p` 模式（从不显示信任对话框）下于启动时应用；当保存的更改改变了合并后的 `env` 时会再次应用。
+* 来自用户设置和托管设置的值：在启动时应用；当保存的更改改变了合并后的 `env` 时，会在正在运行的本地会话中再次应用。
+* 来自 `--settings` 的值：在启动时应用。
+* 来自项目设置和本地设置的值：在您信任工作区之后应用，或在 `-p` 模式（会跳过信任对话框）下于启动时应用。当保存的更改改变了合并后的 `env` 时，正在运行的[本地会话](https://code.claude.com/docs/zh-CN/glossary.md#cloud-session)会重新应用这些值。
 * Claude Code 归类为安全的变量，例如模型选择、超时和限制以及功能开关：在启动时从每个设置文件中应用，但[项目设置和本地设置无法设置的变量](#variables-claude-code-ignores-in-env)除外。
 * 在 v2.1.246 或更高版本中[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)之后：在前一个目录的值之上应用新目录的项目和本地 `env` 值。
 
@@ -3186,7 +3188,7 @@ your-repo-file-index --query "$query" | head -20
 
 ### `spinnerTipsEnabled`
 
-在 Claude 工作时，加载指示器行会轮流显示关于 Claude Code 功能的简短提示，例如 "Use Plan Mode to prepare for a complex request before making changes. Press Shift+Tab twice to enable."。将此键设置为 `false` 可隐藏这些提示。在 `/config` 中显示为 **Show tips**。
+在 Claude 工作时，加载指示器行会轮流显示关于 Claude Code 功能的简短提示，例如 "Use Plan Mode to prepare for a complex request before making changes."。将此键设置为 `false` 可隐藏这些提示。在 `/config` 中显示为 **Show tips**。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
@@ -3794,7 +3796,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 * **在托管设置中**：Claude Code 会禁用所有已配置的 hook（包括托管 hook），但会继续运行 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 在进程内注册的 hook
 * **在 Agent SDK 的 `managedSettings` 选项中**：在管理员部署了托管设置的机器上，除非管理员[允许嵌入宿主添加策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)，否则 Claude Code 会忽略此键。在此键生效的情况下，用户、项目、本地和插件 hook 会停止，SDK 的 `settings` 选项中的 hook 也会停止。管理员的托管 hook、[强制启用](#enabledplugins)的插件中的 hook 以及您的 [SDK hook 回调](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md)会继续运行。需要 Claude Code v2.1.309 或更高版本。
-* **在任何其他设置文件中**：Claude Code 会禁用用户、项目、本地和插件 hook；托管 hook、Agent SDK hook 以及在托管 [`enabledPlugins`](#enabledplugins) 中强制启用的插件中的 hook 会继续运行
+* **在任何其他设置文件中**：Claude Code 会禁用项目和本地 hook，并且在大多数情况下也会禁用用户和插件 hook。托管 hook、Agent SDK hook 以及在托管 [`enabledPlugins`](#enabledplugins) 中强制启用的插件中的 hook 会继续运行。
 
 此键还会停止 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)，即其代码会注册 hook 的插件：
 
@@ -3999,7 +4001,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 }
 ```
 
-覆盖不适用于插件 skill，插件 skill 通过 `/plugin` 进行管理。
+覆盖不适用于从市场安装的插件中的 skill，这些插件通过 `/plugin` 进行管理。
 
 在托管设置以及通过 `--settings` 传入的文件中，针对随附 skill 别名的键（例如 `/doctor` 的别名 `checkup`）也会应用于该 skill；请参阅[别名键如何与 skill 自身名称的键组合](https://code.claude.com/docs/zh-CN/skills.md#override-skill-visibility-from-settings)。
 
@@ -4009,7 +4011,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 * **作用域**：[`User, local, or managed`](#scopes)，以及通过 `--settings` 传入的文件。
 * **类型**：Boolean
-  * `false`：Claude Code 停止下载同步的 skill，并停止加载 `~/.claude/skills/synced/` 中已有的 skill。在用户设置或托管设置中，还会将它们移动到 `~/.claude/skills/.trash/`
+  * `false`：Claude Code 停止下载同步的 skill，并可能将已下载的 skill 移动到 [`.trash/` 文件夹](https://code.claude.com/docs/zh-CN/claude-directory#cleaned-up-automatically)
   * `true`：与未设置相同
 * **默认值**：未设置，因此使用 claude.ai 账户登录的会话会同步您的 skill
 
@@ -4201,7 +4203,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
   * 任何其他不带协议的形式：没有主机，因此没有 `strictKnownMarketplaces` `hostPattern` 条目能与之匹配。对于 `blockedMarketplaces` `hostPattern`，Claude Code 会从更广泛的形式中获取主机，因此拒绝列表条目仍可能匹配此类形式。在 v2.1.234 之前，`strictKnownMarketplaces` `hostPattern` 还会匹配一些 git 不视为 SSH 地址的形式。
 
   `file` 和 `directory` 来源没有主机，永远不会匹配 `hostPattern` 条目。
-* **`pathPattern`**：使用它可在为网络来源设置 `hostPattern` 条目的同时允许文件系统市场。`".*"` 允许所有本地路径；更窄的模式（例如 `"^/opt/approved/"`）则限制到某个目录。
+* **`pathPattern`**：使用它可在为网络来源设置 `hostPattern` 条目的同时允许文件系统市场。`"^/opt/approved/"` 等模式会匹配以 `/opt/approved/` 开头的路径。
 * **`skills-dir`**：任何允许列表（即使为空）也会阻止 Claude Code 从 `~/.claude/skills/` 和项目的 `.claude/skills/` 加载 [`@skills-dir` 插件](https://code.claude.com/docs/zh-CN/plugins/loading#plugins-shared-through-a-repository)。要继续加载它们，请添加 `{ "source": "skills-dir" }` 条目，并保持 [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) 未设置。该条目在此键和 `blockedMarketplaces` 之外没有意义。
 
 #### 所有者通配符
@@ -4920,7 +4922,7 @@ Claude Code 首先读取托管设置，然后读取 `--settings` 标志，再读
 * **类型**：字符串，取值之一：
   * `"in-process"`：队友在您的主终端窗格中运行
   * `"auto"`：当您在 tmux 中运行，或在 iTerm2 中运行且 `PATH` 中有 `it2` 或已安装 tmux 时，使用拆分窗格；否则使用进程内模式
-  * `"tmux"`：使用 tmux 或 iTerm2 拆分窗格，根据您的终端自动检测
+  * `"tmux"`：在 macOS、Linux 或 WSL 上，使用 tmux 或 iTerm2 拆分窗格，根据您的终端自动检测
   * `"iterm2"`：通过 `it2` CLI 使用 iTerm2 原生拆分窗格
 * **默认值**：`"in-process"`
 * **单会话覆盖**：`--teammate-mode` 在单个会话中优先于此键

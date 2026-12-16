@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 消息传递到您的其他 Claude Code 会话
+# 向您的其他 Claude Code 会话发送消息
 
 > 让 Claude 列出并消息传递到您在此机器上的其他 Claude Code 会话，并到达您在其他机器或云端的会话。
 
@@ -358,4 +358,4 @@ Claude Code 会为每个启用了跨会话消息传递的会话绑定一个收�
 * [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings)：`crossSessionInbound`、`isolatePeerMachines` 和 `dialogExpiry`
 * [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)：入站默认的两个类背后的模式
 * [工具参考](https://code.claude.com/docs/zh-CN/tools-reference.md)：工具表中的 `ListAgents` 和 `SendMessage` 行
-* [并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)：比较 Claude Code 运行多个代理的方式
+* [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md)：比较 Claude Code 运行多个代理的方式

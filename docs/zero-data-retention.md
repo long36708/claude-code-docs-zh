@@ -20,7 +20,7 @@ Claude Code 的零数据保留 (ZDR) 适用于 Claude for Enterprise 上符合�
 >
 > ZDR 不包含在标准 Claude for Enterprise 计划中，也无法从您的管理员设置中启用。它仅适用于符合条件的账户，需要由 Anthropic 单独启用。如果您的组织需要 ZDR，请[联系销售](https://www.anthropic.com/contact-sales?utm_source=claude_code\&utm_medium=docs\&utm_content=zero_data_retention_request)或您的 Anthropic 账户团队以确认资格。
 
-已启用 HIPAA 的 Claude for Enterprise 组织，在应用统一 HIPAA 配置或较早的（本地模式）配置后，无需 ZDR 即可将 Claude Code CLI 和 Claude Desktop 中 Code 标签页的本地会话纳入其业务伙伴协议 (BAA) 的覆盖范围。请参阅[为符合 HIPAA 要求的组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md)。未应用 HIPAA 配置的组织仍需要 ZDR 才能使 Claude Code 获得 BAA 覆盖。有关合格服务的列表，请参阅[实施指南](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)。
+已启用 HIPAA 的 Claude for Enterprise 组织，在应用统一 HIPAA 配置或较早的（本地模式）配置后，无需 ZDR 即可将 Claude Code CLI 和 Claude Desktop 中 Code 标签页的本地会话纳入其业务伙伴协议 (BAA) 的覆盖范围。请参阅[为 HIPAA 就绪组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md)。未应用 HIPAA 配置的组织仍需要 ZDR 才能使 Claude Code 获得 BAA 覆盖。有关合格服务的列表，请参阅[实施指南](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)。
 
 Claude for Enterprise 上的 ZDR 为企业客户提供了使用 Claude Code 并实现零数据保留的能力，同时可以访问管理功能：
 

@@ -212,7 +212,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | :- | :- | :- |
 | 数据使用政策 | Anthropic 收集的内容、保留多长时间、永远不会用于训练的内容 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md) |
 | Zero Data Retention (ZDR) | 请求完成后不存储任何内容。适用于 Claude for Enterprise 上符合条件的账户 | [零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md) |
-| HIPAA 配置 | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code 功能会被关闭，其他功能默认关闭 | [为 HIPAA 就绪组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
+| HIPAA 配置 | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code 功能会被关闭，另一些功能默认关闭 | [为 HIPAA 就绪组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
 | 安全架构 | 网络模型、加密、身份验证、审计跟踪 | [安全](https://code.claude.com/docs/zh-CN/security.md) |
 
 如果您需要请求级别的审计日志或按数据敏感性路由流量，我们建议您在开发人员和您的提供商之间放置网关：自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 记录带有 IdP 身份的每个请求审计日志，或者您也可以使用另一个 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。通过网关的会话不符合 HIPAA 配置的条件。[检查开发人员的登录和连接方式](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect) 列出了哪些登录和连接方式符合条件。有关监管要求和认证，请参阅 [法律和合规](https://code.claude.com/docs/zh-CN/legal-and-compliance.md)。

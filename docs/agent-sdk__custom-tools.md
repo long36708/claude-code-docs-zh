@@ -24,7 +24,7 @@ agent:
 | 将参数设为可选 | 在 schema 中将其声明为可选，并在处理程序中应用默认值。请参阅[将参数设为可选](#make-a-parameter-optional)。 |
 | 向 Claude 注册工具 | 在 `create_sdk_mcp_server` / `createSdkMcpServer` 中包装并传递给 `query()` 中的 `mcpServers`。请参阅[调用自定义工具](#call-a-custom-tool)。 |
 | 预先批准工具 | 添加到您的允许工具列表。请参阅[配置允许的工具](#configure-allowed-tools)。 |
-| 要求调用某个工具前需经批准，或阻止该工具 | 在 TypeScript SDK 中，向 `createSdkMcpServer()` 返回的配置对象添加针对该工具的 `permission_policy`。请参阅[要求特定工具需经批准](#require-approval-for-specific-tools)。 |
+| 要求 Claude 对某个工具的调用需经批准，或阻止这些调用 | 在 TypeScript SDK 中，向 `createSdkMcpServer()` 返回的配置对象添加针对该工具的 `permission_policy`。请参阅[要求特定工具需经批准](#require-approval-for-specific-tools)。 |
 | 从 Claude 的上下文中删除内置工具 | 传递仅列出您想要的内置工具的 `tools` 数组。请参阅[配置允许的工具](#configure-allowed-tools)。 |
 | 让 Claude 并行调用工具 | 在没有副作用的工具上设置 `readOnlyHint: true`。请参阅[添加工具注释](#add-tool-annotations)。 |
 | 控制 Claude 读取的错误消息 | 返回 `isError: true` 来组合消息，而不是显示原始异常。请参阅[处理错误](#handle-errors)。 |
@@ -398,7 +398,7 @@ tool(
 
 ### 要求特定工具需经批准
 
-将工具的`permission_policy`设置为`always_ask`后，`allowedTools`将不再批准该工具的调用，因此即使该工具已被列出，其调用也可以到达您的[`canUseTool`](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)回调。如果改为设置`always_deny`，则会[阻止该工具](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#permission-policy-values)。该字段仅适用于TypeScript，并且需要Agent SDK v0.3.301或更高版本。
+将工具的`permission_policy`字段设置为`always_ask`后，`allowedTools`将不再批准该工具的调用，因此这些调用可以到达您的[`canUseTool`](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)回调。如果改为设置`always_deny`，则会[阻止Claude对该工具的调用](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#permission-policy-values)。该字段仅适用于TypeScript，并且需要Agent SDK v0.3.301或更高版本。
 
 请将策略条目放在`createSdkMcpServer()`返回的配置对象的`tools`数组中，而不是放在传入该函数的`tools`选项中。以下示例展开了[天气工具示例](#weather-tool-example)中的`weatherServer`，并添加了一个`tools`数组，为`get_temperature`指定`always_ask`策略：
 
@@ -840,7 +840,7 @@ const converterServer = createSdkMcpServer({
 
 定义服务器后，以与天气示例相同的方式将其传递给 `query`。此示例在循环中发送三个不同的提示，以显示同一工具处理不同单位类型的情况。对于每个响应，它检查 `AssistantMessage` 对象（包含 Claude 在该轮中进行的工具调用）并在打印最终 `ResultMessage` 文本之前打印每个 `ToolUseBlock`。这让你可以看到 Claude 何时使用工具与何时从自己的知识中回答。
 
-因为 [tool search](https://code.claude.com/docs/zh-CN/agent-sdk/tool-search.md) 默认启用，输出也可能包括 `ToolSearch` 调用，因为 Claude 加载延迟的工具模式。
+因为 [工具搜索](https://code.claude.com/docs/zh-CN/agent-sdk/tool-search.md)默认启用，输出也可能包括 `ToolSearch` 调用，因为 Claude 加载延迟的工具模式。
 
 ```python Python theme={null}
 import asyncio

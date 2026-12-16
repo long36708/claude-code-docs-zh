@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 并行运行代理
+# 并行运行 Agent
 
 > 比较 Claude Code 同时处理多个任务的方式：子代理、代理视图、代理团队、动态工作流和项目。
 
@@ -24,7 +24,7 @@ Claude Code 有五种方式可以同时处理多个任务：[子代理](https://
 | [项目](https://code.claude.com/docs/zh-CN/claude-projects.md) | 在 claude.ai/code 或桌面应用中进行的一个持续对话。Claude 启动称为线程的并行会话，为每个线程提供项目的说明，并向您显示哪些需要您处理。线程在云中运行，或在您要求时通过 Remote Control 在您的计算机上运行。在 Pro、Max、Ultra、Team 和 Enterprise 上为公开测试版 | 工作跨越多个任务，持续数天或数周，应在您的机器关闭时继续运行，并且您宁愿描述一次而不是分派和跟踪每个会话 |
 | [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md) | 一个脚本，运行许多子代理并交叉检查其结果，用于一个太大而无法逐轮协调的工作或需要多次处理的工作 | 一个任务对于少数几个子代理来说太大了，或者您想要对结果进行相互验证：代码库范围的审计、500 个文件的迁移、交叉检查的研究或从多个角度起草的计划 |
 
-在每种方法中，工作人员都是 Claude 会话。要涉及不同的工具，请将其作为 [MCP server](https://code.claude.com/docs/zh-CN/mcp.md) 公开给 Claude。
+在每种方法中，工作人员都是 Claude 会话。要涉及不同的工具，请将其作为 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)公开给 Claude。
 
 三个更多的工具支持这项工作，但它们本身不是运行代理的方式：
 
@@ -35,7 +35,7 @@ Claude Code 有五种方式可以同时处理多个任务：[子代理](https://
 还有一些其他功能在没有您驱动每一步的情况下运行 Claude，但它们解决的问题与在代理之间分割工作不同：
 
 * [后台 bash 命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands) 运行一个 shell 命令而不阻止对话。它不会生成代理。
-* [分叉子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 是一个继承您完整对话上下文而不是从头开始的子代理。它是生成子代理的一种方式，不是一个单独的界面。使用 `/subtask` 启动一个。Claude 也会在 [fork mode](https://code.claude.com/docs/zh-CN/sub-agents.md#turn-fork-mode-on-or-off) 打开时自己生成一个。要将整个会话复制到一个新的 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#from-inside-a-session) 中，该会话与其并行运行，请使用 `/fork`。当 [agent view 关闭](https://code.claude.com/docs/zh-CN/agent-view.md#turn-off-agent-view) 时，分叉子代理命令是 `/fork` 而不是 `/subtask` 不可用。
+* [分叉子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 是一个继承您完整对话上下文而不是从头开始的子代理。它是生成子代理的一种方式，不是一个单独的界面。使用 `/subtask` 启动一个。Claude 也会在[分叉模式](https://code.claude.com/docs/zh-CN/sub-agents.md#turn-fork-mode-on-or-off)打开时自己生成一个。要将整个会话复制到一个新的 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#from-inside-a-session) 中，该会话与其并行运行，请使用 `/fork`。当 [agent view 关闭](https://code.claude.com/docs/zh-CN/agent-view.md#turn-off-agent-view) 时，分叉子代理命令改为 `/fork`，而 `/subtask` 不可用。
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) 在云中按计划运行会话，而不是在您的机器上并行运行。
 
 > [!NOTE]

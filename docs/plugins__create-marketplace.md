@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 创建一个 marketplace
+# 创建市场
 
 > 从 marketplace.json 文件构建一个 plugin marketplace，并在托管之前在本地测试它。
 
@@ -26,7 +26,7 @@ plugin marketplace 是一个目录或仓库，包含一个 `.claude-plugin/marke
 > * **向所有人提供一个 plugin**：将其提交到 Anthropic 的目录。请参阅[提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)。
 > * **自己使用一个 plugin**：使用 `--plugin-dir` 加载它或将其保存在你的 skills 目录中。请参阅[不使用 marketplace 开发](https://code.claude.com/docs/zh-CN/plugins/create.md#develop-without-a-marketplace)。
 
-从[创建一个 marketplace](#create-a-marketplace) 开始，在你自己的机器上构建一个并从中安装一个 plugin，然后[添加更多 plugin 条目](#add-plugin-entries)。
+从[创建市场](#create-a-marketplace)开始，在你自己的机器上构建一个并从中安装一个 plugin，然后[添加更多 plugin 条目](#add-plugin-entries)。
 
 ## 创建一个 marketplace
 
@@ -238,5 +238,5 @@ plugin 也可以来自以下源类型之一：
 
 * [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：选择一个主机、保持用户最新并安全地重命名或删除 plugins
 * [Marketplace 参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)：`marketplace.json` 字段和源类型
-* [为你的组织管理 plugins](https://code.claude.com/docs/zh-CN/plugins/org.md)：在每台机器上要求你的 marketplace 及其 plugins
+* [为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)：在每台机器上要求你的 marketplace 及其 plugins
 * [按相关性建议 plugins](https://code.claude.com/docs/zh-CN/plugins/relevance.md)：当会话匹配时，让 Claude Code 建议来自你的 marketplace 的 plugin

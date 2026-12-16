@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 将会话输出作为 artifacts 共享
+# 将会话输出作为 Artifact 共享
 
 > Artifacts 将 Claude Code 的工作转化为 claude.ai 上的实时交互式页面，您可以将其保持私密、与您的组织共享或发布到公开链接。
 
@@ -126,7 +126,7 @@ Update https://claude.ai/code/artifact/5fbea6f3-... with today's numbers.
 
 Claude Code从您的claude.ai账户读取列表，因此当Artifact的链接已从终端滚出时，`/artifacts`在新会话中以及在`/clear`之后都能使用。在浏览器中，您位于[claude.ai/code/artifacts](https://claude.ai/code/artifacts)的图库会列出您创建的Artifact。
 
-## 分享一个artifact
+## 分享 Artifact
 
 新创建的 Artifact 只有您能看到。要分享它，请在浏览器中打开该 Artifact，并使用页面标题中的**分享**控件。
 
@@ -437,7 +437,7 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | 无后端 | Artifact 是一个静态页面。它无法自行对查看者进行身份验证。 |
 | 下载 | 为了让用户保存页面生成的文件，Claude 会声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
 | 源文件类型 | 发布的文件必须是 `.html`、`.htm` 或 `.md`，并且必须解码为 UTF-8，或通过其字节顺序标记解码为小端 UTF-16。Markdown 文件呈现为样式化的文档页面，带有语法突出显示的代码。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝并显示要修复的行和列](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
-| 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅[未发布：该文件位于网络共享上](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
+| 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅 [Not published: that file is on a network share](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
 | 呈现大小 | 呈现的页面必须为 23 MiB 或更小。超过 16 MiB 的页面需要 Claude Code v2.1.348 或更高版本。大型嵌入图像通常是发布因大小而失败的原因。 |
 
 生成 Artifact 使用输出 token，就像任何其他响应一样，样式化页面比相同内容作为终端文本更耗费 token。内联 CSS、用于交互控制的 JavaScript，尤其是嵌入为数据 URI 的图像是主要贡献者。要减少 Artifact 的 token 成本：

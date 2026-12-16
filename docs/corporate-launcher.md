@@ -16,7 +16,7 @@ agent:
 
 某些组织要求工作站上的每个进程都通过强制启动器启动。启动器应用沙箱、网络控制或凭证注入，这些是公司安全态势所依赖的，而不通过它启动的二进制文件是策略违规。
 
-`CLAUDE_CODE_PROCESS_WRAPPER` 通过您的启动器启动 Claude Code 从其自身二进制文件启动的每个进程：[后台服务](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)、它在 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 中托管的每个会话，以及 Claude Code 在更新后的重新启动。将其设置为启动器的绝对路径，Claude Code 将使用 Claude Code 命令作为其参数运行启动器。
+`CLAUDE_CODE_PROCESS_WRAPPER` 通过您的启动器启动 Claude Code 从其自身二进制文件启动的每个进程：[后台服务](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)、它在 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)中托管的每个会话，以及 Claude Code 在更新后的重新启动。将其设置为启动器的绝对路径，Claude Code 将使用 Claude Code 命令作为其参数运行启动器。
 
 在您的 `PATH` 上包装 `claude` 命令的启动器无法到达后台服务或它托管的会话，因为它们从二进制文件的直接路径启动，不查询 `claude`。
 
@@ -37,7 +37,7 @@ agent:
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 启动的会话进程。需要 Claude Code v2.1.210 或更高版本。
 * [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 在 tmux 或 iTerm2 中启动的分割窗格队友会话。队友窗格是交互式的而不是后台进程，但 Claude Code 从其自身二进制文件启动它们，所以启动器覆盖它们。需要 Claude Code v2.1.210 或更高版本。
 
-在 Windows 上，该变量被忽略：启动器契约取决于 `exec`，Windows 不支持。设置了该变量的 Windows 机器以未包装的方式运行每个进程并继续工作，唯一的信号是 [debug log](https://code.claude.com/docs/zh-CN/troubleshooting.md) 中的警告。如果您的启动器策略涵盖 Windows，该变量在那里不满足它：在规划推出时将 Windows 机器计为未包装。
+在 Windows 上，该变量被忽略：启动器契约取决于 `exec`，Windows 不支持。设置了该变量的 Windows 机器以未包装的方式运行每个进程并继续工作，唯一的信号是[调试日志](https://code.claude.com/docs/zh-CN/troubleshooting.md)中的警告。如果您的启动器策略涵盖 Windows，该变量在那里不满足它：在规划推出时将 Windows 机器计为未包装。
 
 ### 在启动器外启动的进程
 
@@ -164,7 +164,7 @@ exec "$@"
 
 ## 相关资源
 
-* [Agent view](https://code.claude.com/docs/zh-CN/agent-view.md)：启动器覆盖的后台会话和监督进程
+* [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)：启动器覆盖的后台会话和监督进程
 * [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)：`CLAUDE_CODE_PROCESS_WRAPPER` 参考条目
 * [托管设置](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)：在整个机群中传递 `env` 块
 * [启动器错误参考](https://code.claude.com/docs/zh-CN/errors.md#claude_code_process_wrapper-launcher-errors)：拒绝消息和如何恢复

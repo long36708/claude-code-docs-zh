@@ -47,7 +47,7 @@ Usage by model:
 
 #### Prompt cache 统计
 
-在主对话的第一个 API 响应之后，Claude Code 还会向 Session 块添加一个 `Prompt cache (main)` 行，总结会话的 [prompt cache](https://code.claude.com/docs/zh-CN/prompt-caching.md) 使用情况：请求计数、从缓存提供的输入令牌份额、缓存未命中，以及缓存现在是否处于热状态。需要 Claude Code v2.1.251 或更高版本。
+在主对话的第一个 API 响应之后，Claude Code 还会向 Session 块添加一个 `Prompt cache (main)` 行，总结会话的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)使用情况：请求计数、从缓存提供的输入令牌份额、缓存未命中，以及缓存现在是否处于热状态。需要 Claude Code v2.1.251 或更高版本。
 
 ```text theme={null}
 Prompt cache (main):   14 requests · 91% of input tokens from cache · 2 misses (last 6m 10s ago, 310.2k tokens re-cached) · 1 expected rebuild (compaction or tool-result clearing) · warm (1h TTL, last activity 40s ago)
@@ -146,7 +146,7 @@ Claude Code 将最新报告写入 `~/.claude/usage-data/report.html`，并在同
 
 如果您在早期请求等待管理员时再次运行 `/usage-credits`，Claude Code 会告诉您已经发送了请求，而不是发送重复请求。在管理员驳回您的请求后，再次运行该命令会发送新请求。在 v2.1.222 之前，被驳回的请求也会阻止新请求。
 
-在 Pro、Max 和 Ultra 套餐上，当您达到支出限制且仍有使用额度可用时，请在终端中运行 `/rate-limit-options` 以提高或移除限制。如果服务器拒绝更改，请参阅[无法更新您的支出限制](https://code.claude.com/docs/zh-CN/errors.md#could-not-update-your-spend-limit)。
+在 Pro、Max 和 Ultra 套餐上，当您达到支出限制且仍有使用额度可用时，请在终端中运行 `/rate-limit-options` 以提高或移除限制。如果服务器拒绝更改，请参阅 [Could not update your spend limit](https://code.claude.com/docs/zh-CN/errors.md#could-not-update-your-spend-limit)。
 
 ## 管理组织的成本
 
@@ -396,7 +396,7 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 
 一个已经打开数小时的会话可能会使用远超你的活动量所暗示的计划限额，通常是由于以下原因之一：
 
-* **长上下文**：Claude Code 在每个请求中发送你与它的完整对话，每当 Claude 使用工具时，它会发送另一个请求，其中包含该批工具结果。使用 [prompt caching](https://code.claude.com/docs/zh-CN/prompt-caching.md)，Claude Code 以 [缓存令牌速率](https://platform.claude.com/docs/en/about-claude/pricing) 重新读取该历史记录，因此即使在已打开一整天的会话中提出一行问题，仍然会为整个对话消耗使用量。请参阅 [主动管理上下文](#manage-context-proactively) 了解保持上下文较小的方法
+* **长上下文**：Claude Code 在每个请求中发送你与它的完整对话，每当 Claude 使用工具时，它会发送另一个请求，其中包含该批工具结果。使用[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)，Claude Code 以 [缓存令牌速率](https://platform.claude.com/docs/en/about-claude/pricing) 重新读取该历史记录，因此即使在已打开一整天的会话中提出一行问题，仍然会为整个对话消耗使用量。请参阅 [主动管理上下文](#manage-context-proactively) 了解保持上下文较小的方法
 * **缓存未命中**：在超过 [缓存生命周期](https://code.claude.com/docs/zh-CN/prompt-caching.md#cache-lifetime) 的中断后，您的第一条消息会错过缓存并重新处理您的完整上下文。请参阅 [您的请求使用哪种生命周期](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets) 以及 [设置生命周期的控制方式](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)
 * **定时任务**：[会话范围的定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)即使在会话处于空闲状态时也会按其间隔触发，每次都发送您的完整上下文
 * **后台命令检查**：在某些账户上，当您离开终端时，如果某个 [后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands) 停止产生输出，Claude 会检查该命令。每次检查都是一个发送完整上下文的轮次。要结束这些检查，请从 `/tasks` 停止该命令。对于由主对话启动的命令，您会看到 `Background command "<description>" is still running`，此时您可以发送任意消息来结束检查并让该命令继续运行

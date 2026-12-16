@@ -190,7 +190,7 @@ hook 让您可以在 Claude Code 生命周期的关键节点运行代码：在�
 | 匹配器 | 触发时机 |
 | :- | :- |
 | `permission_prompt` | Claude 需要您批准某次工具使用或某个沙箱命令的[网络请求](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)，且该提示已等待约六秒 |
-| `idle_prompt` | Claude 大约 60 秒前已完成回复，且您此后一直没有输入 |
+| `idle_prompt` | 在终端或[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，Claude 大约 60 秒前已完成回复，且您此后一直没有输入 |
 | `auth_success` | 身份验证完成 |
 | `auth_storage_failure` | 您的登录已完成，但 Claude Code 无法将新凭据保存到其[凭据存储](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)中。此时会代替 `auth_success` 触发 |
 | `elicitation_dialog` | MCP 服务器打开了一个信息征询表单，且您约六秒没有输入 |

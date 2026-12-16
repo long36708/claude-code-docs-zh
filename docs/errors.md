@@ -118,6 +118,7 @@ agent:
 | `Session failed: spawn error:` 后跟一条 `ENOENT` 消息 | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
 | `The answer was not the server's. A proxy may have answered in its place.` | 检查您的代理或网络是否允许 [`api.anthropic.com`](https://code.claude.com/docs/zh-CN/network-config#network-access-requirements) 通过，然后再次运行 `claude remote-control`。 |
 | `Remote Control disconnected:` 后跟提及 `share link` 的原因 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#what-connected-devices-see) |
+| `Remote Control doesn’t show this conversation’s earlier messages on your other devices` / `Earlier messages aren’t shown here because` | 在运行该会话的计算机上阅读之前的消息。 |
 | `OAuth token revoked` / `API Error: 401 OAuth` 后接 `token has expired` | [身份验证](#oauth-token-revoked-or-expired) |
 | `Failed to authenticate: OAuth token revoked` | [身份验证](#oauth-token-revoked-or-expired) |
 | `Your account does not have access to Claude. Please login again or contact your administrator.` | [身份验证](#oauth-token-revoked-or-expired) |
@@ -259,6 +260,7 @@ agent:
 | `API error: ... · model not changed` | [请求错误](#api-error-model-not-changed) |
 | `Claude Opus is not available with the Claude Pro plan` | [请求错误](#claude-opus-is-not-available-with-the-claude-pro-plan) |
 | `Claude Code ... does not support this model; version ... or newer is required` | [请求错误](#claude-code-does-not-support-this-model) |
+| `Claude Code ... or later is required for your organization` | [请求错误](#claude-code-does-not-support-this-model) |
 | `Claude Code ... is older than the minimum version required by your organization's policy` | [请求错误](#claude-code-does-not-support-this-model) |
 | `Model ... is restricted by your organization's settings` | [请求错误](#model-is-restricted-by-your-organizations-settings) |
 | `Model ... is not available. Your organization restricts model selection.` | [请求错误](#model-is-restricted-by-your-organizations-settings) |
@@ -288,7 +290,7 @@ agent:
 | `Claude Code is unable to respond to this request, which appears to violate our Usage Policy` | [请求错误](#usage-policy-refusal) |
 | `<model>'s safeguards flagged this message` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
 | `<model>'s safeguards flagged this session` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
-| `The Cyber Verification Program is not available with the data retention setting of this session` | [网络安全验证计划（Cyber Verification Program）](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude) |
+| `The Cyber Verification Program is not available with the data retention setting of this session` | [Cyber Verification Program](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude) |
 | `<model> has safety measures that flagged this message for a cybersecurity topic` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
 | `` Details: `[reasoning_extraction]` `` | [请求错误](#safeguards-flagged-a-request-for-claudes-reasoning) |
 | `API Error: Output blocked by content filtering policy` | [请求错误](#output-blocked-by-content-filtering-policy) |
@@ -366,7 +368,7 @@ agent:
 | `Couldn't delete 1 item` / `Couldn't delete <N> items`，来自 `claude purge` | [完成失败的 `claude purge`](https://code.claude.com/docs/zh-CN/claude-directory#finish-a-failed-claude-purge) |
 | `Transcripts stay for sessions in <path>` / `Transcripts may stay for any git worktrees`，来自 `claude purge` | 检查每个 worktree 是否属于此项目，然后对其运行 [`claude purge <path>`](https://code.claude.com/docs/zh-CN/claude-directory#clear-local-data)。 |
 | `Git would use a repository that Claude Code cannot match to this project or to one you trusted` / `Claude Code cannot tell which repository git would use here` | [工作区信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust) |
-| `git could write through a symbolic link in it` | 如果您将 `.git/index` 或 `.git/objects` 中的某个条目设为符号链接，请将其替换为其目标的副本。 |
+| `git could write through a symbolic link in it` | 如果您将 `.git/index` 本身或 `.git/objects` 中的某个条目设为符号链接，请将其替换为其目标的副本。 |
 | `Error: Input contained only whitespace` | [命令行错误](#input-contained-only-whitespace) |
 | `Blank prompt — the message was only whitespace, so nothing was sent to the model.` | [命令行错误](#input-contained-only-whitespace) |
 | `Error: stream-json input carried over 256M characters with no newline` | [命令行错误](#stream-json-input-carried-over-256m-characters-with-no-newline) |
@@ -449,6 +451,8 @@ agent:
 | `Failed to load marketplace configuration` | [插件错误](#failed-to-load-marketplace-configuration) |
 | `Marketplace configuration file is corrupted` | [插件错误](#failed-to-load-marketplace-configuration) |
 | `Not enabled because its enabledPlugins entry is a version list` | [`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins) |
+| `--plugin-dir copy of "<name>" ignored: your organization requires its own copy` | 如需同时加载您的副本，请更改副本清单中的 [`name` 字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#name)。 |
+| `is already taken by a plugin your organization requires` | 按照消息中的修复方法操作。请参阅[名称冲突](https://code.claude.com/docs/zh-CN/plugins/loading.md#name-conflicts)。 |
 | `Plugin "<name>@synced" is required by your organization and can't be disabled here` | [插件错误](#plugin-is-required-by-your-organization) |
 | `"<plugin>" was not uninstalled: it is still switched on in <file>` | [插件错误](#plugin-was-not-uninstalled) |
 | `"<plugin>" was not uninstalled: <file> is there and could not be read` | [插件错误](#plugin-was-not-uninstalled) |
@@ -503,6 +507,9 @@ agent:
 | `Sandbox is required but failed to initialize: <reason>` | [Bash 沙箱隔离故障排除](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required) |
 | `too long for macOS, which limits their total size` / `one path in the sandbox's rules is longer than macOS accepts` | 按照消息中的修复方法操作，例如缩短路径列表或删除未使用的 git worktree。 |
 | `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>` | [Bash 沙箱隔离故障排除](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required) |
+| `For AWS STS and IAM the sandbox signs only GetCallerIdentity` | 请参阅 [Bash 沙箱隔离故障排除](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#connection-blocked-by-network-allowlist)中此消息对应的行。 |
+| `This command matches a sandbox exclusion but ran in the sandbox` | [`sandbox.excludedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-excludedcommands) |
+| `Script execution timed out after 30000ms without yielding`，来自工作流 | 让 Claude 修复[脚本](https://code.claude.com/docs/zh-CN/workflows.md)中运行 30 秒却未 await 任何内容的部分。 |
 | `could not apply the sandbox's protections to this session's worktree` | [沙箱设置](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-settings) |
 | `Cannot create worktree "<name>": git could write outside this repository` | [Claude Code 拒绝使用 worktree](https://code.claude.com/docs/zh-CN/worktrees.md#claude-code-refuses-to-use-a-worktree) |
 | `The session was not moved: <path> leads to another folder through a symlink` | [Claude Code 拒绝使用 worktree](https://code.claude.com/docs/zh-CN/worktrees.md#claude-code-refuses-to-use-a-worktree) |
@@ -556,6 +563,7 @@ agent:
 | `The safety check for domain ... is temporarily rate-limited` | [工具错误](#webfetch-domain-safety-check-failed) |
 | `Unable to verify if domain ... is safe to fetch` | [工具错误](#webfetch-domain-safety-check-failed) |
 | `This design system moved to Claude` / `This design system is moving to Claude` | [从独立版 Claude Design 迁移到 Claude](https://support.claude.com/en/articles/17440474-migrate-from-standalone-claude-design-to-claude) |
+| `MCP tool "<tool>" on server "<server>" needs a person's approval, which a hook's call can't ask for` | 该 [hook](https://code.claude.com/docs/zh-CN/hooks.md#mcp-tool-hook-fields) 未给出判定结果。请按照消息中的修复方法操作。 |
 | `MCP tool "<tool>" on server "<server>" gave no answer that could be read` / `answered without its text` | [如何读取 MCP 工具 hook 的结果](https://code.claude.com/docs/zh-CN/hooks.md#how-the-tools-result-is-read) |
 | `Can't open MCP settings while no terminal is attached to this background session` | [后台会话错误](#commands-refused-in-a-background-session) |
 | `Can't open MCP settings in a background session` | [后台会话错误](#commands-refused-in-a-background-session) |
@@ -711,7 +719,7 @@ Claude Code 重试这些故障：
 * 在 Claude 响应开始流式传输之前到达的服务器错误、过载响应和请求超时。
 * 在 Claude 完成思考之后、但在开始任何文本或工具调用之前到达的服务器错误或过载响应。Claude Code 会在该点重试服务器错误最多两次。在 v2.1.284 之前，Claude Code 会在该点以该错误结束轮次。
 * 连接断开。当连接在请求过程中途断开，且 Claude 尚未完成其响应的任何部分（包括其思考过程）时，Claude Code 会使用相同的退避重新发送请求，轮次继续进行，即使某些文本已经开始流式传输。当连接在 Claude 完成思考之后但在开始任何文本或工具调用之前断开时，Claude Code 改为快速连续重新发送请求最多两次，如果连接在该点继续断开，则以 `Connection lost before a response was produced` 结束轮次。
-* Claude Code 检测到的连接在您的计算机进入睡眠状态时在请求过程中途被破坏。Claude Code 将其计为上述规则下的断开连接；一旦重试标签指明了具体原因，它会读作 `Connection lost while your computer was asleep`，如果轮次在 Claude 完成思考之后但在任何文本或工具调用之前结束，消息会读作 `Your computer went to sleep before a response was produced`。
+* 因计算机进入睡眠而断开的连接，其处理方式与连接断开时相同。一旦重试标签指明具体原因，它会显示为 `Connection lost while your computer was asleep`。如果轮次在 Claude 完成思考之后、但在任何文本或工具调用之前结束，消息会显示为 `Your computer went to sleep before a response was produced`。
 * 停滞的响应流，当响应头已到达但 Claude 响应的任何部分都未到达，或当 Claude 完成思考但尚未开始任何文本或工具调用时：Claude Code 中止停滞连接，并最多再以流式方式发送一次请求。如果响应在 Claude 完成思考之后但在任何文本或工具调用之前第二次停滞，Claude Code 以 `The response stalled before a response was produced` 结束轮次。
 * API 从未以响应头回答的流式请求，前提是该连接上[首字节截止时间生效](https://code.claude.com/docs/zh-CN/network-config.md#streaming-idle-watchdogs)。到达截止时间时，Claude Code 会中止该请求，并在重试预算内重新发送。如果重新发送的请求也触发了截止时间，轮次将以 [No response from API](#no-response-from-api) 结束。当您设置 `CLAUDE_CODE_RETRY_WATCHDOG` 时，Claude Code 会改为在预算内持续重新发送。
 * 在 Claude 完成思考或开始任何文本或工具调用之前，被 API 输出内容过滤器拦截的流式响应。Claude Code 会在重试预算内重新发送一次请求，如果过滤器也拦截了第二次响应，则显示 [Output blocked by content filtering policy](#output-blocked-by-content-filtering-policy)。
@@ -798,7 +806,7 @@ Claude Code 不重试这些故障：
 
 ## 服务器错误
 
-这些错误中的大多数来自推理提供商：Anthropic API 上的 Anthropic 服务，以及 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或自定义网关上该提供商端点后面的服务。[自动模式无法确定操作的安全性](#auto-mode-cannot-determine-the-safety-of-an-action)和[Agent 因 API 错误而提前终止](#agent-terminated-early-due-to-an-api-error)也涵盖了您这一方的原因，例如无法调用分类器模型的 Amazon Bedrock 账户或达到用量限制的子代理。
+这些错误中的大多数来自推理提供商：Anthropic API 上的 Anthropic 服务，以及 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或自定义网关上该提供商端点后面的服务。[Auto mode cannot determine the safety of an action](#auto-mode-cannot-determine-the-safety-of-an-action) 和 [Agent terminated early due to an API error](#agent-terminated-early-due-to-an-api-error) 也涵盖了您这一方的原因，例如无法调用分类器模型的 Amazon Bedrock 账户或达到用量限制的子代理。
 
 ### API Error: 500 Internal server error
 
@@ -945,7 +953,7 @@ API Error: The response stream was malformed. The response above may be incomple
 
 在交互式会话中，工具调用下方会显示一行暗色的 `Not run · auto mode's check had no usable answer`，而不是此消息。这一行也可以替代表明[服务器未给出判决](#the-server-returned-no-safety-verdict)的消息，或者在远程会话之外，替代以 `Auto mode could not evaluate` 开头的消息。按 `Ctrl+O` 可在[会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)中阅读其消息。在 v2.1.296 之前，该消息以红色错误的形式显示。
 
-当 Claude Code 可以确定故障类别时，它在 `temporarily unavailable` 后的括号中指出该类别，例如 `<model> is temporarily unavailable (rate-limited), so auto mode cannot determine the safety of <tool> right now`。类别为 `(rate-limited)`、`(overloaded)`、`(server error)`、`(timed out)` 和 `(connection failed)`。如果 `(timed out)` 或 `(connection failed)` 重复出现，请检查您的连接；请参阅[无法连接到 API](#unable-to-connect-to-api)。在 v2.1.229 之前，消息从不指出类别，读作 `Wait briefly and then try this action again`。
+当 Claude Code 可以确定故障类别时，它在 `temporarily unavailable` 后的括号中指出该类别，例如 `<model> is temporarily unavailable (rate-limited), so auto mode cannot determine the safety of <tool> right now`。类别为 `(rate-limited)`、`(overloaded)`、`(server error)`、`(timed out)` 和 `(connection failed)`。如果 `(timed out)` 或 `(connection failed)` 重复出现，请检查您的连接；请参阅 [Unable to connect to API](#unable-to-connect-to-api)。在 v2.1.229 之前，消息从不指出类别，读作 `Wait briefly and then try this action again`。
 
 **应该做什么：**
 
@@ -1293,7 +1301,7 @@ Could not update your spend limit: <reason from the server>
 
 这些错误表示 Claude Code 无法向 API 证明您的身份。您可以随时运行 `/status` 查看当前生效的凭据。
 
-### 未登录
+### Not logged in
 
 此会话没有可用的有效凭据。
 
@@ -1317,7 +1325,7 @@ Not logged in · Please run /login
 
 如果系统反复提示您登录，请参阅[未登录或令牌已过期](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#not-logged-in-or-token-expired)，了解系统时钟检查以及 macOS 凭据存储的恢复步骤。
 
-### 无法确定身份验证方法
+### Could not resolve authentication method
 
 会话在没有任何凭据的情况下到达了 API 客户端。如果交互式运行、`-p` 运行或 Agent SDK 运行显示了 [Not logged in](#not-logged-in)，且其调试日志中包含此字符串，请按照该条目进行处理。
 
@@ -1334,7 +1342,7 @@ Could not resolve authentication method. Expected one of apiKey, authToken, cred
 * 对于 Agent SDK，请参阅[快速入门中的身份验证设置](https://code.claude.com/docs/zh-CN/agent-sdk/quickstart.md#setup)
 * 在同一环境中的交互式会话里运行 `/status`，确认解析到的是哪个凭据来源
 
-### API 密钥无效
+### Invalid API key
 
 `ANTHROPIC_API_KEY` 环境变量或 `apiKeyHelper` 脚本返回了一个被 API 拒绝的密钥，或者 Claude Code 在发送前拦截了来自 `ANTHROPIC_API_KEY` 的密钥。
 
@@ -1352,7 +1360,7 @@ Invalid API key · Fix external API key
 * 如果密钥来自 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本，请直接运行该脚本，确认它在 stdout 上输出了有效的密钥
 * 运行 `/status`，确认 Claude Code 实际使用的是哪个凭据来源
 
-### 您的 apiKeyHelper 脚本运行失败
+### Your apiKeyHelper script is failing
 
 Claude Code 运行了您 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 设置中的命令，但没有获得密钥。没有密钥时，请求会携带占位凭据到达 API，API 会以 `401` 拒绝它。终端中的面板会显示发生了以下哪种情况：
 
@@ -1415,7 +1423,7 @@ Invalid request header from the environment · Fix the environment variable
 * `Invalid ANTHROPIC_CUSTOM_HEADERS`：您在 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars) 中设置的标头名称或值。描述会指出出错的是第几个 `Name: Value` 对，例如 `distinct header 2 of 3 parsed from ANTHROPIC_CUSTOM_HEADERS`，但不会重复名称或值，因为两者都是您自己设定的。
 * `Invalid request header from the environment`：Claude Code 从另一个环境变量（例如 `CLAUDE_AGENT_SDK_CLIENT_APP`）复制到请求标头中的值。描述会指出需要修正的变量。
 
-此检查捕获到的错误 `ANTHROPIC_API_KEY` 会被 Claude Code 报告为 [API 密钥无效](#invalid-api-key)，并附带同样的尾部描述。错误的已保存 `/login` 凭据则会被报告为[未登录](#not-logged-in)；运行 `/login` 保存一个新的凭据即可。[`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本的输出永远不会进入此检查：Claude Code 在脚本运行时就会对其进行验证，HTTP 标头无法承载的输出会以[您的 apiKeyHelper 脚本运行失败](#your-apikeyhelper-script-is-failing)的形式失败。
+此检查捕获到的错误 `ANTHROPIC_API_KEY` 会被 Claude Code 报告为 [Invalid API key](#invalid-api-key)，并附带同样的尾部描述。错误的已保存 `/login` 凭据则会被报告为 [Not logged in](#not-logged-in)；运行 `/login` 保存一个新的凭据即可。[`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本的输出永远不会进入此检查：Claude Code 在脚本运行时就会对其进行验证，HTTP 标头无法承载的输出会以 [Your apiKeyHelper script is failing](#your-apikeyhelper-script-is-failing) 的形式失败。
 
 在第二个 `·` 之后，消息会描述问题，完整示例如下：
 
@@ -1431,7 +1439,7 @@ Invalid auth token · Fix external auth token · Invalid Authorization header va
 * 对于 `ANTHROPIC_CUSTOM_HEADERS`，每行保留一个 `Name: Value` 对，并重写消息所指出的那一对
 * 运行 `/status`，确认当前生效的凭据来源
 
-### 此组织已被停用
+### This organization has been disabled
 
 API 拒绝了请求，因为 Claude Code 发送的凭据属于一个已被禁用的组织。
 
@@ -1474,7 +1482,7 @@ API Error: 400 ... This organization has been disabled.
 * **消息显示 `Update or unset`**：Claude Code 没有找到可回退使用的 claude.ai 登录。在 shell 中取消设置该密钥并在会话中运行 `/login`，或者将密钥替换为来自有效 Console 组织的密钥。在 [bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)下，请替换密钥。
 * **消息以 `API Error: 400` 开头**：在会话中运行 `/status` 查看正在使用的凭据，然后替换它。对于已保存的登录，请使用其他账户登录或联系支持团队。
 
-### 您的组织已禁用 API 密钥身份验证
+### Your organization has disabled API key authentication
 
 此消息需要 Claude Code v2.1.169 或更高版本。您的 Console 组织管理员已关闭 API 密钥身份验证，因此 API 会拒绝 Claude Code 发送的密钥。`·` 之后的恢复提示因密钥来源而异：
 
@@ -1498,7 +1506,7 @@ Your organization has disabled API key authentication · Sign in again with your
 * 之后运行 `/status`，确认当前生效的凭据是您的订阅而不是 API 密钥
 * 如果您的自动化流程需要 API 密钥身份验证，请让组织管理员在 Console 中重新启用它
 
-### 您的组织已禁用 Claude 订阅访问
+### Your organization has disabled Claude subscription access
 
 此消息表示 API 不接受您所在 Claude 组织的订阅登录：
 
@@ -1682,7 +1690,7 @@ Please run /login · API Error: 401 Invalid authentication credentials
 * 如果 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 指向 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，`401` 之后的文本是您网关的消息而不是 Anthropic 的消息，`/login` 不会改变它。请改为修正网关所需的凭据。
 * 如果您的网关已获得其所需的凭据，但每个请求仍以 `401` 失败，请检查网关及其上游是否接受[工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#tool-search-through-a-gateway)字段。默认情况下，Claude Code 会发送 `defer_loading` 工具字段和 `tool_reference` 块，以及启用它们的 `anthropic-beta` 标头。在 v2.1.304 之前，在网关之后工具搜索默认关闭，除非您通过 `ENABLE_TOOL_SEARCH` 将其打开。
 
-### 登录已过期
+### Login expired
 
 Claude Code 尝试续期您已保存的 claude.ai 登录信息，但 OAuth 服务拒绝了已存储的刷新令牌，因此 Claude Code 清除了已保存的凭据。在没有[其他已保存凭据](https://code.claude.com/docs/zh-CN/authentication.md#after-the-login-expires)的情况下，模型请求随后会以此消息停止：
 
@@ -1703,11 +1711,11 @@ Failed to authenticate: OAuth session expired and could not be refreshed
 **解决方法：**
 
 * 运行 `/login` 重新登录。
-* 如果您在另一个 Claude Code 窗口中使用 claude.ai 账户登录，请参阅[未登录](#not-logged-in)，了解此会话何时会自动开始使用该登录。
+* 如果您在另一个 Claude Code 窗口中使用 claude.ai 账户登录，请参阅 [Not logged in](#not-logged-in)，了解此会话何时会自动开始使用该登录。
 * 在非交互模式下，请在同一环境中运行 `claude`，完成 `/login`，然后重新运行您的命令。对于无法交互式登录的自动化场景，请使用 `ANTHROPIC_API_KEY` 进行身份验证，或[使用 `claude setup-token` 生成长期令牌](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token)。
 * 如果登录一直失败，请参阅[登录和身份验证](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#login-and-authentication)
 
-### 由于另一个 Claude Code 进程正在刷新您的登录，无法刷新
+### Could not refresh your login because another Claude Code process is refreshing it
 
 此消息并不表示您的登录被拒绝。您已保存的 claude.ai 登录已过期，需要续期。同一台机器上的另一个 Claude Code 进程持有共享的刷新锁，或者该进程已退出但遗留了该锁，在此会话等待期间刷新没有任何进展。Claude Code 会在发送前停止请求：
 
@@ -1746,7 +1754,7 @@ Failed to refresh OAuth token: the disk that holds the Claude Code config direct
 * 对于脚本，请重新运行其 `claude -p` 命令
 * 如果磁盘已显示有可用空间，磁盘配额或 inode 耗尽也会产生相同的消息。请删除您自己在该磁盘上的文件。如果消息再次出现，请删除大量小文件而不是少数几个大文件，因为无论文件大小如何，每个文件都占用一个 inode。
 
-### 无法保存您的登录
+### Couldn't save your login
 
 您已使用 claude.ai 登录，但 Claude Code 无法将登录保存到其凭据存储中，因此登录未完成。在 macOS 上，如果 Claude Code 在同一会话中已经读取或保存过登录钥匙串中的凭据，之后钥匙串被锁定（例如在睡眠或空闲时），就可能发生这种情况。
 
@@ -1816,7 +1824,7 @@ Couldn't start the local listener that receives the browser sign-in. Try again.
 
 在 v2.1.305 之前，一旦无法打开端口，登录就会立即停止，并且不会显示可用于登录的 URL。例如，消息显示为 `Failed to start OAuth callback server: Failed to start server. Is port 0 in use?`。在这些版本上，请更新 Claude Code 并重新登录，或者改用令牌或 API 密钥而不是浏览器登录。
 
-### Claude 登录未被接受
+### Claude login not accepted
 
 您尝试启动一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，服务器以 401 拒绝创建它：服务器不接受这台机器发送的 Claude 登录，通常是因为该登录已过期或被撤销。
 
@@ -1830,7 +1838,7 @@ Claude login not accepted · Run /login, then try again
 
 * 运行 `/login`，完成登录，然后再次启动会话
 
-### Artifact 需要 claude.ai 登录
+### Artifacts need a claude.ai login
 
 Claude Code 拒绝了 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的发布或读取，因为该会话没有可用于 Artifact 的 claude.ai 登录。
 
@@ -1848,7 +1856,7 @@ Artifacts need a claude.ai login. Run /login and select "Claude account with sub
 * 当消息说明凭据由会话的宿主环境注入时，您无法在该会话中更改它；请启动一个已登录 claude.ai 的会话
 * 请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability)，了解 Artifact 的其他要求，例如套餐、模型提供商和组织策略
 
-### 管理员策略要求使用云网关登录
+### Administrator policy requires a Cloud gateway sign-in
 
 这台机器上管理员的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)将 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 设置为 `"gateway"`，或设置了 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)。除非您通过 `CLAUDE_CODE_USE_BEDROCK` 等变量选择了云服务提供商，否则 Claude Code 只接受 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 登录。您会看到以下两种消息之一：
 
@@ -1880,7 +1888,7 @@ To continue: unset ANTHROPIC_API_KEY (or run in a shell without it), then run cl
 
 在 v2.1.261 之前，在将 `forceLoginMethod` 设置为 `"gateway"` 的机器上，Claude Code 会使用遗留的已保存登录，而不是让模型请求失败，并且会以 `This machine's managed settings require a first-party login` 报告已配置的环境凭据，而不是显示启动消息。
 
-### 您的账户已被暂停
+### Your account is on hold
 
 您登录所用的 Claude 账户已被暂停。当 Claude Code 尝试续期您已保存的登录并获知暂停时，会显示第一条消息；当您在浏览器中完成的登录报告暂停时，会显示第二条消息：
 
@@ -1896,7 +1904,7 @@ Your account is on hold and can't sign in to Claude Code. View details or appeal
 * 打开消息中的链接，查看暂停的详细信息或提出申诉
 * 如果您有不受暂停影响的其他 Claude 账户或 API 密钥，可以在暂停解决期间继续工作：使用该账户运行 `/login`，或通过 `ANTHROPIC_API_KEY` 设置该密钥
 
-### Anthropic 配置文件登录已过期
+### Anthropic profile login expired
 
 Claude Code 正在通过某个 Anthropic 凭据配置档案进行身份验证，该配置档案中已保存的登录凭据已过期，且配置档案中没有 Claude Code 可用于续期的刷新凭据。Claude Code 会在本地停止每个请求，且不会重试。
 
@@ -1933,7 +1941,7 @@ OAuth token does not meet scope requirement: user:profile
 
 * 运行 `/login` 获取具有当前作用域的新令牌。您无需先注销。
 
-### claude.ai 拒绝了会话令牌
+### claude.ai rejected the session token
 
 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)请求失败，因为 claude.ai 拒绝了来自您 Claude Code 登录的令牌。被拒绝的令牌是您的登录，而不是该连接器在 claude.ai 中自身的授权，因此重新授权连接器并不能解决问题。在 `/mcp` 中，该连接器显示为 `session token rejected`，其详细信息视图显示：
 
@@ -1948,7 +1956,7 @@ claude.ai rejected the session token. Run /login, then reconnect.
 
 在 v2.1.222 之前，Claude Code 会将该连接器标记为需要身份验证，这会引导您进入连接器的授权流程，而完成该流程并不能解决此状态。
 
-### MCP 服务器需要您重新登录
+### MCP server needs you to sign in again
 
 某个远程 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)在会话中途的工具调用中拒绝了凭据，通常是因为登录或令牌已过期，或令牌缺少工具所需的权限。该工具调用失败，`/mcp` 会将该服务器标记为[需要身份验证](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers)。
 
@@ -2049,7 +2057,7 @@ Couldn't complete authentication for "<name>": This server's URL is missing or n
 
 * 在配置该服务器的位置，将该条目的 `url` 设置为服务器的真实端点，或设置其 [`${VAR}` 引用](https://code.claude.com/docs/zh-CN/mcp#environment-variable-expansion-in-mcp-json)所指的环境变量，然后再次运行登录。
 
-### 授权响应中的颁发者不匹配
+### Issuer mismatch in authorization response
 
 在 [MCP OAuth 登录](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers)期间，授权服务器重定向回 Claude Code 时所携带的 `iss` 参数与 Claude Code 根据服务器 OAuth 元数据所期望的颁发者不一致。此步骤中出现错误的颁发者正是授权服务器混淆攻击（mix-up attack）的表现形式，因此 Claude Code 会让登录失败，而不是交换授权码。Claude Code 会在浏览器登录后，在 `/mcp` 服务器菜单中显示该错误：
 
@@ -2080,7 +2088,7 @@ Stopped an OAuth request: https://auth.example.com redirected it more than 5 tim
 
 * 请第一个地址的运营者（例如 MCP 服务器的运营方）移除或修复该重定向。然后从 `/mcp` 再次尝试。
 
-### 拒绝向非 https 令牌端点发送凭据
+### Refusing to send credentials to non-https token endpoint
 
 在 [v2 运行时](https://code.claude.com/docs/zh-CN/mcp.md#mcp-client-runtimes)上，Claude Code 仅向通过 HTTPS 提供服务，或位于 `localhost`、`*.localhost`、`127.0.0.1` 或 `::1` 的令牌端点发送 [MCP OAuth](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers) 令牌请求。此消息表示服务器的令牌端点在其他地址上使用 `http://`，因此 Claude Code 在发送请求之前停止了操作。这发生在浏览器登录之后，因此浏览器步骤会先成功；并且每当 Claude Code 刷新服务器的令牌时，都会再次发生。
 
@@ -2101,7 +2109,7 @@ Claude Code 会将带有查询字符串或较长的看似随机的路径段的�
 
 在 v2.1.348 之前，Claude Code 还会拒绝位于 `*.localhost` 的 `http://` 令牌端点。
 
-### AWS 凭据已过期或无效
+### AWS credentials expired or invalid
 
 您的 AWS 会话令牌已过期或被拒绝。当 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint)返回 401 时会出现此消息，这是这些提供商报告安全令牌过期的方式。
 
@@ -2120,13 +2128,13 @@ AWS credentials expired or invalid · run /login and select "Claude Platform on 
 * 在设置了 `awsAuthRefresh` 的交互式会话中，您也可以运行 `/login`，选择 **3rd-party platform**，然后在 **Using 3rd-party platforms** 下选择 **Claude Platform on AWS · refresh credentials**，无需重启 Claude Code 即可运行同一命令。请参阅[配置 AWS 凭据](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md#1-configure-aws-credentials)
 * 如果刷新命令成功后错误仍然重复出现，请在同一 shell 和 profile 中运行 `aws sts get-caller-identity`，确认该身份在 Claude Code 之外有效
 
-### AWS 身份验证失败
+### AWS authentication failed
 
 您的 AWS 提供商返回了 403，或 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 返回了 401。
 
 Amazon Bedrock 将安全令牌过期报告为 403，但 403 也是它报告授权被拒绝的方式，例如因缺少 IAM 权限而产生的 `AccessDeniedException`。Claude Code 无法区分这两种原因。
 
-来自 Amazon Bedrock 的 401 也会归到这里，而不是[AWS 凭据已过期或无效](#aws-credentials-expired-or-invalid)，因为 Amazon Bedrock 不会将令牌过期报告为 401。来自该端点的 401 通常来自请求路径中的其他环节，例如企业代理。
+来自 Amazon Bedrock 的 401 也会归到这里，而不是 [AWS credentials expired or invalid](#aws-credentials-expired-or-invalid)，因为 Amazon Bedrock 不会将令牌过期报告为 401。来自该端点的 401 通常来自请求路径中的其他环节，例如企业代理。
 
 刷新凭据可以修复令牌过期，但无法修复其他原因，因此消息同时提供了两种方案：
 
@@ -2147,7 +2155,7 @@ AWS authentication failed · run /login and select "Claude Platform on AWS · re
 * 如果您的凭据是最新的，请确认 [IAM 配置](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#iam-configuration)中的 IAM 权限已附加到您正在使用的身份，并且所选模型已为您的账户和区域启用
 * 运行 `aws sts get-caller-identity`，确认您的请求使用的是哪个身份
 
-### Google Cloud 凭据已过期或无效
+### Google Cloud credentials expired or invalid
 
 您用于 [Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 的 Google Cloud 凭据已过期或被拒绝：请求返回了 401，这是 Agent Platform 报告凭据过期的方式。
 
@@ -2498,7 +2506,7 @@ x-deny-reason: host_not_allowed
 
 有关访问级别和默认允许列表，请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。本地 CLI 会话不受此策略影响。
 
-### 代理拒绝了连接
+### The proxy refused the connection
 
 当 Claude 通过您在 `HTTPS_PROXY` 或相关[代理变量](https://code.claude.com/docs/zh-CN/network-config.md#environment-variables)中设置的代理读取 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 时，您会看到此消息。Artifact 内容来自 `*.frame.claudeusercontent.com`，因此 Claude Code 会先向代理发送一个 `CONNECT` 请求，要求其打开到该主机的隧道。当代理拒绝时，没有任何内容到达该主机，消息中会带有代理的 HTTP 状态码：
 
@@ -2660,7 +2668,7 @@ Claude Code 无法判断是您的计算机进入了睡眠，还是其时钟被�
 
 这些错误与您的请求内容有关。大多数来自 API 拒绝请求后的返回；少数是由 Claude Code 在发送任何请求之前在本地生成的。
 
-### 提示词过长
+### Prompt is too long
 
 对话加上附加文件超过了模型的上下文窗口。
 
@@ -2739,7 +2747,7 @@ Prompt is too long · the request is ~<request tokens> tokens (limit <limit>) bu
 
 有关上下文如何填满的交互式视图，请参阅[探索上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)。
 
-### 上下文超过 token 限制
+### Context exceeds the token limit
 
 当对话增长到超出模型的上下文窗口时，`/context` 会在其输出顶部显示以下警告：
 
@@ -2767,7 +2775,7 @@ Context is 94k tokens past the 200k-token compaction window — run /compact to 
 
 在 v2.1.216 之前，`/context` 显示超过 100% 的使用情况，没有警告行解释这意味着什么或如何恢复。
 
-### 请求过大
+### Request too large
 
 原始请求体在 token 化之前超过了 API 的 32MB 限制，通常是由于大型粘贴内容、工具结果或附件。此限制与[上下文窗口](#prompt-is-too-long)分开。
 
@@ -2787,9 +2795,9 @@ Request too large (max 32MB). Accumulated images and attachments in the conversa
 * 如果消息说 `compacting cannot make it fit`，按 Esc 两次回退到添加大型内容的轮次之前，或运行 `/clear` 以重新开始
 * 否则，运行 `/compact`，它会删除累积的图像和附件
 * 按路径引用大型文件而不是粘贴其内容，以便 Claude 可以分块读取它们
-* 对于图像，请参阅下面的[图像过大](#image-was-too-large)
+* 对于图像，请参阅下面的 [Image was too large](#image-was-too-large)
 
-### 图像过大
+### Image was too large
 
 粘贴或附加的图像超过了 API 的大小或尺寸限制。
 
@@ -2816,7 +2824,7 @@ An image in the conversation exceeds the dimension limit for many-image requests
 
 `dimension limit for many-image requests` 消息显示的是 API 错误中注明的像素限制。
 
-### 无法调整图像大小
+### Unable to resize image
 
 Claude Code 无法在将附加图像发送到 API 之前对其进行缩小。
 
@@ -2877,7 +2885,7 @@ pdftoppm is not installed. Install poppler-utils (e.g. `brew install poppler` or
 
 页面范围读取使用 `pdftoppm` 呈现页面。使用消息提供的命令安装 poppler-utils，或在其他平台上安装将 `pdftoppm` 放在您的 `PATH` 上的 poppler 构建版本。请参阅[Read 工具行为](https://code.claude.com/docs/zh-CN/tools-reference.md#read-tool-behavior)以了解哪些 PDF 按页面范围读取。
 
-### 不允许额外输入
+### Extra inputs are not permitted
 
 接收请求的端点将请求中的某个字段视为其不接受的输入而拒绝，端点的消息会指出该字段。
 
@@ -2952,7 +2960,7 @@ Claude Code 在响应到达时以及加载保存的对话时将这样的名称�
 
 在 v2.1.281 之前，过长的名称保留在历史中，API 拒绝了重新发送对话的每个请求，包括 `/compact` 和 `--resume`，因此此错误重复，对话被卡住。
 
-### 所选模型存在问题
+### There's an issue with the selected model
 
 配置的模型名称未被识别，或您的帐户无权访问它。从 v2.1.160 开始，尾部提示（此处以其交互形式显示）因使用入口而异。
 
@@ -2971,9 +2979,9 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 * 如果 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 指向 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，且每个模型都以这种方式失败，请检查您的网关及其上游是否接受[工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#tool-search-through-a-gateway)字段。默认情况下，Claude Code 会发送 `defer_loading` 工具字段和 `tool_reference` 块，以及启用它们的 `anthropic-beta` 标头。在 v2.1.304 之前，在网关后面时工具搜索是关闭的，除非您通过 `ENABLE_TOOL_SEARCH` 开启它。
 * 对于 Google Cloud 的 Agent Platform 部署，请参阅 [Google Cloud 的 Agent Platform 故障排除](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#troubleshooting)。
 
-### 模型不是公认的模型 ID
+### Model is not a recognized model id
 
-您传递给模型切换的字符串不是 Claude Code 可以用作模型的字符串，因此它拒绝了切换而不发送请求，会话保持其当前模型。您可以在通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md) `setModel()` 方法设置模型时获得此错误，通过运行 Claude Code CLI 的应用程序（如 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)），或当您从通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的设备选择模型时。在 v2.1.200 之前，Claude Code 保存字符串并在下一个请求时失败，显示[所选模型存在问题](#theres-an-issue-with-the-selected-model)。
+您传递给模型切换的字符串不是 Claude Code 可以用作模型的字符串，因此它拒绝了切换而不发送请求，会话保持其当前模型。您可以在通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md) `setModel()` 方法设置模型时获得此错误，通过运行 Claude Code CLI 的应用程序（如 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)），或当您从通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的设备选择模型时。在 v2.1.200 之前，Claude Code 保存字符串并在下一个请求时失败，显示 [There's an issue with the selected model](#theres-an-issue-with-the-selected-model)。
 
 ```text theme={null}
 Model "Sonnet5" is not a recognized model id. Did you mean 'claude-sonnet-5'?
@@ -2988,11 +2996,11 @@ Model "Sonnet5" is not a recognized model id. Did you mean 'claude-sonnet-5'?
 **要做什么：**
 
 * 运行 `/model` 不带参数以打开选择器并从您帐户可用的模型中选择，然后传递那里显示的别名或 ID
-* 如果您使用了较新 Claude Code 版本支持的别名，运行 `claude update`，或传递模型的完整 ID。服务器仍然可能需要该模型的最低 Claude Code 版本；请参阅 [Claude Code 不支持此模型](#claude-code-does-not-support-this-model)。
+* 如果您使用了只有较新 Claude Code 版本才支持的别名，运行 `claude update`，或传递模型的完整 ID。服务器仍然可能需要该模型的最低 Claude Code 版本；请参阅 [Claude Code does not support this model](#claude-code-does-not-support-this-model)。
 * v2.1.200 之前保存的模型不会被此检查修复。如果过时的值不断返回，请从[设置您的模型](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)下列出的位置删除它。
 * 在 Anthropic API 以外的任何提供商上，或在网关或自定义 `ANTHROPIC_BASE_URL` 后面，只有空字符串会获得此错误。Claude Code 仍然可以在请求时写入[无法识别的模型诊断行](#unrecognized-model-id-on-a-request)，在每个提供商上。
 
-### 模型未找到
+### Model not found
 
 您使用名称切换到模型，Claude Code 无法确认存在具有该名称的模型。当名称不是[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)或 Claude Code 在本地接受的另一种拼写时，Claude Code 使用最小 API 请求验证它，此错误通常是您的 API 端点的答案。使用 `/model <name>` 时，无法成为模型 ID 的名称（如包含空格的名称）会获得相同的消息。
 
@@ -3009,7 +3017,7 @@ Model 'claude-opus-9' not found
 * 在 Agent SDK 中，`setModel()` 失败，显示此消息，会话继续在其前一个模型上运行。在 TypeScript SDK 中，调用 [`supportedModels()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#query-object) 以列出您可以切换到的模型。
 * 在 v2.1.265 之前，`/model` 也以此错误拒绝了 `opusplan[1m]` 别名拼写。在这些版本上，更新 Claude Code，或在[设置](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)中或使用 `--model` 设置模型。
 
-### 无法通过 API 确认模型
+### Couldn't confirm model with the API
 
 您通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md) 的 `setModel()` 方法或为您运行 Claude Code CLI 的应用（例如 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)）切换了模型，而向您的 API 端点确认模型 ID 的请求在 15 秒内没有得到响应。会话保留其当前模型。
 
@@ -3037,9 +3045,9 @@ API error: 429 <the server's explanation> · model not changed
 **要做什么：**
 
 * 根据服务器的解释采取行动；对于速率限制或 5xx 状态，等待并再次选择模型
-* 具有自己措辞的拒绝由周围条目涵盖，例如[模型未找到](#model-not-found)和[模型受您的组织设置限制](#model-is-restricted-by-your-organizations-settings)
+* 具有自己措辞的拒绝由周围条目涵盖，例如 [Model not found](#model-not-found) 和 [Model is restricted by your organization's settings](#model-is-restricted-by-your-organizations-settings)
 
-### Claude Opus 在 Claude Pro 计划中不可用
+### Claude Opus is not available with the Claude Pro plan
 
 您的活跃订阅计划不包括您选择的模型。
 
@@ -3055,18 +3063,20 @@ Claude Opus is not available with the Claude Pro plan. If you have updated your 
 * 如果您最近升级了计划但仍然看到这个，运行 `/logout` 然后 `/login`。存储的令牌反映您登录时的计划，因此在现有会话中升级 claude.ai 不会生效，直到您重新进行身份验证。
 * 有关每个计划包括哪些模型，请参阅 [claude.com/pricing](https://claude.com/pricing)
 
-### Claude Code 不支持此模型
+### Claude Code does not support this model
 
-API 因您的 Claude Code 版本低于所需最低版本而拒绝了请求，返回 400。要么您选择的模型需要较新版本（服务器按模型检查），要么您的组织政策需要一个。400 携带错误代码 `claude_code_version_too_old`，消息说明适用的最低版本。
+API 以 400 拒绝了该请求，因为您的 Claude Code 版本低于所要求的最低版本。可能是您选择的模型需要更新的版本，也可能是您的组织要求使用更新的版本。该 400 错误带有错误代码 `claude_code_version_too_old`，消息中会说明适用的是哪个最低版本。
+
+针对模型的措辞如下：
 
 ```text theme={null}
 API Error: 400 Claude Code 2.1.219 does not support this model; version 2.1.255 or newer is required. Run 'claude update', or update the Claude desktop app, then try again.
 ```
 
-组织政策措辞为：
+组织范围的措辞如下：
 
 ```text theme={null}
-API Error: 400 Claude Code 2.1.240 is older than the minimum version required by your organization's policy. Run 'claude update', or update the Claude desktop app, to continue.
+API Error: 400 Claude Code 2.1.285 or later is required for your organization. You're on 2.1.240. Run 'claude update', or update the Claude desktop app, to continue. If your IT team manages updates, ask them for 2.1.285 or later.
 ```
 
 发出请求的 Claude Code 二进制文件报告的版本是 API 检查的版本。
@@ -3084,11 +3094,13 @@ API Error: 400 Claude Code 2.1.240 is older than the minimum version required by
 
 * 如果您在[稳定版发布渠道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)上运行 `claude update`，它不会让您越过最新的稳定版本，而该版本仍可能低于所需的最低版本。请切换到 latest 渠道，然后再次更新。如果您的组织通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)固定了您的渠道或版本，请让您的管理员进行更改
 * 对于按模型措辞，您可以通过切换到另一个模型来继续在当前会话中工作：在 CLI 中运行 `/model`，在流式输入模式下的 TypeScript SDK 的 `Query` 对象上调用 [`setModel()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#query-object)，或在 Python SDK 的 `ClaudeSDKClient` 上调用 [`set_model()`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudesdkclient)
-* 对于组织政策措辞，在继续之前更新
+* 对于组织范围的措辞，请先更新再继续
 
-### 模型受您的组织设置限制
+组织范围消息的早期措辞为 `Claude Code ... is older than the minimum version required by your organization's policy`。如果您看到此消息，请按照组织范围措辞的步骤操作。
 
-您的组织管理员在 claude.ai 管理控制台中禁用了此模型，或托管设置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 允许列表或 [`deniedModels`](https://code.claude.com/docs/zh-CN/model-config#block-specific-models-or-versions) 列表排除了它。当 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置指定了受限制的模型时，通知在启动时出现，并指明会话改用的模型。如果托管设置没有为会话留下允许的模型，请参阅[托管设置阻止默认模型](#managed-settings-block-the-default-model)。在管理员于 claude.ai 管理控制台中禁用会话正在运行的模型之后，替换通知也可能在会话中途出现。
+### Model is restricted by your organization's settings
+
+您的组织管理员在 claude.ai 管理控制台中禁用了此模型，或托管设置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 允许列表或 [`deniedModels`](https://code.claude.com/docs/zh-CN/model-config#block-specific-models-or-versions) 列表排除了它。当 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置指定了受限制的模型时，通知在启动时出现，并指明会话改用的模型。如果托管设置没有为会话留下允许的模型，请参阅 [Managed settings block the default model](#managed-settings-block-the-default-model)。在管理员于 claude.ai 管理控制台中禁用会话正在运行的模型之后，替换通知也可能在会话中途出现。
 
 ```text theme={null}
 Model "claude-opus-4-8" is restricted by your organization's settings. Using claude-sonnet-4-6 instead.
@@ -3106,7 +3118,7 @@ Claude Code 将模型族别名（`opus`、`sonnet`、`haiku` 或 `fable` 之一�
 * 如果受限制的模型在 `--model`、`ANTHROPIC_MODEL`、设置文件的 `model` 字段或[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)、skill 或命令的 `model` frontmatter 中设置，删除或更新该值，以便通知不会再次出现
 * 如果您需要访问受限制的模型，请要求您的组织管理员启用它。请参阅[组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)。
 
-### 无法切换到默认模型
+### Can't switch to the default model
 
 您选择了默认模型，例如通过在 `/model` 选择器中选择默认行或键入 `/model default`。Claude Code 拒绝了切换，因此会话保持其当前模型。
 
@@ -3126,9 +3138,9 @@ Can't switch to the default model: your organization's managed settings block it
 * 要求您的管理员更新消息中提到的托管设置
 * 对于 `couldn't read` 措辞，重启 Claude Code；如果它继续发生，要求您的管理员检查托管设置
 
-如果会话改为在这些托管设置下以 `Claude Code can't start` 消息启动失败，请参阅[托管设置阻止默认模型](#managed-settings-block-the-default-model)。
+如果会话改为在这些托管设置下以 `Claude Code can't start` 消息启动失败，请参阅 [Managed settings block the default model](#managed-settings-block-the-default-model)。
 
-### 模型切换被 PreModelSwitch hook 阻止
+### Model switch was blocked by a PreModelSwitch hook
 
 [PreModelSwitch hook](https://code.claude.com/docs/zh-CN/hooks.md#premodelswitch) 没有批准您或客户端请求的模型切换，因此会话保持其当前模型。当切换来自 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 主机或 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 而不是您键入的命令时，消息显示为 `Model switch blocked by a PreModelSwitch hook` 而不指明目标模型。
 
@@ -3146,7 +3158,7 @@ Model switch to Opus 4.6 was blocked by a PreModelSwitch hook: Opus 4.6 is retir
 
 在 v2.1.260 之前，托管插件的拒绝消息为 `plugin hooks could not be loaded, so PreModelSwitch hooks could not be checked; see the debug log`。Claude Code 重试了一次插件加载，然后在会话中拒绝了后来的切换，即使您的组织没有管理任何插件。在这些版本上重启会话以再次运行插件加载。
 
-### 无法将其保存为您的默认值
+### Couldn't save it as your default
 
 您选择了一个模型以保存为您的默认值，例如使用 `/model <name>` 或 `/model` 选择器中的 `Enter`，Claude Code 无法将选择写入您的用户设置文件 `~/.claude/settings.json`。切换本身已应用，因此当前会话在您选择的模型上运行，但您的默认值保持不变，下一个会话在旧值上启动。
 
@@ -3184,7 +3196,7 @@ Note: Opus 4.8 is less capable than the current main model (Sonnet 5.5), so the 
 
 在 v2.1.287 之前，Claude Code 对若干组合的排名不同。它会在 Sonnet 5.5 advisor 搭配 Opus 4.7 或 Opus 4.8 主模型时显示此提示，而现在接受该组合。它还会附加一些现在会产生此提示的 advisor，例如 Opus 4.8 advisor 搭配 Sonnet 5.5 主模型。
 
-### thinking.type.enabled 此模型不支持
+### thinking.type.enabled is not supported for this model
 
 您的 Claude Code 版本早于所选模型的最低版本。CLI 发送了模型不再接受的思考配置。
 
@@ -3199,7 +3211,7 @@ API Error: 400 ... "thinking.type.enabled" is not supported for this model. Use 
 * 如果您无法升级，运行 `/model` 并选择 Opus 4.6 或 Sonnet 4.6
 * 如果您在 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 中遇到这个，升级 SDK 包。Opus 4.8 需要 TypeScript SDK v0.3.154 或更高版本和 Python SDK v0.2.88 或更高版本。Sonnet 5 需要 TypeScript SDK v0.3.197 或更高版本。Opus 5 需要 TypeScript SDK v0.3.219 或更高版本。Opus 5.5 需要 TypeScript SDK v0.3.280 或更高版本。Sonnet 5.5 需要 TypeScript SDK v0.3.284 或更高版本
 
-### 关闭思考时 effort 不可用
+### Effort isn't available with thinking turned off
 
 您关闭了[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)并以高于 `high` 的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)运行。模型不接受该组合，因此 API 拒绝了请求。
 
@@ -3265,7 +3277,7 @@ API Error: 400 ... thinking blocks ... cannot be modified
 * 如果您使用 Opus 4.7 或 Opus 4.8，首先运行 `claude update`。v2.1.156 之前的版本可能在正常工具使用期间触发此错误，`/rewind` 不会清除它。
 * 运行 `/rewind`，或按 Esc 两次，回退到损坏轮次之前的检查点并从那里继续。请参阅[检查点](https://code.claude.com/docs/zh-CN/checkpointing.md)以了解如何创建和恢复检查点。
 
-### redacted\_thinking 块中的数据无效
+### Invalid data in redacted\_thinking block
 
 API 拒绝了请求，返回 400，因为它无法接受对话历史中较早轮次携带的 `redacted_thinking` 块。
 
@@ -3280,7 +3292,7 @@ Claude Code 将对话的较早思考排除在请求之外并重试一次，因�
 * 如果您在 v2.1.281 或更早版本上，每一轮都失败，显示此错误，运行 `claude update` 并恢复会话
 * 如果错误持续，运行 `/clear` 以启动不携带该块的对话
 
-### 删除了不支持的工具内容
+### Unsupported tool content removed
 
 当 Claude Code 直接连接到 Anthropic API 并加载或预览保存的会话时，它删除 Anthropic API 不接受的工具内容，并在两个思考块之间被删除内容所在的位置留下此行：
 
@@ -3295,7 +3307,7 @@ Claude Code 将对话的较早思考排除在请求之外并重试一次，因�
 * 当您看到占位符行时，无需任何操作。会话在没有已删除内容的情况下继续。
 * 如果恢复会话的每一轮都失败，显示 400 错误，运行 `claude update` 并再次恢复会话。v2.1.246 之前的版本不删除内容。
 
-### role 'system' 必须在 'assistant' 消息之前
+### role 'system' must precede an 'assistant' message
 
 API 拒绝了请求，返回 400，因为系统消息位于对话中它不接受的位置：
 
@@ -3314,7 +3326,7 @@ Claude Code 将其一些提醒和附件文本作为系统消息发送到对话�
 
 在 v2.1.280 之前，Claude Code 不识别此措辞，因此当被拒绝的系统消息是 Claude Code 本身发送的时，错误也出现，对话的每个后来轮次都以相同方式失败。
 
-### search\_result 块中的 encrypted\_content 无效
+### Invalid encrypted\_content in search\_result block
 
 API 拒绝了请求，返回 400，因为对话历史包含它无法解密的托管网络搜索内容。措辞指明它无法读取的字段：
 
@@ -3373,13 +3385,13 @@ API Error: Opus 4.8's safeguards flagged this message. Our intentionally broad s
 
 如果消息包含 `` Details: `[reasoning_extraction]` `` 行，请参阅[保护措施标记了索取 Claude 推理过程的请求](#safeguards-flagged-a-request-for-claudes-reasoning)。
 
-此消息链接到[网络安全验证计划](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)，该计划为合法的网络安全工作授予访问权限。具有[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)的模型会显示不同的消息；在 Opus 5.5 和 Sonnet 5.5 上，该消息以 `<model>'s safeguards flagged this session` 开头。该部分还介绍了 Claude Code 何时会改为切换模型。
+此消息链接到 [Cyber Verification Program](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)，该计划为合法的网络安全工作授予访问权限。具有[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)的模型会显示不同的消息；在 Opus 5.5 和 Sonnet 5.5 上，该消息以 `<model>'s safeguards flagged this session` 开头。该部分还介绍了 Claude Code 何时会改为切换模型。
 
 在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，网络安全标记会改为产生[使用政策拒绝](#usage-policy-refusal)消息。
 
 **要做什么：**
 
-* 如果您的工作需要此内容，通过[网络安全验证计划](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)申请访问权限
+* 如果您的工作需要此内容，通过 [Cyber Verification Program](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude) 申请访问权限
 * 如果您的请求不是关于网络安全主题，运行 `/feedback` 报告误报
 * 要继续在同一会话中工作，按 Esc 两次或运行 `/rewind` 回退到触发标记的轮次之前的检查点，然后采取不同的方法。请参阅[检查点](https://code.claude.com/docs/zh-CN/checkpointing.md)。
 
@@ -3466,7 +3478,7 @@ Error: Cannot use both --append-subagent-system-prompt and --append-subagent-sys
 
 * 保留标志的一种形式并去掉另一种。若要将固定的提示词文件与每次运行的文本组合，请在启动前将文本合并到文件中，而不是同时传入两个标志
 
-### 无效的 `--agents` 配置
+### Invalid `--agents` configuration
 
 您传给 `--agents` 的值无效，因此 `claude` 以退出码 1 退出，而不是启动会话。当您传入 `--safe-mode` 或设置 [`CLAUDE_CODE_SAFE_MODE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时，Claude Code 会完全忽略 `--agents`。使用 `--resume` 或 `--continue` 时，内联 JSON 值不会被检查，会话会正常启动；从文件读取的值则在每次启动时都会被检查。在 v2.1.242 之前，Claude Code 无论如何都会启动会话。
 
@@ -3492,7 +3504,7 @@ Error: Invalid --agents configuration:
 
 * 修复消息列出的每个问题，然后再次运行命令。请参阅 [CLI 定义的子代理可接受的字段](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-the-subagent-scope)。
 
-### 无法从 `--restricted` 会话创建云端会话
+### Cloud sessions cannot be created from a `--restricted` session
 
 当您使用 [`--restricted`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动会话时，Claude Code 会拒绝从该会话创建[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#from-terminal-to-cloud)，因为新会话将在受限进程之外运行，不会强制执行受限模式。Claude Code 在客户端拒绝，且发生在联系服务器之前，因此不会创建任何云端会话：
 
@@ -3507,7 +3519,7 @@ Cloud sessions cannot be created from a --restricted session: they would not enf
 
 在 v2.1.248 之前，Claude Code 没有 `--restricted` 标志；更早的版本会以未知选项错误拒绝该标志本身。
 
-### 云端会话已被您组织的策略禁用
+### Cloud sessions are disabled by your organization's policy
 
 您组织的 `allow_remote_sessions` 策略已关闭，因此[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)以及使用云端会话的命令均不可用：
 
@@ -3591,7 +3603,7 @@ Claude Code 在 schema 编译之前会运行两项检查：对于无法解析为
 * 修复诊断信息指出的 schema 部分，然后重新运行命令
 * 请参阅[获取结构化输出](https://code.claude.com/docs/zh-CN/headless.md#get-structured-output)，了解可用的 schema 和命令示例
 
-### 设置文件超过 2MiB 限制
+### Settings file exceeds the 2MiB limit
 
 您传给 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 的文件大于 2 MiB，因此 `claude` 在启动时以退出码 1 退出，而不是加载该文件。在 v2.1.214 之前，Claude Code 读取文件时不检查大小，数 GB 的文件或 `/dev/zero` 之类的设备文件会使内存无限增长。
 
@@ -3641,7 +3653,7 @@ Claude configuration file at /home/user/.claude.json was empty and no backup hol
 
 在 v2.1.318 之前，Claude Code 会将没有备份的空文件报告为[已损坏](#configuration-error-in-claude-json)。
 
-### 当前目录已不存在
+### The current directory no longer exists
 
 您从一个在 shell 进入后被删除或移动的目录中启动了 `claude`，例如被另一个 shell 删除的 worktree 或临时目录。Claude Code 无法读取其工作目录，因此无论是交互模式还是[非交互](https://code.claude.com/docs/zh-CN/headless.md)模式，它都会在启动会话前以退出码 1 退出。在 v2.1.239 之前，Claude Code 会崩溃，并在 stderr 上输出压缩后的 bundle 源代码和原始的 `ENOENT ... uv_cwd` 堆栈，而不是此消息。
 
@@ -3700,7 +3712,7 @@ Error: Claude Code could not save all of this session's transcript under /Users/
 * **`the disk is full (ENOSPC)`**：在下次运行之前，释放存放输出文件或消息中所示路径的磁盘空间
 * **`your disk quota is used up (EDQUOT)`**：在下一次运行之前，释放空间或申请更大的配额
 
-### 无法将目录解析为真实位置
+### Directory couldn't be resolved to a real location
 
 您对工作目录的某个子目录运行了 `/add-dir`，而 Claude Code 无法将该目录解析为其真实位置。
 
@@ -3787,7 +3799,7 @@ Remote Control did not start: "Choose [1/2] (default: 1):" got no answer. You ca
 * **`Enable Remote Control?`**：在脚本或服务中，标准输入会在任何人能够回答之前结束。请以运行脚本或服务的用户身份，在终端中运行一次 `claude remote-control` 并回答 `y`。
 * **`Choose [1/2] (default: 1):`**：重新运行 `claude remote-control` 并[选择生成模式](https://code.claude.com/docs/zh-CN/remote-control.md#set-the-default-spawn-mode-for-a-project)，或传入 [`--spawn=same-dir` 或 `--spawn=worktree`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) 以跳过该问题
 
-### 不会传递到 Remote Control 启动的会话
+### Not carried over to the sessions Remote Control starts
 
 您在 `remote-control` 动词之前使用了一个全局 `claude` 标志来启动 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)，而该标志会限制或配置 Remote Control 启动的会话，例如 `--settings`、`--setting-sources`、`--permission-mode`、`--disallowed-tools` 或 `--mcp-config`。放在动词之前的标志永远不会传递到这些会话。Claude Code 会拒绝启动，并指出该标志：
 
@@ -3846,7 +3858,7 @@ Error: --no-sandbox is not supported by claude remote-control. The flag had no e
 
 这两个标志已在 v2.1.300 中从 `claude remote-control` 移除，因此为早期版本编写的命令可能仍带有其中一个。
 
-### claude import 在此版本中尚不可用
+### claude import is not yet available in this build
 
 您运行了 [`claude import`](https://code.claude.com/docs/zh-CN/cli-reference#cli-commands)，而 Claude Code 发现导入流程处于关闭状态，因此该命令以退出码 1 退出，而不是开始导入。在 v2.1.222 之前，关闭了导入流程的版本会将 `import` 视为提示词，并启动交互式会话，而不是打印此消息。
 
@@ -3865,7 +3877,7 @@ Claude Code 通过从 Anthropic 获取并缓存在磁盘上的功能标志来启
 * 在全新安装中，启动 `claude`，等待会话加载完成后退出，然后再次运行 `claude import`
 * 在功能标志获取始终关闭的情况下，请自行进行配置：使用 [`claude mcp add`](https://code.claude.com/docs/zh-CN/mcp#installing-mcp-servers) 添加 MCP 服务器，并创建您想迁移的 [`CLAUDE.md` 文件](https://code.claude.com/docs/zh-CN/memory#how-claude-md-files-load)、[skill 和命令](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live)以及[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-the-subagent-scope)。消息中还提到了 `~/.claude/settings.json`。在 `claude import` 迁移的配置中，该文件只保存[权限模式](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings)；Claude Code 不会从中读取 MCP 服务器。
 
-### 无法读取 Claude Code 配置
+### Could not read Claude Code config
 
 您在 Claude Code 无法解析 `~/.claude.json`（存储您的账户详细信息和各项目状态的文件）时运行了 [`claude import`](https://code.claude.com/docs/zh-CN/cli-reference#cli-commands)。该子命令会读取此文件以检查可用性，但不会显示交互式会话所显示的恢复对话框，因此以退出码 1 退出。在 v2.1.222 之前，在配置文件无法读取时运行 `claude import` 会启动交互式会话，由其恢复对话框处理该文件。
 
@@ -3923,7 +3935,7 @@ Cannot add MCP server: your organization's managed settings allow only MCP serve
 * 安装一个提供该服务器的[插件](https://code.claude.com/docs/zh-CN/plugins/install.md)
 * 请您的管理员通过[插件](https://code.claude.com/docs/zh-CN/plugins/org.md)分发该服务器；如果它是远程 HTTP 或 SSE 服务器，也可以通过 [`managedMcpServers`](https://code.claude.com/docs/zh-CN/settings-reference#managedmcpservers) 提供
 
-### 无法读取 .mcp.json
+### Can't read .mcp.json
 
 读取项目 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 的命令（例如带 `--scope project` 的 `claude mcp add` 或 `claude mcp add-json`，或 `claude mcp remove`）发现当前目录中的该文件不是常规文件或大于 2 MiB，因此以此错误退出，而不是读取该文件。
 
@@ -3971,7 +3983,7 @@ MCP server "example" may not have been saved: /home/user/.claude.json could not 
 * 运行 `claude mcp get <name>` 检查更改是否已写入磁盘。对于 `local` 作用域的服务器，请从该服务器所属的项目目录运行，因为 local 作用域是按项目划分的。
 * 如果添加后服务器缺失，或移除后仍被列出，请再次运行相同的添加或移除命令。
 
-### 服务器由 Anthropic 托管，不支持本地 OAuth
+### Server is Anthropic-hosted and doesn't support local OAuth
 
 您为某个 MCP 服务器发起了登录，而其 URL 指向一个通过第三方身份提供商进行身份验证的 Anthropic 托管连接器主机。这些主机包括 `microsoft365.mcp.claude.com`、`gmail.mcp.claude.com` 和 `gcal.mcp.claude.com`。对于这些主机，Claude Code 在 `/mcp` 面板和 `claude mcp login` 中都会拒绝启动其本地 OAuth 流程，因为[它们的登录只能通过 claude.ai 完成](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。
 
@@ -3984,7 +3996,7 @@ MCP server "example" may not have been saved: /home/user/.claude.json could not 
 * 使用 `claude mcp remove <name>` 移除您的条目，以免它遮蔽同一 URL 上的 claude.ai 连接器
 * 移除后，在登录您在 Claude Code 中使用的账户的情况下，前往 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 连接该服务。连接完成后，如果您当前的身份验证方式是 claude.ai 订阅登录，[该连接器会自动出现在 Claude Code 中](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)
 
-### 服务器拒绝了由配置的 headersHelper 生成的 Authorization 标头
+### Server rejected the Authorization header minted by the configured headersHelper
 
 某个由 [`headersHelper`](https://code.claude.com/docs/zh-CN/mcp#use-dynamic-headers-for-custom-authentication) 提供 `Authorization` 标头的 MCP 服务器以 HTTP 401 或 403 响应了连接，因此 Claude Code 报告连接失败。由于该辅助程序提供了 `Authorization` 标头，Claude Code 对该服务器[不会回退到 OAuth](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers)：
 
@@ -4048,7 +4060,7 @@ Error: MCP tool mcp__permissions__approve (passed via --permission-prompt-tool) 
 * 确认工具名称与服务器公开的 `mcp__<server>__<tool>` 名称一致
 * 如果服务器需要超过 30 秒才能启动，请调高 [`MCP_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars)
 
-### OAuth 回调端口已被占用
+### OAuth callback port is already in use
 
 当您使用 OAuth 登录远程 MCP 服务器时，Claude Code 会启动一个本地监听器来接收登录回调。如果该监听器所需的端口被另一个进程占用，登录就会以此消息失败。这种情况主要发生在通过 [`MCP_OAUTH_CALLBACK_PORT`](https://code.claude.com/docs/zh-CN/env-vars) 变量或 `--callback-port` 设置了[固定回调端口](https://code.claude.com/docs/zh-CN/mcp.md#use-a-fixed-oauth-callback-port)时，因为如果没有设置，Claude Code 会选择一个可用端口。
 
@@ -4064,7 +4076,7 @@ OAuth callback port <port> is already in use — another process may be holding 
 * 如果其他程序需要永久占用该端口，请向服务器注册一个不同的重定向 URI，并使用 `MCP_OAUTH_CALLBACK_PORT` 或 `--callback-port`（取决于您使用哪一个）设置其端口
 * 然后重新开始登录，例如在 `/mcp` 中选择该服务器
 
-### 没有可用于 OAuth 重定向的端口
+### No available ports for OAuth redirect
 
 当您使用 [OAuth](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers) 登录远程 MCP 服务器时，Claude Code 会启动一个本地监听器来接收登录回调。当 Claude Code 无法为其绑定本地端口时，登录会以此消息失败。机器上的某些东西阻止了它在 `127.0.0.1` 上监听，例如安全软件或拒绝本地监听器的沙箱策略。
 
@@ -4109,7 +4121,7 @@ Use '--' to separate paths from revisions, like this:
 * 如果您不想指定分支名，请运行 `git fetch origin`，然后运行 `git remote set-head origin --auto`，它会向远程询问哪个分支是默认分支。当远程未公布默认分支时（因为远程为空或其 HEAD 指向从未有人推送过的分支），它会以 `error: Cannot determine remote HEAD` 失败；此时请显式指定分支名。当您的克隆不 fetch 该分支时，它会以 `error: Not a valid ref` 失败；请先按上述方法扩大 refspec。
 * 如果仓库没有远程，请使用 `git remote add origin <url>` 添加一个，并在创建引用之前执行 fetch。如果远程为空，请先使用 `git push -u origin HEAD` 推送您的分支，并在 set-head 命令中指定该分支；此后 `origin/HEAD` 指向您刚推送的分支，因此在该分支与其产生分歧之前，`/security-review` 看到的 diff 为空。
 
-### skill 或命令中的 shell 命令均未运行
+### No shell command in a skill or command was run
 
 `No shell command in <name> was run` 表示该 skill 或命令文件中的某个 `` !`<command>` `` [动态上下文命令](https://code.claude.com/docs/zh-CN/skills.md#inject-dynamic-context)包含 Bash 或 PowerShell 工具拒绝的字符：
 
@@ -4146,7 +4158,7 @@ Error: Input must be provided either through stdin or as a prompt argument when 
 * 对于交互式使用，请在真正的终端中运行 `claude`：使用 Windows Terminal 或 PowerShell 控制台而非 ISE，使用 IDE 的集成终端而非输出窗格
 * 对于一次性使用，请传入提示词：`claude -p "your question"`，或通过管道传入：`echo "your question" | claude -p`
 
-### Claude Code 在此处无法读取键盘输入
+### Claude Code can't read the keyboard here
 
 您在没有 [`-p`](https://code.claude.com/docs/zh-CN/headless) 的情况下运行了 `claude`，这会启动一个[交互式会话](https://code.claude.com/docs/zh-CN/interactive-mode.md)，但其标准输入不是终端。可能是某些东西通过管道传输或重定向了它，或者启动 `claude` 的程序提供了自己的输入流。
 
@@ -4172,7 +4184,7 @@ To send text as a prompt and print the reply instead, add -p; it also works with
 
 如果您是在 `claude install` 期间看到 `Raw mode is not supported`，请参阅[安装期间出现 `Raw mode is not supported`](https://code.claude.com/docs/zh-CN/troubleshoot-install#raw-mode-is-not-supported-during-install)。
 
-### 输入仅包含空白字符
+### Input contained only whitespace
 
 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下，Claude Code 会拒绝完全由空格、制表符或换行符组成的提示词，而不是发送它，因为 API 会拒绝没有可见文本的消息。您看到哪条消息取决于空白提示词的来源：
 
@@ -4185,7 +4197,7 @@ To send text as a prompt and print the reply instead, add -p; it also works with
 
 * 在提示词中包含可见文本。如果脚本从变量或文件构建提示词，请在调用 Claude Code 之前检查来源是否为空。
 
-### stream-json 输入包含超过 256M 个字符且没有换行符
+### stream-json input carried over 256M characters with no newline
 
 您的程序在没有换行符的情况下，向 `claude -p --input-format stream-json` 运行的 stdin 发送了超过 268,435,456 个字符，因此 Claude Code 将此错误打印到 stderr 并以退出码 1 退出，而不是继续缓冲更多输入。消息将该上限表述为 `256M`。在 v2.1.257 之前，Claude Code 会无限制地缓冲此类输入，使内存不断增长，直到进程崩溃或被终止。
 
@@ -4233,7 +4245,7 @@ Claude Code 不会将每个以 `/` 开头的提示词都视为命令。当 `/` �
 * 运行建议的名称，或输入 `/` 后跟名称的一部分，以查看此会话中可用的命令
 * 如果 Claude Code 将文档中记载的命令报告为未知，请在[命令参考](https://code.claude.com/docs/zh-CN/commands.md)中查看其所在行列出的要求
 
-### diff 过大，无法进行 ultrareview
+### Diff is too large for ultrareview
 
 您的分支与基础分支之间的 diff（包括未提交和已暂存的更改）超出了 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 的大小限制，因此 `/code-review ultra` 和 `claude ultrareview` 子命令会在云端会话启动前拒绝审查。被拒绝的审查不会消耗免费次数，也不会计费使用额度。消息会指出生效的限制、您的 diff 大小，以及贡献最多更改行数的文件。在 v2.1.216 之前，消息只显示原始的 diff 统计信息。
 
@@ -4248,7 +4260,7 @@ Diff is too large for ultrareview: 812 files, 96,410 lines changed (limits: 500 
 * 传入一个更接近您工作的基础分支，例如 `/code-review ultra develop`，使审查仅覆盖相对于该分支的 diff
 * 将更改拆分为更小的分支并分别审查。消息中指出的文件贡献了最多的更改行数，因此可以先将它们移到单独的分支中。
 
-### 无法找到与基础分支的 merge-base
+### Could not find merge-base with the base branch
 
 `/code-review ultra` 和 `claude ultrareview` 子命令会审查您的分支与基础分支之间的 diff，这需要两者共享一个提交。当 `git merge-base` 找不到共同提交时，Claude Code 会在云端会话启动之前拒绝审查。如果 Claude Code 能够确认克隆是完整的，并且至少有一个分支，它会改为[审查每个已跟踪的文件](https://code.claude.com/docs/zh-CN/ultrareview.md#diff-limits-and-fallbacks)，而不是拒绝。
 
@@ -4269,7 +4281,7 @@ Could not find merge-base with main. Pass the base branch explicitly (e.g. `/cod
 * 如果您真正的基础分支是另一个分支，请显式传入：`/code-review ultra <branch>`
 * 如果您的克隆可能没有完整历史，请运行 `git fetch --unshallow origin` 并重新运行审查
 
-### 您的检出没有任何分支
+### Your checkout has no branches
 
 检出可能有提交却没有分支：如果您运行 `git init`，然后运行 `git fetch <url>` 和 `git checkout FETCH_HEAD`，就会得到一个没有任何引用的分离 HEAD。Claude Code 会将您的仓库打包为 git bundle 以上传用于 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md)，而它无法打包没有分支或其他引用的仓库，因此 `/code-review ultra` 和 `claude ultrareview` 子命令会在云端会话启动前拒绝审查。
 
@@ -4300,7 +4312,7 @@ Ultrareview clones <owner>/<repo> in the cloud with the GitHub account connected
 
 在 v2.1.248 之前，Claude Code 不会在启动前进行此检查。
 
-### 您连接的 GitHub 账户无法访问该仓库
+### Your connected GitHub account can't see the repository
 
 您运行了 `/code-review ultra <PR#>` 或 `claude ultrareview <PR#>`，而[连接到您 Claude 账户的 GitHub 账户](https://code.claude.com/docs/zh-CN/ultrareview.md#review-a-pull-request)无法读取该 PR 的仓库，因此云端克隆将会失败，Claude Code 拒绝启动。对于被拒绝的启动，Claude Code 不会消耗免费次数，也不会计费使用额度。
 
@@ -4317,7 +4329,7 @@ Your connected GitHub account can't see <owner>/<repo> — usually the Claude Gi
 
 在 v2.1.248 之前，Claude Code 不会在启动前进行此检查。
 
-### GitHub App 预检暂时失败
+### The GitHub App preflight failed transiently
 
 您从本地仓库启动了一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，而有两个步骤同时失败。Claude Code 无法构建或上传您仓库的 bundle。在上传之前，它检查了云服务能否从 GitHub 克隆该仓库，而该检查没有得到明确答复，而是以一个可通过重试消除的错误结束，例如网络错误、超时或临时服务器错误。完整消息以导致 bundle 失败的原因开头，例如 `Could not upload repo bundle (<error>)`，并以预检相关的句子结尾：
 
@@ -4348,7 +4360,7 @@ Not uploading this working tree: core.ignoreCase (which decides whether .gitattr
 
 * 按照消息最后一句中的解决方法操作
 
-### GitHub 未连接到您的 Claude 账户
+### GitHub isn't connected to your Claude account
 
 您从本地仓库启动了一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，例如使用 `/autofix-pr`。您的 Claude 账户没有连接 GitHub 账户，或连接已过期，因此 Claude Code 拒绝启动：
 
@@ -4394,7 +4406,7 @@ Your GitHub organization's identity provider (Microsoft Entra ID) has a Conditio
 * **条件访问策略**：请您的 GitHub Enterprise 或 Microsoft Entra ID 管理员在该策略中放行 Claude
 * 完成更改后，再次运行该命令
 
-### 需要单点登录授权
+### Single sign-on authorization needed
 
 您运行了 [`/install-github-app`](https://code.claude.com/docs/zh-CN/github-actions#quick-setup)，并选择了一个所属组织强制执行 SAML 单点登录的仓库。在设置之前，Claude Code 会使用 GitHub CLI 检查您对该仓库的访问权限，而 GitHub 拒绝了该检查，因为您的 `gh` 令牌尚未获得该组织的授权。向导会显示警告以及授权步骤：
 
@@ -4411,7 +4423,7 @@ Single sign-on authorization needed
 
 在 v2.1.273 之前，Claude Code 在这种情况下显示的是 `Admin permissions required` 警告。
 
-### 无法恢复对话
+### Failed to resume the conversation
 
 Claude Code 无法读取或处理您从 [`claude --resume` 选择器](https://code.claude.com/docs/zh-CN/sessions#use-the-session-picker)中选择的会话的已保存会话记录，因此它会结束进程，而不是在部分加载的状态下继续运行。消息中包含用于重试的命令：
 
@@ -4428,7 +4440,7 @@ Run claude --resume <session-id> to retry, or claude to start a new session.
 * 在 v2.1.285 之前的版本中，如果重试以同样的方式失败，请运行 `claude update` 后再次恢复。当已保存的会话记录包含这些版本无法读取的条目时，这些版本会恢复失败。
 * 如果重试再次失败，请运行 `claude` 开始新会话
 
-### 未找到具有该会话 ID 的对话
+### No conversation found with the session ID
 
 您向 `claude --resume <session-id>` 传入了一个会话 ID，但没有匹配的已保存会话记录：
 
@@ -4468,7 +4480,7 @@ Windows reported an error (EBADF) when Claude Code read this session's transcrip
 
 在 v2.1.282 之前，失败时没有任何说明：`claude --resume <session-id>` 以 `Failed to resume session <session-id>` 结束，而 `-p` 运行只输出系统错误文本，例如 `Failed to resume session: EBADF: bad file descriptor, read`。
 
-### 无法在此会话中切换渲染器
+### Cannot switch renderers in this session
 
 切换渲染器时，Claude Code 会重启其进程。您在一个 Claude Code 拒绝重启的会话中运行了 [`/tui`](https://code.claude.com/docs/zh-CN/fullscreen#enable-fullscreen-rendering)，因此它不会切换，也不会保存任何内容。您看到的消息会指明原因：
 
@@ -4511,7 +4523,7 @@ Claude Code couldn't restart. Your conversation is saved. Start Claude Code agai
 * 在 shell 中再次运行 `claude`。如果消息表示您的对话已保存，请在新会话中运行 [`/resume`](https://code.claude.com/docs/zh-CN/sessions#resume-a-session) 并选择该对话。如果它不在列表中，请[扩大会话选择器的范围](https://code.claude.com/docs/zh-CN/sessions.md#where-the-session-picker-looks)
 * 如果重启持续失败，请在 shell 中使用 [`claude --debug-file claude-debug.log`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动 Claude Code。如果从该会话重启失败，您启动时所在目录中的 `claude-debug.log` 会记录一行包含操作系统错误的 `Failed to relaunch:`。[报告问题](#report-an-error)时请附上该行
 
-### 无法打开 Claude Desktop
+### Couldn't open Claude Desktop
 
 您在会话中运行了 [`/desktop`](https://code.claude.com/docs/zh-CN/desktop#coming-from-the-cli) 或其别名 `/app`，或在 shell 中运行了 [`claude --desktop`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，而 Claude Code 用于打开 Claude Desktop 的系统命令失败了。运行 `/desktop` 后，会话会留在终端中；`claude --desktop` 会输出不带 `Error:` 前缀的消息，并以状态 1 退出。
 
@@ -4557,7 +4569,7 @@ To add the binding yourself, add this block to the keymap array in <path to keym
 
 在 v2.1.247 之前，`/terminal-setup` 无法解析使用了 `//` 注释或尾随逗号的 Zed 键位映射，它会用仅包含自身快捷键的内容替换整个文件，同时报告快捷键已安装。要恢复被早期版本替换的键位映射，请使用[输入多行提示词](https://code.claude.com/docs/zh-CN/terminal-config.md#enter-multiline-prompts)中所述的 `.bak` 备份文件。
 
-### 此连接不支持 skill 使用情况报告
+### Skill usage reports are not available on this connection
 
 您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从手机或浏览器运行了 [`/skill-doctor`](https://code.claude.com/docs/zh-CN/skills#find-unused-skills)。Claude Code 不会通过 Remote Control 发送 skill 使用情况报告，而是回复以下消息：
 
@@ -4569,7 +4581,7 @@ Skill usage reports are not available on this connection.
 
 * 在运行该会话的机器的终端中运行 `/skill-doctor`，或在该机器上运行 `claude -p "/skill-doctor"`
 
-### 无法通过 Remote Control 选择自定义输出样式
+### Custom output styles can't be selected over Remote Control
 
 您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从移动应用或网页运行了 [`/output-style`](https://code.claude.com/docs/zh-CN/output-styles#change-your-output-style)，或者该命令出现在转发到会话中的消息里。由于这样的轮次可能并非来自账户所有者，Claude Code 在其中只会列出和选择[内置样式](https://code.claude.com/docs/zh-CN/output-styles.md#built-in-output-styles)，并且每当该命令列出样式或无法识别您提供的名称时，都会附加此通知。[自定义样式](https://code.claude.com/docs/zh-CN/output-styles.md#create-a-custom-output-style)名称得到的回复与不存在的名称相同：
 
@@ -4582,7 +4594,7 @@ Custom output styles can't be selected over Remote Control or from a relayed mes
 * 选择一个内置样式，例如 `/output-style concise`
 * 要使用自定义样式，请在项目的 `.claude/settings.local.json` 中设置 [`outputStyle`](https://code.claude.com/docs/zh-CN/settings-reference#outputstyle)，或者如果会话有自己的终端，请在该终端中运行 `/output-style <style>`
 
-### 输出样式保存在此会话不加载的本地设置中
+### Output styles are saved to local settings which this session doesn't load
 
 您在一个设置来源不包含 `local` 的会话中尝试使用 `/output-style <style>` 或 `/config outputStyle=<style>` 切换[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)。例如，[`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 省略了 `"local"` 的 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md) 会话，以及使用省略了 `local` 的 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 值启动的 CLI 会话。这两个命令都会将样式保存到 `.claude/settings.local.json`，而这类会话永远不会读回该文件，因此 Claude Code 会拒绝操作，而不是写入一个不会生效的设置：
 
@@ -4595,7 +4607,7 @@ Output styles are saved to local settings (.claude/settings.local.json), which t
 * 将 `local` 添加到会话的设置来源中，然后再次切换
 * 在会话确实会加载的设置文件中设置 [`outputStyle`](https://code.claude.com/docs/zh-CN/settings-reference#outputstyle) 键，例如项目中的 `.claude/settings.json` 或 `~/.claude/settings.json`。在 TypeScript SDK 中，请改为在内联 `settings` 对象中设置 `outputStyle`；请参阅[激活输出样式](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md#activate-an-output-style)
 
-### /recap 仅在您亲自请求时运行
+### /recap only runs when you ask for it yourself
 
 该 [`/recap`](https://code.claude.com/docs/zh-CN/interactive-mode#session-recap) 请求并非来自您自己的输入。它来自从 Slack、Teams 或[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程转发到会话中的消息，或者来自由[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或其他程序发送的提示词。
 
@@ -5991,7 +6003,7 @@ Claude Code is being updated by npm on this machine (still not runnable after 2 
 * 等待几秒钟，然后再次打开会话或分派。当消息说明 Claude Code 正在更新时，请在更新完成后重试。
 * 如果在没有 npm 安装运行时错误仍然存在，则说明您的用户无法运行已安装的二进制文件。请检查该文件及其所在目录的权限，或重新安装 Claude Code。
 
-### 后台服务在可访问之前退出
+### Background service exited before it became reachable
 
 Claude Code 作为[后台服务](https://code.claude.com/docs/zh-CN/agent-view.md#the-supervisor-process)启动的进程在接受连接之前就退出了，因此 Claude Code 无法打开您的会话。如果服务在退出前打印了错误，括号中的原因会给出退出码或信号以及服务打印的第一行，该行会指明导致其停止的原因：
 
@@ -6098,7 +6110,7 @@ Subprocess initialization did not complete within 60000ms. Claude Code did not a
 
 在 VS Code 扩展 v2.1.304 和 TypeScript Agent SDK v0.3.304 之前，所有 hook 时间都计入限制。使用默认限制时，消息包含 `Subprocess initialization did not complete within 60000ms — check authentication and network connectivity`。如果您看到该措辞，请更新扩展或 SDK。
 
-### Claude Code 进程以代码 N 退出
+### Claude Code process exited with code N
 
 底层 `claude` 进程以非零代码退出。仅凭退出代码无法说明失败的原因：真正的错误在于进程自身的输出，包装器会在捕获时附加该输出，否则将其保留在日志中。
 
@@ -6117,7 +6129,7 @@ Error: Claude Code process exited with code 1
 * 在终端中的同一项目中运行 `claude`。故障通常会在那里重现，并显示其真实错误消息，您可以在此页面上查找。
 * 在终端中运行 `claude doctor` 以检查安装和配置
 
-### 无法在 PATH 上找到 Claude CLI
+### Could not locate the Claude CLI on PATH
 
 当您在集成终端中打开 Claude Code、终端的 shell 是 PowerShell 且扩展无法在 PATH 上找到已安装的 `claude` 可执行文件时，[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)在 Windows 上显示此错误。扩展拒绝启动 Claude Code，直到它在 PATH 上找到已安装的 `claude`。
 
@@ -6242,7 +6254,7 @@ Claude Code 在[保留期清理](https://code.claude.com/docs/zh-CN/claude-direc
 
 当 Claude Code 未保存您的会话记录时，它会在输入框下方的持久行上显示这些警告。无论哪种方式，会话都会继续工作；这些警告告诉您该会话稍后可能在 [`--resume`](https://code.claude.com/docs/zh-CN/sessions) 中丢失。
 
-### 记录写入失败
+### Transcript writes are failing
 
 Claude Code 在您工作时将记录保存到磁盘，其对[记录文件](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)的写入失败。该消息会说明原因并显示底层错误代码，例如磁盘已满：
 

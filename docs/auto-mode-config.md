@@ -400,7 +400,7 @@ claude auto-mode reset
 当某行无法显示其完整命令或输入，或者操作没有对应的行时，您无法从该选项卡批准操作：
 
 * **该行显示 `This row can't be approved here`**：如果您确实打算执行该操作，请在下一条消息中告诉 Claude，Claude 可能会再次尝试
-* **没有对应的行，且对话中出现 `Not run` 或分类器错误**：自动模式的分类器没有给出判决。要了解如何运行该操作，请阅读[自动模式无法确定操作的安全性](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)
+* **没有对应的行，且对话中出现 `Not run` 或分类器错误**：自动模式的分类器没有给出判决。要了解如何运行该操作，请阅读 [Auto mode cannot determine the safety of an action](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)
 
 ### 使用允许规则、环境条目或重试来修复拒绝
 
@@ -410,7 +410,7 @@ claude auto-mode reset
 * **Hook**：要以编程方式捕获拒绝的确切输入，请添加一个 [`PermissionDenied` hook](https://code.claude.com/docs/zh-CN/hooks#permissiondenied)，它将其作为 `tool_input` 接收。如果您的 hook 读取 `reason`，则其中不会有 `Auto mode:` 前缀，并且会出现诸如 `Blocked by classifier` 之类的文本，而不是 `No reason provided`。
 * **对话**：找到工具调用。如果调用显示为缩短或折叠成摘要行，请按 `Ctrl+O` 打开[会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)。
 
-调用下方的文本告诉您是否有任何需要修复的内容。一行暗色的 `Not run · auto mode's check had no usable answer`，或报告分类器本身问题的文本（例如 `Auto mode could not evaluate this action`），意味着 Claude Code 在没有来自分类器的判决的情况下阻止了调用。对于 `Not run` 行，请按 `Ctrl+O` 阅读完整消息，然后参阅[自动模式无法确定操作的安全性](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)或[服务器未返回安全判决](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)了解该怎么做。
+调用下方的文本告诉您是否有任何需要修复的内容。一行暗色的 `Not run · auto mode's check had no usable answer`，或报告分类器本身问题的文本（例如 `Auto mode could not evaluate this action`），意味着 Claude Code 在没有来自分类器的判决的情况下阻止了调用。对于 `Not run` 行，请按 `Ctrl+O` 阅读完整消息，然后参阅 [Auto mode cannot determine the safety of an action](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) 或 [The server returned no safety verdict](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict) 了解该怎么做。
 
 否则，`Blocked by auto mode` 行意味着分类器判断调用不安全。要放行该调用，请尝试添加环境条目、`allow` 规则或重试：
 

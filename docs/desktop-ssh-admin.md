@@ -24,7 +24,7 @@ Claude Desktop 的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.m
 
 ## 限制 Claude Desktop 运行会话的位置
 
-要控制 Claude Desktop 在何处运行 Claude Code 会话，请将以下任一[托管设置](#where-the-settings-go)键部署到每位用户的计算机上：
+要控制 Claude Desktop 在何处运行 Claude Code 会话，请按需将以下一个或多个[托管设置](#where-the-settings-go)键部署到每位用户的计算机上：
 
 * **将 SSH 会话限制为已批准的主机**：[`sshHostAllowlist`](https://code.claude.com/docs/zh-CN/settings-reference#sshhostallowlist) 键
 * **关闭本地会话**：[`disableDesktopLocalSessions`](https://code.claude.com/docs/zh-CN/settings-reference#disabledesktoplocalsessions) 键
@@ -153,7 +153,7 @@ SSH host "bastion.example.com" is not allowed by your organization's managed set
 
 ## 查看 Claude Desktop 在远程机器上安装和运行的内容
 
-默认情况下，对于在远程机器上登录的每个用户，Claude Desktop 会在 `~/.claude/remote/` 中安装 Claude Code 和一个辅助程序（在 Linux 和 macOS 上为 `server`）。两者都以该用户身份运行，安装和启动它们都不需要 `sudo`。
+默认情况下，对于 Desktop 登录远程机器时所用的每个用户，Claude Desktop 会在 `~/.claude/remote/` 中安装 Claude Code 和一个辅助程序（在 Linux 和 macOS 上为 `server`）。两者都以该用户身份运行，安装和启动它们都不需要 `sudo`。
 
 ### 远程机器上的文件、进程、端口和 SSH 用户账户
 
@@ -216,7 +216,7 @@ Claude Code 留在后台的程序不会出现在 `pgrep` 输出中。使用 `ps 
 
 使用 Claude 账户时，Claude Desktop 可以在远程机器上为 Claude Code 保持登录最长 30 天，如果[您组织的会话时长](#shorten-the-session-length)更短，则以其为准。SSH 会话也可以使用 Desktop Code 标签页的单独登录运行，该登录最长持续 30 天，不受组织会话时长影响。
 
-并非所有套餐和组织都能获得远程机器登录功能，而且您无法列出哪些成员拥有该功能，因此请按每次登录最长持续 30 天进行规划。没有任何设置能够只关闭远程机器上的 Claude Code 登录。每位成员都可以在 claude.ai 的 **Settings > Account** 下查看自己的 Claude Code 登录，并注销其中任何一个。
+并非所有套餐和组织都能获得远程机器登录功能，而且您无法列出哪些成员拥有该功能，因此请按每次登录最长持续 30 天进行规划。没有任何设置能够只关闭远程机器上的 Claude Code 登录。每位成员都可以在 claude.ai 的 **Settings > Account** 下查看自己的 Claude Code 登录，并退出其中任何一个。
 
 > [!WARNING]
 >
@@ -224,13 +224,13 @@ Claude Code 留在后台的程序不会出现在 `pgrep` 输出中。使用 `ps 
 
 #### 缩短组织登录的会话时长
 
-要缩短组织的会话时长，请在 [**Organization settings > Organization and access**](https://claude.ai/admin-settings/organization) 的 **Security** 下设置 **Shortened session length**，不过这不会缩短 Desktop Code 标签页的登录时长。该设置限制的是新的登录，因此已有的登录可能仍保持其完整时长。要结束已有的登录，请[将该成员注销](#end-a-members-sign-ins)。
+要缩短组织的会话时长，请在 [**Organization settings > Organization and access**](https://claude.ai/admin-settings/organization) 的 **Security** 下设置 **Shortened session length**，不过这不会缩短 Desktop Code 标签页的登录时长。该设置限制的是新的登录，因此已有的登录可能仍保持其完整时长。要结束已有的登录，请[让该成员退出登录](#end-a-members-sign-ins)。
 
 #### 结束成员的登录
 
 要结束某位成员在您组织中的所有登录（包括远程机器上的登录），请执行以下操作之一：
 
-* **将成员注销**：在 claude.ai 的 [**Organization settings > Members**](https://claude.ai/admin-settings/members) 下，打开该成员所在行的菜单并选择 **Sign out everywhere**。其成员身份保持不变。
+* **让成员退出登录**：在 claude.ai 的 [**Organization settings > Members**](https://claude.ai/admin-settings/members) 下，打开该成员所在行的菜单并选择 **Sign out everywhere**。其成员身份保持不变。
 * **移除成员**：要办理人员离职，请在 **Members** 页面上移除该成员。如果您的身份提供商通过 [SCIM](https://claude.com/resources/tutorials/claude-enterprise-administrator-guide) 管理成员身份，请改为在身份提供商中移除：删除或停用该成员，或将其从映射到角色的每个组中移出。其登录通常会在几分钟内结束。使用 SCIM 时，这几分钟从身份提供商发送变更后开始计算。
 
 移除后，完成该成员的离职处理：
@@ -239,7 +239,7 @@ Claude Code 留在后台的程序不会出现在 `pgrep` 输出中。使用 `ps 
 
 在 **Members** 页面上确认该成员已不在列表中。如果其电子邮件地址之前在身份提供商中被更改过，也请查找之前的地址。
 
-**2. 注销仍在列表中的成员**
+**2. 让仍在列表中的成员退出登录**
 
 如果该成员仍在列表中，请在其所在行的菜单中选择 **Sign out everywhere** 以结束其登录。然后在 **Members** 页面的 **Directory sync** 下选择 **Check for updates**，在对话框中选择 **Sync**，并在同步完成后再次查看。
 
@@ -259,7 +259,7 @@ Desktop 还会将 [`claude_desktop_config.json`](https://code.claude.com/docs/zh
 
 部分或全部转发遵循用户 SSH 配置的情况包括：
 
-* **跳板主机**：在连接经过的机器上，Desktop 会遵循 `GSSAPIDelegateCredentials` 设置。除非您希望在跳板主机上启用该设置，否则请将其移除。
+* **跳板主机**：在连接经过的机器上，Desktop 会遵循 `GSSAPIDelegateCredentials` 设置。除非您希望在跳板主机上启用该设置，否则请为跳板主机移除该设置。
 * **运行 `ssh` 的 `ProxyCommand`**：该 `ssh` 可以转发用户 SSH 配置中为其所登录主机设置的内容。如果您不希望如此，请移除该主机的相关设置。
 * **共享连接，即 `ControlMaster` 配合 `ControlPath`**：在 macOS 或 Linux 上，加入用户共享 `ssh` 连接的终端或 `!` 命令会保留该连接所转发的内容。要结束这种转发，请从用户计算机上的 SSH 配置中移除为该连接的主机开启转发的设置。然后运行 `ssh -O exit <host>`，这会关闭共享连接以及使用它的所有内容。
 
@@ -292,7 +292,7 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 * **Claude Code 无法获取您的设置**：将 [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh) 设置为 `true`。如果机器需要代理，请先[为 Claude Code 设置代理](https://code.claude.com/docs/zh-CN/network-config.md)，否则在该机器上无法启动任何会话。
 * **会话使用其他提供商，例如 Amazon Bedrock**：将 [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 设置为 `["anthropic"]`，因为这些会话不会获取您的设置
 
-当有人在该机器的终端中运行 Claude Code 时，这些键同样适用。如果会话使用的是[不会获取您设置的凭据](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)，会话仍可启动。
+当有人在该机器的终端中运行 Claude Code 时，这些键同样适用。如果会话使用的[凭据不会获取您的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)，会话仍可启动。
 
 ## 在 SSH 会话中强制执行 hook
 
@@ -390,7 +390,7 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 
 **3. 让复制的脚本创建标记文件**
 
-为了区分新 hook 与插件的 hook，让复制的脚本在阻止或更改操作之前，在 `$HOME` 中创建一个文件。
+为了区分新 hook 与插件的 hook，让复制的脚本在即将阻止或更改操作时，在 `$HOME` 中创建一个文件。
 
 **4. 测试 hook**
 
@@ -405,7 +405,7 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 
 **6. 修复失败的测试**
 
-如果标记文件不存在，说明新 hook 没有阻止或更改该操作。请在[复制插件的 hook 和脚本](#copy-a-plugins-hook-and-scripts)中重新检查插件的变量、脚本调用的程序，以及您复制脚本所在文件夹的权限。有关其他原因，请参阅 [Hook 未触发](https://code.claude.com/docs/zh-CN/hooks-guide.md#hook-not-firing)。
+如果标记文件不存在，说明新 hook 没有阻止或更改该操作。请在[复制插件的 hook 和脚本](#copy-a-plugins-hook-and-scripts)中重新检查插件的变量、脚本调用的程序，以及脚本复制到的目标文件夹的权限。有关其他原因，请参阅 [Hook 未触发](https://code.claude.com/docs/zh-CN/hooks-guide.md#hook-not-firing)。
 
 **7. 恢复脚本并删除其标记文件**
 

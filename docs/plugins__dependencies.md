@@ -122,7 +122,7 @@ agent:
 
 允许列表检查不适用于已启用的依赖。如果用户首先从 `your-shared-marketplace` 自己安装 `audit-logger`，在同一范围内，`deploy-kit` 随后安装时无需对允许列表进行任何更改。
 
-### 在本地测试 plugin 及其依赖
+### 在本地测试插件及其依赖
 
 如果你同时开发一个 plugin 和它所依赖的 plugin，请从你的 shell 启动 Claude Code 并使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#flags-that-load-a-plugin-for-one-session) 加载两者：
 
@@ -142,7 +142,7 @@ claude --plugin-dir ./my-dependency --plugin-dir ./my-plugin
 
 当两个插件都在一个父文件夹中时，您可以将该文件夹传递给 `--plugin-dir` 一次。如果该文件夹本身不是插件，Claude Code 会将其作为 [插件文件夹](https://code.claude.com/docs/zh-CN/plugins/create.md#load-a-folder-of-plugins) 加载。需要 Claude Code v2.1.265 或更高版本。
 
-## 发布其他人依赖的 plugin
+## 发布其他人依赖的插件
 
 如果你维护其他 plugin 使用版本约束依赖的 plugin，请标记其发布版本，以便这些约束可以解析。约束针对托管 plugin 的存储库上的 git 标签进行解析。标记 plugin 的 [插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources) 在 `marketplace.json` 中指向的存储库：
 

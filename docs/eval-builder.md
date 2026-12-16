@@ -90,7 +90,7 @@ Noise       4.1 comments per review of a healthy PR, 0.3 of them important
 这些行显示了 `/code-review` 的表现：
 
 * **Recall**：`/code-review` 发现了多少已知 bug。每个 bug 算作一个发现项，一个 Pull Request 可以有多个发现项。当某个 Pull Request 超过半数的审查将该 bug 的严重程度评为 important 时，该 bug 即算作已发现。
-* **Noise**：`/code-review` 在审查健康 Pull Request 时平均发表的评论数。您标记为真实 bug 的评论不计入在内。
+* **Noise**：`/code-review` 在审查健康 Pull Request 时平均发表的评论数。该计数包括[审查可以隐藏的 nit 和既有 bug](https://code.claude.com/docs/zh-CN/code-review-local.md#show-nits-and-pre-existing-bugs)。您标记为真实 bug 的评论不计入在内。
 
 > [!NOTE]
 >

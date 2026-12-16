@@ -27,7 +27,7 @@ Claude Code 在任何地方运行相同的底层引擎，但每个界面都针�
 | [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) | 在 VS Code 内工作而无需切换到终端 | 内联 diff、集成终端、文件上下文 |
 | [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) | 在 IntelliJ、PyCharm、WebStorm 或其他 JetBrains IDE 内工作 | Diff 查看器、选择共享、终端会话 |
 | [Web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 不需要太多操作的长时间运行任务，或应该在您离线时继续的工作 | 云、Anthropic 托管（默认）；断开连接后继续运行 |
-| [Mobile](https://code.claude.com/docs/zh-CN/mobile.md) | 在远离计算机时启动和监控任务 | 来自 iOS 和 Android 版 Claude 应用的云端会话、用于本地会话的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) |
+| [移动版](https://code.claude.com/docs/zh-CN/mobile.md) | 在远离计算机时启动和监控任务 | 来自 iOS 和 Android 版 Claude 应用的云端会话、用于本地会话的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) |
 
 CLI 是终端原生工作最完整的使用入口：脚本编写和 Agent SDK 仅限 CLI。Desktop 和 IDE 扩展为了视觉审查和更紧密的编辑器集成而放弃了一些仅限 CLI 的功能。您可以在同一项目上混合使用多个使用入口。CLI、Desktop 和 IDE 扩展中的本地会话读取相同的设置、`CLAUDE.md` 和 `.mcp.json` 文件。
 
@@ -70,7 +70,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 * [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md)：IntelliJ、PyCharm 和其他 JetBrains IDE 的扩展
 * [Web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：云会话，可从浏览器访问 claude.ai/code，断开连接时继续运行
 * [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md)：一个对话，Claude 在其中协调许多云会话以完成一项工作并报告结果
-* [Mobile](https://code.claude.com/docs/zh-CN/mobile.md)：用于在远离计算机时启动和监控任务的 [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 版 Claude 应用
+* [移动版](https://code.claude.com/docs/zh-CN/mobile.md)：用于在远离计算机时启动和监控任务的 [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude) 版 Claude 应用
 
 ### 集成
 
@@ -84,5 +84,5 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 ### 远程访问
 
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：从您的手机或浏览器驱动运行中的会话
-* [Channels](https://code.claude.com/docs/zh-CN/channels.md)：将来自聊天应用或您自己的服务器的事件推送到会话中
+* [频道](https://code.claude.com/docs/zh-CN/channels.md)：将来自聊天应用或您自己的服务器的事件推送到会话中
 * [调度选项](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#compare-scheduling-options)：按定期计划运行提示词

@@ -179,7 +179,7 @@ Claude Code 将使用 [`claude -p`](https://code.claude.com/docs/zh-CN/headless)
 | 启动时 | `claude -n auth-refactor` |
 | 在会话期间 | `/rename auth-refactor`。名称也会出现在提示栏上 |
 | 从会话选择器 | 突出显示会话并按 `Ctrl+R` |
-| 在计划接受时 | 在 [Plan Mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) 中接受计划会从计划内容命名会话，除非您已经设置了一个 |
+| 在计划接受时 | 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中接受计划会为会话生成一个基于计划的标题，除非您已为该会话命名 |
 | 从 claude.ai 或 Claude 应用 | 重命名 [Remote Control 会话](https://code.claude.com/docs/zh-CN/remote-control.md#connect-from-another-device)；Claude Code 在 CLI 中应用相同的名称。需要 Claude Code v2.1.221 或更高版本 |
 | 从桌面应用 | 在[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#organize-and-find-sessions)中重命名会话 |
 
@@ -187,7 +187,7 @@ Claude Code 将使用 [`claude -p`](https://code.claude.com/docs/zh-CN/headless)
 
 您未命名的会话仍会获得 Claude Code 分配的两个标签。只有生成的标题可用作恢复句柄：
 
-* 默认显示名称：您从未命名的交互式会话在启动时仍会获得默认显示名称。默认名称将工作目录的名称与两个字符的后缀组合在一起，例如 `my-app-3f`，并在运行会话的列表中标识会话，例如 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 和 `claude agents --json` 输出。
+* 默认显示名称：您从未命名的交互式会话在启动时仍会获得默认显示名称。默认名称将工作目录的名称与两个字符的后缀组合在一起，例如 `my-app-3f`，并在运行会话的列表中标识会话，例如 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)和 `claude agents --json` 输出。
 * 生成的标题：如果您不命名会话，Claude Code 会为其生成会话标题。该标题是您第一个提示的简短摘要，由对小型/快速模型（通常是 Haiku 级别的模型）的后台请求编写。您直接从 shell 或脚本启动的 `claude -p` 运行不会获得一个。
 
   如果您将 [`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`，终端和 Agent SDK 会话将不会获得此标题。
@@ -265,7 +265,7 @@ claude --continue --fork-session
 
 * **运行 Claude 一次并捕获结果**：使用 [`--output-format json` 或 `stream-json`](https://code.claude.com/docs/zh-CN/headless#get-structured-output) 调用 `claude -p` 以捕获非交互式运行的结果、会话 ID、使用情况和成本作为结构化 JSON。
 * **向现有会话提问**：将会话 ID 传递给 [`claude -p --resume`](https://code.claude.com/docs/zh-CN/headless#continue-conversations) 以发送后续提示（例如摘要请求），并捕获结构化响应。
-* **对会话事件做出反应**：读取 [hooks](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields) 和 [status line commands](https://code.claude.com/docs/zh-CN/statusline.md#available-data) 作为输入接收的 `transcript_path` 字段。`SessionEnd` hook 可以在会话结束时存档文本记录。
+* **对会话事件做出反应**：读取 [hooks](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields) 和[状态栏命令](https://code.claude.com/docs/zh-CN/statusline.md#available-data)作为输入接收的 `transcript_path` 字段。`SessionEnd` hook 可以在会话结束时存档文本记录。
 * **在 TypeScript 或 Python 应用中嵌入 Claude**：使用 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 以编程方式接收每条消息。
 
 下面的示例使用第二个接口。它向现有会话发送后续提示，并使用 `jq` 读取答案：
@@ -274,7 +274,7 @@ claude --continue --fork-session
 claude -p --resume <session-id> --output-format json "summarize what we changed" | jq -r '.result'
 ```
 
-### 文本记录存储位置
+### 会话记录存储位置
 
 默认情况下，Claude Code 将文本记录存储为 JSONL，位置为 `~/.claude/projects/<project>/<session-id>.jsonl`，其中 `<project>` 是您的工作目录路径，非字母数字字符被替换为 `-`。对于转换后的名称超过 200 个字符的工作目录，Claude Code 将名称截断为 200 个字符，并附加完整路径的哈希值，以便目录名称保持在文件系统限制范围内。
 
@@ -321,6 +321,6 @@ Claude Code 将会话的文本记录写入 `/srv/tenant-a/projects/work/`，将�
 这些页面涵盖相关的会话和并行性机制：
 
 * [Worktrees](https://code.claude.com/docs/zh-CN/worktrees.md)：在单独的分支上运行隔离的并行会话
-* [Checkpointing](https://code.claude.com/docs/zh-CN/checkpointing.md)：将代码和对话回退到较早的点
-* [Context window](https://code.claude.com/docs/zh-CN/context-window.md)：什么填充上下文以及什么在压缩中保留
-* [Non-interactive mode](https://code.claude.com/docs/zh-CN/headless.md)：`claude -p` 下的会话行为
+* [检查点功能](https://code.claude.com/docs/zh-CN/checkpointing.md)：将代码和对话回退到较早的点
+* [上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)：什么填充上下文以及什么在压缩中保留
+* [非交互模式](https://code.claude.com/docs/zh-CN/headless.md)：`claude -p` 下的会话行为

@@ -340,7 +340,7 @@ experimental:
 
 若要查看调试日志，请使用 `--debug` 运行 Claude Code。
 
-如果[插件子代理](https://code.claude.com/docs/zh-CN/plugins/components.md#agents)的 frontmatter 没有 `name` 或无法解析，它仍会以其文件名加载。
+如果[插件子代理](https://code.claude.com/docs/zh-CN/plugins/components.md#agents)的 frontmatter 中没有 `name` 或无法解析，它仍然可以加载，并以其文件名命名。
 
 ##### 在会话开始前检查 `agents` 目录
 
@@ -568,7 +568,7 @@ tools: Agent, Read, Bash
 > * 作为子代理，通过 Agent 工具或 @ 提及生成
 > * 作为主会话，通过 [`--agent`](#invoke-subagents-explicitly) 或 `agent` 设置启动
 >
-> 当 Agent 是主会话时，内联服务器定义会在启动时与来自 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp) 和设置文件的服务器一起连接，遵循相同的[针对 Agent 文件所在文件夹的信任规则](#inline-server-trust)。在 `/mcp` 中，您以前使用过的远程（HTTP 或 SSE）服务器可能会改为显示 [`cached` 状态](https://code.claude.com/docs/zh-CN/mcp#managing-your-servers)；Claude Code 会在 Claude 首次调用其某个工具时连接它。
+> 当 Agent 是主会话时，内联服务器定义会在启动时与来自 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp) 和设置文件的服务器一起连接，遵循相同的[针对 Agent 文件所在文件夹的信任规则](#inline-server-trust)。在 `/mcp` 中，您以前使用过的远程（HTTP 或 SSE）服务器可能会改为显示 [`cached` 状态](https://code.claude.com/docs/zh-CN/mcp#managing-your-servers)。
 
 列表中的每个条目要么是内联服务器定义，要么是引用您会话中已配置的 MCP 服务器的字符串：
 
@@ -1170,14 +1170,14 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 
 Claude 使用 `SendMessage` 工具，以 Agent 的 ID 或名称作为 `to` 字段来恢复它。`SendMessage` 不要求启用 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md)。只有 `shutdown_request` 和 `plan_approval_response` 等结构化团队协议消息才需要启用。
 
-要恢复子代理，请让 Claude 继续之前的工作：
+要在子代理完成后继续其工作，请让 Claude 恢复它：
 
 ```text wrap theme={null}
-Use the code-reviewer subagent to review the authentication module
-[Agent completes]
+使用 code-reviewer 子代理审查身份验证模块
+[Agent 完成]
 
-Continue that code review and now analyze the authorization logic
-[Claude resumes the subagent with full context from previous conversation]
+恢复该子代理，并让它分析授权逻辑
+[Claude 恢复该子代理，并保留先前对话的完整上下文]
 ```
 
 当 Claude 使用 `SendMessage` 工具向已完成的子代理发送消息时，该子代理可以在后台恢复，无需新的 `Agent` 调用。对于 Claude 使用 `TaskStop` 工具停止的子代理，在其被停止的运行退出后同样适用。恢复后的运行会保留[子代理首次运行时的工具集](#run-subagents-in-foreground-or-background)，并且可以继续读取[原始运行预热的提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#subagents-and-the-cache)。

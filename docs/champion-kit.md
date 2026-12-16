@@ -113,7 +113,7 @@ Claude 会在开始工作之前列出它拟议的更改。
 | "我怎么能放心让它处理我的代码？" | 介绍计划模式：Claude 会先进行研究并提出更改建议，然后再开始工作。 | [权限](https://code.claude.com/docs/zh-CN/permissions.md) |
 | "设置值得付出努力吗？" | 安装大约需要两分钟，在终端中运行，不需要 IDE 扩展。运行一次 `/init` 足以开始工作。 | [快速入门](https://code.claude.com/docs/zh-CN/quickstart.md) |
 | "它产生了不正确的结果。" | 鼓励他们将失败提供给 Claude。粘贴错误消息或失败的测试远比重新表述原始请求更有效。 | [常见工作流程](https://code.claude.com/docs/zh-CN/common-workflows.md) |
-| "它不理解我们的代码库约定。" | 建议运行 `/init` 生成 `CLAUDE.md` 文件，然后添加团队的约定、测试命令和任何应该避免的目录。 | [Memory](https://code.claude.com/docs/zh-CN/memory.md) |
+| "它不理解我们的代码库约定。" | 建议运行 `/init` 生成 `CLAUDE.md` 文件，然后添加团队的约定、测试命令和任何应该避免的目录。 | [记忆](https://code.claude.com/docs/zh-CN/memory.md) |
 | "这只是自动完成吗？" | 提供一个简短的演示，其中 Claude 解释一个不熟悉的文件、跨服务追踪一个错误或起草迁移计划。这些任务需要在存储库中进行推理，而不是完成单一行。 | 一个两分钟的现场演示 |
 | "安全和数据处理呢？" | 将此问题转介给你的管理员。你的组织的部署和数据处理政策已经配置，倡导者不应该即兴回答这个问题。 | [安全性](https://code.claude.com/docs/zh-CN/security.md) · [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md) |
 
@@ -184,7 +184,7 @@ Claude 会在开始工作之前列出它拟议的更改。
 | - | - |
 | 提供正确的上下文 | 使用 `@file` 或 `@directory/` 引用，或直接粘贴错误或日志输出。提供相关上下文比精心设计的提示更有效。 |
 | 在编辑前审查计划 | 在终端中运行 `claude --permission-mode plan`。Claude 会在开始工作之前进行调研并提出更改建议。 |
-| 教它你的存储库 | 运行 `/init` 生成 `CLAUDE.md` 文件，然后添加你的约定、测试命令和任何不应该修改的目录。参见 [Memory](https://code.claude.com/docs/zh-CN/memory.md)。 |
+| 教它你的存储库 | 运行 `/init` 生成 `CLAUDE.md` 文件，然后添加你的约定、测试命令和任何不应该修改的目录。参见[记忆](https://code.claude.com/docs/zh-CN/memory.md)。 |
 | 重用工作流 | 在 `.claude/skills/<name>/` 中保存 `SKILL.md` 文件以创建整个团队可以使用的 `/name` 技能。参见 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。 |
 | 在长任务期间保持知情 | 配置一个 Stop hook 以在长时间运行的任务完成时收到桌面通知。参见 [Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)。 |
 | 从不正确的结果中恢复 | 与其重新表述请求，不如将失败的测试或堆栈跟踪粘贴回 Claude，并要求它解决该特定失败。 |
@@ -192,4 +192,4 @@ Claude 会在开始工作之前列出它拟议的更改。
 
 > [!TIP]
 >
-> Claude Code 经常更新。在内部分发此材料之前，根据 [documentation home page](https://code.claude.com/docs/zh-CN/overview.md) 验证版本特定的详细信息。
+> Claude Code 经常更新。在内部分发此材料之前，根据[文档主页](https://code.claude.com/docs/zh-CN/overview.md)验证版本特定的详细信息。

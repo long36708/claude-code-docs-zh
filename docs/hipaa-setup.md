@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 为符合 HIPAA 要求的组织设置 Claude Code
+# 为 HIPAA 就绪组织设置 Claude Code
 
 > 准备计算机和组织设置，以便在统一 HIPAA 配置下运行 Claude Code，并使用云端会话、定时任务和 Remote Control。
 
@@ -32,7 +32,7 @@ agent:
 
 本页面向负责准备开发人员计算机的 IT 或安全管理员，以及负责启用云端功能的 Owner。配置本身由您的 Claude 组织的 Primary Owner 应用。[面向 HIPAA 客户的统一 Claude 覆盖范围](https://support.claude.com/en/articles/17318731)说明了您的 BAA 包含哪些内容、哪些设置会被关闭，以及如何应用该配置。
 
-如果您组织的成员也使用 Cowork，请同时按照[为符合 HIPAA 要求的组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)进行操作。该页面涵盖 Claude Desktop 策略和 Cowork 的本地数据。
+如果您组织的成员也使用 Cowork，请同时按照[为 HIPAA 就绪组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)进行操作。该页面涵盖 Claude Desktop 策略和 Cowork 的本地数据。
 
 下表列出了设置的各个部分应在何时完成：
 
@@ -99,7 +99,7 @@ claude --version
 
 | 应用 | 开发人员在旧版本上会看到的内容 |
 | :- | :- |
-| Claude Code | 每个请求都会失败，并显示 [`API Error`](https://code.claude.com/docs/zh-CN/errors#claude-code-does-not-support-this-model)，说明该版本低于您组织的策略所要求的最低版本 |
+| Claude Code | 每个请求都会失败，并显示 [`API Error`](https://code.claude.com/docs/zh-CN/errors#claude-code-does-not-support-this-model)，其中会注明最低版本以及开发人员当前使用的版本 |
 | Claude Desktop | 一个 **Update required** 对话框，提示开发人员更新 Claude Desktop 才能继续使用 **Code** 标签页 |
 
 要让开发人员保持使用受支持的版本，请[保持 Claude Code 为最新版本](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)。对于 Claude Desktop，请参阅[更新 Claude Desktop](https://claude.com/docs/cowork/hipaa-setup#update-claude-desktop)。
@@ -390,7 +390,7 @@ claude project purge --all --yes
 
 ## 相关资源
 
-* [为符合 HIPAA 要求的组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)
+* [为 HIPAA 就绪组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)
 * [部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)
 * [HIPAA 设置示例](https://github.com/anthropics/claude-code/tree/main/examples/settings)
 * [企业网络配置](https://code.claude.com/docs/zh-CN/network-config.md)

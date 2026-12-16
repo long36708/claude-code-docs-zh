@@ -32,7 +32,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `CronDelete` | 按 ID 取消会话级定时任务 |
 | `CronList` | 列出所有会话级定时任务 |
 | `Edit` | 对特定文件进行有针对性的编辑。请参阅 [Edit 工具行为](#edit-tool-behavior) |
-| `EndConversation` | 结束会话，在持续滥用输入的罕见情况下，或当您要求 Claude 结束会话并随后确认时使用。请参阅 [EndConversation 工具行为](#endconversation-tool-behavior) |
+| `EndConversation` | 结束会话，在持续输入辱骂性内容的罕见情况下，或当您要求 Claude 结束会话并随后确认时使用。请参阅 [EndConversation 工具行为](#endconversation-tool-behavior) |
 | `EnterPlanMode` | 让 Claude 在编码前设计方法，可在计划模式中或在[侧边栏](https://code.claude.com/docs/zh-CN/permission-modes.md#plan-in-a-sidebar)中进行 |
 | `EnterWorktree` | 创建一个隔离的 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 并切换到它，或切换到现有的 worktree。请参阅 [EnterWorktree 工具行为](#enterworktree-tool-behavior) |
 | `ExitPlanMode` | 呈现计划以供批准并退出计划模式 |
@@ -47,7 +47,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `McpEvents` | 列出已连接的 MCP 服务器提供的事件并订阅其中一个。请参阅 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) |
 | `Monitor` | 在后台运行命令并将每个输出行反馈给 Claude，以便它可以在对话过程中对日志条目、文件更改或轮询状态做出反应。还可以打开 WebSocket 并将每条传入消息视为事件。请参阅 [Monitor 工具](#monitor-tool) |
 | `NotebookEdit` | 修改 Jupyter notebook 单元格。请参阅 [NotebookEdit 工具行为](#notebookedit-tool-behavior) |
-| `PowerShell` | 本地执行 PowerShell 命令。请参阅 [PowerShell 工具](#powershell-tool)了解可用性 |
+| `PowerShell` | 原生执行 PowerShell 命令。请参阅 [PowerShell 工具](#powershell-tool)了解可用性 |
 | `propose_skills` | 显示一张建议 skill 的卡片，供您审查并保存到您的 claude.ai 账户。在某些 [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md) 和云端 [Cowork](https://claude.com/docs/cowork/overview) 会话中可用 |
 | `PushNotification` | 从本地会话发送桌面通知，并在使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时或在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中发送手机推送。推送传递通过 Anthropic 托管的基础设施运行，无法从 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry 访问 |
 | `Read` | 读取文件的内容。在 Manual 模式下，读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的大多数文件之前会先询问。请参阅 [Read 工具行为](#read-tool-behavior) |
@@ -244,7 +244,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 * Claude Code 将会话的所有 Bash、PowerShell 和 Monitor 命令计入一个上限，而不是每个命令各自计入。
 * Claude Code 使用内存 cgroup 应用上限。当它无法设置 cgroup 时，命令在没有上限的情况下运行，来自 `claude --debug` 的调试日志说明原因。
 * 在 Claude Code 启动的第一个进程打开上限后，或因为关闭值或失败的 cgroup 设置而关闭它后，Claude Code 保持该结果直到您重新启动。要应用更改或删除的值，或修复后的设置，再次启动 `claude`。
-* 当命令无法保持在上限以下时，内核杀死命令，其结果中没有任何内容命名上限。
+* 当命令无法保持在上限以下时，内核会杀死一个命令。
 
 Claude Code 也可以将它启动的其他类型的进程计入同一限制。设置 [`CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 为逗号分隔的类型列表以豁免上限；Claude Code 对不在您列表中的每种类型应用上限。设置为 `none` 以限制每种类型，或设置为 `all-new` 以仅限制 Bash、PowerShell 和 Monitor 工具命令。需要 Claude Code v2.1.246 或更高版本。您可以命名的类型：
 
@@ -364,7 +364,7 @@ Grep 基于 [ripgrep](https://github.com/BurntSushi/ripgrep) 构建，使用 rip
 
 * `files_with_matches`：仅文件路径，无行内容。这是默认值。
 * `content`：匹配的行及其文件和行号。当工具的 `offset` 参数指向某个有匹配项的模式的最后一个匹配项之后时，Grep 返回 `No entries at this offset`，因此 Claude 会扩大或重置偏移量，而不是得出模式不匹配的结论。
-* `count`：每个文件的匹配计数，后跟所有匹配文件的总计数。即使工具的 `head_limit` 或 `offset` 参数截断了列出的每个文件的条目，总计仍覆盖每个匹配项。
+* `count`：每个文件的匹配行数，后跟所有匹配文件的总计数。对于可以匹配换行符的 `multiline` 模式，Grep 统计的是匹配项数。
 
 Claude 可以使用 `glob` 参数（如 `**/*.tsx`）按文件范围限制结果，或使用 `type` 参数（如 `py` 或 `rust`）按语言限制结果。默认情况下，模式在单行内匹配。Claude 可以设置 `multiline: true` 以跨行边界匹配。
 
@@ -837,7 +837,7 @@ Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。
 Claude 是否必须在当前对话中读取现有文件后才能覆盖它取决于模型和文件：
 
 * Claude Opus 4.6、Claude Haiku 4.5 和更早的模型始终需要读取，因此对未读的现有文件进行 Write 操作会失败并显示错误。
-* 较新的模型可以在与[读取前编辑](#edit-tool-behavior)相同的条件下覆盖他们在此会话中从未读过的文件：读取它不需要权限提示，且 Read tool 可用。
+* 较新的模型可以在与[先读取后编辑](#edit-tool-behavior)相同的条件下覆盖他们在此会话中从未读过的文件：读取它不需要权限提示，且 Read tool 可用。
 * 某些文件在每个模型上都需要读取，例如 Jupyter notebooks 和 Claude 仅部分读取的文件（带有[`PARTIAL view` 通知](#large-files)）。
 
 此约束不适用于新文件。

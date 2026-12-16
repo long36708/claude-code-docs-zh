@@ -137,10 +137,10 @@ function startup(params?: {
 ```typescript theme={null}
 import { startup } from "@anthropic-ai/claude-agent-sdk";
 
-// Pay startup cost upfront
+// 预先承担启动开销
 const warm = await startup({ options: { maxTurns: 3 } });
 
-// Later, when a prompt is ready, this is immediate
+// 稍后，当提示词就绪时，此调用会立即执行
 for await (const message of warm.query("What files are here?")) {
   console.log(message);
 }
@@ -192,18 +192,18 @@ function prewarm(params?: {
 ```typescript theme={null}
 import { prewarm } from "@anthropic-ai/claude-agent-sdk";
 
-// On application boot, before the session's folder is known
+// 在应用程序启动时，尚不知道会话的文件夹之前
 const spare = await prewarm({ options: { maxTurns: 3 } });
 
-// Later, when the user starts a session in a folder
+// 稍后，当用户在某个文件夹中开始会话时
 const claimedQuery = spare.claim({
   prompt: "What files are here?",
   options: { cwd: "/path/to/project" },
 });
 
 spare.claimed.catch((error: Error) => {
-  // Unless the message starts with "option_not_applied", the prompt didn't run:
-  // start this session with query() instead
+  // 除非消息以 "option_not_applied" 开头，否则提示词并未运行：
+  // 请改用 query() 启动此会话
   console.error("Claim failed:", error.message);
 });
 
@@ -212,7 +212,7 @@ try {
     console.log(message);
   }
 } catch (error) {
-  // After a refused claim, the claimed query throws once it has yielded the error result
+  // 认领被拒绝后，已认领的查询会在产出错误结果后抛出异常
   console.error(`Session ended with an error: ${error}`);
 }
 ```
@@ -508,6 +508,7 @@ function resolveSettings(
 | `options.settingSources` | [`SettingSource`](#settingsource)`[]` | 所有来源 | 要加载哪些文件系统来源。传入 `[]` 可跳过用户设置、项目设置和本地设置。[端点托管策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 在所有情况下都会加载。仅当您传入 `options.serverManagedSettings` 时，`resolveSettings()` 才会包含服务器托管设置 |
 | `options.managedSettings` | `Settings` | `undefined` | 由嵌入宿主提供的策略层级设置。遵循与 [`Options` 中的 `managedSettings`](#options) 相同的规则，不同之处在于 `resolveSettings()` 不会执行已配置的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)，因此快照中可能包含实时会话会丢弃的设置 |
 | `options.serverManagedSettings` | `Settings` | `undefined` | 来自 `/api/claude_code/settings` 的服务器托管设置负载。非限制性键将不经过滤直接传递 |
+| `options.readRegistryPolicy` | `() => { hklm: string \| null; hkcu: string \| null } \| undefined` | `undefined` | 在原生 Windows 上使用的一个同步函数，返回每个配置单元中名为 `Settings` 的 [策略注册表值](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 中的字符串，这样 SDK 就不会启动 `reg.exe`。对于没有该值的配置单元，请返回 `null`。如果该函数返回 `undefined` 或抛出错误，SDK 会启动 `reg.exe`。需要 Agent SDK v0.3.345 或更高版本 |
 
 #### 返回类型：`ResolvedSettings`
 
@@ -2160,7 +2161,7 @@ type SDKStartupFailureReason =
 | `org_config_required_unavailable` | 会话在启动前需要组织的策略和托管设置，但无法加载它们，例如由于网络故障或 Anthropic 服务器错误。需要 Agent SDK v0.3.293 或更高版本 |
 | `org_config_refused` | Anthropic 拒绝为此次登录提供组织的策略和托管设置，例如因为登录已过期或被吊销，或组织不允许此账户使用 Claude Code。需要 Agent SDK v0.3.293 或更高版本 |
 | `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) 已开启且沙箱无法启动。`errors` 中的文本以 `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` 结尾。需要 Agent SDK v0.3.314 或更高版本 |
-| `config_file_invalid` | `~/.claude.json` 不是有效的 JSON。Claude Code 不会更改该文件，因此在有人修复它之前，重试会以同样的方式失败。`errors` 会指出该文件并说明如何恢复或修复它。请参阅 [\~/.claude.json 中的配置错误](https://code.claude.com/docs/zh-CN/errors.md#configuration-error-in-claude-json)。需要 TypeScript Agent SDK v0.3.318 或更高版本以及 Claude Code v2.1.318 或更高版本 |
+| `config_file_invalid` | `~/.claude.json` 不是有效的 JSON。Claude Code 不会更改该文件，因此在有人修复它之前，重试会以同样的方式失败。`errors` 会指出该文件并说明如何恢复或修复它。请参阅 [Configuration error in \~/.claude.json](https://code.claude.com/docs/zh-CN/errors.md#configuration-error-in-claude-json)。需要 TypeScript Agent SDK v0.3.318 或更高版本以及 Claude Code v2.1.318 或更高版本 |
 | `sideload_flags_disabled` | 某个标志或启动选项违反了托管的 [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags)。需要 TypeScript Agent SDK v0.3.331 或更高版本以及 Claude Code v2.1.331 或更高版本 |
 
 ### `SDKSystemMessage`
@@ -4589,7 +4590,7 @@ type GrepOutput = {
 };
 ```
 
-返回搜索结果。形状因 `mode` 而异：文件列表、带匹配的内容或匹配计数。在 `count` 模式下，`numFiles` 和 `numMatches` 是完整结果集上的总计，不是分页切片。在 v2.1.208 之前，截断列出条目的 `head_limit` 或 `offset` 也会截断这些总计。
+返回搜索结果。形状因 `mode` 而异：文件列表、带匹配的内容或每个文件中匹配的行数。当 `multiline` 输入为 `true` 且模式可以匹配换行符时，`count` 模式计算的是匹配数。在 `count` 模式下，`numFiles` 和 `numMatches` 是完整结果集上的总计。在 v2.1.208 之前，截断列出条目的 `head_limit` 或 `offset` 也会截断这些总计。
 
 `totalFiles` 需要 Claude Code v2.1.208 或更高版本，并在 `files_with_matches` 模式下报告 `head_limit` 和 `offset` 分页前的总结果数。`totalLines` 需要 Claude Code v2.1.210 或更高版本，并在 `content` 模式下报告分页前的总行数。`timedOut` 需要 Claude Code v2.1.317 或更高版本，当搜索超时时为 `true`，因此结果可能不完整。
 
@@ -5681,7 +5682,7 @@ interface SpawnOptions {
 >
 > 要在中止查询后停止进程，请将 `signal` 字段作为 `signal` 选项传递给 Node 的 `spawn()`。如果进程在 VM 或容器中运行，请在该信号触发或进程退出时拆除该 VM 或容器。
 >
-> 此信号不会在 [`Options.abortController`](#options) 中止的瞬间触发。SDK 会先关闭进程的 stdin 并等待约两秒，以便 CLI 能够干净地关闭，然后再中止此信号。如果要在调用方中止的那一刻立即作出反应，请监听您自己的 `Options.abortController.signal`，您的 spawn 函数可以从其外围作用域引用它。
+> 在 [`Options.abortController`](#options) 中止后，SDK 会关闭进程的 stdin，以便 CLI 能够干净地关闭。SDK 会在最多约两秒后中止 `signal` 字段，在 Windows 上则最多在七秒后。如果要在调用方中止的那一刻立即作出反应，请监听您自己的 `Options.abortController.signal`，您的 spawn 函数可以从其外围作用域引用它。
 
 ### `McpSetServersResult`
 

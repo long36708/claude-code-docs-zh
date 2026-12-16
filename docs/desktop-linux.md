@@ -25,7 +25,7 @@ Linux 上的桌面应用为您提供 Chat、[Cowork](#cowork-requirements) 和 C
 * 基于 Debian 的发行版：Ubuntu 22.04 或更高版本，或 Debian 12 或更高版本
 * x86\_64 或 arm64
 
-其他满足这些要求的基于 Debian 的发行版可能可以工作，但未经过官方测试。在非基于 Debian 的发行版上，例如 Fedora 或 Arch，请改为运行 [CLI](https://code.claude.com/docs/zh-CN/setup.md#system-requirements)。如果您在 WSL 2 上使用 Windows，请安装 Windows 桌面应用程序并在您的发行版内运行会话；请参阅 [Claude Code Desktop in WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md)。
+其他满足这些要求的基于 Debian 的发行版可能可以工作，但未经过官方测试。在非基于 Debian 的发行版上，例如 Fedora 或 Arch，请改为运行 [CLI](https://code.claude.com/docs/zh-CN/setup.md#system-requirements)。如果您在 WSL 2 上使用 Windows，请安装 Windows 桌面应用程序并在您的发行版内运行会话；请参阅 [Claude Code Desktop 在 WSL 中](https://code.claude.com/docs/zh-CN/desktop-wsl.md)。
 
 ### Cowork 要求
 

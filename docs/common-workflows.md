@@ -31,7 +31,7 @@ agent:
 
 ### 理解新的代码库
 
-有关在 monorepo 或大型代码库中配置 Claude Code 的信息，请参阅 [Monorepos 和大型存储库](https://code.claude.com/docs/zh-CN/large-codebases.md)。
+有关在 monorepo 或大型代码库中配置 Claude Code 的信息，请参阅 [Monorepo 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md)。
 
 #### 快速获取代码库概览
 
@@ -107,7 +107,7 @@ trace the login process from front-end to database
 >
 > * 明确说明您要查找的内容
 > * 使用项目中的领域语言
-> * 为您的语言安装 [code intelligence plugin](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md)，以便 Claude 能够精确地进行"转到定义"和"查找引用"导航
+> * 为您的语言安装[代码智能插件](https://code.claude.com/docs/zh-CN/plugins/code-intelligence.md)，以便 Claude 能够精确地进行"转到定义"和"查找引用"导航
 
 ***
 
@@ -413,12 +413,12 @@ Show me the data from @github:repos/owner/repo/issues
 
 ### 询问 Claude 关于其功能
 
-Claude 可以回答关于其自身功能和限制的问题。它会在最新的 Claude Code 文档中查找答案，因此答案不局限于您正在运行的版本。
+Claude 可以回答关于其自身功能和限制的问题。若要根据最新文档获得答案，请让它查阅 Claude Code 文档。
 
 #### 示例问题
 
 ```text wrap theme={null}
-can Claude Code create pull requests?
+查阅 Claude Code 文档：Claude Code 可以创建 Pull Request 吗？
 ```
 
 ```text wrap theme={null}
@@ -443,7 +443,7 @@ what are the limitations of Claude Code?
 
 > [!NOTE]
 >
-> Claude 基于文档提供对这些问题的答案。有关可执行示例和实际演示，请运行 `/powerup` 以获得带有动画演示的交互式课程，或参考上面的特定工作流程部分。
+> 在终端中运行 `/powerup`，即可获得带有动画演示的交互式课程。
 
 > [!TIP]
 >
@@ -492,7 +492,7 @@ claude --permission-mode plan
 use a subagent to investigate how our auth system handles token refresh
 ```
 
-subagent 在其自己的上下文窗口中读取文件并报告摘要。有关定义具有自己工具和提示的自定义代理，请参阅 [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)。
+subagent 在其自己的上下文窗口中读取文件并报告摘要。有关定义具有自己工具和提示的自定义代理，请参阅[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。
 
 ## 将 Claude 管道输入脚本
 

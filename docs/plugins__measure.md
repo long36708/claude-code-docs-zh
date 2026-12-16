@@ -78,7 +78,7 @@ always-on 数字计算每个组件的名称加上其 `description` 和 `when_to_
 * 缩短 skill 和 agent 描述。
 * 分割大型插件，以便用户只安装他们需要的组件。
 
-skill 的描述也是 Claude 匹配请求的内容，所以较短的描述可以阻止 skill 触发。修剪描述后，使用 eval 套件中的[`tool_used: Skill` grader](https://code.claude.com/docs/zh-CN/plugin-evals#create-your-first-eval-suite)检查触发。
+skill 的描述也是 Claude 匹配请求的内容，所以较短的描述可能导致 skill 无法触发。修剪描述后，使用 eval 套件中的 [`tool_used: Skill` 评分器](https://code.claude.com/docs/zh-CN/plugin-evals#create-your-first-eval-suite)检查触发。
 
 有关每个组件类型的贡献，请参阅[插件组件](https://code.claude.com/docs/zh-CN/plugins/components.md)。
 
@@ -107,6 +107,7 @@ Claude Code 不会向其作者报告插件的使用情况。使用情况记录�
 * 使用 `--plugin-dir` 加载或从 skills 目录加载的插件
 * 通过托管设置启用或从[种子目录](https://code.claude.com/docs/zh-CN/plugins/org.md#seed-containers-and-ci)挂载的插件
 * 包含主题、输出样式、监视器或工作流的插件，因为这些在没有跟踪调用的情况下使用
+* 用户标记为收藏的插件
 
 插件的[语言服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#lsp-servers)在传递诊断或回答代码导航请求时计为已使用，所以一个 LSP 插件，其服务器在你的会话中处于活动状态，不会被列为未使用。
 

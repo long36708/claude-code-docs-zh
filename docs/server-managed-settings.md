@@ -318,7 +318,7 @@ Claude Code 会将大多数设置更新应用到正在运行的会话中，无�
   * 其中没有任何设置回退到更严格的值。
   * 负载中包含除这两个保留期键之外的其他键。
 
-  此时，启动通知、`/status` 和 `claude doctor` 会报告[加载失败](https://code.claude.com/docs/zh-CN/errors.md#remote-managed-settings-failed-to-load)，原因为 `no setting in the server response could be applied as written`，该条目会说明会话基于哪个策略运行。[强制失败即关闭的启动](#enforce-fail-closed-startup)的客户端则会在启动时退出。如果启动时停止并显示消息，提示您的组织要求 `before a session can start` 获取其设置，请参阅[Claude Code 无法加载您组织的设置](https://code.claude.com/docs/zh-CN/errors.md#couldnt-load-your-organizations-settings)。
+  此时，启动通知、`/status` 和 `claude doctor` 会报告[加载失败](https://code.claude.com/docs/zh-CN/errors.md#remote-managed-settings-failed-to-load)，原因为 `no setting in the server response could be applied as written`，该条目会说明会话基于哪个策略运行。[强制失败即关闭的启动](#enforce-fail-closed-startup)的客户端则会在启动时退出。如果启动时停止并显示消息，提示您的组织要求 `before a session can start` 获取其设置，请参阅 [Claude Code couldn't load your organization's settings](https://code.claude.com/docs/zh-CN/errors.md#couldnt-load-your-organizations-settings)。
 * [安全批准对话框](#security-approval-dialogs)评估的是修复后的负载，因此被剥离的无效条目永远不会被提交批准，也永远不会执行。
 
 要调试分发问题，请运行 `claude --debug-file <path>` 并在日志中搜索 `Remote settings`。在将负载更改推广到整个组织之前，请先在测试机器上使用 `claude doctor` 进行验证。
@@ -450,7 +450,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 使用[组织服务密钥](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)（不与任何成员绑定）的会话不会接收服务器管理的设置。例如，Slack 频道中的 [Claude Tag 会话](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)不会接收这些设置。
 
-在 Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 会话中，即使用户使用 Team 或 Enterprise 账户登录，Claude Code 也不会从 claude.ai 管理控制台获取服务器管理的设置。[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies) 涵盖了哪些策略到达用户机器上的 Cowork 会话和远程 Cowork 会话。当 Cowork 用户从 claude.ai 上的 git 仓库或从 Cowork 中的 **Customize** 添加市场时，claude.ai 仍会自行应用您的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) 描述了该检查。
+在用户机器上的 [Cowork](https://claude.com/docs/cowork/overview) 会话中，Claude Code 不会从 claude.ai 管理控制台获取服务器管理的设置。[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)涵盖了哪些策略到达本地和远程 Cowork 会话。当 Cowork 用户从 claude.ai 上的 git 仓库或从 Cowork 的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 仍会自行应用您的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) 描述了该检查。
 
 如果您在服务器管理的设置中设置 [`browserExternalPageTools`](https://code.claude.com/docs/zh-CN/settings-reference#browserexternalpagetools) 或 [`disableBrowserExternalNavigation`](https://code.claude.com/docs/zh-CN/settings-reference#disablebrowserexternalnavigation)，您也会[限制桌面应用在 Cowork 和聊天中的内置浏览器](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)，因为桌面应用会自行读取这两个键。
 
@@ -496,6 +496,6 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 用于管理 Claude Code 配置的相关页面：
 
 * [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md)：每个设置键
-* [Endpoint-managed settings](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)：由 IT 部门部署到设备的托管设置
+* [端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)：由 IT 部门部署到设备的托管设置
 * [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)：设置用户对 Claude Code 的访问
 * [安全性](https://code.claude.com/docs/zh-CN/security.md)：安全保障和最佳实践

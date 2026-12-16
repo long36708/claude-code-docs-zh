@@ -364,7 +364,7 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 您运行了 `/plugin install <name>@<marketplace>` 或 `claude plugin install <name>@<marketplace>`，插件名称不在您机器上该市场目录的副本中。
 
-当您根本没有添加市场时，`claude plugin install` 在您的 shell 中打印相同的消息。如果 `claude plugin marketplace update <marketplace>` 然后回答 `Marketplace '<marketplace>' not found`，[首先添加市场](#add-a-marketplace)。
+当您尚未添加该市场时，也可能看到此消息。如果消息中说明了这一点，请按照其给出的步骤操作。否则，如果在您的 shell 中运行 `claude plugin marketplace update <marketplace>` 打印 `Marketplace '<marketplace>' not found`，请先[添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace)。
 
 #### `not found in marketplace` 带有刷新提示
 
@@ -498,7 +498,7 @@ Marketplace team-tools is added but ignored. Its location is on a network drive,
 
 **处理方法：**
 
-* 按照消息中的修复方法操作。在您的 shell 中，运行 `claude plugin marketplace remove <name>`，然后从受支持的源或本地路径再次添加该市场，并重新安装其插件（remove 命令会卸载这些插件）。remove 命令对被忽略的条目同样有效
+* 按照消息中的修复方法操作。在您的 shell 中，运行 `claude plugin marketplace remove <name>`，然后从受支持的源或本地路径再次添加该市场，并重新安装其插件（remove 命令会卸载这些插件）
 * 要保留位于网络位置的市场，请在您的用户设置或托管设置中的 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 下声明它；仓库的 `.claude/settings.json` 或 `.claude/settings.local.json` 中的声明不算数
 * 对于与其设置声明不同的源，请从声明的源重新添加市场，或更改声明。`claude plugin marketplace add` 会拒绝同样的不匹配；请参阅 [对应的 `Cannot add marketplace` 条目](#cannot-add-marketplace-source-doesnt-match)
 * 对于被拒绝的名称，请删除该市场；如果该行给出了 `Remove it:` 之后的命令，则使用该命令。以相同名称再次添加会再次被拒绝

@@ -398,13 +398,13 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 ### 通过网关路由到云提供商
 
-这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的原生请求格式；Microsoft Foundry 和 AWS 上的 Claude Platform 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
+这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的原生请求格式；Microsoft Foundry 和 Claude Platform on AWS 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
 
-仅在您的网关团队特别命名 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 AWS 上的 Claude Platform 时使用一个。如果上面的[验证请求](#verify-the-connection)返回 JSON，您可以跳过本部分。
+仅在您的网关团队特别命名 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS 时使用一个。如果上面的[验证请求](#verify-the-connection)返回 JSON，您可以跳过本部分。
 
-为您的网关团队命名的提供商设置块。Amazon Bedrock、Google Cloud 的 Agent Platform 和 AWS 上的 Claude Platform 块中的跳过身份验证变量告诉 Claude Code 不要使用提供商凭证签署请求，因为网关持有这些。如果网关也需要自己的令牌，您放置它的位置取决于提供商：
+为您的网关团队命名的提供商设置块。Amazon Bedrock、Google Cloud 的 Agent Platform 和 Claude Platform on AWS 块中的跳过身份验证变量告诉 Claude Code 不要使用提供商凭证签署请求，因为网关持有这些。如果网关也需要自己的令牌，您放置它的位置取决于提供商：
 
-* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 AWS 上的 Claude Platform**：在块后添加 `ANTHROPIC_AUTH_TOKEN`。Claude Code 将其作为 `Authorization: Bearer` 标头发送到网关。对于不同方案或标头中的凭证，请改用 [`ANTHROPIC_CUSTOM_HEADERS`](#send-additional-headers)。无论如何都保持跳过身份验证变量设置，因为没有它，Claude Code 会删除 `ANTHROPIC_AUTH_TOKEN`、[`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) 或 `ANTHROPIC_CUSTOM_HEADERS` 会添加的任何 `Authorization` 标头。
+* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 Claude Platform on AWS**：在块后添加 `ANTHROPIC_AUTH_TOKEN`。Claude Code 将其作为 `Authorization: Bearer` 标头发送到网关。对于不同方案或标头中的凭证，请改用 [`ANTHROPIC_CUSTOM_HEADERS`](#send-additional-headers)。无论如何都保持跳过身份验证变量设置，因为没有它，Claude Code 会删除 `ANTHROPIC_AUTH_TOKEN`、[`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) 或 `ANTHROPIC_CUSTOM_HEADERS` 会添加的任何 `Authorization` 标头。
 * **Microsoft Foundry**：使用 `ANTHROPIC_FOUNDRY_API_KEY`，如[其块](#microsoft-foundry)所示
 
 #### Amazon Bedrock
@@ -479,9 +479,9 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 > $env:CLAUDE_CODE_USE_FOUNDRY = "1"
 > ```
 
-#### AWS 上的 Claude Platform
+#### Claude Platform on AWS
 
-有关工作区 ID，请参阅 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。
+有关工作区 ID，请参阅 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。
 
 > [tab] Bash 或 Zsh
 >

@@ -305,7 +305,7 @@ claude
 CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT=1 claude
 ```
 
-在 Windows 上，Claude Code 已经为后台会话和 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 自动启用了完整重绘，因此您只需要为直接启动的交互式全屏会话设置该变量。
+在 Windows 上，Claude Code 已经为后台会话和 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)自动启用了完整重绘，因此您只需要为直接启动的交互式全屏会话设置该变量。
 
 ### 启动时出现 `Claude Code's fullscreen renderer didn't finish starting last time`
 

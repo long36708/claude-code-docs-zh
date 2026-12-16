@@ -306,9 +306,9 @@ SDK 支持以下权限模式：
 * 需要用户交互的工具，例如 `AskUserQuestion`，以及其服务器设置了 [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具
 * 您的应用程序将其 `permission_policy` 设置为 [`always_ask`](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools) 的自定义工具
 * [从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)
-* 被识别出的[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)
+* 被识别出的[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)，但在沙箱的[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)下，[内联脚本](https://code.claude.com/docs/zh-CN/permission-modes.md#removals-inside-nested-commands-and-inline-scripts)中的部分删除操作除外
 
-如果您的 `PreToolUse` hook 对被识别出的关键路径删除、从网络路径读取或对标记为 `always_ask` 的工具的调用返回 `allow`，该调用仍会被拒绝。识别这些删除操作的检查[可能会漏掉某些命令](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)。
+`PreToolUse` hook 返回的 `allow` 不会批准被识别出的关键路径删除、文件读取工具从网络路径进行的读取，或对标记为 `always_ask` 的工具的调用。识别这些删除操作的检查[可能会漏掉某些命令](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)。
 
 **适用场景：** 您运行无头 Agent，并希望对每个原本会提示的调用进行硬性拒绝。
 
@@ -324,6 +324,7 @@ SDK 支持以下权限模式：
 >
 > * 拒绝规则、显式 `ask` 规则和 hook 会在模式检查之前进行评估，仍然可以阻止工具。
 > * [您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具、需要用户交互的工具、被识别出的[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)，以及被标记为 [`Dangerous rm operation not ruled out`](https://code.claude.com/docs/zh-CN/permission-modes#dangerous-rm-operation-not-ruled-out) 的 Bash 命令仍会交给您的 `canUseTool` 回调处理。识别关键路径删除的检查[可能会漏掉某些命令](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)，您也可以[关闭关键路径删除提示](https://code.claude.com/docs/zh-CN/permission-modes.md#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，对您的应用程序[标记为 `always_ask`](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools) 的自定义工具的调用也会交给该回调处理。
+>   * 在沙箱的自动允许模式下，[内联脚本](https://code.claude.com/docs/zh-CN/permission-modes.md#removals-inside-nested-commands-and-inline-scripts)中的部分关键路径删除会直接运行，不会交给该回调。
 > * [跨会话消息传递保护措施](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)仍然适用。
 
 #### 计划模式（`plan`）

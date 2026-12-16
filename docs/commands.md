@@ -26,17 +26,29 @@ Commands 从会话内部控制 Claude Code。它们提供了一种快速方式�
 
 大多数命令在会话的特定阶段很有用，从设置项目到发布更改。
 
-**首次在仓库中的会话。** 运行 `/init` 生成一个启动 `CLAUDE.md`，然后运行 `/memory` 来完善它。使用 `/mcp` 设置项目需要的任何服务器，要求 Claude 创建你想要的任何[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，并运行 `/permissions` 来设置你的批准规则。
+### 首次在仓库中的会话
 
-**执行任务期间。** `/plan` 让 Claude 在大型更改前编写计划。`/model` 和 `/effort` 调整您使用的模型以及它应用多少推理。当对话变得很长时，`/context` 显示什么在填充窗口，`/compact` 总结它以释放空间。使用 `/btw` 提出不应添加到对话历史的附带问题。
+在仓库中的首次会话中，运行 `/init` 生成一个启动 `CLAUDE.md`，然后运行 `/memory` 来完善它，除非该仓库已有 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/memory#agents-md)。使用 `/mcp` 设置项目需要的任何服务器，要求 Claude 创建您想要的任何[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，并运行 `/permissions` 来设置您的批准规则。
 
-**并行运行工作。** Claude 将附带任务委派给[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，`/tasks` 列出当前会话的后台工作，包括已完成的 subagents。`/background` 分离整个会话以继续作为 [后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md) 运行并释放你的终端。对于跨越代码库的大型更改，`/batch` 将其分解为独立单元并在各自的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 中运行每个单元。请参阅 [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 了解这些方法如何相关。
+### 执行任务期间
 
-**在你发布之前。** `/diff` 显示更改的内容。`/code-review` 检查当前 diff 是否存在正确性错误，并可以使用 `--fix` 应用发现的问题；传递 PR 号码，例如 `/code-review high 1234`，以改为审查拉取请求。`/review` 是一个别名。`/code-review ultra` 在云中运行多代理审查。`/security-review` 检查 diff 是否存在安全漏洞。
+在任务中进行大型更改之前，运行 `/plan` 让 Claude 编写计划。`/model` 和 `/effort` 调整您使用的模型以及它应用多少推理。当对话变得很长时，`/context` 显示什么在填充窗口，`/compact` 总结它以释放空间。使用 `/btw` 提出不应添加到对话历史的附带问题。
 
-**会话之间。** `/clear` 在保持项目记忆的同时开始新任务。`/resume` 返回到较早的对话，`/branch` 分支当前对话以尝试不同的方向，`/fork` 将其复制到新的 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)。`/teleport` 将云端会话拉入此终端，`/remote-control` 让你从另一台设备继续此本地会话。
+### 并行运行工作
 
-**当出现问题时。** `/rewind` 将代码和对话回滚到检查点，或总结对话的一部分。`/doctor` 运行设置检查以诊断安装和配置问题并可以修复它们，`/debug` 诊断运行时问题，`/feedback` 报告附加会话上下文的错误。
+Claude 将附带任务委派给[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，`/tasks` 列出当前会话的后台工作，包括已完成的子代理。`/background` 分离整个会话以继续作为 [后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md) 运行并释放您的终端。对于跨越代码库的大型更改，`/batch` 将其分解为独立单元并在各自的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 中运行每个单元。请参阅 [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 了解这些方法如何相关。
+
+### 发布之前
+
+在发布之前，运行 `/diff` 查看更改的内容。`/code-review` 检查当前 diff 是否存在正确性错误，并可以使用 `--fix` 应用发现的问题；传递 PR 号码，例如 `/code-review high 1234`，以改为审查拉取请求。`/review` 是一个别名。`/code-review ultra` 在云中运行多 Agent 审查。`/security-review` 检查 diff 是否存在安全漏洞。
+
+### 会话之间
+
+要在保持项目记忆的同时重新开始新任务，请运行 `/clear`。`/resume` 返回到较早的对话，`/branch` 分支当前对话以尝试不同的方向，`/fork` 将其复制到新的 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)。`/teleport` 将云端会话拉入此终端，`/remote-control` 让您从另一台设备继续此本地会话。
+
+### 当出现问题时
+
+当会话中出现问题时，`/rewind` 将代码和对话回滚到检查点。`/doctor` 运行设置检查以诊断安装和配置问题并可以修复它们，`/debug` 诊断运行时问题，`/feedback` 报告附加会话上下文的错误。
 
 ## 所有命令
 
@@ -192,8 +204,8 @@ Commands 从会话内部控制 Claude Code。它们提供了一种快速方式�
 Claude Code 在你输入时过滤 `/` 菜单。下面的每个要点涵盖了你在过滤时可能注意到的一件事：
 
 * **高亮显示**：Claude Code 仅当 `/` 后面的字母与命令的名称或别名匹配时才高亮显示顶部建议，匹配可以从名称的开头或名称内的某个单词开始，忽略 `:`、`_` 和 `-` 分隔符。输入 `/adddir` 会高亮显示 `/add-dir`，输入 `/new` 会通过其别名高亮显示 `/clear`。按 `Enter` 运行高亮显示的建议。这些高亮显示规则需要 Claude Code v2.1.236 或更高版本。
-* **打字错误后**：Claude Code 不高亮显示任何内容。接近的匹配项保持列出，你可以用 `Tab` 或箭头键选择一个，但 `Enter` 会按原样提交你的文本并报告[未知命令](https://code.claude.com/docs/zh-CN/errors.md#unknown-command)。
-* **您无法使用的命令**：Claude Code 将其中大多数命令排除在菜单之外。当没有任何内容匹配时，Claude Code 显示 `No commands match "/name"`。如果您提交了不可用的命令，您会看到[未知命令](https://code.claude.com/docs/zh-CN/errors.md#unknown-command)，或者一条说明该命令为何不可用的消息。
+* **打字错误后**：Claude Code 不高亮显示任何内容。接近的匹配项保持列出，你可以用 `Tab` 或箭头键选择一个，但 `Enter` 会按原样提交你的文本并报告 [Unknown command](https://code.claude.com/docs/zh-CN/errors.md#unknown-command)。
+* **您无法使用的命令**：Claude Code 将其中大多数命令排除在菜单之外。当没有任何内容匹配时，Claude Code 显示 `No commands match "/name"`。如果您提交了不可用的命令，您会看到 [Unknown command](https://code.claude.com/docs/zh-CN/errors.md#unknown-command)，或者一条说明该命令为何不可用的消息。
 * **隐藏命令**：Claude Code 故意将一些可用命令（例如 `/heapdump`）排除在菜单之外。部分名称永远不会将隐藏命令带入菜单：如果部分匹配不到任何可见内容，Claude Code 会显示相同的不匹配消息。Claude Code 仅在你输入完整名称后才列出该命令，提交完整名称会运行它。
 
 ## MCP 提示词

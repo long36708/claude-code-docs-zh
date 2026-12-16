@@ -83,12 +83,12 @@ agent:
 
 ## 创建项目
 
-您在 [claude.ai/code](https://claude.ai/code)、桌面应用的 Code 标签页或 Claude 移动应用中创建和使用项目，支持 [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude)。在浏览器和桌面应用中，有两种方式启动项目：
+您在 [claude.ai/code](https://claude.ai/code)、桌面应用的 Code 标签页或 Claude 移动应用中创建和使用项目，支持 [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude)。在浏览器和桌面应用中，您可以通过以下方式启动项目：
 
 * **从头开始**，当您知道希望 Claude 运行的工作流时：打开 **New project** 对话框并命名它。[从头开始启动新项目](#start-a-new-project-from-scratch)会逐步讲解对话框。
 * **从已在进行该工作的云端会话开始**：在 Pro、Max 或 Ultra 计划中，打开该会话的侧边栏菜单，选择 **Continue in project**，然后选择 **Continue as new project**。Claude 会根据该会话正在进行的工作来建议项目的设置。请参阅[从现有云端会话开始](#start-from-an-existing-cloud-session)。
 
-无论哪种方式，首先[检查先决条件](#check-the-prerequisites)。
+请先[检查前提条件](#check-the-prerequisites)。
 
 ### 前提条件
 
@@ -282,9 +282,9 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 ### 解除等待批准的线程
 
-当线程需要您批准时，提示位于该线程内部，线程会一直等待，直到您在那里作出回答。如果您在项目对话中告诉 Claude 继续，线程仍会继续等待。
+当线程需要您批准时，提示位于该线程内部，线程会一直等待，直到您作出回答。如果您在项目对话中告诉 Claude 继续，线程仍会继续等待。
 
-在自动模式可用时，线程会以[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)运行，因此大多数工具调用无需询问您即可执行。云端线程不会读取仓库 `.claude/settings.json` 中的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)，因此您需要依靠自动模式以及您在每个线程中给出的批准。
+在自动模式可用时，线程会以[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)运行，因此大多数工具调用无需询问您即可执行。云端线程不会读取仓库 `.claude/settings.json` 中的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)，因此您需要依靠自动模式以及您给出的批准。
 
 ### 在你自己的计算机上运行线程
 
@@ -321,7 +321,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 线程运行时，其标题中的笔记本电脑图标会显示您的计算机是否已连接。点击该图标可查看线程正在使用哪个文件夹，或关闭连接。当该计算机处于睡眠状态时，线程会暂停；如果桌面应用或 `claude remote-control` 退出，线程会停止。
 
-* **要让线程重新运行**：请参阅[与您的文件夹失去联系](#lost-contact-with-your-folder)
+* **要让线程重新运行**：请参阅 [Lost contact with your folder](#lost-contact-with-your-folder)
 * **要防止计算机自动进入睡眠**：在桌面应用中，在 **Settings > Code** 或 **Settings > Claude Code** 中启用 **Keep this computer awake for Remote Control**
 
 ## 给项目提供常规上下文
@@ -560,9 +560,9 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 * **本地会话和 Agent 视图**：您自己在终端、IDE 或桌面应用的本地环境中启动的会话不属于您的项目，但您可以[将其工作带入某个项目](#start-from-an-existing-cloud-session)。[Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)是用于并排跟踪多个本地会话的屏幕，您仍然需要自己启动每个会话并为其分配任务。
 * **Worktrees**：一个 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 为每个本地会话提供其自己的仓库工作副本。云线程不需要它们：每个线程将其仓库克隆到其自己的云沙箱中，并在其自己的分支上工作。
 * **Agent teams**：一个 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 是一个终端会话，它为单个任务启动队友会话。
-* **Subagents**：一个[subagent](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内运行，在其自己的上下文窗口中执行一个辅助任务，并向该会话返回摘要。项目的线程是 Claude 启动的整个会话，向项目对话报告，一个线程仍然可以为其自己的辅助任务使用 subagents。
+* **Subagents**：一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内运行，在其自己的上下文窗口中执行一个辅助任务，并向该会话返回摘要。项目的线程是 Claude 启动的整个会话，向项目对话报告，一个线程仍然可以为其自己的辅助任务使用 subagents。
 
-[并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)并排比较这些选项。
+[并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 并排比较这些选项。
 
 ### 经典项目
 
@@ -616,7 +616,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 线程或项目对话发出了一个您的套餐仅在使用额度下才支持的请求，而使用额度尚未开启。例如，它请求了您的套餐不包含的模型或上下文大小。[为您的订阅添加使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription)介绍了在各套餐中谁可以开启或购买使用额度。额度可用后，再发送一条消息即可重试。
 
-### 与您的文件夹失去联系
+### Lost contact with your folder
 
 在您的计算机上运行的线程在该处的 Claude Code 会话停止响应时显示此消息，通常是因为计算机进入睡眠状态，或桌面应用或 `claude remote-control` 退出。唤醒计算机。如果桌面应用或 `claude remote-control` 不再在那里运行，请重新启动它：
 
@@ -633,7 +633,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 | "Unable to connect to repository"，带有"Claude couldn't access your repository or environment" | 您的 GitHub 账户需要对代码库的推送访问，环境必须仍然存在。在 **Project settings > Environment** 中检查两者，然后重试 |
 | "Couldn't show the setup proposal" | 您打开的应用比 Claude 发送的 **Setup recommendations** 更旧。刷新页面或重启桌面应用，或要求 Claude 再次提议设置 |
 | "The project's environment was removed" | 在 **Project settings > Environment** 中选择不同的环境；更改适用于新线程 |
-| "Setup script failed" | [设置脚本失败](https://code.claude.com/docs/zh-CN/web-quickstart.md#setup-script-failed)列出了常见原因。在环境中修复脚本，然后在项目对话中要求 Claude 在新线程中运行该任务，以便脚本再次运行 |
+| "Setup script failed" | [Setup script failed](https://code.claude.com/docs/zh-CN/web-quickstart.md#setup-script-failed) 列出了常见原因。在环境中修复脚本，然后在项目对话中要求 Claude 在新线程中运行该任务，以便脚本再次运行 |
 | "Claude ran out of context on this turn" | 线程填满了其上下文窗口。如果消息说线程在新会话中继续，它自己继续；否则在项目对话中要求 Claude 为剩余工作启动新线程 |
 | "Claude is out of date on your device" | 您选择用于运行线程的计算机需要 Claude Code v2.1.302 或更高版本。请在该计算机上更新 Claude Code；如果是通过桌面应用连接该文件夹的，则更新桌面应用。然后请 Claude 重新运行该任务 |
 | "Reached the turn limit" | 线程达到了 [`CLAUDE_CODE_MAX_TURNS`](https://code.claude.com/docs/zh-CN/env-vars) 设置的代理轮次上限。发送另一条消息继续，或在设置它的地方提高或删除该变量 |

@@ -236,13 +236,13 @@ Configuration files
 
 | 您想要 | 编辑 | 范围 | 参考 |
 | :- | :- | :- | :- |
-| 为 Claude 提供项目上下文和约定 | `CLAUDE.md` | 项目或全局 | [Memory](https://code.claude.com/docs/zh-CN/memory.md) |
+| 为 Claude 提供项目上下文和约定 | `CLAUDE.md` | 项目或全局 | [记忆](https://code.claude.com/docs/zh-CN/memory.md) |
 | 允许或阻止特定工具调用 | `settings.json` `permissions` 或 `hooks` | 项目或全局 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
 | 在工具调用前后运行脚本 | `settings.json` `hooks` | 项目或全局 | [Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
-| 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [Settings](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings) |
-| 将个人覆盖保留在 git 之外 | `settings.local.json` | 仅项目 | [Settings scopes](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) |
+| 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings) |
+| 将个人覆盖保留在 git 之外 | `settings.local.json` | 仅项目 | [设置作用域](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) |
 | 添加使用 `/name` 调用的提示或功能 | `skills/<name>/SKILL.md` | 项目或全局 | [Skills](https://code.claude.com/docs/zh-CN/skills.md) |
-| 定义具有自己工具的专门 subagent | `agents/*.md` | 项目或全局 | [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) |
+| 定义具有自己工具的专门 subagent | `agents/*.md` | 项目或全局 | [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) |
 | 通过脚本编排许多 subagent | `workflows/*.js` | 项目或全局 | [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md) |
 | 通过 MCP 连接外部工具 | `.mcp.json` | 仅项目 | [MCP](https://code.claude.com/docs/zh-CN/mcp.md) |
 | 更改 Claude 格式化响应的方式 | `output-styles/*.md` | 项目或全局 | [输出样式](https://code.claude.com/docs/zh-CN/output-styles.md) |
@@ -265,8 +265,8 @@ Configuration files
 
 | 文件 | 范围 | 提交 | 作用 | 参考 |
 | - | - | - | - | - |
-| [`CLAUDE.md`](#ce-claude-md) | 项目和全局 | ✓ | 每个会话加载的指令 | [内存](https://code.claude.com/docs/zh-CN/memory.md) |
-| [`rules/*.md`](#ce-rules) | 项目和全局 | ✓ | 主题范围的指令，可选择路径门控 | [Rules](https://code.claude.com/docs/zh-CN/memory.md#organize-rules-with-claude/rules/) |
+| [`CLAUDE.md`](#ce-claude-md) | 项目和全局 | ✓ | 每个会话加载的指令 | [记忆](https://code.claude.com/docs/zh-CN/memory.md) |
+| [`rules/*.md`](#ce-rules) | 项目和全局 | ✓ | 主题范围的指令，可选择路径门控 | [规则](https://code.claude.com/docs/zh-CN/memory.md#organize-rules-with-claude/rules/) |
 | [`settings.json`](#ce-settings-json) | 项目和全局 | ✓ | 权限、hooks、环境变量、模型默认值 | [设置](https://code.claude.com/docs/zh-CN/settings.md) |
 | [`settings.local.json`](#ce-settings-local-json) | 仅项目 | | 您的个人覆盖，当 Claude Code 将设置保存到其中时自动 gitignored | [设置范围](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) |
 | [`.mcp.json`](#ce-mcp-json) | 仅项目 | ✓ | 团队共享的 MCP 服务器 | [MCP 范围](https://code.claude.com/docs/zh-CN/mcp.md#mcp-installation-scopes) |
@@ -274,11 +274,11 @@ Configuration files
 | [`skills/<name>/SKILL.md`](#ce-skills) | 项目和全局 | ✓ | 可重用的提示，使用 `/name` 调用或自动调用 | [Skills](https://code.claude.com/docs/zh-CN/skills.md) |
 | [`commands/*.md`](#ce-commands) | 项目和全局 | ✓ | 单文件提示；与 skills 相同的机制 | [Skills](https://code.claude.com/docs/zh-CN/skills.md) |
 | [`output-styles/*.md`](#ce-output-styles) | 项目和全局 | ✓ | 自定义指令集，调整 Claude 的工作方式 | [输出样式](https://code.claude.com/docs/zh-CN/output-styles.md) |
-| [`agents/*.md`](#ce-agents) | 项目和全局 | ✓ | Subagent 定义及其自己的提示和工具 | [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) |
+| [`agents/*.md`](#ce-agents) | 项目和全局 | ✓ | Subagent 定义及其自己的提示和工具 | [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) |
 | [`workflows/*.js`](#ce-workflows) | 项目和全局 | ✓ | 由 Claude 编写并从 `/workflows` 保存的动态工作流脚本；每个已保存的工作流都作为一个 `/<name>` 命令运行 | [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md) |
-| [`agent-memory/<name>/`](#ce-agent-memory) | 项目和全局 | ✓ | Subagents 的持久内存 | [持久内存](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory) |
+| [`agent-memory/<name>/`](#ce-agent-memory) | 项目和全局 | ✓ | Subagents 的持久记忆 | [持久记忆](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory) |
 | [`~/.claude.json`](#ce-claude-json) | 仅全局 | | 应用状态、账户详情、UI 切换、个人 MCP 服务器。如果该文件不存在，Claude Code 会在您启动会话或运行 `claude auth status` 等子命令时创建它，但运行 `--version` 或 `--help` 时不会创建。 | [全局配置](https://code.claude.com/docs/zh-CN/settings-reference.md#global-config-settings) |
-| [`projects/<project>/memory/`](#ce-global-projects) | 仅全局 | | 自动内存：Claude 在会话间对自己的笔记 | [自动内存](https://code.claude.com/docs/zh-CN/memory.md#auto-memory) |
+| [`projects/<project>/memory/`](#ce-global-projects) | 仅全局 | | 自动记忆：Claude 在会话间对自己的笔记 | [自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory) |
 | [`keybindings.json`](#ce-keybindings) | 仅全局 | | 自定义快捷键 | [快捷键](https://code.claude.com/docs/zh-CN/keybindings.md) |
 | [`themes/*.json`](#ce-themes) | 仅全局 | | 自定义颜色主题 | [自定义主题](https://code.claude.com/docs/zh-CN/terminal-config.md#create-a-custom-theme) |
 
@@ -291,10 +291,10 @@ Skills、命令文件、subagents、输出样式和规则从文件顶部的 YAML
 | `skills/<name>/SKILL.md` | `name`, `description`, `when_to_use`, `argument-hint`, `arguments`, `disable-model-invocation`, `user-invocable`, `allowed-tools`, `disallowed-tools`, `model`, `effort`, `context`, `agent`, `background`, `hooks`, `paths`, `shell`, `metadata`, `license`, `compatibility` | [Skill frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference) |
 | `commands/*.md` | 除 `name` 和 `paths` 外的 skill 字段 | [Skill frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference) |
 | `agents/*.md` | `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `effort`, `isolation`, `color`, `initialPrompt`, `omitClaudeMd`, `experimental` | [子代理 frontmatter](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields) |
-| `output-styles/*.md` | `name`, `description`, `keep-coding-instructions`, `force-for-plugin` | [Output style frontmatter](https://code.claude.com/docs/zh-CN/output-styles.md#frontmatter) |
-| `rules/*.md` | `paths` | [Rule frontmatter](https://code.claude.com/docs/zh-CN/memory.md#rules-frontmatter-reference) |
+| `output-styles/*.md` | `name`, `description`, `keep-coding-instructions`, `force-for-plugin` | [输出样式 frontmatter](https://code.claude.com/docs/zh-CN/output-styles.md#frontmatter) |
+| `rules/*.md` | `paths` | [规则 frontmatter](https://code.claude.com/docs/zh-CN/memory.md#rules-frontmatter-reference) |
 
-在 [plugin](https://code.claude.com/docs/zh-CN/plugins/components.md#agents) 中提供的 Agents 遵守 subagent 字段的一个子集。
+在[插件](https://code.claude.com/docs/zh-CN/plugins/components.md#agents)中提供的 Agents 遵守 subagent 字段的一个子集。
 
 ## 排查配置问题
 
@@ -323,12 +323,12 @@ Claude Code 删除下面路径中的文件，一旦它们的存在时间超过 [
 | `projects/<project>/<session>/tool-results/` | 大型工具输出溢出到单独的文件，以及 [MCP 工具返回的图像](https://code.claude.com/docs/zh-CN/mcp.md#images-in-tool-results) 的完整大小副本 |
 | `projects/<project>/<session>/mcp-tasks/` | 恢复的会话重新跟踪其正在运行的 [MCP 任务](https://code.claude.com/docs/zh-CN/mcp.md#mcp-tasks-that-run-on-the-server)所需的内容，以及 Claude 尚未读取的已完成任务的结果 |
 | `file-history/<session>/` | Claude 更改的文件的编辑前快照，用于 [checkpoint 恢复](https://code.claude.com/docs/zh-CN/checkpointing.md)。保存最近 100 个 checkpoint 的快照；没有保留 checkpoint 引用的快照文件被删除，除了每个文件的第一个快照 |
-| `plans/` | 在 [Plan Mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) 期间写入的计划文件 |
+| `plans/` | 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)期间写入的计划文件 |
 | `debug/` | 每个会话的调试日志，在启用调试日志时写入，例如当您使用 [`--debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动或运行 `/debug` 时 |
 | `child-logs/` | 来自 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) 的每个会话的日志。即使您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 变量，此目录也仍位于 `~/.claude` 中。 |
 | `paste-cache/` | 大型粘贴的内容 |
 | `image-cache/<session>/` | Claude Code v2.1.274 及更早版本保存的附加图像。更高版本将粘贴和附加的图像保存在 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars) 控制的临时目录下每个会话的 `images/` 目录中。扫描会删除其他会话在 `image-cache/` 中留下的目录，无需等待达到 `cleanupPeriodDays` 截止值。 |
-| `uploads/<session>/` | 您从网络或移动应用附加的文件，以及从移动应用附加的照片，当向 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话发送消息时。对 [cloud session](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 的附件保存在该会话自己的云环境中，而不是在您的机器上。 |
+| `uploads/<session>/` | 您从网络或移动应用附加的文件，以及从移动应用附加的照片，当向 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话发送消息时。对[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)的附件保存在该会话自己的云环境中，而不是在您的机器上。 |
 | `dev-mods/<session>/` | [Claude 在会话期间编写的 Mods](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#ask-claude-for-a-mod) |
 | `session-env/` | 每个会话的环境元数据 |
 | `tasks/` | 由 task 工具写入的任务列表，每个列表一个目录 |
@@ -347,8 +347,8 @@ Claude Code 删除下面路径中的文件，一旦它们的存在时间超过 [
 
 * **`sessions/`**：为每个运行的会话保存一个小文件，用于检测并发会话和崩溃。它不是基于存在时间的扫描的一部分：Claude Code 在其会话退出时删除每个文件，并在下次启动时清理崩溃遗留物。
 * **`seed-admin/`**：Claude Code 在为 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 或[云端会话上传](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github)打包您的仓库时创建的临时 git 目录。当上传结束时（如果上传被中断，则在之后的某个会话中），Claude Code 会删除该上传的目录，并保留 `seed-admin/` 本身。
-* **自动内存**：扫描不删除项目 [自动内存](https://code.claude.com/docs/zh-CN/memory.md#auto-memory) 目录中的内存文件，`projects/<project>/memory/`。Claude Code 仅在整个保留期内该目录为空时才删除该目录。在 v2.1.228 之前，扫描将内存目录内的文件夹视为会话数据，可能删除其下的旧文件。
-* **Claude Desktop 和 Cowork 会话记录**：Claude Code 保留您在 Claude Desktop 或 Cowork 中启动或最近继续的会话的会话记录，无论其年龄如何。要给这些会话记录设置年龄限制，请设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays)。需要 Claude Code v2.1.248 或更高版本；早期版本在 `cleanupPeriodDays` 后删除它们。
+* **自动记忆**：扫描不删除项目[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)目录中的记忆文件，`projects/<project>/memory/`。Claude Code 仅在整个保留期内该目录为空时才删除该目录。在 v2.1.228 之前，扫描将记忆目录内的文件夹视为会话数据，可能删除其下的旧文件。
+* **Claude Desktop 和 Cowork 会话记录**：Claude Code 保留您在 Claude Desktop 或 Cowork 中启动或最近继续的会话的会话记录，无论其已存在多久。要给这些会话记录设置保留期限，请设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays)。需要 Claude Code v2.1.248 或更高版本；早期版本在 `cleanupPeriodDays` 后删除它们。
 
   在以下情况下，Claude Code 会改为在 `cleanupPeriodDays` 之后删除这些会话记录：
 
@@ -401,9 +401,9 @@ Claude Code 在这些情况下跳过基于存在时间的扫描：
 
 根据您使用的功能，`~/.claude/` 中还会保存[应用数据](#application-data)下各表未列出的文件。其中，缓存和锁定文件可以安全删除。请保留以下状态文件：
 
-* `.credentials.json`：您的 [login credentials](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)
-* `agent-memory/`：[subagent memory](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory)
-* `jobs/` 和 `daemon/`：[background session](https://code.claude.com/docs/zh-CN/agent-view.md#where-state-is-stored) 状态
+* `.credentials.json`：您的[登录凭据](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)
+* `agent-memory/`：[子代理记忆](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory)
+* `jobs/` 和 `daemon/`：[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#where-state-is-stored)状态
 
 ### 纯文本存储
 
@@ -494,7 +494,7 @@ claude purge ~/work/my-repo --yes
 | `~/.claude/cache/changelog.md` | 无。在后台刷新。 |
 | `~/.claude/policy-limits.json` | 无。自动刷新。 |
 | `~/.claude/tasks/` | 您的[任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)，包括仍在使用中的列表 |
-| `~/.claude/skills/.trash/`、`~/.claude/plugins/.trash/` | 恢复 [synced skills](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和 [synced plugins](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins) 的机会，Claude Code 已删除 |
+| `~/.claude/skills/.trash/`、`~/.claude/plugins/.trash/` | 恢复 Claude Code 已删除的[同步 skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)的机会 |
 | `~/.claude/plugins/installed_plugins.set-aside.<date>.<hash>.json`、`~/.claude/plugins/installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code 删除的 plugin 安装记录副本或无法读取的文件副本。没有任何内容读取它们 |
 | `~/.claude/session-env/` | hook 通过 [`CLAUDE_ENV_FILE`](https://code.claude.com/docs/zh-CN/hooks#persist-environment-variables) 为每个会话保存的环境变量 |
 | `~/.claude/debug/`、`~/.claude/plans/`、`~/.claude/shell-snapshots/` | 没有面向用户的内容 |
@@ -511,7 +511,7 @@ claude purge ~/work/my-repo --yes
 
 ## 相关资源
 
-* [管理 Claude 的内存](https://code.claude.com/docs/zh-CN/memory.md)：编写和组织 CLAUDE.md、rules 和自动内存
+* [管理 Claude 的记忆](https://code.claude.com/docs/zh-CN/memory.md)：编写和组织 CLAUDE.md、rules 和自动记忆
 * [配置设置](https://code.claude.com/docs/zh-CN/settings.md)：设置权限、hooks、环境变量和模型默认值
 * [创建 skills](https://code.claude.com/docs/zh-CN/skills.md)：构建可重用的提示和工作流
 * [配置 subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)：定义具有自己上下文的专门代理

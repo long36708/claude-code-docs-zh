@@ -227,7 +227,7 @@ const options = {
 
 附加最终用户身份后，这些事件将成为每个用户的审计跟踪，您可以将其转发到安全信息和事件管理 (SIEM) 平台：
 
-* `tool_decision` 和 `tool_result`：每个工具调用、该调用是被允许还是被拒绝，以及其结果
+* `tool_decision` 和 `tool_result`：被允许和被拒绝的工具调用及其结果，[部分被拒绝的调用](https://code.claude.com/docs/zh-CN/monitoring-usage.md#tool-decision-event)除外
 * `mcp_server_connection`：MCP 服务器连接和连接失败
 * `permission_mode_changed`：权限模式更改
 

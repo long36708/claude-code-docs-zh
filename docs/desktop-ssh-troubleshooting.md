@@ -138,7 +138,7 @@ Host devbox
 
 在再次连接之前检查密钥：
 
-* **Desktop 显示 Review new key 按钮**：选择该按钮，并将 Desktop 显示的指纹与机器自身的指纹进行[比较](https://code.claude.com/docs/zh-CN/desktop-ssh.md#check-a-remote-machines-host-key)。如果两者匹配，请选择 **Trust new key**，这会替换为该主机保存的所有密钥。否则，请选择 **Cancel** 并且不要连接。如果机器由其他人管理，请告诉对方 Desktop 向您显示的指纹。
+* **Desktop 显示 Review new key 按钮**：选择该按钮，并将 Desktop 显示的指纹与机器自身的指纹进行[比较](https://code.claude.com/docs/zh-CN/desktop-ssh.md#check-a-remote-machines-host-key)。如果两者匹配，请选择 **Trust new key**，这会把为该主机保存的所有密钥替换掉。否则，请选择 **Cancel** 并且不要连接。如果机器由其他人管理，请告诉对方 Desktop 向您显示的指纹。
 * **Desktop 指明了某个命令或设置**：仅当密钥的指纹[与机器自身的指纹匹配](https://code.claude.com/docs/zh-CN/desktop-ssh.md#check-a-remote-machines-host-key)时才信任该密钥，并按照 Desktop 的提示操作
 * **Desktop 未显示任何按钮、命令或设置，显示 `Couldn’t show the new key`，或再次拒绝该密钥**：[从终端检查密钥](#check-the-host-key-from-a-terminal)
 
@@ -192,7 +192,7 @@ SSH 会话中的某些错误卡片会报告会话已停止、对话缺失、连�
 | 卡片标题 | 含义 | 处理方法 |
 | - | - | - |
 | `Session was interrupted` | 会话已停止，例如因为远程机器上的 Claude Code 进程已结束 | 选择 **Try again** 或发送 `continue`，除非卡片提示您重新发送消息 |
-| `<host> doesn’t have this conversation` | Claude Code 未找到该对话的[已保存历史记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，默认位于远程机器上的 `~/.claude/projects/` 下 | 如果您的 SSH 用户缺少 `~/.claude/projects/`，请恢复它（例如通过挂载主目录），然后选择 **Try again**。如果您选择 **Start fresh**，会话将无法返回之前的对话。 |
+| `<host> doesn’t have this conversation` | Claude Code 未找到该对话的[已保存历史记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，默认位于远程机器上的 `~/.claude/projects/` 下 | 如果您的 SSH 用户缺少 `~/.claude/projects/`，请恢复它（例如通过挂载主目录）。无论是否缺失，接下来都请选择 **Try again**。如果您选择 **Start fresh**，会话将无法返回之前的对话。 |
 | `Lost connection to Claude Code on <host>` | Claude Desktop 无法判断 Claude Code 在远程机器上的工作是否仍在进行 | 如果该工作不能运行两次，请先在远程机器上检查它是否已完成。如果您选择 **Continue here anyway**，Claude Code 可能会重复该工作。不要在远程机器上针对该对话运行 `claude --resume`，因为该对话的 Claude Code 进程可能仍在运行。 |
 | 在 macOS 远程机器上出现 `Couldn’t access this folder`，或在浏览文件夹时出现 `Couldn’t open this path` | macOS 可能会阻止 SSH 登录访问 `~/Desktop`、`~/Documents` 和 `~/Downloads` 下的文件夹 | 将项目从 `~/Desktop`、`~/Documents` 或 `~/Downloads` 移到主目录中的其他文件夹。或者，该 Mac 的管理员可以在 **System Settings > General > Sharing > Remote Login** 下打开 [**Allow full disk access for remote users**](https://support.apple.com/guide/mac-help/mchlp1066/mac)。该设置会授予所有远程用户对该 Mac 磁盘的完全访问权限。 |
 
@@ -354,7 +354,7 @@ ssh -N -L 3000:localhost:3000 devbox
 pgrep -u "$(id -un)" -af '^[^ ]*node [^ ]*/mcp-remote '
 ```
 
-如果有任何行包含您服务器的 URL，请使用每行开头的 PID 运行 `kill`。
+如果有任何行包含您服务器的 URL，请使用这些行开头的 PID 运行 `kill`。
 
 **2. 运行服务器的命令**
 

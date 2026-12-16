@@ -32,6 +32,7 @@ Claude Code 包含多个安全功能来解决常见问题。有关完整详情�
 
 * **权限系统**：权限规则决定工具调用是直接运行、被阻止，还是先请求批准。有关 Bash 规则无法匹配的形式以及规则如何与权限模式结合，请参阅 [Bash 规则无法匹配的内容](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)和[配置权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。管理员还可以在[托管设置](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)中设置规则。
 * **关键路径删除**：当权限模式设置为 `default` 时，被识别为删除您的工作目录或其他[关键路径](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)的 `rm` 或 `rmdir` 命令需要批准。匹配的允许规则不会跳过该批准。这是一个权限门，而不是沙箱。要控制 Agent 可以写入的内容，请使用[文件系统控制](#filesystem-configuration)。
+  * 在沙箱的[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)下，[内联脚本](https://code.claude.com/docs/zh-CN/permission-modes.md#removals-inside-nested-commands-and-inline-scripts)中的某些关键路径删除无需该批准即可运行。
 * **Web 搜索摘要**：搜索结果被摘要化，而不是将原始内容直接传递到上下文中，从而降低了来自恶意网络内容的提示注入风险。
 * **Sandbox 模式**：Bash 命令可以在限制文件系统和网络访问的沙箱环境中运行。有关详情，请参阅[沙箱文档](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
@@ -90,9 +91,9 @@ Claude Code 包含多个安全功能来解决常见问题。有关完整详情�
 
 **工作原理：**
 
-* **文件系统**：使用操作系统原语（Linux 上的 `bubblewrap`、macOS 上的 `sandbox-exec`）来阻止对允许路径之外的写入以及对被拒绝路径的读取
+* **文件系统**：使用操作系统原语（Linux 上的 `bubblewrap`、macOS 上的 `sandbox-exec`）按路径应用您的写入允许列表和读取拒绝列表
 * **网络**：在独立的网络命名空间（Linux）中或在 Seatbelt 配置文件（macOS）下运行命令，并通过允许已配置域的内置代理路由其流量。绕过代理连接外部主机的尝试会失败。
-* **配置**：域和文件系统路径的基于 JSON 的允许列表
+* **配置**：基于 JSON 的域和文件系统路径列表
 
 **设置：**
 

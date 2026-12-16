@@ -209,4 +209,4 @@ Claude Desktop 会自行处理其 `claude://` 链接。要通过 SSH 在远程�
 这些页面涵盖了启动或扩展 Claude Code 会话的相关方式：
 
 * [Skills](https://code.claude.com/docs/zh-CN/skills.md)：将长运行手册提示存储为仓库中的 `/skill`，以便深链接的 `q` 参数只需命名它
-* [Non-interactive mode](https://code.claude.com/docs/zh-CN/headless.md)：从脚本运行 Claude 并捕获输出而不打开终端
+* [非交互模式](https://code.claude.com/docs/zh-CN/headless.md)：从脚本运行 Claude 并捕获输出而不打开终端

@@ -181,12 +181,12 @@ Claude Desktop 不会从您的计算机复制以下 skill、hook、设置、MCP 
 
 要让任务通宵运行，请保持 Claude Code 在远程机器上的登录状态，因为该登录过期时任务会停止。您计算机上的 Claude Desktop 会为您登录 Claude Code，除非您的组织在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上运行 Desktop：在这种情况下，请参阅[第三方 SSH 指南](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions)。
 
-Desktop 可以为 Claude Code 提供最长持续 30 天的登录，这样即使计算机处于睡眠或关机状态，任务也能继续运行。并非所有套餐和组织都能获得此登录。如果您的套餐或组织可以获得，它会在您已保存 SSH 连接的情况下下次登录 Desktop 时生效。要更早获得它，请退出 Desktop 并重新登录。
+Desktop 可以为 Claude Code 提供最长持续 30 天的登录，这样即使计算机处于睡眠或关机状态，任务也能继续运行。并非所有套餐和组织都能获得此登录。如果您的套餐或组织可以获得，它会在您已保存 SSH 连接的情况下下次登录 Desktop 时生效。要更早获得它，请在 Desktop 中退出登录，然后重新登录。
 
 Desktop 不会显示您是否拥有更长时间的登录，因此在离开之前，还请执行以下操作之一：
 
 * **任务需要六小时或更短时间**：在合上笔记本电脑或退出 Desktop 之前，发送最后一条消息，并等待 Claude 开始响应。如果登录剩余时间不足六小时，Desktop 可以在您发送该消息时续期。续期后，任务至少有六小时。如果没有续期，剩余时间不定，可能只有几分钟。
-* **任务需要超过六小时**：保持 Desktop 连接，因为只有在 Desktop 正在运行、已登录并连接到该机器时，它才能续期登录。让您的计算机保持唤醒和联网状态，并保持屏幕打开。对于远程机器和任何[跳板机](#use-your-ssh-configuration)，请使用无需提示即可完成的登录方式，以便 Desktop 在网络中断后能够自行重新连接。
+* **任务需要超过六小时**：保持 Desktop 连接，因为只有在 Desktop 正在运行、已登录并连接到该机器时，它才能续期登录。让您的计算机保持唤醒和联网状态，并保持笔记本上盖打开。对于远程机器和任何[跳板机](#use-your-ssh-configuration)，请使用无需提示即可完成的登录方式，以便 Desktop 在网络中断后能够自行重新连接。
 
 Desktop 不会显示登录的剩余时间，因此对于不能中断的任务，请启动[云端会话](https://code.claude.com/docs/zh-CN/desktop.md#run-long-running-tasks-in-the-cloud)。
 

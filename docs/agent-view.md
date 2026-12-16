@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 使用 agent view 管理多个代理
+# 使用 Agent 视图管理多个 Agent
 
 > 从一个屏幕调度和管理多个 Claude Code 会话。Agent view 显示每个会话正在做什么以及哪些会话需要你的输入。
 
@@ -22,7 +22,7 @@ Agent view 通过 `claude agents` 打开，是所有后台会话的一个屏幕�
 
 当你想在任何代理的会话中更直接地工作时，附加到该行以进入完整对话。
 
-要比较 agent view 与 subagents、agent teams 和 worktrees，请参阅 [并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)。Agent view 在你的机器上运行会话，你调度每一个；要让 Claude 从一个对话中在云端启动和跟踪并行会话，请参阅 [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md)。
+要比较 agent view 与 subagents、agent teams 和 worktrees，请参阅[并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md)。Agent view 在你的机器上运行会话，你调度每一个；要让 Claude 从一个对话中在云端启动和跟踪并行会话，请参阅 [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md)。
 
 > [!NOTE]
 >
@@ -257,7 +257,7 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 在空提示符上按 `←` 或运行 `/exit` 即可分离并返回 agent view，无论您是从 agent view 打开会话，还是从 shell 用 `claude attach <id>` 打开的。
 
-[`/btw` overlay](https://code.claude.com/docs/zh-CN/interactive-mode#side-questions-with-%2Fbtw) 打开时，`←` 也可以分离。需要 Claude Code v2.1.257 或更高版本。仍在回答中的旁支问题会在您离开期间继续运行。下次附加时，overlay 会重新打开并显示该问题或其答案。
+[`/btw` 覆盖层](https://code.claude.com/docs/zh-CN/interactive-mode#side-questions-with-%2Fbtw)打开时，`←` 也可以分离。需要 Claude Code v2.1.257 或更高版本。仍在回答中的旁支问题会在您离开期间继续运行。下次附加时，覆盖层会重新打开并显示该问题或其答案。
 
 `Ctrl+Z` 也会分离，但会返回到您开始的地方：如果您从 agent view 附加则返回 agent view，如果您运行的是 `claude attach` 则返回 shell。当对话框获得焦点且不响应 `←` 时，请使用 `Ctrl+Z`。
 
@@ -474,7 +474,7 @@ fork 之后，两个对话彼此独立：副本所做的任何事情都不会自
 
 * **继承**：正在运行的后台 shell 命令、已转入后台的子代理，以及您使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 创建的定时任务会在后台会话中继续运行。子代理会与其启动的所有内容一起移动，因此只有当所有这些工作也都能移动时它才会被继承。远程服务器上的 MCP 任务 [也可以继承](https://code.claude.com/docs/zh-CN/mcp.md#exit-clear-or-resume-while-an-mcp-task-runs)。
 * **仅在 Claude 重新启动时继续**：正在运行的 [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)。如果您查看后台会话时该工作流尚未继续，请 [让 Claude 重新启动它](#dynamic-workflows-when-you-background)。
-* **停止**：无法移到后台会话的工作，例如正在运行的 [monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool)。当有任何此类工作正在运行时，Claude Code 会显示 `Background this session?` 对话框，以便您在它停止工作前确认。拥有 monitor 的已转入后台的子代理会随 monitor 一起停止。
+* **停止**：无法移到后台会话的工作，例如正在运行的[监视器](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool)。当有任何此类工作正在运行时，Claude Code 会显示 `Background this session?` 对话框，以便您在它停止工作前确认。拥有监视器的已转入后台的子代理会随监视器一起停止。
 
 原始启动时的配置标志会传递到后台会话，因此其 MCP 服务器、设置和备用模型保持有效：
 
@@ -841,7 +841,7 @@ Claude Code 将 agent view 中列出的每个会话都视为后台会话，无�
 * **自动更新后**：监督进程重新启动自身到新版本，并在后台将空闲会话移到新版本。
 * **监督进程本身停止**，例如因为其进程被 Claude Code 外部结束：在 macOS 和 Linux 上，除非新的监督进程在约一分钟内连接，否则您的会话会停止。要启动新的监督进程，请在 shell 中运行 `claude agents`。超过这一分钟后，请参阅[在监督进程停止后保持会话运行](#keep-sessions-running-after-the-supervisor-stops)。
 
-当会话的进程停止或重新启动时，Claude 在其中启动的后台 shell 命令和后台子代理会转移到其下一个进程。动态工作流[仅在 Claude 重新启动它时才会继续](#dynamic-workflows-when-you-background)。运行中的监视器和子代理启动的 shell 命令会随进程停止。
+当会话的进程停止或重新启动时，Claude 在其中启动的后台 shell 命令和后台子代理会转移到其下一个进程。动态工作流[仅在 Claude 重新启动它时才会继续](#dynamic-workflows-when-you-background)。运行中的监视器，以及子代理启动的 shell 命令会随进程停止。
 
 要停止已转移的命令和子代理，请[删除该会话](#what-deleting-a-session-removes)。要让会话的进程停止其启动的命令而不是转移它们，请将 [`CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。
 
@@ -921,7 +921,7 @@ Claude 会看到此通知并自行回复。如果阅读 Claude 的回复后您�
 
   要恢复该会话保存的对话，请在该行上按 `Enter`，然后在页脚提示 `resume this session` 时再次按 `Enter`。您也可以回复该会话或运行 `claude attach <id>`。
 
-当[会话记录清理](https://code.claude.com/docs/zh-CN/settings-reference.md#cleanupperioddays)删除了已停止会话的保存对话时，Claude Code 拒绝打开该行：消息说没有可恢复的内容。`claude rm <id>` 会删除该行（除非 [Claude Code 拒绝删除](#what-deleting-a-session-removes)），`claude respawn <id>` 再次运行其原始提示词。请参阅[此会话的保存对话不再在磁盘上](https://code.claude.com/docs/zh-CN/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)。
+当[会话记录清理](https://code.claude.com/docs/zh-CN/settings-reference.md#cleanupperioddays)删除了已停止会话的保存对话时，Claude Code 拒绝打开该行：消息说没有可恢复的内容。`claude rm <id>` 会删除该行（除非 [Claude Code 拒绝删除](#what-deleting-a-session-removes)），`claude respawn <id>` 再次运行其原始提示词。请参阅 [This session's saved conversation is no longer on disk](https://code.claude.com/docs/zh-CN/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)。
 
 ### 打开会话说对话已经打开
 
@@ -1032,7 +1032,7 @@ Agent view 处于研究预览阶段，存在以下限制：
 
 有关以并行方式运行 Claude 的其他方法，以及在运行的会话之间传递发现的方法，请参阅：
 
-* [并行运行代理](https://code.claude.com/docs/zh-CN/agents.md)：比较 agent view 与 subagents、agent teams 和 worktrees
+* [并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md)：比较 agent view 与 subagents、agent teams 和 worktrees
 * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：让您的会话相互传递发现
 * [Agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md)：协调相互发送消息的多个会话
 * [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在托管的云环境中运行会话而不是本地

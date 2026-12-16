@@ -162,7 +162,7 @@ shell 命令也可以在沙箱外运行，例如：
 * 与 [Bash 拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)匹配的命令，或与 `Bash(git push *)` 等[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#how-permissions-interact-with-sandboxing)匹配的命令
 * 某些指明了受 [`Read` 或 `Edit` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#read-and-edit)约束的路径的命令，即使该路径位于 [`allowRead` 列表](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowread)中。需要 Claude Code v2.1.345 或更高版本
 * 针对已识别的[关键路径](https://code.claude.com/docs/zh-CN/permission-modes.md#which-paths-are-critical)的顶层 `rm` 或 `rmdir` 命令
-* Monitor 和 PowerShell 命令，因为 auto-allow 仅覆盖 Bash 工具
+* PowerShell 命令和某些 Monitor 命令
 * 处于[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)或[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下的命令
 * 先设置变量的命令，例如 `FOO=bar npm test`
 

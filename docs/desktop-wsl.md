@@ -28,7 +28,10 @@ agent:
 
 **1. 选择发行版**
 
-在 Code 选项卡中启动新会话，然后打开输入框下方（在[早期布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)中则位于输入框上方）的[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)。您安装的 WSL 2 发行版会出现在 **WSL** 部分中。选择一个。
+在 Code 选项卡中启动新会话，然后选择您已安装的某个 WSL 2 发行版。它们的位置取决于输入框在屏幕上的位置：
+
+* **位于窗口中间**：打开 **Runs on** 菜单（输入框下方的第二个控件），然后打开 **Other machines** 子菜单
+* **位于其他任何位置**：打开输入框下方（在[早期布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)中则位于输入框上方）的[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，然后在 **WSL** 下查找
 
 **2. 选择文件夹**
 
@@ -55,8 +58,8 @@ agent:
 
 您无法在设置中为 WSL 会话启用集成终端或连接器：
 
-* **Claude 账户**：这两项功能正在分别推出。请选择 **Help > Check for Updates…**，如果更新后某项功能仍然缺失，则无需进行任何操作。
-* **[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)**：在 Claude Desktop v7.37095.0 之前，WSL 会话中 **+** 菜单里的 **Connectors** 条目显示为灰色；从该版本起即可使用。如果[您的版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)低于该版本，请选择 **Help > Check for Updates…**；如果您看不到该菜单项，请让管理员更新 Desktop。更新后终端仍然不可用。
+* **Claude 账户**：这两项功能正在分别推出。请选择 **Help > Check for Updates…**。如果是通过 Microsoft Store 安装的，请在 Store 中更新。如果更新后某项功能仍然缺失，则无需进行任何操作。
+* **[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)**：在 Claude Desktop v7.37095.0 之前，WSL 会话中 **+** 菜单里的 **Connectors** 条目显示为灰色；从该版本起即可使用。如果[您的版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)低于该版本，请选择 **Help > Check for Updates…**；如果您看不到该菜单项，请让管理员更新 Desktop。如果是通过 Microsoft Store 安装的，请在 Store 中更新。
 
 ## 受管设备
 

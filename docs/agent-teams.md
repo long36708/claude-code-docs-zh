@@ -20,7 +20,7 @@ agent:
 
 Agent teams 让你协调多个 Claude Code 实例一起工作。一个会话充当团队负责人，协调工作、分配任务和综合结果。队友独立工作，每个都在自己的 context window 中，并直接相互通信。你也可以直接与任何队友互动，无需通过负责人。
 
-在设置团队之前，请检查是否有更轻量级的选项可以完成工作。[Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 在单个会话中工作，通过 [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)，Claude 可以在你自己运行的会话之间传递发现。
+在设置团队之前，请检查是否有更轻量级的选项可以完成工作。[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在单个会话中工作，通过 [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)，Claude 可以在你自己运行的会话之间传递发现。
 
 ## 何时使用 agent teams
 
@@ -31,11 +31,11 @@ Agent teams 最适合用于并行探索能增加真实价值的任务。有关�
 * **使用竞争假设进行调试**：队友并行测试不同的理论，更快地收敛到答案
 * **跨层协调**：跨越前端、后端和测试的更改，每个由不同的队友负责
 
-Agent teams 增加了协调开销，使用的令牌数量明显多于单个会话。当队友可以独立运作时，它们效果最好。对于顺序任务、同一文件编辑或有许多依赖关系的工作，单个会话或 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 更有效。
+Agent teams 增加了协调开销，使用的令牌数量明显多于单个会话。当队友可以独立运作时，它们效果最好。对于顺序任务、同一文件编辑或有许多依赖关系的工作，单个会话或[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)更有效。
 
 ### 与 subagents 比较
 
-Agent teams 和 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 都让你并行化工作，但它们的运作方式不同。对于不带团队的独立会话，这些会话相互传递消息，请参阅 [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。
+Agent teams 和[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)都让你并行化工作，但它们的运作方式不同。对于不带团队的独立会话，这些会话相互传递消息，请参阅 [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。
 
 ![比较 subagent 和 agent team 架构的图表。Subagents 由主代理生成、执行工作并报告结果。Agent teams 通过共享任务列表进行协调，队友彼此直接通信。](https://mintcdn.com/claude-code/nsvRFSDNfpSU5nT7/images/subagents-vs-agent-teams-light.png?fit=max\&auto=format\&n=nsvRFSDNfpSU5nT7\&q=85\&s=2f8db9b4f3705dd3ab931fbe2d96e42a)
 
@@ -81,7 +81,7 @@ one on UX, one on technical architecture, one playing devil's advocate.
 
 从那里，Claude 会在 [具有 Task 工具的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 中填充一个 [共享任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)，为每个角度生成队友，让他们探索问题，并在完成时综合发现。
 
-Claude 有时可能会使用 [subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 而不是创建一个 team。Subagents 在 agent 面板中与队友显示在同一位置，因此仅凭面板无法确认是否形成了 team。如果 Claude 生成了 subagents，请再次询问并明确请求一个 agent team。
+Claude 有时可能会使用[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)而不是创建一个 team。Subagents 在 agent 面板中与队友显示在同一位置，因此仅凭面板无法确认是否形成了 team。如果 Claude 生成了 subagents，请再次询问并明确请求一个 agent team。
 
 负责人的终端在提示输入下方的 agent 面板中列出队友。从该面板中：
 
@@ -104,7 +104,7 @@ Claude 有时可能会使用 [subagents](https://code.claude.com/docs/zh-CN/sub-
 Agent team 支持两种显示模式：
 
 * **进程内**：所有队友都在您的主终端内运行。在 Agent 面板中使用上下方向键选择一个队友，然后按 Enter 查看它，并直接输入内容向其发送消息。适用于任何终端。
-* **分屏窗格**：每个队友拥有自己的窗格。您可以同时看到所有人的输出，并点击进入某个窗格直接与之交互。需要 tmux 或 iTerm2。
+* **分屏窗格**：每个队友拥有自己的窗格。您可以同时看到所有人的输出，并切换到某个窗格直接与之交互。需要 tmux 或 iTerm2。在 Windows 上，请在 [WSL](https://code.claude.com/docs/zh-CN/setup.md#install-in-wsl) 中运行 Claude Code 和 tmux。
 
 > [!NOTE]
 >
@@ -141,7 +141,7 @@ Agent team 支持两种显示模式：
 
 如果 iTerm2 中出现 `it2` 的设置提示，请选择 **Install it2 now**，以便在您的 iTerm2 窗口中打开窗格。
 
-如果您在 tmux 和 iTerm2 之外运行 Claude Code，或者窗格没有在您的 iTerm2 窗口中打开，请再次更改 `teammateMode`：
+如果您在 macOS、Linux 或 WSL 上于 tmux 和 iTerm2 之外运行 Claude Code，或者窗格没有在您的 iTerm2 窗口中打开，请再次更改 `teammateMode` 设置，然后重启：
 
 * **在 tmux 和 iTerm2 之外**：在已安装 tmux 的情况下，将 `teammateMode` 设置为 `"tmux"`。窗格会在单独的 tmux 会话中打开。要查看它们，请从 Claude Code 提示符处的 `View teammates` 行复制命令，并在第二个终端中运行该命令。
 * **窗格未在您的 iTerm2 窗口中打开**：将 `teammateMode` 设置为 `"iterm2"` 以使用 iTerm2 自身的窗格。这样，只有当您在已设置 `it2` 的 iTerm2 中运行 Claude Code 时，队友才会启动。
@@ -252,7 +252,7 @@ Ask the researcher teammate to shut down
 
 ### Claude 如何启动 agent teams
 
-要启动一个团队，请向 Claude 请求队友。在启用 agent teams 的情况下，当 Claude 使用 [`name`](https://code.claude.com/docs/zh-CN/sub-agents#subagent-names) 调用 [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md)时，它会启动一个队友，除非该调用是一个 [fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 或在调用本身上传递了 `isolation`。Claude Code 不会要求您确认启动。
+要启动一个团队，请向 Claude 请求队友。在启用 agent teams 的情况下，当 Claude 使用 [`name`](https://code.claude.com/docs/zh-CN/sub-agents#subagent-names) 调用 [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md)时，它会启动一个队友，除非该调用是一个[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)或在调用本身上传递了 `isolation`。Claude Code 不会要求您确认启动。
 
 Claude 也会自行为普通子代理命名，以便稍后向它们发送消息。这些调用遵循相同的规则，因此即使您没有请求，团队也可能形成。如果您想要子代理，请[关闭 agent teams](#claude-spawns-teammates-instead-of-subagents)。
 
@@ -360,7 +360,7 @@ Claude Code 读取您指定的子代理定义，并将其以下部分应用于�
 
 Agent teams 使用的 token 明显多于单个会话。每个队友都有自己的上下文窗口，token 使用量随活跃队友的数量而增加。对于研究、审查和新功能工作，额外的 token 通常是值得的。对于日常任务，单个会话更具成本效益。有关使用指导，请参阅 [agent team token 成本](https://code.claude.com/docs/zh-CN/costs.md#agent-team-token-costs)。
 
-进程内队友的请求不属于主对话的 [cache TTL bucket](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets)，因此其缓存默认保留五分钟，在 Claude 订阅上也是如此。要将其保留一小时，请将 [`subagentPromptCacheTtl`](https://code.claude.com/docs/zh-CN/settings-reference#subagentpromptcachettl) 设置为 `1h`。API 对 1 小时缓存写入按更高的费率计费。
+进程内队友的请求不属于主对话的[缓存 TTL 桶](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets)，因此其缓存默认保留五分钟，在 Claude 订阅上也是如此。要将其保留一小时，请将 [`subagentPromptCacheTtl`](https://code.claude.com/docs/zh-CN/settings-reference#subagentpromptcachettl) 设置为 `1h`。API 对 1 小时缓存写入按更高的费率计费。
 
 ## 用例示例
 
@@ -459,7 +459,7 @@ Wait for your teammates to complete their tasks before proceeding
 * 在 in-process 模式中，队友出现在提示输入下方的代理面板中。使用上下箭头键选择一个，然后按 Enter 键查看它。
 * 闲置后消失的队友行已被隐藏，而不是停止。闲置行在整个面板闲置 30 秒后隐藏，并在队友的下一轮出现时重新出现。当超过三个队友闲置时，他们的多余行会折叠成一个 `N idle agents` 行，按 Enter 键可展开。按名称向队友发送消息以将隐藏的行恢复。
 * 检查你给 Claude 的任务是否足够复杂以保证需要团队。Claude 根据任务决定是否生成队友。
-* 如果你明确要求分割窗格，请确保 tmux 已安装并在你的 PATH 中可用：
+* 如果您明确要求分割窗格，请确保在 macOS、Linux 或 WSL 上 tmux 已安装并在您的 PATH 中可用：
   ```bash theme={null}
   which tmux
   ```
@@ -558,6 +558,6 @@ Agent teams 是实验性的。需要注意的当前限制：
 
 探索用于并行工作和委派的相关方法：
 
-* **轻量级委派**：[subagents](https://code.claude.com/docs/zh-CN/sub-agents.md) 在你的会话中生成辅助代理以进行研究或验证，更适合不需要代理间协调的任务
-* **在你自己的会话之间进行消息传递**：[cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md) 让 Claude 在你自己运行的会话之间传递发现
+* **轻量级委派**：[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在你的会话中生成辅助代理以进行研究或验证，更适合不需要代理间协调的任务
+* **在你自己的会话之间进行消息传递**：[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)让 Claude 在你自己运行的会话之间传递发现
 * **手动并行会话**：[Git worktrees](https://code.claude.com/docs/zh-CN/worktrees.md) 让你自己运行多个 Claude Code 会话，无需自动化团队协调

@@ -30,8 +30,8 @@ agent:
 * **使主机的 GitHub 凭据远离会话**：Claude 可以使用会话能够读取的任何 GitHub 凭据，并拥有该凭据授予的全部访问权限。请确保运行器主机自身的宽范围 GitHub 凭据不出现在会话可以读取的任何位置。此类凭据可以是个人访问令牌、`gh auth login` 为您的帐户保存的令牌，或运行器环境中的 `GH_TOKEN`。
   * **使用 [Anthropic 托管的 git](#use-the-anthropic-git-proxy) 时**：有了此类凭据，Claude 会直接访问 GitHub，而不是通过 Anthropic 托管的 git。
   * **不使用 Anthropic 托管的 git 时**：如果您按照[在镜像中附带 git 配置](#ship-git-config-in-your-image)所述严格限定克隆凭据的范围，则该凭据可以保留在镜像中。
-* **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，这类运行器在与启动它们的编排器不同的主机上启动，因此密钥保留在编排器主机上。在固定机群上，将环境密钥文件视为可由每个会话读取，并在任何可疑会话泄露后轮换密钥。
-  * **发生可疑泄露后，首先撤销可疑会话**：在停止其运行器或撤销密钥之前，在 **Activity** 选项卡上该会话的菜单中选择 **Revoke token**。此后任何运行器都无法恢复该会话。
+* **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，并让这些运行器在与启动它们的编排器不同的主机上启动，这样密钥才会保留在编排器主机上。在固定机群上，将环境密钥文件视为可由每个会话读取，并在怀疑任何会话遭入侵后轮换密钥。
+  * **怀疑遭入侵后，首先撤销可疑会话**：在停止其运行器或撤销密钥之前，在 **Activity** 选项卡上该会话的菜单中选择 **Revoke token**。此后任何运行器都无法恢复该会话。
   * **然后替换密钥**：请[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在环境的 **Configuration** 选项卡中创建新密钥并撤销旧密钥，然后推出新密钥。Anthropic 会拒绝所有使用旧密钥的编排器和运行器，包括来自其[工作单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的按需运行器。您的运行器将退出，从而中断其会话。
 * **默认拒绝网络出站流量**：在每个环境上限制运行器和会话容器的出站流量在您自己的网络边界；[默认拒绝出站流量](#default-deny-egress)涵盖允许什么以及原因。
 * **最小权限主机 IAM**：附加到运行器主机的计算身份（例如实例配置文件或节点服务帐户）应仅授予运行器本身需要的内容。会话应通过您的包装脚本而不是继承主机的身份获取自己的凭证。
@@ -46,7 +46,7 @@ agent:
 * **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果所有者[将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭证。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以从 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
 * **强制执行 repo-settings 保护**：使用 [`--confine-repo-settings`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 选择保护模式。默认的 `warn` 记录违规并仍然生成会话，`enforce` 拒绝会话，`off` 禁用扫描。运行器扫描每个存储库的提交设置以查找：
 
-  * 在该会话自己的工作区之外解析的授予：`additionalDirectories` 条目、`permissions.allow` 中的 `Edit`、`Write` 或 `NotebookEdit` 规则，或 `sandbox.filesystem.allowWrite` 或 `allowRead` 条目
+  * 解析后指向该会话自己的工作区之外的授予：`additionalDirectories` 条目、`permissions.allow` 中的 `Edit`、`Write` 或 `NotebookEdit` 规则，或 `sandbox.filesystem.allowWrite` 或 `allowRead` 条目
   * 非空的 `env` 块
   * 操作员态势覆盖，例如 `sandbox.enabled: false`
 
@@ -762,7 +762,7 @@ secrets:
 
 在将 runner 更新到 Claude Code v2.1.345 或更高版本之前，请先在[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中更新一个 runner，并检查会话能否提交、推送和恢复。在更新其余 runner 之前，请进行与您的设置相符的更改：
 
-* **公司根证书**：v2.1.347 会更严格地检查这些证书。如果您的测试 runner 无法注册，请重新签发证书并替换旧副本。
+* **公司根证书**：v2.1.347 会更严格地检查这些证书。如果您的测试 runner 无法注册，请让签发方重新签发证书，再用新证书替换旧副本。
 * **未保存的工作**：在您的 `post-session` hook 中针对[每种退出原因](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#post-session)保存这些工作。如果您使用 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)，请为每个会话提供一个新磁盘。
 * **Amazon Bedrock 或 Google Cloud 设置**：从 runner 镜像的托管设置文件中删除这些设置，除非您希望会话向您的云账户计费。
 * **阻止工具调用的 hook**：如果您使用 [`--trust-workspace false`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)（它会忽略仓库中的 hook），请将这些 hook 添加到[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)中。请使用 runner 镜像的文件，如果您有服务器托管设置，也请使用服务器托管设置。
@@ -778,8 +778,8 @@ secrets:
 
 * **在固定版本之前**：针对您的会话使用的每个模型，检查[模型需要的 Claude Code 版本](https://code.claude.com/docs/zh-CN/model-config.md#available-models)。如果某个模型需要比您的会话所运行版本更新的版本，服务器会以 [Claude Code does not support this model](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model) 拒绝对该模型的请求。
 * **将机群保持在一个版本上**：使用固定版本构建镜像，或在裸主机上[安装特定版本](https://code.claude.com/docs/zh-CN/setup.md#install-a-specific-version)并[禁用自动更新](https://code.claude.com/docs/zh-CN/setup.md#disable-auto-updates)
-* **升级固定机群**：阅读您当前版本与要安装版本之间的 [changelog](https://code.claude.com/docs/en/changelog.md) 条目，然后安装较新版本或重建镜像，并重启运行器
-* **升级按需运行器**：阅读您当前版本与要安装版本之间的 [changelog](https://code.claude.com/docs/en/changelog.md) 条目，然后更改您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 启动的镜像。每个新运行器都会获得新版本。已经在运行的运行器（包括由 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 启动的备用运行器）会保持其版本，直到退出。不要重启它，因为它的工作指令是一次性的。
+* **升级固定机群**：阅读您当前版本与要安装版本之间的[更新日志](https://code.claude.com/docs/en/changelog.md)条目，然后安装较新版本或重建镜像，并重启运行器
+* **升级按需运行器**：阅读您当前版本与要安装版本之间的[更新日志](https://code.claude.com/docs/en/changelog.md)条目，然后更改您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 启动的镜像。每个新运行器都会获得新版本。已经在运行的运行器（包括由 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 启动的备用运行器）会保持其版本，直到退出。不要重启它，因为它的工作指令是一次性的。
 * **如果会话启动的是其他二进制文件**：如果您使用 [`--exec-path`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 或 [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command) 来启动运行器自身以外的 Claude Code 二进制文件，会话将运行该二进制文件的版本。更新运行器时，请同时更新该二进制文件。
 * **插件**：插件市场也不自动更新；在运行器的环境中设置 `FORCE_AUTOUPDATE_PLUGINS=1` 以让插件自动更新，同时二进制保持固定
 
@@ -1083,7 +1083,7 @@ claude self-hosted-runner doctor
   ```
 
   当最后一次运行是启动失败时，`[runner:fatal]` 或 `error:` 行在输出的最后几行中。要读取另一个 pod 的最后一次运行，请在 `deploy/claude-runner` 的位置命名该 pod。
-* **Docker 和 Docker Compose**：此页面上的 [Compose recipe](#docker-compose) 不需要更改。使用 `restart: always`，Docker 在保持退出的容器的每次重新启动之前等待更长时间，直到一个上限。在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：
+* **Docker 和 Docker Compose**：此页面上的 [Compose 配方](#docker-compose)不需要更改。使用 `restart: always`，Docker 在保持退出的容器的每次重新启动之前等待更长时间，直到一个上限。在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：
 
   ```bash theme={null}
   docker inspect --format '{{.RestartCount}}' <container>

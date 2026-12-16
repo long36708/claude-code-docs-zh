@@ -82,6 +82,7 @@ agent:
 | `host is on the deny list` | 从 [`sandbox.network.deniedDomains` 列表](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-denieddomains)中移除该主机，或移除该主机的 `WebFetch(domain:...)` 拒绝规则 |
 | `not in this command's allowed_domains` | 在 auto 权限模式下，请 Claude [重新运行该命令，并将该主机加入命令的 `allowed_domains` 参数](https://code.claude.com/docs/zh-CN/sandbox-reference#per-command-allowed-domains-in-auto-mode) |
 | `only managed settings can add it` | 需要由管理员将该主机添加到托管设置中 |
+| `For AWS STS and IAM the sandbox signs only GetCallerIdentity, because other calls can return credentials it cannot mask` | 若要允许[其他 STS 和 IAM 调用](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-credentials-awspairs)，请将消息中指明的 STS 或 IAM 主机添加到该访问密钥 ID 的 [`sandbox.credentials.envVars` 条目](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials-envvars)的 `injectHosts` 列表中。该列表会替换默认值（即所有已允许的主机），因此请同时包含该访问密钥所需的其他主机，例如 `*.amazonaws.com`。如果托管设置对该访问密钥 ID 进行了屏蔽，则需要由管理员添加该主机 |
 
 ### 沙箱化的 Git 命令通过 SSH 失败
 

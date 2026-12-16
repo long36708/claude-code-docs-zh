@@ -114,7 +114,7 @@ Greet the user warmly and ask how you can help them today.
 claude plugin validate ./my-first-plugin
 ```
 
-该命令打印它检查的清单路径和 `✔ Validation passed`。如果它打印 `✘ Validation failed`，则上面该结果行的每一行都命名要修复的字段。在[`claude plugin validate` 报告错误](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#claude-plugin-validate-reports-errors)下查找每条消息。
+该命令打印它检查的清单路径和 `✔ Validation passed`。如果它打印的是 `✘ Validation failed`，请修复其列出的错误，然后再次运行。有关部分消息的修复方法，请参阅[`claude plugin validate` 报告错误](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#claude-plugin-validate-reports-errors)。
 
 **5. 使用插件运行 Claude Code**
 

@@ -152,7 +152,7 @@ Keep every reply short. Skip preambles and summaries.
 }
 ```
 
-`workflows/` 文件夹包含 [workflow](https://code.claude.com/docs/zh-CN/workflows.md) `.js` 文件：一个 `meta` 块，然后是协调多个子代理的脚本正文。这个作为 `/my-plugin:audit-routes` 运行：
+`workflows/` 文件夹包含[工作流](https://code.claude.com/docs/zh-CN/workflows.md) `.js` 文件：一个 `meta` 块，然后是协调多个子代理的脚本正文。这个作为 `/my-plugin:audit-routes` 运行：
 
 ```javascript theme={null}
 export const meta = {
@@ -291,7 +291,7 @@ Review the changed files. Report style problems first, then missing tests.
 
 ### Agents
 
-一个 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) 是一个单独的助手，有自己的说明和上下文窗口，Claude 可以将任务委托给它。`agents/` 下的每个 Markdown 文件定义一个：
+一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)是一个单独的助手，有自己的说明和上下文窗口，Claude 可以将任务委托给它。`agents/` 下的每个 Markdown 文件定义一个：
 
 ```markdown agents/security-reviewer.md theme={null}
 ---
@@ -321,9 +321,9 @@ You are a security reviewer. Read the changed files and report injection, authen
 * **支持的字段**：`name`、`description`、`model`、`effort`、`maxTurns`、`autoCompactWindow`、`tools`、`disallowedTools`、`skills`、`memory`、`background`、`omitClaudeMd`、`isolation`、`color` 和 `experimental` 的 `cacheTtl` 键。唯一有效的 `isolation` 值是 `"worktree"`。参见 [支持的 frontmatter 字段](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields) 了解每个字段的作用
 * **忽略的字段**：`permissionMode`、`hooks`、`mcpServers` 和 `initialPrompt`。代理文件不能自己添加 hooks 或 MCP 服务器，所以改为添加为插件 [hooks](#hooks) 和 [MCP 服务器](#mcp-servers)
 * **长度超过 256 个字符的 `name`**：Claude Code 会忽略它，并以文件名命名该 Agent，与该字段缺失时的处理方式相同
-* **不解析的 Frontmatter**：代理仍然加载，每个字段都被忽略。它以文件名命名，其描述读作 `Agent from my-plugin plugin`。在你的 shell 中运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-validate) 来找到这些文件
+* **无法解析的 Frontmatter**：Agent 仍然可以加载，每个字段都被忽略。它以文件名命名，其描述读作 `Agent from my-plugin plugin`。在您的 shell 中运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-validate) 来找到这些文件
 
-对于每个字段的作用和优先级规则，参见 [Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)。
+对于每个字段的作用和优先级规则，参见[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)。
 
 ### Hooks
 
@@ -514,7 +514,7 @@ claude.ai 和 Cowork 不安装具有顶级 `bin/` 目录的插件，包括你 [�
 
 ### 频道
 
-一个 [channel](https://code.claude.com/docs/zh-CN/channels.md) 让外部系统（如聊天应用）将消息发送到会话中。在插件中，channel 是 MCP 服务器之一加上一个 `channels` 条目，该条目绑定到它并可以提示其自己的配置。此清单将 channel 绑定到 `telegram` 服务器并要求机器人令牌：
+一个 [频道](https://code.claude.com/docs/zh-CN/channels.md)让外部系统（如聊天应用）将消息发送到会话中。在插件中，频道是 MCP 服务器之一加上一个 `channels` 条目，该条目绑定到它并可以提示其自己的配置。此清单将频道绑定到 `telegram` 服务器并要求机器人令牌：
 
 ```json .claude-plugin/plugin.json theme={null}
 {
@@ -546,7 +546,7 @@ claude.ai 和 Cowork 不安装具有顶级 `bin/` 目录的插件，包括你 [�
 
 对于服务器必须实现的内容以及用户如何启用 channel 插件，参见 channels 参考中的 [打包为插件](https://code.claude.com/docs/zh-CN/channels-reference.md#package-as-a-plugin)。对于字段表，参见 [`channels`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#channels)。
 
-### Monitors
+### 监视器
 
 monitor 是在整个会话中在后台运行的 shell 命令。它打印的内容作为通知到达 Claude，所以 Claude 可以对日志或状态更改做出反应，而无需被要求观看它。在 `monitors/monitors.json` 中保存条目：
 
@@ -625,7 +625,7 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 * **`${CLAUDE_PLUGIN_ROOT}`**：插件的安装目录。每个版本都有自己的[缓存目录](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-plugins-on-disk)，所以当插件更新时路径改变。不要在那里写状态
 * **`${CLAUDE_PLUGIN_DATA}`**：一个在更新中存活的目录，用于 `node_modules`、虚拟环境和缓存。它解析为 `~/.claude/plugins/data/<id>/` 并在首次引用时创建
-* **`${CLAUDE_PROJECT_DIR}`**：项目根目录，hooks 接收的相同值
+* **`${CLAUDE_PROJECT_DIR}`**：通常是会话启动时所在的目录
 
 在数据目录路径中，`<id>` 是插件标识符，每个字符除了字母、数字、`_` 和 `-` 被替换为 `-`，所以 `my-plugin@my-marketplace` 变成 `my-plugin-my-marketplace`。
 

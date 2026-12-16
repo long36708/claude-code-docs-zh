@@ -48,7 +48,7 @@ Claude Code 插件是一个目录，包含 skills、agents、hooks、MCP 服务�
 
 ### 决定您是否需要插件
 
-Skills、子代理、hooks 和 MCP 服务器都可以独立工作，无需插件。例如，您在 `~/.claude/skills/` 中保存的 skill 在您计算机上的每个项目中都可用。要单独设置其中一个，请参阅 [Skills](https://code.claude.com/docs/zh-CN/skills.md)、[Subagents](https://code.claude.com/docs/zh-CN/sub-agents.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md) 或 [MCP](https://code.claude.com/docs/zh-CN/mcp.md)。
+Skills、子代理、hooks 和 MCP 服务器都可以独立工作，无需插件。例如，您在 `~/.claude/skills/` 中保存的 skill 在您计算机上的每个项目中都可用。要单独设置其中一个，请参阅 [Skills](https://code.claude.com/docs/zh-CN/skills.md)、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md) 或 [MCP](https://code.claude.com/docs/zh-CN/mcp.md)。
 
 当您想将多个 skill、子代理、hook 或 MCP 服务器打包为一个单元时，请使用插件。安装一个以获得他人构建的设置，只需一个命令，并可从其市场获得更新。创建一个以分享您自己的设置、在许多项目中安装它，或发布版本化的发布版本。
 
@@ -106,7 +106,7 @@ Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官
 
 ## 了解安装作用域
 
-当您安装插件时，您选择一个作用域，作用域决定为谁启用该插件：
+插件的安装作用域决定为谁启用该插件：
 
 * **用户作用域**：在此计算机上的每个项目中为您启用
 * **项目作用域**：通过提交的 `.claude/settings.json` 为在此存储库中工作的每个人启用。每个协作者仍然[在自己的计算机上安装它](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)

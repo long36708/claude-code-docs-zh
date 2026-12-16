@@ -81,7 +81,7 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 
 按命令沙箱不涵盖会话中运行的所有内容：
 
-* 其他[内置工具](https://code.claude.com/docs/zh-CN/tools-reference.md)（如 Read、Edit 和 WebFetch）在 Claude Code 进程内运行，不会生成任意代码。它们改由针对路径或域的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)控制。
+* 其他[内置工具](https://code.claude.com/docs/zh-CN/tools-reference.md)（如 Read、Edit 和 WebFetch）在 Claude Code 进程内运行，不会启动任意代码。它们改由针对路径或域的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)控制。
 * [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 服务器、[命令 hook](https://code.claude.com/docs/zh-CN/hooks.md#command-hook-fields) 和[插件监视器](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors)是在主机上无约束运行的单独进程。有关以这种方式运行的其他进程，请参阅[哪些内容在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)。
 
 要将内置工具、MCP 服务器和 hooks 都放在一个操作系统边界后面，请在[沙箱运行时](#sandbox-runtime)、[开发容器](#dev-containers)或[自定义容器](#custom-container)内运行整个 Claude Code 进程。

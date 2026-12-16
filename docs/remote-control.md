@@ -281,9 +281,9 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 > [!NOTE]
 >
-> 受信任的设备在 Pro、Max、Ultra、Team 和 Enterprise 计划中可用，默认处于关闭状态。在 Team 和 Enterprise 计划中，所有者为组织启用它。在 Pro、Max 和 Ultra 计划中，您可以在设置中的 Cowork 或 Account 页面上自行启用**需要受信任的设备**。
+> 受信任的设备在 Pro、Max、Ultra、Team 和 Enterprise 套餐中可用，默认处于关闭状态。在 Team 和 Enterprise 套餐中，所有者为组织启用它。在 Pro、Max 和 Ultra 套餐中，您可以在设置中的 Cowork 或 Account 页面上自行启用 **Require trusted devices**。
 
-受信任的设备要求您在从 claude.ai、Claude 移动应用或 Claude Desktop 查看或控制 Remote Control 会话之前拥有经过验证的设备。该要求适用于您组织的每个成员，或在 Pro、Max 或 Ultra 计划上仅适用于您自己。
+受信任的设备要求您在从 claude.ai、Claude 移动应用或 Claude Desktop 查看或控制 Remote Control 会话之前拥有经过验证的设备。该要求适用于您组织的每个成员，或在 Pro、Max 或 Ultra 套餐上仅适用于您自己。
 
 当设置打开时，与 Remote Control 会话交互需要以下两项：
 
@@ -302,7 +302,7 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 转到 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。
 
-**2. 打开需要受信任的设备**
+**2. 打开 Require trusted devices**
 
 该设置适用于组织的每个成员以及在您启用它后启动的 Remote Control 会话。在切换打开之前已经运行的会话不会被追溯保护。不提供按团队或按项目的范围。
 
@@ -325,7 +325,7 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 某些浏览器（例如 Chrome）可以使用设备绑定会话凭据（Device Bound Session Credentials，DBSC）将登录与存储在计算机上的密钥绑定。如果 claude.ai 接受该密钥用于受信任的设备，那么只要浏览器持续证明其持有该密钥，成员就可能不会被提示登录或注册：
 
 * **最近的登录**：成员可以在超过 18 小时后继续工作，而无需确认存在。该密钥无法表明是谁在使用这台计算机。
-* **注册**：浏览器可以针对该登录在后台完成注册。以这种方式注册的浏览器可能不会出现在成员的[**受信任的设备**列表](#manage-enrolled-devices)中，也可能不会触发注册电子邮件。
+* **注册**：浏览器可以针对该登录在后台完成注册。以这种方式注册的浏览器可能不会出现在成员的[**Trusted devices** 列表](#manage-enrolled-devices)中，也可能不会触发注册电子邮件。
 
 要终止在后台注册的浏览器的访问权限，成员需要在[账户设置](https://claude.ai/settings/account)的 **Where you're logged in** 列表中将其注销。
 
@@ -333,11 +333,11 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 成员可以从账户设置中查看和撤销自己的设备。
 
-打开 [claude.ai/settings/account](https://claude.ai/settings/account#trusted-devices) 并找到**受信任的设备**部分，查看已注册设备及其名称、平台和注册日期。删除设备会立即撤销其凭据，设备之后可以重新注册。凭据如果不续期也会自动过期，因此未使用的设备会自动从受信任列表中删除。
+打开 [claude.ai/settings/account](https://claude.ai/settings/account#trusted-devices) 并找到 **Trusted devices** 部分，查看已注册设备及其名称、平台和注册日期。删除设备会立即撤销其凭据，设备之后可以重新注册。凭据如果不续期也会自动过期，因此未使用的设备会自动从受信任列表中删除。
 
 #### 撤销丢失或被盗的设备
 
-对于丢失或被盗的设备，成员在[账户设置](https://claude.ai/settings/account)中选择 **Log out of all devices**。然后重新登录，如果该设备仍在**受信任的设备**部分中列出，则将其删除。
+对于丢失或被盗的设备，成员在[账户设置](https://claude.ai/settings/account)中选择 **Log out of all devices**。然后重新登录，如果该设备仍在 **Trusted devices** 部分中列出，则将其删除。
 
 如果成员无法登录，管理员可以在管理员控制台中使用 **Sign out everywhere** 为该成员撤销每个会话和已注册设备。之后成员重新注册他们仍然持有的设备。
 
@@ -472,7 +472,7 @@ claude mcp login "claude.ai Slack" --no-browser
 
 ### "Remote Control isn't enabled for this account"
 
-Claude Code 检查了您登录的账户的 Remote Control 可用性，检查结果为关闭。通常原因是在计划更改后过期的缓存权利。运行 `claude auth logout` 然后 `claude auth login` 以刷新它们，如果您使用的是旧版本，请更新 Claude Code。
+Claude Code 检查了您登录的账户的 Remote Control 可用性，检查结果为关闭。通常原因是在套餐更改后过期的缓存权利。运行 `claude auth logout` 然后 `claude auth login` 以刷新它们，如果您使用的是旧版本，请更新 Claude Code。
 
 运行 `claude doctor` 以查看哪个单独的资格检查失败。
 
@@ -506,7 +506,7 @@ Claude Code 无法访问功能标志服务来检查是否为您的账户启用�
   * **打开方法**：请所有者按照[HIPAA 配置下的云端会话和 Remote Control](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) 操作，然后重新启动 Claude Code
 * **Remote Control 对组织中的其他人有效，但对您无效**：如果您的 Enterprise 组织使用[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，则原因可能在于您的角色。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。请让所有者检查您的角色是否同时包含这两项权限，并在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加缺少的权限。
 * **所有者在[管理设置](https://claude.ai/admin-settings/claude-code)中看到 [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) 横幅**：Remote Control 不适用于您的组织，且所有者无法将其打开。
-* **否则，所有者尚未为您的组织启用它**：Remote Control 在 Team 和 Enterprise 计划上默认关闭。所有者可以在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 通过打开 **Remote Control** 切换来启用它。此切换是服务器端组织设置。
+* **否则，所有者尚未为您的组织启用它**：Remote Control 在 Team 和 Enterprise 套餐上默认关闭。所有者可以在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 通过打开 **Remote Control** 切换来启用它。此切换是服务器端组织设置。
 
 在 v2.1.281 之前，当 Claude Code 未在此计算机上加载您的组织策略时，此消息也会出现，例如在离线启动后。更高版本将该状态报告为[`Couldn't verify your organization's policy for remote control`](#couldnt-verify-your-organizations-policy-for-remote-control)。
 
@@ -519,7 +519,7 @@ Claude Code 无法访问功能标志服务来检查是否为您的账户启用�
 
 要再次找到这些会话之一，请在 claude.ai/code 打开您的[已归档会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#find-an-archived-session)。
 
-Remote Control 不会自动重新连接。要在您的组织重新允许后再次启用它，请在会话中运行 `/remote-control`，或在 shell 中运行 `claude remote-control`。在此计算机上的 Claude Code 获取到已更改的策略之前，这两个命令都会失败并显示 [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy)。打开的会话大约每小时获取一次策略。
+Remote Control 不会自动重新连接。要在您的组织重新允许后再次启用它，请在会话中运行 `/remote-control`，或在 shell 中运行 `claude remote-control`。在此计算机上的 Claude Code 获取到已更改的策略之前，这两个命令都可能失败并显示 [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy)。打开的会话大约每小时获取一次策略。
 
 ### "Couldn't verify your organization's policy for remote control"
 

@@ -35,7 +35,7 @@ Computer use 处理需要 GUI 的任务：任何您通常必须离开终端并�
 
 Claude 有多种方式与应用或服务交互。Computer use 是最广泛和最慢的，所以 Claude 首先尝试最精确的工具：
 
-* 如果您有该服务的 [MCP server](https://code.claude.com/docs/zh-CN/mcp.md)，Claude 会使用它。
+* 如果您有该服务的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)，Claude 会使用它。
 * 如果任务是 shell 命令，Claude 会使用 Bash。
 * 如果任务是浏览器工作且您已设置 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md)，Claude 会使用它。
 * 如果以上都不适用，Claude 会使用 computer use。
@@ -133,7 +133,7 @@ Claude Code 在将每个屏幕截图发送到模型之前会缩小它。您不�
 
 > [!WARNING]
 >
-> 与 [sandboxed Bash tool](https://code.claude.com/docs/zh-CN/sandboxing.md) 不同，computer use 在您的实际桌面上运行，可以访问您批准的应用。Claude 检查每个操作并标记来自屏幕内容的潜在提示注入，但信任边界是不同的。有关最佳实践，请参阅 [computer use 安全指南](https://support.claude.com/en/articles/14128542)。
+> 与[沙箱化 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)不同，computer use 在您的实际桌面上运行，可以访问您批准的应用。Claude 检查每个操作并标记来自屏幕内容的潜在提示注入，但信任边界是不同的。有关最佳实践，请参阅 [computer use 安全指南](https://support.claude.com/en/articles/14128542)。
 
 内置的护栏在不需要配置的情况下降低风险：
 
@@ -217,5 +217,5 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 * [Desktop 中的 Computer use](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)：具有图形设置页面的相同功能
 * [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md)：用于基于网络的任务的浏览器自动化
 * [MCP](https://code.claude.com/docs/zh-CN/mcp.md)：将 Claude 连接到结构化工具和 API
-* [Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md)：Claude 的 Bash 工具如何隔离文件系统和网络访问
+* [沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)：Claude 的 Bash 工具如何隔离文件系统和网络访问
 * [Computer use 安全指南](https://support.claude.com/en/articles/14128542)：安全 computer use 的最佳实践

@@ -2692,7 +2692,7 @@ PermissionDenied hook 可以告诉模型它可以重试被拒绝的工具调用�
 | 匹配器 | 触发时机 |
 | :- | :- |
 | `permission_prompt` | Claude 需要您批准工具使用或沙箱中命令的[网络请求](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)，且提示已等待约六秒 |
-| `idle_prompt` | Claude 在约 60 秒前完成回复，此后您未曾输入 |
+| `idle_prompt` | 在终端或[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，Claude 在约 60 秒前完成回复，此后您未曾输入 |
 | `auth_success` | 身份验证完成 |
 | `auth_storage_failure` | 您的登录已完成，但 Claude Code 无法将新凭据保存到其[凭据存储](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)中。代替 `auth_success` 触发 |
 | `elicitation_dialog` | MCP 服务器打开了一个征询表单，且您已约六秒未输入 |
@@ -3469,7 +3469,7 @@ Claude Code 从其 JSON 输出中读取 `watchPaths` 和 `systemMessage`，并�
 
 默认情况下，Claude Code 使用 `git worktree` 创建隔离的工作副本。配置 WorktreeCreate hook 会替换该默认 git 行为，让您可以使用其他版本控制系统，例如 SVN、Perforce 或 Mercurial。
 
-由于 hook 完全替换了默认行为，因此不会处理 [`.worktreeinclude`](https://code.claude.com/docs/zh-CN/worktrees#copy-gitignored-files-into-worktrees)。如果您需要将 `.env` 等本地配置文件复制到新的 worktree 中，请在 hook 脚本中完成。
+由于 hook 替换了默认行为，CLI 不会处理 [`.worktreeinclude`](https://code.claude.com/docs/zh-CN/worktrees#copy-gitignored-files-into-worktrees)。如果您需要将 `.env` 等本地配置文件复制到新的 worktree 中，请在 hook 脚本中完成。
 
 hook 必须返回所创建 worktree 目录的路径。Claude Code 将此路径用作隔离会话的工作目录。有关每种 hook 类型如何返回路径，请参阅 [WorktreeCreate 输出](#worktreecreate-output)。
 

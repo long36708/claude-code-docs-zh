@@ -30,7 +30,7 @@ File checkpointing跟踪在agent会话期间通过[Write](https://code.claude.co
 
 当您回滚到检查点时，Claude Code 会删除它创建的文件，并将它修改的文件恢复到该时间点的内容。Claude Code 会跳过某些文件，例如符号链接、硬链接、父目录现在解析到其他位置的文件，以及无法安全读取其备份的文件。[`RewindFilesResult`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#rewindfilesresult) 在其 `skippedLinks` 字段中统计这几类跳过的次数。跳过功能需要 Claude Code v2.1.216 或更高版本。
 
-## 实现checkpointing
+## 实现检查点功能
 
 要使用文件checkpointing，在您的选项中启用它，从响应流中捕获checkpoint UUID，然后在需要恢复时调用`rewindFiles()`（TypeScript）或`rewind_files()`（Python）。
 
@@ -151,7 +151,7 @@ main();
 | 启用checkpointing | `enable_file_checkpointing=True` | `enableFileCheckpointing: true` | 跟踪文件更改以便回滚 |
 | 接收checkpoint UUID | `extra_args={"replay-user-messages": None}` | `extraArgs: { 'replay-user-messages': null }` | 需要在流中获取用户消息UUID |
 
-[实现checkpointing](#implement-checkpointing)下的主要示例还将权限模式设置为`acceptEdits`，这会在没有提示的情况下批准代理的文件编辑。有关更多信息，请参阅[权限模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#permission-modes)。
+[实现检查点功能](#implement-checkpointing)下的主要示例还将权限模式设置为`acceptEdits`，这会在没有提示的情况下批准代理的文件编辑。有关更多信息，请参阅[权限模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#permission-modes)。
 
 **2. 捕获checkpoint UUID和会话ID**
 
@@ -159,11 +159,11 @@ main();
 
 对于大多数用例，捕获第一个用户消息UUID（`message.uuid`）；回滚到它会将已跟踪文件恢复到原始状态。要存储多个checkpoint并回滚到中间状态，请参阅[多个恢复点](#multiple-restore-points)。
 
-捕获会话ID（`message.session_id`）是可选的；只有在您想在流完成后回滚时才需要它。如果您在处理消息时立即调用`rewindFiles()`（如[在危险操作之前创建checkpoint](#checkpoint-before-risky-operations)中的示例所做的那样），您可以跳过捕获会话ID。
+捕获会话ID（`message.session_id`）是可选的；只有在您想在流完成后回滚时才需要它。如果您在处理消息时立即调用`rewindFiles()`（如[在危险操作之前创建检查点](#checkpoint-before-risky-operations)中的示例所做的那样），您可以跳过捕获会话ID。
 
 **3. 回滚文件**
 
-要在流完成后回滚，使用空提示恢复会话，并使用您的checkpoint UUID调用`rewind_files()`（Python）或`rewindFiles()`（TypeScript）。在恢复会话的选项上也启用checkpointing，并从响应循环内调用rewind。您也可以在流期间回滚。有关该模式，请参阅[在危险操作之前创建checkpoint](#checkpoint-before-risky-operations)。
+要在流完成后回滚，使用空提示恢复会话，并使用您的checkpoint UUID调用`rewind_files()`（Python）或`rewindFiles()`（TypeScript）。在恢复会话的选项上也启用checkpointing，并从响应循环内调用rewind。您也可以在流期间回滚。有关该模式，请参阅[在危险操作之前创建检查点](#checkpoint-before-risky-operations)。
 
 如果您捕获了会话ID和checkpoint ID，您也可以从CLI回滚。此命令需要`claude`可执行文件，该文件来自[安装Claude Code](https://code.claude.com/docs/zh-CN/setup.md)。SDK为您启用checkpointing，但当您直接运行`claude -p`时，您必须设置`CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING`环境变量：
 
@@ -177,7 +177,7 @@ CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING=true claude -p --resume <session-id> -
 
 这些模式显示了根据您的用例捕获和使用checkpoint UUID的不同方式。
 
-### 在危险操作之前创建checkpoint
+### 在危险操作之前创建检查点
 
 此模式仅保留最新的检查点 UUID，在每个开启一个轮次的提示词处更新它。如果处理过程中出现问题，您可以立即回滚到最后的安全状态并跳出循环。
 
@@ -680,7 +680,7 @@ CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING=true claude -p --resume <session-id> -
 
 ## 后续步骤
 
-* **[Sessions](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)**：了解如何恢复会话，这是在流完成后回滚所必需的。涵盖会话ID、恢复对话和会话分叉。
-* **[Permissions](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)**：配置Claude可以使用哪些工具以及如何批准文件修改。如果您想更好地控制何时进行编辑，这很有用。
-* **[TypeScript SDK reference](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md)**：完整的API参考，包括`query()`和`rewindFiles()`方法的所有选项。
-* **[Python SDK reference](https://code.claude.com/docs/zh-CN/agent-sdk/python.md)**：完整的API参考，包括`ClaudeAgentOptions`和`rewind_files()`方法的所有选项。
+* **[会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)**：了解如何恢复会话，这是在流完成后回滚所必需的。涵盖会话ID、恢复对话和会话分叉。
+* **[权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)**：配置Claude可以使用哪些工具以及如何批准文件修改。如果您想更好地控制何时进行编辑，这很有用。
+* **[TypeScript SDK 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md)**：完整的API参考，包括`query()`和`rewindFiles()`方法的所有选项。
+* **[Python SDK 参考](https://code.claude.com/docs/zh-CN/agent-sdk/python.md)**：完整的API参考，包括`ClaudeAgentOptions`和`rewind_files()`方法的所有选项。

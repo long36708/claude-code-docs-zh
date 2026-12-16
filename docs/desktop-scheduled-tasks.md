@@ -64,7 +64,6 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 单击 **New task** 或 **New** 以打开 **New scheduled task** 对话框。在继续之前，请检查是否出现以下界面：
 
 * 如果弹出包含 **Set up manually** 的菜单，请选择 **Set up manually** 以打开该对话框。
-* 如果 **Only on this computer** 位于对话框顶部，请在输入任何内容之前，转到[顶部带有 Only on this computer 的对话框](#dialog-with-only-on-this-computer-at-the-top)。
 * 如果弹出包含 **Local** 和 **Cloud** 的菜单，或者打开的是整个页面而不是对话框，请转到[整页表单](#full-page-form)。
 
 **3. 为任务命名**
@@ -108,20 +107,6 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 您也可以通过在任何[本地 Desktop 会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中描述您想要的内容来创建任务。例如，"设置一个每天早上 9 点运行的日常代码审查"会创建一个周期性任务。像"提醒我明天下午 3 点检查部署"这样的请求会创建一个一次性任务，该任务在触发后会自行禁用。
 
-### 顶部带有 Only on this computer 的对话框
-
-如果 **New scheduled task** 对话框打开时 **Only on this computer** 位于顶部，请在输入任何内容之前先启用它。启用后，一个用于本地任务的独立空白表单将替换原表单。
-
-然后填写本地表单的字段：
-
-* **Name**：输入名称，与[创建定时任务的步骤](#create-a-scheduled-task)中相同。
-* **Description**：输入描述。在您输入描述之前，**Create** 将保持不可用。
-* **指令输入框**：输入任务运行时 Claude 应该执行的操作。从输入框中的菜单选择权限模式和模型。
-* **Working folder**：选择任务运行所在的文件夹。在您选择文件夹之前，**Create** 将保持不可用。
-* **Trigger**：选择计划。有关预设，请参阅[计划选项](#schedule-options)。
-
-单击 **Create**。随后将打开该任务的详情页面。
-
 ### 整页表单
 
 如果弹出包含 **Local** 和 **Cloud** 的菜单，请选择 **Local**。此时会打开标题为 **New local routine** 或 **New local scheduled task** 的页面。请填写其中的字段：
@@ -135,7 +120,9 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 ## 调度选项
 
-当您在 **Advanced settings** 下启用 **Only on this computer** 时，**Trigger** 卡片提供 Hourly、Daily、Weekdays 和 Weekly 选项。若要为此类任务使用 **Manual** 或 **Custom**，请在创建任务后打开其 [**Edit** 表单](#manage-scheduled-tasks)。该表单、[顶部带有 **Only on this computer** 的对话框](#dialog-with-only-on-this-computer-at-the-top)以及[整页表单](#full-page-form)提供以下六个选项：
+当您在 **Advanced settings** 下启用 **Only on this computer** 时，**Trigger** 卡片提供 Hourly、Daily、Weekdays 和 Weekly 选项。
+
+若要为此类任务使用 **Manual** 或 **Custom**，请在创建任务后打开其 [**Edit** 表单](#manage-scheduled-tasks)。该表单以及[整页表单](#full-page-form)提供以下六个选项：
 
 * **Hourly**：每小时运行一次
 * **Daily**：每天在您选择的本地时间运行
@@ -207,4 +194,4 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：在云端按计划、通过 API 调用或响应 GitHub 事件运行任务，即使您的计算机关闭
 * [按计划运行提示词](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)：在 CLI 中使用 `/loop` 的会话范围调度
 * [Claude Code GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)：在 CI 中按计划运行 Claude，而不是在您的机器上
-* [Use Claude Code Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：完整的 Desktop 应用指南
+* [使用 Claude Code Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：完整的 Desktop 应用指南

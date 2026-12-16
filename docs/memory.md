@@ -608,7 +608,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 * 工作目录的子目录中的 `CLAUDE.md` 不会出现在 **Memory files** 下，因为它是按需加载而不是在启动时加载的。加载时，终端中会出现一行带有其路径的 `Loaded`。要测试新建的此类文件，请从 shell 中创建它，而不是让 Claude 编写它，然后让 Claude 读取该子目录中的某个文件。
 * 检查相关 CLAUDE.md 是否在为您的会话加载的位置（参见 [选择 CLAUDE.md 文件的位置](#choose-where-to-put-claude-md-files)）。
 * 如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables)，在 v2.1.347 或更高版本中，`~/.claude` 中的指令文件可能会停止加载。要让现有的 `CLAUDE.md` 文件继续加载，请将 `@~/.claude/CLAUDE.md` 添加到 `$CLAUDE_CONFIG_DIR/CLAUDE.md`。
-* 使指令更具体。"使用 2 空格缩进"比"格式化代码很好"效果更好。
+* 使指令更具体。"使用 2 空格缩进"比"把代码格式化得好看些"效果更好。
 * 查找跨 CLAUDE.md 文件的冲突指令。如果两个文件为相同行为提供不同的指导，Claude 可能会任意选择一个。
 * 检查您的指令是否与 Claude Code 自身添加的指导相竞争。如果您的 CLAUDE.md 设置了提交或 Pull Request 规则，请使用 [`includeGitInstructions`](https://code.claude.com/docs/zh-CN/settings-reference#includegitinstructions) 关闭内置规则，或使用 [`attribution`](https://code.claude.com/docs/zh-CN/settings-reference#attribution) 更改归属文本。
 

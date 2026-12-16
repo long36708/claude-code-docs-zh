@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 托管和维护一个 marketplace
+# 托管和维护市场
 
 > 发布一个插件 marketplace，让用户可以通过它来访问，授予对私有 marketplace 的访问权限，并在推送更新和重命名后不会破坏安装。
 
@@ -110,7 +110,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 你通过发送给用户的添加命令的形式选择克隆是通过 SSH 还是 HTTPS 运行：
 
-* **GitHub `owner/repo`**：Claude Code 探测 `ssh -T git@github.com`，当探测成功时通过 SSH 克隆。如果探测失败，或 SSH 克隆本身失败，它通过 HTTPS 克隆。没有 GitHub SSH 密钥的机器上的用户可以设置 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` 来跳过探测并通过 HTTPS 克隆。
+* **GitHub `owner/repo`**：Claude Code 会探测 `ssh -T git@github.com`，探测成功时通过 SSH 克隆。如果探测失败，或 SSH 克隆本身失败，它通常会通过 HTTPS 克隆。机器上没有 GitHub SSH 密钥的用户可以设置 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` 来跳过探测并通过 HTTPS 克隆。
 * **`git@host:path.git`**：SSH。
 * **`https://example.com/repo.git`**：HTTPS。
 
@@ -136,7 +136,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 对于一个网络上的团队，共享文件系统上的 `directory` marketplace 也可以在没有 git 账户的情况下工作。用户只需要对路径的读取访问权限。
 
-### 后台自动更新对凭证的处理
+### 后台自动更新对凭据的处理
 
 后台自动更新是 Claude Code 在会话启动后对 marketplace 和已安装插件的无人值守刷新。对于你的 marketplace，它默认关闭，直到用户或管理员打开它，如 [保持用户最新](#keep-users-up-to-date) 中所述。
 

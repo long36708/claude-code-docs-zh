@@ -43,7 +43,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 | 变量 | 描述 |
 | :- | :- |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话 JWT，前缀为 `sk-ant-cc-`。其 `act` 声明标识会话创建者，并在创建会话的使用入口记录了创建者电子邮件时包含该电子邮件。该值是生成时的令牌；刷新通过子进程的 stdin 到达，因此包装脚本只看到初始值。请参阅 [Verify session identity](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。 |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话 JWT，前缀为 `sk-ant-cc-`。其 `act` 声明标识会话创建者，并在创建会话的使用入口记录了创建者电子邮件时包含该电子邮件。该值是生成时的令牌；刷新通过子进程的 stdin 到达，因此包装脚本只看到初始值。请参阅[验证会话身份](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。 |
 | `CCR_SESSION_ACCOUNT_EMAIL` | 会话创建者的电子邮件，由运行器从令牌的 `act.email` 声明中预先提取，未经签名验证。适合用于标记，例如提交 trailer。当电子邮件控制凭据发放时，请改为验证令牌并从中读取声明。请参阅 [配置作用域限定为会话创建者的凭据](#provision-credentials-scoped-to-the-session-creator)。当令牌不包含创建者电子邮件时未设置，例如在由您组织的服务身份创建的会话中。视为个人可识别信息。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app`、`ios`、`claude_code_cli` 或 `scheduled_trigger`。Anthropic 在会话创建时记录该值一次，因此包装脚本和每个生命周期 hook 都看到相同的值。仅将其用于采用分析和标记，不用作授权信号。当会话没有记录或识别的使用入口时未设置。需要 Claude Code v2.1.229 或更高版本。 |
 | `CLAUDE_RUNNER_CLAUDE_BIN` | 运行器自己的 Claude Code 二进制文件的绝对路径。使用 `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` 结束您的包装脚本，以移交到固定的二进制文件，而无需硬编码安装路径。 |
@@ -56,7 +56,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CONFIG_DIR` | 按会话 Claude 配置目录，在会话启动时从运行器在启动时捕获的运行器主机配置快照中写入；请参阅 [权限和工具批准](#permissions-and-tool-approval)。此处的写入仅限于此会话。除非您使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，否则会话结束后该目录仍会保留在 `<base-dir>/_sessions/` 下；请参阅 [重用预热的检出](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)。 |
 | `CLAUDE_CODE_REMOTE_MCP_CONFIG` | 指向 `CLAUDE_CONFIG_DIR` 中某个文件的路径，该文件保存控制平面交付的 MCP 服务器。如果您的包装脚本重建子进程的环境，请原样携带此变量、[`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 和 `CLAUDE_CODE_ENVIRONMENT_KIND`；运行器会设置这三个变量。如果 `CLAUDE_CODE_REMOTE` 已传入，但此变量或 `CLAUDE_CODE_ENVIRONMENT_KIND` 未传入，那么对于您的包装脚本通过 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 添加、但交付服务器的更新中未包含的 stdio、HTTP 和 SSE 服务器，子进程会将其停止。需要 Claude Code v2.1.299 或更高版本。 |
 | `ANTHROPIC_BASE_URL` | 子进程将使用的 API 基础 URL，由控制平面按会话交付，通常为 `https://api.anthropic.com`。不要覆盖它：会话的推理凭据是 Anthropic 颁发的 OAuth 令牌，其他提供者不接受。 |
-| `CLAUDE_CODE_OAUTH_TOKEN` | 子进程用于模型推理的短期 OAuth 访问令牌，生命周期约为 30 分钟。运行器在过期前重新生成它，并通过子进程的 stdin 交付轮换，因此不 [keep stdin attached](#keep-stdin-and-file-descriptor-3-attached) 的包装脚本只看到初始值。不要依赖您的组织 IP 允许列表来限制此令牌的使用：将其视为持有者凭据，如果泄露，大约 30 分钟内仍可使用，不要记录它、写入磁盘或在会话容器外转发它。 |
+| `CLAUDE_CODE_OAUTH_TOKEN` | 子进程用于模型推理的短期 OAuth 访问令牌，生命周期约为 30 分钟。运行器在过期前重新生成它，并通过子进程的 stdin 交付轮换，因此不[保持 stdin 连接](#keep-stdin-and-file-descriptor-3-attached)的包装脚本只看到初始值。不要依赖您的组织 IP 允许列表来限制此令牌的使用：将其视为持有者凭据，如果泄露，大约 30 分钟内仍可使用，不要记录它、写入磁盘或在会话容器外转发它。 |
 | `CLAUDE_RUNNER_ALIVE_EVERY_MS` | 当[轮次在子进程初始化之前开始](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-startup-timeout)时，运行器通过此变量设置子进程报告自身存活的频率（以毫秒为单位）。如果您的包装脚本重建子进程的环境，请携带此变量，否则运行器可能会在该轮次期间释放会话并记录 `no child output for <n> — releasing`。需要运行器和子进程均为 v2.1.309 或更高版本。 |
 | `CLAUDE_RUNNER_REPORT_READY_IDLE` | 运行器将此变量设置为 `1`，以便子进程在会话已加载且没有需要运行的内容时进行报告。如果您的包装脚本重建子进程的环境，请携带此变量，否则 `ready_idle_sessions` [指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)会一直保持为 `0`。需要运行器和子进程均为 v2.1.337 或更高版本。 |
 | `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | 用于会话作用域调用的 Anthropic API 地址。如果您的包装脚本重建子进程的环境，请携带这两个变量。v2.1.339 或更高版本上的运行器会向包装脚本传递 `CLAUDE_RUNNER_API_BASE_URL`。 |
@@ -147,13 +147,13 @@ eval "$creds"
 exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 ```
 
-在提取的声明控制身份验证决策时，使用 `jq -re` 而不是 `jq -r`，以便缺失的声明以非零状态退出，而不是将字面字符串 `null` 传递给下游。由组织服务身份（例如机器人和 Agent 会话）创建的会话携带 `agent:` 主题而不是 `user:`，因此此示例拒绝它们；如果您的环境为这些会话提供服务，请明确决定包装脚本是否为它们回退到默认凭据，而不是退出。当您的凭据交换改为需要电子邮件时，读取 `.act.email` 并处理其缺失：令牌仅在创建会话的使用入口记录了电子邮件时才携带它，[CLI 分派的会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop) 可能缺少它。有关完整的声明参考和来自运行器外部服务的验证，请参阅 [Verify session identity](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。
+在提取的声明控制身份验证决策时，使用 `jq -re` 而不是 `jq -r`，以便缺失的声明以非零状态退出，而不是将字面字符串 `null` 传递给下游。由组织服务身份（例如机器人和 Agent 会话）创建的会话携带 `agent:` 主题而不是 `user:`，因此此示例拒绝它们；如果您的环境为这些会话提供服务，请明确决定包装脚本是否为它们回退到默认凭据，而不是退出。当您的凭据交换改为需要电子邮件时，读取 `.act.email` 并处理其缺失：令牌仅在创建会话的使用入口记录了电子邮件时才携带它，[CLI 分派的会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop) 可能缺少它。有关完整的声明参考和来自运行器外部服务的验证，请参阅[验证会话身份](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。
 
 ## 生命周期钩子
 
-生命周期钩子用您自己的脚本替换运行器按会话管道的阶段。使用 `--hooks-dir <path>` 或 `SELF_HOSTED_RUNNER_HOOKS_DIR` 将运行器指向钩子目录。运行器查找具有众所周知名称的可执行文件；任何不存在的钩子都会回退到内置行为，因此您只需编写需要的钩子。钩子以运行器自己的权限运行，会话子进程共享该 UID，因此请以只读方式挂载钩子目录，或将其内置到镜像中，以便会话代码无法修改它；请参阅 [hardening section](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)。
+生命周期钩子用您自己的脚本替换运行器按会话管道的阶段。使用 `--hooks-dir <path>` 或 `SELF_HOSTED_RUNNER_HOOKS_DIR` 将运行器指向钩子目录。运行器查找具有众所周知名称的可执行文件；任何不存在的钩子都会回退到内置行为，因此您只需编写需要的钩子。钩子以运行器自己的权限运行，会话子进程共享该 UID，因此请以只读方式挂载钩子目录，或将其内置到镜像中，以便会话代码无法修改它；请参阅[加固部分](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)。
 
-这些钩子不同于 [Claude Code hooks](https://code.claude.com/docs/zh-CN/hooks.md)，后者在会话内运行；生命周期钩子在运行器上运行，围绕会话。
+这些钩子不同于 [Claude Code hook](https://code.claude.com/docs/zh-CN/hooks.md)，后者在会话内运行；生命周期钩子在运行器上运行，围绕会话。
 
 ### checkout
 
@@ -206,7 +206,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 在 Claude Code 子进程退出后、运行器拆卸工作区之前运行。此 hook 是保存未提交工作的唯一机会，因为未提交的跟踪更改在以下两条路径上都不会保留：
 
 * **在 `--capacity` 高于 1 时**：运行器在 hook 返回后立即删除按会话的 worktree
-* **在 `--capacity 1` 时**：重用的 [canonical clone](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout) 会在下一个会话启动时被硬重置
+* **在 `--capacity 1` 时**：重用的[规范克隆](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)会在下一个会话启动时被硬重置
 
 典型用途是推送未提交更改的快照分支、存档日志或向您自己的系统发出会话结束事件。
 
@@ -308,9 +308,9 @@ hook 中的 git 仍会从每个配置文件（包括会话可以写入的配置�
 
 ### command
 
-每次会话启动或恢复时，在检出之后运行，代替内置子进程生成。钩子接收与 [wrapper script](#wrapper-scripts) 相同的环境，应该以相同的方式 `exec` 进入 `"$CLAUDE_RUNNER_CLAUDE_BIN"`。使用 `command` 钩子将所有自定义保留在一个钩子目录中；当包装脚本在其他地方时使用 `--exec-path`。如果也设置了 `--exec-path`，标志优先，`command` 钩子被忽略。
+每次会话启动或恢复时，在检出之后运行，代替内置子进程生成。钩子接收与[包装脚本](#wrapper-scripts)相同的环境，应该以相同的方式 `exec` 进入 `"$CLAUDE_RUNNER_CLAUDE_BIN"`。使用 `command` 钩子将所有自定义保留在一个钩子目录中；当包装脚本在其他地方时使用 `--exec-path`。如果也设置了 `--exec-path`，标志优先，`command` 钩子被忽略。
 
-始终 `exec` 运行器自己的二进制文件，而不是 PATH 解析的 `claude`；否则您会破坏 [version pinning](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
+始终 `exec` 运行器自己的二进制文件，而不是 PATH 解析的 `claude`；否则您会破坏[版本固定](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
 
 ## 按需运行器
 
@@ -963,4 +963,4 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --permission-mode auto
 ## 接下来
 
 * [参考](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md)：每个 CLI 标志、环境变量和指标
-* [Verify session identity](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)：从运行器外部的服务验证会话令牌
+* [验证会话身份](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)：从运行器外部的服务验证会话令牌

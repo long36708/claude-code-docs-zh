@@ -161,7 +161,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 在终端中运行 `/output-style <style>`，或运行 `/config` 并在 **Output style** 下选择你的样式。Claude 从你的下一条消息开始使用新样式。在终端中，Claude Code 在启动时读取样式文件，所以如果你在运行会话期间创建或编辑一个样式文件，请重启 Claude Code 以获取更改。
 
-[Plugins](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md) 也可以在 `output-styles/` 目录中提供输出样式。
+[插件](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md)也可以在 `output-styles/` 目录中提供输出样式。
 
 ### Frontmatter 参考
 
@@ -186,7 +186,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 | Claude 了解你的项目的约定、命令和结构 | [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) | 它保存了 Claude 应该了解的关于代码库的内容，无论你选择哪种样式，它都保持加载状态 |
 | 针对一种任务的指令，例如发布清单或审查程序 | 一个 [skill](https://code.claude.com/docs/zh-CN/skills.md) | Claude 仅在你调用它或任务匹配时加载它，所以它不会影响无关的响应 |
 | 每次都无一例外地发生的事情，例如每次编辑后的格式化或阻止命令 | 一个 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) | Claude Code 在生命周期事件中自己运行 hook，所以它不依赖于 Claude 遵循指令 |
-| 一个具有自己的指令、模型和工具的助手，用于专注任务 | 一个 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) | 它在具有自己的系统提示词的单独上下文中运行，并将摘要返回到你的对话 |
+| 一个具有自己的指令、模型和工具的助手，用于专注任务 | 一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) | 它在具有自己的系统提示词的单独上下文中运行，并将摘要返回到你的对话 |
 | 你启动 Claude Code 时传递的对 Claude 指令的补充 | [`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags) | 它附加到系统提示词而不删除任何内容 |
 
 这些功能可以组合使用。例如，你可以使用 CLAUDE.md 来说明 Claude 应该了解的内容，使用输出样式来说明它如何响应，以及使用 hook 来保证任何必须保证的事情。[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md) 比较了其余的扩展功能。
@@ -206,7 +206,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 ## 相关资源
 
-* [Settings](https://code.claude.com/docs/zh-CN/settings.md)：`outputStyle` 字段所在的位置以及设置优先级的工作原理
+* [设置](https://code.claude.com/docs/zh-CN/settings.md)：`outputStyle` 字段所在的位置以及设置优先级的工作原理
 * [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)：Proactive 样式与自动模式的比较方式
-* [Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)：打包和分发输出样式以及 skills、hooks 和 agents
-* [调试你的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么输出样式没有生效
+* [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)：打包和分发输出样式以及 skills、hooks 和 agents
+* [调试您的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么输出样式没有生效
