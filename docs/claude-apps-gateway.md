@@ -344,7 +344,7 @@ Claude Code 会在 `/login` 联系任何网关之前验证该列表：
 
 来自 `managed-settings.json` 及其 `managed-settings.d/` 附加文件的地址块会合并为一个列表，上述限制适用于合并后的列表。要缩小某个地址块，请替换其条目，而不是在附加文件中再添加一个重叠的条目；`/login` 会拒绝重叠。
 
-如果某个条目违反规则，或者值不是字符串列表，Claude Code 会拒绝该机器上的所有新网关登录，并在消息中指出问题。对位于私有地址的网关的登录也会失败，而现有登录会继续有效。请先在一台机器上试用该值，再进行部署。Claude Code 还会将类型错误的值列入[其报告的无效托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-that-fail-closed)中。
+如果某个条目违反规则，或者值不是字符串列表，Claude Code 会拒绝该机器上的新网关登录。请先在一台机器上试用该值，再进行部署。Claude Code 还会将类型错误的值列入[其报告的无效托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-that-fail-closed)中。
 
 在列表有效的情况下，`/login` 会对地址位于已列出地址块内的网关执行三项检查：
 
@@ -414,7 +414,10 @@ Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，�
 
 插件市场允许列表也只能以父设置的形式到达嵌入式会话。当您在 Claude Desktop 的托管配置中关闭用户添加的插件市场时，Claude Desktop 2.16120.0 或更高版本会隐藏您的组织未配置的市场，并拒绝从这些市场安装。为阻止嵌入式会话加载已从这些市场安装的插件，它会以父设置的形式向这些会话发送 `strictKnownMarketplaces` 列表。如果不启用该选项，Claude Code 会忽略该列表，这些插件会继续加载。
 
-开发人员通过 `/login` 登录的机器不需要启用；每个 Claude Code 会话都会从网关获取其策略。
+在具有客户端托管设置的机器上，是否需要启用该选项取决于会话类型：
+
+* **Cowork 会话，以及 [`cli` 策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)下的 Code 标签页会话**：启用该选项。对于通过 SSH 运行的 Code 标签页会话，请在远程主机上启用。
+* **开发人员通过 `/login` 登录的会话**：每个会话都会从网关获取其策略，无需启用该选项。
 
 由 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置的机器群无法使用该选项：在这些机器群上，Claude Code 从不合并父设置，因为它仅从帮助程序的输出中读取托管设置。
 
@@ -530,7 +533,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 
 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 通过另一个 MDM 键连接到同一网关：在 Claude Desktop 的[托管配置](https://claude.com/docs/third-party/claude-desktop/configuration)中将 `bootstrapUrl` 设置为 `<listen.public_url>/user/bootstrap`，并通过 `desktop` 键让用户的策略启用该功能。[Claude Desktop 覆盖层](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-desktop-overlay)介绍了这两部分。需要网关服务器上的 Claude Code 为 v2.1.203 或更高版本。连接后，Claude Desktop 会通过网关发送来自每个已启用标签页的模型请求。
 
-Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步骤让开发人员登录，然后从网关而不是从 Anthropic 获取其配置。模型访问和策略遵循与 CLI 相同的按组规则。同时使用 CLI 和 Claude Desktop 的开发人员需要分别登录两者。
+Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步骤让开发人员登录，然后从网关获取其配置。模型访问遵循与 CLI 相同的[按组规则](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)。同时使用 CLI 和 Claude Desktop 的开发人员需要分别登录两者。
 
 ### CI 流水线和远程机器
 

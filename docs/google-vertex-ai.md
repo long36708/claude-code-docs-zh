@@ -120,7 +120,7 @@ Claude Code 通过 `gcpAuthRefresh` 设置支持 GCP 的自动凭证刷新。将
 
 在运行命令之前，Claude Code 使用您当前的凭证请求访问令牌以确认它们确实已过期，并在它们仍然有效时跳过该命令。
 
-如果检查在五秒内未完成，Claude Code 也会跳过该命令，仅在请求因凭证错误而失败后运行它。在 v2.1.261 之前，超时的检查被视为过期的凭证，因此即使您的凭证仍然有效，该命令也可能在启动时打开您的浏览器。
+如果检查在五秒内未完成，Claude Code 也会跳过该命令，仅在请求因凭据错误而失败后运行它。
 
 Claude Code 向您显示命令的输出，但无法向命令发送交互式输入。这对于基于浏览器的身份验证流程效果很好，其中 CLI 显示 URL，您在浏览器中完成身份验证。如果身份验证未在三分钟内完成，刷新命令将超时。如果您在项目设置（如 `.claude/settings.json`）中设置 `gcpAuthRefresh`，Claude Code 会在与[设置文件中的 hooks 相同的工作区信任规则](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)下运行它，其中包括您从未信任的文件夹中的 `-p` 会话。
 

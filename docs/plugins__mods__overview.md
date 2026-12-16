@@ -202,7 +202,7 @@ export function register(on) {
 | 终端中的 `claude`，包括编辑器的集成终端和 JetBrains 插件 | 是 | 是 |
 | 桌面应用的代码选项卡，WSL 或 SSH 会话除外 | 是 | 是，[元素表](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)标记为仅限终端的元素除外 |
 | 桌面应用中的 [WSL 会话](https://code.claude.com/docs/zh-CN/desktop-wsl.md) | 否，因为插件在 WSL 会话中不可用 | 否 |
-| 桌面应用中的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)，适用于仅安装在您计算机上的 mod | 否，因为桌面应用不会将其 hook 复制到远程机器 | 否 |
+| 桌面应用中的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)，适用于仅安装在您计算机上的 mod | 否，因为桌面应用不会将其 hook 复制到远程机器 | 否 |
 | VS Code 扩展的聊天面板 | 是 | 是，需使用扩展版本 2.1.299 或更高版本。[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如 Amazon Bedrock 上的会话）需要 2.1.304 或更高版本。[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表和[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表标出了该面板绘制的内容。 |
 | `claude -p` 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) | 是 | 否 |
 | 从 claude.ai 或移动应用使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 是，在您机器上的会话中 | 在您机器上的终端中 |
@@ -238,6 +238,7 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 | :- | :- | :- | :- |
 | `cc-plugin-agents-md` | 将 `AGENTS.md` 加载为项目指令 | 每个会话，除了[无法读取 `AGENTS.md` 的会话](https://code.claude.com/docs/zh-CN/memory#when-agents-md-support-is-unavailable) | 在 `/plugin` 中禁用它，或[选择哪些指令文件加载](https://code.claude.com/docs/zh-CN/memory.md#choose-which-instruction-files-load) |
 | `cc-plugin-diff` | 接管 [`/diff`](https://code.claude.com/docs/zh-CN/interactive-mode#review-changes-with-%2Fdiff) 并绘制其窗格 | 交互式终端会话 | 在 `/plugin` 中禁用它。`/diff` 保持，Claude Code 的内置版本的命令回答它。 |
+| `cc-plugin-plan` | 接管 `/plan`，并在[侧边栏](https://code.claude.com/docs/zh-CN/permission-modes.md#plan-in-a-sidebar)中显示 Claude 的计划，您可以在其中对计划发表评论 | [全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下的部分终端会话 | 在 `/plugin` 中禁用它，以改用计划模式 |
 | `cc-plugin-plugin-authoring` | 给 Claude [`plugin-authoring` skill](https://code.claude.com/docs/zh-CN/plugins/mods/create#ask-claude-for-a-mod) 用于编写 mod | 除非 Anthropic 已远程关闭已安装的 mod | 在 `/plugin` 中禁用它 |
 | `cc-plugin-sec-default` | 保护您的组织管理的内容免受用户安装的 mods | [保护加载的地方](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default) | 您不能。管理员在托管设置中[设置顺序](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods) |
 | `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | Claude Code 自己的分析处于开启状态的任何地方 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |

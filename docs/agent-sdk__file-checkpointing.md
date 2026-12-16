@@ -28,7 +28,7 @@ File checkpointing跟踪在agent会话期间通过[Write](https://code.claude.co
 >
 > 文件回滚将磁盘上的文件恢复到之前的状态。它不会回滚对话本身。调用 `rewindFiles()`（TypeScript）或 `rewind_files()`（Python）后，对话历史和上下文保持不变。
 
-当您回滚到 checkpoint 时，Claude Code 删除它创建的文件并将它修改的文件恢复到该点的内容。Claude Code 跳过作为符号链接、硬链接或其他非常规文件的跟踪路径。它还跳过其父目录不再解析到其 checkpoint 时间位置的跟踪文件，或其备份无法安全读取的文件。[`RewindFilesResult`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#rewindfilesresult) 在其 `skippedLinks` 字段中计算每个跳过的路径。跳过需要 Claude Code v2.1.216 或更高版本；在 v2.1.216 之前，回滚会通过跟踪路径中的链接进行写入和删除。
+当您回滚到检查点时，Claude Code 会删除它创建的文件，并将它修改的文件恢复到该时间点的内容。Claude Code 会跳过某些文件，例如符号链接、硬链接、父目录现在解析到其他位置的文件，以及无法安全读取其备份的文件。[`RewindFilesResult`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#rewindfilesresult) 在其 `skippedLinks` 字段中统计这几类跳过的次数。跳过功能需要 Claude Code v2.1.216 或更高版本。
 
 ## 实现checkpointing
 

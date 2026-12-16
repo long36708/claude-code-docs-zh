@@ -508,12 +508,13 @@ Dispatch 输入框的外部编辑器快捷键不是 `Agents` 操作。Agent 视�
 | `scroll:fullPageDown` | （未绑定） | 向下滚动一整个视口高度 |
 | `selection:copy` | Ctrl+Shift+C / Cmd+C | 将所选文本复制到剪贴板 |
 | `selection:clear` | （未绑定） | 清除当前的文本选择。需要 v2.1.234 或更高版本 |
-| `selection:extendLeft` | Shift+Left | 将当前选择向左扩展一列 |
+| `selection:extendLeft` | Shift+Left | 将当前选择向左扩展一列。当提示词输入框为空且未选择任何内容时，在对话中显示光标。方向键移动光标，Shift+方向键选择文本。光标功能需要 v2.1.348 或更高版本 |
 | `selection:extendRight` | Shift+Right | 将当前选择向右扩展一列 |
 | `selection:extendUp` | Shift+Up | 将当前选择向上扩展一行。当选择到达顶部边缘时滚动视口 |
 | `selection:extendDown` | Shift+Down | 将当前选择向下扩展一行。当选择到达底部边缘时滚动视口 |
 | `selection:extendLineStart` | Shift+Home | 将当前选择扩展到行首 |
 | `selection:extendLineEnd` | Shift+End | 将当前选择扩展到行尾 |
+| `selection:openLink` | Ctrl+] | 打开 `selection:extendLeft` 所显示的光标下的链接。需要 v2.1.348 或更高版本 |
 
 ## 按键语法
 

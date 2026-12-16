@@ -236,7 +236,12 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 应用该配置可能会关闭云端会话、云端定时任务和 Remote Control。其中已经启用且可供成员使用的功能可能会保持启用状态，因此请在应用后检查这三项。**Cloud sessions** 和 **Remote Control** 位于 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)，**Scheduled tasks** 位于 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。请关闭您的策略不允许的任何功能。
 
-内置的 GitHub 集成会被关闭。除非所有者已接受网络出站的条款且该接受已有记录，否则网络出站会被关闭。如果网络出站保持启用，请查看 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中 **Allow network egress** 下的各行，因为个人环境中的会话会使用它们。在应用配置之前或刚刚应用之后启动的会话和定时运行不会被停止，它们可能会保留之前的网络访问权限。
+应用该配置还会更改 GitHub 和网络访问：
+
+* **GitHub**：[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中的内置 GitHub 集成会被关闭，因此开发人员无法连接 github.com 账户。云端会话和云端定时任务仍可使用开发人员在您应用配置之前连接的账户进行克隆和获取。如果 [Claude GitHub App](https://github.com/apps/claude) 有权访问您组织[关联的 GitHub 账户](https://code.claude.com/docs/zh-CN/admin-setup.md#connected-github-accounts)中的非公开仓库，它们还可以推送到这些仓库。
+* **网络出站**：除非所有者已接受网络出站的条款且该接受已有记录，否则网络出站会被关闭。如果网络出站保持启用，请查看 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中 **Allow network egress** 下的各行，因为个人环境中的会话会使用它们。
+
+在应用配置之前或刚刚应用之后启动的会话和定时运行不会被停止。它们可能会保留之前的网络访问权限。
 
 > [!WARNING]
 >
@@ -256,39 +261,43 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 **2. 决定 GitHub 和网络访问**
 
-请先审查您自己的网络策略。两者都可能为云端会话打开出站路径，而您的 BAA 不涵盖通过它们流出的数据。跳过接下来三个步骤中您决定不采用的任何步骤。如果 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中的 **Allow network egress** 保持启用，请将其关闭或更改您不再需要的行。个人环境中的会话以及聊天和 Cowork 中的代码执行会使用这些行。
+请先审查您自己的网络策略。两者都可能为云端会话打开出站路径，而您的 BAA 不涵盖通过它们流出的数据。如果您让 GitHub 保持关闭，会话[仍可使用开发人员在您应用配置之前连接的 GitHub 账户](#what-applying-the-unified-configuration-changes)。跳过接下来四个步骤中您不需要的任何步骤。
 
-**3. 如需 GitHub，请重新启用**
+**3. 检查保持启用的网络出站**
+
+如果 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中的 **Allow network egress** 保持启用，请将其关闭或更改您不再需要的行。个人环境中的会话以及聊天和 Cowork 中的代码执行会使用这些行。
+
+**4. 如需 GitHub，请重新启用**
 
 如果开发人员需要连接 github.com 账户，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中重新启用 GitHub 并接受通知。
 
-**4. 如果会话需要推送，请关联您的 GitHub 组织**
+**5. 如果会话需要推送，请关联您的 GitHub 组织**
 
-如果您启用了 GitHub 并希望会话能够推送，请在 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 中关联您的 GitHub 组织。建立关联的人必须是该 GitHub 组织的所有者。该 GitHub 组织需要安装 Claude GitHub App，并授予其访问会话所推送的每个仓库的权限。
+如需让会话推送到尚未关联的 GitHub 组织，请在 **Connectors** 下启用 GitHub 的同时，在 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 中关联该组织。建立关联的人必须是该 GitHub 组织的所有者。该 GitHub 组织需要安装 Claude GitHub App，并授予其访问会话所推送的每个仓库的权限。
 
-**5. 如果会话需要更多域名，请允许它们**
+**6. 如果会话需要更多域名，请允许它们**
 
 如果云端会话需要访问某个域名（例如包注册表），请让所有者允许该域名。之后每位开发人员还需完成最后一步。请参阅[统一 HIPAA 配置下的网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。
 
-**6. 将权限添加到自定义角色**
+**7. 将权限添加到自定义角色**
 
 如果您的组织使用[自定义角色](https://support.claude.com/en/articles/13930452)，请在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加相应权限，以便拥有这些角色的成员可以使用这些功能。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。定时任务有其单独的权限。
 
-**7. 决定定时任务**
+**8. 决定定时任务**
 
 只要 **Scheduled tasks** 开关处于启用状态，开发人员的云端定时任务就会运行，即使 **Cloud sessions** 已关闭也是如此。在开关关闭期间到期的任何任务都会运行一次，时间在您启用开关后的几秒到大约一小时之间。
 
 前往 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。如果您需要[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)，请启用 **Scheduled tasks**。否则，请确保其处于关闭状态。
 
-**8. 让开发人员检查其定时任务**
+**9. 让开发人员检查其定时任务**
 
 如果 **Scheduled tasks** 开关处于启用状态，请立即要求开发人员[检查其云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)，并暂停或删除他们不再需要的任务。所有者无法代为完成此操作，因为每位开发人员只能看到自己的任务，且仅在开关启用时才能看到。在网页端，任务列表还需要启用 **Cloud sessions**。
 
-**9. 从托管设置中移除 Remote Control 键**
+**10. 从托管设置中移除 Remote Control 键**
 
 要允许 Remote Control，如果您的托管设置中将 [`disableRemoteControl`](https://code.claude.com/docs/zh-CN/settings-reference#disableremotecontrol) 设置为 `true`（如 [`settings-hipaa.json` 示例](https://github.com/anthropics/claude-code/tree/main/examples/settings)中那样），请将其移除。如果您已将该键复制到服务器托管设置中，也请从那里移除。
 
-**10. 重启 Claude Code**
+**11. 重启 Claude Code**
 
 请开发人员重启 Claude Code，以使其应用这些更改。
 

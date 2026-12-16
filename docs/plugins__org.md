@@ -14,7 +14,7 @@ agent:
 
 > 通过托管设置控制 Claude Code 在组织中每台机器上安装和允许的 plugins。
 
-托管设置让您决定 Claude Code 在组织中每台机器上安装和允许的 plugins。用户无法覆盖这些设置。您可以从 claude.ai 管理员控制台以[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的形式或通过 MDM 或 `managed-settings.json` 文件以端点托管设置的形式提供这些设置。此页面上的大多数控制仅从托管设置生效。
+托管设置让您决定 Claude Code 在组织中每台机器上安装和允许的插件。您可以从 claude.ai 管理员控制台以[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的形式或通过 MDM 或 `managed-settings.json` 文件以端点托管设置的形式提供这些设置。此页面上的大多数控制仅从托管设置生效。
 
 此页面适用于管理员，此处的设置管理 Claude Code。
 

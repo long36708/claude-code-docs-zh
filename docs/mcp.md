@@ -159,12 +159,12 @@ claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
 
 ### 选项 4：添加远程 WebSocket 服务器
 
-WebSocket 服务器保持持久的双向连接，适合主动向 Claude 推送事件的远程 MCP 服务器。如果您的服务器只响应请求，请改用 HTTP，因为 HTTP 支持 OAuth 和 `claude mcp add --transport` 标志，而 WebSocket 两者都不支持。
+WebSocket 服务器保持持久的双向连接。如果您需要 OAuth、`claude mcp add --transport` 标志或 [MCP 事件](#mcp-events)，请改用 HTTP。
 
 在 `.mcp.json` 中或使用 `claude mcp add-json` 配置 WebSocket 服务器：
 
 ```bash theme={null}
-claude mcp add-json events-server \
+claude mcp add-json socket-server \
   '{"type":"ws","url":"wss://mcp.example.com/socket","headers":{"Authorization":"Bearer YOUR_TOKEN"}}'
 ```
 
@@ -363,7 +363,7 @@ Claude Code 在每次启动时选择一种运行时，并一直保持到您退�
 * 通过[保持打开的流](#notification-streams-on-the-v2-runtime)接收来自使用较新修订版的服务器的 `list_changed` 通知。
 * 不注册以较新修订版连接的[频道](#push-messages-with-channels)服务器，因为该修订版无法承载频道消息。
 * 当授权响应指明了意外的颁发者时，使 [MCP OAuth 登录](#authenticate-with-remote-mcp-servers)失败。
-* 仅将 [MCP OAuth](#authenticate-with-remote-mcp-servers) 凭据发送到通过 HTTPS 提供服务或位于 `localhost`、`127.0.0.1` 或 `::1` 的令牌端点。如果服务器的令牌端点在其他任何位置使用纯 `http://`（例如您本地网络上的设备），则登录会失败。请参阅 [Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/zh-CN/errors.md#refusing-to-send-credentials-to-non-https-token-endpoint)。
+* 仅将 [MCP OAuth](#authenticate-with-remote-mcp-servers) 凭据发送到通过 HTTPS 提供服务或位于 `localhost`、`*.localhost`、`127.0.0.1` 或 `::1` 的令牌端点。如果服务器的令牌端点在其他任何位置使用 `http://`（例如您本地网络上的设备），则登录会失败。请参阅 [Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/zh-CN/errors.md#refusing-to-send-credentials-to-non-https-token-endpoint)。
 
 Anthropic 可以通过 Claude Code 获取的功能标志，让特定服务器保持使用较早的协议，或不使用该流。要自行选择运行时，请将 [`MCP_SDK_GENERATION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `v1` 或 `v2`。
 
@@ -441,7 +441,7 @@ Claude Code 是否会告知 Claude 某个已配置的服务器连接失败，取
 
 ### 使用频道推送消息
 
-MCP 服务器还可以将消息直接推送到您的会话中，以便 Claude 对外部事件（例如 CI 结果、监控警报或聊天消息）做出反应。要启用此功能，您的服务器需要声明 `claude/channel` 能力，并由您在启动时使用 `--channels` 标志将其选择加入。请参阅[频道](https://code.claude.com/docs/zh-CN/channels.md)以使用官方支持的频道，或参阅[频道参考](https://code.claude.com/docs/zh-CN/channels-reference.md)以构建您自己的频道。
+MCP 服务器还可以将消息直接推送到您的会话中，以便 Claude 对外部事件（例如 CI 结果、监控警报或聊天消息）做出反应。请参阅[频道](https://code.claude.com/docs/zh-CN/channels.md)以使用官方支持的频道，或参阅[频道参考](https://code.claude.com/docs/zh-CN/channels-reference.md)以构建您自己的频道。
 
 在 [v2 运行时](#mcp-client-runtimes)上，协商了 MCP 协议修订版 2026-07-28 的频道服务器无法传递频道消息，因此 Claude Code 不会将其注册为频道。不支持该修订版的频道服务器会以较早的握手方式连接，并像以前一样注册。
 
@@ -461,6 +461,45 @@ Claude Code 默认会向 stdio 服务器请求该修订版。要让 stdio 频道
 > * 通过在服务器的 `.mcp.json` 条目中添加以毫秒为单位的 `timeout` 字段来设置该服务器的工具执行超时时间，例如 `"timeout": 600000` 表示十分钟。这仅针对该服务器覆盖 `MCP_TOOL_TIMEOUT` 环境变量
 > * 有关工具输出大小的限制，请参阅 [MCP 输出限制和警告](#mcp-output-limits-and-warnings)
 > * 使用 `/mcp` 对需要 OAuth 2.0 身份验证的远程服务器进行身份验证
+
+### 订阅来自 MCP 服务器的事件
+
+如果已连接的服务器提供 MCP 事件（例如构建完成），Claude 可以订阅某个事件，并在事件到达时开始工作。
+
+> [!WARNING]
+>
+> MCP 事件目前处于公测阶段，可能会发生变化。如果遇到问题，请[提交 issue](https://github.com/anthropics/claude-code/issues)。
+>
+> 仅订阅来自您信任的服务器的事件。除其他风险外，事件可能包含他人为操纵 Claude 而编写的文本，即[提示词注入](https://code.claude.com/docs/zh-CN/security.md#protect-against-prompt-injection)。在您离开期间，Claude 可以凭您当前的权限对事件采取行动。
+
+MCP 事件需要 Claude Code v2.1.345 或更高版本。要订阅事件，请使用以下设置：
+
+* **账户**：使用 Pro、Max 或 Ultra 套餐登录 claude.ai
+* **会话**：关闭了 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 的本地交互式终端会话
+* **连接**：未使用 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，且[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)已开启
+* **模型**：[支持自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)的模型
+* **服务器**：您添加到 Claude Code 且使用[协议修订版 2026-07-28](#mcp-client-runtimes) 的 HTTP 或 stdio 服务器，例如通过 `claude mcp add` 或在 `.mcp.json` 中添加。尚不支持 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)
+
+在某些权限模式下，Claude 无法订阅，例如 [`bypassPermissions`](https://code.claude.com/docs/zh-CN/permission-modes#skip-all-checks-with-bypasspermissions-mode) 和 [`dontAsk`](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)。
+
+要开启事件，请在 shell 中设置此变量后启动 Claude Code：
+
+> [tab] macOS, Linux, WSL
+>
+> ```bash theme={null}
+> CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+> ```
+
+> [tab] Windows PowerShell
+>
+> ```powershell theme={null}
+> $env:CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS = "1"
+> claude
+> ```
+
+向 Claude 询问它可以订阅哪些 MCP 事件。然后指定其中一个，例如 `Subscribe to build.finished for the main branch`，并批准权限提示。如果 Claude 没有用于事件的工具，请检查本节开头的要求。如果您满足这些要求，还需将 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` 设置为 `0` 以保持 Code Mode 关闭，然后启动新会话。
+
+要停止订阅，请让 Claude 停止它，或运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)，选择该订阅，然后按 `x`。退出 Claude Code 或运行 `/clear` 也会结束订阅。如果订阅时 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 处于开启状态，订阅最多在 30 分钟后结束。
 
 ### MCP 工具调用的时间限制
 
@@ -1808,7 +1847,7 @@ claude
 * Claude 会获得未经更改的工具，服务器的日志会为其记录 `input schema would be rejected by the Anthropic API`
 * 如果 API 随后拒绝了该 schema，请参阅 [API 拒绝其输入 schema 的工具](#tools-whose-input-schema-the-api-refuses)
 
-在 v2.1.328 之前，在获取关闭时工具同样不会被排除。在 v2.1.216 之前，没有任何部署运行这些检查。
+在 v2.1.328 之前，在获取关闭时工具同样不会被排除。
 
 ### API 拒绝其输入 schema 的工具
 

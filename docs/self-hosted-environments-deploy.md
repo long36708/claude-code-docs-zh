@@ -30,9 +30,9 @@ agent:
 * **使主机的 GitHub 凭据远离会话**：Claude 可以使用会话能够读取的任何 GitHub 凭据，并拥有该凭据授予的全部访问权限。请确保运行器主机自身的宽范围 GitHub 凭据不出现在会话可以读取的任何位置。此类凭据可以是个人访问令牌、`gh auth login` 为您的帐户保存的令牌，或运行器环境中的 `GH_TOKEN`。
   * **使用 [Anthropic 托管的 git](#use-the-anthropic-git-proxy) 时**：有了此类凭据，Claude 会直接访问 GitHub，而不是通过 Anthropic 托管的 git。
   * **不使用 Anthropic 托管的 git 时**：如果您按照[在镜像中附带 git 配置](#ship-git-config-in-your-image)所述严格限定克隆凭据的范围，则该凭据可以保留在镜像中。
-* **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。在固定机群上，它存在于每个运行器主机上，任何会话的代码都可以读取密钥文件。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，其中密钥保留在编排器主机上，该主机从不运行用户代码，每个运行器接收单次使用的工作单，恰好注册一个运行器。在固定机群上，将环境密钥文件视为可由每个会话读取，并在任何可疑会话泄露后轮换密钥。
+* **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，这类运行器在与启动它们的编排器不同的主机上启动，因此密钥保留在编排器主机上。在固定机群上，将环境密钥文件视为可由每个会话读取，并在任何可疑会话泄露后轮换密钥。
   * **发生可疑泄露后，首先撤销可疑会话**：在停止其运行器或撤销密钥之前，在 **Activity** 选项卡上该会话的菜单中选择 **Revoke token**。此后任何运行器都无法恢复该会话。
-  * **然后替换密钥**：请[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在环境的 **Configuration** 选项卡中创建新密钥并撤销旧密钥，然后推出新密钥。Anthropic 会拒绝所有使用旧密钥的编排器和运行器，包括来自其工作单的按需运行器。您的运行器将退出，从而中断其会话。
+  * **然后替换密钥**：请[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在环境的 **Configuration** 选项卡中创建新密钥并撤销旧密钥，然后推出新密钥。Anthropic 会拒绝所有使用旧密钥的编排器和运行器，包括来自其[工作单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的按需运行器。您的运行器将退出，从而中断其会话。
 * **默认拒绝网络出站流量**：在每个环境上限制运行器和会话容器的出站流量在您自己的网络边界；[默认拒绝出站流量](#default-deny-egress)涵盖允许什么以及原因。
 * **最小权限主机 IAM**：附加到运行器主机的计算身份（例如实例配置文件或节点服务帐户）应仅授予运行器本身需要的内容。会话应通过您的包装脚本而不是继承主机的身份获取自己的凭证。
 * **阻止会话访问云元数据端点**：保持会话不访问主机身份需要阻止它们访问云元数据端点，子网级出站策略不会拦截链接本地元数据流量，因此在容器本身中阻止它：
@@ -113,9 +113,10 @@ agent:
 
 #### 运行器拒绝启动的配置
 
-每个标志也有一个环境变量形式，在[运行器 CLI 标志参考](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#runner-cli-flags)中列在其旁边。在运行器联系您的代理或控制平面之前，它检查标志及其变量，并在三种情况下拒绝启动：
+每个标志也有一个环境变量形式，在[运行器 CLI 标志参考](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#runner-cli-flags)中列在其旁边。在运行器联系您的代理或控制平面之前，它检查标志及其变量，并在以下情况下拒绝启动：
 
 * **两个标志都设置**：一个标志加上另一个标志的环境变量计为设置两个。
+* **任一标志与 `--nested-model-access` 同时使用**：移除代理授权标志或关闭 `--nested-model-access`。
 * **没有代理 URL**：`HTTPS_PROXY` 和 `HTTP_PROXY` 都不包含 `http://` 或 `https://` URL。运行器以大写或小写读取两个变量，不查询 `ALL_PROXY`。
 * **任一标志传递给编排器子命令**：`self-hosted-runner orchestrator` 不接受标志或其环境变量。改为将标志传递给编排器启动的每个运行器。
 
@@ -757,6 +758,18 @@ secrets:
 
 如果运行器找到了您的克隆，但会话启动仍然缓慢，请检查该克隆是否为浅层克隆。
 
+## 为 Claude Code 更新准备 runner
+
+在将 runner 更新到 Claude Code v2.1.345 或更高版本之前，请先在[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中更新一个 runner，并检查会话能否提交、推送和恢复。在更新其余 runner 之前，请进行与您的设置相符的更改：
+
+* **公司根证书**：v2.1.347 会更严格地检查这些证书。如果您的测试 runner 无法注册，请重新签发证书并替换旧副本。
+* **未保存的工作**：在您的 `post-session` hook 中针对[每种退出原因](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#post-session)保存这些工作。如果您使用 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)，请为每个会话提供一个新磁盘。
+* **Amazon Bedrock 或 Google Cloud 设置**：从 runner 镜像的托管设置文件中删除这些设置，除非您希望会话向您的云账户计费。
+* **阻止工具调用的 hook**：如果您使用 [`--trust-workspace false`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)（它会忽略仓库中的 hook），请将这些 hook 添加到[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)中。请使用 runner 镜像的文件，如果您有服务器托管设置，也请使用服务器托管设置。
+* **用于 Claude Code 或 `git` 的包装脚本**：传递您并非有意阻止的每个参数，以及除您自己的密钥以外的每个环境变量。如果会话使用您自己的 API 密钥或 LLM 网关，请保留 Claude Code 包装脚本中的变量列表。添加 `CLAUDE_CODE_IGNORE_PERSISTED_TRUST` 以及 [v2.1.339](https://code.claude.com/docs/en/changelog.md#2-1-339) 和 [v2.1.341](https://code.claude.com/docs/en/changelog.md#2-1-341) 中列出的变量。更新它所启动的任何 Claude Code 副本。
+
+有关其他更改（例如对沙箱、插件和权限规则的更改），请参阅[更新日志](https://code.claude.com/docs/en/changelog.md)。
+
 ## 固定版本
 
 默认情况下，每个会话的子进程运行运行器自己的二进制文件，并且运行器会在它生成的会话内关闭自动更新。在此默认设置下，每个会话都运行您在主机上安装或构建到镜像中的版本。主机级更新在运行器下次启动时生效。
@@ -769,6 +782,30 @@ secrets:
 * **升级按需运行器**：阅读您当前版本与要安装版本之间的 [changelog](https://code.claude.com/docs/en/changelog.md) 条目，然后更改您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 启动的镜像。每个新运行器都会获得新版本。已经在运行的运行器（包括由 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 启动的备用运行器）会保持其版本，直到退出。不要重启它，因为它的工作指令是一次性的。
 * **如果会话启动的是其他二进制文件**：如果您使用 [`--exec-path`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 或 [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command) 来启动运行器自身以外的 Claude Code 二进制文件，会话将运行该二进制文件的版本。更新运行器时，请同时更新该二进制文件。
 * **插件**：插件市场也不自动更新；在运行器的环境中设置 `FORCE_AUTOUPDATE_PLUGINS=1` 以让插件自动更新，同时二进制保持固定
+
+### 为自动模式更新 runner
+
+自动模式的检查正在从 Claude Code 迁移到服务器端。为了让您的自托管 runner 做好准备，请先在一个 runner 上、在其独立的[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中尝试以下步骤。
+
+如果您使用[按需 runner](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，请在 `spawn-runner` hook 使用的镜像和环境变量中进行这些更改。请勿重启这些 runner。凡是以下步骤中要求重启的地方，请改为在新启动的 runner 上开始一个新会话。
+
+1. **检查您的网关。** 如果您使用代理或网关，请确保它[放行自动模式的检查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。
+2. **将 Claude Code 更新**到[最新版本](#pin-the-version)（至少 v2.1.345），即使服务器端检查已经开启也要更新。
+3. **删除关闭检查的设置：**
+   * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
+   * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。如果您的网关或云提供商需要此设置，请保留它，并在 runner 的环境中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`；如果您是在托管设置中设置的，则在托管设置中设置。
+4. **将连接设置从仓库复制到 runner。** 要让自动模式正常工作，仓库的 Claude Code 设置不能控制 Claude 如何连接到其模型。如果您的仓库设置了以下任何一项，并且您信任这些设置，请也在 runner 上设置它们，这样它们会应用于每个仓库：
+
+   * **Amazon Bedrock 或 Google Cloud：** [按照此指南操作](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。
+   * **代理或证书**（例如 `HTTPS_PROXY` 或 `NODE_EXTRA_CA_CERTS`）：将它们添加到 runner 的环境变量中。
+
+   请勿在 runner 上设置网关地址（`ANTHROPIC_BASE_URL`），因为 runner 会覆盖它。
+5. **检查您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)。** 如果它只向 Claude Code 传递特定的环境变量，请添加 `CLAUDE_CODE_AUTO_MODE_SERVER` 以及您在第 4 步中设置的任何变量。
+6. **在 runner 空闲时重启它，** 并[确认服务器端检查已开启](#check-auto-mode-server-review)。此测试无法告诉您是否遗漏了第 4 步。
+
+按同样的方式**更新其他 runner**。在重启它们之前，请让会话[推送其工作](#resumed-sessions-lose-unpushed-work)。
+
+**如果会话出现故障，** 请让它们推送其工作，撤销这些更改，并在 runner 空闲时重启它。这只是临时解决方案。
 
 ## 扩展机群
 
@@ -899,7 +936,7 @@ Anthropic 从其自己的基础设施而不是从您的运行器调用连接器�
 * **因运行器丢失而中断的命令可能会再次运行**：当会话在另一个运行器上恢复时，Claude 会看到被中断的工具调用，其结果表明该调用的执行结果未知。
 * **会话中途添加的仓库可能无法克隆**：Claude 通过 HTTPS 使用 `git clone` 克隆它。在未启用 [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 的运行器上，如果主机上没有任何内容能够读取该仓库，克隆会因 git 身份验证错误而失败。如有可能，请在创建会话时选择会话所需的每个仓库。
   * **会话恢复时**：[`checkout` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout) 也会为添加的仓库运行，此时 [`CLAUDE_RUNNER_REPO_REF`](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout) 为空，因此请确保您的 hook 能够处理这种情况。
-* **某些连接器不出现在自托管会话中**：您在 claude.ai Settings 中尚未连接的连接器不在自托管会话中列出，会话不会提示您连接它。首先在 Settings 中连接它，然后启动新会话。向已运行的会话添加连接器也不会使其工具对 Claude 可用；启动新会话以获取新添加的连接器。
+* **某些连接器不出现在自托管会话中**：您在 claude.ai Settings 中尚未连接的连接器不会在自托管会话中列出。请先在 Settings 中连接它。启动新会话以获取新添加的连接器。
 
 ### 报告问题
 

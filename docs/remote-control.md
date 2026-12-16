@@ -283,12 +283,12 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 >
 > 受信任的设备在 Pro、Max、Ultra、Team 和 Enterprise 计划中可用，默认处于关闭状态。在 Team 和 Enterprise 计划中，所有者为组织启用它。在 Pro、Max 和 Ultra 计划中，您可以在设置中的 Cowork 或 Account 页面上自行启用**需要受信任的设备**。
 
-受信任的设备要求您在从 claude.ai、Claude 移动应用或 Claude Desktop 查看或控制 Remote Control 会话之前拥有经过验证的设备。该要求适用于您组织的每个成员，或在 Pro、Max 或 Ultra 计划上仅适用于您自己。它将 Remote Control 访问权限与已知设备和最近的身份验证绑定，而不仅仅是已登录的账户。
+受信任的设备要求您在从 claude.ai、Claude 移动应用或 Claude Desktop 查看或控制 Remote Control 会话之前拥有经过验证的设备。该要求适用于您组织的每个成员，或在 Pro、Max 或 Ultra 计划上仅适用于您自己。
 
 当设置打开时，与 Remote Control 会话交互需要以下两项：
 
-* **已注册的设备**：成员用于 Remote Control 的每个浏览器、手机或桌面应用都会注册自己的凭证。注册仅在完整登录后不久提供，因此设备作为真实身份验证的一部分加入受信任列表，而不是在后台静默加入。
-* **最近的登录**：成员的登录不能超过 18 小时。成员不需要每天重新登录，而是使用 Face ID、Touch ID、Windows Hello 或通行密钥确认存在。此生物识别步骤立即刷新会话。
+* **已注册的设备**：成员用于 Remote Control 的每个浏览器、手机或桌面应用都会注册自己的凭据。
+* **最近的登录**：成员的登录不能超过 18 小时，除非 claude.ai 接受[设备绑定登录](#device-bound-sign-ins)。成员不需要每天重新登录，而是使用 Face ID、Touch ID、Windows Hello 或通行密钥确认存在。此生物识别步骤立即刷新会话。
 
 生物识别检查通过操作系统或浏览器在设备上运行，与通行密钥登录的机制相同。Anthropic 从不接收或存储指纹、面部数据或任何其他生物识别信息。仅存储设备的公钥和基本元数据，如显示名称、平台和注册时间。
 
@@ -308,11 +308,11 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 **3. 告诉成员期望什么**
 
-在启用该设置后，成员第一次从浏览器、手机或桌面应用查看或控制新的 Remote Control 会话时，系统会提示他们注册该设备。提前告知他们可以避免混淆。
+成员第一次使用某个浏览器、手机或桌面应用查看或控制新的 Remote Control 会话时，可能会被提示注册该设备。提前告知他们可以避免混淆。
 
 ### 成员看到什么
 
-注册是每个设备的一次性步骤。
+如果 claude.ai 接受某个浏览器的[设备绑定登录](#device-bound-sign-ins)，成员在该浏览器中可能不会收到提示。
 
 * **首次在每个设备上使用**：成员被要求注册。如果他们的登录不是最近的，他们首先通过您的正常流程登录，包括配置的 SSO，然后确认注册。
 * **日常使用**：拥有已注册设备和最近登录的成员看不到任何提示。当登录超过 18 小时时，下一次 Remote Control 交互会显示单个 Face ID、Touch ID、Windows Hello 或通行密钥提示。
@@ -320,13 +320,26 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 * **没有平台身份验证器**：在 Claude Desktop 中，没有 Face ID、Touch ID 或 Windows Hello 的成员在收到提示时重新登录。在浏览器中，他们可以重新登录，或使用已[添加为通行密钥](https://claude.ai/settings/account#passkey)的硬件安全密钥。
 * **在终端中**：运行 Claude Code 的机器在开发人员登录到 CLI 时自动接收自己的凭据。
 
+### 设备绑定登录
+
+某些浏览器（例如 Chrome）可以使用设备绑定会话凭据（Device Bound Session Credentials，DBSC）将登录与存储在计算机上的密钥绑定。如果 claude.ai 接受该密钥用于受信任的设备，那么只要浏览器持续证明其持有该密钥，成员就可能不会被提示登录或注册：
+
+* **最近的登录**：成员可以在超过 18 小时后继续工作，而无需确认存在。该密钥无法表明是谁在使用这台计算机。
+* **注册**：浏览器可以针对该登录在后台完成注册。以这种方式注册的浏览器可能不会出现在成员的[**受信任的设备**列表](#manage-enrolled-devices)中，也可能不会触发注册电子邮件。
+
+要终止在后台注册的浏览器的访问权限，成员需要在[账户设置](https://claude.ai/settings/account)的 **Where you're logged in** 列表中将其注销。
+
 ### 管理已注册的设备
 
 成员可以从账户设置中查看和撤销自己的设备。
 
-打开 [claude.ai/settings/account](https://claude.ai/settings/account#trusted-devices) 并找到**受信任的设备**部分，查看每个已注册设备及其名称、平台和注册日期。删除设备会立即撤销其凭证，设备可以在新登录后重新注册。凭证如果不续期也会自动过期，因此未使用的设备会自动从受信任列表中删除。
+打开 [claude.ai/settings/account](https://claude.ai/settings/account#trusted-devices) 并找到**受信任的设备**部分，查看已注册设备及其名称、平台和注册日期。删除设备会立即撤销其凭据，设备之后可以重新注册。凭据如果不续期也会自动过期，因此未使用的设备会自动从受信任列表中删除。
 
-对于丢失或被盗的设备，成员从此页面删除它。如果成员无法登录，管理员可以在管理员控制台中使用**到处登出**为该成员撤销每个会话和已注册设备，之后成员重新注册他们仍然持有的设备。
+#### 撤销丢失或被盗的设备
+
+对于丢失或被盗的设备，成员在[账户设置](https://claude.ai/settings/account)中选择 **Log out of all devices**。然后重新登录，如果该设备仍在**受信任的设备**部分中列出，则将其删除。
+
+如果成员无法登录，管理员可以在管理员控制台中使用 **Sign out everywhere** 为该成员撤销每个会话和已注册设备。之后成员重新注册他们仍然持有的设备。
 
 ## 远程控制与云会话
 
@@ -506,7 +519,7 @@ Claude Code 无法访问功能标志服务来检查是否为您的账户启用�
 
 要再次找到这些会话之一，请在 claude.ai/code 打开您的[已归档会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#find-an-archived-session)。
 
-Remote Control 不会自动重新连接。要在您的组织重新允许后再次启用它，请在会话中运行 `/remote-control`，或在 shell 中运行 `claude remote-control`。在此计算机上的 Claude Code 获取到已更改的策略之前，这两个命令都会失败并显示 [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy)。打开的会话大约每小时获取一次策略。要找出阻止 Remote Control 的原因，请将命令输出的完整文本与该条目进行对照。
+Remote Control 不会自动重新连接。要在您的组织重新允许后再次启用它，请在会话中运行 `/remote-control`，或在 shell 中运行 `claude remote-control`。在此计算机上的 Claude Code 获取到已更改的策略之前，这两个命令都会失败并显示 [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy)。打开的会话大约每小时获取一次策略。
 
 ### "Couldn't verify your organization's policy for remote control"
 

@@ -26,7 +26,7 @@ Claude Code 按 API token 消耗收费。有关订阅套餐定价（Pro、Max、
 
 > [!NOTE]
 >
-> `/usage` 中的 Session 块显示 API token 使用情况，适用于 API 用户。Claude Pro、Max 和 Ultra 订阅者的使用量包含在订阅中，因此会话成本数据与计费无关。订阅者会在同一屏幕上看到套餐使用条、活动统计以及使用情况明细。
+> `/usage` 中的 Session 块显示 API token 使用情况，适用于 API 用户。在 Pro、Max 和 Ultra 套餐上，`Estimated cost` 数字并不是您的账单。有关使用额度的计费方式，请参阅[管理付费 Claude 套餐的使用额度](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)。订阅者会在同一屏幕上看到套餐使用条、活动统计以及使用情况明细。
 
 在 Claude Code 提示符处运行 `/usage`，并在 **Session** 标题下查看当前会话的 token 使用情况。
 
@@ -71,7 +71,7 @@ Prompt cache (main):   14 requests · 91% of input tokens from cache · 2 misses
 * **Recommendations（建议）**：建议的更改，每行一项。每行开头是您最近使用情况的一个份额（至少 10%），例如 `25%  Trim ~/code/api/CLAUDE.md · 49k tokens per request`。
   * **如何解读份额**：它表示该行适用于您多少使用量，而不是该更改能节省多少。一个请求可以计入多行，因此各份额相加可能超过 100%。
   * **如何应用建议**：要让 Claude Code 应用其能够应用的建议，请参阅[使用 fix 快捷键应用建议](#apply-recommendations-with-the-fix-shortcut)
-* **Loops（循环）**：最近运行的每个最重的 [`/loop` 或其他会话范围的定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks)各占一行，按总 token 排序，其余的显示计数。需要 Claude Code v2.1.242 或更高版本。
+* **Loops（循环）**：最近在终端会话中运行的每个最重的 [`/loop` 或其他会话范围的定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks)各占一行，按总 token 排序，其余的显示计数。需要 Claude Code v2.1.242 或更高版本。
   * **每行报告的内容**：任务触发的频率、运行次数、其总 token 和每次运行 token，以及最后一次运行的时间
   * **停止并重新创建的循环**：Claude Code 以任务的提示词作为行的键，因此您停止并重新创建的循环保持为一行
 
@@ -109,7 +109,7 @@ Prompt cache (main):   14 requests · 91% of input tokens from cache · 2 misses
 
 #### 当使用情况请求失败时
 
-当您的计划限制请求失败时（通常是因为使用情况端点受到速率限制），`/usage` 会显示它在过去 60 分钟内在此机器上加载的最后一个使用情况条，以及一个 `Showing last-known usage` 注释，说明该数据是多久前获取的。按 `r` 重试；成功重试会用新数据替换最后已知的条。如果没有过去 60 分钟内的快照，`/usage` 会报告使用情况端点受到速率限制，并提供相同的重试快捷方式。在 v2.1.208 之前，在尚未加载使用情况的会话中受速率限制的请求始终显示错误，没有条。
+当您的套餐限制请求失败时（通常是因为使用情况端点受到速率限制），`/usage` 会显示一条关于该失败的说明，以及它已有的任何使用情况条。如果您看到 `Showing last-known usage` 注释，说明这些使用情况条是在过去 60 分钟内保存在此机器上的。按 `r` 重试。
 
 `/usage` 中出现 `rate limited until 3:14am` 之类的消息，表示 Claude Code 在该时间之前无法再次获取您的套餐限制，而不是表示您与 Claude 的工作受到限制。如果您在该时间之前按 `r`，预计会看到相同的消息。请在该时间之后按 `r` 获取新数据。
 
@@ -142,24 +142,22 @@ Claude Code 将最新报告写入 `~/.claude/usage-data/report.html`，并在同
 | :- | :- |
 | Pro、Max 或 Ultra 订阅者 | 在浏览器中打开 claude.ai 上的 [**Settings > Usage**](https://claude.ai/settings/usage)。在其 **Usage credits** 部分中，您可以打开或关闭使用额度，并检查您的额度余额、本月支出和每月支出限制 |
 | 具有计费访问权限的 Team 或 Enterprise 成员 | 在浏览器中打开您组织的用量设置 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) |
-| 没有计费访问权限的 Team 或 Enterprise 成员 | 要求您确认，然后向您的组织管理员发送请求。在 v2.1.211 之前，Claude Code 在没有确认步骤的情况下发送请求 |
-
-对于没有计费访问权限的 Team 和 Enterprise 成员，确认仅在交互式会话中出现：在使用 `-p` 标志的非交互式模式和从[远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)中，该命令不发送请求，并告诉您在交互式会话中运行它。
+| 没有计费访问权限的 Team 或 Enterprise 成员 | 当您在[前台](https://code.claude.com/docs/zh-CN/agent-view.md)终端会话中输入该命令时，Claude Code 可能会要求您确认，然后向您的组织管理员发送请求。在 v2.1.211 之前，Claude Code 在没有确认步骤的情况下发送请求 |
 
 如果您在早期请求等待管理员时再次运行 `/usage-credits`，Claude Code 会告诉您已经发送了请求，而不是发送重复请求。在管理员驳回您的请求后，再次运行该命令会发送新请求。在 v2.1.222 之前，被驳回的请求也会阻止新请求。
 
-在 Pro、Max 和 Ultra 计划上，当您达到支出限制且仍有使用额度可用时，Claude Code 会提示您提高或移除限制，而无需离开 CLI。如果服务器拒绝更改，请参阅[无法更新您的支出限制](https://code.claude.com/docs/zh-CN/errors.md#could-not-update-your-spend-limit)。
+在 Pro、Max 和 Ultra 套餐上，当您达到支出限制且仍有使用额度可用时，请在终端中运行 `/rate-limit-options` 以提高或移除限制。如果服务器拒绝更改，请参阅[无法更新您的支出限制](https://code.claude.com/docs/zh-CN/errors.md#could-not-update-your-spend-limit)。
 
 ## 管理组织的成本
 
-您拥有哪些控制手段，取决于您的组织访问 Claude Code 的方式：Claude for Teams 或 Enterprise 套餐、Claude Console，或云服务提供商。在 Teams 和 Enterprise 套餐中，用量从每位成员的席位额度中扣除。在 Console 和云服务提供商上，用量按 token 向您的组织计费。如果您的组织混合使用多种登录方式，每位开发者将按其进行身份验证时所用的方式计量。
+您拥有哪些控制手段，取决于您的组织访问 Claude Code 的方式：Claude for Teams 或 Enterprise 套餐、Claude Console，或云服务提供商。在 Console 和云服务提供商上，用量按 token 向您的组织计费。如果您的组织混合使用多种登录方式，每位开发者将按其进行身份验证时所用的方式计量。
 
 下表列出了每种设置下在哪里查看支出、在哪里设置支出上限，以及如何获取按用户统计的数据。在个人 Pro、Max 或 Ultra 套餐中，您没有需要管理的组织，因此请在[为您的订阅添加使用额度](#add-usage-credits-to-your-subscription)下跟踪您自己的使用额度支出，包括[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#see-where-fast-mode-spend-appears)。
 
 | 您的设置 | 查看支出 | 限制支出 | 按用户报告 |
 | :- | :- | :- | :- |
 | [Claude for Teams 或 Enterprise](#claude-for-teams-and-enterprise) | [组织分析中的支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) | 管理设置中的支出限制 | [支出报告 CSV](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)；Enterprise 套餐可使用 [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) |
-| [Claude Console (API)](#claude-console) | [Console 成本页面](https://platform.claude.com/cost) | 工作区支出限制 | [Console 仪表板](https://platform.claude.com/claude-code)、[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) |
+| [Claude Console (API)](#claude-console) | [Console 成本页面](https://platform.claude.com/cost) | 组织和工作区支出限制 | [Console 仪表板](https://platform.claude.com/claude-code)、[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) |
 | [Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry](#cloud-providers) | 您的云计费控制台 | 您的云预算控制 | [OpenTelemetry](https://code.claude.com/docs/zh-CN/monitoring-usage.md) 或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway) |
 
 [OpenTelemetry 导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md)适用于所有设置，并且是唯一能将按用户统计的 token 和成本指标近乎实时地流式传输到您自己的可观测性平台的选项。
@@ -180,28 +178,32 @@ Claude Code 将最新报告写入 `~/.claude/usage-data/report.html`，并在同
 
 将其作为[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)下发：服务器托管设置、MDM 策略、`managed-settings.json` 或[策略辅助程序](https://code.claude.com/docs/zh-CN/managed-settings.md#compute-the-policy-with-a-helper-program)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的该键。
 
-要确认费率已生效，请在[已收到托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-%2Fstatus)的会话中运行 `/usage`：Session 区块的 `Estimated cost` 行会附带注释 `at your organization's configured rates`。这些数字仍是估算值，而非发票。`/model` 选择器中的每百万 token 价格仍保持标价。
+要确认该设置已加载，请在[已收到托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-%2Fstatus)的会话中运行 `/usage`：Session 区块的 `Estimated cost` 行会附带注释 `at your organization's configured rates`。这些数字是估算值。`/model` 选择器中的每百万 token 价格仍保持标价。
 
 ### Claude for Teams 和 Enterprise
 
-在 Claude for Teams 和 Enterprise 套餐中，每位成员的 Claude Code 用量从按席位分配的额度中扣除，该额度按滚动的五小时窗口和每周窗口重置。该额度与 Claude 聊天和 Cowork 共享，其大小取决于成员的[席位等级](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)（Standard 或 Premium）。您的控制手段位于 claude.ai 管理控制台中，而不是 Claude Console 中。
+在 Claude for Teams 和 Enterprise 套餐中，您通过 claude.ai 管理 Claude Code 支出。有关各套餐的用量限制和计费，请参阅[在 Team 或 Enterprise 套餐中使用 Claude Code](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)。
 
-* **查看支出**：[组织分析中的支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)按用户和按模型显示估算支出，支持 CSV 导出，每日更新。该报告涵盖使用额度支出，并在启用使用额度后显示。席位额度内的用量不以美元计量。
+* **查看支出**：[组织分析中的支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)按用户和按模型显示估算支出，支持 CSV 导出，每日更新。在 Team 套餐以及具有 Standard 和 Premium 席位的按席位计费 Enterprise 套餐中，该报告涵盖使用额度支出，并在 Owner 启用[使用额度](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans)后显示。
 * **查看采用情况**：[分析仪表板](https://claude.ai/analytics/claude-code)显示每日活跃用户、会话和贡献指标，并支持以 CSV 导出贡献数据。请参阅[使用分析跟踪团队用量](https://code.claude.com/docs/zh-CN/analytics.md)。
-* **限制支出**：席位额度是默认上限。要让成员在超出额度后继续使用，请启用[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，并在组织、群组或单个成员级别设置支出限制。
+* **限制支出**：在 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 中设置支出限制。有关支出限制的工作方式，请参阅适用于 [Team 和按席位计费 Enterprise 套餐](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans)或[按用量计费 Enterprise 套餐](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan)的帮助中心文章。
 * **获取按用户统计的数据**：在 Enterprise 套餐中，[Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) 返回跨各 Claude 使用入口（包括 Claude Code）的按用户用量和成本报告。Primary Owner 可在 [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) 创建具有 `read:analytics` 作用域的密钥。在 Teams 套餐中，请导出[支出报告 CSV](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)，其中列出了按用户和按模型的 token 用量及估算支出。
 
-[Claude Enterprise 消耗指南](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)是供管理员进行规划的参考资料。它说明了 Claude 聊天、Claude Code 和 Cowork 之间的消耗差异。为编码席位编制的预算应多于聊天席位：每个 Claude Code 轮次都携带文件内容、工具调用和多步推理，因此一次调试会话的消耗可能超过一整天的聊天。
+[Claude Enterprise 消耗指南](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)是供管理员进行规划的参考资料。它说明了 Claude 聊天、Claude Code 和 Cowork 之间的消耗差异。
 
 ### Claude Console
 
-API 组织通过[工作区](https://platform.claude.com/docs/en/build-with-claude/workspaces)管理 Claude Code 支出。您可以在 Console 中[设置工作区支出限制](https://platform.claude.com/docs/en/build-with-claude/workspaces#workspace-limits)并[查看成本和用量报告](https://platform.claude.com/docs/en/build-with-claude/workspaces#usage-and-cost-tracking)。
+API 组织通过组织的[支出限制](https://platform.claude.com/docs/en/api/rate-limits#setting-your-own-spend-limit)和[工作区](https://platform.claude.com/docs/en/build-with-claude/workspaces)管理 Claude Code 支出。您可以在 Console 中[设置工作区支出限制](https://platform.claude.com/docs/en/build-with-claude/workspaces#workspace-limits)并[查看成本和用量报告](https://platform.claude.com/docs/en/build-with-claude/workspaces#usage-and-cost-tracking)。
 
 > [!NOTE]
 >
 > 当某位成员首次登录、Claude Code 为其[创建 API 密钥](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)时，系统会在您的 Console 组织中自动创建一个名为"Claude Code"的工作区。您无法自行为该工作区创建 API 密钥；它专门用于 Claude Code 的身份验证和使用。
 >
-> 对于具有自定义速率限制的组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。您可以在 Claude Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)，以限制该工作区的占用份额并保护其他生产工作负载。
+> 对于具有自定义速率限制的组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。您可以在 Claude Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)，以限制该工作区的占用份额。
+
+在 Console 的 [Cost](https://platform.claude.com/spending/cost) 和 [Usage](https://platform.claude.com/spending/api-usage) 页面上，**No API key** 包含[未使用 API 密钥登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)的开发者产生的 Claude Code 用量。
+
+要查看每个人的用量（无论是否使用 API 密钥），请在任一页面上将 **Group by** 设为 **User**。未关联到具体人员的用量（例如服务账户的用量）显示为 **No user**。按用户分组需要能够查看所有成员和工作区的角色，例如 [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions)。
 
 对于按用户报告，[Console 仪表板](https://platform.claude.com/claude-code)显示每位成员的支出和已接受的代码行数，[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) 则可通过 [Admin API 密钥](https://platform.claude.com/settings/admin-keys)以编程方式返回每日按用户指标。请参阅[面向 API 客户的分析](https://code.claude.com/docs/zh-CN/analytics.md#access-analytics-for-api-customers)。
 
@@ -257,7 +259,6 @@ API 组织通过[工作区](https://platform.claude.com/docs/en/build-with-claud
 * 为队友使用 Sonnet。它在协调任务的能力与成本之间取得了平衡。
 * 保持团队规模较小。每个队友都运行自己的上下文窗口，因此 token 用量大致与团队规模成正比。
 * 保持启动提示词简洁聚焦。队友会自动加载 CLAUDE.md、MCP 服务器和 skill，但启动提示词中的所有内容都会从一开始就增加其上下文。
-* 在队友完成工作后将其关闭。每个活跃的队友都会持续消耗 token，直到其退出或会话结束。
 * Agent team 默认处于禁用状态。在您的 [settings.json](https://code.claude.com/docs/zh-CN/settings.md) 或环境中设置 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 以启用它们。请参阅[启用 agent team](https://code.claude.com/docs/zh-CN/agent-teams.md#enable-agent-teams)。
 
 ## 减少 token 使用
@@ -270,7 +271,7 @@ token 成本随上下文大小而扩展：Claude 处理的上下文越多，您�
 
 使用 `/usage` 检查您当前的 token 使用情况，或[配置您的状态栏](https://code.claude.com/docs/zh-CN/statusline.md#context-window-usage)以持续显示它。
 
-* **在任务之间清除**：在切换到不相关的工作时，使用 `/clear` 重新开始。陈旧的上下文会在随后的每条消息上浪费 token。在清除之前使用 `/rename`，以便您稍后可以找到该会话，然后使用 `/resume` 返回到它。
+* **在任务之间清除**：在切换到不相关的工作时，使用 `/clear` 重新开始。陈旧的上下文会在随后的每条消息上浪费 token。在终端中，运行 `/clear <name>` 为您要离开的会话命名，然后使用 `/resume` 返回到它。
 * **添加自定义压缩指令**：`/compact Focus on code samples and API usage` 告诉 Claude 在总结期间保留什么。
 
 您还可以在项目根目录的 CLAUDE.md 文件中自定义压缩行为：
@@ -283,7 +284,9 @@ When you are using compact, please focus on test output and code changes
 
 ### 选择正确的模型
 
-对于大多数编码和其他复杂的多步骤工作，请从 Opus 开始；对于较轻量、范围明确的任务，请切换到成本低于 Opus 的 Sonnet。使用 `/model` 在会话中途切换模型，或在 `/config` 中设置默认值。对 Opus 的切换也适用于[继承您会话模型的子代理](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。对于简单的子代理任务，在您的[子代理配置](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)中指定 `model: haiku`。
+对于大多数编码和其他复杂的多步骤工作，请从 Opus 开始；对于较轻量、范围明确的任务，请切换到成本低于 Opus 的 Sonnet。在终端中，运行 `/model` 切换模型，这也会将您的选择保存为默认值。如果仅想在本次会话中切换，请在 `/model` 选择器中按 `s`。
+
+对 Opus 的切换也适用于[继承您会话模型的子代理](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。对于简单的子代理任务，在您的[子代理配置](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)中指定 `model: haiku`。
 
 ### 减少 MCP 服务器开销
 
@@ -356,7 +359,7 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 
 扩展思考默认启用，因为它显著改进了复杂规划和推理任务的性能。思考 token 作为输出 token 计费，默认预算可能是每个请求数万个 token，具体取决于模型。
 
-对于不需要深度推理的更简单任务，您可以通过使用 `/effort` 或在 `/model` 中降低 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)、或在 `/config` 中禁用思考来降低成本。您无法在 Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 模型上关闭思考，它们始终使用扩展思考。
+对于更简单的任务，您可以通过使用 `/effort` 或在 `/model` 中降低 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)来降低成本。如果想改为在 `/config` 中关闭思考，请查看[哪些模型和提供商允许这样做](https://code.claude.com/docs/zh-CN/model-config.md#where-you-cant-turn-thinking-off)。
 
 在具有[固定思考预算](https://code.claude.com/docs/zh-CN/model-config.md#adaptive-reasoning-and-fixed-thinking-budgets)的模型上，您也可以通过设置 `MAX_THINKING_TOKENS` [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)（例如 `MAX_THINKING_TOKENS=8000`）来降低预算。自适应推理模型忽略非零预算，因此请改用 effort 级别。
 
@@ -378,7 +381,7 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 
 对于较长或更复杂的工作，这些习惯有助于避免因走错路而浪费的 token：
 
-* **对复杂任务使用计划模式**：在实现之前，按 Shift+Tab 切换到[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)。Claude 探索代码库并提出一个方法供您批准，防止当初始方向错误时的昂贵返工。
+* **对复杂任务使用计划模式**：在实现之前，先进入[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)。Claude 探索代码库并提出一个方法供您批准，防止当初始方向错误时的昂贵返工。
 * **尽早纠正方向**：如果 Claude 开始朝错误的方向发展，按 Escape 立即停止。使用 `/rewind` 或双击 Escape 将对话和代码恢复到之前的检查点。
 * **给出验证目标**：在您的提示词中包含测试用例、粘贴屏幕截图或定义预期输出。当 Claude 可以验证自己的工作时，它会在您需要请求修复之前捕获问题。
 * **增量测试**：编写一个文件，测试它，然后继续。这样可以尽早发现问题。
@@ -400,7 +403,7 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 * **跨会话消息**：当此会话处于空闲状态时，Claude Code 将 [来自你另一个会话的消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md) 作为新轮次传递，每次都发送你的完整上下文。要保留入站消息而不是传递它们，请将 [`crossSessionInbound`](https://code.claude.com/docs/zh-CN/settings-reference#crosssessioninbound) 设置为 `hold`
 * **目标检查**：当后台工作使活跃的 [目标](https://code.claude.com/docs/zh-CN/goal.md) 保持等待时，Claude Code [要求 Claude 检查该工作](https://code.claude.com/docs/zh-CN/goal.md#background-work-defers-evaluation)，即使会话处于空闲状态，启动发送你完整上下文的新轮次。Claude Code 在你的提示之间每个目标最多启动三个空闲检查。在 v2.1.246 之前，空闲检查是无限制的。要关闭检查，请将 [`CLAUDE_CODE_GOAL_CHECKIN_MINUTES`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0`。空闲检查需要 Claude Code v2.1.236 或更高版本
 * **子代理和工作流**：每个子代理，以及每个 [动态工作流](https://code.claude.com/docs/zh-CN/workflows.md#cost) 生成的代理，都会在主对话的基础上发送自己的请求。[属性分解](#plan-usage-breakdown) 显示子代理份额
-* **代理队友**：每个活跃的 [队友](#agent-team-token-costs) 会继续消耗令牌，直到它退出
+* **Agent 队友**：每个[队友](#agent-team-token-costs)在工作时都会发送自己的请求
 * **压缩**：`/compact` 读取它总结的对话，因此 [压缩大型上下文](https://code.claude.com/docs/zh-CN/prompt-caching.md#compacting-the-conversation) 本身就是一个大型请求。当你想要全新开始而不是连续性时，`/clear` 不消耗任何成本
 
 要了解在 Pro、Max、Ultra、Team 或 Enterprise 计划上应做哪些调整，请在 Claude Code 输入框中运行 [`/usage`](#plan-usage-breakdown)。其明细会针对占您最近使用量 10% 或更多的行为建议相应的调整。这些行为包括长上下文和缓存未命中。
@@ -409,9 +412,4 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 
 Claude Code 定期接收更新，这些更新可能会改变功能的工作方式，包括成本报告。运行 `claude --version` 来检查您当前的版本。
 
-有关您特定账户的计费问题，请通过产品内信使联系 Anthropic 支持：
-
-* **订阅套餐**（Pro、Max、Ultra、Team、Enterprise）：在 [claude.ai](https://claude.ai) 登录，点击左下角的您的首字母缩写，然后选择 **Get help**
-* **Console（API）计费**：在 [platform.claude.com](https://platform.claude.com) 登录，点击您的首字母缩写，然后选择 **Get help**
-
-请参阅[如何获取支持](https://support.claude.com/en/articles/9015913-how-to-get-support)了解完整流程，包括每个计划中谁可以联系人工代理。
+有关您账户的计费问题，请联系 Anthropic 支持。请参阅[如何获取支持](https://support.claude.com/en/articles/9015913-how-to-get-support)了解具体步骤，以及每个计划中谁可以联系人工客服。

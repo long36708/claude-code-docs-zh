@@ -1281,7 +1281,7 @@ autoCompactWindow: 200000
 
 运行中的分叉出现在输入框下方的面板中，主会话有一行，每个分叉有一行。
 
-当分叉成功完成时，Claude Code 会移除其行。Claude Code 保留失败或您停止的分叉的行 30 秒，[与任何其他后台子代理相同](#run-subagents-in-foreground-or-background)。在 v2.1.232 之前，Claude Code 也会将完成的分叉的行保留 30 秒。
+当分叉成功完成时，Claude Code 会移除其行。Claude Code 保留失败或您停止的分叉的行 30 秒，[与任何其他后台子代理相同](#run-subagents-in-foreground-or-background)。
 
 使用这些键与面板交互：
 

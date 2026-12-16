@@ -482,7 +482,7 @@ claude --worktree feature-auth
 claude --permission-mode plan
 ```
 
-您也可以在会话中按 `Shift+Tab` 直到状态栏显示 `⏸ plan mode on` 来切换到 plan mode。有关批准流程和在文本编辑器中编辑计划，请参阅 [Plan mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)。
+有关批准流程和在文本编辑器中编辑计划，请参阅[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)。
 
 ## 将研究委派给 subagents
 

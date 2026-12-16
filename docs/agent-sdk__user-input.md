@@ -269,7 +269,7 @@ for await (const message of query({
 >         return PermissionResultDeny(message="User declined")
 >
 >     if tool_name == "Bash":
->         # 用户批准，但将所有命令限制在沙箱中
+>         # 用户已批准，但将 /tmp 路径改为 /tmp/sandbox
 >         sandboxed_input = {**input_data}
 >         sandboxed_input["command"] = input_data["command"].replace(
 >             "/tmp", "/tmp/sandbox"
@@ -285,7 +285,7 @@ for await (const message of query({
 >   }
 >
 >   if (toolName === "Bash") {
->     // 用户批准，但将所有命令限制在沙箱中
+>     // 用户已批准，但将命令中的 /tmp 改为 /tmp/sandbox
 >     const sandboxedInput = {
 >       ...input,
 >       command: (input.command as string).replace(/\/tmp/g, "/tmp/sandbox")

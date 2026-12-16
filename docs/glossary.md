@@ -74,7 +74,7 @@ Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存�
 
 ### Auto mode
 
-一种[权限模式](#permission-mode)，其中由单独的分类器模型代替您审查操作，因此 Claude Code 可以在不询问您的情况下运行大多数操作。Claude Code 仍然会在您的显式 ask 规则匹配的操作之前询问您。分类器阻止范围升级、不受信任的基础设施和[提示词注入](#prompt-injection)。
+一种[权限模式](#permission-mode)，其中由分类器模型代替您审查操作，因此 Claude Code 可以在不询问您的情况下运行大多数操作。Claude Code 仍然会在您的显式 ask 规则匹配的操作之前询问您。分类器会检查范围升级、不受信任的基础设施和[提示词注入](#prompt-injection)，并阻止其判定为有风险的操作。
 
 * **Claude Code v2.1.283 或更高版本**：自动模式是交互式终端和 VS Code 会话的[内置起始权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)
 * **早期版本**：自动模式仅在 Pro、Max、Ultra 和 Team 计划上是内置起始权限模式
@@ -299,7 +299,7 @@ Hook 配置有三个级别：
 
 ### Plan mode
 
-一种[权限模式](#permission-mode)，其中 Claude 研究并提议更改。它可以读取、搜索和运行探索命令，然后在开始工作之前提出计划供您批准。使用 `/plan` 或按 `Shift+Tab` 进入 plan mode。
+一种[权限模式](#permission-mode)，其中 Claude 研究并提议更改。它可以读取、搜索和运行探索命令，然后在开始工作之前提出计划供您批准。
 
 了解更多：[使用 plan mode 分析后再编辑](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
 

@@ -301,6 +301,8 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 2. 从用户、项目和本地范围卸载每个已删除的插件。仅托管设置安装的插件保持原位。
 3. 在 `/plugin` 的 **Installed** 标签页中的 **Needs attention** 下列出每个已卸载的插件。
 
+在 v2.1.348 或更高版本中，如果用户的 `github` 或 `git` 市场源的 [`path` 字段](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#fields-by-type)不是 `.claude-plugin/marketplace.json`，则已删除的插件在这些用户处会保持安装状态。
+
 ## 认证存档下载
 
 要认证 [`archive`](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#archive-plugin-source) 下载，如从私有注册表下载，设置 Claude Code 随其发送的 HTTP 标头。你可以在以下任一位置设置 `headers`：

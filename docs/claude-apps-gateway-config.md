@@ -229,11 +229,14 @@ export CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1
 
 `upstreams` 是一个有序列表。网关会将推理请求转发到第一个能解析所请求模型的上游，并跳过任何其 [`groups` 列表](#send-each-team-to-its-own-upstream)不包含该开发者的上游。
 
-在 `5xx`、`429`、`401`、`403`、`404` 或超时时，网关故障转移到下一个上游；其他 `4xx` 不会，因为这些错误可归因于请求而不是上游。`401` 或 `403` 意味着上游拒绝了网关使用的凭据，或拒绝其访问，例如对所请求模型的访问。`404` 意味着该上游不提供请求的模型，因此列表中的后续上游仍然可以。
-
-如果您在上游上设置 `forward_user_identity: true`，它返回给携带开发人员电子邮件的请求的 `429` 不会故障转移。请参阅[每用户限制拒绝如何到达开发人员](#per-user-identity-headers-for-a-proxy-you-run)。
+在 `5xx`、`429`、`401`、`403`、`404` 或超时时，网关故障转移到下一个上游；其他 `4xx` 不会，因为这些错误可归因于请求。`401` 或 `403` 可能意味着上游拒绝了网关的凭据，或拒绝其访问，例如对所请求模型的访问。`404` 意味着该上游不提供请求的模型，因此列表中的后续上游仍然可以。
 
 `404` 上的故障转移需要网关 v2.1.198 或更高版本。早期版本即使列表中的后续上游提供模型，也将第一个 `404` 返回给客户端。
+
+对于以下 `429` 和 `403` 响应，网关不会故障转移：
+
+* **`429`**：设置了 `forward_user_identity: true` 的上游对携带开发人员电子邮件的请求返回了该状态。请参阅[每用户限制拒绝如何到达开发人员](#per-user-identity-headers-for-a-proxy-you-run)。
+* **`403`**：Amazon Bedrock 对携带[用户配置文件 ID](https://platform.claude.com/docs/en/manage-claude/user-profiles/platforms#amazon-bedrock) 的请求返回了该状态，且原因不是网关的 AWS 凭据或 Bedrock IAM 权限。请检查 Anthropic 是否已[限制或封禁该用户配置文件](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile)。此例外需要网关 v2.1.348 或更高版本。
 
 相同提供商的多个上游必须设置不同的 `name:`。
 
@@ -741,7 +744,7 @@ upstreams:
 
 相同提供商可以出现多次，具有不同的 `name:`。这涵盖不同的区域、通过不同凭据链的不同帐户、预配吞吐量与按需，以及跨提供商故障转移。
 
-网关按顺序尝试上游。`5xx`、`429`、`401`、`403`、`404`、超时和缺失端点 (`501`) 故障转移；其他 `4xx` 不会。
+网关按顺序尝试上游。`5xx`、`429`、`401`、`403`、`404`、超时和缺失端点 (`501`) 会故障转移，[部分 `429` 和 `403` 响应](#upstreams)除外。
 
 `429` 是按上游容量，因此预配吞吐量 (PT) 耗尽故障转移到按需。如果您在上游上设置 [`forward_user_identity: true`](#per-user-identity-headers-for-a-proxy-you-run)，对携带开发人员电子邮件的请求的 `429` 是按用户拒绝而不是故障转移。
 
@@ -843,7 +846,9 @@ upstreams:
 | `payments-eng` 和 `search-eng` | `bedrock-payments`，然后 `bedrock-search`，然后 `bedrock-shared` |
 | 均不属于 | `bedrock-shared` |
 
-当团队的上游以 `403` 拒绝所请求的模型时，网关会尝试该团队所在行中提供该模型的下一个上游。要将团队限定在一个上游，请为每个上游提供 `groups` 列表，并确保没有其他上游列出该团队开发者所属的组。这样该团队将没有故障转移，而不属于任何所列组的开发者发出的请求将[以 `400` 失败](#what-happens-when-a-developer-is-in-no-listed-group)。
+当团队的上游以[会触发故障转移](#upstreams)的 `403` 拒绝所请求的模型时，网关会尝试该团队所在行中提供该模型的下一个上游。
+
+要将团队限定在一个上游，请为每个上游提供 `groups` 列表，并确保没有其他上游列出该团队开发者所属的组。这样该团队将没有故障转移，而不属于任何所列组的开发者发出的请求将[以 `400` 失败](#what-happens-when-a-developer-is-in-no-listed-group)。
 
 要让每个开发者到达您预期的上游，请编写完全匹配的条目，并将开放的上游放在最后：
 
@@ -1940,7 +1945,11 @@ telemetry:
 
 默认情况下，Windows 上的注册表策略或 macOS 上的托管首选项 plist 会替换 `managed-settings.json` 文件而不是与其合并，除了[上面的例外键和跨源检查](#precedence-with-other-managed-sources)。此代码片段中的所有三个键都遵循最高优先级源规则，因此通过组策略或配置文件传递策略的团队必须改为将所有三个键放在该机制中。
 
-对于 Claude Desktop，在 Claude Desktop 自己的[托管配置](https://claude.com/docs/third-party/claude-desktop/configuration)中设置 `bootstrapUrl` 键为 `<listen.public_url>/user/bootstrap`。登录流程和每组策略随后与 CLI 的匹配，一旦策略通过 `desktop` 键在服务器端选择加入；没有选择加入，`/user/bootstrap` 返回 404。有关服务器端部分，请参阅 [Claude Desktop 覆盖层](#claude-desktop-overlay)。
+### 将 Claude Desktop 连接到 Claude apps gateway
+
+对于 Claude Desktop，在 Claude Desktop 自己的[托管配置](https://claude.com/docs/third-party/claude-desktop/configuration)中将 `bootstrapUrl` 键设置为 `<listen.public_url>/user/bootstrap`。一旦策略通过 `desktop` 键在服务器端选择加入，登录流程随后便与 CLI 的一致；没有选择加入时，`/user/bootstrap` 返回 404。有关服务器端部分，请参阅 [Claude Desktop 覆盖层](#claude-desktop-overlay)。
+
+### 在托管源中设置网关登录键
 
 Claude Code 从机器上的托管源读取并遵循 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值：`managed-settings.json`、macOS plist 或 Windows HKLM 注册表，或策略助手。在网关负载中设置它们不会配置网关登录。关于开发者自己的 `~/.claude/settings.json`，请参阅[在用户设置中设置网关 URL](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-gateway-url-in-user-settings)。
 

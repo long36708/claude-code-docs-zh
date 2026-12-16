@@ -234,7 +234,7 @@ Claude Code 在启动时使用 `--add-dir` 传递的目录中监视 `.claude/ski
 | 企业、个人或项目 skill 和 [项目外已添加目录](#skills-from-additional-directories) 中的 skill | 企业、个人或项目 skill，而已添加目录中的 skill 以带前缀的名称运行。请参阅 [运行已添加目录中的同名 skill](#run-a-same-named-skill-from-an-added-directory) |
 | 项目外的两个 [已添加目录](#skills-from-additional-directories) | 按 `--add-dir` 或 `/add-dir` 的顺序，最先添加的目录中的 skill。另一个以 [带前缀的名称](#run-a-same-named-skill-from-an-added-directory) 运行 |
 | 插件 skill 和上述任何位置的 skill | 两者都加载，因为插件 skills 被命名为 `/plugin-name:skill-name` |
-| 上述任何一个和 [从您的 claude.ai 账户同步的 skill](#how-synced-skills-behave) 的短名称 | 其他 skill 或命令。同步 skill 随后被列出并仅在其完整名称下运行。请参阅 [当同步 skill 名称与另一个命令匹配时](#when-a-synced-skill-name-matches-another-command) |
+| 上述任何一个和 [从您的 claude.ai 账户同步的 skill](#how-synced-skills-behave) | 请参阅 [当同步 skill 名称与另一个命令匹配时](#when-a-synced-skill-name-matches-another-command) |
 
 ### 在 Cowork 和云会话中使用 skills
 
@@ -257,12 +257,7 @@ Claude Code 从您的账户下载同步 skill，而不是读取您在会话运�
 
 在 Cowork 或云会话中，Claude Code 加载为您的 claude.ai 账户启用的 skills，[Cowork 和云会话中的 Skills](#skills-in-cowork-and-cloud-sessions) 说明了如何选择这些会话获得哪些 skills。
 
-在您的终端中，Claude Code 在您使用 claude.ai 账户登录的会话中同步这些 skill。会话启动时，Claude Code 在后台将您账户的 skill 下载到 `~/.claude/skills/synced/` 中，然后在会话运行期间检查 claude.ai 是否有更改。当检查发现 skill 在 claude.ai 上被添加、编辑或关闭时，Claude Code 在运行的会话中添加、更新或删除它，无需重新启动。终端会话中的同步需要 Claude Code v2.1.273 或更高版本。
-
-会话空闲时，检查运行得不那么频繁：
-
-* **当您或 Claude 在会话中工作时**：大约每 10 分钟运行一次检查。
-* **当会话空闲时**：大约每 40 分钟运行一次检查。当您再次在会话中输入时，如果上次检查已超过 10 分钟，Claude Code 会在几分钟内进行检查。
+在您的终端中，Claude Code 在您使用 claude.ai 账户登录的会话中同步这些 skill。会话启动时，Claude Code 在后台下载您账户的 skill。终端会话中的同步需要 Claude Code v2.1.273 或更高版本。
 
 短 [非交互式](https://code.claude.com/docs/zh-CN/headless.md) 运行可能在新添加的 skill 下载之前完成，在这种情况下，稍后的会话会下载它。要使非交互式运行下载您的 skill 并在回答提示词之前等待列表，请将 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。
 
@@ -294,24 +289,16 @@ Anthropic 的某些 skills，例如 `pdf` 和 `xlsx`，总是同步。对于其�
 
 #### 当同步 skill 名称与另一个命令匹配时
 
-您可以通过其短名称 `/<name>` 或完整名称 `/anthropic-skills:<name>` 调用同步 skill。当另一个命令使用短名称时，`/<name>` 运行另一个命令，同步 skill 仅作为 `/anthropic-skills:<name>` 运行。使用本地 `deploy` skill 和同步 `deploy` 时，`/deploy` 运行本地 skill，`/anthropic-skills:deploy` 运行同步的。在 v2.1.269 之前，同步 skill 仅有其短名称。
+要运行从 claude.ai 同步、且与另一个命令同名的 skill，请输入 `/` 后跟该 skill 的完整名称，例如对于 Anthropic 的 `pdf` skill，输入 `/anthropic-skills:pdf`。要找到完整名称，请在终端中打开 `/skills`，查看该 skill 标记为 `claude.ai sync` 的那一行。
 
-在 `/` 菜单、`/skills` 和 `/context` 中，同步 skill 出现在其短名称下，或在另一个命令使用短名称时出现在其完整名称下。在您的会话中运行 `/skills`。列表下的注释解释了每个失去其短名称的同步 skill。如果您在 `~/.claude/` 中的个人 skills 或命令文件之一使用该名称，注释还会说明要重命名或删除什么以释放它。
+当另一个命令属于以下情况之一时，输入共享名称 `/<name>` 会运行该另一个命令，例如：
 
-从 v2.1.269 到 v2.1.280，这些列表在其完整名称下显示每个同步 skill，`/skills` 没有这样的注释；两者都在 v2.1.281 中更改。
-
-使用短名称的命令可以是以下任何一个：
-
-* 内置命令或 [捆绑 skill](#bundled-skills)，包括在您的会话中不可用的，例如在您关闭捆绑 skills 后
+* 内置命令或 [随附 skill](#bundled-skills)
 * 任何 [本地级别](#where-skills-live) 的 skill 或 `.claude/commands/` 中的文件
-* 插件 skill
-* [MCP 提示](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)
 
-Claude Code 标记同步 skills，以便您可以看出它们来自何处。`/skills` 菜单和 `/context` 在 `claude.ai sync` 下分组同步 skills，`/` 命令菜单将它们标记为来自 claude.ai。
+Claude Code 标记同步 skill，以便您可以看出它们来自何处。`/skills` 菜单和 `/context` 在 `claude.ai sync` 下分组同步 skill，`/` 命令菜单将它们标记为来自 claude.ai。
 
-比较名称时，Claude Code 忽略大小写、间距和不可见字符，并将兼容性形式（如全宽字母和破折号变体）视为其纯等效形式。例如，名为 `Commit` 的同步 skill 和名为 `commit` 的本地 skill 计为相同名称，因此 `/commit` 继续运行您的本地 skill。
-
-仅因另一个字母表中的相似字母而不同的名称计为不同名称，`claude.ai sync` 标签是您区分两者的方式。这些检查和标签需要 Claude Code v2.1.228 或更高版本。
+仅因另一个字母表中的相似字母而不同的名称计为不同名称，`claude.ai sync` 标签是您区分两者的方式。
 
 #### 为同步 skills 保留的名称
 
@@ -364,7 +351,7 @@ Claude Code 监视 skill 目录的文件更改，除了在 [bare 模式](https:/
 * **个人或项目 skill**：删除 skill 的目录，`~/.claude/skills/<skill-name>/` 或 `.claude/skills/<skill-name>/`。Claude Code [在当前会话中从 `/skills` 中删除它](#live-change-detection)；Claude Code 已从中加载的内容遵循 [skill 内容生命周期](#skill-content-lifecycle)。
 * **企业 skill**：管理员从 [托管设置目录](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 内的 `.claude/skills/` 删除 skill 的目录，例如 Linux 上的 `/etc/claude-code/.claude/skills/<skill-name>/`。
 * **插件 skill**：从 `/plugin` 菜单禁用或卸载提供它的插件，或使用 `/plugin uninstall <plugin-name>@<marketplace-name>`。Claude Code 在 [更改应用](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins) 时或重新启动时卸载插件的 skills。
-* **从 claude.ai 同步的 Skill**：在您 [启用它](#skills-in-cowork-and-cloud-sessions) 的同一位置为您的 claude.ai 账户关闭该 skill。Claude Code 在下一次 [同步您的 skills](#where-synced-skills-load) 时从 `~/.claude/skills/synced/` 中删除它。如果您改为手动删除目录，下一次同步会在 skill 在 claude.ai 上保持启用时再次下载它。
+* **从 claude.ai 同步的 Skill**：在您 [启用它](#skills-in-cowork-and-cloud-sessions) 的同一位置为您的 claude.ai 账户关闭该 skill。在您的终端中，重新启动 Claude Code 并运行 `/skills` 以确认该 skill 已消失。如果该 skill 仍被列出，请等待 10 分钟后再次重新启动。如果您改为手动删除该 skill 的文件，下一次同步会在 skill 在 claude.ai 上保持启用时再次下载它们。
 * **随附 skill**：将 [`disableBundledSkills`](#bundled-skills) 设置为 `true` 以关闭捆绑 skills，或在 [`skillOverrides`](#override-skill-visibility-from-settings) 中将一个 skill 设置为 `"off"` 以隐藏它。
 
 要保留个人或项目 skill 但阻止 Claude 自动调用它，请在其 frontmatter 中设置 [`disable-model-invocation: true`](#control-who-invokes-a-skill)，或在不想编辑文件时在 [`skillOverrides`](#override-skill-visibility-from-settings) 中设置 `"user-invocable-only"`。
@@ -485,7 +472,7 @@ Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are
 | `.claude/commands/` 子目录中的文件 | 相对于 `commands/` 的子目录路径（每个 `/` 替换为 `:`），然后是不含扩展名的文件名 | `.claude/commands/frontend/component.md` → `/frontend:component` |
 | 插件 `skills/` 子目录 | Frontmatter `name` 或目录名称，以插件作为命名空间 | `my-plugin/skills/review/SKILL.md` → `/my-plugin:review`，或使用 `name: fancy` 时为 `/my-plugin:fancy` |
 | 插件根目录 `SKILL.md` | Frontmatter `name`，以插件目录名称作为回退 | 带有 `name: review` 的 `my-plugin/SKILL.md` → `/my-plugin:review`。请参阅[插件根目录下的单个 skill](https://code.claude.com/docs/zh-CN/plugins/components.md#skills) |
-| [从 claude.ai 同步的](#how-synced-skills-behave) skill | 该 skill 在您 claude.ai 账户中的名称，加上 `anthropic-skills:` 前缀 | 账户 skill `deploy` → `/anthropic-skills:deploy`，或在没有其他命令使用该名称时为 `/deploy` |
+| [从 claude.ai 同步的](#how-synced-skills-behave) skill | 该 skill 在您 claude.ai 账户中的名称 | 在[没有其他命令使用该名称](#when-a-synced-skill-name-matches-another-command)时，账户 skill `deploy` → `/deploy` |
 
 在插件 skill 中，frontmatter `name` 会替换命令最后一段中的目录名称，因此带有 `name: fancy` 的 `my-plugin/skills/review/SKILL.md` 会变为 `/my-plugin:fancy`。除非已有其他命令使用该名称，否则不带前缀的 `/fancy` 也可以调用该 skill。在 v2.1.246 或更高版本中，如果您编写的 `name` 已经以插件自身的前缀开头，Claude Code 不会再次添加该前缀。例如，`name: my-plugin:fancy` 仍会变为 `/my-plugin:fancy`。在 v2.1.216 至 v2.1.245 中，当 `name` 已带有前缀时，Claude Code 会重复添加前缀。
 
@@ -947,7 +934,7 @@ Skill(deploy *)
 
 在 v2.1.260 之前，当拒绝规则仅命名未限定的名称时，Claude Code 不会阻止列在其限定名称下的嵌套技能。
 
-Claude Code 仅针对技能自己的名称和 Claude 调用中的名称匹配 `allow` 规则。要在不提示的情况下批准[同步技能](#how-synced-skills-behave)，请使用其[保留命名空间](#names-reserved-for-synced-skills)内的名称指定它：
+Claude Code 仅根据 skill 自己的名称和 Claude 调用中使用的名称匹配 `allow` 规则。要在没有确认提示的情况下批准[同步 skill](#how-synced-skills-behave)，请使用其 `Use skill` 确认提示中显示的名称添加 `allow` 规则。以下示例使用[保留的 `anthropic-skills` 命名空间](#names-reserved-for-synced-skills)中的名称：
 
 * `Skill(anthropic-skills:pdf)` 批准同步的 `pdf` 技能
 * `Skill(anthropic-skills *)` 批准该命名空间中的每个同步 skill
@@ -1112,7 +1099,7 @@ Claude Code 会将 `description` 和 `when_to_use` 字段中的 `<` 和 `>` 显�
 
 ### 个人 skills 消失了
 
-如果你在 `~/.claude/skills/` 中创建的 skill 文件夹消失了，请查看 `~/.claude/skills/.trash/`。当 Claude Code [从 claude.ai 同步 skills](#how-synced-skills-behave) 时，它会将它们下载到单独的 `synced` 子文件夹中，不会移动或删除你创建的文件夹。
+如果您在 `~/.claude/skills/` 中创建的 skill 文件夹消失了，请查看 `~/.claude/skills/.trash/`。
 
 在 v2.1.280 之前，`~/.claude/skills/` 中名为 `manifest.json` 的文件会导致 Claude Code 将该文件列出的 skill 文件夹移动到 `~/.claude/skills/.trash/` 下的带时间戳的文件夹中，这些 skills 停止加载。
 

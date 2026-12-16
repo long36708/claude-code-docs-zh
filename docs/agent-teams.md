@@ -174,8 +174,6 @@ Claude Code 按以下顺序，取第一个适用的来源作为每个队友的�
 
 如果您设置了 [`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`](https://code.claude.com/docs/zh-CN/sub-agents#run-every-subagent-on-one-model)，则前两个来源不适用。当 `CLAUDE_CODE_SUBAGENT_MODEL` 这个环境变量设置为 `inherit` 以外的任何值时，Claude Code 从该变量中选取每个队友的模型；否则从负责人的当前模型中选取。需要 Claude Code v2.1.257 或更高版本。
 
-在 v2.1.251 之前，`CLAUDE_CODE_SUBAGENT_MODEL` 在此顺序中排在首位。
-
 > [!NOTE]
 >
 > `teammateDefaultModel` 已在 v2.1.234 中移除；Claude Code 会忽略残留的值。请改为在提示词中指定模型。
@@ -189,7 +187,9 @@ Claude Code 会根据现有的任何 [`availableModels`](https://code.claude.com
 
 ### 让队友在实施前先制定计划
 
-对于复杂或有风险的任务，您可以让队友在实施前先制定计划。当负责人处于[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)时由 Claude 生成的队友，同样会在计划模式下工作，直到其计划准备就绪。先将负责人切换到计划模式，然后请求生成队友：
+对于复杂或有风险的任务，您可以让队友在实施前先制定计划。当负责人处于[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)时由 Claude 生成的队友，同样会在计划模式下工作，直到其计划准备就绪。
+
+使用 `--permission-mode plan` 标志启动负责人，然后请求生成队友：
 
 ```text wrap theme={null}
 Spawn an architect teammate to refactor the authentication module.
@@ -309,7 +309,7 @@ Claude Code 读取您指定的子代理定义，并将其以下部分应用于�
 * **`skills`**：在任一显示模式中，Claude Code 都不会将定义的 `skills` 应用于队友。队友从您的项目和用户设置加载 skill。
 * **`mcpServers`**：对于分割窗格队友，Claude Code 按照[该字段的规则](https://code.claude.com/docs/zh-CN/sub-agents.md#scope-mcp-servers-to-a-subagent)应用定义的 `mcpServers`，这些规则同样涵盖使用 `--agent` 启动的会话。进程内队友会忽略该字段，并从您的项目和用户设置加载 MCP 服务器。
 
-当 Claude 向一个已不再运行的进程内队友发送消息时，Claude Code 会在同一会话中将其恢复，恢复为其保存的任何对话，并将该消息作为其下一个提示词交给它。根据[恢复限制](#limitations)，在您恢复会话后，队友不会以这种方式被恢复。
+当 Claude 向一个已不再运行的进程内队友发送消息时，Claude Code 会在同一会话中将其恢复。队友会获得为其保存的任何对话，并将该消息作为其下一个提示词。对于您退出后又恢复的会话，请参阅[限制](#limitations)。
 
 对于它恢复的队友，仅当您已[信任代理文件所在的文件夹](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)时，Claude Code 才会重新应用来自项目的 `.claude/agents/` 目录或 `--add-dir` 目录的定义。信任父文件夹不算数。在此之前，队友恢复时不会带有定义中的任何工具或指示，仅保留 Claude Code 添加到每个进程内队友的工具。有关通知文本，请参阅 [the teammate's agent definition was not restored](https://code.claude.com/docs/zh-CN/errors.md#teammate-agent-definition-not-restored)。
 
@@ -544,7 +544,7 @@ tmux -L claude-swarm-<lead-pid> kill-session -t claude-swarm
 
 Agent teams 是实验性的。需要注意的当前限制：
 
-* **In-process 队友没有会话恢复**：`/resume` 和 `/rewind` 不会恢复 in-process 队友。恢复会话后，负责人可能会尝试向不再存在的队友发送消息。如果发生这种情况，告诉负责人生成新队友。
+* **退出并恢复后，in-process 队友会保持停止状态**：如果之后负责人无法联系到某个队友，请告诉负责人生成一个新队友。
 * **任务状态可能滞后**：队友有时无法将任务标记为已完成，这会阻止依赖任务。如果任务似乎卡住，检查工作是否实际完成，并手动更新任务状态或告诉负责人推动队友。
 * **关闭可能很慢**：队友在关闭前完成他们的当前请求或工具调用，这可能需要时间。
 * **每个会话一个团队**：一个会话恰好有一个团队，作用域限于该会话。你无法创建额外的命名团队或在会话间共享团队。

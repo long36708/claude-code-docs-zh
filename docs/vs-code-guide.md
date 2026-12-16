@@ -196,7 +196,7 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 审查提议的编辑
 
-当 Claude 请求编辑文本文件的权限时（例如在 [Manual 模式](#switch-permission-modes)下），编辑器中会打开一个 diff。在您点击聊天面板中的 **Yes** 或 **No** 之前，请保持 diff 处于打开且未保存状态。如果您保存了 diff，可能会意外接受该编辑。如果您关闭了它，您会丢失所做的调整，并可能拒绝该编辑。
+当 Claude 请求编辑文本文件的权限时（例如在 [Manual 模式](#switch-permission-modes)下），编辑器中会打开一个 diff。在您点击聊天面板中的 **Yes** 或 **No** 之前，请保持 diff 处于打开且未保存状态。如果您保存了 diff，可能会意外接受该编辑。如果您关闭了它，您可能会丢失所做的调整或拒绝该编辑。
 
 例如，此截图显示了对 Python 文件的提议编辑以及权限提示：
 
@@ -211,7 +211,7 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 在 Claude 编辑后审查更改
 
-要查看 Claude 在本次会话中编辑的文件，请从命令面板运行 **Claude Code: Review Session Changes**。这会打开一个只读 diff 标签页。该标签页会省略某些文件，例如仅由 shell 命令更改的文件。
+要查看 Claude 在本次会话中编辑的文件，请从命令面板运行 **Claude Code: Review Session Changes**。这会打开一个只读 diff 标签页。该标签页可能会省略某些文件，例如仅由 shell 命令更改的文件。
 
 ### 使用检查点回退
 

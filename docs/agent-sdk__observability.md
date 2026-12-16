@@ -152,7 +152,7 @@ const otelEnv = {
 * **`claude_code.tool`：** 包装每个工具调用，具有权限等待的子跨度（`claude_code.tool.blocked_on_user`）和执行本身（`claude_code.tool.execution`）。
 * **`claude_code.hook`：** 包装每个 [hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) 执行。需要详细的测试版跟踪（`ENABLE_BETA_TRACING_DETAILED=1` 和 `BETA_TRACING_ENDPOINT`），这一对还会[改变您的日志和跟踪的去向](https://code.claude.com/docs/zh-CN/env-vars.md#variables)。
 
-`llm_request`、`tool` 和 `hook` 跨度是封闭 `claude_code.interaction` 跨度的子级。当代理通过 Agent 工具生成子代理时，子代理的 `llm_request` 和 `tool` 跨度嵌套在父代理的 `claude_code.tool` 跨度下，因此完整的委派链显示为一个跟踪。
+`llm_request`、`tool` 和 `hook` 跨度是封闭 `claude_code.interaction` 跨度的子级。当 Agent 通过 Agent 工具生成子代理时，子代理的 `llm_request` 和 `tool` 跨度嵌套在该工具调用的 `claude_code.tool.execution` 跨度下，因此完整的委派链显示为一个跟踪。
 
 跨度默认携带 `session.id` 属性。当您对同一[会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)进行多个 `query()` 调用时，在您的后端中按 `session.id` 过滤以将它们视为一个时间线。如果您将 `OTEL_METRICS_INCLUDE_SESSION_ID` 设置为假值，Claude Code 会省略该属性。
 

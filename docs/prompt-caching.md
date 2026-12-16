@@ -88,8 +88,6 @@ Claude Code 还会在对话中途附加系统上下文，例如文件更改通�
 
 当您在终端运行 `/model` 时，Claude Code 会要求您确认切换，但仅限于缓存仍然温暖且新模型不是产生最后一个回复的模型时。缓存在 Claude Code 在此对话中最后一次发送请求或 Claude 最后一次回复后的一个[缓存 TTL](#cache-lifetime) 内保持温暖。一旦该时间过去，缓存就会过期，因此 Claude Code 会在不询问的情况下进行切换。
 
-在 v2.1.238 之前，Claude Code 不检查缓存 TTL，即使在缓存过期后也会询问。
-
 您也可以通过 [PreModelSwitch hook](https://code.claude.com/docs/zh-CN/hooks.md#premodelswitch-decision-control) 要求此确认或跳过它。
 
 [`opusplan` 模型设置](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting)在计划模式下解析为 Opus，在执行期间解析为 Sonnet，因此每次切换计划模式都是一次模型切换并启动新的缓存。
@@ -105,8 +103,6 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https
 在大多数模型上，在会话中途更改 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)意味着下一个请求会读取整个对话历史记录而没有缓存命中。当缓存仍然温暖时，Claude Code 会要求您先确认更改。
 
 在 Fable 5.1 及更高版本、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 上使用 API 密钥或 Claude 订阅时，更改 effort 会保持缓存。Claude Code 会在不询问的情况下[应用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上，或者当您设置了 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 或您的组织具有 HIPAA 配置时，其行为与大多数模型相同。
-
-在 v2.1.260 之前，在 Fable 5.1 上使用 API 密钥或 Claude 订阅更改 effort 也会使缓存失效。
 
 ### 启用快速模式
 
@@ -239,8 +235,6 @@ API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值�
 ### 更改输出样式
 
 当您在会话中使用 [`/output-style`](https://code.claude.com/docs/zh-CN/output-styles#change-your-output-style)、`/config` 或 `outputStyle` 设置切换[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)时，Claude 从您的下一条消息开始使用新样式。Claude Code 将新样式的指令作为对话中的消息传递，所以该请求仍然从缓存中读取系统提示词和早期对话。
-
-在 v2.1.251 之前，中途样式切换保持缓存但直到您运行 `/clear` 或启动新会话时才应用。
 
 ### 调用 skill 和命令
 

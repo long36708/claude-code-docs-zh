@@ -50,7 +50,7 @@ agent:
 可重用技术的例子：
 
 * "我了解到 @-提及目录有效。将其指向 `@src/components/` 并询问哪些缺少测试，这暴露了我忽略的两个。"
-* "计划模式（`Shift+Tab`）会先列出拟议的更改，这就是为什么我放心在共享代码上使用它。"
+* "计划模式会先列出拟议的更改，这就是为什么我放心在共享代码上使用它。"
 * "我配置了一个 Stop hook，以便在长任务完成时收到桌面通知。配置在线程中。"
 * "运行 `/init` 从存储库生成 `CLAUDE.md`，这样助手就不会再次询问我们的约定。"
 
@@ -82,7 +82,7 @@ agent:
 ```
 
 ```text theme={null}
-计划模式是我放心在重要代码上使用它的原因。按 Shift+Tab 直到看到 "plan"；
+计划模式是我放心在重要代码上使用它的原因。在终端中运行 claude --permission-mode plan；
 Claude 会在开始工作之前列出它拟议的更改。
 ```
 
@@ -103,14 +103,14 @@ Claude 会在开始工作之前列出它拟议的更改。
 
 ### 指向功能而不是文档
 
-"尝试 plan mode，按 `Shift+Tab` 直到你看到它"这样的回应在当时比文档链接更有用。如果这个人稍后需要更深入的内容，他们会自己找到；现在他们需要解除阻碍他们的单一东西。
+"用 `/plan` 作为提示词的开头"这样的回答在当时比文档链接更有用。如果对方稍后需要更深入的内容，他们会自己找到；现在他们需要的是解除阻碍的那一件事。
 
 ### 你可能会听到的问题
 
 | 问题 | 建议的回应 | 后续资源 |
 | - | - | - |
 | "我应该首先在什么上尝试它？" | 推荐一个真实但有限的任务，最好是一个你一直在推迟的错误或琐事，因为它很繁琐而不是困难。 | [常见工作流程](https://code.claude.com/docs/zh-CN/common-workflows.md) |
-| "我怎么能放心让它处理我的代码？" | 介绍计划模式：按 `Shift+Tab` 循环切换进入该模式，Claude 会先进行研究并提出更改建议，然后再开始工作。 | [权限](https://code.claude.com/docs/zh-CN/permissions.md) |
+| "我怎么能放心让它处理我的代码？" | 介绍计划模式：Claude 会先进行研究并提出更改建议，然后再开始工作。 | [权限](https://code.claude.com/docs/zh-CN/permissions.md) |
 | "设置值得付出努力吗？" | 安装大约需要两分钟，在终端中运行，不需要 IDE 扩展。运行一次 `/init` 足以开始工作。 | [快速入门](https://code.claude.com/docs/zh-CN/quickstart.md) |
 | "它产生了不正确的结果。" | 鼓励他们将失败提供给 Claude。粘贴错误消息或失败的测试远比重新表述原始请求更有效。 | [常见工作流程](https://code.claude.com/docs/zh-CN/common-workflows.md) |
 | "它不理解我们的代码库约定。" | 建议运行 `/init` 生成 `CLAUDE.md` 文件，然后添加团队的约定、测试命令和任何应该避免的目录。 | [Memory](https://code.claude.com/docs/zh-CN/memory.md) |
@@ -183,7 +183,7 @@ Claude 会在开始工作之前列出它拟议的更改。
 | 技术 | 如何应用它 |
 | - | - |
 | 提供正确的上下文 | 使用 `@file` 或 `@directory/` 引用，或直接粘贴错误或日志输出。提供相关上下文比精心设计的提示更有效。 |
-| 在编辑前审查计划 | 按 `Shift+Tab` 进入计划模式。Claude 会在开始工作之前进行调研并提出更改建议。 |
+| 在编辑前审查计划 | 在终端中运行 `claude --permission-mode plan`。Claude 会在开始工作之前进行调研并提出更改建议。 |
 | 教它你的存储库 | 运行 `/init` 生成 `CLAUDE.md` 文件，然后添加你的约定、测试命令和任何不应该修改的目录。参见 [Memory](https://code.claude.com/docs/zh-CN/memory.md)。 |
 | 重用工作流 | 在 `.claude/skills/<name>/` 中保存 `SKILL.md` 文件以创建整个团队可以使用的 `/name` 技能。参见 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。 |
 | 在长任务期间保持知情 | 配置一个 Stop hook 以在长时间运行的任务完成时收到桌面通知。参见 [Hooks](https://code.claude.com/docs/zh-CN/hooks-guide.md)。 |

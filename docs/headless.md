@@ -282,6 +282,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 | `retry_delay_ms` | 整数 | 距下一次尝试的毫秒数 |
 | `error_status` | 整数或 null | 失败尝试的 HTTP 状态代码，当尝试未从 API 获得 HTTP 响应时为 `null` |
 | `no_response` | 对象，可选 | 仅当失败的尝试 [未及时获得响应头](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api) 时存在。`waited_ms` 是该尝试等待的时间，`retry_wait_ms` 是重试将等待的时间。需要 Claude Code v2.1.261 或更高版本 |
+| `usage_limit` | 对象，可选 | 仅当设置了 [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/zh-CN/errors#tune-retry-behavior) 且重试正在等待 [用量限制](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit) 重置时存在。`resets_at` 是以 Unix 秒表示的重置时间。可选的 `rate_limit_type` 指明该限制，例如 `seven_day`。需要 Claude Code v2.1.348 或更高版本 |
 | `error` | 字符串 | 错误类别：`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`rate_limit`、`overloaded`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error` 或 `unknown` |
 | `uuid` | 字符串 | 唯一事件标识符 |
 | `session_id` | 字符串 | 事件所属的会话 |

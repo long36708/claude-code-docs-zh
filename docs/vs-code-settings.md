@@ -155,9 +155,15 @@ Claude 回复后，聊天面板可以在空输入框中以灰色斜体文本显�
 | `environmentVariables` | `[]` | 为聊天面板会话设置环境变量，格式为包含 `name` 和 `value` 字段的对象列表 |
 | `usePythonEnvironment` | `true` | 运行 Claude 时激活工作区的 Python 环境。需要 Python 扩展。 |
 | `disableLoginPrompt` | `false` | 跳过身份验证提示（适用于第三方提供商配置） |
-| `claudeProcessWrapper` | - | 用于启动 Claude 进程的可执行文件。存在捆绑的二进制文件时，其路径会作为参数传入。如果扩展构建版本未包含适用于您平台的二进制文件，请将此项设置为单独安装的 `claude` 二进制文件。 |
+| `claudeProcessWrapper` | - | 用于启动 Claude 进程的可执行文件。存在捆绑的二进制文件时，其路径会作为第一个参数传入。如果扩展构建版本未包含适用于您平台的二进制文件，请将此项设置为单独安装的 `claude` 二进制文件。 |
 
 如果您在 `environmentVariables` 设置中设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 变量，请使用绝对路径。扩展不会展开 `~`，并且会忽略相对路径值。
+
+#### 运行您自己的 Claude Code 二进制文件
+
+当 VS Code 扩展已捆绑 `claude` 二进制文件时，若要在聊天面板中运行您自己的 `claude` 二进制文件，请将 `claudeProcessWrapper` 设置为 Claude Code v2.1.339 或更高版本的二进制文件。设置此项还会改变其他行为。例如，对话可能以不同的[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)开始，并且[终端和标签页访问](https://code.claude.com/docs/zh-CN/vs-code-troubleshooting.md#troubleshoot-access-to-your-terminal-and-tabs)不可用。
+
+较早版本的二进制文件会将捆绑的二进制文件路径当作提示词读取，并可能因 `unknown option` 错误而失败。要在 macOS 或 Linux 上使用较早版本的二进制文件，请将 `claudeProcessWrapper` 设置为一个可执行的 shell 脚本，该脚本丢弃其第一个参数，并将其余参数传递给该二进制文件。
 
 ## 使用输入框的命令菜单
 

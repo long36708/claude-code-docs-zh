@@ -53,6 +53,9 @@ agent:
 | `--log-file <path>` | `SELF_HOSTED_RUNNER_LOG_FILE` | 未设置 | 除 stdout 和 stderr 外，还将 runner 日志镜像写入一个文件，该文件以 `0600` 权限创建。`self-hosted-runner doctor` 要在本地跟踪日志，必须设置此项。 |
 | `--log-level <level>` | 无 | `info` | `info` 或 `debug` |
 | `--max-hold-min <n>` | `SELF_HOSTED_RUNNER_MAX_HOLD_MS` | `1440` | 与 `--hold-idle-file` 配合使用时，被保留的会话在进入空闲 N 分钟后仍会被释放。取值小于或等于 `--release-idle-session-min` 时不会保留任何会话。`0` 表示关闭保留。需要 Claude Code v2.1.311 或更高版本。 |
+| `--nested-model-access [bool]` | `SELF_HOSTED_RUNNER_NESTED_MODEL_ACCESS` | 关闭 | 允许会话中的命令运行 `claude -p`，并以会话所有者的身份调用模型。这些调用可能会在不经询问的情况下消耗使用额度，并且不会出现在该会话的记录中。要使不同人员的访问彼此隔离，请以不同的 Unix 用户身份运行他们的会话。当 runner 未为某个会话开放访问时，它会记录 `nested model access NOT OPENED` 及其原因。需要 Claude Code v2.1.327 或更高版本。 |
+| `--nested-model-allow <models>` | `SELF_HOSTED_RUNNER_NESTED_MODEL_ALLOW` | 未设置 | 以逗号分隔的模型 ID，`--nested-model-access` 会将调用转发到这些模型。runner 根据此列表检查每次调用的模型，而不是根据主机的 `availableModels` 设置。以 `*` 结尾的 ID 匹配前缀。可重复使用；使用 `--nested-model-access` 时必需。 |
+| `--nested-model-call-budget <n>` | `SELF_HOSTED_RUNNER_NESTED_MODEL_CALL_BUDGET` | `200` | 每个会话通过 `--nested-model-access` 进行的最大模型调用次数。该限制统计的是调用次数，不限制花费。runner 重启时以及会话移至另一个 runner 时，计数都会重新开始。 |
 | `--post-session-hook-timeout-sec <n>` | `SELF_HOSTED_RUNNER_POST_SESSION_HOOK_TIMEOUT_MS` | `60` | 每次会话结束时（包括 runner 关闭时）[`post-session` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session) 的时间预算 |
 | `--proxy-authorization-command <command>` | `SELF_HOSTED_RUNNER_PROXY_AUTHORIZATION_COMMAND` | 未设置 | runner 在每次连接您的出口代理时运行的 shell 命令，其去除首尾空白后的 stdout 用作 `Proxy-Authorization` 标头值。需要 `HTTPS_PROXY` 或 `HTTP_PROXY`，且不能与 `--proxy-authorization-file` 同时使用。请参阅[向出口代理进行身份验证](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#authenticate-to-an-egress-proxy)。需要 Claude Code v2.1.238 或更高版本。 |
 | `--proxy-authorization-file <path>` | `SELF_HOSTED_RUNNER_PROXY_AUTHORIZATION_FILE` | 未设置 | runner 在每次连接您的出口代理时读取的文件，其去除首尾空白后的内容用作 `Proxy-Authorization` 标头值。对于由其他进程原地轮换的令牌，请使用此标志。要求与 `--proxy-authorization-command` 相同，且不能与其同时使用。请参阅[向出口代理进行身份验证](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#authenticate-to-an-egress-proxy)。需要 Claude Code v2.1.238 或更高版本。 |
@@ -100,7 +103,7 @@ agent:
 
 | 标志 | 默认值 | 描述 |
 | :- | :- | :- |
-| `--hook-concurrency <n>` | `4` | 并行运行的 `spawn-runner` hook 的最大数量。同时限制每次轮询认领的生成请求数。编排器仅在其启动的每个 hook 都完成后才会检查新的生成请求，因此一个缓慢的 hook 会延迟该编排器的后续 hook。 |
+| `--hook-concurrency <n>` | `4` | 并行运行的 `spawn-runner` hook 的最大数量。同时限制每次轮询认领的生成请求数。 |
 | `--hook-timeout <sec>` | `60` | 在这么多秒后终止钩子的进程树。超时加其 5 秒杀死宽限期必须保持在 `--expected-spawn-seconds` 以下；编排器在启动时强制执行此操作。 |
 | `--hook-label <label>=<values>` | 未设置 | 将会话的 [`--metadata`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标签作为 `CLAUDE_RUNNER_META_<LABEL>` 传递给 hook。以 `size=small,large` 或 `cpus=1..64` 的形式列出允许的值。带有其他值的生成请求会[阻止该会话生成](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#the-spawn-runner-hook)。固定机群运行器会忽略标签，并且可以接收该会话。每个标签重复一次，并在每个副本上保持完全一致。需要 `--min-idle 0` 以及 Claude Code v2.1.328 或更高版本。 |
 | `--expected-spawn-seconds <sec>` | `120` | 从编排器收到生成请求到运行器注册的预期 p99 时间，包括在您的平台上等待容量的任何时间。服务器强制的范围为 10 到 3600。在每次轮询时作为服务器端租约发送；如果没有运行器在其过期前注册，会话将使用新的订单 ID 重新提供。所有副本必须共享此值。 |
@@ -145,7 +148,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 
 ## 遥测
 
-会话子进程向 Anthropic 发送操作遥测，除非您关闭它。不发送代码或存储库内容。在运行器进程上设置遥测变量；运行器在应用服务器提供的环境变量后重新声明它们，因此操作员的设置始终优先。
+会话子进程向 Anthropic 发送操作遥测，除非您关闭它。不发送代码或仓库内容。在运行器进程上设置遥测变量；运行器在应用服务器提供的环境变量后重新声明它们，因此操作员的设置优先于服务器的设置。
 
 一个控制特定于自托管环境：`CLAUDE_CODE_BYOC_ENABLE_DATADOG=1` 选择加入 Datadog 操作指标，这在自托管环境中默认关闭。一般 Claude Code 遥测控制 `DISABLE_TELEMETRY`、`DO_NOT_TRACK`、`DISABLE_ERROR_REPORTING` 和 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 适用于会话子进程，如[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md)中所述。[`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 相关但不同：设置 `CLAUDE_CODE_DISABLE_FEATURE_FLAGS=1` 禁用功能标志获取，遥测保持开启，除非也设置了 `DISABLE_TELEMETRY`。`CLAUDE_CODE_DISABLE_FEATURE_FLAGS` 需要 Claude Code v2.1.319 或更高版本。
 
@@ -160,10 +163,14 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
   "status": "ok",
   "runner_id": "ccrunner_...",
   "active_sessions": 2,
+  "connected": true,
+  "last_error": null,
   "last_poll_at": "2026-03-31T18:04:11.220Z",
   "last_poll_age_ms": 842
 }
 ```
+
+要了解上次轮询失败的原因，请读取 `last_error` 字段。一次失败的轮询会将 `connected` 字段设为 `false`，下一次成功的轮询会将其设为 `true`，因此不要因为单次出现 `false` 就重启运行器。任何能够访问健康端口的人都可以读取 `last_error`，其中可能显示主机名以及代理或服务器返回的原文。这两个字段都需要 Claude Code v2.1.347 或更高版本。
 
 基于 `last_poll_age_ms` 设置警报，但不要在存活探针中使用它；存活探针应继续依据 HTTP 状态代码。该值是自上次成功轮询以来经过的时间，因此当运行器无法连接到 Anthropic 时它也会上升。在第一次轮询成功之前，`last_poll_at` 和 `last_poll_age_ms` 都是 `null`。要捕获从一开始就失败的轮询，还应针对 `claude_code_self_hosted_runner_poll_errors_total` 设置警报，该指标列在 [Prometheus 指标](#prometheus-metrics)下。
 
@@ -179,6 +186,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | :- | :- |
 | `claude_code_self_hosted_runner_info{runner_id,version,client_label}` | 始终为 `1`；可用于机群清单和版本漂移检测 |
 | `claude_code_self_hosted_runner_capacity` | 配置的 `--capacity` |
+| `claude_code_self_hosted_runner_memory_available_bytes` | 在 Linux 上，内核终止进程之前剩余的大致内存。当其低于 `claude_code_self_hosted_runner_memory_limit_bytes`（即运行器所在容器或机器的内存限制）的 10% 时，运行器会记录日志 `memory is running out`。请降低 `--capacity` 或增加内存。需要 Claude Code v2.1.347 或更高版本。 |
 | `claude_code_self_hosted_runner_active_sessions` | 当前正在运行的会话 |
 | `claude_code_self_hosted_runner_locked_account{email}` | 当运行器已锁定到某个用户，并且已签发携带 `act.email` 声明的会话令牌后出现。对于锁定到 Claude Tag Agent 的运行器，该序列不存在，因为其会话令牌不携带 `act.email`。标签值为账户电子邮件；如果您的指标存储可被广泛读取，请在抓取时删除该标签或对其进行哈希处理，例如使用 Prometheus `metric_relabel_configs`。 |
 | `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | 运行器的环境密钥过期的 Unix 时间。请在此之前于环境的 **Configuration** 选项卡上创建新密钥，因为任何运行器都无法使用已过期的密钥注册。对于使用[工单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)启动的运行器，该序列不存在。需要 v2.1.346 或更高版本。 |
@@ -188,6 +196,8 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_sessions_completed_total{client_platform}` | 正常结束的会话，标签方式相同。其范围比单纯的正常退出更广：哪些情况计入，请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | 以失败结束的会话，标签方式相同。同样需注意：请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
 | `claude_code_self_hosted_runner_sessions_interrupted_total{client_platform}` | 运行器出于运维原因而非会话结果终止的会话，标签方式相同。请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
+| `claude_code_self_hosted_runner_order_to_registered_seconds` | 在[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)上，从 Anthropic 签发工单到接受运行器注册所经过的秒数。需要 Claude Code v2.1.330 或更高版本。 |
+| `claude_code_self_hosted_runner_order_to_first_session_seconds` | 在按需运行器上，从 Anthropic 签发工单到为运行器分配其第一个会话所经过的秒数。对于由 `--min-idle` 启动的待机运行器，该序列不存在。需要 Claude Code v2.1.330 或更高版本。 |
 | `claude_code_self_hosted_runner_initializing_sessions` | 当前处于初始化阶段的会话，从分配开始直到子进程的 init 事件 |
 | `claude_code_self_hosted_runner_ready_idle_sessions` | `initializing_sessions` 计数中已加载完成但没有任何内容需要运行的会话，例如用户打开后未发送消息的已暂停会话。需要运行器和子进程均为 v2.1.337 或更高版本。 |
 | `claude_code_self_hosted_runner_session_queue_wait_seconds` | 每个会话在轮询将其分配给运行器之前在环境队列中等待的秒数的直方图。可用于在没有[编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的情况下进行队列时间告警。仍在等待的会话不会被采样。需要 v2.1.346 或更高版本。 |
@@ -216,6 +226,8 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_orchestrator_pool_active_sessions` | 当前分配给该环境中存活运行器的会话数。这是环境范围的聚合值，在每个编排器实例上都相同：跨实例时请使用 `MAX` 而不是 `SUM`。 |
 | `claude_code_self_hosted_orchestrator_spawn_hooks_total{result}` | 累计的 `spawn-runner` hook 结果：`ok`、`retryable`、`non_retryable`。统计的是编排器的 hook 调用次数，而不是运行器生成的会话子进程数：它与 `sessions_started_total` 不可比较，因为大于 1 的容量、预热池以及为同一会话再次生成的运行器都会使两者产生偏差。 |
 | `claude_code_self_hosted_orchestrator_spawn_hook_duration_seconds` | hook 时长的直方图 |
+| `claude_code_self_hosted_orchestrator_spawn_hook_slots`, `claude_code_self_hosted_orchestrator_spawn_hook_slots_busy` | `spawn-runner` hook 槽位的总数和繁忙数。`--hook-concurrency` 标志设置总数。当所有槽位都繁忙时，编排器会等待出现空闲槽位后再轮询会话。需要 Claude Code v2.1.348 或更高版本。 |
+| `claude_code_self_hosted_orchestrator_nack_errors_total{error_kind}` | 编排器未能向 Anthropic 报告的生成失败次数，按报告失败的原因区分：`transport`、`timeout`、`5xx`、`429` 或 `4xx`。需要 Claude Code v2.1.348 或更高版本。 |
 | `claude_code_self_hosted_orchestrator_warm_hints_dispatched_total` | 自进程启动以来分派的待机生成请求数 |
 | `claude_code_self_hosted_orchestrator_session_queue_wait_seconds` | 每个会话在编排器认领其进行生成之前在队列中等待的秒数的直方图，根据控制平面随每个会话的生成请求发送的队列等待时间戳记录。用于 p50/p99 队列时间告警。预热生成不会被采样。 |
 | `claude_code_self_hosted_orchestrator_session_queue_wait_by_reason_seconds{reason}` | 按[生成原因](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#find-out-why-a-spawn-request-was-sent)（例如 `resumed`）区分的队列等待直方图。需要 Claude Code v2.1.328 或更高版本。 |

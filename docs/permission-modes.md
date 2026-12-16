@@ -14,7 +14,7 @@ agent:
 
 > 控制 Claude 在采取行动前是否需要征求您的同意。在 CLI 中使用 Shift+Tab 切换权限模式，在 VS Code 中使用模式指示器，或在 Desktop 中使用模式选择器。
 
-权限模式设置 Claude 在会话中可以在不先询问您的情况下执行哪些操作。在 Manual 模式下，Claude Code 会在大多数编辑文件、运行 shell 命令或访问网络的操作前停止并询问您。在[自动模式](#eliminate-prompts-with-auto-mode)中，第二个模型（分类器）会代替您审查操作；[分类器如何评估操作](#how-the-classifier-evaluates-actions)列出了它审查的操作以及哪些跳过它。
+权限模式设置 Claude 在会话中可以在不先询问您的情况下执行哪些操作。在 Manual 模式下，Claude Code 会在大多数编辑文件、运行 shell 命令或访问网络的操作前停止并询问您。在[自动模式](#eliminate-prompts-with-auto-mode)中，分类器模型会代替您审查操作；[分类器如何评估操作](#how-the-classifier-evaluates-actions)列出了它审查的操作以及哪些跳过它。
 
 在 Claude Code v2.1.283 或更高版本中，自动模式是交互式终端和 VS Code 会话的内置起始权限模式。在早期版本中，它仅在 Pro、Max、Ultra 和 Team 计划上是内置的起始权限模式。[会话在哪个模式下启动](#which-mode-a-session-starts-in)涵盖了改变起始权限模式的使用入口和设置。您也可以随时更改正在运行的会话的权限模式。
 
@@ -24,7 +24,7 @@ agent:
 
 | 模式 | 无需询问即可运行的内容 | 最适合 |
 | :- | :- | :- |
-| `default` | 工作目录内的文件读取以及其他 [无需批准的操作](https://code.claude.com/docs/zh-CN/tools-reference.md)，例如启动子代理 | 敏感工作，不熟悉的代码 |
+| `default` | 工作目录内的文件读取以及[启动子代理](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior)等操作 | 敏感工作，不熟悉的代码 |
 | [`acceptEdits`](#auto-approve-file-edits-with-acceptedits-mode) | 读取、文件编辑和常见文件系统命令（`mkdir`、`touch`、`mv`、`cp` 等） | 迭代您正在审查的代码 |
 | [`plan`](#analyze-before-you-edit-with-plan-mode) | 读取，加上当 [auto 模式](#eliminate-prompts-with-auto-mode) 可用时分类器批准的命令 | 在更改代码库之前探索它 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | 一切，带有后台安全检查 | 长任务，减少提示疲劳 |
@@ -47,6 +47,7 @@ Claude Code 在任何模式下都不会自动批准以下内容，包括 `bypass
 * 从您的计算机向每个支持的连接器（Google Drive、Gmail 和 Microsoft 365 除外）进行的首次 [文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)
 * 可识别的 `rm` 和 `rmdir` [关键路径删除](#critical-paths)以及被标记为 [`Dangerous rm operation not ruled out`](#dangerous-rm-operation-not-ruled-out) 的 Bash 命令，但 [由自动模式分类器决定的那些](#critical-path-removals-in-each-permission-mode) 除外。任何允许规则或 `PreToolUse` hook `"allow"` 都无法批准关键路径删除
 * [跨会话消息传递保护措施](#skip-all-checks-with-bypasspermissions-mode)
+* 对 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) 的订阅
 * 在 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 打开时在工作目录外读取：识别的文件读取 Bash 命令和任何需要批准才能在沙箱外运行的 [未沙箱化重试](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)，即使在 auto 模式和 `bypassPermissions` 模式下也会提示。需要 Claude Code v2.1.257 或更高版本。
 
   shell 解析器无法追踪的命令，例如更改目录多次或运行子 shell 的命令，即使在未命名任何外部路径时也会以相同方式提示。当命令在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 中运行且沙箱强制执行该阻止时，此提示不适用。
@@ -180,9 +181,9 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 
 > [tab] CLI
 >
-> **在会话期间**：按 `Shift+Tab` 循环权限模式。从 `auto` 开始，第一次按下会切换到 `default`，之后循环依次为 `default` → `acceptEdits` → `plan`。可选模式在 `plan` 之后插入。状态栏显示活动模式为灰色 `⏸ manual mode on`（对于 `default`），或为 `⏵⏵ accept edits on`、`⏸ plan mode on`、`⏵⏵ auto mode on`、`⏵⏵ don't ask on` 或 `⏵⏵ bypass permissions on`。
+> **在会话期间**：按 `Shift+Tab` 循环权限模式。从 `auto` 开始，第一次按下会切换到 `default`，之后循环依次为 `default` → `acceptEdits`，然后在可用时为 `plan`。状态栏显示活动模式为灰色 `⏸ manual mode on`（对于 `default`），或为 `⏵⏵ accept edits on`、`⏸ plan mode on`、`⏵⏵ auto mode on`、`⏵⏵ don't ask on` 或 `⏵⏵ bypass permissions on`。
 >
-> 请观察此片段中状态栏的变化，该会话以自动模式启动。每次按下 `Shift+Tab`，状态栏都会从 `auto mode on` 依次变为 `manual mode on`、`accept edits on`、`plan mode on`，然后回到 `auto mode on`。
+> 请观察此片段中状态栏的变化，该会话以自动模式启动。
 >
 > <video autoPlay muted loop playsInline src="https://mintcdn.com/claude-code/tA-x-5L2YsYSVdee/images/permission-modes-cycle-light.mp4?fit=max&auto=format&n=tA-x-5L2YsYSVdee&q=85&s=3927dd62d59b01efd81b3578f2a6f971" aria-label="每次按下 Shift+Tab，Claude Code 输入框下方的状态栏都会变化：auto mode on、manual mode on、accept edits on、plan mode on，然后再次变为 auto mode on。" />
 >
@@ -191,8 +192,9 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 > * `auto`：当[自动模式可用](#eliminate-prompts-with-auto-mode)时出现；循环到它会在没有确认提示的情况下切换权限模式
 > * `bypassPermissions`：在您使用 `--permission-mode bypassPermissions`、`--dangerously-skip-permissions`、`--allow-dangerously-skip-permissions` 或[用户、`--settings` 或托管设置](https://code.claude.com/docs/zh-CN/settings-reference#permissions-defaultmode)中的 `permissions.defaultMode: "bypassPermissions"` 启动后出现。`--allow-` 变体将权限模式添加到循环中而不激活它
 > * `dontAsk`：永远不会在循环中出现；使用 `--permission-mode dontAsk` 设置它
+> * `plan`：在[`/plan` 会打开侧边栏](#plan-in-a-sidebar)的会话中被跳过
 >
-> 启用的可选模式在 `plan` 之后插入，`bypassPermissions` 优先，`auto` 最后。如果您同时启用了两者，您将在循环到 `auto` 的途中循环通过 `bypassPermissions`。
+> 启用后，`bypassPermissions` 和 `auto` 按此顺序排在循环的最后。如果您同时启用了两者，您将在循环到 `auto` 的途中循环通过 `bypassPermissions`。
 >
 > **从 Bash 权限提示切换**：在 Manual 和 `acceptEdits` 权限模式下，当[自动模式](#eliminate-prompts-with-auto-mode)可用时，Claude Code 会在 Bash 命令的权限提示中添加 **Yes, and switch to auto mode**。选择它即可批准该命令并将会话切换到自动模式。[PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool)的提示不提供此选项。需要 Claude Code v2.1.247 或更高版本。
 >
@@ -309,13 +311,13 @@ claude --permission-mode acceptEdits
 * **[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)可用且 `useAutoModeDuringPlan` 设置已开启**（默认开启）：分类器会审查除部分[关键路径删除](#critical-paths)以外的 shell 命令，而不是提示您。
 * **自动模式不可用，或 `useAutoModeDuringPlan` 已关闭**：[内置只读命令集](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)以外的命令会提示您批准，即使启用了沙箱的[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)也是如此。
 
-按 `Shift+Tab` 或在单条提示词前加上 `/plan` 前缀即可进入计划模式。您也可以从 CLI 以计划模式启动：
+要以计划模式启动会话，请传入 `--permission-mode plan` 标志：
 
 ```bash theme={null}
 claude --permission-mode plan
 ```
 
-在没有打开批准提示时，再次按 `Shift+Tab` 可退出计划模式。在批准提示中，请先按 `Esc`，因为在该提示中按 `Shift+Tab` 会批准计划。
+除非在您的会话中 [`/plan` 会打开侧边栏](#plan-in-a-sidebar)，否则您也可以按 `Shift+Tab` 或在单条提示词前加上 `/plan` 前缀来进入计划模式。在没有打开批准提示时，再次按 `Shift+Tab` 可退出计划模式。在批准提示中，请先按 `Esc`，因为在该提示中按 `Shift+Tab` 会批准计划。
 
 ### 审阅并批准计划
 
@@ -325,11 +327,25 @@ claude --permission-mode plan
 * **Yes, manually approve edits**：批准并逐一审阅每项编辑。
 * **No, keep planning**：保持在计划模式，并告诉 Claude 需要更改什么。
 
-批准计划会退出计划模式，并将会话切换到各批准选项所描述的权限模式，然后 Claude 开始编辑。如需再次规划，可使用 `Shift+Tab` 循环切换回计划模式，或在下一条提示词前加上 `/plan` 前缀。
+批准计划会退出计划模式，并将会话切换到各批准选项所描述的权限模式，然后 Claude 开始编辑。
 
 按 `Ctrl+G` 可在默认文本编辑器中打开所提议的计划，并在 Claude 继续之前直接编辑。启用 [`showClearContextOnPlanAccept`](https://code.claude.com/docs/zh-CN/settings-reference#showclearcontextonplanaccept) 后，列表中会新增第一个选项，用于批准计划并清除规划上下文。
 
 接受计划还会根据计划为会话[生成标题](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)，除非您已经为该会话命名。
+
+### 在侧边栏中规划
+
+在 Claude Code v2.1.346 或更高版本中，`/plan` 可以在侧边栏中打开 Claude 的计划。只有当您的会话在至少 110 列宽的终端中以[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)启动时，才会看到侧边栏。计划准备就绪后，在空的提示词输入框中使用以下按键：
+
+* **执行计划**：按 `Enter`
+* **先对某一行添加评论**：按 `→`，使用 `↑` 和 `↓` 选择该行，输入评论，然后按 `Enter`
+
+在 `/plan` 会打开侧边栏的会话中，当您运行 `/plan` 或在终端中要求制定计划或进入计划模式时，您会保持在当前的权限模式。Claude 在规划时可以执行当前模式允许的任何操作，包括编辑。
+
+您可以通过以下任一方式改用计划模式：
+
+* **仅用于一个会话**：使用 `--permission-mode plan` 标志启动 Claude Code
+* **用于每个会话**：关闭侧边栏，使 `/plan` 和 `Shift+Tab` 重新进入计划模式。在带有侧边栏的会话中，运行 `/plugin`，在 **Built-in** 选项卡中搜索 `cc-plugin-plan` [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#mods-built-into-claude-code)，然后将其禁用。
 
 ### 将计划模式设为默认
 
@@ -337,7 +353,7 @@ claude --permission-mode plan
 
 ## 使用自动模式消除权限提示
 
-自动模式让 Claude 无需经过常规权限提示即可执行操作。一个独立的分类器模型会在操作运行前对其进行审查，并阻止它[判定为有风险](#what-the-classifier-blocks-by-default)的操作。它会查找超出您请求范围、针对无法识别的基础设施，或受 Claude 读取的恶意内容驱动的操作。
+自动模式让 Claude 无需经过常规权限提示即可执行操作。一个分类器模型会在操作运行前对其进行审查，并阻止它[判定为有风险](#what-the-classifier-blocks-by-default)的操作。它会查找超出您请求范围、针对无法识别的基础设施，或受 Claude 读取的恶意内容驱动的操作。
 
 在 Claude Code v2.1.283 或更高版本中，对于所有计划和提供商，自动模式都是交互式终端和 VS Code 会话的[内置初始权限模式](#which-mode-a-session-starts-in)。
 
@@ -678,6 +694,7 @@ allow 规则或 `PreToolUse` hook 无法批准以下操作：
 * 可识别的 `rm` 和 `rmdir` [关键路径](#critical-paths)移除操作，例如 `rm -rf /` 和 `rm -rf ~`
 * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)进行的读取
 * 从您的计算机向每个支持的连接器（Google Drive、Gmail 和 Microsoft 365 除外）进行的首次[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)
+* 对 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events)的订阅
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)会忽略 `defaultMode: "dontAsk"`。有关详细信息，请参阅 [bypassPermissions](#skip-all-checks-with-bypasspermissions-mode)。
 
@@ -733,13 +750,13 @@ claude --permission-mode bypassPermissions
 
   请将 `"skipDangerousModePermissionPrompt": true` 添加到 `~/.claude/settings.json`，然后启动新的后台会话。
 
-在 Linux 和 macOS 上，当以 root 身份或在 `sudo` 下运行时，Claude Code 拒绝以 `bypassPermissions` 模式启动：
+在 Linux 和 macOS 上，此消息表示您以 root 身份或在 `sudo` 下启动或允许了 `bypassPermissions` 模式：
 
 ```text theme={null}
 --dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons
 ```
 
-在识别的沙箱内自动跳过检查。要在容器中自主运行，请使用[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)配置，该配置以非 root 用户身份运行 Claude Code。
+请以非 root 用户身份重新启动 Claude Code。要在容器中自主运行，请使用[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)配置，该配置以非 root 用户身份运行 Claude Code。
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)不遵守来自您的设置文件的 `defaultMode: "bypassPermissions"` 或 `"dontAsk"`，因此仓库中签入的设置无法以绕过权限模式启动云端会话。该设置会被静默忽略，会话改为以模式下拉菜单中显示的权限模式启动。有关云端会话提供哪些模式，请参阅[切换权限模式](#switch-permission-modes)。
 

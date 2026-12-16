@@ -875,6 +875,7 @@ class ClaudeAgentOptions:
     session_store_flush: SessionStoreFlushMode = "batched"
     load_timeout_ms: int = 60_000
     task_budget: TaskBudget | None = None
+    ask_when_auto_mode_cannot_check: bool = False
 ```
 
 | 属性 | 类型 | 默认值 | 描述 |
@@ -907,6 +908,7 @@ class ClaudeAgentOptions:
 | `debug_stderr` | `Any` | `sys.stderr` | *已弃用* - SDK 忽略此值。使用 `stderr` 回调获取 CLI stderr 输出 |
 | `stderr` | `Callable[[str], None] \| None` | `None` | CLI 中 stderr 输出的回调函数 |
 | `can_use_tool` | [`CanUseTool`](#canusetool) ` \| None` | `None` | 工具权限回调，仅在[权限流程](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)落到提示时调用。对于由 `allowed_tools`、允许规则或 `permission_mode` 自动批准的调用不会调用。允许规则不会预批准[任何模式都不自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。见 [`CanUseTool`](#canusetool) 了解详情 |
+| `ask_when_auto_mode_cannot_check` | `bool` | `False` | 设置为 `True` 后，当[自动模式的安全检查](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)不可用时，工具调用会交给您的 [`can_use_tool`](#canusetool) 回调处理，而不是被拒绝。Claude Code 会自行拒绝其中一部分，例如检查超时的情况；如果会话加载了任何自定义[自动模式阻止规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#override-the-block-and-allow-rules)，则会拒绝全部调用。仅在有人工作答时使用此选项，因为被允许的调用会在未经检查的情况下运行。需要 Python Agent SDK 0.2.194 和 Claude Code v2.1.339 或更高版本 |
 | `hooks` | `dict[HookEvent, list[HookMatcher]] \| None` | `None` | 用于拦截事件的 hook 配置 |
 | `user` | `str \| None` | `None` | 在 POSIX 平台上，Claude Code 子进程运行的 OS 用户账户。Claude Code 保留父进程的组和环境，包括 `HOME`，并在 `cwd` 中运行 |
 | `include_partial_messages` | `bool` | `False` | 包括部分消息流式事件。启用时，会产生 [`StreamEvent`](#streamevent) 消息 |
@@ -1247,6 +1249,7 @@ class ToolPermissionContext:
     title: str | None = None
     display_name: str | None = None
     description: str | None = None
+    auto_mode_unchecked: bool = False
 ```
 
 | 字段 | 类型 | 描述 |
@@ -1260,6 +1263,7 @@ class ToolPermissionContext:
 | `title` | `str \| None` | 完整权限提示句子，如 `Claude wants to read foo.txt`。存在时用作主要提示文本 |
 | `display_name` | `str \| None` | 工具操作的短名词短语，如 `Read file`，适合按钮标签 |
 | `description` | `str \| None` | 权限 UI 的人类可读副标题 |
+| `auto_mode_unchecked` | `bool` | 当 Claude Code 代替[自动模式的安全检查](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)询问您的应用时为 `True`。请向人员展示 `decision_reason` 文本，并说明自动模式未检查该调用。[`PermissionResultAllow`](#permissionresultallow) 结果仅适用于该调用：Claude Code 会丢弃您返回的任何 `updated_permissions`。见 [`ask_when_auto_mode_cannot_check`](#claudeagentoptions)。需要 Python Agent SDK 0.2.194 或更高版本 |
 
 ### `PermissionResult`
 

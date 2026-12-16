@@ -299,9 +299,7 @@ Telegram 和 Discord 通过配对来引导列表：
 
 iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您可以使用 `/imessage:access allow` 通过句柄添加其他联系人。
 
-除此之外，您可以使用 `--channels` 控制每个会话启用哪些服务器，您的组织可以使用 [`channelsEnabled`](#enterprise-controls) 在 claude.ai Team 和 Enterprise 计划以及部署托管设置的控制台组织上控制可用性。
-
-仅在 `.mcp.json` 中还不足以推送消息：服务器还必须在 `--channels` 中命名。
+您可以使用 `--channels` 控制每个会话启用哪些服务器。在 claude.ai Team 和 Enterprise 计划以及部署托管设置的 Console 组织上，您的组织可以使用 [`channelsEnabled`](#enterprise-controls) 控制可用性。仅在 `.mcp.json` 中还不足以推送频道消息。
 
 允许列表也会限制[权限中继](https://code.claude.com/docs/zh-CN/channels-reference.md#relay-permission-prompts)（如果 channel 声明了它）。任何可以通过 channel 回复的人都可以批准或拒绝您会话中的工具使用，因此请只将您放心授予该权限的发送者加入允许列表。
 
@@ -368,10 +366,10 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 | - | - | - |
 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 在新的云沙箱中运行任务，从 GitHub 克隆 | 委派您稍后检查的自包含异步工作 |
 | [Claude Tag](https://claude.com/docs/claude-tag/overview) | 从频道或线程中的 `@Claude` 提及生成云端会话 | 直接从团队对话中启动任务 |
-| 标准 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | Claude 在任务期间查询它；没有任何内容被推送到会话 | 给 Claude 按需访问以读取或查询系统 |
+| 标准 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | Claude 在任务期间查询它，或[订阅其事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) | 给 Claude 按需访问以读取或查询系统 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 您从 claude.ai 或 Claude 移动应用程序驱动您的本地会话 | 在离开您的办公桌时指导进行中的会话 |
 
-Channels 通过将来自非 Claude 源的事件推送到您已经运行的本地会话中，填补了该列表中的空白。
+Channels 将来自非 Claude 源的消息推送到您已经运行的本地会话中。
 
 * **聊天桥接**：通过 Telegram、Discord 或 iMessage 从您的手机向 Claude 询问某事，答案会在同一聊天中返回，而工作在您的机器上针对您的真实文件运行。
 * **[Webhook 接收器](https://code.claude.com/docs/zh-CN/channels-reference.md#example-build-a-webhook-receiver)**：来自 CI、您的错误跟踪器、部署管道或其他外部服务的 webhook 到达 Claude 已经打开您的文件并记得您正在调试的内容的地方。

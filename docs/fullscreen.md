@@ -113,6 +113,8 @@ CLAUDE_CODE_NO_FLICKER=1 claude
   * 在 macOS 上的 Ghostty 或 Warp 中，当 Claude Code 能够在[对话旁边](#view-a-file-beside-the-conversation)显示文件时，按住 `Cmd` 并单击文件路径即可在那里打开它。
   * 在 VS Code 集成终端和类似的基于 xterm.js 的终端中，Claude Code 遵循终端自己的链接处理程序，该处理程序使用相同的手势。
 * **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词、文件路径或 URL。三击选择该行。
+  * 要在不拖动的情况下选择文本，请单击文本的起始位置，然后按住 `Shift` 并单击文本的结束位置。
+  * 如果按住 `Shift` 单击无法选择文本（在某些终端中会出现这种情况），请双击一个单词，然后使用 `Shift` 和箭头键扩展选择。然后按 `Ctrl+C` 复制所选内容。
 * **用鼠标滚轮滚动**以在对话中移动。
 
 选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"Copy on select"。

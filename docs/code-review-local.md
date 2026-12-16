@@ -62,7 +62,7 @@ agent:
 | 按编号指定的 Pull Request | `/code-review 1234` |
 | 文件或目录路径 | `/code-review src/auth` |
 
-不指定目标时，`/code-review` 会审查您的分支领先于其上游分支的提交以及未提交的变更。如果分支没有上游，Claude 会与 `main` 或上一个提交进行比较。
+不指定目标时，`/code-review` 会审查您的分支领先于 `origin` 远程默认分支的提交，以及对已跟踪文件的未提交变更。对于使用 Graphite 或 git-town 堆叠的分支，Claude Code v2.1.347 或更高版本会与父分支进行比较。
 
 使用 `ultra` 时，Claude Code 会以不同方式解读目标，详见 [effort 级别和标志之后的文本](#text-after-the-effort-level-and-flags)。
 
@@ -155,8 +155,6 @@ Claude 可以自行启动 `/code-review`，无需您输入命令：
   }
 }
 ```
-
-在 v2.1.246 之前，只有在从 Anthropic 获取的功能标志启用了该功能时，Claude 才会自行启动 `/code-review`。在[不获取功能标志的会话](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)中，`/code-review` 仅在您输入时运行，而定时的 `/code-review` 会作为纯文本发送给 Claude。
 
 ## 升级到 ultrareview
 

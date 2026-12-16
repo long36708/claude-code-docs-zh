@@ -65,9 +65,9 @@ agent:
 在 Max、Ultra 和 Pro 计划中，任何拥有该链接并已登录 claude.ai 的人都可能能够打开您共享的会话：
 
 * **可见性选项**：**Private** 和 **Public**
-* **仓库访问权限**：**Require repository access** 默认处于关闭状态。开启后，您共享的云端会话将仅限拥有该会话每个私有仓库访问权限的接收者打开。没有仓库访问权限的人可能仍能打开 Remote Control 会话的链接。
+* **仓库访问权限**：**Require repository access to view your shared sessions** 开关默认处于关闭状态。开启后，您共享的云端会话将仅限拥有该会话每个私有仓库访问权限的接收者打开。没有仓库访问权限的人可能仍能打开 Remote Control 会话的链接。
 
-要开启 **Require repository access** 或关闭 **Show your name**，请前往 claude.ai 上的 [**Settings > Privacy**](https://claude.ai/settings/data-privacy-controls)，然后点击 **Shared Code sessions** 旁边的 **Manage**。
+要开启该开关或关闭 **Show your name** 开关，请前往 claude.ai 上的 [**Settings > Privacy**](https://claude.ai/settings/data-privacy-controls)，然后点击 **Shared Code sessions** 旁边的 **Manage**。
 
 ## 停止共享会话
 

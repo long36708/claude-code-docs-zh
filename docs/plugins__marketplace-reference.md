@@ -76,7 +76,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `version` | string | Marketplace 清单版本 |
 | `metadata.description`、`metadata.version` | string | `description` 和 `version` 的备用位置 |
 | `metadata.pluginRoot` | string | 裸插件源名称解析所在的目录。请参阅 [相对路径插件源](#relative-path-plugin-source) |
-| `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载。请参阅 [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
+| `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载，但存在例外情况。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 | `allowCrossMarketplaceDependenciesOn` | 字符串数组 | 其插件可作为依赖安装的市场名称。请参阅 [依赖另一个市场中的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
 | `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 

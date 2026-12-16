@@ -1324,4 +1324,4 @@ az login
 1. 检查 [GitHub repository](https://github.com/anthropics/claude-code/issues) 以了解已知问题，或使用您的操作系统、您运行的安装命令和完整错误输出打开新问题
 2. 如果 `claude --version` 有效但其他内容有问题，运行 `claude doctor` 以获取自动诊断报告
 3. 如果您可以启动会话，在 Claude Code 内使用 `/feedback` 报告问题
-4. 如果问题与您的账户而非安装有关，例如登录循环、无法识别的订阅或被禁用的组织，请联系 Anthropic 支持：在 [claude.ai](https://claude.ai)（Console 用户：[platform.claude.com](https://platform.claude.com)）登录，点击左下角的您的首字母缩写，然后选择 **获取帮助**。有关完整流程，请参阅 [How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+4. 如果问题与您的账户而非安装有关，例如登录循环、无法识别的订阅或被禁用的组织，请联系 Anthropic 支持。有关具体步骤，请参阅 [How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)。

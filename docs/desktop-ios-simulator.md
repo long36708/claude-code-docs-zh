@@ -37,7 +37,7 @@ iOS Simulator 窗格在 Claude Code Desktop 中的对话旁边显示你的应用
 >
 > 在本页上，"设备"指的是模拟的 iPhone 或 iPad，而不是物理硬件。在 Xcode 27 上，您可以在 Device Hub 中管理这些模拟器设备；在 Xcode 26 及更早版本上，则在 **Window > Devices and Simulators** 下管理。
 
-模拟器窗格仅在本地会话中可用。在[云](https://code.claude.com/docs/zh-CN/desktop.md#run-long-running-tasks-in-the-cloud)和 [SSH](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions) 会话中，Claude 在无法访问您 Mac 上模拟器的机器上运行。
+模拟器窗格仅在本地会话中可用。在[云](https://code.claude.com/docs/zh-CN/desktop.md#run-long-running-tasks-in-the-cloud)和 [SSH](https://code.claude.com/docs/zh-CN/desktop-ssh.md) 会话中，Claude 在无法访问您 Mac 上模拟器的机器上运行。
 
 ### 选择模拟器窗格使用的 Xcode
 
@@ -105,17 +105,32 @@ Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xco
 您可以最小化或关闭模拟器窗格，无论哪种方式，Claude 仍然可以使用该设备。
 
 * 如果最小化窗格，设备会以较小尺寸保持在视图中。要最小化窗格或再次展开它，请参阅[最小化窗格](https://code.claude.com/docs/zh-CN/desktop.md#minimize-a-pane)。
-* 如果关闭全尺寸或已最小化的窗格，设备仍保持连接并继续运行。要再次显示设备，请[重新打开窗格](#open-the-simulator-pane-yourself)。
+* 如果关闭全尺寸或已最小化的窗格，设备仍保持连接并继续运行，除非它[闲置时间过长而被关闭](#when-simulators-shut-down)。要再次显示设备，请[重新打开窗格](#open-the-simulator-pane-yourself)。
 
 ## 会话如何管理设备
 
-如果提示词中未指定模拟器，Claude 会使用一个已在运行的模拟器，即使它是由另一个[并行会话](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)打开的。要为每个会话分配各自的模拟器，请在每个会话的提示词中指定不同的模拟器。
+当您运行[并行会话](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)时，Claude 在每个会话中使用哪个模拟器，取决于您的提示词是否指定了模拟器：
+
+* **提示词未指定模拟器**：Claude 会选择一个没有被其他会话使用的、正在运行的模拟器。当 Claude 在某个会话中完成响应后，另一个会话可以将其构建版本安装到同一个模拟器上。跳过正被其他会话使用的模拟器需要 Claude Desktop v18.35363.0 或更高版本。
+* **提示词指定了模拟器**：即使另一个会话正在使用该模拟器，Claude 仍会使用它。要为每个会话分配各自的模拟器，请在每个会话的提示词中指定不同的模拟器，例如 iPhone 17 和 iPhone 17 Pro。
+
+### 当所有运行中的模拟器都在使用时
+
+如果所有正在运行的模拟器都被其他会话使用，接下来会发生什么取决于一个限制：您的 Mac 每 8 GB 内存大约对应一个运行中的模拟器：
+
+* **低于限制时**：Claude 会启动另一个模拟器
+* **达到限制时**：Claude 会启动一个您指定的、处于关闭状态的模拟器，或者一个设备型号或 iOS 版本符合任务需要的模拟器。否则，如果在 Claude 执行其他工作期间没有模拟器空闲出来，它会在启动另一个模拟器之前先询问您。
+
+达到限制时进行询问需要 Claude Desktop v18.35363.0 或更高版本。
+
+### 模拟器何时关闭
 
 Claude Code Desktop 会在其启动的模拟器不再使用时将其关闭：
 
 * 当您退出应用时
-* 当您归档会话时
+* 当您归档所有附加了该模拟器的会话时
 * 在您从窗格中分离设备后 10 分钟
+* 在大约 60 分钟未使用之后，且 Claude 在所有本地会话中都处于空闲状态时。使用包括有窗格在屏幕上显示该设备。如果已附加的设备数量达到您的 Mac 每 8 GB 内存一个，那么除最近使用的设备外，其余设备都可能在大约 10 分钟未使用后关闭。需要 Claude Desktop v19.9903.0 或更高版本。
 
 如果在上述任一时刻 Device Hub 或 Apple 的 Simulator 应用正在运行，Claude Code Desktop 会让其启动的设备继续运行。如果当时只有 Device Hub 在运行，且 Claude Code Desktop 仍处于打开状态，这些设备会在 Device Hub 退出后关闭。如果当时 Apple 的 Simulator 应用正在运行，或者您在 Device Hub 退出之前退出了 Claude Code Desktop，Claude Code Desktop 不会关闭这些设备。
 

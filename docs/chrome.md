@@ -20,7 +20,7 @@ Claude 为浏览器任务打开新标签页，并共享您浏览器的登录状�
 
 扩展程序将 Claude 打开的标签页收集到与您的会话相关联的 Chrome 标签页组中。在本地会话中，Claude Code 是否在会话结束时关闭该组取决于会话如何结束：
 
-* 当您输入 `/clear` 时，Claude Code 会关闭该组（包括打开的页面），除非仍在运行的工作在清除后仍然存在
+* 当您输入 `/clear` 时，Claude Code 会关闭该组（包括打开的页面），除非在清除后仍会保留的工作还在运行。在 v2.1.347 或更高版本的 VS Code 中，您从输入 [`@browser:`](https://code.claude.com/docs/zh-CN/vs-code-guide#automate-browser-tasks-with-chrome) 时出现的列表中选择的现有标签页会保持打开状态
 * 当您使用 `/resume` 等命令切换会话、退出 Claude Code，或在清除后仍会保留的工作还在运行时执行 `/clear`，Claude Code 仅在该组仅包含空的新标签页时才关闭该组，因此您可能仍在阅读的页面保持打开状态
 
 > [!NOTE]

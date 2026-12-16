@@ -100,7 +100,7 @@ fi
 
 ## 预览用户看到的内容
 
-当[检查提示何时出现](#check-when-the-prompt-appears)中的检查通过时，Claude Code 显示一个**插件推荐**对话框，如下所示：
+当[检查提示何时出现](#check-when-the-prompt-appears)中的检查通过时，Claude Code 会显示如下所示的 **Plugin recommendation** 对话框：
 
 ```text theme={null}
 ─────────────────────────────────────────────────────────────

@@ -150,7 +150,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 1. 远程设置，从 claude.ai 作为 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 或通过 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 交付。当会话满足以下条件之一时，Claude Code 可以获取此源：
 
    * 它具有 [符合条件的凭据](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)
-   * 它使用 `/login` 登录网关
+   * 它使用 `/login` 登录 Claude 应用网关
    * 它在 Claude Desktop 的 Code 标签页中通过 [为该会话提供设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#apply-code-settings-in-the-code-tab) 的网关运行
 
    如果您设置了提供商或 `ANTHROPIC_BASE_URL`，请 [在机器上检查获取结果](https://code.claude.com/docs/zh-CN/server-managed-settings.md#verify-settings-delivery)，以确认 Claude Code 是否跳过此源
@@ -400,7 +400,7 @@ Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribu
 | [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) | 视为 `exact`，直到修复该值。 |
 | [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids) | 视为空列表，直到修复该值。 |
 | `forceLoginOrgUUID` | 在修复该值之前，不允许任何组织登录。 |
-| `gatewayInternalNetworks` | 当无效值来自机器上最高的托管源时，`/login` 拒绝该机器上的每个新[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)登录，直到修复该值。 |
+| `gatewayInternalNetworks` | 当无效值来自机器上最高的托管源时，`/login` 拒绝该机器上新的[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)登录，直到修复该值。 |
 | `crossSessionInbound` | 视为 `refuse`，最严格的值，因此入站[跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)被拒绝，直到修复该值。开发人员看到[警告](https://code.claude.com/docs/zh-CN/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)。 |
 | `deniedMcpServers` | 单个无效条目被剥离，有效子集被强制执行。完全无效的值被丢弃并带有警告，因为拒绝每个服务器会阻止策略从未指定的服务器。 |
 | [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) | 非字符串条目被剥离，列表的其余部分被强制执行。完全无效的值被丢弃并带有警告，在修复之前不会阻止任何模型。 |

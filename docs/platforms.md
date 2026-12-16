@@ -29,7 +29,7 @@ Claude Code 在任何地方运行相同的底层引擎，但每个界面都针�
 | [Web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 不需要太多操作的长时间运行任务，或应该在您离线时继续的工作 | 云、Anthropic 托管（默认）；断开连接后继续运行 |
 | [Mobile](https://code.claude.com/docs/zh-CN/mobile.md) | 在远离计算机时启动和监控任务 | 来自 iOS 和 Android 版 Claude 应用的云端会话、用于本地会话的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) |
 
-CLI 是终端原生工作最完整的使用入口：脚本编写和 Agent SDK 仅限 CLI。Desktop 和 IDE 扩展为了视觉审查和更紧密的编辑器集成而放弃了一些仅限 CLI 的功能。您可以在同一项目上混合使用多个使用入口。配置、项目记忆和 MCP 服务器在本地使用入口之间共享。
+CLI 是终端原生工作最完整的使用入口：脚本编写和 Agent SDK 仅限 CLI。Desktop 和 IDE 扩展为了视觉审查和更紧密的编辑器集成而放弃了一些仅限 CLI 的功能。您可以在同一项目上混合使用多个使用入口。CLI、Desktop 和 IDE 扩展中的本地会话读取相同的设置、`CLAUDE.md` 和 `.mcp.json` 文件。
 
 第三方提供商可在 CLI、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#use-third-party-providers) 和 [JetBrains](https://code.claude.com/docs/zh-CN/feature-availability.md#features-available-on-every-provider) 中使用，后者在您的 IDE 终端中运行 CLI。[Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 可以[通过 LLM 网关连接](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。要在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上运行 Desktop 的 Code 选项卡，请使用 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)。
 

@@ -176,7 +176,7 @@ VS Code 扩展在 `vscode://anthropic.claude-code/open` 注册自己的处理程
 
 ## 在 SSH 连接上打开 Claude Desktop 会话
 
-Claude Desktop 会自行处理其 `claude://` 链接。要通过 SSH 在远程机器上打开 Desktop 会话，请参阅[通过链接打开 SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#open-an-ssh-session-from-a-link)。
+Claude Desktop 会自行处理其 `claude://` 链接。要通过 SSH 在远程机器上打开 Desktop 会话，请参阅[分享可打开 SSH 会话的链接](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#open-an-ssh-session-from-a-link)。
 
 ## 在 Claude 移动应用中打开会话
 

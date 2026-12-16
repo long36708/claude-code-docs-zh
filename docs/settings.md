@@ -97,7 +97,7 @@ Claude Code 也会写入此文件，将其排除在您的提交之外，并且�
 * **文件改为与 `.claude/settings.json` 放在一起的情况**：在 git 仓库之外、仓库根目录是您的主目录时、在 Windows 上，或者仓库根目录或其 `.git` 或 `.claude` 条目不归您的用户所有时。
 * **文件中的路径不以仓库根目录为锚点**：以 `/` 开头的权限规则或相对沙箱路径改为[以会话的主工作目录为锚点](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
 
-在 v2.1.211 之前，Claude Code 将该文件保存在启动目录中。它仍会读取早期版本留在那里的文件，并与根目录文件一同读取；当两者设置了相同的键时，以根目录文件的值为准，而两个文件中的权限规则都会生效。Agent SDK 的 [`resolveSettings()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#resolvesettings) 辅助函数始终从启动目录读取该文件。
+在 v2.1.211 之前，Claude Code 将该文件保存在启动目录中。它仍会读取早期版本留在那里的文件，并与根目录文件一同读取。如果两个文件设置了相同的单值键（例如 `model`），则以根目录文件的值为准。两个文件中的权限规则会合并，除非[托管设置](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)对其加以限制。Agent SDK 的 [`resolveSettings()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#resolvesettings) 辅助函数从启动目录读取该文件。
 
 Claude Code 从会话的[主工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)读取共享的 `.claude/settings.json`，因此要使用提交在仓库根目录的文件，请从那里启动 Claude Code。在您[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)后，Claude Code 会改为从新目录读取这两个项目文件，并按相同规则放置本地文件。从您移动到的目录读取它们需要 Claude Code v2.1.246 或更高版本。对于从桌面应用启动的 worktree 会话，请参阅[worktree 与主检出共享的内容](https://code.claude.com/docs/zh-CN/worktrees.md#what-worktrees-share-with-the-main-checkout)。
 

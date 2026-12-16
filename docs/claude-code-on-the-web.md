@@ -290,7 +290,7 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 * **Claude 使用哪些文件**：Claude 使用该文件夹中的文件，这些文件与会话在云端的仓库副本是分开的。如果该文件夹是会话可以推送到的 GitHub 仓库的克隆，请让 Claude 推送其云端更改，然后将这些更改拉取到该文件夹中。
 * **Claude 可以访问什么**：命令从该文件夹开始运行，但 Claude 可以访问该文件夹之外的文件。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，Claude 会运行命令并编辑文件而不事先询问；在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，Claude 可以运行命令而不询问。要限制 Claude，请在您计算机上的 `~/.claude/settings.json` 中添加[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)，并为 shell 命令启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
-* **共享和登录**：您无法共享该会话，并且该会话只能在[受信任的设备](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices)上打开，因此尚未受信任的浏览器或 Desktop 应用会要求您重新登录。断开连接后，这两项限制仍会保留在该会话上。
+* **共享和登录**：您无法共享该会话，并且该会话只能在[受信任的设备](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices)上打开，因此尚未受信任的浏览器或 Desktop 应用可能会要求您重新登录。断开连接后，这两项限制仍会保留在该会话上。
 
 要在 claude.ai 或 Desktop 中断开计算机连接，请选择会话顶部的计算机标签，然后选择 **Disconnect** 按钮。
 

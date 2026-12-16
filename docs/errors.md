@@ -51,6 +51,8 @@ agent:
 | `Auto mode classifier transcript exceeded context window` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Agent aborted: auto mode classifier request refused by the safety safeguard` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `The server-side auto mode classifier gave no verdict` | [服务器错误](#the-server-returned-no-safety-verdict) |
+| `The action didn't run because the conversation is too long for auto mode's safety check` | [服务器错误](#the-server-returned-no-safety-verdict) |
+| `Auto mode can't check this action because the conversation is too long for its safety check` | [服务器错误](#the-server-returned-no-safety-verdict) |
 | `Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check` | [使会话符合条件](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible) |
 | `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` 还会阻止什么](https://code.claude.com/docs/zh-CN/settings-reference#what-else-denyinsteadofprompting-stops) |
 | `Auto mode's built-in safety check ends by <date>` | [服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) |
@@ -75,6 +77,7 @@ agent:
 | `Sign in again to take your previous account or API key off the config file.` | [身份验证](#sign-in-again-to-take-your-previous-account-or-api-key-off-the-config-file) |
 | `Your account or API key may still be in the config file. Run claude auth logout.` | [身份验证](#your-account-or-api-key-may-still-be-in-the-config-file) |
 | `Authentication required · Sign in again to continue` | [身份验证](#not-logged-in) |
+| `Couldn't revoke the MCP sign-in for` / `Couldn't revoke <N> MCP sign-ins` | 前往消息中指明的服务，逐一撤销每个登录。 |
 | `Sign in again to continue` 后跟 `For security, Claude Code needs a recent sign-in.` | [包装器和 IDE 错误](#claude-code-needs-a-recent-sign-in) |
 | `Claude Code needs a recent sign-in. Signing in won’t stop sessions.` | [包装器和 IDE 错误](#claude-code-needs-a-recent-sign-in) |
 | `Could not resolve authentication method` | [身份验证](#could-not-resolve-authentication-method) |
@@ -113,6 +116,7 @@ agent:
 | `The program file this Remote Control started from is gone` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
 | `Session failed: program not found:` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
 | `Session failed: spawn error:` 后跟一条 `ENOENT` 消息 | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
+| `The answer was not the server's. A proxy may have answered in its place.` | 检查您的代理或网络是否允许 [`api.anthropic.com`](https://code.claude.com/docs/zh-CN/network-config#network-access-requirements) 通过，然后再次运行 `claude remote-control`。 |
 | `Remote Control disconnected:` 后跟提及 `share link` 的原因 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#what-connected-devices-see) |
 | `OAuth token revoked` / `API Error: 401 OAuth` 后接 `token has expired` | [身份验证](#oauth-token-revoked-or-expired) |
 | `Failed to authenticate: OAuth token revoked` | [身份验证](#oauth-token-revoked-or-expired) |
@@ -143,10 +147,12 @@ agent:
 | `This computer's managed settings set the Microsoft Foundry key or token in use` / `This computer's managed settings could not be read, so the Microsoft Foundry key or token in use may be theirs` | [与控制台冲突的托管设置](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#managed-settings-that-conflict-with-the-console) |
 | `Not logged in · Run /status for details` / `Run /status for details · API Error` / `no usable credential — see detail` | 在运行 `/login` 之前先运行 `/status`。如果您使用 `/login` 登录另一个账户，将会替换您的 [Enterprise Admin Console 登录](https://code.claude.com/docs/zh-CN/authentication.md#log-in-to-claude-code)。 |
 | `Failed to authenticate: OAuth session expired and could not be refreshed` | [身份验证](#login-expired) |
+| `Programs started in a Claude app session can't use the app's sign-in` | 在运行 `claude` 命令的机器上，于终端中运行 `claude auth login`。 |
 | `Login reached its time limit · Please run /login` / `Failed to authenticate: this login reached its time limit` | [身份验证](#login-expired) |
 | `Failed to authenticate: your claude.ai login expired` | [登录过期之后](https://code.claude.com/docs/zh-CN/authentication.md#after-the-login-expires) |
 | `claude.ai login ended · usage now billed to` / `Warning: the claude.ai login on this machine has ended` | [登录过期之后](https://code.claude.com/docs/zh-CN/authentication.md#after-the-login-expires) |
 | `The refresh token in CLAUDE_CODE_OAUTH_REFRESH_TOKEN was used for this attempt` | 修复其上方打印的拒绝原因，然后将 [`CLAUDE_CODE_OAUTH_REFRESH_TOKEN`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为新的令牌。 |
+| `Couldn't finish logging out.` | 按照消息所述删除或清空凭据文件；如果消息中提供了链接，再撤销您的登录。 |
 | `Could not refresh your login because another Claude Code process is refreshing it` | [身份验证](#could-not-refresh-your-login) |
 | `Failed to refresh OAuth token: another Claude Code process is refreshing it or exited mid-refresh` | [身份验证](#could-not-refresh-your-login) |
 | `Could not refresh your login: the disk that holds the Claude Code config directory (~/.claude by default), or your disk quota on it, is full` | [身份验证](#could-not-refresh-your-login-disk-full) |
@@ -172,7 +178,7 @@ agent:
 | `This service doesn't accept sign-ins from Claude Code` / `Incompatible auth server: does not support dynamic client registration` | [使用预配置的 OAuth 凭据](https://code.claude.com/docs/zh-CN/mcp.md#use-pre-configured-oauth-credentials) |
 | `Issuer mismatch in authorization response (RFC 9207)` | [身份验证](#issuer-mismatch-in-authorization-response) |
 | `Stopped an OAuth request` | [身份验证](#stopped-an-oauth-request) |
-| `Refusing to send credentials to non-https token endpoint` / `<short-name> from the MCP SDK for <server-url>` | [身份验证](#refusing-to-send-credentials-to-non-https-token-endpoint) |
+| `Refusing to send credentials to non-https token endpoint` / `from the MCP SDK for <server-url>` | [身份验证](#refusing-to-send-credentials-to-non-https-token-endpoint) |
 | `Cloud gateway session expired — run /login to reconnect.` | [身份验证](#cloud-gateway-session-expired) |
 | `Cloud gateway <url> no longer accepts this session` | [身份验证](#cloud-gateway-session-expired) |
 | `Sign-in timed out while waiting for you to continue. Try again.` | [身份验证](#sign-in-timed-out-while-waiting-for-you-to-continue) |
@@ -189,6 +195,7 @@ agent:
 | `A request to AWS timed out. Check your network and proxy settings, then try again.` | [身份验证](#bedrock-setup-verification-timed-out-waiting-for-aws) |
 | `Could not load the default credentials`，出现在 Google Cloud 的 Agent Platform 上 | [身份验证](#could-not-load-aws-or-google-cloud-credentials) |
 | `Unable to connect to API` | [网络](#unable-to-connect-to-api) |
+| `Unable to connect to API (INVALID_PURPOSE)`，或在设置期间或 `/login` 时出现 `INVALID_PURPOSE` | [网络](#ssl-certificate-errors) |
 | `Connection refused —` / `Can't reach the API server —` / `No internet route —` / `Couldn't connect through your proxy` / `Connection dropped`，每个都带有括号中的错误代码 | [网络](#unable-to-connect-to-api) |
 | `Unable to connect to Anthropic services`，在设置期间出现 | [网络](#unable-to-connect-to-anthropic-services) |
 | `Unable to fetch your privacy settings at this time` | [claude.ai 上的隐私设置](https://claude.ai/settings/data-privacy-controls) |
@@ -241,6 +248,7 @@ agent:
 | `Extra inputs are not permitted` | [请求错误](#extra-inputs-are-not-permitted) |
 | `API Error: 400 ... tools.N.custom.input_schema: JSON schema is invalid` / `Property keys should match pattern` | [请求错误](#tool-input-schema-is-invalid) |
 | `/mcp` 中服务器旁显示的 `N tools left out` / `Claude wasn't given N tools because the Anthropic API would reject their input schemas` | [输入 schema 无效的工具](https://code.claude.com/docs/zh-CN/mcp.md#tools-with-invalid-input-schemas) |
+| `MCP tools exceed the API's limit` | [配置工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#configure-tool-search) |
 | `Tool "mcp__<server>__<tool>" is not sent to Claude: its name has <N> characters and the API accepts at most 128` | [请求错误](#mcp-tool-name-over-128-characters) |
 | `tools.N.custom.name: String should have at most 128 characters` | [请求错误](#mcp-tool-name-over-128-characters) |
 | `tool_use.name: String should have at most 200 characters` | [请求错误](#tool-use-name-over-200-characters) |
@@ -280,6 +288,7 @@ agent:
 | `Claude Code is unable to respond to this request, which appears to violate our Usage Policy` | [请求错误](#usage-policy-refusal) |
 | `<model>'s safeguards flagged this message` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
 | `<model>'s safeguards flagged this session` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
+| `The Cyber Verification Program is not available with the data retention setting of this session` | [网络安全验证计划（Cyber Verification Program）](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude) |
 | `<model> has safety measures that flagged this message for a cybersecurity topic` | [请求错误](#safety-measures-flagged-a-cybersecurity-topic) |
 | `` Details: `[reasoning_extraction]` `` | [请求错误](#safeguards-flagged-a-request-for-claudes-reasoning) |
 | `API Error: Output blocked by content filtering policy` | [请求错误](#output-blocked-by-content-filtering-policy) |
@@ -311,6 +320,7 @@ agent:
 | `Error: --agents file not found` | [命令行错误](#invalid-agents-configuration) |
 | `Error: Settings file exceeds the 2MiB limit` | [命令行错误](#settings-file-exceeds-the-2mib-limit) |
 | `Configuration error in` | [命令行错误](#configuration-error-in-claude-json) |
+| `Restored <path> from <backup>` / `Claude Code couldn't restore <path>, so this run uses a backup` | [`CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`](https://code.claude.com/docs/zh-CN/env-vars)、[命令行错误](#configuration-error-in-claude-json) |
 | `Claude configuration file at <path> was empty and no backup holds anything: starting with defaults.` | [命令行错误](#claude-configuration-file-was-empty) |
 | `The current directory no longer exists (it was deleted or moved)` / `Can't read the current directory` | [命令行错误](#the-current-directory-no-longer-exists) |
 | `Temp directory <dir> ... Refusing to use it` / `Claude Code's temporary directory <dir> could not be created` | [命令行错误](#temp-directory-refused-or-cannot-be-created) |
@@ -324,6 +334,7 @@ agent:
 | `` `<flag>` before `remote-control` is not carried over to the sessions Remote Control starts `` | [命令行错误](#not-carried-over-to-the-sessions-remote-control-starts) |
 | `Remote Control did not start, because sessions would skip part or all of the --settings file` | [命令行错误](#remote-control-did-not-start-because-of-the-settings-file) |
 | `The settings file <file> has changed since Remote Control started, so this session did not start` | [命令行错误](#settings-file-changed-since-remote-control-started) |
+| `Session <id> was archived. Starting a new session instead.` | [停止服务器后恢复会话](https://code.claude.com/docs/zh-CN/remote-control.md#resume-sessions-after-stopping-the-server) |
 | `--sandbox is not supported by claude remote-control` / `--no-sandbox is not supported by claude remote-control` | [命令行错误](#sandbox-is-not-supported-by-claude-remote-control) |
 | `` `claude import` is not yet available in this build `` | [命令行错误](#claude-import-is-not-yet-available-in-this-build) |
 | `Could not read Claude Code config` | [命令行错误](#could-not-read-claude-code-config) |
@@ -346,13 +357,16 @@ agent:
 | ``Couldn't run `<command>` for <name>. A file named HEAD or .git in this folder or one above it may not be yours``，来自注入动态上下文的 skill | [注入命令的权限检查](https://code.claude.com/docs/zh-CN/skills.md#permission-checks-on-injected-commands) |
 | 来自 `/security-review` 或注入动态上下文的 skill 的 `Not run in /<name>` / `Ran anyway in /<name>` / `[not run: blocked by hook` | [PreSkillShellCommand 决策控制](https://code.claude.com/docs/zh-CN/hooks.md#preskillshellcommand-decision-control) |
 | ``Skill <name> requires bash (`shell: bash` in frontmatter) but Git Bash was not found`` | [命令行错误](#security-review-fails-without-origin-head) |
+| 来自 skill 或命令的 `didn't run a shell command that reads piped text` | 不要通过管道传入任何内容，并且在命令名称之后只输入您信任的参数：`claude -p "/<name> <arguments>"`。 |
 | `No shell command in <name> was run, because the <tool> tool does not accept one of them` | [命令行错误](#no-shell-command-was-run) |
 | `This skill, command or hook and the arguments filled into it add up to more than 4,000,000 characters` | [命令行错误](#skill-command-or-hook-over-the-4000000-character-limit) |
 | `Input must be provided either through stdin or as a prompt argument when using --print` | [命令行错误](#input-must-be-provided-when-using-print) |
 | `Claude Code can't read the keyboard here: stdin is not a terminal` | [命令行错误](#claude-code-cant-read-the-keyboard-here) |
 | 来自 `claude purge` 的 `Claude Code can't prompt here: stdin and stdout are both piped or redirected` | [清除本地数据](https://code.claude.com/docs/zh-CN/claude-directory.md#clear-local-data) |
 | `Couldn't delete 1 item` / `Couldn't delete <N> items`，来自 `claude purge` | [完成失败的 `claude purge`](https://code.claude.com/docs/zh-CN/claude-directory#finish-a-failed-claude-purge) |
+| `Transcripts stay for sessions in <path>` / `Transcripts may stay for any git worktrees`，来自 `claude purge` | 检查每个 worktree 是否属于此项目，然后对其运行 [`claude purge <path>`](https://code.claude.com/docs/zh-CN/claude-directory#clear-local-data)。 |
 | `Git would use a repository that Claude Code cannot match to this project or to one you trusted` / `Claude Code cannot tell which repository git would use here` | [工作区信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust) |
+| `git could write through a symbolic link in it` | 如果您将 `.git/index` 或 `.git/objects` 中的某个条目设为符号链接，请将其替换为其目标的副本。 |
 | `Error: Input contained only whitespace` | [命令行错误](#input-contained-only-whitespace) |
 | `Blank prompt — the message was only whitespace, so nothing was sent to the model.` | [命令行错误](#input-contained-only-whitespace) |
 | `Error: stream-json input carried over 256M characters with no newline` | [命令行错误](#stream-json-input-carried-over-256m-characters-with-no-newline) |
@@ -392,6 +406,7 @@ agent:
 | `Output styles are saved to local settings (.claude/settings.local.json), which this session doesn't load` | [命令行错误](#output-styles-are-saved-to-local-settings-which-this-session-doesnt-load) |
 | `/recap only runs when you ask for it yourself in this session` | [命令行错误](#recap-only-runs-when-you-ask-for-it-yourself) |
 | `/feedback is disabled by your organization's policy`，或 `/bug` 或 `/share` 的相同消息 | [命令行错误](#feedback-is-disabled-by-your-organizations-policy) |
+| `Couldn't read loop.md` | [使用 loop.md 自定义默认提示词](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#customize-the-default-prompt-with-loop-md) |
 | `Sandbox settings not changed: <path> couldn't be updated` | [Bash 沙箱隔离故障排除](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#sandbox-settings-not-changed) |
 | `Voice mode is turned off by` / `Voice mode is turned on by` | [设置优先级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence) |
 | `` `plugin eval` is currently in early access `` / `` `plugin eval` is currently unavailable `` | [插件错误](#plugin-eval-is-currently-in-early-access) |
@@ -419,6 +434,7 @@ agent:
 | `An npm plugin source must name a registry package` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#an-npm-plugin-source-must-name-a-registry-package) |
 | `The packages it lists are not installed` / `The packages it lists were not installed, because` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#the-packages-it-lists-are-not-installed) |
 | `does not load (...), so Claude Code ignores the whole file` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#does-not-load-so-claude-code-ignores-the-whole-file) |
+| `<plugin> stays at <version>, because version <version> would lack packages` | [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#the-packages-it-lists-are-not-installed) |
 | `path escapes plugin directory` | [插件错误](#path-escapes-plugin-directory) |
 | `path not loaded: <path> — it leads into .mcpb-cache` | [范围限制和存在](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#containment-and-existence) |
 | `path not read: <path> is absolute or has a ".." part` | [插件错误](#server-file-path-not-read) |
@@ -460,6 +476,7 @@ agent:
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [工具错误](#mcp-server-is-disabled) |
 | `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | 如果消息指明了修复方法，请照做。有关 Team 和 Enterprise 的要求，请参见[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)。 |
 | `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit.` | [工具错误](#mcp-tool-call-timed-out-with-the-servers-question-unanswered) |
+| `The tool "<tool>" could not complete because it requires the user to open a URL` | [响应 MCP elicitation 请求](https://code.claude.com/docs/zh-CN/mcp.md#respond-to-mcp-elicitation-requests) |
 | `The server's response is not a valid MCP response, so it was not read` | 重试之前，请检查该请求是否已执行。将此错误报告给 MCP 服务器的作者。 |
 | `Permission prompt tool returned an invalid result` | [工具错误](#permission-prompt-tool-returned-an-invalid-result) |
 | `would be spawned with zero tools — refusing` | [工具错误](#agent-would-be-spawned-with-zero-tools) |
@@ -477,6 +494,7 @@ agent:
 | `Cannot read this as an image: <path> is a pipe or a device` | [工具错误](#file-is-too-large-to-read-as-an-image) |
 | `could not fully check your permission rules` | [任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves) |
 | `subagent_type is required: the general-purpose agent is not available in this session` | [工具错误](#subagent-type-is-required) |
+| `agent() opts.model must be a string`，来自工作流 | [编辑已保存的脚本](https://code.claude.com/docs/zh-CN/workflows.md#edit-a-saved-script) |
 | `Blocked: standalone sleep <N>` / `Blocked: sleep <N> followed by:`，或使用 `Start-Sleep` 的相同消息 | [Monitor 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) |
 | `Permission to use Monitor has been denied: it runs code as Bash does, and a rule denies Bash.` | [拒绝或提示 WebSocket 监视的 Bash 规则](https://code.claude.com/docs/zh-CN/tools-reference.md#bash-rules-that-deny-or-prompt-for-websocket-watches) |
 | `Error: this write left the memory index at MEMORY.md at ..., over its ... read limit` | [工具错误](#memory-index-is-over-its-read-limit) |
@@ -563,6 +581,8 @@ agent:
 | `No LLM gateway: a gateway set in your shell isn't passed to a session opened from another folder` | [后台会话错误](#no-llm-gateway-opened-from-another-folder) |
 | `No LLM gateway: opened from another folder · respawn from <folder>` | [后台会话错误](#no-llm-gateway-opened-from-another-folder) |
 | `the background service doesn't have this session's API key, token or workload identity` / `this background session can't use its API key, token or workload identity here` | [从 shell 管理会话](https://code.claude.com/docs/zh-CN/agent-view.md#manage-sessions-from-the-shell) |
+| `This session was started with <sign-in>, and this run would send its history using` | [`--allow-account-switch` 标志](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) |
+| `Nothing was sent: this session can't continue on your current sign-in` | [登录 Claude Code](https://code.claude.com/docs/zh-CN/authentication.md#log-in-to-claude-code) |
 | `Nothing was sent: this session's profile isn't here` / `crashed and not restarted, because a restart could change its profile` | [Anthropic 配置档案](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials) |
 | `this session was saved by an older version, which didn't keep its sign-in` / `the background service that is running is an older version, which can't keep this session's profile` | [状态的存储位置](https://code.claude.com/docs/zh-CN/agent-view.md#where-state-is-stored) |
 | `CLAUDE_CODE_OAUTH_TOKEN wouldn't reach a background session` | [身份验证优先级](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence) |
@@ -579,6 +599,8 @@ agent:
 | `Claude Code process exited with code N` | [包装器和 IDE 错误](#claude-code-process-exited-with-code-n) |
 | `This session’s branch or tag couldn’t be found`，出现在自托管环境中 | [自托管环境故障排除](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#no-longer-exists-on-the-remote) |
 | `This session’s repository couldn’t be prepared` / `Claude Code couldn’t start in this self-hosted environment` | [自托管环境故障排除](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#troubleshooting) |
+| `This folder is not trusted, so`，出现在自托管运行器的日志中 | [`--trust-workspace` 标志](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)、[MCP 服务器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers) |
+| `Not using the self-hosted runner's model access` | [`allowNestedModelAccessUnderForceLogin` 设置](https://code.claude.com/docs/zh-CN/settings-reference#allownestedmodelaccessunderforcelogin)、[`--nested-model-access` 标志](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) |
 | `Subprocess initialization did not complete within 60000ms` | [包装器和 IDE 错误](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting` | [包装器和 IDE 错误](#subprocess-initialization-did-not-complete-within-60000ms) |
 | `The connection to Claude Code ended. Your message may not have been processed` / `The connection to Claude Code ended before this message completed` | [包装器和 IDE 错误](#the-connection-to-claude-code-ended-before-this-message-completed) |
@@ -590,13 +612,12 @@ agent:
 | `A message is still queued` / `A /clear is still queued`（在 VS Code 中回退代码时） | 停止 Claude，然后按照消息的其余部分操作。 |
 | `Diffs didn’t load` / `Couldn’t load the diff view or code colors`，在 VS Code 中 | 点击某个 diff 重试，或重新加载窗口。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（在 VS Code 中） | 请在一分钟后重试。如果该消息反复出现，请在文件中写入 `{}`。 |
-| `Session was interrupted`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
-| `Claude Code on <host> stopped when its sign-in expired`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
-| `Folder not found on <host>`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
-| `<host> doesn’t have this conversation` / `<host> doesn’t have this conversation right now`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
-| `Claude no longer has the earlier messages`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
-| `Couldn’t create a worktree on <host>`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
-| `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `Session was interrupted`（在 Desktop 应用的 SSH 会话中） | [会话中的错误卡片](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md#ssh-session-stops-or-fails-to-start) |
+| `Claude Code on <host> stopped when its sign-in ended` / `Claude Code on <host> stopped when its sign-in expired`（在 Desktop 应用的 SSH 会话中） | [您离开期间任务已停止](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md#limits-while-desktop-is-disconnected) |
+| `<host> doesn’t have this conversation` / `<host> doesn’t have this conversation right now`（在 Desktop 应用的 SSH 会话中） | [会话中的错误卡片](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md#ssh-session-stops-or-fails-to-start) |
+| `Claude no longer has the earlier messages`（在 Desktop 应用的 SSH 会话中） | 选择 **Start fresh**，或发送下一条消息，这会重新开始。 |
+| `Couldn’t create a worktree on <host>`（在 Desktop 应用的 SSH 会话中） | 查看卡片详情以了解原因，然后选择 **Try again** 或发送一条消息。 |
+| `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host`（在 Desktop 应用的 SSH 会话中） | 选择 **Try again**，或再次发送您的消息，以在远程机器上重新安装 Claude Code。 |
 | `Could not locate the Claude CLI on PATH` | [包装器和 IDE 错误](#could-not-locate-the-claude-cli-on-path) |
 | `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | 如果您设置了 [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/zh-CN/vs-code-settings#extension-settings)，请将其指向为 `<build>` 构建的程序。否则，请安装适用于 `<build>` 的 VS Code 扩展包。 |
 | `The Claude Code program for this computer, the <build> build, could not be found` / `Claude Code couldn’t start. The program for this computer, the <build> build, couldn’t be found` | [包装器和 IDE 错误](#the-claude-code-program-for-this-computer-could-not-be-found) |
@@ -616,11 +637,13 @@ agent:
 | `declares type "claudeai-proxy", which only claude.ai connectors use` | 从您的 MCP 配置中删除该条目。请参阅[使用来自 claude.ai 的 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。 |
 | `hook needs quotes around a path with a space` | [配置警告](#hook-needs-quotes-around-a-path-with-a-space) |
 | `Instruction file not loaded` | [配置警告](#instruction-file-not-loaded) |
+| `~/.claude/CLAUDE.md and ~/.claude/rules no longer load here because CLAUDE_CONFIG_DIR is set` | 在您的 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 目录中的 `CLAUDE.md` 文件里添加 `@~/.claude/CLAUDE.md`，并将该目录的 `rules` 文件夹设为指向 `~/.claude/rules` 的符号链接，以保留您的规则。 |
 | `Not loaded: rename <path>, then restart — its name uses "<name>", a name reserved for the skills synced from your claude.ai account` | [配置警告](#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved) |
 | `N skill or command names refused: run with --debug to see which ([names]), rename, then restart` | [配置警告](#skill-or-command-name-refused) |
 | `Ignoring N permissions.allow entries from ... this workspace has not been trusted` | [配置警告](#workspace-has-not-been-trusted) |
 | `Two Claude Code config files exist: this run uses <path>, not <path>` | [配置警告](#two-claude-code-config-files-exist) |
 | `a settings change wasn't saved` | 将 `~/.claude/settings.json` 和项目的 `.claude/settings.local.json` 设为可写，然后再次进行更改。如果该文件由其他工具生成，请参阅[更改在新会话中丢失](https://code.claude.com/docs/zh-CN/settings.md#a-change-you-made-in-claude-code-is-lost-in-new-sessions)。如果某个文件无效，请参阅[修复损坏的设置文件](https://code.claude.com/docs/zh-CN/settings.md#fix-a-broken-settings-file)。 |
+| `Turned off <rule> for now, but couldn't delete it from the settings file` | 从列出该规则的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#edit-a-settings-file)中删除该规则。 |
 | `Make this change again later: <path> could not be updated, so it applies to this session only` | [配置警告](#make-this-change-again-later) |
 | `is a network path, which cannot be added as a working directory` | [配置警告](#working-directory-is-a-network-path) |
 | `Remote managed settings failed to load (<cause>)` | [配置警告](#remote-managed-settings-failed-to-load) |
@@ -647,6 +670,7 @@ agent:
 | `Unable to read managed policy settings` | [配置警告](#unable-to-read-managed-policy-settings) |
 | `Managed settings contain invalid entries, including PreToolUse/PermissionRequest hooks that are NOT loaded; fix or remove each entry:` | [配置警告](#managed-settings-hooks-not-loaded) |
 | 在 `-p` 运行中出现 `did not load, so nothing in them is in effect` / `These settings entries were skipped` | [`-p` 运行中的损坏设置](https://code.claude.com/docs/zh-CN/settings#broken-settings-in-a-p-run) |
+| `Your organization's <event> hook (<name>) failed, so the session continued without it` | [在 hook 失败时阻止操作](https://code.claude.com/docs/zh-CN/hooks.md#block-the-action-when-a-hook-fails) |
 | `otelHeadersHelper failed; telemetry is not being exported. See /status: ...` | [配置警告](#otelheadershelper-failed) |
 | `apply_flag_settings: nothing in this request was applied and earlier settings stay in force. Fix or remove these invalid settings and send it again` | [`applyFlagSettings()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#applyflagsettings) |
 | `Invalid JSON provided to --settings` / `Invalid JSON provided to the settings option` | [`--settings` 标志](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)或 [`settings` 选项](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) |
@@ -664,6 +688,7 @@ agent:
 | `... has a wildcard before the rest of the command` | [配置警告](#has-a-wildcard-before-the-rest-of-the-command) |
 | `allows any option at its * · use an exact value` | [配置警告](#has-a-wildcard-before-the-rest-of-the-command) |
 | `Denying Bash also turns off the PowerShell tool, so Claude has neither` | [配置警告](#denying-bash-also-turns-off-the-powershell-tool) |
+| `defaultMode ignored · CLAUDE_CODE_SUBPROCESS_ENV_SCRUB set` / `permissions.defaultMode doesn't apply while CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set` | [管理权限](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions) |
 | `CLAUDE_CODE_DISABLE_1M_CONTEXT is set, but the 200K limit isn't enforced` | [配置警告](#the-200k-limit-isnt-enforced) |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" reads as <N> tokens, so Claude Code treats it as the 100k minimum` | [`CLAUDE_CODE_AUTO_COMPACT_WINDOW` 的值和警告](https://code.claude.com/docs/zh-CN/model-config#claude_code_auto_compact_window-values) |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" isn't a usable size, so Claude Code ignores it` | [`CLAUDE_CODE_AUTO_COMPACT_WINDOW` 的值和警告](https://code.claude.com/docs/zh-CN/model-config#claude_code_auto_compact_window-values) |
@@ -703,7 +728,7 @@ Claude Code 重试这些故障：
 
 Claude Code 不重试这些故障：
 
-* TLS 证书验证失败，例如 TLS 检查代理、缺失的 `NODE_EXTRA_CA_CERTS` 包或过期的证书。Claude Code 在第一次尝试时报告错误，以便您可以立即修复证书设置；请参阅 [SSL certificate errors](#ssl-certificate-errors)。Claude Code 仍然重试瞬时 TLS 条件，例如握手超时。在 v2.1.199 之前，Claude Code 通过完整重试预算重试证书失败，然后显示错误。
+* 大多数 TLS 证书验证失败，例如 TLS 检查代理、缺少 `NODE_EXTRA_CA_CERTS` 证书包或证书过期。Claude Code 会在第一次尝试时报告该错误，以便您立即修复证书设置；请参阅 [SSL 证书错误](#ssl-certificate-errors)。Claude Code 仍会重试瞬时 TLS 状况，例如握手超时。在 v2.1.199 之前，Claude Code 会在用尽全部重试次数后才显示证书失败错误。
 * 服务器错误、断开连接或停滞流在 Claude 完成文本块或工具调用之后到达，或在完成思考之后开始一个但在完成响应之前。Claude Code 不重新运行请求，因为这可能会执行相同的工具调用两次。它保留 Claude 完成的内容，运行 Claude 完成的任何工具调用，并从其结果继续轮次。对于您在交互式会话和非交互式会话中看到的内容，请阅读 [The response above may be incomplete](#the-response-above-may-be-incomplete)。在 v2.1.199 之前，当服务器错误在流中途到达时，Claude Code 丢弃部分输出并将整个轮次报告为错误。
 * 在 Claude 完成响应之后出现的服务器错误、断开连接或停滞流。Claude Code 保留完整响应并正常结束轮次。
 * [Amazon Bedrock 流式响应具有意外的 content-type](#bedrock-streaming-response-has-an-unexpected-content-type)，因为重写响应的网关或代理会以相同方式重写重试。需要 Claude Code v2.1.208 或更高版本。
@@ -712,7 +737,7 @@ Claude Code 不重试这些故障：
 
 ### Claude Code 重试或等待时您看到的内容
 
-重试时，加载指示器在错误标签后显示 `Retrying in Ns · attempt x/y` 倒计时。对于您可以立即采取行动的故障，标签从第一次尝试起就指明具体原因：网络已中断、TLS 握手失败或您达到速率限制。对于其他错误，它最初读作 `API error`。从 v2.1.198 开始，它会从第三次尝试起切换为具体原因，或当 `CLAUDE_CODE_MAX_RETRIES` 允许少于三次时在最后一次尝试切换；较早版本仅在最后一次尝试时切换。
+重试期间，加载指示器会在错误标签之后显示 `retrying in Ns · attempt x/y` 倒计时。当网络断开或您达到套餐的用量限制时，标签会立即指明原因。对于大多数其他错误，标签显示为 `API error`，并从第三次尝试起指明原因；当 `CLAUDE_CODE_MAX_RETRIES` 允许的次数少于三次时，则从最后一次尝试起指明原因。
 
 从 v2.1.198 开始，通常的加载指示器提示在重试期间被抑制。一旦错误原因被揭示，如果故障是 529 过载，倒计时下方的行也指明了检查服务状态的位置：Anthropic API 上的 `status.claude.com`，或在其他配置下为消息中指明的提供商或网关主机。
 
@@ -1248,7 +1273,7 @@ Credit balance too low · Add funds: https://platform.claude.com/settings/billin
 
 ### Could not update your spend limit
 
-服务器拒绝了您在达到支出限制时出现的提示中所做的支出限制更改。
+服务器拒绝了您所做的支出限额更改。
 
 ```text theme={null}
 Could not update your spend limit: <reason from the server>
@@ -1627,6 +1652,7 @@ Please run /login · API Error: 401 OAuth access token has expired ...
 
 ```text theme={null}
 Failed to authenticate: OAuth token revoked. Please log in again or contact your administrator.
+Failed to authenticate: OAuth token revoked. Set CLAUDE_CODE_OAUTH_TOKEN to a new token from `claude setup-token`, or unset it and run `claude auth login`.
 Failed to authenticate. API Error: 401 OAuth access token has expired ...
 ```
 
@@ -2056,20 +2082,24 @@ Stopped an OAuth request: https://auth.example.com redirected it more than 5 tim
 
 ### 拒绝向非 https 令牌端点发送凭据
 
-在 [v2 运行时](https://code.claude.com/docs/zh-CN/mcp.md#mcp-client-runtimes)上，Claude Code 只会将 [MCP OAuth](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers) 令牌请求发送到通过 HTTPS 提供服务的令牌端点，或位于 `localhost`、`127.0.0.1` 或 `::1` 的令牌端点。此消息表示服务器的令牌端点两者都不是，因此 Claude Code 在发送请求前就停止了。这发生在浏览器登录之后，因此浏览器步骤会先成功，并且每当 Claude Code 刷新该服务器的令牌时都会再次发生。
+在 [v2 运行时](https://code.claude.com/docs/zh-CN/mcp.md#mcp-client-runtimes)上，Claude Code 仅向通过 HTTPS 提供服务，或位于 `localhost`、`*.localhost`、`127.0.0.1` 或 `::1` 的令牌端点发送 [MCP OAuth](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers) 令牌请求。此消息表示服务器的令牌端点在其他地址上使用 `http://`，因此 Claude Code 在发送请求之前停止了操作。这发生在浏览器登录之后，因此浏览器步骤会先成功；并且每当 Claude Code 刷新服务器的令牌时，都会再次发生。
 
 该消息的完整形式来自 MCP SDK，并会引用它拒绝的令牌端点。在调试日志中，对于登录，它跟在 `Error during auth completion:` 之后；对于刷新，它跟在 `Token refresh failed:` 之后。在您的 shell 中，`claude mcp login <name>` 会在 `Couldn't complete authentication for "<name>":` 之后输出它；在会话中，`/mcp` 会在服务器菜单下显示它：
 
 ```text theme={null}
-Refusing to send credentials to non-https token endpoint 'http://192.168.1.50:8123/oauth/token'. OAuth token requests MUST use TLS (localhost / 127.0.0.1 / ::1 are exempt).
+Refusing to send credentials to non-https token endpoint 'http://192.168.1.50:8123/oauth/token'. OAuth token requests MUST use TLS (localhost / *.localhost / 127.0.0.1 / ::1 are exempt).
 ```
 
-Claude Code 会将带有查询字符串或较长的随机外观路径段的服务器 URL 视为可能是机密的。对于此类服务器，它会在显示或记录 MCP SDK 引发的登录错误之前对其进行脱敏。此时该错误会显示为一个可能因版本而变化的简短名称（例如 `io`），后跟 `from the MCP SDK for` 和经过脱敏的服务器 URL。来自 MCP SDK 的其他错误在这种情况下也采用相同的形式。只有当服务器的令牌端点是位于 `localhost`、`127.0.0.1` 或 `::1` 以外地址的普通 `http://` 时，脱敏后的消息才可能是此错误。
+Claude Code 会将带有查询字符串或较长的看似随机的路径段的服务器 URL 视为可能包含机密信息。对于此类服务器，它会在显示或记录 MCP SDK 引发的登录错误之前对其进行脱敏。此时该错误会显示 `from the MCP SDK for` 以及脱敏后的服务器 URL。
+
+对于此类服务器，来自 MCP SDK 的其他错误也具有相同的形式。仅当服务器的令牌端点在 `localhost`、`*.localhost`、`127.0.0.1` 或 `::1` 以外的地址上使用 `http://` 时，脱敏后的消息才可能是此错误。
 
 **解决方法：**
 
 * 通过 HTTPS 提供该令牌端点，例如将服务器置于终止 TLS 的反向代理或隧道之后，并配置服务器公布 `https://` 地址
 * 如需在不更改服务器的情况下进行连接，请使用 [`MCP_SDK_GENERATION=v1`](https://code.claude.com/docs/zh-CN/env-vars) 启动 Claude Code，其[运行时](https://code.claude.com/docs/zh-CN/mcp.md#mcp-client-runtimes)不应用此规则，会通过普通 HTTP 发送令牌请求。该选择会持续到您退出为止，并适用于所有服务器。v1 运行时还会跳过[颁发者检查](#issuer-mismatch-in-authorization-response)，因此请优先通过 HTTPS 提供该端点
+
+在 v2.1.348 之前，Claude Code 还会拒绝位于 `*.localhost` 的 `http://` 令牌端点。
 
 ### AWS 凭据已过期或无效
 
@@ -2425,8 +2455,6 @@ Unable to connect to API: Self-signed certificate detected (SELF_SIGNED_CERT_IN_
 
 在 v2.1.273 之前，这两条消息均以 `Check your proxy or corporate SSL certificates` 结尾，不包含 OpenSSL 代码或 `NODE_EXTRA_CA_CERTS` 提示。
 
-从 v2.1.199 起，证书验证失败不会重试，因此此错误会在第一次尝试时出现，而不是在用完全部[重试预算](#automatic-retries)之后才出现。早期版本会先花几分钟重试，然后才显示该错误。暂时性的 TLS 状况（例如握手超时）仍会重试。
-
 在 `/login` 和启动时的连接检查期间，同样的失败会产生另一条消息：
 
 ```text theme={null}
@@ -2439,6 +2467,7 @@ SSL certificate error (UNABLE_TO_GET_ISSUER_CERT_LOCALLY). If you are behind a c
 
 * 导出您组织的 CA 证书包，并通过 `NODE_EXTRA_CA_CERTS=/path/to/ca-bundle.pem` 让 Claude Code 使用它
 * 有关完整的设置说明，请参阅[网络配置](https://code.claude.com/docs/zh-CN/network-config.md#custom-ca-certificates)
+* 如果您看到 `INVALID_PURPOSE`，请让您的 IT 团队重新签发所有未标记为证书颁发机构或不允许服务器身份验证的根证书或中间证书。然后替换 CA 证书包中的旧副本
 * 不要设置 `NODE_TLS_REJECT_UNAUTHORIZED=0`，这会完全禁用证书验证
 
 ### 云端会话中不允许访问该主机
@@ -3344,7 +3373,7 @@ API Error: Opus 4.8's safeguards flagged this message. Our intentionally broad s
 
 如果消息包含 `` Details: `[reasoning_extraction]` `` 行，请参阅[保护措施标记了索取 Claude 推理过程的请求](#safeguards-flagged-a-request-for-claudes-reasoning)。
 
-此消息链接到[网络安全验证计划](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)，该计划为合法网络安全工作授予访问权限。具有[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)的模型会打印不同的消息，不含此链接；在 Opus 5.5 和 Sonnet 5.5 上，该消息以 `<model>'s safeguards flagged this session` 开头。该部分还介绍了 Claude Code 何时改为切换模型。
+此消息链接到[网络安全验证计划](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)，该计划为合法的网络安全工作授予访问权限。具有[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)的模型会显示不同的消息；在 Opus 5.5 和 Sonnet 5.5 上，该消息以 `<model>'s safeguards flagged this session` 开头。该部分还介绍了 Claude Code 何时会改为切换模型。
 
 在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，网络安全标记会改为产生[使用政策拒绝](#usage-policy-refusal)消息。
 
@@ -3578,7 +3607,7 @@ Error: Settings file exceeds the 2MiB limit: /path/to/settings.json
 
 ### Configuration error in \~/.claude.json
 
-Claude Code 无法解析 `~/.claude.json`，该文件保存您的账户详情、MCP 服务器和每个项目的状态。[非交互式](https://code.claude.com/docs/zh-CN/headless.md)启动（例如 `claude -p`）会以退出码 1 退出。
+Claude Code 无法解析 `~/.claude.json`，该文件包含您的账户详细信息、MCP 服务器以及各项目的状态。默认情况下，`claude -p` 等[非交互式](https://code.claude.com/docs/zh-CN/headless.md)启动会以退出代码 1 退出。在 v2.1.348 或更高版本中，如果设置了 [`CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`](https://code.claude.com/docs/zh-CN/env-vars)，`claude -p` 可以恢复备份并继续运行。
 
 当 Claude Code 找到[备份](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)时，输出会指出该备份，并打印一行用于将其复制回来的 `cp` 命令：
 
@@ -3618,7 +3647,7 @@ Claude configuration file at /home/user/.claude.json was empty and no backup hol
 
 ```text theme={null}
 The current directory no longer exists (it was deleted or moved). Start Claude Code from an existing directory.
-error: The current working directory was deleted, so that command didn't work. Please cd into a different directory and try again.
+error: The current working directory was deleted, so that command didn't work
 ```
 
 两种形式的原因和解决方法相同。
@@ -5492,7 +5521,7 @@ Claude 对一个字节无法按 UTF-8 解码的文件使用了 Edit、Write 或 
 该消息出现在工具结果中：
 
 ```text wrap theme={null}
-File is not valid UTF-8: it uses a legacy encoding such as Windows-1252, Shift-JIS or GBK, or it is binary. These tools write UTF-8 (or UTF-16LE behind its byte-order mark) and never convert a file's encoding on their own, so nothing was written. If the file is text, make the change with a shell command that reads and writes it in its own encoding (iconv, or PowerShell Get-Content/Set-Content -Encoding), or ask the user whether to convert it to UTF-8 first. To replace the whole file with new UTF-8 text anyway, delete it first, then Write it.
+File is not valid UTF-8: it uses a legacy encoding such as Windows-1252, Shift-JIS or GBK, it is UTF-8 with damaged or cut-off characters, or it is binary. These tools write UTF-8 (or UTF-16LE behind its byte-order mark) and never convert a file's encoding on their own, so nothing was written. If the file is text, make the change with a shell command that reads and writes it in its own encoding (iconv, or PowerShell Get-Content/Set-Content -Encoding; for damaged UTF-8, a command that works on bytes, such as LC_ALL=C sed) and keeps its other bytes, or ask the user whether to convert it to UTF-8 or repair it first. To replace the whole file with new UTF-8 text anyway, delete it first, then Write it.
 ```
 
 本应是 UTF-8 的文件，只要包含哪怕一个无效字节序列，也会收到此消息，因为该检查针对的是文件的全部字节。

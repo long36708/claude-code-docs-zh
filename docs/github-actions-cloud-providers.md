@@ -79,11 +79,11 @@ Claude Code GitHub Action 通过 GitHub 身份推送提交和发布评论。使�
 
 > [tab] Google Cloud 的 Agent Platform
 >
-> 在您的 Google Cloud 项目中创建联合资源，遵循 [Workload Identity Federation 文档](https://cloud.google.com/iam/docs/workload-identity-federation)：
+> 在专用于 Claude Code 的 Google Cloud 项目中设置信任配置，遵循 [Workload Identity Federation 文档](https://cloud.google.com/iam/docs/workload-identity-federation)：
 >
-> * 启用三个 API：IAM Credentials、Security Token Service (STS) 和 Agent Platform API，其服务名称为 `aiplatform.googleapis.com`
+> * 启用 IAM、Resource Manager、Service Account Credentials、Security Token Service 和 [Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#1-enable-agent-platform-api) API。然后在该项目中[请求模型访问权限](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#2-request-model-access)。
 > * 创建一个 Workload Identity Pool，其中包含一个 GitHub OIDC 提供商，其颁发者为 `https://token.actions.githubusercontent.com`，并添加一个属性条件，将池限制在您的存储库
-> * 创建一个仅具有 `Vertex AI User` 角色（即 `roles/aiplatform.user`）的专用服务账户，并允许池模拟它
+> * 创建一个专用服务账户，为其分配仅具有 `aiplatform.endpoints.predict` 权限的[自定义角色](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#iam-configuration)，并允许池模拟它
 >
 > 记下提供商的完整资源名称和服务账户的电子邮件地址。您将在下一步中将它们添加为密钥。
 

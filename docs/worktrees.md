@@ -433,7 +433,7 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
 | `Did not re-enter your worktree <path>` | Claude Code 拒绝 worktree 绑定为不安全；它清除绑定，会话继续而不隔离。消息包括特定的拒绝：请在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到匹配的项目，因为修复对某些拒绝是重新创建，对其他的是路径更改。 |
 | `Could not re-enter your worktree <path>` | Claude Code 无法从您启动的地方为 worktree 担保，最常见的是因为您从其内部启动；绑定被保留。消息的其余部分说明了修复方法；请在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到匹配的项目。 |
 
-在[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `-p`，以及 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md) 运行的恢复中，Claude Code 对除了消失的 worktree 之外的每个拒绝停止恢复并显示 stderr 错误，而不是继续而不隔离。
+在[非交互式 `-p` 运行](https://code.claude.com/docs/zh-CN/headless)和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md) 中，当 Claude Code 在 stderr 上打印 `Notice:` 消息时，会话会在不隔离的情况下继续。当它打印 `Error:` 消息时，它会拒绝恢复并停止。
 
 使用 `--output-format stream-json`，拒绝也到达 stdout 作为 `result` 消息，子类型 `error_during_execution`，其 `errors` 数组携带相同的文本，因此 Agent SDK 应用程序接收原因而不仅仅是非零退出。在 v2.1.260 之前，worktree 恢复拒绝没有产生 `result` 消息。
 
@@ -444,7 +444,7 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
   如果您[抑制记录写入](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，清除无法被保存。错误然后说相同的命令将再次被拒绝，并命名 `--fork-session` 和启动新对话作为在没有 worktree 的情况下继续的方式。
 * `Error: could not verify worktree <path> for this resume, so the resume was aborted...` 对于 `Could not verify`
 * `Error: ...The worktree binding is kept.` 对于 `Could not re-enter`
-* `Notice: the worktree <path> for this session no longer exists...` 对于消失的 worktree；Claude Code 打印它并继续会话，如交互式恢复一样
+* `Notice: the worktree <path> for this session no longer exists...` 或 `was partly removed...` 对于已删除的 worktree；Claude Code 打印它并继续会话，如交互式恢复一样
 
 拒绝结尾嵌入在每个错误中与交互式通知共享，因此它仍然匹配[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下的其条目。
 

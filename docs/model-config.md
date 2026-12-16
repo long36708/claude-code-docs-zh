@@ -284,7 +284,7 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 
 在嵌入 Claude Code 并设置 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的平台上，主机的模型配置优先于托管模型设置，而托管的 `availableModels` 允许列表保持有效，除非主机提供自己的列表；[托管设置优先级的例外](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)说明了主机覆盖的键和变量。
 
-设置 `availableModels` 时，允许列表适用于用户可以指定模型的所有地方：
+设置 `availableModels` 时，允许列表适用于以下模型选择：
 
 * **主会话模型**：`/model`、`--model` 标志、`ANTHROPIC_MODEL` 环境变量、`model` 设置、[`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions) 和[恢复会话](#setting-your-model)时恢复的模型
 * **别名解析**：环境变量 `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` 和 `ANTHROPIC_DEFAULT_FABLE_MODEL` 无法将允许的别名重定向到列表外的模型
@@ -350,7 +350,7 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 * 当托管设置文件存在于会话运行的地方时，它适用于 Cowork 会话；远程 Cowork 会话在 Anthropic 管理的 VM 上运行，其中不存在设备部署的文件。
 * 对于[第三方提供商](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)（如 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 和 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)）上的会话，请通过 MDM 或托管设置文件交付允许列表。
 * 来自管理控制台的交付要求会话使用登录到您组织的[符合条件的登录](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)或为您组织签发的 OAuth 令牌来获取设置。对于使用 API 密钥进行身份验证的设备群（无论是直接配置的，还是由 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本生成的），请通过 MDM 或托管设置文件交付允许列表。
-* 桌面代码选项卡还托管 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)，它们从运行的远程主机读取托管设置文件。请参阅[桌面托管设置](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)。
+* 桌面代码选项卡还托管 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)，它们在远程主机上运行。它们读取该主机的托管设置文件，除非[排名更高的源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)（如服务器管理设置）优先。请参阅[桌面托管设置](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)。
 * claude.ai 和桌面应用中 Claude Code 的模型选择器隐藏或灰显您的组织的允许列表排除的模型。选择器状态是用户的便利；它不强制执行允许列表。
 
 #### 当允许列表限制 Cowork 时
@@ -537,7 +537,7 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 * **Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Amazon Bedrock 和 Google Cloud's Agent Platform**：默认为 Opus 5.5
 * **Microsoft Foundry**：默认为 Sonnet 5.5
 
-在 v2.1.280 之前，`default` 在 Pro 和 Team Standard 上解析为 Sonnet 5，在 Max、Ultra、Team Premium、Enterprise、Anthropic API、Claude Platform on AWS、Amazon Bedrock 和 Google Cloud's Agent Platform 上从 v2.1.219 开始解析为 Opus 5。在 v2.1.219 之前，`default` 在 Anthropic API、Max、Ultra、Team Premium 和 Enterprise 按量付费上从 v2.1.154 开始解析为 Opus 4.8，在 Claude Platform on AWS、Amazon Bedrock 和 Google Cloud's Agent Platform 上从 v2.1.207 开始解析为 Opus 4.8。在 v2.1.207 之前，`default` 在 Claude Platform on AWS 上解析为 Opus 4.7，在 Amazon Bedrock 和 Google Cloud's Agent Platform 上解析为 Sonnet 4.5。
+在 v2.1.280 之前，`default` 在 Pro 和 Team Standard 上解析为 Sonnet 5。
 
 当管理员设置了[组织默认模型](#organization-default-model)时，`default` 会解析为该模型，而不是上面的账户类型默认值。需要 Claude Code v2.1.196 或更高版本。`default` 也可以解析为您使用 [`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions) 设置的模型，具体条件见其部分说明，或解析为[记录在您账户上的](#setting-your-model)模型。
 
@@ -596,7 +596,7 @@ Claude Code 在启动时不确认链，`/status` 也不显示它。切换发生�
 * **压缩期间上下文窗口较小**：链也涵盖[压缩](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)，但 Claude Code 不会回退到上下文窗口小于主模型的模型，因为在那里进行摘要会首先切断部分对话。如果每个备用模型都较小，压缩会显示原始错误，您可以重试。
 * **自动模式不支持**：在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，以及分类器审查命令时的计划模式中，Claude Code 会跳过自动模式不支持的模型。如果您使用其中任一模式，请包含一个受支持的模型。
 
-Claude Code 也将链应用于[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。当子代理的请求失败转移时，Claude Code 会按顺序尝试您配置的备用模型，子代理继续在接受请求的模型上运行。您的会话模型保持不变。在 v2.1.247 之前，链涵盖的失败会结束子代理。
+Claude Code 也将链应用于[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。当子代理的请求失败转移时，Claude Code 会按顺序尝试您配置的备用模型，子代理继续在接受请求的模型上运行。您的会话模型保持不变。
 
 ### 自动模型回退
 
@@ -821,8 +821,6 @@ skill 的 `effort` 在其运行所在的轮次结束前一直适用；使用 `co
 * **轮次结束后**：在此之前您无需执行任何操作，如果该轮次以旧级别完成，这属于预期行为
 * **Claude 仍在工作时**：输入一条消息（例如 `keep going`），然后按 `Enter` 将其加入队列，而不会中断当前轮次。Claude 会在其当前工具调用完成时（最迟在轮次结束时）收到该消息，并从那时起以新级别工作。
 
-在 v2.1.242 之前，Claude Code 可能会将 `/effort` 本身排队直到轮次结束；在不[获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话中（例如在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上）则始终如此。
-
 #### 不发送 effort 级别
 
 当 Claude Code 不向[支持的模型](#adjust-effort-level)发送 effort 级别时，将应用 [API 的默认值](https://platform.claude.com/docs/en/build-with-claude/effort)，而不是 Claude Code 的默认值。要让 Claude Code 不发送任何级别，请从导出了 `CLAUDE_CODE_EFFORT_LEVEL` 且其值为 `auto` 或 `unset` 的 shell 中启动 `claude`，这两个值的作用相同：
@@ -834,7 +832,9 @@ export CLAUDE_CODE_EFFORT_LEVEL=auto
 未发送任何级别时，会话标题和页脚不显示 effort 级别。要确认未发送任何级别，请在 Claude Code 提示符处运行 `/effort status`：
 
 * **`Effort level: auto`**：未发送任何 effort 级别。
-* **`Effort level: auto (currently <level>)`**：仍在发送级别。如果低于 `max` 的 [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) 设置适用于活动模型，Claude Code 会发送其自己为该模型设定的默认值，并降低到该上限。请移除该设置或将其设置为 `max`。
+* **`Effort level: auto (currently <level>)`**：仍在发送级别。要不发送任何级别，请解除对您 effort 级别的所有上限：
+  * **[`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) 设置**：移除该设置或将其设置为 `max`
+  * **[按角色的限制](#organization-effort-limits)**：请组织管理员将其提高到 `high` 或更高，然后重新启动 Claude Code
 
 > [!NOTE]
 >

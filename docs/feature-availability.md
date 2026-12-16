@@ -62,6 +62,7 @@ Claude Code CLI 可在每个提供商上运行。有关每个提供商的设置�
 * [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md)：Team 和 Enterprise 套餐
 * [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)：Team 和 Enterprise 套餐
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)
+* [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events)
 * [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md)
 * [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)
 * [Artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)：Pro、Max、Ultra、Team 和 Enterprise 套餐
@@ -353,9 +354,11 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | :- | :- | :- | :- | :- | :- |
 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
+| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | 由 Owner 启用 | 由 Owner 启用 |
+| 语音通话（[Desktop 和 claude.ai/code](https://code.claude.com/docs/zh-CN/desktop.md#talk-to-claude-in-a-voice-call)） | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
+| [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | 由 Owner 启用 | 由 Owner 启用 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

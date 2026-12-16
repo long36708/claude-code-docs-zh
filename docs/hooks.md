@@ -1521,7 +1521,10 @@ Setup hook 可以访问 `CLAUDE_ENV_FILE`。如果您的 hook 将变量写入该
 
 在 v2.1.346 或更高版本中，当 Claude [直接读取 `AGENTS.md`](https://code.claude.com/docs/zh-CN/memory#agents-md) 时，`InstructionsLoaded` 事件也会触发。
 
-匹配器针对 `load_reason` 运行。例如，使用 `"matcher": "session_start"` 仅对会话开始时加载的文件触发，或使用 `"matcher": "path_glob_match|nested_traversal"` 仅对延迟加载触发。
+匹配器针对 `load_reason` 运行，如以下示例所示：
+
+* `"matcher": "session_start"` 对会话开始时加载的文件触发
+* `"matcher": "path_glob_match|nested_traversal"` 仅对延迟加载触发
 
 #### InstructionsLoaded 输入
 
@@ -1581,7 +1584,7 @@ hook 可能恰好在您中断的同时阻止该提示词。此时提示词保持
 
 除了[通用输入字段](#common-input-fields)外，UserPromptSubmit hook 还会接收包含所提交文本的 `prompt` 字段。折叠为 `[Pasted text #N]` 占位符的粘贴内容会在原位展开后传入。在 Claude Code [为 Claude 标记粘贴文本](https://code.claude.com/docs/zh-CN/terminal-config.md#how-claude-treats-pasted-text)的会话中，展开的内容位于 `<pasted_content id="…">` 行和 `</pasted_content id="…">` 行之间，因此如果您的 hook 会解析提示词，请考虑这些行。
 
-当会话有自定义标题时，UserPromptSubmit hook 还会接收 `session_title`，其含义与 [SessionStart 的 `session_title` 字段](#sessionstart-input)相同。
+当会话有自定义标题时，UserPromptSubmit hook 还会接收 `session_title`，其含义与 [SessionStart 的 `session_title` 字段](#sessionstart-input)相同。在 v2.1.348 或更高版本中，它们还会接收一个 `attachments` 数组，其中包含随提示词发送的图片和文档。每个条目的 `type` 为 `image` 或 `document`，并且可以包含 `media_type` 以及已保存图片的 `file_path`。通过路径引用的文件（例如使用 `@` 引用的文件）不会列出。
 
 ```json theme={null}
 {
@@ -1594,7 +1597,9 @@ hook 可能恰好在您中断的同时阻止该提示词。此时提示词保持
 }
 ```
 
-当提示词是您输入的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 或自定义命令（例如 `/deploy staging`）时，hook 接收的是您输入的原始行，而不是展开后的 skill 内容。如果 hook 阻止了该提示词，命令不会运行，因此 skill [通过 `` !`<command>` `` 注入](https://code.claude.com/docs/zh-CN/skills#inject-dynamic-context)的 shell 命令也不会运行。如要改为根据命令的名称或参数进行匹配，请使用 [UserPromptExpansion](#userpromptexpansion)。
+当提示词是您输入的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 或自定义命令（例如 `/deploy staging`）时，hook 接收的是您输入的原始行，而不是展开后的 skill 内容。在 VS Code 扩展中，`prompt` 字段可能会在命令之前包含[您打开的文件的路径或所选文本](https://code.claude.com/docs/zh-CN/vs-code-guide.md#keep-your-selection-and-open-file-out-of-your-messages)，因此检查开头的 hook 可能会漏掉该命令。如要改为根据命令的名称或参数进行匹配，请使用 [UserPromptExpansion](#userpromptexpansion)。
+
+如果 hook 阻止了该提示词，命令不会运行，因此 skill [通过 `` !`<command>` `` 注入](https://code.claude.com/docs/zh-CN/skills#inject-dynamic-context)的 shell 命令也不会运行。
 
 #### UserPromptSubmit 决策控制
 
@@ -2115,6 +2120,8 @@ Windows 上的 `Write` 调用传入的内容如下：
 
 在 `PostToolUse` 中，`tool_response` 是一个对象，包含存放已批准计划的 `plan` 和 `filePath` 字段，以及内部状态标志。请读取 `tool_response.plan` 获取计划内容，而不要从磁盘重新读取文件。
 
+当 [`/plan` 打开侧边栏](https://code.claude.com/docs/zh-CN/permission-modes#plan-in-a-sidebar)时，Claude 会在不调用 `ExitPlanMode` 的情况下执行计划。如果在会话启动时，设置文件或插件的 `hooks/hooks.json` 中某个 hook 的 [`matcher`](#matcher-patterns) 字段包含 `ExitPlanMode`，`/plan` 会改为进入计划模式。如果您通过其他方式审查计划，例如 skill 的 hook、`*` 匹配器或针对 `ExitPlanMode` 的权限规则，请关闭侧边栏。
+
 #### PreToolUse 决策控制
 
 `PreToolUse` hook 可以控制工具调用是否继续。与使用顶层 `decision` 字段的其他 hook 不同，PreToolUse 在 `hookSpecificOutput` 对象中返回其决策。这为它提供了更丰富的控制：四种结果（允许、拒绝、询问或推迟），以及在执行前修改工具输入的能力。
@@ -2124,7 +2131,7 @@ Windows 上的 `Write` 调用传入的内容如下：
 | 字段 | 说明 |
 | :- | :- |
 | `permissionDecision` | `"allow"` 会跳过权限提示，但[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)和[从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)除外。对于[Agent SDK 应用标记为 `always_ask` 的工具](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools)的调用，它也不会跳过批准，除非[权限模式批准了该调用](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)。`AskUserQuestion` 和 `ExitPlanMode` 需要[将 `updatedInput` 与 `"allow"` 配合使用](#allow-with-updatedinput)。对于计划模式，请参阅[计划模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-plan-mode)。`"deny"` 会阻止工具调用。`"ask"` 会提示用户确认。`"defer"` 会结束当前轮次，以便稍后恢复该工具，并且需要使用 `-p` 标志的[非交互模式](#defer-a-tool-call-for-later)。无论 hook 返回什么，[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)仍会被评估 |
-| `permissionDecisionReason` | 对于 `"ask"`，在权限提示中显示给用户。当 Claude Code 在无人能回答该提示的 `-p` 运行中[拒绝该调用](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)时，Claude 会改为在工具结果中读到该原因。对于 `"deny"`，显示给 Claude。对于 `"allow"` 和 `"defer"`，仅写入[调试日志](#debug-hooks) |
+| `permissionDecisionReason` | 对于 `"ask"`，可以在权限提示中向用户显示。当 Claude Code 在无人能回应该提示的 `-p` 运行中[拒绝该调用](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)时，Claude 会改为在工具结果中读取该原因。对于 `"deny"`，向 Claude 显示。对于 `"allow"` 和 `"defer"`，仅写入[调试日志](#debug-hooks) |
 | `updatedInput` | 在执行前修改工具的输入参数。它会替换整个输入对象，因此请将未更改的字段与修改后的字段一起包含。Claude Code 会根据您的 hook 返回的输入（而不是 Claude 发送的输入）来评估权限规则以及 Bash 命令的[自动转入后台资格](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)。与 `"allow"` 结合可自动批准，与 `"ask"` 结合可向用户显示修改后的输入。对于 `"defer"`，此字段会被忽略。没有 `permissionDecision` 时，[自动模式可能会拒绝更改后的调用](#pretooluse-updatedinput-in-auto-mode) |
 | `additionalContext` | 与工具结果一起添加到 Claude 上下文中的字符串。请参阅[为 Claude 添加上下文](#add-context-for-claude) |
 

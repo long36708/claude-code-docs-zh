@@ -240,13 +240,11 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 入站跟踪上下文也适用于[事件](#events)。在设置了 `TRACEPARENT` 的 Agent SDK 和 `-p` 会话中，每个 OTLP 事件日志记录都携带 `trace_id` 和 `span_id` 值，将其加入您的应用程序跟踪，即使未配置跟踪导出器，您的日志后端也可以将事件与跟踪的其余部分关联。
 
-在交互处于活动状态时发出的记录携带交互跨度的 ID，即使 Claude Code 在跨度的异步上下文之外发出它，例如在权限提示回调中或对在启动期间缓冲并稍后导出的记录。在没有活动交互跨度的情况下发出的记录直接携带入站 `TRACEPARENT` ID。
-
 #### 跨度层次结构
 
 启动一个轮次的用户提示词会打开一个 `claude_code.interaction` 根跨度。API 调用、工具调用和 hook 执行被记录为该跨度的子级。
 
-工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在父级的 `claude_code.tool` 跨度下。
+工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在该工具调用的 `claude_code.tool.execution` 跨度下。
 
 在 Code Mode 中，[来自代码的调用](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code)嵌套在 `REPL` 工具的 `claude_code.tool.execution` 跨度下。
 
@@ -256,13 +254,26 @@ claude_code.interaction
 ├── claude_code.hook                    (requires detailed beta tracing)
 └── claude_code.tool
     ├── claude_code.tool.blocked_on_user
-    ├── claude_code.tool.execution
-    └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
+    └── claude_code.tool.execution
+        └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
 ```
 
 在 Agent SDK 和 `claude -p` 会话中，当在环境中设置 `TRACEPARENT` 时，`claude_code.interaction` 本身成为调用者跨度的子级。
 
 当 `PreToolUse` 钩子[延迟工具调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)时，Claude Code 保存延迟它的轮次的跟踪上下文。当您恢复会话并且工具重新运行时，工具的跨度加入该较早轮次的跟踪作为该轮次的 `claude_code.interaction` 跨度的子级。
+
+#### 事件上的跨度 ID
+
+要将 [`tool_decision`](#tool-decision-event) 或 [`tool_result`](#tool-result-event) 事件与其 `claude_code.tool` 跨度匹配，请基于 `tool_use_id` 属性进行关联。
+
+启用[跟踪](#traces-beta)时，在某个跨度处于活动状态期间发出的[事件](#events)会携带该跨度的 `trace_id` 和 `span_id`。
+
+例如，以下事件携带下列跨度的 ID：
+
+* **`tool_decision`**：当权限规则、权限模式、在终端中对权限提示的回答或 Agent SDK [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)决定该调用时，为该工具调用的 `claude_code.tool.blocked_on_user` 跨度
+* **主会话中（[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 之外）的 `tool_result`**：`claude_code.interaction` 跨度
+
+在环境中设置了 `TRACEPARENT` 的 Agent SDK 和 `claude -p` 会话中，在没有活动跨度时发出的事件携带来自该变量的 ID。
 
 #### 跨度属性
 
@@ -501,9 +512,9 @@ Claude Code 将这些值作为属性附加到每个指标数据点和事件记�
 
 ### 将遥测归因到 Desktop SSH 会话
 
-要查看 [Desktop SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)在哪台远程机器上运行，请设置 [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on)，或者[在自定义属性中为每台机器命名](#name-each-remote-machine-in-a-custom-attribute)。如果您需要名称出现在指标数据点上，请选择自定义属性：使用 `OTEL_RESOURCE_INCLUDE_HOST=1` 时，`host.name` 仅出现在资源块中。
+要查看 [Desktop SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)在哪台远程机器上运行，请设置 [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on)，或者[在自定义属性中为每台机器命名](#name-each-remote-machine-in-a-custom-attribute)。如果您需要名称出现在指标数据点上，请选择自定义属性：使用 `OTEL_RESOURCE_INCLUDE_HOST=1` 时，`host.name` 仅出现在资源块中。
 
-请在远程机器上、在[会话读取的托管设置文件](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)中启用遥测的 `env` 块里设置 `OTEL_RESOURCE_INCLUDE_HOST`。[会话运行的 Claude Code 副本](https://code.claude.com/docs/zh-CN/desktop.md#files-and-processes-on-the-remote-machine)必须是 v2.1.326 或更高版本。如果 `host.name` 和 `host.id` 没有到达，请参阅[排查缺失的主机属性](#troubleshoot-missing-host-attributes)。
+请在远程机器上、在[会话读取的托管设置文件](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)中启用遥测的 `env` 块里设置 `OTEL_RESOURCE_INCLUDE_HOST`。[会话运行的 Claude Code 副本](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#files-and-processes-on-the-remote-machine)必须是 v2.1.326 或更高版本。如果 `host.name` 和 `host.id` 没有到达，请参阅[排查缺失的主机属性](#troubleshoot-missing-host-attributes)。
 
 #### 在自定义属性中为每台远程机器命名
 
@@ -1722,10 +1733,18 @@ OpenTelemetry 事件是 Claude Code 活动的审计数据源。每个事件都�
 
 在开发人员启动的会话中，MCP 工具调用、Bash 命令和文件编辑因此归属于该开发人员。在这类会话中，Claude Code 不在单独的服务账户下运行；每个事件上记录的身份是开发人员自己的 Claude 账户，或开发人员在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上的 IdP 身份。在 Claude Tag 频道会话中，Claude 改为作为您组织的 [共享身份](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) 工作。
 
-当 Claude Code 使用直接 API 密钥进行身份验证，或针对 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 进行身份验证时，会话中没有 Claude 账户，仅填充 `user.id` 和 `session.id`。在这些部署中，使用 `OTEL_RESOURCE_ATTRIBUTES` 自己附加用户身份，通过 [托管设置](#administrator-configuration) 文件或启动包装器按用户设置。Claude apps gateway 会话不需要任何这些：请参阅 [标准属性](#standard-attributes) 了解其导出携带的身份。
+#### 为 API 密钥和云提供商会话添加用户身份
 
-```bash theme={null}
-export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+当 Claude Code 使用直接 API 密钥进行身份验证，或针对 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 进行身份验证时，仅有的身份属性是 `user.id` 和 `session.id`。要附加用户身份，请在 [托管设置](#administrator-configuration) 文件中按用户设置 `OTEL_RESOURCE_ATTRIBUTES`，并将任何 [团队属性](#multi-team-organization-support) 放在同一个值中。通过 `/login` 登录的 Claude apps gateway 会话已经包含 [用户身份](#standard-attributes)。
+
+此示例向每个事件添加用户的电子邮件地址和目录 ID：
+
+```json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+  }
+}
 ```
 
 ### 审计 MCP 活动

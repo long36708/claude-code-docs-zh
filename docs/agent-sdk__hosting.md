@@ -65,7 +65,7 @@ asyncio.run(main())
 | 状态 | 默认位置 |
 | - | - |
 | 会话记录 | `~/.claude/projects/`，或如果设置了 `CLAUDE_CONFIG_DIR` 则为其下的 `projects/` 目录 |
-| `CLAUDE.md` 内存文件 | 用户层级为 `~/.claude/CLAUDE.md`，项目层级为会话的工作目录 |
+| `CLAUDE.md` 记忆文件 | 用户层级：`~/.claude/CLAUDE.md`，或如果设置了 `CLAUDE_CONFIG_DIR` 则为其下的 `CLAUDE.md`。项目层级：会话的工作目录 |
 | 工作目录工件 | 会话的工作目录 |
 
 要在主机间持久化记录，请配置 [`SessionStore` 适配器](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage)。内存文件和其他工作目录工件需要自己的存储策略，例如挂载卷或对象存储同步。
@@ -203,7 +203,7 @@ asyncio.run(main())
 * Python SDK 需要 Python 3.10+，或 TypeScript SDK 需要 Node.js 18.14+
 * TypeScript 和 Python SDK 都为大多数安装捆绑了本机 Claude Code 二进制文件，生成的 CLI 不需要单独的 Node.js 安装。有关需要单独本机 Claude Code 安装的安装，请参阅 [quickstart 的安装说明](https://code.claude.com/docs/zh-CN/agent-sdk/quickstart.md)。
 
-捆绑的二进制文件固定到 SDK 包版本，因此更新 SDK 是更新 CLI 的方式。SDK 遵循 semver：持续采用补丁版本，并在采用次要版本之前查看 [TypeScript](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md) 或 [Python](https://github.com/anthropics/claude-agent-sdk-python/blob/main/CHANGELOG.md) 更新日志。
+捆绑的二进制文件固定到 SDK 包版本，因此更新 SDK 是更新 CLI 的方式。补丁版本可能包含破坏性变更，因此请在每次更新之前查看 [TypeScript](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md) 或 [Python](https://github.com/anthropics/claude-agent-sdk-python/blob/main/CHANGELOG.md) 更新日志。
 
 ### 资源
 

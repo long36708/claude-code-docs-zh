@@ -36,7 +36,7 @@ Claude Code 通过多个 API 提供商之一连接到 Claude。您的选择会�
 
 | 提供商 | 何时选择 |
 | :- | :- |
-| Claude for Teams / Enterprise | 您希望 Claude Code 和 claude.ai 在一个按座位订阅下，无需运行基础设施。这是默认建议。 |
+| Claude for Teams / Enterprise | 您希望 Claude Code 和 claude.ai 在同一订阅下，无需运行基础设施。这是默认建议。 |
 | Claude Console | 您是 API 优先或希望按使用量付费 |
 | Amazon Bedrock | 您希望继承现有的 AWS 合规控制和计费 |
 | Google Cloud's Agent Platform | 您希望继承现有的 GCP 合规控制和计费 |
@@ -200,7 +200,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | 使用情况监控 | 会话、工具和 token 的 OpenTelemetry 导出 | 所有提供商 | [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
 | 分析仪表板 | Teams / Enterprise 上具有排行榜的采用和贡献指标；Console 上的每用户使用情况和支出指标 | Teams / Enterprise 在 [claude.ai/analytics](https://claude.ai/analytics/claude-code)，Console 在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [分析](https://code.claude.com/docs/zh-CN/analytics.md) |
 | 编程式报告 | 通过 API 的每用户使用情况和成本数据 | Enterprise 的 [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)，Console 的 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
-| 支出控制 | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
+| 支出控制 | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的组织和工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
 
 在 Teams 和 Enterprise 上，每用户使用情况和支出数字来自您组织的分析设置中的[支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)，而不是分析仪表板。云提供商通过 AWS Cost Explorer、GCP Billing 或 Azure Cost Management 公开支出。有关跨 Claude chat、Claude Code 和 Cowork 规划企业预算的信息，请参阅 [Claude Enterprise consumption guide](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)。
 

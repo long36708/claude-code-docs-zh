@@ -55,8 +55,8 @@ Build a dashboard artifact of last week's deploy failures by service and keep it
 
 首次发布后，Claude 会打印 URL，您的浏览器会打开新页面。
 
-* **重新打开页面**：随时按 `Ctrl+]` 可重新打开会话中最近的 Artifact
-* **查看本会话的 Artifact**：输入框下方的 `⧉` 标签会显示 Artifact 的名称，当会话中有多个 Artifact 时则显示数量。在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)中，点击它可打开 [`/artifacts`](#find-an-artifact-again) 列表
+* **重新打开页面**：按 `Ctrl+]` 可重新打开会话中最近的 Artifact
+* **查看本会话的 Artifact**：输入框下方的 `⧉` 标签会显示 Artifact 的名称，当会话中有多个 Artifact 时则显示数量。在[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)中，点击它可打开 [`/artifacts`](#find-an-artifact-again) 列表
 * **阻止浏览器自动打开**：在您的环境中设置 `CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0`
 * **Remote Control**：如果您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从 claude.ai、Claude Desktop 或 Claude 移动应用发送提示词，运行会话的机器上不会打开标签页。下次 Claude 根据您在终端中输入的提示词发布该 Artifact 时，浏览器会在那台机器上打开
 
@@ -438,7 +438,7 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | 下载 | 为了让用户保存页面生成的文件，Claude 会声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
 | 源文件类型 | 发布的文件必须是 `.html`、`.htm` 或 `.md`，并且必须解码为 UTF-8，或通过其字节顺序标记解码为小端 UTF-16。Markdown 文件呈现为样式化的文档页面，带有语法突出显示的代码。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝并显示要修复的行和列](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
 | 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅[未发布：该文件位于网络共享上](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
-| 呈现大小 | 呈现的页面必须为 16 MiB 或更小。大型嵌入图像通常是发布因大小而失败的原因。 |
+| 呈现大小 | 呈现的页面必须为 23 MiB 或更小。超过 16 MiB 的页面需要 Claude Code v2.1.348 或更高版本。大型嵌入图像通常是发布因大小而失败的原因。 |
 
 生成 Artifact 使用输出 token，就像任何其他响应一样，样式化页面比相同内容作为终端文本更耗费 token。内联 CSS、用于交互控制的 JavaScript，尤其是嵌入为数据 URI 的图像是主要贡献者。要减少 Artifact 的 token 成本：
 

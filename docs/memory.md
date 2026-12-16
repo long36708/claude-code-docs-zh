@@ -65,7 +65,7 @@ CLAUDE.md 文件可以存放在多个位置，每个位置具有不同的作用�
 | 作用域 | 位置 | 用途 | 使用场景示例 | 共享对象 |
 | - | - | - | - | - |
 | **托管策略** | • macOS：`/Library/Application Support/ClaudeCode/CLAUDE.md` • Linux 和 WSL：`/etc/claude-code/CLAUDE.md` • Windows：`C:\Program Files\ClaudeCode\CLAUDE.md` | 由 IT/DevOps 管理的组织级指令 | 公司编码标准、安全策略、合规要求 | 组织中的所有用户 |
-| **用户指令** | `~/.claude/CLAUDE.md` | 适用于所有项目的个人偏好 | 代码风格偏好、个人工具快捷方式 | 仅您自己（所有项目） |
+| **用户指令** | `~/.claude/CLAUDE.md`，或您设置为 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 的目录中的 `CLAUDE.md` | 适用于所有项目的个人偏好 | 代码风格偏好、个人工具快捷方式 | 仅您自己（所有项目） |
 | **项目指令** | `./CLAUDE.md` 或 `./.claude/CLAUDE.md`。关于 `./AGENTS.md` 何时代替它们加载或与它们一起加载，请参阅 [AGENTS.md](#agents-md) | 团队共享的项目指令 | 项目架构、编码标准、常用工作流 | 通过源代码管理共享给团队成员 |
 | **本地指令** | `./CLAUDE.local.md` | 个人的项目特定偏好；请添加到 `.gitignore` | 您的沙箱 URL、偏好的测试数据 | 仅您自己（当前项目） |
 
@@ -112,6 +112,10 @@ Claude 将 CLAUDE.md 文件视为上下文，而不是强制执行的配置，�
 CLAUDE.md 文件可以使用 `@path/to/import` 语法导入其他文件。被导入的文件会被展开，并与引用它们的 CLAUDE.md 一起加载到上下文中。
 
 相对路径和绝对路径均可使用。相对路径相对于包含导入语句的文件进行解析，而不是相对于工作目录。被导入的文件可以递归地导入其他文件，最大深度为四层。
+
+> [!NOTE]
+>
+> 在 Windows 上，请使用正斜杠编写导入路径，例如 `@C:/Users/me/docs/api-conventions.md`。如果您使用反斜杠分隔文件夹，该文件将不会被加载。
 
 要导入路径中包含空格的文件，请在每个空格前加上反斜杠。如果没有反斜杠，路径会在第一个空格处结束，即使导入语句单独占一行也是如此。用引号括起来的路径无论是否带有反斜杠，都根本不会被导入。以下导入会从名为 `Design Docs` 的文件夹中加载一个文件：
 
@@ -286,7 +290,9 @@ ln -s ~/company-standards/security.md .claude/rules/security.md
 
 #### 用户级规则
 
-`~/.claude/rules/` 中的个人规则适用于您机器上的每个项目。将它们用于非项目特定的偏好：
+`~/.claude/rules/` 中的个人规则适用于您机器上的每个项目。如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables)，请改为将它们保存在 `$CLAUDE_CONFIG_DIR/rules/` 文件夹中。要继续使用现有规则，请将该文件夹设为指向 `~/.claude/rules` 的符号链接。
+
+将个人规则用于您希望在每个项目中都生效的偏好：
 
 ```text theme={null}
 ~/.claude/rules/
@@ -601,6 +607,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 * 如果出现 `Instruction file not loaded` 提示，请参阅[其含义及处理方法](https://code.claude.com/docs/zh-CN/errors.md#instruction-file-not-loaded)。
 * 工作目录的子目录中的 `CLAUDE.md` 不会出现在 **Memory files** 下，因为它是按需加载而不是在启动时加载的。加载时，终端中会出现一行带有其路径的 `Loaded`。要测试新建的此类文件，请从 shell 中创建它，而不是让 Claude 编写它，然后让 Claude 读取该子目录中的某个文件。
 * 检查相关 CLAUDE.md 是否在为您的会话加载的位置（参见 [选择 CLAUDE.md 文件的位置](#choose-where-to-put-claude-md-files)）。
+* 如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables)，在 v2.1.347 或更高版本中，`~/.claude` 中的指令文件可能会停止加载。要让现有的 `CLAUDE.md` 文件继续加载，请将 `@~/.claude/CLAUDE.md` 添加到 `$CLAUDE_CONFIG_DIR/CLAUDE.md`。
 * 使指令更具体。"使用 2 空格缩进"比"格式化代码很好"效果更好。
 * 查找跨 CLAUDE.md 文件的冲突指令。如果两个文件为相同行为提供不同的指导，Claude 可能会任意选择一个。
 * 检查您的指令是否与 Claude Code 自身添加的指导相竞争。如果您的 CLAUDE.md 设置了提交或 Pull Request 规则，请使用 [`includeGitInstructions`](https://code.claude.com/docs/zh-CN/settings-reference#includegitinstructions) 关闭内置规则，或使用 [`attribution`](https://code.claude.com/docs/zh-CN/settings-reference#attribution) 更改归属文本。

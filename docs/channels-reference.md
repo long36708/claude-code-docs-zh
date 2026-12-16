@@ -187,8 +187,6 @@ build failed on main: https://ci.example.com/run/1234
 * **`curl` 失败并显示"connection refused"**：端口要么尚未绑定，要么被先前运行遗留的进程占用。`lsof -i :<port>` 可显示正在监听的进程；在重新启动会话之前，请先 `kill` 掉遗留进程。
 * **`curl` 输出 `forbidden`**：服务器只接受 `Host` 为 `localhost` 或 `127.0.0.1` 且不带 `Origin` 标头的请求。请将请求发送到您端口上的 `localhost`，并且不要带 `Origin` 标头。
 
-[fakechat 服务器](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)在此模式的基础上进行了扩展，增加了 Web UI、文件附件以及用于双向聊天的回复工具。
-
 ## 在研究预览期间测试
 
 在研究预览期间，每个频道都必须在[批准的允许列表](https://code.claude.com/docs/zh-CN/channels.md#research-preview)上才能注册。开发标志在确认提示后绕过特定条目的允许列表。此示例显示两种条目类型：
@@ -436,8 +434,6 @@ Bun.serve({
   },
 })
 ```
-
-[fakechat 服务器](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)显示了一个更完整的示例，具有文件附件和消息编辑。
 
 ## 门控入站消息
 

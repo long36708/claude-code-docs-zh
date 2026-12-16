@@ -368,6 +368,8 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 * 打开任务名称旁边的菜单并选择 **Edit**，以更改名称、提示词、仓库、环境、连接器或任务的任何触发器。随后会打开 **Edit scheduled task** 对话框，其布局与[创建对话框](#create-from-the-web)相同。要添加触发器，请点击 **Trigger** 行中的 **+**。点击 **Save changes** 以应用您的编辑。API 令牌操作会立即生效，无需点击 **Save changes**。
 * 打开同一菜单并选择 **Delete** 以删除该任务。
 
+如果定时任务自行关闭（例如在[一次性运行](#schedule-a-one-off-run)之后），并且保持关闭状态达 30 天，该任务可能会被自动删除。
+
 ### 从 CLI 管理定时任务
 
 运行 `/schedule list` 可查看您的定时任务，运行 `/schedule update` 可更改某个任务，运行 `/schedule run` 可立即启动某个任务。
