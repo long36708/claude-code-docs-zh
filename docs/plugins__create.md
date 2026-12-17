@@ -383,7 +383,7 @@ claude --plugin-dir ./my-plugin
 要消除这些重复项，请等到插件在[不使用 `--plugin-dir` 标志](#load-a-plugin-for-everyone-in-one-repository)的情况下也能加载后，再清理原始文件：
 
 * **保留**：`.claude/agents/` 中设置了 `permissionMode`、`hooks`、`mcpServers` 或 `initialPrompt` 的 Agent 文件，因为[插件 Agent 会忽略这些字段](https://code.claude.com/docs/zh-CN/plugins/components.md#frontmatter-fields-in-plugin-agents)
-* **删除**：您复制到插件中的 `.claude/` 里的其他 skill、Agent 和命令文件，以及设置文件中的 `hooks` 对象
+* **删除**：`.claude/` 中您已复制到插件的其他 skill、Agent 和命令文件，以及设置文件中的 `hooks` 对象
 
 如果您也在[仓库插件不会加载](https://code.claude.com/docs/zh-CN/plugins/loading.md#check-why-a-repository-plugin-didnt-load)的环境中工作，例如在从未被信任的 CI 检出中运行 `claude -p`，请跳过清理。
 

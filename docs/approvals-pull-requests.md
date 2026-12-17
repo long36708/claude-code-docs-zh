@@ -42,7 +42,7 @@ Approvals 会在推送或批准等事件发生后评估您的 Pull Request。它
 
 | 标题 | 操作 |
 | :- | :- |
-| **Waiting on human review from any person (1/2)** | 请具有写入权限的人批准。数字分别表示目前已计入的批准数和策略要求的批准数，并且作者通常已经[计为其中一个](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)。标题中 "any person" 的位置可能会改为某条规则要求的人员或团队名称，也可能不指明任何人 |
+| **Waiting on human review from any person (1/2)** | 请具有写入权限的人批准。数字分别表示目前已计入的批准数和策略要求的批准数，并且作者通常已经[计为其中一个](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)。标题可能省略 "from any person"，也可能列出某条规则要求的人员或团队名称。如果标题列出了人员或团队而没有 "any person"，则数字仅计入他们的批准 |
 | **Claude's approval still stands; dismiss it** | [驳回 Claude 的审查](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/dismissing-a-pull-request-review)，或请有权在该分支上驳回审查的人操作。GitHub 未允许 Approvals 驳回该审查 |
 
 要减少看到 **Claude's approval still stands; dismiss it** 的情况，请让仓库管理员启用 [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#required-reviews-and-codeowners)。这样，GitHub 会在大多数推送时驳回所有人之前的批准，因此相关人员可能需要[重新批准](https://code.claude.com/docs/zh-CN/approvals-policy.md#earlier-approvals-after-a-new-push)。

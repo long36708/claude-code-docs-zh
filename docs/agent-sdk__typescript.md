@@ -1785,7 +1785,7 @@ type SDKAssistantMessage = {
 * `'model_not_found'`：选定的模型不存在或对您的账户或部署不可用
 * `'overloaded'`：当 API 因服务器满载而返回 529 时，出现在 [`api_retry` 事件](https://code.claude.com/docs/zh-CN/headless#handle-api-retries)上。当 HTTP 529 结束了该轮次时，助手消息携带 `'server_error'`。针对您配额的 429 对应 `'rate_limit'`
 * `'account_on_hold'`：[您的账户被冻结](https://code.claude.com/docs/zh-CN/errors.md#your-account-is-on-hold)
-* `'cloud_credential_error'`：Claude Code 无法在其运行的机器上获取可用的 AWS 或 Google Cloud 凭据，因此没有请求到达云提供商。通常原因是云登录已过期或从未在该机器上完成，但暂时无法访问的凭据服务会报告相同的值。请参阅[无法加载 AWS 或 Google Cloud 凭据](https://code.claude.com/docs/zh-CN/errors.md#could-not-load-aws-or-google-cloud-credentials)。需要 TypeScript Agent SDK v0.3.267 或更高版本，其中包含 Claude Code v2.1.267
+* `'cloud_credential_error'`：Claude Code 无法在其运行的机器上获取可用的 AWS、Google Cloud 或 Azure 凭据。请参阅 [AWS 或 Google Cloud 凭据](https://code.claude.com/docs/zh-CN/errors.md#could-not-load-aws-or-google-cloud-credentials)和 [Azure 凭据](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading)的修复方法。需要 TypeScript Agent SDK v0.3.267 或更高版本，其中包含 Claude Code v2.1.267。对于 Azure，该值需要 Claude Code v2.1.317 或更高版本
 
 当中断或中止在流完成前截断助手消息时，`aborted` 为 `true`：消息没有 `stop_reason`，内容可能在单词中间结束。该字段在正常完成的消息上不存在。它需要 Agent SDK v0.3.214 或更高版本。
 
@@ -1984,6 +1984,7 @@ type SDKResultMessage =
 
 结果上的多个字段除了 `subtype` 之外还提供诊断详情：
 
+* `is_error`：当轮次以错误（例如 API 请求失败）结束时，在 `success` 结果上为 `true`。请参阅[处理结果](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result)。
 * `api_error_status`：终止对话的 API 错误的 HTTP 状态码。当轮在没有 API 错误的情况下结束时不存在或为 `null`。
 * `ttft_ms`：首个 token 的时间（毫秒），在第一条完整助手消息到达时测量。仅在成功分支上存在。
 * `ttft_stream_ms`：直到第一个 `message_start` 流事件（响应流打开时）的时间（毫秒）。低于 `ttft_ms`；两者之间的差距是流式传输第一条消息所花费的时间。仅在成功分支上存在。
@@ -4773,11 +4774,12 @@ type TaskCreateOutput = {
   task: {
     id: string;
     subject: string;
+    description?: string;
   };
 };
 ```
 
-返回创建的任务及其分配的 ID。
+返回创建的任务及其分配的 ID，在 Claude Code v2.1.317 或更高版本上还会返回 Claude Code 保存的描述。要显示新任务的描述，请读取 `task.description` 字段，当该字段不存在时，回退到流式传输的 [`tool_use` 输入](https://code.claude.com/docs/zh-CN/agent-sdk/todo-tracking#monitor-todo-changes)。
 
 ### TaskUpdate
 

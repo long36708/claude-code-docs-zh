@@ -65,9 +65,42 @@ export HTTPS_PROXY=http://username:password@proxy.example.com:8080
 >
 > 避免在脚本中硬编码密码。改用环境变量或安全凭证存储。
 
-> [!TIP]
+对于需要高级身份验证（NTLM、Kerberos 等）的代理，请考虑使用支持您的身份验证方法的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)服务。
+
+### 为 Claude Desktop 本地会话设置代理或 `NO_PROXY`
+
+要为您组织的[本地 Code 标签页会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)设置代理变量，请将它们添加到 Claude Code 托管设置的 `env` 块中，这些托管设置需[通过 MDM 或以文件形式部署](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)。开发人员需要 Claude Desktop v1.44121.0 或更高版本。
+
+> [!WARNING]
 >
-> 对于需要高级身份验证（NTLM、Kerberos 等）的代理，请考虑使用支持您的身份验证方法的 LLM 网关服务。
+> 如果某台计算机上尚无 Claude Code 托管设置，还需将 [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) 键设置为 `"merge"`，以便 [Desktop 传递给会话的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)仍然生效。
+>
+> 在 Windows 上，如果您创建了托管设置文件，开发人员还会失去 WSL 会话，直到您[允许它们](https://code.claude.com/docs/zh-CN/admin-setup.md#wsl-sessions-in-claude-code-desktop)。
+
+默认情况下，Desktop 读取其自身的代理设置，例如操作系统的代理设置或代理自动配置（PAC）文件。Desktop 向本地会话传递一个地址：即本地会话发送模型请求的目标主机所对应的 HTTP 或 HTTPS 代理（如果有）。Claude Code 发往 `NO_PROXY` 列表之外主机的请求会经过该代理。
+
+要更改此默认行为，请部署以下其中一组变量：
+
+* **要让某些主机绕过该代理**：仅 `NO_PROXY`
+* **要更改代理地址**：`HTTPS_PROXY`、`HTTP_PROXY` 和 `NO_PROXY`
+
+在 `NO_PROXY` 变量中，列出所有必须绕过代理的主机，例如您的 PAC 文件设为直连的主机。如果您部署了代理地址，请保留 `localhost`、`127.0.0.1`、`::1` 和 `.local`，以便本地请求（例如发往 `http://localhost` 上的 MCP 服务器的请求）绕过代理。
+
+此示例更改了代理地址，并让发往 `git.example.com` 的请求绕过该代理：
+
+```json theme={null}
+{
+  "env": {
+    "HTTPS_PROXY": "http://proxy.example.com:8080",
+    "HTTP_PROXY": "http://proxy.example.com:8080",
+    "NO_PROXY": "localhost,127.0.0.1,::1,.local,git.example.com"
+  }
+}
+```
+
+要应用更改，请让开发人员退出并重新打开 Claude Desktop，然后启动新的本地会话。
+
+要确认 Desktop 已读取您的变量，请在 [Desktop 日志的 zip 文件](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md#get-claude-desktops-logs)中的 `main.log` 文件里搜索 `env from Claude Code managed settings`。该日志行会在单词 `set` 之后列出您的变量名称。如果找不到该行，请检查 [Desktop 的版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)，并确认[您的策略已到达该计算机](https://code.claude.com/docs/zh-CN/managed-settings.md#check-that-a-policy-is-in-force)。
 
 ## CA 证书存储
 
@@ -150,22 +183,23 @@ Claude Code 根据失败的请求重新读取文件，而不是通过监视文�
 * `NODE_TLS_REJECT_UNAUTHORIZED`
 * `CLAUDE_CODE_OAUTH_SCOPES`
 
-Claude Code 在会话的调试日志中记录每个被忽略的键。
+在 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 中，请在与您的会话类型对应的设置中设置[代理变量](#environment-variables)以及上面列出的 `CLAUDE_CODE_CLIENT_*` 和 `NODE_*` TLS 变量：
 
-当 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 应用管理提供商连接时，请在与您的会话类型对应的设置中设置[代理变量](#environment-variables)以及上面列出的 `CLAUDE_CODE_CLIENT_*` 和 `NODE_*` TLS 变量：
+* **通过 claude.ai 登录的本地、SSH 或 WSL Code 标签页会话**：任何设置文件
+* **使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)的 Code 标签页**：[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)或 `~/.claude/settings.json`，需要 Claude Code v2.1.217 或更高版本
+* **在您的机器上运行的 Cowork**：[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)，需要 Claude Code v2.1.217 或更高版本
 
-* **使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)的 Code 标签页**：[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)或 `~/.claude/settings.json`
-* **在您的机器上运行的 Cowork**：[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)
+当 Desktop 会话的启动环境已设置某个代理或 TLS 变量时，Claude Code [可能会忽略任何设置文件中该变量的值](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。要在本地会话中使用您自己的代理或证书值，请[将其添加到已保存的本地环境中](https://code.claude.com/docs/zh-CN/desktop.md#set-environment-variables-for-local-sessions)。
 
-要在托管设置或 `~/.claude/settings.json` 中设置这些变量，需要 Claude Code v2.1.217 或更高版本。当应用管理连接时，Claude Code 会忽略仓库设置中的代理和 TLS 变量。
+> [!NOTE]
+>
+> 如果您的组织[部署了某个代理变量](#set-a-proxy-or-no_proxy-for-claude-desktop-local-sessions)，而您也将该变量添加到了已保存的本地环境中，则本地会话将使用您组织的值。
+
+当应用管理提供商连接时（例如使用第三方提供商或在您的机器上运行的 Cowork），Claude Code 会忽略仓库设置中的代理和 TLS 变量。
 
 > [!NOTE]
 >
 > 在部署托管设置之前，请查看[如何保留 Claude Desktop 传递给其会话的限制](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)。
-
-在通过 claude.ai 登录的本地、SSH 或 WSL Code 标签页会话中，您可以在任何设置文件中设置相同的代理和 TLS 变量。Desktop 会在 Code 标签页和 Cowork 会话中自行设置 `CLAUDE_CODE_OAUTH_SCOPES`，因此您无法设置它。
-
-当 Desktop 会话的启动环境已设置某个代理或 TLS 变量时，Claude Code [可能会忽略任何设置文件中该变量的值](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。要在本地会话中使用您自己的代理或证书值，请[将其添加到已保存的本地环境中](https://code.claude.com/docs/zh-CN/desktop.md#set-environment-variables-for-local-sessions)。
 
 ## 验证你的配置
 

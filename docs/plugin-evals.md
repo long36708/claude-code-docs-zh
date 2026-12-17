@@ -469,7 +469,7 @@ CI 运行器还需要具备以下条件：
 
 `report.html` 是一个单一的自包含文件，不进行外部请求，所以你可以将其附加到 CI 作业或从磁盘打开它。这个例子是使用 `--threshold 0.8` 运行的三用例套件报告的顶部；显示的成本是列表价格估计，随模型和用例数量而变化：
 
-![eval 报告的顶部：一条判决行读取"Plugin effect: +33.3 pts vs baseline, improved 2, flat 1, regressed 0 of 3 cases"，五个摘要瓷砖分别用于套件分数、消融增量、基线分数、通过阈值的用例和完美运行，然后是第一个用例及其增量、分数条和一次运行，其两个评分器都显示通过](https://mintcdn.com/claude-code/qq7LHDi_F0aeFHgk/images/plugin-eval-report.png?fit=max\&auto=format\&n=qq7LHDi_F0aeFHgk\&q=85\&s=106eb6e6a70a6565f891ea3a4564f87d)
+![eval 报告的顶部：一条判决行显示"Plugin effect: +33.3 pts vs baseline, improved 2, flat 1, regressed 0 of 3 cases"，五个摘要瓷砖分别用于套件分数、消融增量、基线分数、通过阈值的用例和完美运行，然后是第一个用例及其增量、分数条和一次运行，其两个评分器都显示通过](https://mintcdn.com/claude-code/qq7LHDi_F0aeFHgk/images/plugin-eval-report.png?fit=max\&auto=format\&n=qq7LHDi_F0aeFHgk\&q=85\&s=106eb6e6a70a6565f891ea3a4564f87d)
 
 从上到下阅读：
 

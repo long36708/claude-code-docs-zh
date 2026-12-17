@@ -84,7 +84,7 @@ import { query } from "@anthropic-ai/claude-agent-sdk";
 try {
   for await (const message of query({
     prompt: "Create a static website with a home page, an about page, and a shared stylesheet, and track progress with todos",
-    // Keeps the Task tools on models where Claude Code otherwise doesn't provide them.
+    // 在 Claude Code 原本不提供 Task 工具的模型上保留这些工具。
     options: { maxTurns: 15, permissionMode: "acceptEdits", env: { ...process.env, CLAUDE_CODE_ENABLE_TODO_TOOLS: "1" } },
   })) {
     if (message.type !== "assistant") continue;
@@ -106,7 +106,7 @@ try {
     }
   }
 } catch (error) {
-  // A single-shot query() throws after yielding an error result.
+  // 单次 query() 在产生错误结果后会抛出异常。
   console.log(`Session ended with an error: ${error}`);
 }
 ```
@@ -120,7 +120,7 @@ async def main():
     try:
         async for message in query(
             prompt="Create a static website with a home page, an about page, and a shared stylesheet, and track progress with todos",
-            # Keeps the Task tools on models where Claude Code otherwise doesn't provide them.
+            # 在 Claude Code 原本不提供 Task 工具的模型上保留这些工具。
             options=ClaudeAgentOptions(max_turns=15, permission_mode="acceptEdits", env={"CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}),
         ):
             if not isinstance(message, AssistantMessage):
@@ -139,7 +139,7 @@ async def main():
                     if task_id:
                         print(f"  {task_id} -> {block.input['status']}")
     except Exception as error:
-        # A single-shot query() raises after yielding an error result.
+        # 单次 query() 在产生错误结果后会抛出异常。
         print(f"Session ended with an error: {error}")
 
 
@@ -219,9 +219,9 @@ class TaskTracker {
     if (!create) return;
     this.pendingCreates.delete(block.tool_use_id);
     if (block.is_error) return;
-    // The result's user message carries the tool's structured output as
-    // tool_use_result; for TaskCreate that's TaskCreateOutput,
-    // { task: { id, subject } }.
+    // 结果所在的用户消息将工具的结构化输出作为
+    // tool_use_result 携带；对于 TaskCreate，即 TaskCreateOutput，
+    // { task: { id, subject, description? } }。
     const out = result as { task?: { id: string } };
     if (!out?.task?.id) return;
     this.tasks.set(out.task.id, { ...create, status: "pending" });
@@ -246,14 +246,14 @@ class TaskTracker {
         }
       }
     } catch (error) {
-      // A single-shot query() throws after yielding an error result,
-      // such as when the maxTurns limit is hit.
+      // 单次 query() 在产生错误结果后会抛出异常，
+      // 例如达到 maxTurns 限制时。
       console.log(`Session ended with an error: ${error}`);
     }
   }
 }
 
-// Usage
+// 用法
 const tracker = new TaskTracker();
 await tracker.trackQuery("Build a complete authentication system with todos");
 ```
@@ -334,8 +334,9 @@ class TaskTracker:
         create = self.pending_creates.pop(block.tool_use_id, None)
         if create is None or block.is_error:
             return
-        # The result's user message carries the tool's structured output as
-        # tool_use_result; for TaskCreate that's {"task": {"id": ..., "subject": ...}}.
+        # 结果所在的用户消息将工具的结构化输出作为
+        # tool_use_result 携带；对于 TaskCreate，即
+        # {"task": {"id": ..., "subject": ..., "description": ...}}。
         task = (tool_use_result or {}).get("task") or {}
         if not task.get("id"):
             return
@@ -361,12 +362,12 @@ class TaskTracker:
                         if isinstance(block, ToolResultBlock):
                             self.handle_tool_result(block, message.tool_use_result)
         except Exception as error:
-            # A single-shot query() raises after yielding an error result,
-            # such as when the max_turns limit is hit.
+            # 单次 query() 在产生错误结果后会抛出异常，
+            # 例如达到 max_turns 限制时。
             print(f"Session ended with an error: {error}")
 
 
-# Usage
+# 用法
 async def main():
     tracker = TaskTracker()
     await tracker.track_query("Build a complete authentication system with todos")

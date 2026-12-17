@@ -96,6 +96,10 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 
 请将 `allowedDomains` 列表限制为开发者需要的主机，因为沙箱命令可以向任何允许的主机发送数据。沙箱网络代理按主机名过滤，这可能为[域前置](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md#sandbox-runtime)留下空间。
 
+### 在桌面应用中保持 iOS Simulator 工具开启
+
+在 Claude Desktop v5.1231.0 或更高版本上，示例策略还会关闭 Claude 用于 iOS Simulator 窗格的工具。如果您的开发者需要这些工具，请设置 [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/zh-CN/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox)。Claude 使用这些工具启动的构建和应用会在沙箱之外运行。
+
 ### 通过企业代理发送沙箱流量
 
 如果您的网络使用企业代理，请将 `HTTPS_PROXY` 或 `HTTP_PROXY` [环境变量](https://code.claude.com/docs/zh-CN/network-config.md#proxy-configuration)设置为 `http://` 或 `https://` URL。随后，[沙箱网络代理](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)会根据您允许和拒绝的域检查每个主机，并通过您的企业代理转发允许的流量。

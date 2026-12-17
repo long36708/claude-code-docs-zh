@@ -37,6 +37,7 @@ agent:
 | [`allowManagedHooksOnly`](#allowmanagedhooksonly) | 仅运行您的组织部署的 [hook](https://code.claude.com/docs/zh-CN/hooks.md) | hook 与自动化 | Managed |
 | [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) | 使托管的 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 允许列表成为唯一生效的允许列表 | MCP | Managed |
 | [`allowManagedPermissionRulesOnly`](#allowmanagedpermissionrulesonly) | 使[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)成为[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)的唯一设置来源 | 权限设置 | Managed |
+| [`allowMobileSimulatorToolsOutsideSandbox`](#allowmobilesimulatortoolsoutsidesandbox) | 在托管设置要求使用沙箱的情况下，允许 Claude 使用[桌面](https://code.claude.com/docs/zh-CN/desktop.md)版 iOS Simulator 面板 | 工具 | Managed |
 | [`allowNestedModelAccessUnderForceLogin`](#allownestedmodelaccessunderforcelogin) | 在限制登录的自托管 runner 主机上允许使用 [`--nested-model-access`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) | 身份验证与提供商 | Managed |
 | [`alwaysThinkingEnabled`](#alwaysthinkingenabled) | 为所有会话关闭[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking) | 模型与回复 | Any file |
 | [`apiKeyHelper`](#apikeyhelper) | 使用您自己的命令生成 [API 凭据](https://code.claude.com/docs/zh-CN/authentication.md#credential-management) | 身份验证与提供商 | Any file |
@@ -100,7 +101,7 @@ agent:
 | [`disableDirectMcpSkills`](#disabledirectmcpskills) | 为您的组织开启或关闭来自连接器以外的 [MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization) | MCP | Managed |
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | 拒绝项目 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 中的特定服务器 | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | 在[桌面](https://code.claude.com/docs/zh-CN/desktop.md)版 iOS Simulator 面板中阻止 Claude 的工具 | 工具 | Managed |
-| [`disableRemoteControl`](#disableremotecontrol) | 在所有可启动的位置关闭 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 远程、桌面与通知 | Any file |
+| [`disableRemoteControl`](#disableremotecontrol) | 关闭 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 远程、桌面与通知 | Any file |
 | [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | 关闭用户在[桌面](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)应用的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本 | 远程、桌面与通知 | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | 拒绝用于旁加载[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)的 CLI 标志 | 企业与托管设置 | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | 阻止 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和自定义命令运行内联 shell | 插件与 skill | Any file |
@@ -448,13 +449,13 @@ agent:
 
 ### `fallbackModel`
 
-指定当主模型过载或不可用时 Claude Code 按顺序尝试的备用模型。Claude Code 会在当前轮次的剩余部分切换到链中下一个可用的模型，并显示通知。如果没有配置链，Claude Code 会重试同一模型，然后显示服务器的错误，由您自行重试或切换模型。
+指定当主模型过载或不可用时 Claude Code 按顺序尝试的备用模型。Claude Code 会在当前轮次的剩余部分切换到下一个可用的备用模型，并显示通知。
 
 一次切换意味着备用模型上会有一个轮次的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)是冷的；您的下一条消息会再次先尝试主模型。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：模型别名或 ID 的数组；`"default"` 会展开为默认模型
-* **默认值**：未设置，因此失败的请求不会在其他模型上重试
+* **默认值**：未设置
 * **单会话覆盖**：`--fallback-model` 在单个会话中优先于此键
 
 此示例在主模型失败时先尝试 Sonnet 5，然后尝试 Haiku 5.5：
@@ -1457,6 +1458,8 @@ no approval surface in this session; permission request denied automatically
 ```
 
 在大多数会话中，您在 [`!` shell 模式提示符](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)下输入的命令会[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，无论 `allowUnsandboxedCommands` 是 `true` 还是 `false`。
+
+当您在托管设置中将此键设置为 `false` 并将 `sandbox.enabled` 设置为 `true` 时，Claude Desktop v5.1231.0 或更高版本上 Claude 的 iOS Simulator 工具会被关闭。要重新启用它们，请参阅[在要求沙箱的情况下保持模拟器工具启用](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
 
 ### `sandbox.filesystem`
 
@@ -5180,6 +5183,8 @@ Claude Desktop 会向 Code 会话提供从您的桌面配置派生的策略，�
 }
 ```
 
+如果您仅将 `disableRemoteControl` 部署到员工的计算机上，[Desktop SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)仍可连接到 Remote Control，因为 Claude Code 在远程机器上运行，并读取该机器的设置。
+
 ### `disableRemotePreviewScripts`
 
 当用户在 SSH 或 WSL 会话中，于桌面应用的 Browser 窗格或 [**Files** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#open-and-edit-files)中[打开 HTML 文件](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)时，阻止脚本运行。将此设置项设为 `true` 后，文件窗格会将该文件显示为代码。Browser 窗格中的外部浏览不受影响。
@@ -5802,7 +5807,23 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 
 ## 工具
 
-在 [Claude Code 桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中关闭特定工具。终端 CLI 会忽略这些键。有关工具本身，请参阅 [Claude 可用的工具](https://code.claude.com/docs/zh-CN/tools-reference.md)。
+在 [Claude Code 桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中控制特定工具。终端 CLI 会忽略这些键。有关工具本身，请参阅 [Claude 可用的工具](https://code.claude.com/docs/zh-CN/tools-reference.md)。
+
+### `allowMobileSimulatorToolsOutsideSandbox`
+
+在您通过托管设置强制要求[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)（即将 `sandbox.enabled` 设置为 `true` 且将 `sandbox.allowUnsandboxedCommands` 设置为 `false`）的情况下，允许 Claude 使用其用于桌面应用 iOS Simulator 窗格的工具。桌面应用会读取此键；终端 CLI 会忽略它。需要 Claude Desktop v5.1231.0 或更高版本。
+
+Claude 通过这些工具启动的构建和应用会在沙箱之外运行。有关在何处设置此键，请参阅[在强制要求沙箱时保持模拟器工具开启](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
+
+* **作用域**：[`Managed`](#scopes)
+* **类型**：布尔值；仅布尔值 `true` 生效，字符串 `"true"` 会被忽略
+* **默认值**：未设置，因此在托管设置要求沙箱的情况下，Claude 的模拟器工具处于关闭状态
+
+```json managed-settings.json theme={null}
+{
+  "allowMobileSimulatorToolsOutsideSandbox": true
+}
+```
 
 ### `browserExternalPageTools`
 
@@ -5851,8 +5872,8 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 * **作用域**：[`Managed`](#scopes)
 * **类型**：布尔值；仅 JSON 布尔值 `true` 生效
   * `true`：桌面应用阻止 Claude 的工具访问 iOS Simulator 窗格
-  * `false`：Claude 的模拟器工具遵循每个人在桌面应用中的设置开关
-* **默认值**：未设置，因此 Claude 的模拟器工具遵循每个人在桌面应用中的设置开关
+  * `false`：Claude 的模拟器工具遵循每个人在桌面应用中的设置开关，除非[其他组织设置](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#turn-off-simulator-access)将其关闭
+* **默认值**：未设置，因此 Claude 的模拟器工具遵循每个人的设置开关，除非其他组织设置将其关闭
 
 ```json managed-settings.json theme={null}
 {

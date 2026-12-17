@@ -20,8 +20,6 @@ agent:
 
 此文件树展示了您项目的 `.claude` 目录、主目录中的 [`~/.claude` 目录](#directory-locations)，以及它们旁边的相关文件，例如 `CLAUDE.md`。单击树中的文件以查看每个文件的作用、何时加载以及示例。
 
-Configuration files
-
 **`CLAUDE.md`**
 
 **When it loads**: 在会话开始时加载到上下文中

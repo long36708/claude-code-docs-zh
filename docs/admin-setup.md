@@ -181,6 +181,8 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 取消关联某个账户后，Code Review 等功能将不再针对您的 Claude 组织在其仓库上运行。由 [Claude Agent 身份](https://claude.com/docs/claude-tag/concepts/agent-identity)在这些仓库上运行的定时任务会被关闭。成员自己的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)保持开启。
 
+如果您的组织在该账户的仓库上运行 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)，请在取消关联之前先在这些仓库上[关闭 Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals)，否则必需的检查可能会阻止合并。
+
 若要查看未被允许的账户，请展开组织对应的 **Not allowed** 以及个人账户对应的 **Linked personal accounts**。选择要移除的已关联账户并点击 **Unlink**，或为要保留的账户点击 **Allow**。
 
 **5. 关联已允许的账户**

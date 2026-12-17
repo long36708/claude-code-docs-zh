@@ -57,7 +57,7 @@ rules:
     verdict: { claude: comments, seats: 2 }
     override:
       - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -80,7 +80,7 @@ rules:
     paths: ["**"]
     verdict: { claude: comments, seats: 2 }
     advisory: [claude/code_review]
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -134,6 +134,8 @@ rules:
 合并五分钟后，在每个检查标题以 **(observe mode)** 或 **Observe mode ended** 开头的 Pull Request 上评论 `@claude approvals rerun`。对于来自 fork 的 Pull Request，请[先阅读更改并添加最新提交的完整 SHA](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)。
 
 **3. 在 GitHub 中将 Claude Approvals 设为必需**
+
+仅在默认分支具有[根策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#where-to-put-a-policy-file)的仓库中，或与您的[组织策略](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)中某条规则相匹配的仓库中，才将该检查设为必需。在其他仓库中，必需检查可能会阻止合并。
 
 对于默认分支以及您列出的每个分支，[要求状态检查通过](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)并添加 **Claude Approvals**。选择报告该检查的 Claude 应用作为其来源。
 

@@ -76,7 +76,7 @@ Claude Code 设计用于大多数开发环境，但在处理大型代码库时�
 
 ### 自动压缩停止并出现抖动错误
 
-如果您看到 `Autocompact is thrashing: the context refilled to the limit...`，自动压缩成功，但文件或工具输出立即多次将上下文窗口重新填充到限制。Claude Code 停止重试以避免在没有取得进展的循环上浪费 API 调用。
+如果您看到 `Autocompact is thrashing: the context refilled to the limit...`，说明自动压缩成功，但上下文随即连续多次重新填充到限制。原因之一是大型文件或工具输出。
 
 要恢复：
 

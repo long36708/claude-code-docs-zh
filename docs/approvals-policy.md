@@ -40,7 +40,7 @@ rules:
     verdict: { claude: comments, seats: 2 }
     override:
       - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -142,7 +142,7 @@ rules:
 
 ### `if`
 
-将条件写为 `true`、`false`，或者一个双引号括起的字符串，其左侧为事实或分类器的名称，例如 `"pr/files_changed > 50"`。当您为规则添加 `if` 时，请在相同路径上保留另一条不带 `if` 的规则。当 `if` 为假时，带有该 `if` 的规则不适用。如果有规则涵盖某个文件但没有一条适用，[Claude Approvals 检查会失败](#how-rules-combine-into-one-verdict)。
+将条件写为 `true`、`false`，或者一个双引号括起的字符串，其左侧为事实或分类器的名称，例如 `"pr/files_changed > 50"`。
 
 * **运算符**：`=`、`!=`、`<`、`<=`、`>`、`>=`
 * **连接**：大写的 `AND` 和 `OR`。混合使用两者时请使用括号。
@@ -155,13 +155,28 @@ rules:
 | 事实 | 示例 | 包含 |
 | :- | :- | :- |
 | `pr/files_changed`、`pr/files_added`、`pr/files_removed` | `"pr/files_changed > 50"` | 整个 Pull Request 的计数 |
-| `pr/diff_lines` | `"pr/diff_lines <= 20"` | 整个 Pull Request 中更改的行数 |
+| `pr/diff_lines` | `"pr/diff_lines <= 20"` | 整个 Pull Request 中更改的行数。一个二进制文件（例如图片）就可能使该计数超过您设置的任何数值 |
 | `rule/files_changed`、`rule/files_added`、`rule/files_removed` | `"rule/files_changed = pr/files_changed"` | 此规则的 `paths` 所匹配文件中的计数 |
 | `pr/authors` | `"ALL pr/authors = bot:dependabot"` | 编写或推送过提交的账户，以及打开该 Pull Request 的账户 |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | 打开该 Pull Request 的账户。当其他人向机器人的 Pull Request 推送后，基于 `pr/opened_by = bot:dependabot` 的覆盖将不再降低该规则的要求 |
-| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 批准了当前 diff 且具有写入权限的人员。作者和机器人不在其中。也可以使用 `= empty` 和 `!= empty`，此时不带 `ANY` 或 `ALL` |
+| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 批准了当前 diff 且具有写入权限的账户。作者和 Claude 不在其中。只有当条件右侧的[人员列表](#people-lists)包含某个机器人时，该机器人才会计入。也可以使用 `= empty` 和 `!= empty`，此时不带 `ANY` 或 `ALL` |
 | `pr/base` | `"pr/base = 'release/**'"` | 该 Pull Request 的目标分支 |
 | `settings/repo_visibility` | `"settings/repo_visibility = public"` | 仓库的可见性：`public`、`internal` 或 `private`。 |
+
+如果您为规则指定了 `if` 键，请为相同文件再添加一条规则，该规则带有 `verdict` 键且不带 `if` 键。当条件为假时，第二条规则仍然[适用](#how-rules-combine-into-one-verdict)。
+
+在此示例中，更改超过 50 个文件的 Pull Request 需要两人批准，较小的 Pull Request 需要一人批准：
+
+```yaml theme={null}
+# 位于 .claude/approvals.yml 中，rules 下
+  - purpose: "A large change takes two people."
+    paths: ["src/**"]
+    if: "pr/files_changed > 50"
+    verdict: { claude: comments, seats: 2 }
+  - purpose: "Every change takes one person."
+    paths: ["src/**"]
+    verdict: { claude: comments, seats: 1 }
+```
 
 ### `verdict`
 
@@ -210,6 +225,10 @@ rules:
 * **运行结束但没有答案**：读取在该覆盖处停止，并应用规则自身的 `verdict`。因此，请将严格的 verdict 放在规则上。
 * **您希望捕获缺失的答案**：在读取答案的覆盖之上，放置一个基于 `= error` 或 `= incomplete` 的覆盖
 
+> [!WARNING]
+>
+> Pull Request 的作者可以将分类器的结果强制变为 `error` 或 `incomplete`，即使在已得出 `fail` 等答案之后也是如此。
+
 在规则自身的 `if` 中，没有答案的比较会使检查失败，无论谁批准，除非条件的其他部分已能确定结果。
 
 ### `advisory`
@@ -246,6 +265,7 @@ rules:
 * **匹配这些文件的每条规则**：在每条规则上都编写 `reuse`
 * **当 `claude/diff` 没有给出答案时**：读取它的条件不会保留任何内容
 * **在驳回或强制推送之后**：如果已更改文件上的规则使用该示例，则当 GitHub 在推送时驳回某项审批后，该审批将不再计入。在更改 diff 并替换已批准提交的强制推送（如变基、amend 或 squash）之后，该审批同样不再计入。您可以使用唯一分类器为 `claude/diff` 的 `seats` 条件保留这些审批，例如 `"claude/diff <= same_intent"`。
+* **受保护的文件**：如果您的 `reuse` 键保留审批，则在审批之后推送到[受保护文件](#protected-files)的编辑可能会在无人查看的情况下被合并。要使该审批不再计入，请[为该文件添加一条规则](#stop-reusing-approvals-after-a-protected-file-changes)。
 * **之前的作者也会计入**：如果您的 `reuse` 键保留审批，则在之前某个提交中[未批准即被计入](#whether-a-pull-request’s-author-counts)的人员可以继续计入。两位这样的作者可能在无人批准的情况下满足 `seats: 2`。为防止这种情况，请在规则的 verdict 和覆盖中排除作者，如 `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`。
 * **推送到其他文件**：一旦策略文件包含 `reuse` 键，某人的审批在仅更改了该审批无法计入的文件的推送之后仍可能计入。没有规则涵盖的文件就是一个例子。
 
@@ -331,7 +351,7 @@ Approvals 依次选出策略文件、规则，然后是裁决：
 | :- | :- |
 | 没有规则覆盖某个更改的文件 | Approvals 仅为被覆盖的文件设置要求，但仍可能为[受保护文件](#protected-files)要求一个人 |
 | 没有规则覆盖任何更改的文件 | 通常不会出现检查。如果 GitHub 要求在默认分支上进行该检查，它通常以中性状态结束，标题为 **Nothing ran, not blocking: no file is covered**。GitHub 将其视为通过 |
-| 有规则覆盖某个更改的文件，但没有规则适用 | 检查失败，标题以 **No rule applies to** 开头 |
+| 在覆盖某个更改文件的每条规则中，`if` 条件均为假，且该文件不是[受保护的](#who-has-to-approve-a-change-to-a-protected-file)文件 | 检查失败，标题类似 **No rule applies to "src/app.go"** |
 | 文件在规则覆盖的路径与不覆盖的路径之间移动 | Claude 会评论说明 Approvals 未运行。如果 GitHub 要求该检查，您需要拥有绕过该要求的权限才能合并 |
 
 为避免这些情况，请使用没有 `if` 的根规则覆盖所有路径，就像[起始策略](#how-a-policy-file-works)的第一条规则那样。
@@ -382,6 +402,28 @@ Approvals 要求的人可以是 Pull Request 的作者：
 | 有规则覆盖某个更改的文件 | 通常至少需要一个具有写入权限的人。该人可以是 Pull Request 的作者，且不是 bot |
 | 没有规则覆盖任何更改的文件 | 可能需要一个人（可以是作者），也可能不需要任何人 |
 | 在[观察模式](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode)下更改了策略或分类器文件 | 可能需要一个人，可以是作者 |
+
+### 受保护文件更改后停止复用审批
+
+若要在某次推送添加了对受保护文件的更改后停止复用审批，请在根策略文件中为该文件添加一条规则。仅在该规则中省略 [`reuse` 键](#reuse)。
+
+在此示例中，`nested: inherit` 使该规则在[子目录中的策略文件](#policy-files-in-subdirectories)下仍然有效：
+
+```yaml theme={null}
+# 位于 .claude/approvals.yml 的 rules 下
+  - purpose: "Earlier approvals stop counting when a push adds a change to these files."
+    paths: ["**/.claude/**", "REVIEW.md", "**/CODEOWNERS", "**/.gitmodules", "**/.gitattributes"]
+    nested: inherit
+    verdict: { claude: comments, seats: 1 }
+```
+
+由于您设置了 `claude: comments`，对于更改了其中任一文件的每个 Pull Request，Claude 也会[不予审批](#when-claude-approves-a-change-to-a-protected-file)。除非您在此规则中[排除作者](#whether-a-pull-request’s-author-counts)，否则仅作者一人即可满足 `seats: 1`。
+
+> [!WARNING]
+>
+> 如果您有[组织策略](#organization-policy)，请改为将该规则添加到组织策略中，并使用 `nested: inherit` 和 `org:` 模式，例如 `"org:*/REVIEW.md"`。如果您将该规则添加到仓库的策略文件中，它[可能会替换更严格的组织规则](#organization-rules-and-repository-rules)。
+
+在您[强制执行包含该规则的策略](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)后，该规则即会生效。
 
 ### Claude 何时审批对受保护文件的更改
 
@@ -480,7 +522,6 @@ rules:
 | 项目 | 限制 |
 | :- | :- |
 | 单个策略文件 | 448 KiB |
-| 仓库中的策略文件 | 1,024 个文件，总计 8 MiB。超过任一限制，Approvals 将不读取其中任何文件 |
 | 一个文件中的规则 | 512 |
 | 一个文件中的 locals | 512 |
 | 一条规则中的模式，不计 `"!"` 项 | 256 |
@@ -496,10 +537,14 @@ rules:
 | 一个文件指定的自定义分类器 | 16 |
 | 一个文件请求的不同分类器运行 | 32 |
 
-Pull Request 也有限制。超过这些限制时，GitHub 会将 **Claude Approvals** 检查列为 **Action required**：
+在强制执行的策略下，对于更改的文件或提交过多的 Pull Request，GitHub 会将 **Claude Approvals** 检查列为 **Action required**：
 
 * **更改的文件**：2,000 个或更多。检查的标题显示 **Change too large to evaluate**。请拆分该 Pull Request。
 * **提交**：超过 250 个，且某个集合使用 `"!pr/authors"` 排除了作者。标题显示 **Too many commits to tell who wrote it**。请让作者将其压缩为 250 个或更少的提交并强制推送。
+
+每个 Pull Request 适用的策略文件不得超过 64 个，总大小不得超过 1 MiB，计入的是其更改的文件所在目录及各级父目录中的策略文件，根策略文件除外。
+
+超过任一限制时，检查可能显示 **Action required**，并附带 **Too many policy files apply; split the change** 或 **Policy files too large; split the change**。请按目录拆分该 Pull Request，或减少这些策略文件的数量或大小。
 
 ## 相关资源
 

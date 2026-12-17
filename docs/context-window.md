@@ -60,7 +60,7 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 >
 > 在 `/compact` 之前，已使用 22,225 个 token。子代理在其自己的上下文窗口中另外使用 9,890 个 token。
 >
-> 在 `/compact` 之后，已使用 17,095 个 token：包括「输入之前」各行、一份 1,725 个 token 的对话摘要、「Claude 工作时」下读取的四个文件，以及 `/commit-push` skill 正文。
+> 在 `/compact` 之后，已使用 10,195 个 token：包括「输入之前」各行、一份 1,725 个 token 的对话摘要，以及 `/commit-push` skill 正文。
 
 ## 压缩后保留的内容
 
@@ -76,7 +76,7 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 | Claude 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中编写的计划 | 从磁盘重新加载 |
 | 带有 `paths:` frontmatter 的规则 | Claude Code [按需](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)重新加载它们 |
 | 子目录中的嵌套 CLAUDE.md | Claude Code [按需](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)重新加载它们 |
-| Claude 读取或编辑的文件 | Claude 最多取回五个最近修改的文件。它会获得文件的文本，或者文件的路径以便再次读取该文件 |
+| Claude 读取或编辑的文件 | 在 v2.1.345 或更高版本中，Claude 会获得最多五个最近修改的文件的路径，以便再次读取这些文件 |
 | 调用的 skill 主体 | 在每个 skill 的上限和总 [token 上限](https://code.claude.com/docs/zh-CN/skills.md#skill-content-lifecycle)内重新添加；最旧的首先删除 |
 | [后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)和后台[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background) | 继续运行。Claude Code 提醒 Claude 哪些仍在运行，以便它不会启动重复的 |
 | hook 先前添加的上下文 | 与对话的其余部分一起总结 |

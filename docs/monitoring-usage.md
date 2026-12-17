@@ -230,11 +230,13 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 跨度默认对用户提示文本、工具输入详情和工具内容进行脱敏。设置 `OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1` 和 `OTEL_LOG_TOOL_CONTENT=1` 以包含它们。
 
-当跟踪处于活动状态时，Bash 和 PowerShell 子进程会自动继承包含活动工具执行跨度的 W3C 跟踪上下文的 `TRACEPARENT` 环境变量。这允许任何读取 `TRACEPARENT` 的子进程将其自己的跨度挂在同一跟踪之下，通过 Claude 运行的脚本和命令启用端到端分布式跟踪。
+当跟踪处于活动状态时，Claude Code 可以将 W3C 跟踪上下文传递给它调用的服务和命令，以便它们将自己的跨度添加到 Claude Code 的跟踪中：
 
-当跟踪处于活动状态且 Claude Code 直接连接到 Anthropic API 时，每个模型请求都携带设置为 `claude_code.llm_request` 跨度上下文的 W3C `traceparent` 标头，API 的 `traceresponse` 标头被记录为跨度链接。这些一起通过任何兼容的中介将 Claude Code 的客户端跨度连接到服务器端跟踪。出站 HTTP MCP 请求以相同方式携带 `traceparent`。标头不会发送给第三方提供商。
+* **模型请求**：对于来自您的对话和子代理、直接发送到 Anthropic API 的请求，或发送到未设置 `ANTHROPIC_AWS_BASE_URL` 的 Claude Platform on AWS 的请求，Claude Code 会添加 `traceparent` 标头。在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或设置了 `ANTHROPIC_AWS_BASE_URL` 的 Claude Platform on AWS 上，请通过设置 `CLAUDE_CODE_PROPAGATE_TRACEPARENT=1` 来添加该标头。该标头包含 `claude_code.llm_request` 跨度的上下文。
+* **通过 `http` 或 `sse` 发送的 MCP 请求**：默认情况下，仅当 `ANTHROPIC_BASE_URL` 未设置或指向 Anthropic API 时，Claude Code 才会向这些请求添加 `traceparent` 标头。
+* **本地命令**：默认情况下，仅当 `ANTHROPIC_BASE_URL` 未设置或指向 Anthropic API 时，Claude Code 才会设置 `TRACEPARENT` 环境变量。获得该变量的命令包括 Bash、PowerShell、hook 和状态栏命令。对于 Claude 运行的 Bash 或 PowerShell 命令，该变量包含 `claude_code.tool.execution` 跨度的上下文。
 
-默认情况下，模型和 HTTP MCP 请求上的 `traceparent` 标头仅在 `ANTHROPIC_BASE_URL` 未设置或指向 Anthropic API 时发送，因为某些代理拒绝无法识别的标头。子进程 `TRACEPARENT` 变量由相同的开关控制以保持一致性。如果您通过自定义 `ANTHROPIC_BASE_URL` 代理运行 Claude Code 并希望传播跟踪上下文，请设置 `CLAUDE_CODE_PROPAGATE_TRACEPARENT=1`。
+如果 `ANTHROPIC_BASE_URL` 指向接受无法识别标头的代理，请设置 `CLAUDE_CODE_PROPAGATE_TRACEPARENT=1`，以将跟踪上下文传递给模型请求、`http` 和 `sse` MCP 请求以及本地命令。
 
 在 Agent SDK 和使用 `-p` 启动的非交互式会话中，Claude Code 还在启动每个交互跨度时从其自己的环境中读取 `TRACEPARENT` 和 `TRACESTATE`。这允许嵌入过程将其活动 W3C 跟踪上下文传递到子进程中，以便 Claude Code 的跨度显示为调用者分布式跟踪的子级。交互式会话忽略入站 `TRACEPARENT` 以避免意外继承来自 CI 或容器环境的环境值。
 
@@ -336,7 +338,6 @@ claude_code.interaction
 | `bash_command_class` | 对于 Bash 工具：命令的第一个程序的类别，来自固定列表，例如 `vcs` 或 `package_manager`。`other` 表示列表外的程序，`unparsed` 表示无法解析该行。需要 Claude Code v2.1.268 或更高版本 | |
 | `bash_argv0` | 对于 Bash 工具：当命令的第一个程序在同一固定列表上时，为该程序本身，例如 `git` 或 `npm`。`other` 表示列表外的任何程序。需要 Claude Code v2.1.268 或更高版本 | |
 | `duration_ms` | 包括权限等待和执行的挂钟持续时间 | |
-| `result_tokens` | 工具结果的近似令牌大小 | |
 | `agent_id` | 运行工具的子代理或队友的标识符。在主会话上不存在 | |
 | `parent_agent_id` | 生成此代理的代理的标识符。对于主会话和直接从其生成的代理不存在 | |
 | `workflow.run_id` | 生成此代理的工作流工具运行的运行标识符，前缀为 `wf_`。对于不是由工作流生成的代理不存在 | |
@@ -768,7 +769,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 #### 成本计数器
 
-在每次 API 请求后递增。
+在 API 请求后递增。如果您使用 API 密钥、[云账户](https://code.claude.com/docs/zh-CN/third-party-integrations.md)或企业版 `/login` 登录等凭据，则在 v2.1.326 及更高版本上，该计数器包括 [Claude Code 自身的自动模式分类器请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data)。在这种情况下，升级后总数可能会阶跃式上升。
 
 `agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
 
@@ -790,7 +791,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 #### Token 计数器
 
-在每次 API 请求后递增。
+针对与[成本计数器](#cost-counter)相同的请求递增。
 
 **属性**：
 

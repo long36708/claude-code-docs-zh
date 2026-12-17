@@ -263,7 +263,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 常见原因：
 
-* 包安装失败，因为注册表不在您的[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)中。勾选了 **Allow package managers** 的 **Limited** 涵盖大多数包管理器；**None** 阻止它们全部。
+* 包安装失败，因为注册表不在您的[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)中。勾选了 **Allow package managers** 的 **Limited** 涵盖大多数包管理器；**None** 会阻止它们的公共注册表。
 * 脚本引用在新鲜克隆中不存在的文件或路径。
 * 在本地工作的命令在 Ubuntu 上需要不同的调用。
 

@@ -256,6 +256,7 @@ agent:
 | `tools.N.custom.name: String should have at most 128 characters` | [请求错误](#mcp-tool-name-over-128-characters) |
 | `tool_use.name: String should have at most 200 characters` | [请求错误](#tool-use-name-over-200-characters) |
 | `There's an issue with the selected model` | [请求错误](#theres-an-issue-with-the-selected-model) |
+| `Switched to <fallback> because <model> is not available` | [当您的账户无法使用某个模型时](https://code.claude.com/docs/zh-CN/model-config.md#when-a-model-is-not-available-to-your-account) |
 | `Model ... is not a recognized model id` | [请求错误](#model-is-not-a-recognized-model-id) |
 | `Model ... not found` | [请求错误](#model-not-found) |
 | `Couldn't confirm model ... with the API` | [请求错误](#couldnt-confirm-model-with-the-api) |
@@ -5129,14 +5130,16 @@ File is covered by a Read deny rule in your permission settings and cannot be ed
 当 Claude 尝试写入文件且工具调用因以下消息失败时，表示该路径位于会话的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外，且 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories) 已启用：
 
 ```text wrap theme={null}
-<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting.
+<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting and restart Claude Code.
 ```
 
 在所有权限模式下，Claude Code 都会拒绝该写入。拒绝消息也可能是：
 
 ```text wrap theme={null}
-<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting.
+<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting and restart Claude Code.
 ```
+
+在 v2.1.347 之前，这两条消息都以 `remove that setting` 结尾。
 
 **处理方法：**
 
@@ -6210,7 +6213,7 @@ Sign in again to continue
 * 如果 Code 标签页顶部的横幅以 `Sign in again to use Claude Code` 开头，请点击横幅上的 **Sign in again**
 * 如果在同一台计算机上使用相同的账户和组织，您在三周内再次被要求为这些会话登录，请[检查您的 Claude Desktop 版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)。如果版本早于 v5.11492.0，请更新：
   * **macOS**：选择 **Claude > Check for Updates…**
-  * **Windows**：选择 **Help > Check for Updates…**；如果您是从 Microsoft Store 安装的应用，也可以通过 Microsoft Store 更新
+  * **Windows**：选择 **Help > Check for Updates…**；或者，如果您是从 Microsoft Store 安装的应用，请通过 Microsoft Store 更新
   * **Linux**：[通过 apt 更新](https://code.claude.com/docs/zh-CN/desktop-linux.md#update)
   * **托管更新**：如果您的组织[关闭了自动更新](https://code.claude.com/docs/zh-CN/desktop.md#device-management-policies)，请向管理员索取 v5.11492.0 或更高版本
 * 如果在 v5.11492.0 或更高版本上仍然出现这种情况，请[联系支持](https://code.claude.com/docs/zh-CN/desktop.md#still-stuck)
@@ -6668,8 +6671,12 @@ Detail: <source>: <reason>
 
 **解决方法：**
 
-* 如果您负责管理该计算机，请修复 `Detail:` 行指出的问题，使已部署的来源能够被读取，或删除该来源
-* 如果您不负责管理，请将消息发送给管理员。您自己的设置文件不会导致或消除此错误
+* 如果消息中显示 `Reading them timed out` 或 `The read did not finish`，请重试；如果问题持续出现，请联系您的管理员。在 macOS 上，即使[托管偏好设置描述文件](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)有效，您也可能看到诸如 `plutil timed out after 5 seconds` 之类的超时
+* 否则：
+  * 如果您是该计算机的管理员，请修复 `Detail:` 行中指出的问题，使部署的来源可以被读取，或者移除该来源
+  * 如果您不是管理员，请将该消息发送给您的管理员
+
+在 v2.1.321 之前，`Detail:` 行中的 `plutil did not finish converting it` 可能表示 Claude Code 在读取有效描述文件时超时。请更新到 v2.1.321 或更高版本，该版本会指出原因，并在超时后再次读取描述文件。
 
 在 v2.1.285 之前，只有使用 claude.ai 或 Claude Console 凭据登录的会话才会以此消息退出，并且被操作系统拒绝的读取也会产生此消息。
 
@@ -6900,7 +6907,7 @@ CLAUDE_CODE_DISABLE_1M_CONTEXT is set, but the 200K limit isn't enforced for <mo
 
 ### Unrecognized model ID on a request
 
-Claude Code 针对您的 Claude Code 版本无法识别的模型 ID 发送了请求，并且没有找到将该 ID 映射到可识别模型的 [`modelOverrides`](https://code.claude.com/docs/zh-CN/model-config#override-model-ids-per-version) 条目。Claude Code 仍会使用您配置的 ID 发送请求，不会退出或切换模型。
+Claude Code 发送了一个请求，其中的模型 ID 无法被您当前的 Claude Code 版本识别，并且未找到将该 ID 映射到其可识别模型的 [`modelOverrides`](https://code.claude.com/docs/zh-CN/model-config#override-model-ids-per-version) 条目。Claude Code 仍会使用您所配置的 ID 发送该请求。
 
 ```text theme={null}
 [claude-code:unrecognized_model] {"model":"my-proxy-model","query_source":"sdk"}

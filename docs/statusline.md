@@ -454,15 +454,15 @@ Bash 示例使用 [`jq`](https://jqlang.org/) 来解析 JSON。
 
 ```bash Bash theme={null}
 #!/bin/bash
-# Read all of stdin into a variable
+# 将 stdin 的全部内容读入变量
 input=$(cat)
 
-# Extract fields with jq, "// 0" provides fallback for null
+# 用 jq 提取字段，"// 0" 为 null 提供备用值
 MODEL=$(echo "$input" | jq -r '.model.display_name')
 PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
 
-# Build progress bar: printf -v creates a run of spaces, then
-# ${var// /▓} replaces each space with a block character
+# 构建进度条：printf -v 生成一串空格，然后
+# ${var// /▓} 将每个空格替换为块字符
 BAR_WIDTH=10
 FILLED=$((PCT * BAR_WIDTH / 100))
 EMPTY=$((BAR_WIDTH - FILLED))
@@ -477,13 +477,13 @@ echo "[$MODEL] $BAR $PCT%"
 #!/usr/bin/env python3
 import json, sys
 
-# json.load reads and parses stdin in one step
+# json.load 一步完成 stdin 的读取和解析
 data = json.load(sys.stdin)
 model = data['model']['display_name']
-# "or 0" handles null values
+# "or 0" 处理 null 值
 pct = int(data.get('context_window', {}).get('used_percentage', 0) or 0)
 
-# String multiplication builds the bar
+# 字符串乘法构建进度条
 filled = pct * 10 // 100
 bar = '▓' * filled + '░' * (10 - filled)
 
@@ -492,16 +492,16 @@ print(f"[{model}] {bar} {pct}%")
 
 ```javascript Node.js theme={null}
 #!/usr/bin/env node
-// Node.js reads stdin asynchronously with events
+// Node.js 通过事件异步读取 stdin
 let input = '';
 process.stdin.on('data', chunk => input += chunk);
 process.stdin.on('end', () => {
     const data = JSON.parse(input);
     const model = data.model.display_name;
-    // Optional chaining (?.) safely handles null fields
+    // 可选链（?.）可安全处理 null 字段
     const pct = Math.floor(data.context_window?.used_percentage || 0);
 
-    // String.repeat() builds the bar
+    // String.repeat() 构建进度条
     const filled = Math.floor(pct * 10 / 100);
     const bar = '▓'.repeat(filled) + '░'.repeat(10 - filled);
 
@@ -601,7 +601,7 @@ process.stdin.on('end', () => {
 
 ### 成本和持续时间跟踪
 
-跟踪你的会话的 API 成本和经过的时间。`cost.total_cost_usd` 字段累积当前会话中所有 API 调用的估计成本。`cost.total_duration_ms` 字段测量会话运行的总时间，而 `cost.total_api_duration_ms` 仅跟踪等待 API 响应的时间。
+使用 `cost.total_cost_usd` 和 `cost.total_duration_ms` [字段](#available-data)跟踪会话的估计成本和经过的时间。
 
 每个脚本将成本格式化为货币并将毫秒转换为分钟和秒：
 
@@ -676,7 +676,7 @@ DURATION_MS=$(echo "$input" | jq -r '.cost.total_duration_ms // 0')
 
 CYAN='\033[36m'; GREEN='\033[32m'; YELLOW='\033[33m'; RED='\033[31m'; RESET='\033[0m'
 
-# Pick bar color based on context usage
+# 根据上下文使用情况选择进度条颜色
 if [ "$PCT" -ge 90 ]; then BAR_COLOR="$RED"
 elif [ "$PCT" -ge 70 ]; then BAR_COLOR="$YELLOW"
 else BAR_COLOR="$GREEN"; fi
@@ -773,13 +773,13 @@ input=$(cat)
 
 MODEL=$(echo "$input" | jq -r '.model.display_name')
 
-# Convert git SSH URL to HTTPS
+# 将 git SSH URL 转换为 HTTPS
 REMOTE=$(git remote get-url origin 2>/dev/null | sed 's/git@github.com:/https:\/\/github.com\//' | sed 's/\.git$//')
 
 if [ -n "$REMOTE" ]; then
     REPO_NAME=$(basename "$REMOTE")
-    # OSC 8 format: \e]8;;URL\a then TEXT then \e]8;;\a
-    # printf %b interprets escape sequences reliably across shells
+    # OSC 8 格式：\e]8;;URL\a，然后是 TEXT，然后是 \e]8;;\a
+    # printf %b 在各种 shell 中都能可靠地解释转义序列
     printf '%b' "[$MODEL] 🔗 \e]8;;${REMOTE}\a${REPO_NAME}\e]8;;\a\n"
 else
     echo "[$MODEL]"
@@ -793,17 +793,17 @@ import json, sys, subprocess, re, os
 data = json.load(sys.stdin)
 model = data['model']['display_name']
 
-# Get git remote URL
+# 获取 git 远程 URL
 try:
     remote = subprocess.check_output(
         ['git', 'remote', 'get-url', 'origin'],
         stderr=subprocess.DEVNULL, text=True
     ).strip()
-    # Convert SSH to HTTPS format
+    # 将 SSH 转换为 HTTPS 格式
     remote = re.sub(r'^git@github\.com:', 'https://github.com/', remote)
     remote = re.sub(r'\.git$', '', remote)
     repo_name = os.path.basename(remote)
-    # OSC 8 escape sequences
+    # OSC 8 转义序列
     link = f"\033]8;;{remote}\a{repo_name}\033]8;;\a"
     print(f"[{model}] 🔗 {link}")
 except:
@@ -823,10 +823,10 @@ process.stdin.on('end', () => {
 
     try {
         let remote = execSync('git remote get-url origin', { encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).trim();
-        // Convert SSH to HTTPS format
+        // 将 SSH 转换为 HTTPS 格式
         remote = remote.replace(/^git@github\.com:/, 'https://github.com/').replace(/\.git$/, '');
         const repoName = path.basename(remote);
-        // OSC 8 escape sequences
+        // OSC 8 转义序列
         const link = `\x1b]8;;${remote}\x07${repoName}\x1b]8;;\x07`;
         console.log(`[${model}] 🔗 ${link}`);
     } catch {
@@ -846,7 +846,7 @@ process.stdin.on('end', () => {
 input=$(cat)
 
 MODEL=$(echo "$input" | jq -r '.model.display_name')
-# "// empty" produces no output when rate_limits is absent
+# 当 rate_limits 缺失时，"// empty" 不产生任何输出
 FIVE_H=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 WEEK=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
 
@@ -854,7 +854,7 @@ LIMITS=""
 [ -n "$FIVE_H" ] && LIMITS="5h: $(printf '%.0f' "$FIVE_H")%"
 [ -n "$WEEK" ] && LIMITS="${LIMITS:+$LIMITS }7d: $(printf '%.0f' "$WEEK")%"
 
-# Behind a Claude apps gateway: dollars when the gateway reports them, else the percentage
+# 在 Claude 应用网关后面时：网关报告美元金额时显示美元，否则显示百分比
 SPEND_PCT=$(echo "$input" | jq -r '.rate_limits.spend_limit.used_percentage // empty')
 SPEND_USD=$(echo "$input" | jq -r '.rate_limits.spend_limit | select(.used_usd != null) | "$\(.used_usd) / $\(.limit_usd)"')
 [ -n "$SPEND_PCT" ] && LIMITS="${LIMITS:+$LIMITS }spend: ${SPEND_USD:-$(printf '%.0f' "$SPEND_PCT")%}"
@@ -879,7 +879,7 @@ if five_h is not None:
 if week is not None:
     parts.append(f"7d: {week:.0f}%")
 
-# Behind a Claude apps gateway: dollars when the gateway reports them, else the percentage
+# 在 Claude 应用网关后面时：网关报告美元金额时显示美元，否则显示百分比
 spend = rate.get('spend_limit', {})
 if spend.get('used_percentage') is not None:
     if spend.get('used_usd') is not None:
@@ -908,7 +908,7 @@ process.stdin.on('end', () => {
     if (fiveH != null) parts.push(`5h: ${Math.round(fiveH)}%`);
     if (week != null) parts.push(`7d: ${Math.round(week)}%`);
 
-    // Behind a Claude apps gateway: dollars when the gateway reports them, else the percentage
+    // 在 Claude 应用网关后面时：网关报告美元金额时显示美元，否则显示百分比
     const spend = data.rate_limits?.spend_limit;
     if (spend?.used_percentage != null) {
         parts.push(spend.used_usd != null
@@ -937,14 +937,14 @@ DIR=$(echo "$input" | jq -r '.workspace.current_dir')
 SESSION_ID=$(echo "$input" | jq -r '.session_id')
 
 CACHE_FILE="/tmp/statusline-git-cache-$SESSION_ID"
-CACHE_MAX_AGE=5  # seconds
+CACHE_MAX_AGE=5  # 秒
 
 cache_is_stale() {
     [ ! -f "$CACHE_FILE" ] || \
-    # stat -c %Y (Linux) or stat -f %m (macOS) prints the file's last-modified
-    # time. The Linux form must run first: on Linux, the macOS form prints a
-    # filesystem report to stdout before failing, and that output would be
-    # captured by the command substitution and break the arithmetic.
+    # stat -c %Y（Linux）或 stat -f %m（macOS）打印文件的最后修改
+    # 时间。Linux 形式必须先运行：在 Linux 上，macOS 形式会在失败前
+    # 向 stdout 打印一份文件系统报告，该输出会被命令替换
+    # 捕获并破坏算术运算。
     [ $(($(date +%s) - $(stat -c %Y "$CACHE_FILE" 2>/dev/null || stat -f %m "$CACHE_FILE" 2>/dev/null || echo 0))) -gt $CACHE_MAX_AGE ]
 }
 
@@ -978,7 +978,7 @@ directory = os.path.basename(data['workspace']['current_dir'])
 session_id = data['session_id']
 
 CACHE_FILE = f"/tmp/statusline-git-cache-{session_id}"
-CACHE_MAX_AGE = 5  # seconds
+CACHE_MAX_AGE = 5  # 秒
 
 def cache_is_stale():
     if not os.path.exists(CACHE_FILE):
@@ -1023,7 +1023,7 @@ process.stdin.on('end', () => {
     const sessionId = data.session_id;
 
     const CACHE_FILE = `/tmp/statusline-git-cache-${sessionId}`;
-    const CACHE_MAX_AGE = 5; // seconds
+    const CACHE_MAX_AGE = 5; // 秒
 
     const cacheIsStale = () => {
         if (!fs.existsSync(CACHE_FILE)) return true;

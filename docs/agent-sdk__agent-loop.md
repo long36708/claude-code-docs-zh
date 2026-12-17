@@ -68,7 +68,7 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 * **`AssistantMessage`：** 为 Claude 响应中的每个内容块发出，包括最终的纯文本响应。每条消息都包含单个内容块，例如文本或工具调用，来自一个响应的消息共享一个消息 ID。
 * **`UserMessage`：** 在每个工具执行后发出，包含发送回 Claude 的工具结果内容。也为你在循环中间流式传输的任何用户输入发出。
 * **`StreamEvent`：** 仅在启用部分消息时发出。包含原始 API 流事件（文本增量、工具输入块）。请参阅[流式传输响应](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
-* **`ResultMessage`：** 标记代理循环的结束。包含最终文本结果、令牌使用、成本和会话 ID。检查 `subtype` 字段以确定任务是否成功或达到限制。少数尾随系统事件（如 `prompt_suggestion`）可能在其后到达，因此迭代流直到完成，而不是在结果处中断。请参阅 [处理结果](#handle-the-result)。
+* **`ResultMessage`：** 标记 Agent 循环的结束。包含最终文本结果、token 用量、成本和会话 ID。检查 `subtype` 和 `is_error` 字段以确定任务是成功、失败还是达到了限制。少数尾随系统事件（如 `prompt_suggestion`）可能在其后到达，因此请将流迭代至完成。请参阅 [处理结果](#handle-the-result)。
 
 这五种类型涵盖了完整的代理循环生命周期。两个 SDK 也产生可观测性事件，例如速率限制状态和任务通知，这些不是驱动循环所必需的。有关完整列表，请参阅 [Python 消息类型参考](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#message-types)和 [TypeScript 消息类型参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#message-types)。
 
@@ -76,7 +76,7 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 
 你处理哪些消息取决于你正在构建什么：
 
-* **仅最终结果：** 处理 `ResultMessage` 以获取输出、成本以及任务是否成功或达到限制。
+* **仅最终结果：** 处理 `ResultMessage` 以获取输出、成本以及任务是成功、失败还是达到了限制。
 * **进度更新：** 处理 `AssistantMessage` 以查看 Claude 每个轮次在做什么，包括它调用了哪些工具。
 * **实时流式传输：** 启用部分消息（Python 中的 `include_partial_messages`，TypeScript 中的 `includePartialMessages`）以实时获取 `StreamEvent` 消息。请参阅 [实时流式传输响应](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-output.md)。
 
@@ -96,21 +96,23 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 >     try:
 >         async for message in query(prompt="Summarize this project"):
 >             if isinstance(message, AssistantMessage):
->                 # Each AssistantMessage carries one content block
+>                 # 每个 AssistantMessage 包含一个内容块
 >                 for block in message.content:
 >                     if isinstance(block, TextBlock):
 >                         print(f"Claude: {block.text}")
 >                     elif isinstance(block, ToolUseBlock):
 >                         print(f"Tool call: {block.name}")
 >             if isinstance(message, ResultMessage):
->                 if message.subtype == "success":
+>                 if message.subtype == "success" and message.is_error:
+>                     print(f"Error: {message.result}")
+>                 elif message.subtype == "success":
 >                     print(message.result)
 >                 else:
 >                     print(f"Stopped: {message.subtype}")
 >     except Exception as error:
->         # A single-shot query() raises after yielding an error result. If the
->         # failure was an error result, the error subtype branches above have
->         # already run; connection or process failures yield no result message.
+>         # 单次 query() 在产生错误结果后会抛出异常。如果
+>         # 失败是错误结果，上面的分支已经
+>         # 运行过；连接或进程失败不会产生结果消息。
 >         print(f"Session ended with an error: {error}")
 >
 >
@@ -123,7 +125,7 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 > try {
 >   for await (const message of query({ prompt: "Summarize this project" })) {
 >     if (message.type === "assistant") {
->       // Each assistant message carries one content block
+>       // 每条 assistant 消息包含一个内容块
 >       for (const block of message.message.content) {
 >         if (block.type === "text") {
 >           console.log(`Claude: ${block.text}`);
@@ -133,7 +135,9 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 >       }
 >     }
 >     if (message.type === "result") {
->       if (message.subtype === "success") {
+>       if (message.subtype === "success" && message.is_error) {
+>         console.log(`Error: ${message.result}`);
+>       } else if (message.subtype === "success") {
 >         console.log(message.result);
 >       } else {
 >         console.log(`Stopped: ${message.subtype}`);
@@ -141,9 +145,9 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 >     }
 >   }
 > } catch (error) {
->   // A single-shot query() throws after yielding an error result. If the
->   // failure was an error result, the error subtype branches above have
->   // already run; connection or process failures yield no result message.
+>   // 单次 query() 在产生错误结果后会抛出异常。如果
+>   // 失败是错误结果，上面的分支已经
+>   // 运行过；连接或进程失败不会产生结果消息。
 >   console.log(`Session ended with an error: ${error}`);
 > }
 > ```
@@ -324,13 +328,13 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 
 | 结果子类型 | 发生了什么 | `result` 字段可用？ |
 | :- | :- | :-: |
-| `success` | Claude 正常完成了任务 | 是 |
+| `success` | 循环已结束。检查 `is_error` 和 `stop_reason` 以确定 Claude 是否完成了任务 | 是 |
 | `error_max_turns` | 在完成前达到 `maxTurns` 限制 | 否 |
 | `error_max_budget_usd` | 在完成前达到 `maxBudgetUsd` 限制 | 否 |
 | `error_during_execution` | 错误中断了循环（例如，取消的请求） | 否 |
 | `error_max_structured_output_retries` | 在配置的重试限制内没有生成有效的结构化输出：每次尝试都未通过验证，或者模型回退撤销了完成的输出且没有成功重试 | 否 |
 
-`result` 字段保存最终文本输出，仅在 `success` 变体上存在，因此在读取它之前始终检查子类型。
+`result` 字段包含最终文本输出，仅在 `success` 变体上存在。在读取它之前，请检查 `subtype` 和 `is_error` 字段。当循环因 API 请求失败（例如登录失败或速率限制）而结束时，`is_error` 为 `true`，而子类型仍为 `success`。此时 `result` 字段包含错误文本，该文本可能为空。
 
 所有结果子类型都包含 `total_cost_usd`、`usage`、`num_turns` 和 `session_id`，因此你可以跟踪成本并在错误后恢复。需要防范两件事：
 
@@ -392,22 +396,24 @@ async def run_agent():
                     "Bash",
                     "Glob",
                     "Grep",
-                ],  # Listing tools here auto-approves them (no prompting)
+                ],  # 在此列出的工具会被自动批准（无需提示）
                 setting_sources=[
                     "project"
-                ],  # Load CLAUDE.md, skills, hooks from current directory
-                max_turns=30,  # Prevent runaway sessions
-                effort="high",  # Thorough reasoning for complex debugging
+                ],  # 从当前目录加载 CLAUDE.md、skill、hook
+                max_turns=30,  # 防止会话失控
+                effort="high",  # 为复杂调试进行深入推理
             ),
         ):
-            # Handle the final result
+            # 处理最终结果
             if isinstance(message, ResultMessage):
-                session_id = message.session_id  # Save for potential resumption
+                session_id = message.session_id  # 保存以便后续可能的恢复
 
-                if message.subtype == "success":
+                if message.subtype == "success" and message.is_error:
+                    print(f"Error: {message.result}")
+                elif message.subtype == "success":
                     print(f"Done: {message.result}")
                 elif message.subtype == "error_max_turns":
-                    # Agent ran out of turns. Resume with a higher limit.
+                    # Agent 已用完轮次。使用更高的限制恢复。
                     print(f"Hit turn limit. Resume session {session_id} to continue.")
                 elif message.subtype == "error_max_budget_usd":
                     print("Hit budget limit.")
@@ -416,9 +422,9 @@ async def run_agent():
                 if message.total_cost_usd is not None:
                     print(f"Cost: ${message.total_cost_usd:.4f}")
     except Exception as error:
-        # A single-shot query() raises after yielding an error result. If the
-        # failure was an error result, the error subtype branches above have
-        # already run; connection or process failures yield no result message.
+        # 单次 query() 在产生错误结果后会引发异常。如果
+        # 失败是错误结果，上面的分支已经
+        # 运行过；连接或进程失败不会产生结果消息。
         print(f"Session ended with an error: {error}")
 
 
@@ -434,23 +440,25 @@ try {
   for await (const message of query({
     prompt: "Find and fix the bug causing test failures in the auth module",
     options: {
-      allowedTools: ["Read", "Edit", "Bash", "Glob", "Grep"], // Listing tools here auto-approves them (no prompting)
-      settingSources: ["project"], // Load CLAUDE.md, skills, hooks from current directory
-      maxTurns: 30, // Prevent runaway sessions
-      effort: "high" // Thorough reasoning for complex debugging
+      allowedTools: ["Read", "Edit", "Bash", "Glob", "Grep"], // 在此列出的工具会被自动批准（无需提示）
+      settingSources: ["project"], // 从当前目录加载 CLAUDE.md、skill、hook
+      maxTurns: 30, // 防止会话失控
+      effort: "high" // 为复杂调试进行深入推理
     }
   })) {
-    // Save the session ID to resume later if needed
+    // 保存会话 ID，以便需要时稍后恢复
     if (message.type === "system" && message.subtype === "init") {
       sessionId = message.session_id;
     }
 
-    // Handle the final result
+    // 处理最终结果
     if (message.type === "result") {
-      if (message.subtype === "success") {
+      if (message.subtype === "success" && message.is_error) {
+        console.log(`Error: ${message.result}`);
+      } else if (message.subtype === "success") {
         console.log(`Done: ${message.result}`);
       } else if (message.subtype === "error_max_turns") {
-        // Agent ran out of turns. Resume with a higher limit.
+        // Agent 已用完轮次。使用更高的限制恢复。
         console.log(`Hit turn limit. Resume session ${sessionId} to continue.`);
       } else if (message.subtype === "error_max_budget_usd") {
         console.log("Hit budget limit.");
@@ -461,9 +469,9 @@ try {
     }
   }
 } catch (error) {
-  // A single-shot query() throws after yielding an error result. If the
-  // failure was an error result, the error subtype branches above have
-  // already run; connection or process failures yield no result message.
+  // 单次 query() 在产生错误结果后会抛出异常。如果
+  // 失败是错误结果，上面的分支已经
+  // 运行过；连接或进程失败不会产生结果消息。
   console.log(`Session ended with an error: ${error}`);
 }
 ```

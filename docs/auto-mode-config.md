@@ -436,7 +436,7 @@ claude auto-mode reset
 
 * **仅针对此次调用**：告诉 Claude 执行该操作，并指明操作及其目标，例如"覆盖 `data/seed.json`"
 * **针对您信任的目标，例如包注册表**：将其添加到 [`autoMode.environment`](#define-trusted-infrastructure)
-* **针对您希望从现在起允许的常规操作**：在 [`autoMode.allow`](#override-the-block-and-allow-rules) 条目中描述它
+* **针对您希望从现在起允许的常规操作**：在[分类器读取的设置](#where-the-classifier-reads-configuration)（通常为 `~/.claude/settings.json`）中，用一个 [`autoMode.allow`](#override-the-block-and-allow-rules) 条目描述它，例如"允许将 `my-app` 部署到 staging"。要保留内置规则，请在 `allow` 列表中包含 `"$defaults"`。如果您项目的 `CLAUDE.md` 或[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)已经允许该操作，仍请添加该条目，因为分类器可能不会将这些文件视为您的批准。
 
 添加条目后，请让 Claude 重试，以便分类器再次检查该调用。
 

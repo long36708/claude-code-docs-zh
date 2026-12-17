@@ -178,13 +178,16 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 应用[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)后，所有者必须先允许该主机。
 
+> [!NOTE]
+>
+> 要随设置脚本的请求发送机密，请[在命令前加上 `with-network-secrets`](#use-an-api-key-in-a-setup-script)。
+
 #### 永远不会获得机密的请求
 
 Agent 代理永远不会将您添加的机密附加到以下请求：
 
 * **GitHub**：[GitHub 代理](#github-proxy)会代为对发往 GitHub 的请求进行身份验证，因此您无需为其设置网络机密
 * **Anthropic API 和公共包注册表**：`api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io` 和 `proxy.golang.org`。如果您的程序使用 Console API 密钥调用 Claude API，请参阅[修复被阻止的 Claude API 调用](#call-the-claude-api)
-* **设置脚本请求**：Claude Code 在启动时才连接到 Agent 代理，此时[设置脚本](#setup-scripts)已经运行完毕
 * **Claude Code 的遥测导出**：Claude Code 自行发送其[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)，而不是通过它运行的命令发送，该请求不会经过 Agent 代理
 
 ### 从 CLI 选择环境
@@ -384,7 +387,7 @@ Access restricted by network policy. Contact IT Administrator.
 
 #### 允许来自其他组织的 API 密钥
 
-如果您的程序必须在云端会话中运行，您可以为运行您会话的 claude.ai 组织启用 **Allow API keys and sign-ins from other organizations** 设置。并非所有组织或产品都提供此设置。
+如果您的程序必须在云端会话中运行，您可以为运行您会话的 claude.ai 组织启用 **Allow API keys and sign-ins from any organization** 设置。并非所有组织或产品都提供此设置。
 
 如果您的程序会创建或更改 Managed Agents 资源，请跳过此设置，并在会话之外运行该程序。即使启用了此设置，其中许多请求仍会失败，例如发送会话事件或运行部署的请求。
 
@@ -563,7 +566,7 @@ Docker 可用于运行容器化服务。让 Claude 运行 `docker compose up` �
 
 #### 添加包
 
-要添加未预安装的包，请使用[设置脚本](#setup-scripts)。[环境缓存](#environment-caching)保留脚本安装的内容，因此您在那里安装的包在每个会话开始时都可用，无需每次重新安装。您也可以让 Claude 在会话中途安装包，但这些安装不会带到其他会话。
+要添加未预安装的包，请使用[设置脚本](#setup-scripts)。[环境缓存](#environment-caching)保留脚本安装的内容。您也可以让 Claude 在会话中途安装包，但这些安装不会带到其他会话。
 
 ### 资源限制
 
@@ -611,12 +614,37 @@ apt update && apt install -y shellcheck
 
 * **以零退出**：如果脚本以非零状态退出，会话将[无法启动](https://code.claude.com/docs/zh-CN/web-quickstart.md#setup-script-failed)，或者在缺少脚本未能安装的内容的情况下启动。在非关键命令后附加 `|| true`，以便间歇性安装失败不会导致脚本失败。
 * **在五分钟内完成**：将脚本的总运行时间保持在大约五分钟以内，以便[环境缓存](#environment-caching)可以建立。当设置耗时超过五分钟时，环境不会被缓存。使用 `&` 和 `wait` 并行运行独立的安装，并将任何无法容纳的单个下载移至 [SessionStart hook](#setup-scripts-vs-sessionstart-hooks)，在后台启动它。如果新会话在设置期间停滞或失败，请参阅[新会话在设置期间挂起或超时](https://code.claude.com/docs/zh-CN/web-quickstart.md#new-sessions-hang-or-time-out-during-setup)。
-* **安装需要网络访问**：包安装需要连接到注册表。在默认的 **Limited** 级别下勾选 **Allow package managers** 时，可访问[常见包注册表](#default-allowed-domains)，包括 npm、PyPI、RubyGems 和 crates.io。使用 **None** 网络访问时，安装会失败。
-* **环境的变量尚未设置**：脚本在会话设置环境的[环境变量](#set-environment-variables)之前运行。请在脚本本身中设置脚本所需的任何值。
+* **安装需要网络访问**：包安装需要连接到注册表。在默认的 **Limited** 级别下勾选 **Allow package managers** 时，可访问[常见包注册表](#default-allowed-domains)，包括 npm、PyPI、RubyGems 和 crates.io。使用 **None** 网络访问时，未[使用网络密钥](#use-an-api-key-in-a-setup-script)的注册表安装会失败。
+* **环境的变量尚未设置**：脚本在会话设置环境的[环境变量](#set-environment-variables)之前运行。请在脚本本身中设置脚本所需的任何值。如需 API 密钥或令牌，请先查看是否可以[使用网络密钥](#use-an-api-key-in-a-setup-script)。
+
+### 在设置脚本中使用 API 密钥
+
+如果设置脚本中的某个命令需要 API 密钥或令牌，请为它调用的主机[添加网络密钥](#add-network-secrets)，并在该命令前加上 `with-network-secrets`。如果该命令遵循 `HTTPS_PROXY`（`npm` 和 `curl` 都是如此），它向该主机发出的 HTTPS 请求就会获得该密钥。某些主机（例如 `registry.npmjs.org`）[不会获得密钥](#requests-that-never-get-the-credential)。
+
+> [!WARNING]
+>
+> 该命令及其启动的程序（例如包的安装脚本）可以使用环境的任何网络密钥以及会话的 [GitHub 访问权限](#github-proxy)发出请求。
+
+此脚本使用为 `npm.example.com` 保存的密钥，从公司自己的注册表安装工具。某些会话启动时没有 `with-network-secrets`，因此脚本会先检查它是否存在：
+
+```bash theme={null}
+#!/bin/bash
+if command -v with-network-secrets; then
+  with-network-secrets npm install -g @example/cli --registry https://npm.example.com
+fi
+```
+
+如果脚本跳过了安装，请让 Claude 在会话中尝试运行该安装命令，不带 `with-network-secrets`。
+
+当您的脚本包含 `with-network-secrets` 时，新会话的启动可能会变慢，因为它们可能会[再次运行该脚本](#environment-caching)。
 
 ### 环境缓存
 
 设置脚本在您第一次在环境中启动会话时运行。当设置在[大约五分钟](#script-requirements)内完成时，Anthropic 会对文件系统进行快照，并将该快照重用作后续会话的起点。新会话以您的依赖项、工具和 Docker 镜像已在磁盘上的状态开始，并跳过设置脚本步骤。即使脚本安装大型工具链或拉取容器镜像，这也能保持启动速度快。如果设置耗时超过大约五分钟，环境不会被缓存。
+
+> [!NOTE]
+>
+> 如果您的脚本包含 [`with-network-secrets`](#use-an-api-key-in-a-setup-script)，该脚本可能会在每个新会话中再次运行。
 
 缓存是文件系统快照，因此它会保留设置脚本写入磁盘的内容，并丢失任何仅在运行中的内容。您安装的包、您拉取的 Docker 镜像和您写入的文件都会保留。脚本启动的数据库、`docker compose up` 堆栈或任何其他后台进程不会保留；请通过询问 Claude 或使用 [SessionStart hook](#setup-scripts-vs-sessionstart-hooks) 在每个会话中启动这些。
 

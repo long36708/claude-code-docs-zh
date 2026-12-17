@@ -338,7 +338,7 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 ### 在终端中运行命令
 
-集成终端让您无需切换到另一个应用即可在会话旁运行命令。要打开它，请[选择 **Terminal**](#arrange-your-workspace)，或在 macOS 或 Windows 上按 **Ctrl+\`**。终端在您的会话工作目录中打开，并与 Claude 共享相同的环境，因此 `npm test` 或 `git status` 等命令看到 Claude 正在编辑的相同文件。
+集成终端让您无需切换到另一个应用即可在会话旁运行命令。要打开它，请[选择 **Terminal**](#arrange-your-workspace)，或在 macOS 或 Windows 上按 **Ctrl+\`**。终端在您的会话工作目录中打开，因此 `npm test` 或 `git status` 等命令看到的是 Claude 正在编辑的相同文件。
 
 要打开第二个终端选项卡，请点击终端上方的 **+**，如果打开了菜单，再选择 **Terminal**。
 
@@ -1170,6 +1170,7 @@ Team 或 Enterprise 套餐上的组织可以通过管理员控制台控制、托
 | `model` | 设置[新本地会话的起始模型 ID](#set-the-model-that-new-sessions-start-on) |
 | `browserExternalPageTools` | 设置为 `"disabled"` 以防止 Claude 使用工具在[浏览器窗格](#browse-external-sites)中读取或作用于外部页面。用户仍然可以自己访问外部网站，Code 选项卡中的本地开发服务器预览不受影响。在 [Cowork 和聊天](#external-browsing-settings-also-apply-to-cowork-and-chat)中，Claude 无法在内置浏览器中的页面上使用其工具，包括 localhost 页面。 |
 | `disableMobileSimulatorTools` | 设置为 `true` 以阻止 Claude 在 [iOS Simulator 窗格](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#turn-off-simulator-access)中控制和捕获设备的工具。该窗格仍可用于用户自己的点击；仅删除 Claude 的访问权限。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
+| `allowMobileSimulatorToolsOutsideSandbox` | 设置为 JSON 布尔值 `true`，以便在您于托管设置中要求使用沙箱的位置保持 Claude 的 iOS Simulator 工具处于启用状态。[在您要求使用沙箱的所有位置设置它](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。需要 Claude Desktop v5.1231.0 或更高版本。 |
 | `disableBrowserExternalNavigation` | 设置为 `true` 以在[浏览器窗格](#browse-external-sites)中为用户和 Claude 阻止外部网站。Code 选项卡的 localhost 预览仍会加载。在 [Cowork 和聊天](#external-browsing-settings-also-apply-to-cowork-and-chat)中，它会关闭内置浏览器。用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件[不运行脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。对于文件窗格，这需要 Claude Desktop v7.37095.0 或更高版本。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
 | `disableRemotePreviewScripts` | 设置为 `true` 以[关闭用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)，而不关闭外部浏览。Desktop 不会从远程机器或 WSL 发行版中读取它。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。对于浏览器窗格，需要 Claude Desktop v5.1231.0 或更高版本；对于文件窗格，需要 v7.37095.0 或更高版本。 |
 | `sshConfigs` | 预配置[SSH 连接](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team)，在环境选择器中显示。用户无法删除托管连接，也无法编辑除其自己的 **Worktree folder** 之外的任何内容。 |

@@ -783,7 +783,7 @@ WebSearch 权限规则不需要指定符。`allow` 或 `deny` 中的单独 `WebS
 
 Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。Write 会拒绝覆盖某些[非 UTF-8 文件](#non-utf-8-files)，例如 Shift-JIS 文本。
 
-Claude 是否必须在当前对话中读取现有文件后才能覆盖它取决于模型和文件：
+对于某些模型和文件，Claude 必须先在当前对话中读取现有文件，然后才能覆盖它：
 
 * Claude Opus 4.6、Claude Haiku 4.5 和更早的模型始终需要读取，因此对未读的现有文件进行 Write 操作会失败并显示错误。
 * 较新的模型可以在与[先读取后编辑](#edit-tool-behavior)相同的条件下覆盖他们在此会话中从未读过的文件：读取它不需要权限提示，且 Read tool 可用。
@@ -791,7 +791,7 @@ Claude 是否必须在当前对话中读取现有文件后才能覆盖它取决�
 
 此约束不适用于新文件。
 
-使用 Bash 查看文件也满足此要求，遵循[编辑 tool 行为](#edit-tool-behavior)中描述的相同规则。
+使用 Bash 查看文件也满足此要求，遵循[Edit tool 行为](#edit-tool-behavior)中描述的相同规则。
 
 对于对现有文件的部分更改，Claude 使用 Edit 而不是 Write。
 

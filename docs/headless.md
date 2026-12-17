@@ -190,6 +190,8 @@ cat build-error.txt | claude -p 'concisely explain the root cause of this build 
 claude -p "Summarize this project" --output-format json
 ```
 
+为避免将错误当作 Claude 的回答，请在使用 `result` 字段之前检查 `is_error` 字段。如果登录失败或速率限制等 [API 错误](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result) 导致运行结束，`is_error` 为 `true`。`subtype` 字段仍为 `"success"`。
+
 要获得符合特定 schema 的输出，请使用 `--output-format json` 与 `--json-schema` 和 [JSON Schema](https://json-schema.org/) 定义。响应包括关于请求的元数据（会话 ID、使用情况等），结构化输出在 `structured_output` 字段中。
 
 此示例从 auth.py 中提取函数名称并将其作为字符串数组返回：

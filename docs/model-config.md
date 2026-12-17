@@ -322,7 +322,7 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 
 * **[备用模型链](#fallback-model-chains)**：允许列表外的条目被删除
 * **计划模式升级**：在 Anthropic API 和 Claude Platform on AWS 上，升级（如 [`opusplan`](#opusplan-model-setting)）到排除的模型使用升级系列允许的最新版本。在具有提供商特定模型 ID 的提供商上，以及当不允许任何版本时，升级被跳过，规划继续在会话的模型上进行
-* **[自动模型回退](#automatic-model-fallback)**：目标被排除的回退不运行，因此标记的请求以拒绝结束
+* **[自动模型回退](#automatic-model-fallback)**：您的会话仅切换到允许的模型或您的[默认模型](#default-model-behavior)
 * **[自动模式分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)**：当允许列表排除[默认分类器模型](https://code.claude.com/docs/zh-CN/permission-modes.md#default-classifier-model)时，原本会使用该模型的分类器请求改为在会话模型上运行，或在 [Fable](#work-with-fable) 会话中在 Opus 模型上运行。在 Anthropic API 以外的提供商上，该 Opus 回退在您于 `ANTHROPIC_DEFAULT_OPUS_MODEL` 中设置的模型上运行，否则在 Opus 5 上运行，不咨询允许列表。需要 Claude Code v2.1.210 或更高版本
 * **[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)**：当会话之后运行的模型在允许列表外时，启用快速模式被拒绝
 * **[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#when-your-organization-enforces-a-model-allowlist)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#when-your-organization-enforces-a-model-allowlist) 和 Microsoft Foundry 上的可用性回退**：Claude Code 可能会选择[前缀匹配](https://code.claude.com/docs/zh-CN/settings-reference.md#availablemodelsmatch)允许列表之外的替换模型。要使替换模型保持在允许列表内，还需在托管设置中设置 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model)。
@@ -568,7 +568,9 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 
 ### 备用模型链
 
-当主模型过载、不可用或返回另一个不可重试的服务器错误时，Claude Code 可以切换到备用模型，而不是使请求失败。身份验证、计费、速率限制、请求大小和传输错误，以及[您组织的策略检查拒绝](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)，永远不会触发切换；这些遵循其正常的重试和错误处理。当 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#when-a-model-is-disabled-mid-session) 或 [Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#when-a-model-is-disabled-mid-session) 拒绝您的账户无法调用的模型时，它会切换，Claude Code 将其视为模型不可用而不是身份验证错误。
+当主模型过载、不可用或返回另一个不可重试的服务器错误时，Claude Code 可以切换到备用模型，而不是使请求失败。当[某个模型对您的账户不可用](#when-a-model-is-not-available-to-your-account)时，Claude Code 也可以切换。
+
+身份验证、速率限制、请求大小和传输错误，以及[您组织的策略检查拒绝](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)，不会触发切换。如果 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)以其自己的措辞返回 `400` 或 `402` 错误，Claude Code 仍可以切换模型。
 
 配置一个或多个备用模型，Claude Code 会按顺序尝试它们，在切换时显示通知。切换仅持续当前轮次，因此您的下一条消息会首先再次尝试主模型。Claude Code 在删除重复项后将链限制为三个模型，并忽略额外条目。
 
@@ -600,9 +602,15 @@ Claude Code 在启动时不确认链，`/status` 也不显示它。切换发生�
 
 Claude Code 也将链应用于[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)。当子代理的请求失败转移时，Claude Code 会按顺序尝试您配置的备用模型，子代理继续在接受请求的模型上运行。您的会话模型保持不变。
 
+#### 当某个模型对您的账户不可用时
+
+如果您看到 `Switched to <fallback> because <model> is not available`，说明 Claude Code 已在另一个模型上重试了您的请求。当 Anthropic API、[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#when-a-model-is-disabled-mid-session)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#when-a-model-is-disabled-mid-session) 或 Microsoft Foundry 拒绝该模型时，Claude Code 可以在没有[备用模型链](#fallback-model-chains)的情况下切换。要选择您的账户可以使用的模型，请运行 [`/model`](#setting-your-model)。
+
+若要让请求直接失败，请设置 [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/zh-CN/env-vars)，并移除您配置的任何链。
+
 ### 自动模型回退
 
-本部分涵盖来自 Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 的基于内容的回退。关于模型过载或不可用时的基于可用性的回退，请参阅[备用模型链](#fallback-model-chains)。
+关于模型过载或不可用时的回退，请参阅[备用模型链](#fallback-model-chains)。
 
 Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常标记网络安全和生物学内容。对于这两个类别，备用模型取决于哪个模型拒绝：
 
@@ -612,13 +620,11 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 在 Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry 上，Claude Code 通过您的部署的模型 ID 解析这些目标。请参阅[在 Bedrock、Agent Platform 和 Foundry 上启用回退](#enable-fallback-on-bedrock-agent-platform-and-foundry)。
 
-当 Claude Code 将被标记的请求切换到其类别对应的备用模型时，它会在该模型上重新运行请求。在您的主对话中，它会在会话记录中显示通知。如果希望先被询问，请参阅[切换前询问](#ask-before-switching)。
+当 Claude Code 将被标记的请求切换到其类别对应的备用模型时，它会在该模型上重新运行请求。在您的主对话中，它会在会话记录中显示通知。如果希望先被询问，请参阅[切换前询问](#ask-before-switching)。如果允许列表限制了您的模型，请参阅[限制模型选择](#restrict-model-selection)，了解您的会话可以切换到哪些模型。
 
 回退后，会话继续在备用模型上。要返回到您的原始模型，运行 [`/model`](#setting-your-model)。
 
 基于类别的回退需要 Claude Code v2.1.219 或更高版本。在 v2.1.219 之前，每个标记的 Fable 5 请求都在您提供商的默认 Opus 模型上重新运行，Opus 5 不是回退源。
-
-备用模型针对 [`availableModels`](#restrict-model-selection) 进行检查。当它被阻止时，不会发生回退。拒绝显示为正常错误，会话的模型保持不变。
 
 #### 回退后的 effort 级别
 
@@ -652,7 +658,6 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 * 在移动应用上的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，不支持编辑和重试。切换模型，或从桌面浏览器或桌面应用继续会话。
 * 在[非交互模式](https://code.claude.com/docs/zh-CN/cli-reference.md#cli-flags)和无法显示提示的 SDK 集成中，标记的请求以拒绝结束轮次。
 * 在 Claude 通过 [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior)启动的子代理中，Claude Code 不会暂停询问，子代理会失败而不是切换模型。请参阅[子代理不经询问即切换或失败](#subagents-switch-or-fail-without-asking)。
-* 当回退目标被 [`availableModels`](#restrict-model-selection) 阻止时，Claude Code 不显示提示。标记的请求以拒绝结束，与目标被阻止时的自动回退相同。
 
 #### 子代理不经询问即切换或失败
 
@@ -665,13 +670,15 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 #### 在 Bedrock、Agent Platform 和 Foundry 上启用回退
 
-在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，模型 ID 是提供商特定的，因此自动回退仅在 Claude Code 可以识别每个涉及的模型时运行：
+在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，自动回退有以下要求：
 
-* Claude Code 必须将当前模型识别为回退源。当模型 ID 包含 `claude-fable-5`、匹配 `ANTHROPIC_DEFAULT_FABLE_MODEL` 的值或使用 [`modelOverrides`](#override-model-ids-per-version) 映射时，Fable 模型被识别。Opus 5.5、Sonnet 5.5 和 Opus 5 通过其提供商模型 ID 或 [`modelOverrides`](#override-model-ids-per-version) 映射被识别。
-* 一个 Opus 目标必须在您的部署中解析，无论哪个模型拒绝：设置 `ANTHROPIC_DEFAULT_OPUS_MODEL`，或在提供商的模型列表中保留一个 Opus 4.8 条目。没有一个，回退对每个源模型都保持关闭，包括 Sonnet 5.5，标记的请求以拒绝结束。
+* 当前模型必须是回退源。当模型 ID 包含 `claude-fable-5`、匹配 `ANTHROPIC_DEFAULT_FABLE_MODEL` 的值或使用 [`modelOverrides`](#override-model-ids-per-version) 映射时，Fable 模型符合条件。Opus 5.5、Sonnet 5.5 和 Opus 5 通过其提供商模型 ID 或 [`modelOverrides`](#override-model-ids-per-version) 映射符合条件。
+
+  在 Claude Code v2.1.312 或更高版本中，Claude Code 无法识别的部署名称（例如 `team-prod`）也符合回退源的条件。Claude Code 对该部署使用与 Fable 模型相同的备用模型。
+* 无论哪个模型拒绝，一个 Opus 目标都必须在您的部署中解析。
 * 标记的类别的备用模型必须在您的部署中解析。如果您设置了 `ANTHROPIC_DEFAULT_OPUS_MODEL`，则在每个[具有备用模型的类别](#automatic-model-fallback)中，该模型都是 Fable 模型、Opus 5.5 和 Opus 5 的备用模型。
 
-如果任一模型无法识别，Claude Code 不会切换。标记的请求以拒绝消息结束，您可以使用 [`/model`](#setting-your-model) 切换模型并重试。要使两个模型都可识别，为您的源模型设置固定值：
+要满足这些要求，请为您的源模型设置以下变量：
 
 * **Fable 模型**：将 `ANTHROPIC_DEFAULT_FABLE_MODEL` 设置为您的 Fable 模型 ID，并将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 设置为 Opus 模型 ID。
 * **Opus 5.5 或 Opus 5**：使用完整模型 ID [启动会话](#setting-your-model)，并将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 设置为另一个 Opus 模型 ID。如果 Claude Code 将该 ID 识别为非 Opus 模型或拒绝的那个模型，请求会以拒绝结束。
@@ -679,11 +686,11 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 备用模型的上下文窗口还必须至少与会话的上下文窗口一样大，否则 Claude Code 不会切换，标记的请求会以相同的拒绝结束。在这些提供商上，源模型默认运行 [1M 上下文窗口](#extended-context)。请固定一个同样如此的模型，例如在 `ANTHROPIC_DEFAULT_OPUS_MODEL` 中固定 Opus 4.8，或在 `ANTHROPIC_DEFAULT_SONNET_MODEL` 中固定 Sonnet 5，并使用 Claude Code [能够匹配到该模型](#pin-models-for-third-party-deployments)的 ID。
 
+如果标记的请求以拒绝结束，请使用 [`/model`](#setting-your-model) 切换模型并重试。
+
 #### 安全研究和生物学工作负载
 
 进攻性安全或生物学中的工作负载，包括渗透测试、Capture the Flag (CTF) 练习和生物学相邻代码库，经常触发回退，通常在第一个请求上。这是这些域的预期路由，不是账户标记。如果您的组织需要 Fable 级别的能力来完成这项工作，请向您的 Anthropic 账户团队询问受信任的访问计划。
-
-对于 Fable 模型或 Opus 5.5 上的实质性生物学工作，第一个切换模型的标记请求会将会话移动到 Opus 5。后来的生物学标记请求在那里以拒绝结束，因为 Opus 5 没有生物学回退。在 Opus 5 和 Sonnet 5.5 上，这些拒绝从第一个标记的请求开始。
 
 ### 调整 effort 级别
 

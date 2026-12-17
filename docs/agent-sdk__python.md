@@ -3255,9 +3255,17 @@ Grep 在每种输出模式下都返回这种 dict 形状。存在哪些可选键
 
 ```python theme={null}
 {
-    "task": {"id": str, "subject": str},  # 已创建的任务及其分配的 ID
+    "task": {  # 已创建的任务及其分配的 ID
+        "id": str,
+        "subject": str,
+        "description": str | None,  # 可选；Claude Code 保存的描述
+    },
 }
 ```
+
+如需显示新任务的描述，请读取 `task.description` 键；当该键不存在时，回退到流式传输的 [`tool_use` 输入](https://code.claude.com/docs/zh-CN/agent-sdk/todo-tracking#monitor-todo-changes)。
+
+`task.description` 键需要 Python Agent SDK 0.2.177 或更高版本。如果您设置了 `cli_path` 选项，请使用 Claude Code v2.1.317 或更高版本。
 
 ### TaskUpdate
 

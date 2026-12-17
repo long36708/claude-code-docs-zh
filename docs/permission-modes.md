@@ -996,9 +996,9 @@ claude
 | :- | :- |
 | `default`、`acceptEdits` | 要求您批准它 |
 | `plan` | 要求您批准它。当[分类器在规划期间审查命令](#analyze-before-you-edit-with-plan-mode)且没有可用的绕过权限时，按 `auto` 模式处理 |
-| `auto` | 在终端中要求您批准它，有[时间限制](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)。在其他地方，拒绝它 |
+| `auto` | 在终端中要求您批准它，有[时间限制](#time-limits-and-denials-in-auto-and-bypasspermissions-modes)。当该权限提示不可用时拒绝它，例如在终端之外，或者对于[进程内队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)或在后台启动的子代理 |
 | `dontAsk` | 拒绝它 |
-| `bypassPermissions` | 在终端中，要求您在时间限制用完之前批准它。在其他地方，请参阅[各处的处理方式](#time-limits-and-denials-in-auto-and-bypasspermissions-modes) |
+| `bypassPermissions` | 在终端中，要求您批准它。请参阅[时间限制以及其他地方的处理方式](#time-limits-and-denials-in-auto-and-bypasspermissions-modes) |
 
 如果显式[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)与命令匹配，Claude Code 即使在 `auto` 模式下也会询问您，且没有时间限制。在询问的模式中，[`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) 可以回答提示。在 `auto` 模式下且没有匹配的询问规则时，Claude Code 可能会忽略该 hook 返回的 `"allow"`，此时由您自己回答提示。
 
@@ -1006,11 +1006,12 @@ claude
 
 ### auto 和 bypassPermissions 模式中的时间限制和拒绝
 
-在 `auto` 和 `bypassPermissions` 模式下，关键路径移除的终端提示显示两分钟倒计时：
+在 `auto` 和 `bypassPermissions` 模式下，针对[关键路径](#which-paths-are-critical)移除的终端权限提示可能会显示两分钟倒计时：
 
 * 如果倒计时在您回答之前用完，Claude Code 拒绝命令并告诉 Claude 改为做什么，以便无人值守的会话继续工作。
 * 在提示打开时按任何键停止倒计时并保持提示等待您的回答。
 * 在一个会话中有三次这样的提示倒计时结束仍无人回答后，Claude Code 停止显示它们，并立即拒绝原本会提示的移除。发送新消息会重新开始计数。
+* 在 `bypassPermissions` 模式下，来自[进程内队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)或[在后台启动的子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#which-subagents-run-in-the-background)的权限提示没有倒计时。关于这些情况下的 `auto` 模式拒绝，请参阅[每个权限模式中的关键路径移除](#critical-path-removals-in-each-permission-mode)。
 
 时间限制适用于 Claude Code v2.1.281 及更高版本，终端之外的 `auto` 模式拒绝同样如此。
 

@@ -338,7 +338,7 @@ Hook 条目在设置级别之间合并而不是相互替换：用户、项目和
 | `ElicitationResult` | MCP 服务器名称 | 与 `Elicitation` 相同的值 |
 | `UserPromptSubmit`、`PostToolBatch`、`Stop`、`TeammateIdle`、`TaskCreated`、`TaskCompleted`、`WorktreeCreate`、`WorktreeRemove`、`MessageDisplay` | 无匹配器支持 | 总是在每次出现时触发 |
 
-在 `cloud_credential_error` 上匹配 `StopFailure` 需要 Claude Code v2.1.267 或更高版本，这是第一个在该值下报告凭证加载失败而不是 `server_error` 或 `unknown` 的版本。
+要在云凭据加载失败时运行 `StopFailure` hook，请匹配错误类型 `cloud_credential_error`。该错误类型需要 Claude Code v2.1.267 或更高版本；对于 Azure 凭据，则需要 v2.1.317 或更高版本。
 
 对于大多数事件，Claude Code 根据它在 stdin 上发送给 hook 的 [JSON 输入](#hook-input-and-output) 中的字段评估匹配器。对于工具事件，该字段是 `tool_name`。对于 `PreModelSwitch` 和 `PostModelSwitch`，Claude Code 根据它从 `to_model` 字段派生的规范名称评估匹配器，如 [PreModelSwitch](#premodelswitch) 下所述。每个 [hook 事件](#hook-events) 部分列出了该事件的匹配器值和输入 schema。
 
@@ -796,10 +796,6 @@ Hook 事件接收这些字段作为 JSON，除了每个 [hook 事件](#hook-even
 
 [`SessionStart`](#sessionstart-input) hook 还可以接收 `model` 字段。[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch) hook 改为接收 `from_model` 和 `to_model`，因此使用 PostModelSwitch hook 来跟踪模型在会话期间的变化。
 
-没有 `$CLAUDE_MODEL` 环境变量。如果您在 shell 中设置了 `$ANTHROPIC_MODEL`，hook 可以读取它，但该值在您使用 `/model` 在会话期间切换模型时不会改变。
-
-hook 进程继承父环境，但 Claude Code [从它生成的每个子进程中删除](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration)的 `OTEL_*` 导出器变量除外，另外当 [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1` 时，它剥离的变量也除外。在[获得 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)的会话中，Claude Code 还会从 hook 的环境中[删除 Anthropic 凭据](https://code.claude.com/docs/zh-CN/hipaa-setup.md#anthropic-credentials-in-commands-hooks-and-mcp-servers)。
-
 例如，Bash 命令的 `PreToolUse` hook 在 stdin 上接收以下内容：
 
 ```json theme={null}
@@ -823,6 +819,16 @@ hook 进程继承父环境，但 Claude Code [从它生成的每个子进程中�
 ```
 
 `tool_name`、`tool_input` 和 `tool_use_id` 字段是事件特定的。每个 [hook 事件](#hook-events)部分记录该事件的额外字段。
+
+#### hook 继承的环境变量
+
+hook 进程继承父环境。Claude Code 会从中删除一些变量，包括以下变量：
+
+* [`OTEL_*` 导出器变量](https://code.claude.com/docs/zh-CN/monitoring-usage#administrator-configuration)
+* [`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/zh-CN/env-vars#what-the-subprocess-environment-scrub-removes)，某些 Anthropic 官方插件的 hook 可以以 `ANTHROPIC_AUTH_TOKEN` 的形式获取它
+* 对于大多数 hook，当您将 `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` 设置为 `1` 时，[环境清理所删除的变量](https://code.claude.com/docs/zh-CN/env-vars.md#what-the-subprocess-environment-scrub-removes)
+
+在[获得 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)的会话中，Claude Code 还会从 hook 的环境中[删除 Anthropic 凭据](https://code.claude.com/docs/zh-CN/hipaa-setup.md#anthropic-credentials-in-commands-hooks-and-mcp-servers)。
 
 ### 退出码输出
 
