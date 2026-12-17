@@ -50,7 +50,7 @@ Claude Code 在任何模式下都不会自动批准以下内容，包括 `bypass
 * 对 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) 的订阅
 * 在 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置打开时在工作目录外读取：可识别的文件读取 Bash 命令（例如 `cat`）即使在 `bypassPermissions` 模式下也会提示。[未沙箱化重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch) 也可能会提示。需要 Claude Code v2.1.257 或更高版本。
 
-  shell 解析器无法追踪的命令，例如更改目录多次或运行子 shell 的命令，即使在未命名任何外部路径时也会以相同方式提示。当命令在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 中运行且沙箱强制执行该阻止时，此提示不适用。
+  shell 解析器无法追踪的命令，例如多次更改目录或运行子 shell 的命令，会以相同方式触发权限提示。这包括仅命名工作目录内路径的命令。当命令在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 中运行且沙箱强制执行该阻止时，此权限提示不适用。
 
   在自动模式下，[分类器](#how-the-classifier-evaluates-actions) 可以审查文件读取命令和无法追踪的命令，而不是提示您。它审查哪些命令取决于您的连接方式以及 [服务器端审查](#server-side-classifier-review)：
 
@@ -252,8 +252,6 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 >
 > * **Auto**：如果它显示为灰色或缺失，请对照 [Auto mode 可用性](https://code.claude.com/docs/zh-CN/desktop.md#auto-mode-availability)检查模型、您的 Desktop 版本以及您组织的设置。
 > * **Bypass permissions**：在 Pro、Max 和 Ultra 计划上需要 Desktop 设置中的**Allow bypass permissions mode**切换；在 Team 和 Enterprise 计划上，组织策略控制它
->
-> 如果输入框的 **+** 菜单中有 **Permission mode** 选项，请通过该选项切换模式。
 >
 > Cowork 有自己的权限模式。请参阅 [Cowork 文档](https://claude.com/docs/cowork/overview)。
 >

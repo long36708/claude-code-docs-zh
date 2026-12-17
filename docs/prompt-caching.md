@@ -252,7 +252,7 @@ API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值�
 
 ## 恢复会话
 
-当你[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，Claude Code 会重新发送整个对话，请求会从缓存中读取其前缀中未更改且仍在[缓存生命周期](#cache-lifetime)内的任何部分。本页顶部的层表说明了哪些因素会改变每一层。
+当您[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，下一个请求会从缓存中读取其前缀中未更改且仍在[缓存生命周期](#cache-lifetime)内的任何部分。本页顶部的层表说明了哪些因素会改变每一层。
 
 系统提示词会在[Claude Code 升级](#upgrading-claude-code)后或在恢复时使用不同的[`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags)文本时发生变化。默认情况下，恢复的对话会保持其启动时的系统提示词，因此其历史记录仍然位于相同的提示词后面，更改会在对话被压缩或在新对话中生效。[恢复的对话中的系统提示词标志](https://code.claude.com/docs/zh-CN/cli-reference.md#system-prompt-flags-in-resumed-conversations)涵盖了 Claude Code 改为在每个请求上重新构建系统提示词的情况。
 

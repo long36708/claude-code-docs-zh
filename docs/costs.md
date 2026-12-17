@@ -136,7 +136,11 @@ Claude Code 将最新报告写入 `~/.claude/usage-data/report.html`，并在同
 
 ### 向您的订阅添加使用额度
 
-[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)让您可以在计划的使用限制之外继续工作。要管理它们，请在通过 `/login` 使用您的 claude.ai 订阅登录后运行 `/usage-credits`；该命令不适用于 API 密钥身份验证。在自助服务 Enterprise 组织、Enterprise 试用版和通过 AWS Marketplace 计费的 Enterprise 组织中，该命令需要 Claude Code v2.1.248 或更高版本；早期版本会以 [`Unknown command: /usage-credits`](https://code.claude.com/docs/zh-CN/errors#unknown-command) 拒绝它。它打开的内容取决于您的角色：
+[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)让您可以在套餐的用量限制之外继续工作。要管理它们，请在通过 `/login` 使用您的 claude.ai 订阅登录后运行 `/usage-credits`。该命令不适用于 API 密钥身份验证，并且如果您的组织无法开启使用额度，该命令可能不会出现。
+
+在自助服务 Enterprise 组织、Enterprise 试用版和通过 AWS Marketplace 计费的 Enterprise 组织中，该命令需要 Claude Code v2.1.248 或更高版本；早期版本会以 [`Unknown command: /usage-credits`](https://code.claude.com/docs/zh-CN/errors#unknown-command) 拒绝它。
+
+下表显示了该命令对每种角色的作用：
 
 | 您的角色 | `/usage-credits` 的作用 |
 | :- | :- |

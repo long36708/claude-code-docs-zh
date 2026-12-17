@@ -191,7 +191,10 @@ Claude Code 将使用 [`claude -p`](https://code.claude.com/docs/zh-CN/headless)
 
 您未命名的会话仍会获得 Claude Code 分配的两个标签。只有生成的标题可用作恢复句柄：
 
-* 默认显示名称：您从未命名的交互式会话在启动时仍会获得默认显示名称。默认名称将工作目录的名称与两个字符的后缀组合在一起，例如 `my-app-3f`，并在运行会话的列表中标识会话，例如 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)和 `claude agents --json` 输出。
+* 默认显示名称：工作目录的名称加上两个字符的后缀，例如 `my-app-3f`，在交互式会话启动时分配给该会话。您会在运行中会话的列表（例如 [`claude agents --json`](https://code.claude.com/docs/zh-CN/agent-view#list-sessions-as-json) 输出）中看到该名称，直到您设置的名称或生成的标题将其替换。在 v2.1.341 之前，默认显示名称会一直保留，直到您为会话命名或接受计划。
+
+  在 v2.1.349 或更高版本中，开启 Remote Control 时，无标题的会话会以 claude.ai 和 Claude 应用所显示的名称列出，例如 `mac-quiet-otter`。
+
 * 生成的标题：如果您不命名会话，Claude Code 会为其生成会话标题。该标题是您第一个提示的简短摘要，由对小型/快速模型（通常是 Haiku 级别的模型）的后台请求编写。您直接从 shell 或脚本启动的 `claude -p` 运行不会获得一个。
 
   如果您将 [`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`，终端和 Agent SDK 会话将不会获得此标题。

@@ -804,7 +804,7 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
 | `state` | 后台会话 | `working`、`blocked`、`done`、`failed` 或 `stopped` 之一。参见 [从脚本读取会话状态](#read-session-state-from-a-script) 了解每个值的含义 |
 | `pid`、`status` | 进程活跃时 | 进程 ID 和 `busy`、`waiting` 或 `idle` 之一 |
 | `waitingFor` | 当 `status` 为 `waiting` 时 | 会话被阻止的原因：`permission prompt` 表示需要批准，`input needed` 表示来自 Claude 的问题或 MCP 服务器的输入请求，`sandbox request`、`worker request` 或 `dialog open` |
-| `sessionId`、`name` | 当设置时 | `sessionId` 是完整的会话 UUID，可与 [`claude --resume`](https://code.claude.com/docs/zh-CN/sessions) 一起使用。交互式会话的 `name` 是其 [默认显示名称](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)，直到您命名会话或在其中接受计划 |
+| `sessionId`、`name` | 当设置时 | `sessionId` 是完整的会话 UUID，可与 [`claude --resume`](https://code.claude.com/docs/zh-CN/sessions) 一起使用。对于您尚未命名的交互式会话，`name` 是 [Claude Code 为其分配的名称](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions) |
 
 ### 从脚本读取会话状态
 
@@ -1010,9 +1010,7 @@ claude daemon stop --any --keep-workers
 
 ### 附加后会话响应缓慢
 
-当已完成或等待您下一条消息的会话保持未附加约一小时时，主管停止其进程以释放资源。附加从中断的地方启动新进程，并在进程重新启动时立即切换到会话。正在工作、暂停在权限提示或其他对话框上的会话，或[固定](#organize-the-list)的会话不会以这种方式停止，所以使用 `Ctrl+T` 固定会话以保持其响应性。
-
-进程启动时，Claude Code 显示会话记录的尾部，格式化为实时会话呈现的方式，带有 markdown、突出显示的代码块和作为暗淡行的工具调用，下方是带有 `Session is starting` 注释的暗淡提示区域。实时会话在准备好后立即替换它。
+如果您在附加后看到 `Session is starting` 注释，请等待[主管](#the-supervisor-process)重新启动该会话的进程。要保持会话的响应性，请在 Agent 视图中使用 `Ctrl+T` [固定它](#organize-the-list)。
 
 ### `.claude/worktrees/` 正在填满
 

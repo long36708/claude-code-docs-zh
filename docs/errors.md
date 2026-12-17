@@ -225,7 +225,6 @@ agent:
 | `N sessions ended while this machine was offline — the environment was cleaned up on the server and can't be resumed.` | [网络](#sessions-ended-while-this-machine-was-offline) |
 | `Couldn't share the transcript.` | [网络](#couldnt-share-the-transcript) |
 | `Couldn't send feedback` | [网络](#couldnt-send-feedback) |
-| `Feedback payload too large. Try again without the transcript, or shorten the details.` | [网络](#feedback-payload-too-large) |
 | `MCP server "<name>" connection timed out. Your computer went to sleep or its clock changed while connecting.` | [网络](#mcp-server-connection-timed-out-during-a-sleep-or-clock-change) |
 | `Prompt is too long` / `Input is too long for requested model` | [请求错误](#prompt-is-too-long) |
 | `Prompt is too long · automatic compaction failed:` | [请求错误](#prompt-is-too-long) |
@@ -2636,7 +2635,7 @@ Couldn't share the transcript.
 
 ### Couldn't send feedback
 
-以 `Couldn't send feedback` 开头的消息表示反馈服务未确认收到您从 [`/feedback`、`/bug` 或 `/share` 对话框](https://code.claude.com/docs/zh-CN/commands#all-commands)提交的报告，或者已排队的[反馈草稿](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)。请将其视为未收到。如果冒号之后是一句关于您组织的说明，则表示您的组织拒绝接收反馈。
+以 `Couldn't send feedback` 开头的消息表示反馈服务未确认您从 [`/feedback`、`/bug` 或 `/share` 对话框](https://code.claude.com/docs/zh-CN/commands#all-commands)提交的报告。请将其视为未被接收。如果冒号后面跟着一句关于您组织的说明，则表示您的组织拒绝接收反馈。
 
 第二个示例是组织的拒绝：
 
@@ -2649,26 +2648,14 @@ Couldn't send feedback: Feedback has not been enabled for your organization. To 
 **解决方法：**
 
 * **未登录**：消息后续为 `: not signed in. Run /login, then retry.`。请运行 `/login`，然后再次发送
-* **您的组织拒绝**：例如 `: Feedback has not been enabled for your organization.` 或 `: Feedback collection is not available for organizations with custom data retention policies.`。之后在七天内，`/feedback` 可能会提示它已[被您组织的策略禁用](#feedback-is-disabled-by-your-organizations-policy)。已排队的草稿会保留在队列中，并仍会[按计划过期](https://code.claude.com/docs/zh-CN/tools-reference.md#discard-or-keep-a-draft)
+* **您的组织拒绝**：例如 `: Feedback has not been enabled for your organization.` 或 `: Feedback collection is not available for organizations with custom data retention policies.`。此后七天内，`/feedback` 可能会提示它[已被您组织的策略禁用](#feedback-is-disabled-by-your-organizations-policy)
 * **凭据被拒绝**：消息后续为 `: the sign-in this session uses is not allowed to send feedback` 或 `: the server did not accept the credentials this session uses`。请在 Claude Code 提示符处运行 `/status`，查看此会话发送的是哪个登录、令牌或 API 密钥
-* **紧跟在 `Couldn't send feedback` 之后的 `(request timed out)` 或 `(couldn't reach the service)`**：请再次发送报告或已排队的草稿。对话框会保留您的文本，已排队草稿的消息会显示 `The draft is still queued.`。如果其他请求也在失败，请检查您的网络连接，并参阅 [Unable to connect to API](#unable-to-connect-to-api)。如果持续失败，请在 [github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) 提交报告
+* **紧跟在 `Couldn't send feedback` 之后的 `(request timed out)` 或 `(couldn't reach the service)`**：请再次发送报告。对话框会保留您输入的文本。如果其他请求也失败，请检查网络连接，并参阅 [Unable to connect to API](#unable-to-connect-to-api)。如果持续失败，请在 [github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) 提交报告
 * **紧跟在 `Couldn't send feedback` 之后的 `(server returned <status>)`，或没有任何原因**：该状态码是服务的响应代码。如果服务发送了自己的消息，该消息会跟在状态码之后，例如 `(server returned 403: Access Forbidden)`。如果持续失败，请在 [github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) 提交报告
 
 github.com/anthropics/claude-code 上的 issue 是公开的，因此在提交时请勿包含代码、会话记录以及其他任何机密内容。
 
 在 v2.1.281 之前，如果在对话框打开期间收到了 Remote Control **Stop** 或紧急的跨会话消息，之后的每次发送都会以此消息失败。在这些版本上，请关闭对话框，重新打开，然后再次发送。
-
-### Feedback payload too large
-
-在[反馈草稿](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)的[审阅界面](https://code.claude.com/docs/zh-CN/tools-reference.md#review-and-edit-a-draft)中出现此消息，表示 Claude Code 未收到服务已接受该草稿的确认。请将其视为未收到。该草稿会保留在您的 `/feedback` 队列中，因此您可以再次发送。
-
-```text wrap theme={null}
-Feedback payload too large. Try again without the transcript, or shorten the details.
-```
-
-**解决方法：**
-
-* 在审阅界面中，将 **Send transcript** 设置为 `no`，然后再次发送该草稿。缩短详细信息最多只能减少 10 KB 文本，这已是草稿详细信息所能容纳的全部内容。
 
 ### 在睡眠或时钟更改期间 MCP 服务器连接超时
 
@@ -4737,16 +4724,16 @@ Claude Code refuses the marketplace name "anthropic-plugins-v2"
 
 对于模仿性名称，市场本身的错误会改为 `Claude Code refuses this marketplace's name: it looks like one of Anthropic's own`。`claude plugin marketplace add` 会以 `Marketplace name impersonates an official Anthropic/Claude marketplace` 拒绝任何冒充性名称。
 
-在 v2.1.282 之前，`claude plugin list` 和 `/plugin` 同样会将模仿性名称下的插件报告为加载失败，但不会指出市场名称是原因。
+在 v2.1.282 之前，`claude plugin list` 和 `/plugin` 会将模仿性名称市场中的插件报告为加载失败，但不会指明市场名称是原因。
 
 **解决方法：**
 
 * 如果要保留某个设置文件中以 `"source": "settings"` 内联声明的市场，请在删除旧名称之前先为其重命名，因为删除市场时也会从您的设置文件中删除其条目。Claude Code v2.1.292 或更高版本会在消息中列出以下步骤：
   1. 在每个于 `extraKnownMarketplaces` 下列出该市场的设置文件中，为该条目的键及其 `source.name` 设置同一个新的纯 ASCII 名称，且该名称看起来不像官方名称。如果管理员通过您组织的托管设置添加了该市场，则由管理员执行此步骤
-  2. 运行 `claude plugin marketplace remove <old-name>`，或在 `/plugin` 的 **Marketplaces** 选项卡中删除旧名称。这也会卸载其插件，并删除它们的数据、选项和密钥
+  2. 运行 `claude plugin marketplace remove <old-name>`，或在 `/plugin` 的 **Marketplaces** 选项卡中删除旧名称。这还会卸载其插件，并[在可能的情况下](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-remove)删除这些插件的数据、选项和密钥
   3. 重新启动 Claude Code；如果该文件是项目的设置文件，请在项目文件夹中启动。然后从重命名后的市场安装插件
 * 如果要保留任何其他市场，请等待其维护者为其重命名，然后运行 `claude plugin marketplace update <name>`
-* 如果要删除该市场，请运行 `claude plugin marketplace remove <name>`。这也会卸载从该市场安装的插件，并删除它们的数据、选项和密钥
+* 如果要删除该市场，请运行 `claude plugin marketplace remove <name>`。这还会卸载其插件，并[在可能的情况下](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-remove)删除这些插件的数据、选项和密钥
 * 如果您是该市场的发布者，请在 `marketplace.json` 中为其重命名；之后用户只需更新该市场，而无需删除它
 
 ### Marketplace is already added from a different source

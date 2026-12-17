@@ -73,7 +73,7 @@ claude self-hosted-runner --help
 claude self-hosted-runner setup
 ```
 
-设置本身不会启动测试会话：它会提示您在 claude.ai/code 启动一个。设置的最后一步会停止它所启动的运行器。如果您在该步骤之前退出设置，运行器将继续运行。要在最后一步之后继续，请在 shell 中使用 `./runner-setup/CHEAT-SHEET.md` 中的命令再次启动运行器，然后[将会话路由到环境](#route-a-session)。
+设置的最后一步可能会停止它所启动的运行器。如果您在该步骤之前退出设置，运行器将继续运行。如果设置结束时运行器已停止，请接受设置提出的再次启动运行器的选项。此选项需要 Claude Code v2.1.341 或更高版本。在更早的版本上，请按照 `./runner-setup/CHEAT-SHEET.md` 启动运行器。运行器运行后，请[将会话路由到环境](#route-a-session)。
 
 ### 手动设置
 
@@ -136,7 +136,7 @@ claude self-hosted-runner --environment-secret-file '/etc/claude/environment-sec
 
 ### 替换环境密钥
 
-在怀疑密钥泄露、丢失密钥后，或为了轮换密钥时，请替换环境密钥：
+如果您怀疑环境密钥已泄露、在您丢失该密钥后，或者需要轮换该密钥，请替换它：
 
 * **密钥可能已泄露**：请按照[部署页面中针对疑似泄露的步骤](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#after-a-suspected-compromise)操作。
 * **您丢失了密钥或计划轮换它**：请让[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)转到[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)，打开环境的 **Configuration** 选项卡，然后选择 **Issue new key**。将新密钥推出到您的运行器，然后让所有者在同一选项卡上撤销旧密钥。

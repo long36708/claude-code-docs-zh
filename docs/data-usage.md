@@ -21,7 +21,7 @@ agent:
 **消费者用户（Free、Pro、Max 和 Ultra 计划）**：
 我们让您自行选择是否允许将您的数据用于改进未来的 Claude 模型。当此设置开启时，我们将使用来自 Free、Pro、Max 和 Ultra 账户的数据训练新模型（包括您通过这些账户使用 Claude Code 时）。
 
-**商业用户**：（Team 和 Enterprise 计划、API、第三方平台以及 Claude Gov）维持现有政策：Anthropic 不会使用在商业条款下发送给 Claude Code 的代码或提示词来训练生成式模型，除非客户已选择向我们提供其数据以用于模型改进（例如 [Developer Partner Program](https://support.claude.com/en/articles/11174108-about-the-development-partner-program)）。
+**商业用户**：（Team 和 Enterprise 计划、API、第三方平台以及 Claude Gov）维持现有政策：Anthropic 不会使用在商业条款下发送给 Claude Code 的代码或提示词来训练生成式模型，除非客户已选择向我们提供其数据以用于模型改进（例如 [Development Partner Program](https://support.claude.com/en/articles/11174108-about-the-development-partner-program)）。
 
 ### Development Partner Program
 
@@ -30,8 +30,6 @@ agent:
 ### 使用 `/feedback` 命令提交反馈
 
 如果您选择使用 `/feedback` 命令向我们发送有关 Claude Code 的反馈，我们可能会使用您的反馈来改进我们的产品和服务。通过 `/feedback` 共享的会话记录，以及通过经由同一路径报告的 `/bug` 和 `/share` 共享的会话记录，将保留 5 年。
-
-借助 [Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)，Claude 还可以起草反馈报告并将其排队保存在您的机器上，供您审阅。在您选择发送草稿之前，Claude Code 不会发送任何内容；已发送的草稿与其他 `/feedback` 报告采用相同的提交路径和保留期限。
 
 ### 会话质量调查
 
@@ -96,11 +94,11 @@ Claude Code 基于 Anthropic 的 API 构建。有关 API 安全控制的详情�
 
 ### 云执行：数据流和依赖关系
 
-[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)默认在 Anthropic 管理的虚拟机中运行，而不是在本地运行。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话在您控制的基础设施上运行；有关哪些内容保留在您的机器上以及哪些内容仍然流向 Anthropic，请参阅[哪些内容保留在您的基础设施上](https://code.claude.com/docs/zh-CN/self-hosted-environments#what-stays-on-your-infrastructure)。在 Anthropic 托管的云端会话中：
+[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)默认在 Anthropic 管理的虚拟机中运行其 shell 命令和文件编辑。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话在您控制的基础设施上运行。有关哪些内容保留在您的机器上以及哪些内容仍然流向 Anthropic，请参阅[哪些内容保留在您的基础设施上](https://code.claude.com/docs/zh-CN/self-hosted-environments#what-stays-on-your-infrastructure)。在 Anthropic 托管的云端会话中：
 
 * **代码和数据存储：**您的存储库被克隆到隔离的 VM。Anthropic 存储会话记录，以便您稍后可以返回该会话。代码和会话数据受您的账户类型的[数据保留](#data-retention)和使用政策约束
 * **凭证：**GitHub 凭证在 Anthropic 的服务器上加密存储，永远不会进入 VM。来自 VM 的 GitHub 流量通过 Anthropic 代理，该代理在服务器端附加凭证
-* **网络流量：**所有出站流量都通过安全代理进行审计日志记录和滥用防止
+* **网络流量：**来自会话 VM 的出站流量通过[安全代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#security-proxy)，用于日志记录和滥用防止
 * **会话数据：**提示、代码更改和输出遵循与本地 Claude Code 使用相同的数据政策
 
 有关云执行的安全详情，请参阅[安全](https://code.claude.com/docs/zh-CN/security.md#cloud-execution-security)。
@@ -120,7 +118,14 @@ Claude Code 发送两种操作遥测：使用指标和错误报告。您可以�
 * 您直接连接到 Claude API
 * 您的组织没有零数据保留或 HIPAA 协议
 
-当您运行 `/feedback` 命令时，您的对话历史记录（包括代码）的副本被发送到 Anthropic。`/bug` 和 `/share` 命令通过相同的路径提交。在从反馈对话框提交报告之前，您可以选择包含多少历史记录：仅当前会话（这是默认设置），或者也包括来自同一项目在过去 24 小时或 7 天内的其他会话。Claude Code 通过相同的路径提交 [Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)，包括当您在草稿的审查屏幕上选择包含它时的记录。数据通过 TLS 在传输中加密并存储在 Google Cloud Storage 中，Google Cloud Storage 默认对静止数据进行加密。可选地，在公共存储库中创建 GitHub 问题。要选择退出，请将 `DISABLE_FEEDBACK_COMMAND` 环境变量设置为 `1`。
+当您运行 `/feedback` 命令时，您的对话历史记录（包括代码）的副本被发送到 Anthropic。`/bug` 和 `/share` 命令通过相同的路径提交。
+
+在从反馈对话框提交报告之前，您可以选择包含多少历史记录：
+
+* 仅当前会话，这是默认设置
+* 当前会话，以及来自同一项目在过去 24 小时或 7 天内的其他会话
+
+数据通过 TLS 在传输中加密并存储在 Google Cloud Storage 中，Google Cloud Storage 默认对静止数据进行加密。可选地，在公共仓库中创建 GitHub 问题。要选择退出，请将 `DISABLE_FEEDBACK_COMMAND` 环境变量设置为 `1`。
 
 当您使用第三方提供商（如 Amazon Bedrock 或 Google Cloud 的 Agent Platform），或未配置 Anthropic 凭据时，`/feedback` 会将报告写入 `~/.claude/feedback-bundles/` 下的本地存档，而不是将其发送到 Anthropic。已知的 API 密钥和令牌模式在写入存档之前会被脱敏处理。在您将该文件发送给您的 Anthropic 账户代表或将其附加到支持请求之前，没有任何内容离开您的机器。
 

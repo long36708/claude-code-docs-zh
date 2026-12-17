@@ -150,7 +150,7 @@ for await (const message of warm.query("What files are here?")) {
 
 *Alpha。* 在您知道某个 Claude Code 进程将服务于哪个会话之前，先将其作为备用进程启动，以便稍后通过 [`claim()`](#spareprocess) 将其绑定到会话。需要 TypeScript Agent SDK v0.3.282 或更高版本。
 
-当您的应用程序在用户选择文件夹之前就已启动时，请使用 `prewarm()`。
+当您的应用程序在用户选择文件夹之前就已启动时，请使用 `prewarm()`。如果用户可能选择您不信任的文件夹，请参阅[您不信任的工作目录](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md#working-directories-you-dont-trust)。
 
 ```typescript theme={null}
 function prewarm(params?: {
@@ -1848,16 +1848,19 @@ type SDKUserMessage = {
 * `priority`：控制您在轮次运行期间发送的消息何时到达 Claude：
   * `'next'` 或未设置 `priority` 字段：Claude 会在同一轮次中读取该消息，时机是其正在运行的工具调用一完成之时。如果轮次先结束，该消息将开启下一轮次。
   * `'later'`：Claude Code 会暂存该消息直到轮次结束，然后将其作为新轮次发送。
-  * 带有 [`origin: { kind: "human" }`](#sdkmessageorigin) 的 `'now'`：在 Claude Code v2.1.286 或更高版本上，可以在后台继续的工作会被移到后台，Claude 在同一轮次中读取该消息。可移动的工作包括 shell 命令、子代理和 MCP 工具调用。在 v2.1.287 或更高版本上，还包括 WebFetch 和 WebSearch 调用。当 Claude 只是在撰写回复，或其正在运行的工作无法移动时，Claude Code 会改为中断该轮次，Claude 接下来读取该消息。
+  * 带有 `uuid` 字段和 [`origin: { kind: "human" }`](#sdkmessageorigin) 的 `'now'`：在 Claude Code v2.1.286 或更高版本上，可以继续进行的工作会移到后台，然后 Claude 在同一轮次中读取该消息。这些工作包括 shell 命令、子代理、MCP 工具调用，以及在 v2.1.287 或更高版本上的 WebFetch 和 WebSearch 调用。否则，Claude Code 会中断该轮次，Claude 接下来读取该消息。
   * 不带该 origin 的 `'now'`：Claude Code 中断该轮次，Claude 接下来读取该消息。
 
 以下消息在轮次运行期间发送，要求 Claude 改变方向，同时不丢失仍在运行的 shell 命令：
 
 ```typescript theme={null}
+import { randomUUID } from "node:crypto";
+
 const message: SDKUserMessage = {
   type: "user",
   message: { role: "user", content: "Skip the integration tests and summarize what you have so far" },
   parent_tool_use_id: null,
+  uuid: randomUUID(),
   priority: "now",
   origin: { kind: "human" },
 };
@@ -1894,7 +1897,7 @@ type SDKUserMessageReplay = {
 };
 ```
 
-从会话外部注入的用户轮，其 [`origin`](#sdkmessageorigin) 类型为 `peer` 或 `channel`，无论是在活跃轮期间传递还是在会话空闲时启动新轮，都作为重放到达流。在 v2.1.207 之前，在会话空闲时传递的注入轮在流上不产生消息，仅在您重新读取会话记录时出现。
+要在流上接收用户轮次的重放，请将 [`extraArgs` 选项](#options)设置为 `{ "replay-user-messages": null }`。这些重放包括您应用自身的消息，以及 [`origin`](#sdkmessageorigin) kind 为 `peer` 或 `channel` 的轮次。
 
 ### `SDKResultMessage`
 
@@ -2602,7 +2605,7 @@ type SDKMessageOrigin =
 | - | - |
 | `human` | 来自最终用户的直接输入。如果您的应用程序将用户输入的内容作为用户消息转发，请将其 `origin` 设置为 `{ kind: "human" }`。如果没有该 `origin`，Claude 仍会将该消息视为用户的消息，但要求人工输入提示词的检查（例如 [`ultracode` 工作流关键字](https://code.claude.com/docs/zh-CN/workflows#ask-for-a-workflow-in-your-prompt)）不会接受该消息。 |
 | `channel` | 在[频道](https://code.claude.com/docs/zh-CN/channels.md)上到达的消息。`server` 是源 MCP 服务器名称。 |
-| `peer` | 来自另一个 Claude Code Agent 的消息：进程内的[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)，或[跨会话对等方](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)（即您的另一个 Claude Code 会话）。在您的各会话之间中继此类消息的[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-across-sessions)会使用 [`fromMode`](#peer-origin-fields) 声明此类型。若要从您自己的应用程序中继另一个 Agent 的输出，请改为设置 `isSynthetic` 和 `client_composed`。有关各字段的语义和信任模型，请参阅[对等方来源字段](#peer-origin-fields)。 |
+| `peer` | 来自另一个 Claude Code Agent 的消息：进程内的[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)或[子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，或[跨会话对等方](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)（即您的另一个 Claude Code 会话）。在您的各会话之间中继此类消息的[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-across-sessions)会使用 [`fromMode`](#peer-origin-fields) 声明此类型。若要从您自己的应用程序中继另一个 Agent 的输出，请改为设置 `isSynthetic` 和 `client_composed`。有关各字段的语义和信任模型，请参阅[对等方来源字段](#peer-origin-fields)。 |
 | `task-notification` | 为没有新鲜用户提示词的传递注入的合成轮，例如完成的后台任务；请参阅 [`SDKTaskNotificationMessage`](#sdktasknotificationmessage) 了解该分支。您的应用程序[声明为定时运行](#declare-a-scheduled-run)的提示词也携带此类型。可选的 `subkind` 标记引发通知的原因。请参阅[任务通知子类型](#task-notification-subkinds)。 |
 | `coordinator` | 来自 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 中的团队协调员的消息。 |
 | `auto-continuation` | 当会话在没有新鲜用户输入的情况下继续时注入的合成轮，例如触发后续提示词的命令结果。 |
@@ -2628,15 +2631,26 @@ type SDKMessageOrigin =
 
 ### 对等体来源字段
 
-`peer` 来源标识发送消息的 Agent：使用 `SendMessage` 向 `main` 发送消息的进程内[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)，或[跨会话对等方](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)（即您的另一个 Claude Code 会话）。在 macOS 和 Linux 上，跨会话对等方需要 Claude Code v2.1.224 或更高版本；有关原生 Windows 的要求，请参阅[跨会话消息的可用性](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#availability)。跨会话对等方可以在同一台机器上运行，也可以在[您的另一台机器](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#message-sessions-on-other-machines)上运行，此时其消息通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 到达。
+`peer` 来源标识发送消息的 Agent：进程内的[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)或[子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，或[跨会话对等方](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)（即您的另一个 Claude Code 会话）。
 
-* `from`：队友的名称，或跨会话对等体的发送者地址。对于[单向跨机器消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#message-sessions-on-other-machines)，发送者没有回复地址，`from` 是 `"unknown"`。该值由发送者创作；`verifiedPeerPid` 是验证的身份。
+在 macOS 和 Linux 上，跨会话对等方需要 Claude Code v2.1.224 或更高版本；有关原生 Windows 的要求，请参阅[跨会话消息的可用性](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#availability)。跨会话对等方可以在同一台机器上运行，也可以在[您的另一台机器](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#message-sessions-on-other-machines)上运行，此时其消息通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 到达。
+
+* `from`：队友的名称、子代理的名称或 Agent ID，或跨会话对等体的发送者地址。对于[单向跨机器消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#message-sessions-on-other-machines)，发送者没有回复地址，`from` 是 `"unknown"`。对于跨会话对等体，该值由发送者创作；`verifiedPeerPid` 是验证的身份。
 * `fromMode`：发送方会话的权限类别，`bypass` 或 `prompting`。Claude Code 在接收方会话中应用[入站控制](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)时会读取它。需要 Agent SDK v0.3.234 或更高版本。
-* `senderTaskId`：队友的任务 ID。对于跨会话对等体不存在。
+* `senderTaskId`：发送者的 Agent ID，由 Claude Code 设置。对于跨会话对等体不存在。
 * `name`：发送者的显示名称，由 Claude Code 规范化：它删除 Unicode 控制、格式、代理项和行或段落分隔符代码点，然后修剪结果并将其限制为 64 个代码点，带有省略号。需要 Claude Code v2.1.205 或更高版本。
-* `body`：去除对等方信封后的已解码消息正文，与模型所见内容逐字节一致。对于单条队友消息，该字段存在；当多条消息被合并时，该字段不存在；对于跨会话对等方，仅当该轮次恰好是由 Claude Code 构成的一个对等方信封时才存在。请渲染 `name` 和 `body`，而不要重新解析消息文本。在 v2.1.299 之前，合并的消息会保留第一条消息的 `body`。需要 Claude Code v2.1.205 或更高版本。
 * `fromSession`：发送者的主机可打开会话 ID，由发送者的主机设置，以便您的 UI 可以链接回发送会话。像 `from` 一样，它是发送者声称的：仅将其用作导航目标，不要将其视为发送者身份的证明。需要 Claude Code v2.1.216 或更高版本。
 * `verifiedPeerPid`：连接到此会话的跨会话消息传递套接字的进程的进程 ID，由内核验证并从连接本身读取，从不从负载读取。使用它，而不是 `from`，来标识发送者：`from` 可由任何同用户进程伪造。当 Claude Code 无法验证它时，该字段不存在，例如在 Windows 或非套接字入口上，因此缺失值意味着发送者未验证。对于中继流量，它标识中继而不是消息的作者，进程 ID 是可回收的，因此将其视为来源而不是身份验证令牌。需要 Claude Code v2.1.216 或更高版本。
+* `body`：消息文本 `message.content` 中 `<cross-session-message>` 或 `<agent-message>` 标签之间的文本。需要 Claude Code v2.1.205 或更高版本。该字段可能不存在，[渲染对等方消息](#render-a-peer-message)说明了此时应显示的内容。
+
+Claude 能读取的内容多于 `body` 字段所包含的内容，因为消息文本还可能包含 Claude Code 或桌面应用添加的注释。
+
+#### 渲染对等方消息
+
+要在您的应用中显示对等方消息，请先在流上接收它，然后再渲染它：
+
+1. 将 [`extraArgs` 选项](#options)设置为 `{ "replay-user-messages": null }`，以便在流上以[重放的用户消息](#sdkusermessagereplay)形式接收对等方消息，其中包含 `origin` 以及位于 `message.content` 中的文本。如果不设置该选项，您只能在由对等方消息发起的轮次的[结果](#sdkresultmessage)上看到该对等方消息的 `origin`。
+2. 渲染 `name` 和 `body` 字段。如果没有 `body` 字段，请将消息文本作为纯文本渲染，包括其标签和任何注释。在 Claude Code v2.1.299 之前，请对每条对等方消息都这样做，因为合并轮次的 `body` 字段仅包含第一条消息。
 
 ## Hook 类型
 
@@ -5786,9 +5800,11 @@ type SDKTaskNotificationMessage = {
 
 当 Claude Code [将耗时较长的 MCP 工具调用移到后台](https://code.claude.com/docs/zh-CN/mcp.md#automatic-backgrounding-of-long-tool-calls)时，该调用的 `tool_result` 块只包含一个占位符，调用的真实结果会在此通知中到达。请使用 `tool_use_id` 将通知与调用匹配。在 `completed` 通知上，`resource_links` 以 [`SDKMcpResourceLink`](#sdkmcpresourcelink) 条目的形式列出工具以引用方式返回的文件，其 50 个链接和 64 KiB 的限制与 [`tool_use_result.resourceLinks`](#sdkusermessage) 相同。当结果没有链接时，以及在非 MCP 工具调用任务的通知上，Claude Code 会省略 `resource_links`。`resource_links` 需要 Agent SDK v0.3.257 或更高版本。
 
-Claude Code 会在其发送给模型的每个任务通知前添加一条提示，但带有 [`scheduled-trigger` 子类型](#task-notification-subkinds)标记的投递除外，这类投递改为携带分配任务的框架说明。该提示声明没有发生任何人工输入，因此模型不会将通知视为用户指令或批准。
+#### 任务通知提示
 
-要检测任务通知轮次，请检查 [`SDKUserMessage`](#sdkusermessage) 或 [`SDKResultMessage`](#sdkresultmessage) 上的 `origin.kind === "task-notification"`，而不是匹配提示文本。如果需要知道是什么触发了它，请从同一字段读取 `subkind`。在 v2.1.205 之前，Claude Code 不会在会话空闲时到达的通知上添加该提示。
+Claude Code 会在其发送给模型的任务通知前添加一条提示，说明这些通知是自动化事件。对于 [`scheduled-trigger` 子类型](#task-notification-subkinds)，Claude Code 会添加另一条提示，该提示还会将此次投递表述为一项分配的任务。
+
+要检测任务通知轮次，请检查 [`SDKResultMessage`](#sdkresultmessage) 上的 `origin.kind === "task-notification"`。要查看是什么触发了该通知，请读取 `origin.subkind` 字段。
 
 ### `SDKToolUseSummaryMessage`
 

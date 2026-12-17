@@ -298,7 +298,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 要从用户机器卸载已删除的插件而不是留下副本，在 `marketplace.json` 的顶级设置 `"forceRemoveDeletedPlugins": true`。在用户的市场副本[获取您的更改](#turn-on-auto-update)后，Claude Code 在该用户机器上启动会话时执行以下操作：
 
 1. 比较用户从你的 marketplace 安装的内容与条目和 `renames` 映射，并将既不列出也不重命名的任何插件视为已删除。
-2. 从用户、项目和本地范围卸载每个已删除的插件。仅托管设置安装的插件保持原位。
+2. 在用户作用域卸载新删除的插件，并针对会话启动所在的文件夹，在项目和本地作用域卸载这些插件。仅通过托管设置安装的插件保持原位。
 3. 在 `/plugin` 的 **Installed** 标签页中的 **Needs attention** 下列出每个已卸载的插件。
 
 在 v2.1.348 或更高版本中，如果用户的 `github` 或 `git` 市场源的 [`path` 字段](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#fields-by-type)不是 `.claude-plugin/marketplace.json`，则已删除的插件在这些用户处会保持安装状态。

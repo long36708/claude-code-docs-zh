@@ -128,7 +128,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-4-5
 claude
 ```
 
-当提供程序处于活动状态时，启动横幅显示 `Claude Platform on AWS`。运行 `/status` 检查详细信息：`API provider` 行读取 `Claude Platform on AWS`，输出包括您的 `Workspace ID`、`AWS region` 和 `Claude Platform on AWS base URL`（如果您设置了覆盖）。
+当提供程序处于活动状态时，启动横幅显示 `Claude Platform on AWS`。运行 `/status` 检查详细信息：`API provider` 行显示 `Claude Platform on AWS`，输出包括您的 `Workspace ID`、`AWS region` 和 `Claude Platform on AWS base URL`（如果您设置了覆盖）。
 
 ## 使用 Agent SDK
 

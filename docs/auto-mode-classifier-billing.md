@@ -70,14 +70,14 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 * **路径中存在 LLM 网关或代理**：一个会剥离或重写请求头、丢弃它不识别的请求字段或编辑响应的网关。服务器随后永远不会收到检查请求，或 Claude Code 永远不会收到结果。当您的配置或响应识别网关时，通知会将其命名。
 * **服务器端检查尚未到达您的平台、区域或凭证**：平台或区域是否执行检查取决于该平台的推出情况。如果您看到通知且路径中没有网关或代理，并且它持续出现，这是可能的原因。要确认，请联系支持或您公司的管理员，或使用 `/feedback` 报告。
 
-要检查处于自动模式的会话，请在 Claude Code 提示符处运行 `/status`：其**自动模式服务器**行在服务器的检查决定会话的操作时读取 `Enabled`，在会话回退后读取 `Disabled`。
+要检查处于自动模式的会话，请在 Claude Code 提示符处运行 `/status`：其 **Auto mode server** 行在服务器的检查决定会话的操作时显示为 `Enabled`，在会话回退后显示为 `Disabled`。
 
 当网关截断响应或将结果重写为 Claude Code 无法读取的形式时，您会收到没有判决的拒绝，而不是此通知；请参阅[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。
 
 ## 相关资源
 
-* [Auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是 auto mode 以及它默认阻止的内容
+* [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是自动模式以及它默认阻止的内容
 * [服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)：哪些会话要求服务器检查操作，以及每个会话所需的 Claude Code 版本
-* [Gateway compatibility guide](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)：当网关删除请求头或正文字段时会出现什么问题
+* [网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)：当网关删除请求头或正文字段时会出现什么问题
 * [The server returned no safety verdict](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)：当服务器对操作没有给出判决时您看到的拒绝
 * [有效管理成本](https://code.claude.com/docs/zh-CN/costs.md)：跟踪令牌使用情况并降低 Claude Code 成本

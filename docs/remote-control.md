@@ -166,7 +166,7 @@ Remote Control 已连接时，交互式终端会话会显示一个 `/rc` 指示�
 
 要从手机或浏览器在您的计算机上启动会话，请先让该计算机上的某个文件夹可用：
 
-* **Desktop 应用**：将 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)设置为 **Continue and start new sessions** 或 **Only start new sessions**。如果您看不到该下拉菜单，请使用终端。如果您的文件夹不在 Desktop 设置的 **Folders** 列表中，且您[信任它](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，请将该文件夹添加到列表中。添加文件夹会将其标记为受信任。请保持应用打开。
+* **Desktop 应用**：将 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)设置为 **Continue and start new sessions** 或 **Only start new sessions**。如果您看不到该下拉菜单，请使用终端。如果您的文件夹不在 Desktop 设置的 **Folders** 列表中，且您[信任它](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，请将该文件夹添加到列表中。添加文件夹时，Desktop 会将其标记为受信任。请保持应用打开。
 * **终端**：在该文件夹中运行 `claude remote-control` 并保持其运行。
 
 在计算机保持唤醒状态时，在您的另一台设备上选择该文件夹并发送第一条消息：

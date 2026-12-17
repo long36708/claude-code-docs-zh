@@ -302,7 +302,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 在拥有任务所需文件夹的计算机上，通过以下两种方式之一使其可通过 Remote Control 访问。两种方式都需要该计算机上安装 Claude Code v2.1.302 或更高版本。
 
-* **在 Claude 桌面应用中**：将 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)设置为 **Continue and start new sessions** 或 **Only start new sessions**。将该文件夹添加到应用设置中的 **Folders** 列表。应用打开期间，线程可以在此计算机上运行。
+* **在 Claude 桌面应用中**：将 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)设置为 **Continue and start new sessions** 或 **Only start new sessions**。将该文件夹添加到应用设置中的 **Folders** 列表。应用打开期间，线程可以在此计算机上运行。如果您看不到该下拉菜单，请改为从终端连接。
 * **在终端中**：在该文件夹中运行 `claude remote-control` 并保持运行。在 git 仓库中，添加 `--spawn worktree`，为在此运行的每个线程提供各自的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md)，而不是直接使用该文件夹本身。
 
 **2. 提出任务**
@@ -334,7 +334,11 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 | 项目说明 | 发送到每个新线程和项目对话中 Claude 的文本，最多 16,000 个字符。[编写项目说明](#write-project-instructions)涵盖了要放入其中的内容 | **Project settings > General > Project instructions**，或要求 Claude 更改说明 |
 | 仓库、文件和环境 | 每个云线程克隆的仓库、它可以在 `/mnt/project-files` 下读取的文件夹和文件，以及它运行的云环境 | 仓库和环境在 **Project settings > Environment** 中设置，或在对话中要求 Claude 将仓库添加到项目。[文件和文件夹](#add-files-and-folders)在项目的 [**Context** 选项卡](#see-what-needs-you-in-overview)中设置 |
 
-**Project settings > Memory** 在 **Auto memory** 下列出这些文件，因为 Claude 在项目中工作时自己写入它们。它们与 Claude Code 在您机器上保留的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md)是分开的，即使两者都使用 `MEMORY.md` 索引。项目记忆也与项目仓库中的 `CLAUDE.md` 文件分开。每个云线程在启动时仍然从其克隆中读取那些 `CLAUDE.md` 文件，因此将关于仓库的说明放在其 `CLAUDE.md` 中，将关于项目的笔记放在项目记忆中。
+> [!NOTE]
+>
+> 项目记忆与您本地会话的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md)是分开的。其文件显示在 **Project settings > Memory** 中的 **Auto memory** 下。
+
+每个云线程在启动时还会读取项目仓库中的 `CLAUDE.md` 文件。将关于仓库的说明放在其 `CLAUDE.md` 中，将关于项目的笔记放在项目记忆中。
 
 如果您在 [claude.ai 设置](https://claude.ai/settings/capabilities?highlight=memory)中关闭了记忆，Claude 将无法读取或保存项目记忆。请在那里将其打开，然后[重新启动 Claude](#claude-hasnt-responded) 并启动一个新线程。
 

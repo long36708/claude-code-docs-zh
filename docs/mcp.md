@@ -649,7 +649,7 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 #### 在云端回答 MCP 任务的问题
 
-当任务在云端会话或聊天中向您提出问题时，请在权限提示上选择 **Allow**，然后在打开的表单中回答。如果提示被拒绝，或者表单在您回答之前关闭，任务会继续等待，因此请让 Claude 再次显示该问题。
+当任务在云端会话或 claude.ai 聊天中向您提出问题时，如果出现权限提示，请选择 **Allow**，然后在打开的表单中回答。如果提示被拒绝，或者表单在您回答之前关闭，任务会继续等待，因此请让 Claude 再次显示该问题。
 
 您无法在 **Cowork** 选项、Claude Code 的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或从聊天或 Cowork 中安排的周期性工作中回答。如果 Claude 在这些地方或任何其他会话或聊天中报告该问题导致 MCP 任务被取消，请从交互式终端会话中重新启动该 MCP 任务。
 
@@ -2007,7 +2007,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 /docs:pdf report.pdf
 ```
 
-连接器服务器和插件服务器会添加前缀，例如名为 Docs 的连接器为 `claude_ai_Docs:pdf`，来自 `my-plugin` 的 `docs` 服务器为 `plugin_my-plugin_docs:pdf`。在 `<server>` 中，空格以及除 `-` 以外的标点符号都会变为 `_`。
+连接器服务器和插件服务器会添加前缀，例如在终端中，名为 Docs 的连接器为 `claude_ai_Docs:pdf`，来自 `my-plugin` 的 `docs` 服务器为 `plugin_my-plugin_docs:pdf`。在 `<server>` 中，空格以及除 `-` 以外的标点符号都会变为 `_`。
 
 ### MCP skill 的批准
 

@@ -514,7 +514,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 }
 ```
 
-两种形式都支持相同的 [路径占位符](#reference-scripts-by-path)，并且两者都将它们导出为生成的进程上的环境变量 `CLAUDE_PROJECT_DIR`、`CLAUDE_PLUGIN_ROOT` 和 `CLAUDE_PLUGIN_DATA`，所以脚本可以读取 `process.env.CLAUDE_PLUGIN_ROOT`，无论它如何启动。
+Exec 形式和 shell 形式支持相同的 [路径占位符](#reference-scripts-by-path)。在任一形式中，您的脚本都可以读取 `CLAUDE_PROJECT_DIR` 环境变量。插件的 hook 脚本还可以读取 `CLAUDE_PLUGIN_ROOT` 和 `CLAUDE_PLUGIN_DATA` 变量。
 
 插件 hooks 另外替换 [`${user_config.*}`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration) 值，仅在 exec 形式中：值被替换为 `command` 和每个 `args` 元素作为纯字符串，所以没有 shell 重新解析它。
 

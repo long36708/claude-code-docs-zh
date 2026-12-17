@@ -44,6 +44,7 @@ agent:
 | `--exit-if-unused-min <n>` | `SELF_HOSTED_RUNNER_IDLE_SHUTDOWN_MS` | `0` | 在轮询 N 分钟且从未分配到任何工作后退出，用于自动扩缩器缩容。`0` 表示禁用。 |
 | `--git-host-rewrite <from>=<to>` | 无 | 未设置 | 在克隆之前将 `https://<from>/...` 源 URL 改写为 `https://<to>/...`，用于拆分视图 DNS。可重复使用；仅限标志。 |
 | `--git-ssh-rewrite <host>` | 无 | 未设置 | 在克隆之前将 `https://<host>/...` 源 URL 改写为 `git@<host>:...`，用于仅支持 SSH 的 git 主机。可重复使用；仅限标志。对于 Bitbucket Cloud，请参阅[为私有网络改写 git URL](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks)。 |
+| `--health-host 127.0.0.1` | 无 | 所有网络接口 | 仅在 `127.0.0.1` 上提供 `/healthz` 和 `/metrics`。需要 Claude Code v2.1.341 或更高版本。 |
 | `--health-port <port>` | `SELF_HOSTED_RUNNER_HEALTH_PORT` | `8080` | `/healthz` 和 `/metrics` 监听器的端口。设置为 `0` 可禁用。 |
 | `--hold-idle-file <path>` | `SELF_HOSTED_RUNNER_HOLD_IDLE_FILE` | 未设置 | 由您的主机持续更改的文件，用于在 runner 上保留空闲会话。请参阅[在进程运行期间保留空闲会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#keep-an-idle-session-while-its-processes-run)。需要 Claude Code v2.1.311 或更高版本。 |
 | `--hooks-dir <path>` | `SELF_HOSTED_RUNNER_HOOKS_DIR` | 未设置 | 生命周期 hook 脚本所在的目录。请参阅[生命周期 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#lifecycle-hooks)。 |
@@ -148,7 +149,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 
 ## 遥测
 
-会话子进程向 Anthropic 发送操作遥测，除非您关闭它。不发送代码或仓库内容。在运行器进程上设置遥测变量；运行器在应用服务器提供的环境变量后重新声明它们，因此操作员的设置优先于服务器的设置。
+会话子进程向 Anthropic 发送操作遥测，除非您关闭它。有关遥测包含的内容，请参阅[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)。在运行器进程上设置遥测变量；运行器在应用服务器提供的环境变量后重新声明它们，因此操作员的设置优先于服务器的设置。
 
 一个控制特定于自托管环境：`CLAUDE_CODE_BYOC_ENABLE_DATADOG=1` 选择加入 Datadog 操作指标，这在自托管环境中默认关闭。一般 Claude Code 遥测控制 `DISABLE_TELEMETRY`、`DO_NOT_TRACK`、`DISABLE_ERROR_REPORTING` 和 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 适用于会话子进程，如[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md)中所述。[`CLAUDE_CODE_DISABLE_FEATURE_FLAGS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 相关但不同：设置 `CLAUDE_CODE_DISABLE_FEATURE_FLAGS=1` 禁用功能标志获取，遥测保持开启，除非也设置了 `DISABLE_TELEMETRY`。`CLAUDE_CODE_DISABLE_FEATURE_FLAGS` 需要 Claude Code v2.1.319 或更高版本。
 
@@ -176,6 +177,10 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 
 编排器自己的 `/healthz`（位于其健康端口上）始终返回 `200`。正文携带报告最近一次轮询是否成功的 `connected` 字段，加上 `queue_counts` 中的每个状态生成队列计数。要了解 `connected` 为何是 `false`，请读取顶层 `last_error` 字段，每次成功轮询都会将其重置为 `null`。使用 `connected` 而不是状态代码来控制就绪和警报。
 
+> [!TIP]
+>
+> 如需 HTTP 就绪探针，请使用编排器的 `GET /readyz` 端点。最近一次轮询成功时，该端点返回 `200`，否则返回 `503`。需要 Claude Code v2.1.341 或更高版本。
+
 当[SCM 连接器](#scm-connector-flags)被配置时，编排器的 `/healthz` 正文也携带 `scm_connector_connected` 和一个 `scm_connector` 对象，包含 `connected`、`last_connected_at`、`last_error`、`reconnects` 和 `requests_forwarded`。当未设置 `--scm-connector-host` 时，两个字段都是 `null`。
 
 ## Prometheus 指标
@@ -192,6 +197,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_environment_secret_expiration_timestamp_seconds` | 运行器的环境密钥过期的 Unix 时间。请在此之前于环境的 **Configuration** 选项卡上创建新密钥，因为任何运行器都无法使用已过期的密钥注册。对于使用[工单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)启动的运行器，该序列不存在。需要 v2.1.346 或更高版本。 |
 | `claude_code_self_hosted_runner_last_poll_age_seconds` | 距上次成功轮询的秒数。超过 60 时告警。 |
 | `claude_code_self_hosted_runner_poll_errors_total{error_kind}` | 按类型累计的 PollWork 失败次数：`transport`、`timeout`、`5xx`、`429` 或 `4xx`。这五个序列从进程启动时即存在；在 `rate(...[5m]) > 0` 时告警。 |
+| `claude_code_self_hosted_runner_turn_api_errors_total{error_kind}` | 以 API 错误结束的轮次数，按类型区分，例如 `claude_code_version_too_old`、`tls_untrusted_ca`、`429` 或 `5xx`。需要 Claude Code v2.1.341 或更高版本。 |
 | `claude_code_self_hosted_runner_sessions_started_total{client_platform}` | 运行器生命周期内生成的会话子进程数，每个会话来源一个序列，例如 `web_claude_ai`、`ios`、`android`、`desktop_app` 或 `claude_code_cli`，服务器未发送来源时为 `unknown`。Slack 会话根据创建它们的 Slack 集成不同，携带 `claude_in_slack` 或 `claude-in-slack`，因此请使用正则选择器同时匹配两者，例如 `{client_platform=~"claude[-_]in[-_]slack"}`。使用 `sum()` 获取整个机群的总数。 |
 | `claude_code_self_hosted_runner_sessions_completed_total{client_platform}` | 正常结束的会话，标签方式相同。其范围比单纯的正常退出更广：哪些情况计入，请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
 | `claude_code_self_hosted_runner_sessions_failed_total{client_platform}` | 以失败结束的会话，标签方式相同。同样需注意：请参阅[会话生命周期计数器语义](#session-lifecycle-counter-semantics)。 |
@@ -208,6 +214,8 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_runner_session_start_hook_errors_total` | 报告错误结果的 `SessionStart` hook，每次失败的 hook 执行计一次 |
 | `claude_code_self_hosted_runner_hook_no_verdict_total{tier,reason,call_refused}` | 未对工具调用作出决定就失败的 `PreToolUse` hook 运行次数，按 `reason` 标签（例如 `timed_out`）区分。对于来自[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 hook，`tier` 标签为 `managed`；当该失败阻止了调用时，`call_refused` 标签为 `true`。需要运行器和子进程均为 v2.1.345 或更高版本。 |
 | `claude_code_self_hosted_runner_session_idle_seconds{session_id,client_platform}` | 每个会话的仪表，表示会话进入空闲状态后的秒数。可用于终止卡在未应答权限提示上的会话。 |
+| `claude_code_self_hosted_runner_release_calls_total{outcome}` | 运行器[释放会话](#runner-cli-flags)的调用次数，按结果区分：`released`、`declined` 或 `failed`。需要 Claude Code v2.1.341 或更高版本。 |
+| `claude_code_self_hosted_runner_session_release_refused_seconds{session_id,client_platform}` | 对于在权限提示处等待的会话，自运行器首次释放该会话的调用被拒绝或失败以来的秒数。需要 Claude Code v2.1.341 或更高版本。 |
 
 编排器在与其 `/healthz` 相同的端口上通过 `GET /metrics` 提供自己的序列：
 
@@ -225,6 +233,7 @@ SCM 连接器不可用，因此请将本部分中的标志保持未设置。如�
 | `claude_code_self_hosted_orchestrator_pool_pending_sessions` | 该环境中等待运行器的会话总数。这是环境范围的聚合值，在每个编排器实例上都相同：跨实例时请使用 `MAX` 而不是 `SUM`。 |
 | `claude_code_self_hosted_orchestrator_pool_active_sessions` | 当前分配给该环境中存活运行器的会话数。这是环境范围的聚合值，在每个编排器实例上都相同：跨实例时请使用 `MAX` 而不是 `SUM`。 |
 | `claude_code_self_hosted_orchestrator_spawn_hooks_total{result}` | 累计的 `spawn-runner` hook 结果：`ok`、`retryable`、`non_retryable`。统计的是编排器的 hook 调用次数，而不是运行器生成的会话子进程数：它与 `sessions_started_total` 不可比较，因为大于 1 的容量、预热池以及为同一会话再次生成的运行器都会使两者产生偏差。 |
+| `claude_code_self_hosted_orchestrator_spawn_hook_failures_total{cause}` | 按原因区分的 `spawn-runner` hook 失败次数：`exit_code`、`timeout`、`signal`、`exec_error`、`session_refused` 或 `setup_error`。需要 Claude Code v2.1.341 或更高版本。 |
 | `claude_code_self_hosted_orchestrator_spawn_hook_duration_seconds` | hook 时长的直方图 |
 | `claude_code_self_hosted_orchestrator_spawn_hook_slots`, `claude_code_self_hosted_orchestrator_spawn_hook_slots_busy` | `spawn-runner` hook 槽位的总数和繁忙数。`--hook-concurrency` 标志设置总数。当所有槽位都繁忙时，编排器会等待出现空闲槽位后再轮询会话。需要 Claude Code v2.1.348 或更高版本。 |
 | `claude_code_self_hosted_orchestrator_nack_errors_total{error_kind}` | 编排器未能向 Anthropic 报告的生成失败次数，按报告失败的原因区分：`transport`、`timeout`、`5xx`、`429` 或 `4xx`。需要 Claude Code v2.1.348 或更高版本。 |

@@ -323,8 +323,9 @@ claude_code.interaction
 | `response.has_tool_call` | 当响应包含工具使用块时为 `true` | |
 | `stop_reason` | API 响应 `stop_reason`，例如 `end_turn`、`tool_use`、`max_tokens`、`stop_sequence`、`pause_turn` 或 `refusal` | |
 | `gen_ai.response.finish_reasons` | 与 `stop_reason` 相同的值，包装在字符串数组中。OpenTelemetry GenAI 语义约定 | |
+| `refusal_category` | 被拒绝请求的[类别](#api-refusal-event)（如果可用）。需要 Claude Code v2.1.341 或更高版本 | |
 
-每次重试尝试也被记录为具有 `attempt` 和 `client_request_id` 属性的 `gen_ai.request.attempt` 跨度事件。从 v2.1.349 起，当一个请求的多次尝试记录了多个 [`api_request` 事件](#api-request-event)时，`claude_code.llm_request` 跨度上的每个 token 计数都是这些事件的总和。
+每次重试尝试也被记录为具有 `attempt` 和 `client_request_id` 属性的 `gen_ai.request.attempt` 跨度事件。从 v2.1.349 起，当 Claude Code 为一个请求的多次尝试记录了多个 [`api_request` 事件](#api-request-event)时，`claude_code.llm_request` 跨度上的每个 token 计数都是这些事件的总和。
 
 **`claude_code.tool`**
 
@@ -653,6 +654,8 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 | - | - | - |
 | `session.id` | Claude Code 自身的会话 ID，`/clear` 会替换该 ID | `OTEL_METRICS_INCLUDE_SESSION_ID`（默认：true） |
 | `ccr.session.id` | 云端会话标识符，即 `CLAUDE_CODE_REMOTE_SESSION_ID` 的值，出现在运行于[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中的会话上 | `OTEL_METRICS_INCLUDE_SESSION_ID`（默认：true） |
+| `ccr.environment.id` | 环境 ID，例如 `ccpool_...`，出现在运行于[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话上。需要 Claude Code v2.1.341 或更高版本 | 可用时包含 |
+| `ccr.runner.id` | 运行该会话的[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle)的 ID。需要 Claude Code v2.1.341 或更高版本 | `OTEL_METRICS_INCLUDE_SESSION_ID`（默认：true） |
 | `app.version` | 当前 Claude Code 版本 | `OTEL_METRICS_INCLUDE_VERSION`（默认：false） |
 | `app.entrypoint` | 会话的启动方式，例如 `cli`、`sdk-cli`、`sdk-ts`、`sdk-py`、`claude-vscode`；在云端之外的 Claude Desktop Code 标签页会话为 `claude-desktop`；[第三方部署](https://claude.com/docs/third-party/claude-desktop/overview)上的同类会话为 `claude-desktop-3p`；Claude Tag 会话为 `claude-in-slack`。云端会话的值包括 `remote`，以及您从 Claude Desktop 或移动应用启动的会话对应的 `remote_desktop` 和 `remote_mobile` | `OTEL_METRICS_INCLUDE_ENTRYPOINT`（默认：false） |
 | `organization.id` | 组织 UUID（已通过身份验证时） | 可用时始终包含 |
@@ -767,7 +770,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 在每次 API 请求后递增。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性默认会将部分名称脱敏为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
 
 **属性**：
 
@@ -781,9 +784,9 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 * `plugin.name`：当活动的 skill 或子代理由插件提供时，为其所属插件；或者为通过其 `$.model` 调用发出该请求的插件。官方市场插件名称按原样显示。第三方插件名称可能会被替换为 `"third-party"`。其他请求不包含此属性。
   * 从 v2.1.348 开始，当未设置 `OTEL_LOG_TOOL_DETAILS` 时，第三方插件及其 skill 的名称可能会按原样出现在 `plugin.name` 和 `skill.name` 中。要在这两个属性中隐藏第三方名称，请设置 `OTEL_LOG_TOOL_DETAILS=0`。
 * `marketplace.name`：所属插件的安装来源市场。仅对官方市场插件发出，即使设置了 `OTEL_LOG_TOOL_DETAILS=1` 也是如此。否则不包含。
-* `mcp_server.name`：此请求所使用的工具结果所属的 MCP 服务器。内置、经 claude.ai 代理以及官方注册表的服务器名称按原样显示。用户配置的服务器名称会被替换为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。在 v2.1.222 之前，Claude Code 会在 MCP 工具调用之后的每个请求上设置此属性，而不仅仅是使用了工具结果的请求，因此聚合该属性的仪表板在升级后会出现阶跃式下降。
+* `mcp_server.name`：此请求所使用的工具结果所属的 MCP 服务器。内置、经 claude.ai 代理以及官方注册表的服务器名称按原样显示。用户配置的服务器名称可能会被替换为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。
   * 从 v2.1.312 开始，Anthropic 官方市场中的插件所声明的、具有固定 URL 的远程服务器名称也按原样显示，形式为 `plugin_<plugin>_<server>`。当该插件的市场副本并非来自 Anthropic 的注册来源时（例如在云端会话中从种子目录挂载的副本），该名称会被替换为 `"custom"`。
-* `mcp_tool.name`：此请求所使用的结果所属的 MCP 工具，其脱敏和版本行为与 `mcp_server.name` 相同，区别在于当 `mcp_server.name` 显示 `plugin_<plugin>_<server>` 名称时，它可能为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。
+* `mcp_tool.name`：此请求所使用的结果所属的 MCP 工具，其脱敏方式与 `mcp_server.name` 相同，区别在于当 `mcp_server.name` 显示 `plugin_<plugin>_<server>` 名称时，工具名称可能为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。
 
 #### Token 计数器
 
@@ -999,9 +1002,9 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 * `attempt`：重试尝试编号。第一次尝试为 `1`。
 * `effort`：应用于请求的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)。当 Claude Code 未发送 effort 级别时不包含，例如在不支持 effort 的模型上。
 * `server_fallback_hop`：当 API 的服务器端模型回退已在另一个模型上重试此次拒绝、因而用户没有看到这次拒绝时为 `true`。当请求以拒绝结束时为 `false`。当备用模型也拒绝时，单个轮次可能同时发出一个 `true` 的跳转事件和一个之后的 `false` 最终事件。
-* `has_category`：当 API 响应携带的 `stop_details.category` 为 `"cyber"`、`"bio"`、`"frontier_llm"` 或 `"reasoning_extraction"` 时为 `true`。当响应未携带类别或携带的值不在该集合中时为 `false`。当 `server_fallback_hop` 为 `true` 时不包含，因为跳转块不携带 `stop_details`。
+* `has_category`：当拒绝附带 `category` 属性所列值之一时为 `true`，否则为 `false`。在 v2.1.341 之前，当 `server_fallback_hop` 为 `true` 时不包含。
 * `has_explanation`：当 API 响应携带 `stop_details.explanation` 时为 `true`，否则为 `false`。当 `server_fallback_hop` 为 `true` 时不包含。
-* `category`：API 响应中的 `stop_details.category` 值。取值为 `"cyber"`、`"bio"`、`"frontier_llm"` 或 `"reasoning_extraction"` 之一。仅当设置了 `OTEL_LOG_TOOL_DETAILS=1` 且 `has_category` 为 `true` 时出现。
+* `category`：API 响应中的拒绝类别。取值为 `"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` 或 `"general_harms"` 之一。仅当 `has_category` 为 `true` 时出现。部分会话仅在您设置 [`OTEL_LOG_TOOL_DETAILS=1`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时才发送该属性。在 v2.1.341 之前，所有会话都需要该变量。`"general_harms"` 值需要 Claude Code v2.1.341 或更高版本。
 * `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：请求的 skill、插件、Agent 和 MCP 归属。定义和脱敏行为请参阅[成本计数器](#cost-counter)。
 
 #### API 请求体事件

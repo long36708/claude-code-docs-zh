@@ -349,7 +349,7 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `mcpServerNamespace` | string | 每个 [`plugin:<plugin-name>:<server-name>` 服务器名称](https://code.claude.com/docs/zh-CN/mcp#plugin-provided-mcp-servers)中的 `<plugin-name>` 部分。与 `mcpServers` 字段一起出现。需要 Claude Code v2.1.335 或更高版本 |
 | `errors` | 字符串数组 | 加载错误 |
 | `notes` | 字符串数组 | 非加载错误的警告，例如编写问题或[未安装的包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-fails-or-is-skipped) |
-| `errorDetails` | 对象数组 | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本。从 v2.1.349 起，部分对象还带有 `cause` 字段，指出出错的原因，例如 `not-enabled` 或 `not-cached` |
+| `errorDetails` | 对象数组 | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所引用的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本。从 v2.1.349 开始，部分对象上的 `cause` 字段会指明出错的原因，例如 `not-enabled` 或 `not-cached` |
 | `noteDetails` | 对象数组 | 每个 `notes` 条目对应的相同详情对象。需要 Claude Code v2.1.268 或更高版本 |
 | `hasUserConfig` | boolean | 当插件已加载且其清单声明了 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration)时存在且为 `true`。对于加载失败的插件，无论其清单声明了什么，此字段都不存在。需要 Claude Code v2.1.285 或更高版本 |
 | `requiredByOrganization` | boolean | 对于[您的组织要求](https://code.claude.com/docs/zh-CN/plugins/loading.md#control-which-synced-plugins-load)的同步插件，存在且为 `true`。需要 Claude Code v2.1.335 或更高版本 |

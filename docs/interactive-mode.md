@@ -811,7 +811,7 @@ Claude Code 在这些情况下不会自动启动等待：
 Claude Code 在这些情况下根本不提供等待：
 
 * **后台会话和 `-p` 运行**：菜单行不可用。
-* **API 密钥、云提供商和基于使用情况的计费**：那里的使用情况按请求计量，因此没有重置可等待。
+* **API 密钥、云提供商和基于使用情况的计费**：那里的使用情况按请求计量。
 * **没有保存的 claude.ai 登录的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)**：Claude Code 仅在保存的 claude.ai 登录是活跃凭证时才提供等待。
 
 ### 关闭自动继续

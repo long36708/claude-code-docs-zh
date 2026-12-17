@@ -241,7 +241,7 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 | `cc-plugin-plan` | 接管 `/plan`，并在[侧边栏](https://code.claude.com/docs/zh-CN/permission-modes.md#plan-in-a-sidebar)中显示 Claude 的计划，您可以在其中对计划发表评论 | [全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下的部分终端会话 | 在 `/plugin` 中禁用它，以改用计划模式 |
 | `cc-plugin-plugin-authoring` | 给 Claude [`plugin-authoring` skill](https://code.claude.com/docs/zh-CN/plugins/mods/create#ask-claude-for-a-mod) 用于编写 mod | 除非 Anthropic 已远程关闭已安装的 mod | 在 `/plugin` 中禁用它 |
 | `cc-plugin-sec-default` | 保护您的组织管理的内容免受用户安装的 mods | [保护加载的地方](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default) | 您不能。管理员在托管设置中[设置顺序](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods) |
-| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | Claude Code 自己的分析处于开启状态的任何地方 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
+| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | Claude Code 自己的分析处于开启状态的任何地方 | 在 `/plugin` 中禁用它，这会让 Claude Code 自己的分析保持开启。若要同时停止该 mod 和这些分析，请设置 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
 | `cc-plugin-you-should-know` | [You should know](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions)：一个侧边 Agent 在发现您可能错过的内容时，会在输入框上方显示一条注释 | 默认关闭，直到您[将其打开](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions) | 在 `/plugin` 中禁用它 |
 | `cc-plugin-easel` | 为 Claude 提供一个绘制图表的工具。对于采用受支持的时间序列格式（例如 Prometheus 范围查询结果）的 MCP 结果，您还可以自动获得图表 | 满足其[要求](#check-the-charts-mod-requirements)的会话 | 在 `/plugin` 中禁用它。若只想停止自动图表，请在 `/config` 中关闭 **Auto charts**。 |
 

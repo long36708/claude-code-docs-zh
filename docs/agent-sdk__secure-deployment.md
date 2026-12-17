@@ -36,6 +36,65 @@ Claude Code 包含多个安全功能来解决常见问题。有关完整详情�
 * **Web 搜索摘要**：搜索结果被摘要化，而不是将原始内容直接传递到上下文中，从而降低了来自恶意网络内容的提示注入风险。
 * **Sandbox 模式**：Bash 命令可以在限制文件系统和网络访问的沙箱环境中运行。有关详情，请参阅[沙箱文档](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
+## 不受信任的工作目录
+
+当您的应用程序在 `cwd` 选项中传入一个目录（例如用户选择或克隆的仓库）时，会话会从该目录加载项目配置，而不会显示[信任对话框](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)。
+
+> [!WARNING]
+>
+> 如果您省略 `settingSources` 选项，或在其中包含 `"project"` 或 `"local"`，会话在启动时可能会运行来自工作目录的命令：
+>
+> * `"project"`：会话会加载 `.claude/settings.json`，运行其中的 [`SessionStart` hook](https://code.claude.com/docs/zh-CN/hooks#sessionstart)，并可能启动 [`.mcp.json`](https://code.claude.com/docs/zh-CN/agent-sdk/mcp#add-a-server-from-a-config-file) 中的 MCP 服务器
+> * `"local"`：会话会加载 `.claude/settings.local.json` 并运行其中的 `SessionStart` hook
+
+要跳过该目录的设置、hook 和 `.mcp.json` 服务器，请传入 [`settingSources: ["user"]`](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources)，在 Python 中则传入 `setting_sources=["user"]`。运行该进程的账户的用户级 hook 和 MCP 服务器仍会在工作目录中运行。如果用户级 hook 的命令是相对路径（例如 `./check.sh`），则会运行该目录中的 `check.sh`。
+
+以下示例为用户所选目录中的会话将 `settingSources` 选项设置为 `["user"]`：
+
+```typescript TypeScript theme={null}
+import { query } from "@anthropic-ai/claude-agent-sdk";
+
+for await (const message of query({
+  prompt: "What files are here?",
+  options: {
+    cwd: "/path/to/untrusted-project",
+    // 跳过该目录的设置、hook 和 .mcp.json 服务器
+    settingSources: ["user"],
+  },
+})) {
+  console.log(message);
+}
+```
+
+```python Python theme={null}
+import asyncio
+
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+
+async def main():
+    async for message in query(
+        prompt="What files are here?",
+        options=ClaudeAgentOptions(
+            cwd="/path/to/untrusted-project",
+            # 跳过该目录的设置、hook 和 .mcp.json 服务器
+            setting_sources=["user"],
+        ),
+    ):
+        print(message)
+
+
+asyncio.run(main())
+```
+
+要确认会话会跳过该目录的 hook，请将 `cwd` 选项指向一个测试目录，该目录的 `.claude/settings.json` 中包含一个会写入文件的 `SessionStart` hook，然后运行该示例。该文件不会出现。如果您移除 `settingSources` 选项并再次运行该示例，该文件就会出现。
+
+如果还要跳过该账户的用户级 hook 和 MCP 服务器，请传入 `settingSources: []`。如果您使用 Python SDK，请查看[设置来源默认值](https://code.claude.com/docs/zh-CN/agent-sdk/migration-guide.md#settings-sources-default)，了解从哪个版本开始空列表才会生效。对于仍会加载的输入（例如托管策略设置），请参阅 [settingSources 不控制的内容](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control)。
+
+> [!NOTE]
+>
+> 即使您将 `settingSources` 选项设置为 `["user"]` 或 `[]`，Claude 仍然可以在该目录中执行操作、读取其中的文件，并受到文件内容的影响。当目录内容不受信任时，还应采用[隔离技术](#isolation-technologies)。
+
 ## 安全原则
 
 对于需要超越 Claude Code 默认值进行额外加固的部署，这些原则指导可用选项。

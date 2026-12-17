@@ -114,7 +114,7 @@ agent:
 
 ### 了解用户 mod 的哪些 hook 不会运行
 
-如果[内置守卫](#know-what-happens-by-default)已加载，用户的 mod 在以下事件上注册的 hook 默认不会运行，`/plugin` 会通过一条说明告知该用户。在 [`session.append`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) 各行中，`door` 是该 hook 所筛选的存储行的类型。
+如果[内置守卫](#know-what-happens-by-default)已加载，用户的 mod 在此表中的事件上注册的 hook 默认不会运行。`/plugin` 中会有一条提示告知该用户这一情况。在 [`session.append`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) 各行中，`door` 是该 hook 所筛选的存储行类型。
 
 | hook 所在事件 | 事件是什么 |
 | :- | :- |
@@ -454,11 +454,11 @@ export function register(on) {
 
 要在不拒绝整个 mod 的情况下阻止某个调用，请在[检查是谁发起了该调用](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-calls)之后，从该调用名称上的 hook 返回 `{ deny: 'your reason' }`。
 
-要将审计行发送到调试日志以外的地方，请从相同的 hook 中调用 `$.http.fetch`。
-
 > [!NOTE]
 >
-> 如果您的 `http.fetch` hook 拒绝了 Claude Code 自身的模型请求，这些请求会以 403 失败。当 [`next.origin.plugin`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 为 `engine` 且 `next.origin.tier` 为 `core` 时，请从该 hook 及其上的任何 [`.catch` 处理程序](https://code.claude.com/docs/zh-CN/plugins/mods/events#handle-a-hook-that-fails)返回 `next(e)`。
+> 如果您的 `http.fetch` hook 拒绝了 Claude Code 自身的模型请求，这些请求会以 403 失败。要放行这些请求，当 [`next.origin.plugin`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 为 `engine` 且 `next.origin.tier` 为 `core` 时，请从该 hook 及其上的任何 [`.catch` 处理程序](https://code.claude.com/docs/zh-CN/plugins/mods/events#handle-a-hook-that-fails)返回 `next(e)`。
+
+要将审计行发送到调试日志以外的地方，请从 `tool.call` 和 `fs.write` hook 中调用 `$.http.fetch`。
 
 > [!WARNING]
 >

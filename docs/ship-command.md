@@ -57,7 +57,7 @@ Claude Code 还有其他用于审查和修复的功能：
 
 1. 在 shell 中运行 `git status`，然后对每个不希望放入 Pull Request 的文件运行 `git stash push -u -- <file>`。监视结束后，`git stash pop` 会将它们恢复。将尚未准备好的提交移到另一个分支。
 2. 检查文件内容中是否含有机密信息，因为 `/ship` 只检查文件名（例如 `.env`）。诸如 `Read(./notes.txt)` 之类的拒绝规则并不能将文件排除在提交之外。
-3. 在公开仓库中，请在默认分支以外的分支上自行提交更改，因为 `/ship` 不会在默认分支上提交。
+3. 在公开仓库中，请在默认分支以外的分支上自行提交更改，因为 `/ship` 不会在公开仓库中提交。
 4. 在具有多个远程仓库的 GitLab、Bitbucket 或 Azure DevOps 克隆中，请[自行推送新分支](#open-a-pull-request-yourself)。
 
 ### 登录您的代码托管平台
@@ -70,7 +70,7 @@ Claude Code 还有其他用于审查和修复的功能：
 
 > [tab] gitlab.com、bitbucket.org 或 Azure DevOps
 >
-> 使用 Claude API 密钥、Amazon Bedrock 等云提供商、Claude apps gateway 或符合 HIPAA 要求的组织时，`/ship` [不会为您推送](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)。
+> 使用 Claude API 密钥、Amazon Bedrock 等云提供商、Claude apps gateway 或 HIPAA 就绪组织时，`/ship` [不会为您推送](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)。
 >
 > 否则，HTTPS 和 SSH 远程仓库都需要已保存的登录信息，通常是令牌：
 >
@@ -83,7 +83,7 @@ Claude Code 还有其他用于审查和修复的功能：
 
 ### 连接自托管服务器
 
-您可以连接公司自己的 GitLab 或 Bitbucket Data Center 服务器。这不适用于[Claude API 密钥、云提供商、Claude apps gateway 或符合 HIPAA 要求的组织](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)。对于 GitHub Enterprise，请[使用 `gh` 登录](#sign-in-to-your-code-host)。
+您可以连接公司自己的 GitLab 或 Bitbucket Data Center 服务器。这不适用于[Claude API 密钥、云提供商、Claude apps gateway 或 HIPAA 就绪组织](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)。对于 GitHub Enterprise，请[使用 `gh` 登录](#sign-in-to-your-code-host)。
 
 > [!WARNING]
 >
@@ -104,7 +104,7 @@ Claude Code 还有其他用于审查和修复的功能：
 
 | 主题 | GitHub | GitLab、Bitbucket 和 Azure DevOps |
 | :- | :- | :- |
-| 谁可以获得提交、推送和回复 | 所有拥有 `/ship` 的人 | 使用 Claude API 密钥或在[符合 HIPAA 要求的组织](https://code.claude.com/docs/zh-CN/hipaa-setup.md)中不可用。尚不支持通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 或 Amazon Bedrock 等[云提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)使用。这些会话可以获得审查和[受限的监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch) |
+| 谁可以获得提交、推送和回复 | 所有拥有 `/ship` 的人 | 使用 Claude API 密钥或在 [HIPAA 就绪组织](https://code.claude.com/docs/zh-CN/hipaa-setup.md)中不可用。尚不支持通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 或 Amazon Bedrock 等[云提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)使用。这些会话可以获得审查和[受限的监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch) |
 | 除您之外，Claude 会处理哪些人的评论 | 拥有写入权限的人，以及 github.com 上 Claude 的机器人 | GitLab：具有 Developer 或更高角色的人。Bitbucket：默认审查者，以及在 Data Center 上能够推送的人。Azure DevOps：分支策略中单独指定为必需审查者的人 |
 | 失败的检查 | Claude 读取 GitHub Actions 日志并重新运行失败的作业 | Claude 仅读取来自 GitLab CI/CD、Bitbucket Pipelines 和 Azure Pipelines 的日志。它可以重新运行部分 GitLab 作业和 Azure 构建 |
 | 来自 fork 的 Pull Request | 添加[指向父仓库的远程仓库](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#github-enterprise-and-forks)。如果您无法推送到那里，监视只会运行到其他人发表评论或审查为止 | Claude 无法看到其检查或评论。请指定基础分支，例如 `/ship upstream/main` |

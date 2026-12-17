@@ -561,8 +561,6 @@ Claude 不会每个会话都保存内容。它根据信息在未来对话中是�
 
 `MEMORY.md` 充当记忆目录的索引。Claude 在你的会话中读取和写入此目录中的文件，使用 `MEMORY.md` 跟踪存储的内容。
 
-自动记忆是机器本地的。同一 git 存储库中的所有 worktrees 和子目录共享一个自动记忆目录。文件不在机器或云环境之间共享。
-
 Claude Code 在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 保留期后删除旧会话记录，但从该[保留清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)中排除记忆目录中的记忆文件。`MEMORY.md` 和主题文件保留到你或 Claude 编辑或删除它们。
 
 ### 它如何工作
@@ -577,7 +575,7 @@ Claude 写入 `MEMORY.md` 后，Claude Code 根据 200 行和 25KB 读取限制�
 
 Claude Code 在启动时不加载主题文件，例如 `user_role.md` 或 `feedback_testing.md`。Claude 在需要信息时使用其标准文件工具按需读取它们。
 
-Claude 在你的会话中读取和写入记忆文件。当你在 Claude Code 界面中看到"Saved 2 memories"或"Recalled 2 memories"之类的消息时，Claude 正在主动更新或读取 `~/.claude/projects/<project>/memory/`。
+当您看到"Saved 2 memories"或"Recalled 2 memories"之类的消息时，Claude 正在更新或读取其自动记忆。
 
 当 Claude 写入以 YAML frontmatter 开头的记忆文件时，Claude Code 在 `modified` frontmatter 字段中记录写入时间为 ISO 8601 时间戳。时间戳显示事实有多新，对您和 Claude 读取记忆时都有用。
 
@@ -587,7 +585,7 @@ Claude 在你的会话中读取和写入记忆文件。当你在 Claude Code 界
 
 ## 使用 `/memory` 查看和编辑
 
-`/memory` 命令列出您的 CLAUDE.md、CLAUDE.local.md 和其他记忆文件在用户和项目作用域内的位置，包括尚不存在的文件的用户和项目 CLAUDE.md 条目。它还允许您开启或关闭自动记忆，并提供打开自动记忆文件夹的选项。选择任何文件即可在您的编辑器中打开它；选择一个尚不存在的文件会先创建它。
+`/memory` 命令列出您的 CLAUDE.md、CLAUDE.local.md 和其他记忆文件在用户和项目作用域内的位置。该列表包括尚不存在的文件的用户和项目 CLAUDE.md 条目。选择任何文件即可在您的编辑器中打开它。选择一个尚不存在的文件会先创建它。您还可以开启或关闭自动记忆，并打开 Claude 保存的内容。
 
 VS Code 等 GUI 编辑器在单独的窗口中打开文件，您可以在文件打开时继续使用会话。Vim 等终端编辑器会接管终端，直到您退出。
 
@@ -636,7 +634,7 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 ### 我不知道自动记忆保存了什么
 
-运行 `/memory` 并选择自动记忆文件夹来浏览 Claude 保存的内容。一切都是纯 markdown，您可以读取、编辑或删除。
+运行 `/memory` 打开 Claude 已保存的内容。如果您看到 **Open auto-memory folder** 选项，请选择它以读取、编辑或删除这些 [markdown 文件](#storage-location)。
 
 ### 我的 CLAUDE.md 太大了
 

@@ -134,7 +134,7 @@ agent:
 
 #### 终端会话中的同步时间
 
-因为终端同步在后台运行，它可能在您的会话启动后完成。当它在交互式会话中添加、更新或删除同步插件时，您可能会在该会话中看到 `Plugins changed. Run /reload-plugins to activate.`。在该会话中运行 `/reload-plugins` 以加载更改，或将其留到下次启动 Claude Code 时。
+因为终端同步在后台运行，它可能在您的会话启动后完成。当它在交互式会话中添加或删除同步插件时，您可能会在该会话中看到 `Plugins changed. Run /reload-plugins to activate.`。在该会话中运行 `/reload-plugins` 以加载更改，或将其留到下次启动 Claude Code 时。
 
 如果您在终端会话期间为 claude.ai 账户打开或关闭插件，Claude Code 会在您下次启动 Claude Code 时下载或删除该插件。
 
@@ -399,7 +399,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 在交互式会话中，在您发送第一条消息后，Claude Code 等待最多十分钟的随机延迟。然后它刷新每个启用自动更新的市场，并更新从它们安装的磁盘上的插件。
 
-新版本会在您下次启动时加载。要更早加载它们，请在该会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。
+要在正在运行的会话中加载新版本，请运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。否则，新版本最迟会在您下次启动 Claude Code 时加载。
 
 #### 哪些市场和插件自动更新
 

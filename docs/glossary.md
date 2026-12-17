@@ -68,7 +68,7 @@ Claude Code 从您的会话发布到 claude.ai 上私有 URL 的实时交互式�
 
 ### Auto memory
 
-Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存储在 `~/.claude/projects/` 下。同一仓库的所有 worktree 共享一个自动记忆目录。在自动记忆开启时，`MEMORY.md` 索引的前 200 行或 25 KB 会在会话开始时加载。自动记忆是 Claude 编写的对应物，与您编写的 [CLAUDE.md](#claude-md) 相对。
+Claude 根据您的更正和偏好为自己编写的笔记，通常按 git 仓库存储在 `~/.claude/projects/` 下，并在各个 worktree 之间共享。自动记忆是 Claude 编写的对应物，与您编写的 [CLAUDE.md](#claude-md) 相对。
 
 了解更多：[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)
 

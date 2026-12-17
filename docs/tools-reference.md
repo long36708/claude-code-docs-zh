@@ -59,7 +59,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `ScheduleWakeup` | 重新安排[自定步调 `/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval)的下一次迭代。Claude 在每次迭代结束时调用此工具以选择下一次运行的时间，在一分钟到一小时之间。要改为结束循环，Claude 使用 `stop: true` 调用它，这会取消待处理的唤醒。待处理的唤醒出现在 [Stop hook 输入](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)中的 `session_crons` 中 |
 | `SearchPlugins` | 搜索您的 claude.ai 插件目录。在与 `ListPlugins` 相同的会话中可用 |
 | `SearchSkills` | 搜索 claude.ai skill。在与 `ListPlugins` 相同的会话中可用 |
-| `SendFeedback` | 起草关于 Claude Code 的反馈报告，涵盖产品问题或 Claude 在会话中的自身行为，并将其排队在您的机器上供您审查。Claude Code 在您选择发送草稿之前不会发送任何内容。请参阅 [SendFeedback 工具行为](#sendfeedback-tool-behavior)。需要 Claude Code v2.1.238 或更高版本 |
+| `SendFeedback` | 已于 2026 年 12 月 7 日移除。之前用于起草反馈报告供您审查和发送。请参阅 [SendFeedback 工具行为](#sendfeedback-tool-behavior) |
 | `SendMessage` | 向 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友、[Claude 通过 Agent ID 或名称恢复的子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#resume-subagents)或您的其他 Claude Code 会话之一发送消息。有关 Claude 可以到达哪些会话，请参阅[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md) |
 | `SendUserFile` | 将会话中的文件（例如生成的报告、图表或屏幕截图）连同可选标题传递到 Claude 应用。需要[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)、[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 或[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。使用 Remote Control 或在云端会话中时，文件会经过 Anthropic 托管的基础设施。在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上的大多数会话中处于关闭状态 |
 | `ShareOnboardingGuide` | 上传 `ONBOARDING.md` 并返回队友可以在 Claude Code 中打开的共享链接。在编写指南后从 `/team-onboarding` 调用。适用于 Team 和 Enterprise 计划上的 claude.ai 订阅者 |
@@ -189,7 +189,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 退出码为 1 的命令仅当 Claude Code 识别退出码 1 为该命令的良性结果时，才计为 Bash 工具的有效结果：`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test` 和 `[`，加上 `git diff` 和 `git grep`。退出码为 1 的所有其他命令都计为失败，即使退出 1 是良性信息结果：`pgrep` 和 `jq -e` 没有匹配项，`cmp` 的文件不同。
 
-[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/zh-CN/env-vars) 变量设置 Claude Code 从工作文件开头读回的字符数：默认 30,000，最多 150,000。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，Claude Code 从此读回窗口中获取失败命令的摘录。要让该摘录更深入地覆盖详细的构建或完整的测试套件日志，请提高此变量。
+设置 [`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/zh-CN/env-vars) 变量可更改 Claude Code 从工作文件开头读回的字符数：默认 30,000，最多 150,000。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，Claude Code 从此读回窗口中获取失败命令的摘录。要让该摘录更深入地覆盖详细的构建或完整的测试套件日志，请提高此变量。
 
 要更改有效结果中 Claude 接收的内联内容量，请改为设置 [`bashOutputMaxChars`](https://code.claude.com/docs/zh-CN/settings-reference#bashoutputmaxchars) 设置，最多 128,000 个字符。它同时调整内联上限和读回窗口的大小，Claude Code 然后忽略 `BASH_MAX_OUTPUT_LENGTH`。需要 Claude Code v2.1.261 或更高版本。
 
@@ -322,7 +322,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 EnterWorktree 工具会创建一个隔离的 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 并切换到其中。如果提供了 `path`，它会切换到一个现有的 worktree，而不是创建新的 worktree。
 
 * **`path` 可以指定哪些 worktree**：首次进入时，目标可以是当前仓库的 worktree。在包含其他仓库的仓库中，目标也可以是嵌套在其中的仓库的 worktree。
-* **何时会提示您**：位于 `.claude/worktrees/` 之外的 `path` 会在进入前请求您的批准，因为这会将会话的工作目录和写入权限移至该位置。创建新 worktree 以及 `.claude/worktrees/` 下的路径不会提示。在 v2.1.206 之前，Claude 进入 `.claude/worktrees/` 之外的路径时不会提示。
+* **位于 `.claude/worktrees/` 之外的路径**：在 Claude 进入该位置的 worktree 之前，Claude Code 会请求您的批准，因为会话的工作目录和写入权限会移至该位置。
 * **在 worktree 内部时**：在 worktree 会话中，只能使用 `path` 形式，且目标必须位于该会话所属仓库的 `.claude/worktrees/` 下。对于固定了工作目录的子代理（例如 [`isolation: worktree`](https://code.claude.com/docs/zh-CN/sub-agents#supported-frontmatter-fields)），同样如此。
 * **工具缺失时**：一旦启用 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories)，Claude Code 会移除 `EnterWorktree` 和 `ExitWorktree`，或拒绝对它们的调用。如需继续在 worktree 中工作，请参阅 [Claude 没有 `EnterWorktree` 工具](https://code.claude.com/docs/zh-CN/worktrees#claude-has-no-enterworktree-tool)。
 
@@ -581,63 +581,9 @@ Read 会拒绝读取其视为二进制扩展名的文件，例如 `.xlsx`、`.pa
 
 ## SendFeedback 工具行为
 
-Claude 起草的反馈是 Claude 为您撰写的关于 Claude Code 的反馈报告。它需要 Claude Code v2.1.238 或更高版本。Claude Code 将每份草稿保存在您的机器上的 `~/.claude/feedback/drafts/` 下，在您发送之前，任何内容都不会到达 Anthropic。Claude 在以下情况下使用 SendFeedback 工具起草一份：
+Claude 起草的反馈已于 2026 年 12 月 7 日移除，同时移除的还有其 SendFeedback 工具、草稿卡片和 `/feedback` 队列。要发送反馈，请在 Claude Code 提示符处运行 [`/feedback`](https://code.claude.com/docs/zh-CN/commands#all-commands)，并自行撰写报告。
 
-* 工具或命令持续失败
-* 它无法帮助您要求的事情
-* 您指出它犯的错误，或它注意到一个错误
-* 您要求它提交反馈
-
-### 当 Claude 起草时您看到的内容
-
-Claude 将草稿加入队列后，您会在提示上方看到一张卡片，显示草稿的标题。按 `1` 查看草稿，按 `2` 两次按原样发送，或按 `0` 关闭它。被关闭的草稿保留在您的队列中。关闭卡片后，Claude Code 会询问是否关闭 Claude 起草的反馈。一旦您拒绝两次，它就会停止询问。
-
-默认情况下，您在一个会话中最多看到三张卡片；Anthropic 可以从服务器调整该限制，无需发布。超过限制后，以及每当您将 [`feedbackDrafts`](https://code.claude.com/docs/zh-CN/settings-reference#feedbackdrafts) 设置为 `quiet` 时，您只会在提示页脚中看到排队草稿的计数。
-
-### 查看和编辑草稿
-
-运行不带参数的 `/feedback` 来打开您的队列。它列出来自所有会话的每份排队草稿，包括您关闭或从未看到其卡片的草稿。选择一份草稿来打开它进行查看，您可以：
-
-* 编辑标题、区域和详情
-* 选择 **Send feedback, report only**，以省略 Claude 将草稿加入队列时所在的对话。如果您看到 **Send feedback with transcript** 选项，可以选择它，将 Claude Code 能够附加的该对话内容尽可能多地发送给 Anthropic。在 v2.1.332 之前的版本中，将 **Send transcript** 从 `yes` 更改为 `no` 以省略该对话
-* 丢弃草稿或将其留在队列中以供稍后使用
-
-要自己写一份报告，请按 `w` 打开标准反馈对话框。`/feedback` 后跟文本和 `/bug` 直接打开该对话框。
-
-### 发送草稿
-
-当您发送草稿时，Claude Code 以与 `/feedback` 报告相同的方式提交它，具有相同的 [保留期](https://code.claude.com/docs/zh-CN/data-usage.md#feedback-using-the-%2Ffeedback-command)，并从您的机器中删除草稿。当您从卡片发送时，它显示 `✓ Sent`；当您从队列发送时，它关闭并显示收据 ID。
-
-报告包含以下内容：
-
-* 您的标题、区域和详情
-* 环境信息，例如您的 Claude Code 版本、操作系统和模型
-* 元数据，例如草稿的会话 ID 和最近 API 请求的 ID
-* 对话的会话记录，前提是您在查看屏幕中包含了它，且 Claude Code 能够附加它。从卡片发送不包含会话记录
-
-Claude Code 在本地草稿中保留您的工作目录，以便它可以找到记录，并且不发送目录。
-
-在 [零数据保留的组织](https://code.claude.com/docs/zh-CN/zero-data-retention.md#features-disabled-under-zdr) 中，以及在已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 的组织中，Claude Code 会在您的会话中省略 SendFeedback 工具。如果零数据保留组织中的会话仍然提供该工具，草稿保留在您的机器上，发送失败并显示 `Feedback collection is not available for organizations with custom data retention policies.`
-
-### 丢弃或保留草稿
-
-当您丢弃草稿时，Claude Code 从您的机器中删除它。您留在队列中的草稿在 30 天后过期，或在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 更短时过期。队列在所有会话中最多保留 10 份草稿，当 Claude 将第十一份加入队列时，Claude Code 删除最旧的。当您运行 `/exit` 且会话中的草稿仍在队列中时，Claude Code 会询问您是否在退出前查看或丢弃它们。
-
-### 关闭 Claude 起草的反馈
-
-在 `/config` 中将 **Claude-drafted feedback** 设置为 `off`，这会写入 [`feedbackDrafts`](https://code.claude.com/docs/zh-CN/settings-reference#feedbackdrafts) 设置，或为一个会话设置 [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/zh-CN/env-vars)。使用任一方式，Claude 都无法将草稿加入队列。要在没有卡片的情况下继续起草，请改为将 `feedbackDrafts` 设置为 `quiet`。管理员可以在 [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) 中设置 `feedbackDrafts`，这优先于您自己的设置。
-
-### 没有 Claude 起草反馈的会话
-
-Claude Code 在使用 Claude API 而不是云提供商的您自己机器上的交互式终端会话中包含该工具。它在以下情况下省略该工具：
-
-* 非交互式 `-p` 运行和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 会话，这些没有屏幕来查看队列
-* [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，无法在您的机器上写入队列
-* [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上的会话
-* 通过 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway) 并使用网关自身的密钥或令牌访问 Claude 的会话
-* 您设置 [`CLAUDE_CODE_SEND_FEEDBACK=0`](https://code.claude.com/docs/zh-CN/env-vars) 或 [`DISABLE_FEEDBACK_COMMAND=1`](https://code.claude.com/docs/zh-CN/env-vars) 的会话，将 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 设置为任何非空值，或关闭 [功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)
-* 已关闭产品反馈的组织、[零数据保留的组织](https://code.claude.com/docs/zh-CN/zero-data-retention.md#features-disabled-under-zdr)，以及已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 的组织
-* Claude Code 已[在报告被拒绝后停止提供反馈](https://code.claude.com/docs/zh-CN/errors.md#feedback-is-disabled-by-your-organizations-policy)的会话
+您未发送的草稿以 JSON 文件形式保留在 `~/.claude/feedback/drafts/` 中。自草稿最后一次保存起满 30 天后，[自动清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)可能会删除该草稿；如果您的 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 设置更短，则会更早删除。
 
 ## Task 工具可用性
 

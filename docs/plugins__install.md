@@ -323,7 +323,7 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 * **启用或禁用**：使用 **Installed** 选项卡，除非您的组织将插件标记为必需。
 * **移除**：在 claude.ai 上关闭插件。
 
-当 Claude Code 将添加、更新或删除的插件同步到交互式会话中时，您可能会在该会话中看到 `Plugins changed. Run /reload-plugins to activate.`。在该会话中运行 `/reload-plugins` 以加载更改，或将其留到下次启动 Claude Code 时。
+当 Claude Code 将添加或删除的插件同步到交互式会话中时，您会在该会话中看到 `Plugins changed. Run /reload-plugins to activate.`。在该会话中运行 `/reload-plugins` 以加载更改，或将其留到下次启动 Claude Code 时。
 
 ### 卸载项目启用的插件
 
@@ -370,7 +370,7 @@ claude plugin uninstall formatter@your-org --scope project
 
 当插件来自的市场打开了自动更新时，插件会自动更新。会话启动后，Claude Code 刷新这些市场并更新您从中安装的插件的磁盘副本。
 
-新版本会在您下次启动时加载。要更早加载它们，请在会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。
+要在正在运行的会话中加载新版本，请运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。否则，它们会在您下次启动 Claude Code 时加载。
 
 这些是每种市场类型的自动更新默认值：
 

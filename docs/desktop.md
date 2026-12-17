@@ -126,12 +126,16 @@ Claude 回复后，Code 选项卡可能会在空的输入框中以灰色文本�
 | **Manual** | `default` | Claude 在编辑文件或运行命令之前询问。您会看到 diff，可以接受或拒绝每项更改。 |
 | **Accept edits** | `acceptEdits` | Claude 自动接受文件编辑和常见的文件系统命令，如 `mkdir`、`touch` 和 `mv`，但在云端会话之外，运行其他非只读的终端命令之前仍会询问。当您信任文件更改并希望更快迭代时，请使用此选项。 |
 | **Plan** | `plan` | Claude 读取文件并运行命令进行探索，然后在开始工作之前提出计划。适合复杂任务，您想先审查方法。 |
-| **Auto** | `auto` | Claude 运行时不需要常规提示；在执行大多数 shell 命令和网络请求等操作之前，后台分类器会检查它们是否与您的请求一致。如果模式选择器中的 **Auto** 选项显示为灰色或缺失，请参阅[自动模式可用性](#auto-mode-availability)。 |
+| **Auto** | `auto` | Claude 在运行时不会出现常规的权限提示；在大多数 shell 命令和网络请求等操作运行之前，后台分类器会检查这些操作是否符合您的请求。如果模式选择器中的 **Auto** 选项显示为灰色或缺失，请参阅[自动模式可用性](#auto-mode-availability)。 |
 | **Bypass permissions** | `bypassPermissions` | Claude 运行时不需要权限提示，除了[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)、当 Claude [在外部网站上操作](#browse-external-sites)时的安全分类器，或删除会话等桌面操作（但[归档会话](#work-across-sessions)不在此列）。等同于 CLI 中的 `--dangerously-skip-permissions`。在 Pro、Max 和 Ultra 套餐上，请在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"。在 Team 和 Enterprise 套餐上没有设置切换，而是由组织策略控制它。仅在沙箱容器或虚拟机中使用。 |
 
-Code 选项卡的早期版本将这些模式标记为 Ask permissions、Auto accept edits 和 Plan mode。
+当您在以下任一位置将 `permissions.defaultMode` 键设置为 `dontAsk` 时，模式选择器会为新的本地、SSH 或 WSL 会话列出 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)：
 
-在 Code 选项卡中，[`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)只能作为新的本地会话和 SSH 会话的 `permissions.defaultMode` 值使用。对于 SSH 会话，只能在[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)或[您计算机的托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中设置它。对于本地会话，您也可以在 `~/.claude/settings.json` 中设置它。使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，`dontAsk` 需要 Claude Desktop v5.11492.0 或更高版本。
+* [服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)
+* [您计算机的托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)。在 Windows 上，请在添加托管设置文件之前[保持 WSL 会话开启](https://code.claude.com/docs/zh-CN/admin-setup.md#wsl-sessions-in-claude-code-desktop)
+* `~/.claude/settings.json`，适用于本地会话
+
+在 WSL 会话中，`dontAsk` 需要 Claude Desktop v18.57950.0 或更高版本；使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，需要 v5.11492.0 或更高版本。
 
 > [!TIP]
 >
@@ -421,7 +425,7 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 在任一 Code 选项卡布局中，您都可以查看此会话的上下文窗口已使用了多少：
 
-* **当前布局**：[会话详细信息面板](#see-session-details)中 **Context** 卡片的标题以百分比形式显示该值。打开该卡片可按类别查看占用上下文窗口的内容。如果您在输入框下方看到上下文指示器，请改为点击该指示器。
+* **当前布局**：点击输入框下方的上下文指示器，可按类别查看占用上下文窗口的内容。如果[会话详细信息面板](#see-session-details)中有 **Context** 卡片，请改为打开该卡片。
 * **[早期布局](#check-which-layout-you-have)**：点击模型选择器旁的使用环形图。其弹出窗口会显示您的上下文窗口使用情况。
 
 在任一布局中，在输入框中输入 `/context`，即可在聊天中打印此会话上下文窗口的按类别细分。
@@ -1183,7 +1187,7 @@ Team 或 Enterprise 套餐上的组织可以通过管理员控制台控制、托
 
 即使您的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)未设置该键或允许该功能，它也会保持关闭。请勿为此使用用户级 `HKCU` 注册表值。要重新打开该功能，请在您设置该值的所有位置将其删除。
 
-在 Desktop 的本地、SSH、WSL 和 Cowork 会话中，您无法使用托管设置中的 `env` 来选择提供商或会话的模型，也无法用它设置 `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`。
+在 Desktop 的本地、SSH、WSL 和 Cowork 会话中，您无法使用托管设置中的 `env` 键来选择提供商或会话的模型，也无法用它来设置 `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`。
 
 哪些托管设置到达 Desktop 会话取决于该会话运行的位置。模型限制（如 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection)）在 Desktop 的 Claude Code 会话中的执行方式与在终端 CLI 中相同；请参阅[使用入口覆盖范围](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)。
 
@@ -1264,7 +1268,7 @@ Claude Desktop v3.1623.0 或更高版本会同时从[服务器管理的设置](h
 | - | - |
 | `askUserQuestionTimeout` | 超时不适用，因此 Claude 提出的问题会保持打开状态，等待用户回答 |
 | `awaySummaryEnabled` | 该键无效 |
-| `companyAnnouncements` | 使用 Claude Desktop v5.1231.0 或更高版本时，用户在每次启动应用后首次打开 Code 选项卡时，会看到随机选取的一条公告。这些公告来自[适用于其计算机的托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources) |
+| `companyAnnouncements` | 使用 Claude Desktop v5.1231.0 或更高版本时，用户在启动应用后首次打开 Code 标签页时，会看到一条随机选取的公告。公告来自[适用于其计算机的托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources) |
 | `defaultShell` | 用户在 `!` 之后键入的命令在应用选择的 shell 中运行：macOS 和 Linux 上为其登录 shell，Windows 上为 PowerShell |
 | `fileSuggestion` | `@` 文件选择器构建自己的文件列表，不运行您设置的命令 |
 | `modelPicker` | 模型选择器列出每个用户帐户可用的模型。要限制这些模型，请设置 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection)。 |
@@ -1299,7 +1303,7 @@ Claude Desktop v3.1623.0 或更高版本会同时从[服务器管理的设置](h
 
 如果某台机器上尚无托管设置，还需将 [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) 设置为 `"merge"`，以便 Claude Code 继续应用 [Desktop 传递给它的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)。使用这些规则后，当终端 CLI 读取相同的设置时，Claude 也会失去该 CLI 内置的 [`computer-use`](https://code.claude.com/docs/zh-CN/computer-use) 和 [`claude-in-chrome`](https://code.claude.com/docs/zh-CN/chrome) 服务器。
 
-Desktop 以后可能会添加服务器。要查找其名称，请在 [`tool_decision` 事件](https://code.claude.com/docs/zh-CN/monitoring-usage#tool-decision-event)中查找 `mcp_server_name`，并为它们添加规则。
+Desktop 以后可能会添加服务器。要查找其名称，请在 [`tool_decision` 事件](https://code.claude.com/docs/zh-CN/monitoring-usage#tool-decision-event)中查找 `mcp_server_name`。为每个新的 Desktop 服务器添加一条拒绝规则，并将其名称中的所有空格或 `.` 替换为 `_`。
 
 ### 设备管理策略
 
@@ -1445,7 +1449,7 @@ Code 选项卡中的[本地、云端和 SSH 会话](#environment-configuration)�
 
 如果您已经使用 Claude Code CLI，Desktop 运行相同的底层引擎，具有图形界面。您可以在同一台机器和同一项目上同时运行两者。
 
-CLI 和 Desktop 通过 CLAUDE.md 文件共享配置和项目记忆。默认情况下，当您在计算机上的同一仓库或文件夹中工作时，您的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#storage-location)笔记也可在两者中使用。在 Windows 上，来自 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 会话的笔记与在 WSL 之外保存的笔记保持分开。
+CLI 和 Desktop 通过 CLAUDE.md 文件共享配置和项目记忆。默认情况下，当您在计算机上的同一仓库或文件夹中工作时，您的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#storage-location)笔记也可在两者中使用。在 Windows 上，来自 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 会话的笔记通常与在 WSL 之外保存的笔记保持分开。
 
 要将 CLI 会话移动到 Desktop，请在终端中运行 `/desktop`。Claude Code 会保存您的会话，在桌面应用中打开它，然后退出。
 
@@ -1523,7 +1527,7 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 
 | 功能 | CLI | Desktop |
 | - | - | - |
-| 权限模式 | 所有模式，包括 `dontAsk` | Manual、Accept edits、Plan 和 Auto。`dontAsk` 仅可作为[新本地会话和 SSH 会话的默认模式](#choose-a-permission-mode)。在 Team 和 Enterprise 套餐上，Bypass permissions 也可能出现。要在这些套餐上将其保持关闭，请在[托管设置](#managed-settings)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"`。在 Pro、Max 和 Ultra 套餐上，通过设置开关启用它 |
+| 权限模式 | 所有模式，包括 `dontAsk` | Manual、Accept edits、Plan 和 Auto。当[您将 `dontAsk` 设置为默认模式](#choose-a-permission-mode)时可使用它。在 Team 和 Enterprise 套餐上，Bypass permissions 也可能出现。要在这些套餐上将其保持关闭，请在[托管设置](#managed-settings)中将 `permissions.disableBypassPermissionsMode` 设置为 `"disable"`。在 Pro、Max 和 Ultra 套餐上，通过设置开关启用它 |
 | [第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md) | Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry | 默认使用 Anthropic 的 API。对于网关路由，请参阅[将桌面应用连接到网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。要在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或自托管 LLM 网关上运行 Code 选项卡，请参阅 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)。 |
 | [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | `claude mcp add` 命令或 `.mcp.json` 文件 | 本地和 SSH 会话的连接器 UI，或[共享配置文件](#shared-configuration) |
 | [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) | `/plugin` 命令 | 插件管理器 UI |

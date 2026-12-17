@@ -155,7 +155,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 * **Allowed websites**：API 的主机，例如 `api.example.com`。前导 `*.` 匹配所有子域
 * **Custom headers**：用于携带密钥的请求头占一行。该行默认以 `Authorization` 作为 **Header name**，以 `Bearer` 作为 **Prefix**；将密钥本身粘贴为 **Value**。对于接受裸值的请求头（如 `X-Api-Key`），请更改名称并清除前缀
 
-对于以其他方式进行身份验证的 API，请选择不同的 **Secret type**。该列表与 [Claude Tag](https://claude.com/docs/claude-tag/overview)（适用于 Team 和 Enterprise 计划的 Slack 集成）为 [connections](https://claude.com/docs/claude-tag/admins/add-connections) 提供的列表相同。
+对于以其他方式进行身份验证的 API，请选择不同的 **Secret type**。该列表与 [Claude Tag](https://claude.com/docs/claude-tag/overview)（适用于 Team 和 Enterprise 计划的 Slack 集成）为[连接](https://claude.com/docs/claude-tag/admins/add-connections)提供的列表相同。
 
 **3. 保存机密**
 
@@ -443,7 +443,9 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 >
 > [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) 会话和 [Approvals 分类器运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#what-a-classifier-run-can-read-and-change)加载的内容也更少。
 
-云端会话从您仓库的全新克隆开始。您组织的策略通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)单独到达。
+云端会话从您仓库的全新克隆开始。
+
+下表显示您的设置中哪些部分在云端会话中可用：
 
 | | 在云端会话中可用 | 原因 |
 | :- | :- | :- |

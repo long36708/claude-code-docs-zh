@@ -64,7 +64,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 包装脚本还继承子进程的其余托管环境，包括任何服务器提供的环境变量。`exec` 自动传播所有内容；如果您的包装脚本以其他方式生成子进程，请转发完整环境。
 
-您可以在包装脚本或 [`command` hook](#command) 中读取 `CLAUDE_CODE_REMOTE_SLACK_*` 变量，也可以在会话运行的内容中读取它们，例如 shell 命令、git 钩子和 Claude Code hook。`checkout`、`post-session` 和 `spawn-runner` hook 不会接收它们。
+您可以在包装脚本或 [`command` hook](#command) 中读取 `CLAUDE_CODE_REMOTE_SLACK_*` 变量，也可以在会话运行的内容中读取它们，例如 shell 命令、git 钩子和 Claude Code hook。[`spawn-runner` hook](#the-spawn-runner-hook) 不会接收它们。
 
 ### 为可能未设置的变量提供默认值
 
@@ -555,7 +555,7 @@ claude self-hosted-runner orchestrator \
 
 ## 将模型请求发送到 Bedrock 或 Agent Platform
 
-如果您的组织需要模型请求通过其自己的 AWS 或 Google Cloud 账户，请为 runner 配置 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 或 [Google Cloud 的 Agent Platform（前身为 Vertex AI）](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)。之后，该 runner 启动的每个会话都会使用您的云凭据在您的云账户中调用模型。如果没有此配置，会话会将模型请求发送到 Anthropic API。
+如果您的组织需要模型请求通过其自己的 AWS 或 Google Cloud 账户，请为 runner 配置 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 或 [Google Cloud 的 Agent Platform（前身为 Vertex AI）](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)。之后，该 runner 启动的会话会使用您的云凭据在您的云账户中调用模型。
 
 runner 仍会向 Anthropic 轮询会话，且每个会话仍会将其事件流发送到 `api.anthropic.com`。事件流包含提示词、响应和工具结果。[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)中的套餐要求和零数据保留（Zero Data Retention）排除规定仍然适用。
 

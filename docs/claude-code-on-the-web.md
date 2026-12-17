@@ -264,7 +264,7 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 ### 在云端会话中使用您计算机上的文件夹
 
-将您的 Mac 或 Linux 计算机连接到云端会话，以便 Claude 可以使用仅存在于该计算机上的工具和文件。例如，云端机器上没有 Xcode，但 Claude 可以在您的 Mac 上运行 Xcode 构建，读取结果，然后继续在云端工作。
+将您的计算机连接到云端会话，以便 Claude 可以使用仅存在于该计算机上的工具和文件。例如，Claude 可以在您的 Mac 上运行 Xcode 构建，读取结果，然后继续在云端工作。
 
 会话在云端运行，但通过 Claude Desktop 访问您的计算机。请在计算机上保持该应用处于打开状态，否则云端会话将无法访问您的工具和文件。
 
@@ -274,8 +274,8 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 >
 > 您可以在 Pro、Max、Ultra 和 Team 计划中，在您自己于[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)之外启动的会话中连接计算机。具体要求取决于您的计划：
 >
-> * **Pro、Max 和 Ultra**：[Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) v5.11492.5 或更高版本
-> * **Team**：Claude Desktop v19.28495.0 或更高版本。[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 还需要在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中同时打开 **Remote Control** 和 **Remote tool calling** 开关。
+> * **Pro、Max 和 Ultra**：macOS 或 Linux 上的 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) v5.11492.5 或更高版本，或 x64 Windows 上的 v19.28495.0 或更高版本。连接 Windows 计算机的功能正在逐步推出。
+> * **Team**：macOS 或 Linux 上的 Claude Desktop v19.28495.0 或更高版本。[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 还需要在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中同时打开 **Remote Control** 和 **Remote tool calling** 开关。
 
 #### 设置 Claude Desktop
 
@@ -285,12 +285,15 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 * 在 **Cloud sessions on this computer** 下，打开 **Let cloud sessions use this computer** 开关，然后选择 **Allow** 按钮。
 * 如果您希望 Claude 在其中工作的文件夹（例如您的 Xcode 项目）不在 **Folders** 列表中，请选择 **Add folder** 按钮。
 
+在 Windows 上，如果 Claude 无法使用您的计算机，请在 **Folders** 下查找说明原因的一行文字。
+
 #### 将会话连接到您的计算机
 
 启动一个新的云端会话并发送请求，例如“在我的 Mac 上运行 Xcode 构建”。如果 Claude 询问您是否信任该会话的仓库，请检查列表并确认。随后 Claude 会请求使用您计算机上的某个文件夹。在选择 **Allow** 按钮之前，请了解连接会带来哪些变化：
 
 * **Claude 使用哪些文件**：Claude 使用该文件夹中的文件，这些文件与会话在云端的仓库副本是分开的。如果该文件夹是会话可以推送到的 GitHub 仓库的克隆，请让 Claude 推送其云端更改，然后将这些更改拉取到该文件夹中。
-* **Claude 可以访问什么**：命令从该文件夹开始运行，但 Claude 可以访问该文件夹之外的文件。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，Claude 会运行命令并编辑文件而不事先询问；在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，Claude 可以运行命令而不询问。要限制 Claude，请在您计算机上的 `~/.claude/settings.json` 中添加[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)，并为 shell 命令启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+* **Claude 可以访问什么**：命令从该文件夹开始运行，但 Claude 可以访问该文件夹之外的文件。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，Claude 会运行命令并编辑文件而不事先询问。在 macOS 或 Linux 上，Claude 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下也可以运行命令而不询问。
+* **如何限制 Claude**：在您计算机上的 `~/.claude/settings.json` 中添加[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)。在 macOS 或 Linux 上，还要为 shell 命令启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。在 Windows 上，命令在没有沙箱的情况下运行。
 * **共享和登录**：您无法共享该会话，并且该会话只能在[受信任的设备](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices)上打开，因此尚未受信任的浏览器或 Desktop 应用可能会要求您重新登录。断开连接后，这两项限制仍会保留在该会话上。
 
 要在 claude.ai 或 Desktop 中断开计算机连接，请选择会话顶部的计算机标签，然后选择 **Disconnect** 按钮。
@@ -498,7 +501,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 | 消息 | 含义 |
 | - | - |
-| `Cloud sessions aren't available with <provider>. They run on Anthropic's infrastructure and require an Anthropic account.` | Claude Code 配置为使用第三方提供商。消息会使用您的配置中的标签显示提供商名称，例如 `Amazon Bedrock` 或 `Google Vertex AI`。请移除该提供商的配置（例如取消设置 `CLAUDE_CODE_USE_BEDROCK`），并使用 Anthropic 账户登录（`claude auth login`）。 |
+| `Cloud sessions aren't available with <provider>.` | Claude Code 配置为使用第三方提供商。消息会使用您的配置中的标签显示提供商名称，例如 `Amazon Bedrock` 或 `Google Vertex AI`。请移除该提供商的配置（例如取消设置 `CLAUDE_CODE_USE_BEDROCK`），并使用 Anthropic 账户登录（`claude auth login`）。 |
 | `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | 您组织的 `allow_remote_sessions` 策略已关闭；请参阅 [Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy)。如果消息中提到的是此会话正在使用的某个凭据，请参阅 [Cloud sessions use your claude.ai login](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-use-your-claude-ai-login)。 |
 | `Couldn't verify your organization's policy for cloud sessions. Check your network connection and try again.` | Claude Code 尚未完成加载您组织的策略，因此拒绝发送，而不是假定云端会话已被允许。请检查网络连接并重试。 |
 | `Cloud sessions aren't available:` 后跟原因 | 加载您组织的策略失败，消息的其余部分说明了失败方式。请根据其中指出的原因采取相应措施；请参阅[Couldn't verify your organization's policy for cloud sessions](https://code.claude.com/docs/zh-CN/errors.md#couldnt-verify-your-organizations-policy-for-cloud-sessions)。 |

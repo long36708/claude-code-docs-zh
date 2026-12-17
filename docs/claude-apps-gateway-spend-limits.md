@@ -119,7 +119,7 @@ Claude Code 在开发者接近其上限时向其发出警告：一旦利用率�
 
 ## Admin API 参考
 
-下面的端点在 `/v1/organizations/spend_limits` 下提供。
+下表列出了 Claude apps 网关提供的管理员端点：
 
 | 方法和路径 | 描述 |
 | - | - |
@@ -129,18 +129,18 @@ Claude Code 在开发者接近其上限时向其发出警告：一旦利用率�
 | `DELETE /v1/organizations/spend_limits/{id}` | 删除一个上限。返回 `{type: "spend_limit_deleted", id}`。 |
 | `GET /v1/organizations/spend_limits/effective` | 每个主体每个时期的解析后上限和至今支出。 |
 | `GET /v1/organizations/spend_limits/audit` | 管理员变更跟踪，最新优先。查询：`?limit=&after_id=`。 |
+| `GET /v1/organizations/analytics/cost` | 成本报告：从必需的 `starting_at` 时间戳起最长 31 天范围内的支出，以 USD 美分计。要按每个开发者或每个组各输出一行，请将 `group_by[]` 设置为 `actor` 或 `rbac_group_id`。属于多个组的开发者会计入每个组的行。查询：`?starting_at=&ending_at=&time_bucket_width=&group_by[]=&actor_ids[]=&rbac_group_ids[]=&order_by=&order=&limit=&page=`。需要网关 v2.1.317 或更高版本。 |
 
 约定镜像 Anthropic 的 Admin API：
 
-* 每个对象上的 `type`
 * `spl_` 前缀 ID
-* 金额为 USD 美分的整数字符串；`POST` 拒绝任何其他 `currency`，返回 `400`
+* 上限金额为 USD 美分的整数字符串；`POST` 拒绝任何其他 `currency`，返回 `400`
 * `{type: "error", error: {type, message}, request_id}` 错误信封
-* 每个管理员响应上的 `request-id` 响应标头，成功或错误；错误正文也将其作为 `request_id` 携带
+* 管理员响应上的 `request-id` 响应标头，成功或错误均有；错误正文也将其作为 `request_id` 携带
 
 每个变更在同一事务中向 `admin_audit` 写入前/后行，归属于 `admin-key:<id>` 或 `oidc:<sub>`。
 
-网关仅提供支出限制端点。其他 Admin API 表面，例如 `spend_limit_increase_requests` 队列，不是网关 Admin API 的一部分。
+网关不提供 Anthropic 的 `spend_limit_increase_requests` 端点。
 
 ### `/effective`
 
@@ -163,7 +163,7 @@ Claude Code 在开发者接近其上限时向其发出警告：一旦利用率�
 
 > [!WARNING]
 >
-> `q=` 和 `user_ids[]=` 乘坐 GET 查询字符串，因此任何前置代理或负载均衡器在其访问日志中捕获它们。如果你的 PII 日志策略很严格，请在那里清理这些参数。
+> `q=`、`user_ids[]=`、`page=` 以及成本报告的 `actor_ids[]=` 通过 GET 查询字符串传递，因此任何前置代理或负载均衡器都会在其访问日志中捕获它们。如果您的 PII 日志策略很严格，请在那里清理这些参数。`page=` 令牌以 base64url 形式包含最后一行的标识值。
 
 ### `/audit`
 

@@ -35,7 +35,10 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 * **将开发者迁移到 WSL2**：让他们[在 WSL2 中安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-in-wsl)，然后[准备其 WSL2 环境](#prepare-linux-and-windows-machines)。如果您使用[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，请选择此方式，因为这些设置也会下发到原生 Windows 计算机。
 * **跳过 Windows 计算机**：通过 MDM 或 `managed-settings.json` 文件将策略仅下发到 macOS 和 Linux 计算机
 
-如果您设置了 `enabled` 键但省略了 `failIfUnavailable` 键，Bash 命令会在原生 Windows 上以非沙箱方式运行。如果 `allowUnsandboxedCommands` 键也为 `false`，Claude Code 会在原生 Windows 上拒绝 PowerShell 命令，部分[排除的命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)除外。
+如果您将 `failIfUnavailable` 键改为 `false` 或将其删除，Claude Code 会在原生 Windows 上启动，但无法对命令进行沙箱隔离：
+
+* **Bash 工具**：命令以非沙箱方式运行
+* **PowerShell 工具**：如果您还将 [`sandbox.allowUnsandboxedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allowunsandboxedcommands) 键设置为 `false`，命令将不会运行，部分[排除的命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)除外。在大多数未安装 [Git for Windows](https://code.claude.com/docs/zh-CN/setup.md#install-on-native-windows) 的计算机上，PowerShell 是 Claude 唯一的 shell。
 
 ## 部署 Bash 沙箱隔离策略
 

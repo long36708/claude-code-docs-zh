@@ -373,6 +373,7 @@ tools: Read, Bash, REPL
 | `couldn't read your organization's settings or policy` | 重新启动。如果您的 Enterprise Admin Console 登录已结束，请运行 `claude auth login` 并选择您的组织。如果该原因仍然存在，且您的网络阻止了 `api.anthropic.com`，请让您的管理员允许该主机。如果您使用云提供商而非该登录方式，也可以改为取消设置 `ANTHROPIC_API_KEY` 并运行 `claude auth logout`，这也会移除已保存的 MCP 服务器登录信息和插件密钥 |
 | `couldn't save your answer` | 使 `~/.claude.json` 可写 |
 | `your organization's settings don't allow it` | 向您的管理员咨询相关[托管设置](#block-code-mode-for-your-organization) |
+| `it isn't offered yet to organizations under HIPAA` | [关闭 Code Mode](#turn-off-code-mode)，以便不再看到该行 |
 
 如果您没有看到任何关于 Code Mode 的行，请运行 `claude --version`。如果您的版本低于 v2.1.323，请进行更新。然后检查 shell 或用户设置中的 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` 是否为 `1`，并从这些位置以及任何 `--settings` 文件中移除所有 `0`。
 

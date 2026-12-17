@@ -122,7 +122,7 @@ agent:
 | [`fallbackModel`](#fallbackmodel) | 指定主模型过载时使用的[备用模型](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains) | 模型与回复 | Any file |
 | [`fastMode`](#fastmode) | 在可用的会话中开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) | 模型与回复 | Any file |
 | [`fastModePerSessionOptIn`](#fastmodepersessionoptin) | 要求用户在每个会话中手动开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) | 模型与回复 | Any file |
-| [`feedbackDrafts`](#feedbackdrafts) | 控制 Claude 是否将[反馈草稿](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)排队供您审阅 | 隐私与遥测 | User or managed |
+| [`feedbackDrafts`](#feedbackdrafts) | 已于 2026 年 12 月 7 日移除，[Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)也一并移除 | 隐私与遥测 | User or managed |
 | [`feedbackSurveyRate`](#feedbacksurveyrate) | 更改[会话质量调查](https://code.claude.com/docs/zh-CN/data-usage.md#session-quality-surveys)的出现频率 | 隐私与遥测 | Any file |
 | [`fileCheckpointingEnabled`](#filecheckpointingenabled) | 关闭或开启 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing) 所恢复的文件快照 | 记忆与上下文 | Any file |
 | [`fileSuggestion`](#filesuggestion) | 通过您自己的命令提供 [`@` 文件自动补全](https://code.claude.com/docs/zh-CN/interactive-mode#quick-commands) | 界面与终端 | Any file |
@@ -1076,7 +1076,7 @@ Claude Code 不会以同样的方式拒绝 shell 命令：
 * [任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)介绍了读取此类路径的 shell 命令何时会向您发出提示
 * [阻止状态下的沙箱命令](#sandboxed-commands-under-the-block)介绍了沙箱中的命令可以读取哪些内容
 
-shell 解析器无法追踪的 Bash 命令（例如多次切换目录或运行子 shell 的命令），即使在 `bypassPermissions` 模式下也会向您发出提示。无论命令指明了哪些路径，都会出现该提示。当命令在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)中运行且沙箱强制执行该阻止时，此提示不适用。
+shell 解析器无法追踪的 Bash 命令（例如多次切换目录或运行子 shell 的命令），即使在 `bypassPermissions` 模式下也会触发权限提示。这也包括只指明工作目录内路径的命令。当命令在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)中运行且沙箱强制执行该阻止时，此权限提示不适用。
 
 在直接连接 Anthropic API 的自动模式或计划模式下，[自动模式分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)可以审查[原本会向您发出提示的 shell 命令](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。
 
@@ -2657,12 +2657,14 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 * **大小**：对话的上下文已达到 token 阈值，您可以将其从默认的 200,000 进行[更改](#change-the-idle-compaction-threshold)
 * **空闲时间**：自上次请求以来已过去约一小时，且在此期间您的计算机保持唤醒状态
 
-要关闭空闲压缩，请将此键设置为 `false`。
+如果您看到 `Resumed from a summary to save usage`，则表示 Claude Code 已压缩您[恢复](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)的会话。
+
+要关闭空闲压缩以及恢复时的自动摘要，请将此键设置为 `false`。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
   * `true`：Claude Code 会压缩满足条件的空闲对话
-  * `false`：Claude Code 不会在会话空闲时进行压缩
+  * `false`：Claude Code 不会在会话空闲时进行压缩，也不会在恢复时自动压缩
 * **默认值**：`true`
 * **单会话覆盖**：[`DISABLE_AUTO_COMPACT`](https://code.claude.com/docs/zh-CN/env-vars) 会在关闭自动压缩的同时关闭空闲压缩
 
@@ -5862,7 +5864,7 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 
 ## 隐私与遥测
 
-控制 Claude Code 保留会话数据的时长以及它发送的内容。关闭使用指标和错误报告的开关是环境变量，而不是设置键：在 [`env`](#env) 键或 shell 中设置 `DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`。[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)说明了每个变量会停止哪些内容。有两个例外可以通过设置文件关闭：下文的 [`feedbackDrafts`](#feedbackdrafts) 用于 Claude 起草的反馈，下文的 [`feedbackSurveyRate`](#feedbacksurveyrate) 用于会话调查。
+控制 Claude Code 保留会话数据的时长以及它发送的内容。关闭使用指标和错误报告的开关是环境变量：在 [`env`](#env) 键或 shell 中设置 `DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`。[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)说明了每个变量会停止哪些内容。若要通过设置文件关闭会话调查，请使用 [`feedbackSurveyRate`](#feedbacksurveyrate) 键。
 
 ### `attributionProject`
 
@@ -5901,6 +5903,19 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 若要从仓库自身的设置文件中使用此键，请[信任该仓库的文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，或信任其上级某个信任范围覆盖它的文件夹。`claude -p` 和 SDK 运行仅在该信任已直接或通过上级文件夹建立时，才会从仓库的文件中读取此键。
 
+#### 为会话设置 claude.ai Project
+
+若要将此会话的使用情况归入某个 claude.ai Project 之下报告，请使用该 Project 的地址或 ID 运行 `/project`，例如 `/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`。单独运行 `/project` 可查看当前 Project。您设置的 Project 在 Claude Code 重启之前一直有效，除非[其他来源优先](#which-source-sets-the-project)。在 v2.1.347 或更高版本上，[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)会在重启后保留该 Project。在 v2.1.347 之前，当您将会话移至后台时，该 Project 即停止生效。
+
+需要 Claude Code v2.1.345 或更高版本、[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，以及满足[发送 Project 的要求](#attributionproject)的会话。在 Enterprise 计划中以 beta 形式提供，具体取决于您组织的[数据与合规设置](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
+
+您可以保存或清除通过 `/project` 设置的 Project：
+
+* **保存**：在终端中运行 `/project <id> --save`，即可为之后在同一文件夹中启动的会话保留该 Project。该仓库其他文件夹中的会话也可以使用它。命令的确认消息会说明哪些会话可以使用。
+* **清除**：运行 `/project clear` 可停止使用该 Project。如果您已保存它，请在同一文件夹中运行 `/project clear --save`。
+
+若要将 Project 应用于一次性 `claude -p` 运行或[分屏窗格中的队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)，请在启动 Claude Code 之前将 `CLAUDE_CODE_ATTRIBUTION_PROJECT` 环境变量设置为该 Project 的 ID。
+
 #### 通过 Claude apps 网关的使用情况
 
 使用情况报告无法按 Project 显示 Claude apps 网关的使用情况。如果您的管理员设置了 `admin.billing_group_tag`，请将 `attributionProject` 设置为您的某个 IdP 组，以便将您的支出记录在该计费组之下。网关和您的计算机上都需要 v2.1.327 或更高版本。
@@ -5912,8 +5927,9 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 当有多个位置指定了 Project 时，Claude Code 会按以下顺序发送第一个具有有效值的来源：
 
 1. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
-2. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。
-3. 您组织通过 `attributionProjectPolicy` 设置的默认值
+2. 您通过 [`/project`](#set-the-claude-ai-project-for-a-session) 设置的 Project，除非您的管理员在托管设置中设置了 `attributionProject`
+3. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。
+4. 您组织通过 `attributionProjectPolicy` 设置的默认值
 
 #### 修复交互式会话中的启动行问题
 
@@ -5976,23 +5992,9 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 ### `feedbackDrafts`
 
-控制 [Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)：Claude 是否可以将反馈草稿加入队列供您审阅，以及 Claude 将草稿加入队列时 Claude Code 是否显示卡片。
-
-* **作用域**：[`User or managed`](#scopes)
-* **类型**：字符串，取值为 `"notify"`、`"quiet"` 或 `"off"` 之一
-  * `"notify"`：Claude 将草稿加入队列时，Claude Code 在输入框上方显示一张卡片，默认情况下[每个会话最多三张卡片](https://code.claude.com/docs/zh-CN/tools-reference.md#what-you-see-when-claude-drafts)
-  * `"quiet"`：Claude 起草时不显示卡片。您可以在输入框底部看到已加入队列的草稿数量，并在 `/feedback` 中审阅它们
-  * `"off"`：Claude Code 移除 SendFeedback 工具，因此 Claude 无法将草稿加入队列
-* **默认值**：`"notify"`
-* **单会话覆盖**：将 [`CLAUDE_CODE_SEND_FEEDBACK`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0` 可在单个会话中关闭此功能
-
-```json settings.json theme={null}
-{
-  "feedbackDrafts": "quiet"
-}
-```
-
-在 `/config` 中显示为 **Claude-drafted feedback**，它会将此键写入您的用户设置。只有在 [Claude 可以起草反馈的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#sessions-without-claude-drafted-feedback)中，您才会看到此 `/config` 行；设置为 `"off"` 不会隐藏该行，因此您可以从同一行重新启用此功能。托管设置中的值优先于您的用户设置，因此当管理员设置了此键时，该行会显示托管值，更改它不会产生任何效果。Claude Code 在项目设置和本地设置中会忽略此键。
+> [!WARNING]
+>
+> 已于 2026 年 12 月 7 日随 [Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)一并移除。
 
 ### `feedbackSurveyRate`
 
