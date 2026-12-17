@@ -1941,6 +1941,7 @@ Login expired · Run /login to sign in again, or re-authenticate your Anthropic 
 
 * If the message leads with `Login expired`, run `/login` to sign in again
 * To renew a profile that the keyless Console sign-in or the Claude Platform CLI's `ant auth login` wrote, run `/login` on a machine that [offers the keyless sign-in](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key). Choose the Anthropic Console account, then **Sign in with your Console account**. Claude Code replaces the expired credential in that profile
+* If your organization turned off sign-ins without an API key, [switch to an API key](https://code.claude.com/docs/en/authentication.md#turn-off-sign-ins-without-an-api-key) instead
 * To renew a profile that another tool created, sign in again with that tool. If you choose **Sign in with your Console account** at `/login` instead, Claude Code leaves the profile as it is and creates an API key
 * If an administrator provisioned the profile's credential, ask them to issue a new one
 * Run `/status` to confirm the active credential source and profile name
