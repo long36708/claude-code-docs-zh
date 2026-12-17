@@ -39,7 +39,7 @@ agent:
 
 如果您还没有环境，引导设置会为您设置 **Default** 环境，除非您的组织已[关闭个人环境](#if-your-organization-turned-off-personal-environments)。具体方式取决于您在哪里进行引导：
 
-* **CLI 流程（例如 `/web-setup`）**：为您创建 **Default**
+* **CLI 流程**：Claude Code 会尝试为您创建 **Default**，例如在 `/web-setup` 发送您的令牌之后
 * **Pro、Max 和 Ultra 上的网页引导**：自动为您提供 **Default**
 * **Team 和 Enterprise 上的网页引导**：在某些组织中，claude.ai/code 会为您创建 **Default**。如果您看到的是 **Create your first cloud environment** 表单，请保持表单的默认值并点击 **Create & finish** 按钮，以创建相同的 **Default** 环境
 
@@ -70,7 +70,7 @@ agent:
 菜单在何处列出您的环境，取决于消息框在您屏幕上的位置：
 
 * **位于窗口中间**：打开 **Environments** 子菜单。要找到 **Default** 环境，请在第一个菜单顶部的搜索字段中输入其名称
-* **位于其他任何位置**：选择 **Cloud** 以打开列表，或选择 **Cloud** 标题下的 **More** 行
+* **位于其他任何位置**：在 **Cloud** 标题下查看。要查看长列表的其余部分，请选择 **More** 行
 
 然后添加或编辑环境：
 
@@ -78,6 +78,20 @@ agent:
 * **编辑环境**：悬停在该环境的行上，然后选择其右侧出现的设置图标以打开其对话框。
 
 当您添加环境或编辑您自己的环境时，选择对话框中的 [**Network access**](#network-access)、[**Setup script**](#add-a-setup-script) 或 [**Environment variables**](#set-environment-variables) 行以打开相应设置。完成最后一项更改后，对于新环境请使用 **Add environment** 保存，对于现有环境请使用 **Save changes** 保存。要将 API 密钥存储在会话之外，请参阅[添加网络机密](#add-network-secrets)。
+
+### 使用 Claude 设置环境
+
+要让 Claude 为环境建议设置，请在 **New environment** 对话框中选择 **Set up with Claude** 按钮，然后发送预填的消息。要更改个人环境，请在使用该环境的云端会话中向 Claude 提出要求。
+
+例如，以下提示词请求访问包注册表：
+
+```text theme={null}
+构建无法访问我们的包注册表。请更新此环境，使其能够访问。
+```
+
+Claude 会在卡片上显示其建议。当您接受该卡片时，会将其中的设置保存到环境中，因此请先检查这些设置。[设置脚本](#setup-scripts)以 root 身份运行。如果卡片中包含您不希望[被 Claude 的命令读取](#set-environment-variables)的密钥、令牌或密码，请拒绝该卡片。
+
+如果 Claude 要求提供密钥，请在 claude.ai/code 上 Claude 显示的表单中输入，这会将其保存为[网络机密](#add-network-secrets)。请勿将其粘贴到消息中。
 
 ### 设置环境变量
 
@@ -126,7 +140,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 #### 添加机密
 
-机密需要逐个添加。要更改机密的主机或值，请将其删除后重新添加。
+机密需要逐个添加。要更改机密的主机，请将其删除后重新添加。
 
 要向[共享环境](#organization-shared-environments)添加机密，请从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面打开该环境进行编辑，选择其 **Network secrets** 行，然后从步骤 2 继续。如果您在 Team 或 Enterprise 计划上拥有[管理员（Admin）或用户（User）角色](#requirements)，请在您自己的环境中执行步骤 1，然后[填写简化表单](#add-a-secret-without-the-role)。
 
@@ -197,7 +211,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 在 Team 和 Enterprise 计划上，所有者可以创建与组织每个成员共享的云环境。同一角色管理 **Cloud environments** 管理页面上的其他所有内容，包括[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)；管理员（Admin）角色无法打开该页面。可以打开该页面的完整角色列表与[管理服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)的角色列表相同。
 
-共享环境出现在每个成员的[环境选择器](#configure-your-environment)中的 **Organization** 标题下，位于成员自己在 **Personal** 下的环境之后，因此团队可以统一使用一套配置，而无需每个成员各自重新创建。在那里选择共享环境的设置图标，会为每个成员（包括所有者）打开其配置的只读摘要。
+共享环境可以出现在每个成员的[环境选择器](#configure-your-environment)中，因此团队可以统一使用一套配置。在那里选择共享环境的设置图标，即可查看其配置摘要。该摘要对每个成员（包括所有者）都是只读的。
 
 所有者可以通过以下两种方式之一使环境对组织可用：
 
@@ -206,7 +220,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 所有者在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的[默认环境](#the-default-environment)。
 
-要让共享环境的会话使用 API 密钥，请在 **Cloud environments** 页面编辑该环境时添加[网络机密](#add-network-secrets)。请勿在其变量中包含机密信息，因为每个成员的会话都会读取这些变量。
+要让共享环境的会话使用 API 密钥，请在 **Cloud environments** 页面编辑该环境时添加[网络机密](#add-network-secrets)。请勿在其变量中包含机密信息，因为成员的会话会读取这些变量。
 
 ### 关闭个人环境
 
@@ -352,7 +366,7 @@ Owner 保存后，开发者在该共享环境中启动新会话。
 
 ### 修复被阻止的 Claude API 调用
 
-自 2026 年 12 月 14 日起，在[网络访问](#access-levels)为 **None** 或 **Limited** 的 Anthropic 托管会话中，您的代码使用另一个组织的凭据发出的某些 Claude API 调用会失败。您的 Claude Console API 密钥属于另一个组织的凭据，因为会话在您的 claude.ai 组织中运行。被阻止的调用包括 Messages、Files 和 [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) 请求，以及[定时任务触发器](https://code.claude.com/docs/zh-CN/routines.md#trigger-a-scheduled-task)。
+从 2026 年 12 月 14 日当周开始，在 [网络访问](#access-levels) 为 **None** 或 **Limited** 的 Anthropic 托管会话中，您的代码使用其他组织的凭据发起的部分 Claude API 调用将会失败。由于会话在您的 claude.ai 组织中运行，您的 Claude Console API 密钥也会被视为其他组织的凭据。被阻止的调用包括 Messages、Files 和 [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) 请求，以及[定时任务触发器](https://code.claude.com/docs/zh-CN/routines.md#trigger-a-scheduled-task)。
 
 使用 API 密钥时，大多数被阻止的调用会返回 HTTP 403 以及以下消息：
 
@@ -362,11 +376,35 @@ Access restricted by network policy. Contact IT Administrator.
 
 文件上传和下载会返回 HTTP 404。某些 Managed Agents 错误以 `Requests sent from a sandbox with restricted network access` 或 `The organization that sent this request is not allowed from this sandbox` 开头。
 
-要继续使用 Console API 密钥，请在您的机器上、CI 中或您的服务器上运行程序。然后从以下位置移除该密钥，使会话不再使用它：
+如果您的程序必须在会话中运行，请参阅[允许来自其他组织的 API 密钥](#allow-keys-from-other-organizations)。否则，要继续使用 Console API 密钥，请在您的机器上、CI 中或您的服务器上运行程序。然后从以下位置移除该密钥，使会话不再使用它：
 
 * 环境的[变量](#set-environment-variables)和[设置脚本](#setup-scripts)。对于[共享环境](#organization-shared-environments)，请联系 Owner。
 * 您的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)的提示词
 * 会话使用的 `.env` 文件和仓库
+
+#### 允许来自其他组织的 API 密钥
+
+如果您的程序必须在云端会话中运行，您可以为运行您会话的 claude.ai 组织启用 **Allow API keys and sign-ins from other organizations** 设置。并非所有组织或产品都提供此设置。
+
+如果您的程序会创建或更改 Managed Agents 资源，请跳过此设置，并在会话之外运行该程序。即使启用了此设置，其中许多请求仍会失败，例如发送会话事件或运行部署的请求。
+
+> [!WARNING]
+>
+> 不建议启用此设置，因为组织中的每个人都会失去阻止其他组织凭据的安全保护。受影响的产品包括：
+>
+> * Claude Code 云端会话和云端定时任务
+> * 由用户、计划或触发器启动的 [Cowork](https://claude.com/docs/cowork/overview) 云端会话
+> * Slack 中的 [Claude Tag](https://claude.com/docs/claude-tag/overview)
+> * Claude 聊天中的代码执行
+
+从您套餐的 **Capabilities** 页面启用该设置：
+
+* **Free、Pro、Max 和 Ultra**：前往 [**Settings > Capabilities**](https://claude.ai/settings/capabilities)
+* **Team 和 Enterprise**：请 Owner 在 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中启用
+
+等待约 15 分钟让设置生效，然后启动新会话。关闭该设置所需的时间大致相同，在此之前启动或恢复的会话可以继续使用其他组织的密钥，直到这些会话[停止](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)。
+
+如果您无法启用该设置，或者调用仍然失败，请在会话之外运行该程序。
 
 ### GitHub 代理
 
@@ -421,7 +459,7 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 | 您的用户 `~/.claude/skills/`、`~/.claude/agents/`、`~/.claude/commands/` | 否 | 位于您的机器上，不在仓库中。请改为将它们提交到仓库的 `.claude/` 目录。云端会话会自动加载[您在 claude.ai 上启用的 skill](https://code.claude.com/docs/zh-CN/skills.md#skills-in-cowork-and-cloud-sessions) |
 | 仅在您的用户设置中启用的插件 | 否 | 用户作用域的 `enabledPlugins` 位于您机器上的 `~/.claude/settings.json`。要使用此类插件，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的**云端会话**标签页 |
 | 您使用 `claude mcp add` 在默认本地作用域或用户作用域添加的 MCP 服务器 | 否 | 在这些作用域下，该命令会写入您机器上的 `~/.claude.json`。请从仓库根目录运行 `claude mcp add --scope project` 以写入仓库的 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope)，并提交该文件。仅包含一个仓库的会话会加载它 |
-| 您的仓库的 `.claude/settings.json` `env` 块中的传输变量，例如 `NODE_EXTRA_CA_CERTS` 和 [mTLS 客户端证书变量](https://code.claude.com/docs/zh-CN/network-config.md#mtls-authentication) | 否 | 托管环境管理会话的 API 连接，因此 Claude Code 忽略这些键，并在会话的调试日志中记录每个被忽略的键 |
+| 您的仓库的 `.claude/settings.json` `env` 块中的代理和 TLS 变量，例如 `NODE_EXTRA_CA_CERTS` 和 [mTLS 客户端证书变量](https://code.claude.com/docs/zh-CN/network-config.md#mtls-authentication) | 否，在 Anthropic 托管的环境中 | 托管环境管理会话的 API 连接，因此 Claude Code 忽略这些键 |
 | Claude 调用的服务的 API 密钥和令牌 | 在 Anthropic 托管的环境中，作为[网络密钥](#add-network-secrets) | 您在环境中添加一次密钥，Agent 代理会将其附加到发往您列出的主机的请求。Agent 代理[无法附加](#requests-that-never-get-the-credential)的密钥保留在环境变量中 |
 | 交互式身份验证，例如 AWS SSO | 否 | 不支持。SSO 需要基于浏览器的登录，无法在云端会话中执行 |
 

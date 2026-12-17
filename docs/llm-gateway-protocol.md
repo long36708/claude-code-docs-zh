@@ -92,6 +92,12 @@ Claude Code 会在每个流式推理响应到达时逐个事件地读取它，�
 
 如果您的上游是 Amazon Bedrock 或 Google Cloud 的 Agent Platform，您可以通过公开该提供商的格式来避免桥接。[通过网关路由到云提供商](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#route-to-a-cloud-provider-through-a-gateway)显示了该格式的客户端配置。
 
+#### 转发到 Amazon Bedrock 时保留自动模式的服务器端审查
+
+当您的网关接受 Anthropic Messages 格式并转发到 Amazon Bedrock 时，若要保留自动模式的[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)，请将请求发送到 Bedrock 的 [InvokeModel API](#api-formats) 或 [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint)。通过 Converse API 不支持该审查。
+
+若要在 InvokeModel 上请求该审查，请将 Amazon Bedrock 接受的 `anthropic-beta` 请求头值（包括[该审查的值](#beta-header-and-body-field-pairs)）以数组形式移入 `anthropic_beta` 请求体字段。请将 `safeguards` 字段保留在请求体中。
+
 ## 连接方法如何改变客户端行为
 
 开发者连接到网关的方式决定了 Claude Code 发送的模型 ID、`anthropic-beta` 值和请求字段，以及它应用的默认值。您的网关会看到以下三种客户端行为之一：
@@ -310,9 +316,9 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 
 ### `metadata.user_id` 中的 `fallback_check`
 
-当[自动模式的服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)未作用于交互式终端会话时，Claude Code 会在其自身的部分分类器请求中，向 `metadata.user_id` 中的 JSON 字符串添加 `"fallback_check":1`。如果您的网关原封不动地转发 `metadata.user_id` 和 API 的响应，则无需针对此键做任何更改。不要拒绝带有该键的请求：在某些拒绝之后，Claude Code 会拒绝该请求正在检查的操作。
+当[自动模式的服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)未作用于某个会话时，Claude Code 会在其自身的部分分类器请求中，向 `metadata.user_id` 中的 JSON 字符串添加 `"fallback_check":1`。不要拒绝带有该键的请求：在某些拒绝之后，Claude Code 会拒绝该请求正在检查的操作。
 
-如果 [API 已停止接受来自某个组织的此类请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)，它会返回一个 `error.details.error_code` 为 `auto_mode_gateway_check_retired` 的 `400`。随后 Claude Code 会请开发者批准该操作。如果您的网关会重写错误，请保留 `400` 状态，并在 `error.details.error_code` 或错误消息中保留 `auto_mode_gateway_check_retired`。
+如果 [API 已停止接受来自某个组织的此类请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)，它会返回一个 `error.details.error_code` 为 `auto_mode_gateway_check_retired` 的 `400`。如果您的网关会重写错误，请保留 `400` 状态，并在 `error.details.error_code` 或错误消息中保留 `auto_mode_gateway_check_retired`。
 
 ### `metadata.user_id` 中的 `cc_entrypoint`
 
@@ -361,6 +367,7 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 * **两次均为 `Enabled`，且命令已运行**：您的网关正在返回 [`safeguard_results`](#beta-header-and-body-field-pairs)。如需同时检查工具使用 ID，请[比对一条已记录的请求](#compare-a-logged-auto-mode-request)。此测试仅涵盖流式响应，因此请检查您的网关在处理非流式响应时是否保留了相同的字段。
 * **两次均为 `Enabled`，但会话显示 `auto mode's check had no usable answer` 或 [`gave no verdict`](https://code.claude.com/docs/zh-CN/errors#the-server-returned-no-safety-verdict)**：检查是否存在导致响应被截断的超时或缓冲。然后检查任何会重写响应正文的内容。对于网关之外的原因（例如 hook），请参阅链接的条目。
 * **值中包含 `not offered here`**：此会话无法使用这些检查，请联系支持团队。
+* **值中包含 `not offered for this model`**：该会话运行在较旧的 Amazon Bedrock 模型上，请切换到[自动模式支持](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)的模型或推理配置文件。
 * **会话一启动就显示 `Disabled`**：Claude Code 发送的请求不带这些检查。对于您正在测试的会话，请从设置文件和 shell 中移除 [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/zh-CN/env-vars)。如果您的网关接受 beta 功能，也请移除 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities)。
 
   如果您的 `ANTHROPIC_BASE_URL` 网关需要 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`，请保留它，并在 shell 或用户设置中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`。如果托管设置中设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`，也请在其中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`。
@@ -381,6 +388,10 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 如果上游的响应中没有 `safeguard_results` 字段，请检查该路由是否以[上游接受的格式](#format-mismatch-with-the-upstream)终止于 Claude 模型。这些检查也可能[尚未在该平台上提供](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#why-the-notice-appears)。
 
 如果开发者看到 `Request too large` 或其他大小相关错误，请检查您的请求大小限制，因为带有 `safeguards` 的请求最多可能会增大约 1 MB。
+
+### 针对自定义模型名称更新 Claude Code
+
+当网关或 Microsoft Foundry 的模型名称中包含的 ID 所对应的模型比其实际提供的模型更旧时，要让这些检查保持正常工作，请使用 Claude Code v2.1.348 或更高版本。对于此类名称，在 v2.1.347 之前的版本上，针对被 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 更改过的工具调用以及[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)返回的工作，检查可能会失败。请跳过 v2.1.347，该版本在某些网关后面可能会失败。
 
 ## 模型发现
 

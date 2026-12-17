@@ -303,7 +303,7 @@ claude --add-dir ../shared
 
 | 添加方式 | 加载 CLAUDE.md 和规则 | 加载 skills |
 | :- | :- | :- |
-| `additionalDirectories` 设置 | 从不 | 从不 |
+| `additionalDirectories` 设置 | 否 | [当您在 `.claude/settings.local.json` 中设置它时](https://code.claude.com/docs/zh-CN/permissions#load-skills-from-a-listed-directory)，需 v2.1.349 或更高版本 |
 | `--add-dir` 标志或 `/add-dir` 命令 | 仅在设置下面的环境变量时 | 是 |
 
 要从使用 `--add-dir` 或 `/add-dir` 添加的目录加载 CLAUDE.md 和规则文件，设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 环境变量：
@@ -372,8 +372,8 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 哪些 skills 在范围内取决于你从哪里启动 Claude：
 
 * **从子目录如 `packages/api/`**：来自该目录、每个父目录直到存储库根目录以及用户和企业级别的 skills
-* **从存储库根目录**：根 skills，加上来自 Claude 在会话期间接触的每个子目录的 skills，可能累积到数百个
-* **在使用 [`--add-dir`](#grant-access-across-packages-or-repositories) 添加同级后**：该同级的 skills 也加载。`additionalDirectories` 设置仅授予文件访问权限，不加载 skills
+* **从仓库根目录**：根 skill，加上来自 Claude 在会话期间接触的子目录的 skill，可能累积到数百个
+* **在使用 [`--add-dir`](#grant-access-across-packages-or-repositories) 添加同级后**：该同级的 skill 也加载
 
 名称始终加载，但[当有许多时，某些 skills 会完全失去其描述](https://code.claude.com/docs/zh-CN/skills.md#skill-descriptions-are-cut-short)，这可能会剥离 Claude 用来决定 skill 是否适用的关键字。保持描述简短并以请求会包含的词开头，例如"在 `packages/api/` 中编写或修改测试"。
 

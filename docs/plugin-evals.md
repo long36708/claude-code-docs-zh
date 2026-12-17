@@ -340,6 +340,7 @@ mock 文件的正文和 frontmatter 接受这些选项：
 | 单个 `prompt.md` 或 `case.yaml` 文件 | 该用例，加载其所在的插件 |
 | 已安装的插件（按名称），`name` 或 `name@marketplace` | 该插件及其 eval 目录中的用例，[就地读取或从已安装的副本读取](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)。结果写入当前目录下的 `./evals/results/`，或使用 `--eval-dir` 时写入 `./<dir>/results/` |
 | `name@skills-dir` | 相同，用于 [skills-directory 插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#plugins-shared-through-a-repository) |
+| `name@inline` | 您使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 加载的插件文件夹中的每个用例。请使用插件 `plugin.json` 中的名称，例如 `claude --plugin-dir ./src plugin eval my-plugin@inline`。需要 Claude Code v2.1.349 或更高版本 |
 | 省略 | 当前目录作为路径 |
 
 添加 `--case <glob>` 按用例名称过滤，添加 `--tag <tag>` 保留具有任何给定标签的用例。

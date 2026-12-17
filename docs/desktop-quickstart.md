@@ -60,13 +60,13 @@ Claude Code 位于应用侧边栏顶部的 **Code** 选项卡中。本页面将�
 
 ## 开始您的第一个会话
 
-打开代码选项卡，选择一个项目，并告诉 Claude 要做什么。
+打开代码选项卡，选择一个项目，并告诉 Claude 要做什么。如果输入框位于窗口中间，请参阅[在哪里选择文件夹](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session-from-a-centered-prompt-box)。
 
 **1. 选择环境和文件夹**
 
 在[输入框下方的一行](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)中，点击第一个控件（即环境选择器），然后选择 **Local** 分组中的第一项。接着点击环境选择器旁边的项目文件夹控件，选择 **Open folder…**，并选择您的项目目录。
 
-如果新会话的输入框下方没有显示环境，说明您使用的是早期布局。请参阅[检查您使用的布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)。
+如果新会话在输入框上方而非下方显示环境，说明您使用的是早期布局。请参阅[检查您使用的布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)。
 
 > [!TIP]
 >

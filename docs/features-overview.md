@@ -306,7 +306,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 >
 > **加载内容：** 新鲜、隔离的上下文，包含：
 >
-> * Agent 自己的系统提示词，而不是 Claude Code 系统提示词
+> * Agent 自己的系统提示词
 > * Agent 的 `skills:` 字段中列出的 skill 的完整内容
 > * CLAUDE.md 和 git 状态。内置的 Explore 和 Plan Agent [启动时两者都不包含](https://code.claude.com/docs/zh-CN/sub-agents.md#what-loads-at-startup)，而定义中设置了 [`omitClaudeMd`](https://code.claude.com/docs/zh-CN/sub-agents#supported-frontmatter-fields) 的 Agent 启动时不包含用户、项目和本地 CLAUDE.md 文件。
 > * 主 Agent 在提示词中传递的任何上下文

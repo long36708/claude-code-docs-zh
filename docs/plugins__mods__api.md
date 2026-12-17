@@ -444,7 +444,7 @@ mod 通过 mods API 访问文件系统、进程和网络，具有与运行 Claud
 * **`$.process.run`**：接受参数列表，不使用 shell。它解析为 `{ exitCode, stdout, stderr }`，无论退出码如何。如果程序无法启动或在超时时仍在运行，它会拒绝，默认为 30 秒，因此将其包装在 `try` 和 `catch` 中。
 * **`$.http.fetch`**：最多跟随五次重定向。当重定向到不同的源时，它只保留您设置的 `accept`、`accept-language`、`content-type` 和 `user-agent` 请求头，并丢弃其余请求头，因此依赖其他请求头（如 `Authorization`）的请求在该重定向之后可能会失败。[限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)中列出了它的超时时间和体大小。
 
-这些调用中的每一个本身都是一个事件，以其命名空间和方法命名，不带 `$.`，例如 `fs.read` 用于 `$.fs.read`。[链中较早的](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in) mod 可以观察、重写或拒绝您的调用，这是组织限制 mod 到达的方式。
+文件、进程、网络以及大多数其他 mods API 调用也都是[事件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-calls)，例如 `fs.read` 对应 `$.fs.read`。[链中较早的](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in) mod 可以观察、重写或拒绝这些调用。
 
 mod 可以在命令已产生输出或已退出之后拒绝您的 `$.process.spawn` 调用，且该命令已执行的任何操作都不会被撤销。此时该调用会拒绝，并返回一条以下列字符串之一加上拒绝方 mod 的原因结尾的消息：
 

@@ -64,7 +64,7 @@ mod 是一个包含以下文件的插件目录：
 
 ## 子代理启动
 
-当子代理或 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友即将启动时，`agent.spawn` 会触发。要为正在启动的子代理或队友选择模型，请调用 `next({ ...e, model })`。
+`agent.spawn` 事件会在 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友启动之前以及大多数子代理启动之前触发。要为正在启动的 Agent 选择模型，请调用 `next({ ...e, model })`。[fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 会保留其父级的模型。
 
 ### 恢复的子代理运行
 
@@ -78,9 +78,9 @@ mod 是一个包含以下文件的插件目录：
 
 ## Mods API 调用
 
-每个 [mods API 方法](#mods-api-methods)也是一个事件，以其命名空间和方法命名，如 `fs.read`、`model.complete` 或 `ui.open`。其上的 hook 可以返回 `next(e)`、`{ deny: reason }` 或 `{ value }`。
+大多数 [mods API 方法](#mods-api-methods)也是事件，以其命名空间和方法命名，如 `fs.read`、`model.complete` 或 `ui.open`。对于[您的构建版本对应的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)中 `OpEventOf` 类型所列出的事件，您的 hook 可以返回 `next(e)`、`{ deny: reason }` 或 `{ value }`。
 
-其中一些事件也会针对 Claude Code 自身的操作触发，因此在拒绝某个事件之前，请先检查 `next.origin.plugin` 是否为 `engine`。
+其中一些事件也会针对 Claude Code 自身的操作触发，此时 `next.origin.plugin` 为 `engine`，`next.origin.tier` 为 `core`。内置 mod 自身的调用也会触发这些事件，因此在拒绝某个事件之前，请先检查 `next.origin`。
 
 ### Claude Code 自身 `http.fetch` 请求中的字段
 
@@ -120,7 +120,7 @@ mod 是一个包含以下文件的插件目录：
 | `Underlay`，仅在界面空白处可见的图层 | 处于全屏渲染模式的终端。需要 Claude Code v2.1.331 或更高版本。 |
 | `BesidePromptList` 和 `UnderlayList`，即 `BesidePrompt` 单元格和 `Underlay` 图层的顺序 | 与其所排序的位置相同的应用。需要 Claude Code v2.1.331 或更高版本。 |
 | [`Placed`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#place-a-row-in-the-transcript) | 终端 |
-| [`Backdrop`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#put-a-backdrop-behind-the-conversation) | `desktop` 和 `mobile` 使用入口。当 Desktop 或移动应用请求绘制背景时，您的 hook 会运行。 |
+| [`Backdrop`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#put-a-backdrop-behind-the-conversation) | Desktop |
 | `UserMessage` | 终端、Desktop、VS Code |
 | `AssistantMessage` | 终端、Desktop、VS Code |
 | `ToolUse`、`ToolResult`、`ToolGroup` | 终端、Desktop、VS Code |

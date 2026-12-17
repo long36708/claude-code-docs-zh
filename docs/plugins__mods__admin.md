@@ -114,7 +114,7 @@ agent:
 
 ### 了解用户 mod 的哪些 hook 不会运行
 
-在[内置守卫](#know-what-happens-by-default)加载的地方，用户的 mod 在以下事件上注册的 hook 永远不会运行，`/plugin` 会通过一条说明告知该用户。在 [`session.append`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) 各行中，`door` 是该 hook 所筛选的存储行的类型。
+如果[内置守卫](#know-what-happens-by-default)已加载，用户的 mod 在以下事件上注册的 hook 默认不会运行，`/plugin` 会通过一条说明告知该用户。在 [`session.append`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) 各行中，`door` 是该 hook 所筛选的存储行的类型。
 
 | hook 所在事件 | 事件是什么 |
 | :- | :- |
@@ -132,7 +132,7 @@ agent:
 | `session.append{door=hook-context}` | 来自设置 hook 的上下文的存储行 |
 | `session.append{door=compaction}` | 压缩摘要和边界的存储行 |
 
-在其他一些情况下，守卫也会跳过用户的 hook，例如 [`tool.describe`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools) 上您组织的工具描述。对于这种情况，`/plugin` 不会显示说明。如果其他事件上的 hook 没有任何作用，请参阅[查明 mod 为何没有任何作用](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing)。
+在其他一些情况下，守卫也会跳过用户的 hook，例如 [`tool.describe`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools) 上您组织的工具描述。默认情况下，表中的存储行不会传递给用户没有 `door` 筛选条件的 `session.append` hook。对于这两种情况，`/plugin` 都不会显示说明。如果其他事件上的 hook 没有任何作用，请参阅[查明 mod 为何没有任何作用](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing)。
 
 该说明显示在插件的详细信息中以及 `/plugin` 的 **Errors** 选项卡中。它需要 Claude Code v2.1.299 或更高版本。它会按照 mod 注册时的写法列出表中的每个 hook，如以下示例所示：
 
@@ -147,8 +147,6 @@ Only a plugin that counts as your organization's own runs hooks on these events.
 * **移除守卫**：在 `prependPlugins` 中省略 `sec-default@builtin`。一个空列表 `"prependPlugins": []` 就足够了。您失去的是整个守卫，而不仅仅是这些事件。这样用户的 mod 就可以做[守卫原本会阻止它做的事情](#know-what-happens-by-default)，并且[守卫的选项](#set-options-on-the-built-in-guard)也不再适用。
 
 如果您通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)下发不含守卫的列表，守卫会保持加载，直到服务器为该会话确认这些设置。要在运行 v2.1.299 或更高版本的机器上确认任一更改，请在该机器上的会话中打开 `/plugin`，并检查该说明是否已消失。
-
-没有 `door` 筛选条件的 `session.append` hook 仍会运行且不会收到说明，但表中的存储行不会传递给它。
 
 ## 决定是否保持 mods 开启
 
@@ -196,6 +194,7 @@ claude plugin validate ./some-mod
 | `$.env.get`, `$.settings.read` | 读取环境变量和设置，可以保存 API 密钥。输出中的 `env reads:` 行列出每个变量的名称。 |
 | `$.env.set` | 为 Claude Code 以及它此后启动的命令和 MCP 服务器设置环境变量，可以改变这些程序运行的内容。`env writes:` 行列出每个变量的名称。 |
 | `$.mcp.call` | 在连接的 MCP 服务器上调用工具，不会出现权限提示 |
+| `$.agent.spawn` | 通过运行 `Agent` 工具启动子代理 |
 | `$.model.complete` | 使用用户的计划或 API 密钥进行模型调用 |
 | `$.prompt.submit` | 提交提示，可以将其作为用户自己的话语发送 |
 | `$.session.send` | 发送另一个会话、子代理或[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)的 Claude 读取的消息 |
@@ -394,7 +393,7 @@ Claude Code 会在特定时间点（例如工具运行之前）触发一个事�
 
 要阻止每个用户的 mod，您不需要自己的 mod。设置 [`allowManagedModsOnly`](#stop-user-installed-mods-from-loading) 即可。当您想允许某些用户的 mod 并拒绝其他的，或记录 mod 的行为时，请编写策略 mod。
 
-每次另一个 mod 即将加载时，您的 mod 会在名为 [`plugin.register`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#other-mods) 的事件中收到 `claude plugin validate` 打印的列表。`prependPlugins` 中的 mod 可以读取该列表并拒绝该 mod。它也可以[按名称处理任何 mods API 调用](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#reach-files-processes-and-the-network)，以便针对每个其他 mod 记录或拒绝该调用。名称是去掉 `$.` 的方法，因此 `fs.write` 上的 hook 会看到每个 `$.fs.write` 调用。
+每次另一个 mod 即将加载时，您的 mod 会在名为 [`plugin.register`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#other-mods) 的事件中收到 `claude plugin validate` 打印的列表。`prependPlugins` 设置中的 mod 可以读取该列表并拒绝正在加载的 mod。您的 mod 还可以[按名称处理大多数 mods API 调用](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-calls)，以记录或拒绝这些调用。例如，对 `fs.write` 事件设置 hook，即可接收其他 mod 的 `$.fs.write` 调用。
 
 > [!NOTE]
 >
@@ -456,6 +455,10 @@ export function register(on) {
 要在不拒绝整个 mod 的情况下阻止某个调用，请在[检查是谁发起了该调用](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-calls)之后，从该调用名称上的 hook 返回 `{ deny: 'your reason' }`。
 
 要将审计行发送到调试日志以外的地方，请从相同的 hook 中调用 `$.http.fetch`。
+
+> [!NOTE]
+>
+> 如果您的 `http.fetch` hook 拒绝了 Claude Code 自身的模型请求，这些请求会以 403 失败。当 [`next.origin.plugin`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 为 `engine` 且 `next.origin.tier` 为 `core` 时，请从该 hook 及其上的任何 [`.catch` 处理程序](https://code.claude.com/docs/zh-CN/plugins/mods/events#handle-a-hook-that-fails)返回 `next(e)`。
 
 > [!WARNING]
 >

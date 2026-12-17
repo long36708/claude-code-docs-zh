@@ -2225,10 +2225,7 @@ a hook changed this call's input after auto mode reviewed it
 
 `"defer"` 适用于以子进程方式运行 `claude -p` 并读取其 JSON 输出的集成，例如 Agent SDK 应用或基于 Claude Code 构建的自定义 UI。它让调用方进程可以在某个工具调用处暂停 Claude，通过自己的界面收集输入，然后从中断处继续。
 
-Claude Code 仅在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下，并且仅当 Claude 在该轮次中只发起一个工具调用时，才会遵循 `"defer"`：
-
-* **在交互式会话中**：它会记录一条警告并忽略 hook 结果
-* **同时发起多个工具调用**：`"defer"` 会被忽略并附带警告，工具将通过正常的权限流程继续执行
+如果您的 hook 对交互式终端会话主对话中的调用返回 `"defer"`，该调用会改为走正常的权限流程。
 
 `AskUserQuestion` 工具是典型场景：Claude 想询问用户某些内容，但没有可供回答的终端。只有当 `-p` 运行具有[权限宿主](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)（例如您通过 `--permission-prompt-tool` 传入的 MCP 工具）时，才会提供 `AskUserQuestion`，因此请在启动运行时配置一个权限宿主。完整的往返流程如下：
 
@@ -2263,6 +2260,12 @@ Claude Code 仅在使用 `-p` 标志的[非交互模式](https://code.claude.com
 > 要在计划模式下恢复被推迟的会话，请在 `--resume` 之外同时传入 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，以便 Claude Code 能够呈现计划供您批准。其他条件请参阅[使用 `-p` 在计划模式下恢复](https://code.claude.com/docs/zh-CN/sessions#resume-in-plan-mode-with-p)。需要 Claude Code v2.1.246 或更高版本。
 >
 > 使用 `-p` 恢复时，Claude Code 不会还原任何其他已存储的权限模式。它会以新的 `claude -p` 运行所使用的权限模式启动本次运行，因此如果被推迟的会话使用了 `--permission-mode` 或 `--dangerously-skip-permissions`，请再次传入。
+
+##### 在一次响应中推迟多个工具调用
+
+当 Claude 在一次响应中发起多个工具调用时，如果您的 hook 返回 `"defer"`，最多只有一个调用保持待处理状态。`deferred_tool_use` 字段会指明该调用，即您的 hook 推迟的第一个调用。对于您的 hook 推迟的任何其他调用，Claude Code 会拒绝它们，并告诉 Claude 再次发起该调用。您的 hook 会针对重复的调用再次运行。在 v2.1.349 之前，Claude Code 会保留一个被推迟的调用，并且不运行其他调用。
+
+如果 Claude Code [以非流式方式重试该响应](https://code.claude.com/docs/zh-CN/errors.md#streaming-response-ended-before-any-complete-data-was-received)，它会拒绝您的 hook 推迟的每个调用，并告诉 Claude 逐一重新发起，因此不会有调用保持待处理状态。在 v2.1.349 之前，这些调用会走正常的权限流程。
 
 ##### 被推迟的工具不可用时恢复
 
@@ -3052,7 +3055,7 @@ Claude Code 设有连续 8 次继续的上限：在 stop hook 连续八次让轮
 | 字段 | 描述 |
 | :- | :- |
 | `decision` | `"block"` 阻止 Claude 停止。省略即允许 Claude 停止 |
-| `reason` | 当 `decision` 为 `"block"` 时必需。告诉 Claude 为什么应该继续 |
+| `reason` | 告诉 Claude 为什么应该继续 |
 | `hookSpecificOutput.additionalContext` | 给 Claude 的非错误反馈。对话会继续，以便 Claude 据此采取行动 |
 
 通过以退出码 2 退出来阻止的 hook 与 `reason` 的处理方式相同：Claude 会收到 stderr 消息，作为其应继续的原因说明。
@@ -3060,7 +3063,7 @@ Claude Code 设有连续 8 次继续的上限：在 stop hook 连续八次让轮
 ```json theme={null}
 {
   "decision": "block",
-  "reason": "Must be provided when Claude is blocked from stopping"
+  "reason": "The tests still fail. Fix them before you stop."
 }
 ```
 
@@ -3218,8 +3221,6 @@ exit 0
 
 当会话期间配置文件发生更改时运行。使用它可以审计设置更改，或[阻止随后的重新加载](#configchange-decision-control)。
 
-当设置文件、托管策略文件或 skill 文件发生更改时，Claude Code 会运行 ConfigChange hook。对于托管策略，仅当 `managed-settings.json` 或 `managed-settings.d/` 中的文件发生更改时才会运行。
-
 匹配器根据配置来源进行过滤：
 
 | 匹配器 | 触发时机 |
@@ -3228,7 +3229,7 @@ exit 0
 | `project_settings` | `.claude/settings.json` 发生更改 |
 | `local_settings` | `.claude/settings.local.json` 发生更改 |
 | `policy_settings` | `managed-settings.json` 或 `managed-settings.d/` 中的文件发生更改 |
-| `skills` | `.claude/skills/` 中的 skill 文件发生更改 |
+| `skills` | 您的用户或项目 `.claude/skills/`、`.claude/commands/` 或 `.claude/agents/` 文件夹中的 Markdown 文件发生更改 |
 
 以下这类更改会在不运行 hook 的情况下生效：
 
@@ -3536,7 +3537,9 @@ Claude Code 会拒绝包含 `.` 或 `..` 片段的绝对路径，以及任何在
 
 当 `claude remote-control` 清理 worktree 时，您的 hook 会在不提示的情况下运行。如果您要求 Claude 移除由 hook 创建的 worktree，除非 Claude 传入 [`discard_changes: true`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#exitworktree)，否则 `ExitWorktree` 会拒绝。
 
-Claude Code 使用 git 查找已更改或未跟踪的文件，因此对于既不是 git 检出、也不位于 git 检出之内的 worktree，即使该目录包含未提交的工作，它也找不到任何此类文件。请在您的 WorktreeRemove hook 删除任何内容之前检查这些工作。
+> [!WARNING]
+>
+> 在您的 hook 删除该目录之前，请让它检查是否存在未提交的工作，以及其中是否挂载了磁盘。Claude Code 使用 git 查找更改，因此如果 worktree 不在 git 检出中，它就看不到您未提交的工作。`rm -rf` 还会删除已挂载磁盘上的文件。
 
 对于基于 git 的 worktree，Claude Code 会通过 `git worktree remove` 自动处理清理。如果您配置了 WorktreeCreate hook，请将其与 WorktreeRemove hook 搭配使用以控制清理：
 
@@ -3550,25 +3553,6 @@ Claude Code 使用 git 查找已更改或未跟踪的文件，因此对于既不
 Claude Code 从不删除属于由 hook 创建的 worktree 的分支，因为它只知道您的 WorktreeCreate hook 返回的路径。如果您的 WorktreeCreate hook 创建了分支，请在您的 WorktreeRemove hook 中将其删除。Claude Code 会丢弃 WorktreeRemove hook 的 [JSON 输出字段](#json-output)，例如 `systemMessage` 和 `continue`。
 
 对于后台会话删除，Claude Code 会在运行 hook 之前验证存储的 worktree 路径，拒绝本身是符号链接或在仓库根目录之下经过符号链接的路径。在这种情况下，仅当您在 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md#what-deleting-a-session-removes)中确认删除时，hook 才会针对仍包含文件的 worktree 运行。对于这样的 worktree，[`claude rm`](https://code.claude.com/docs/zh-CN/agent-view#manage-sessions-from-the-shell) 则会保留会话和 worktree。
-
-Claude Code 会在 hook 输入中将 WorktreeCreate 返回的路径作为 `worktree_path` 传入。此示例读取该路径并移除目录：
-
-```json theme={null}
-{
-  "hooks": {
-    "WorktreeRemove": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -c 'p=$(jq -er .worktree_path) && rm -rf -- \"$p\"'"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
 
 #### WorktreeRemove 输入
 
@@ -4218,7 +4202,7 @@ fi
 * `UserPromptExpansion`
 * `UserPromptSubmit`
 
-`PermissionRequest` 支持 `command`、`http`、`mcp_tool` 和 `prompt` hooks，但不支持 `agent` hooks。如果您在此事件上配置 Agent hook，Claude Code 会跳过它，权限流程保持不变。要从 hook 允许或拒绝，请从命令或 HTTP hook 返回[决定对象](#permissionrequest-decision-control)。
+`PermissionRequest` 支持 `command`、`http`、`mcp_tool` 和 `prompt` hook。如果您在此事件上配置 Agent hook，Claude Code 会跳过它，权限流程保持不变。要从 hook 允许或拒绝，请从命令、HTTP 或 MCP tool hook 返回[决定对象](#permissionrequest-decision-control)。
 
 支持 `command`、`http` 和 `mcp_tool` hooks 但不支持 `prompt` 或 `agent` 的事件：
 

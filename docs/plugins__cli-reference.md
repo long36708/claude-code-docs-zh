@@ -317,7 +317,7 @@ claude plugin list [options]
 | 标志 | 描述 |
 | :- | :- |
 | `--json` | 以 JSON 格式打印列表 |
-| `--available` | 同时列出您的市场提供但您尚未安装的插件。不带 `--json` 时无效 |
+| `--available` | 同时列出未安装或仅为其他项目安装的市场插件。不带 `--json` 时无效 |
 | `--data-size [plugin]` | 测量每个已安装插件的[已保存数据目录](#what-an-uninstall-deletes-and-keeps)，或仅测量以 `name@marketplace` 形式给出的指定插件。不带 `--json` 时无效。如果该名称没有安装记录，命令会打印 `--data-size names a plugin that is not installed` 并以 `1` 退出，而不打印列表。需要 Claude Code v2.1.285 或更高版本 |
 
 Claude Code 会按每个插件的加载方式对人类可读输出进行分组：
@@ -349,7 +349,7 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `mcpServerNamespace` | string | 每个 [`plugin:<plugin-name>:<server-name>` 服务器名称](https://code.claude.com/docs/zh-CN/mcp#plugin-provided-mcp-servers)中的 `<plugin-name>` 部分。与 `mcpServers` 字段一起出现。需要 Claude Code v2.1.335 或更高版本 |
 | `errors` | 字符串数组 | 加载错误 |
 | `notes` | 字符串数组 | 非加载错误的警告，例如编写问题或[未安装的包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-fails-or-is-skipped) |
-| `errorDetails` | 对象数组 | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本 |
+| `errorDetails` | 对象数组 | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本。从 v2.1.349 起，部分对象还带有 `cause` 字段，指出出错的原因，例如 `not-enabled` 或 `not-cached` |
 | `noteDetails` | 对象数组 | 每个 `notes` 条目对应的相同详情对象。需要 Claude Code v2.1.268 或更高版本 |
 | `hasUserConfig` | boolean | 当插件已加载且其清单声明了 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration)时存在且为 `true`。对于加载失败的插件，无论其清单声明了什么，此字段都不存在。需要 Claude Code v2.1.285 或更高版本 |
 | `requiredByOrganization` | boolean | 对于[您的组织要求](https://code.claude.com/docs/zh-CN/plugins/loading.md#control-which-synced-plugins-load)的同步插件，存在且为 `true`。需要 Claude Code v2.1.335 或更高版本 |
@@ -357,7 +357,7 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `dataDirSize` | object | 与 `--data-size` 一起使用时，以 `bytes` 和 `human` 表示插件[已保存数据目录](#what-an-uninstall-deletes-and-keeps)的大小；目录缺失或为空时不存在。仅限市场安装。需要 Claude Code v2.1.285 或更高版本 |
 | `dataDirUnreadable` | boolean | 与 `--data-size` 一起使用时，当已保存数据目录存在但无法测量时为 `true`。仅限市场安装。需要 Claude Code v2.1.285 或更高版本 |
 
-使用 `--json --available` 时，Claude Code 会打印一个对象而不是数组。其 `installed` 字段包含已安装插件对象的数组，其 `available` 字段为每个未安装的市场插件包含一个对象，带有以下字段。
+使用 `--json --available` 时，Claude Code 会打印一个对象而不是数组。该对象的 `installed` 字段包含已安装插件对象的数组。`available` 字段为每个未安装或仅为其他项目安装的市场插件包含一个对象。`available` 中的每个对象带有以下字段。
 
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
@@ -368,6 +368,8 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `description` | string | 条目的描述（如果有） |
 | `version` | string | 条目的版本（如果有声明） |
 | `installCount` | number | 安装次数（当 Claude Code 拥有该插件的此数据时） |
+| `onlyInOtherProjects` | boolean | 当插件仅为其他项目安装时存在且为 `true`。需要 Claude Code v2.1.349 或更高版本 |
+| `notInSettings` | boolean | 只要 `onlyInOtherProjects` 存在，此字段就存在。当在此项目中适用的设置都没有启用或关闭该插件时，值为 `true`，否则为 `false`。需要 Claude Code v2.1.349 或更高版本 |
 
 ### plugin details
 
@@ -390,6 +392,7 @@ claude plugin details formatter
 Claude Code 会打印插件的名称、版本、描述和来源，然后是以下部分：
 
 * **`Component inventory`**：插件的 skill、Agent、hook、MCP 服务器和 LSP 服务器
+* **`Permissions`**：skill 和命令预先批准的工具、它们运行的 shell 命令，以及 hook 命令。需要 Claude Code v2.1.349 或更高版本以及[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)
 * **`Projected token cost`**：插件为每个会话增加的常驻 token
 * **`Per-component (rounded)`**：每个 skill、Agent 和命令的常驻和调用时估算值。插件没有这些组件时省略
 
@@ -502,6 +505,7 @@ claude plugin eval [target] [options]
 * 单个 `prompt.md` 或 `case.yaml` 文件
 * 以 `name` 或 `name@marketplace` 形式给出的已安装插件
 * `name@skills-dir`
+* `name@inline`，用于您[通过 `--plugin-dir` 加载](https://code.claude.com/docs/zh-CN/plugin-evals#choose-what-to-evaluate)的插件文件夹。需要 Claude Code v2.1.349 或更高版本。
 
 请将 target 放在 `--tag`、`--allow-tools`、[`--disallow-tools`](https://code.claude.com/docs/zh-CN/plugin-evals#disallow-tools) 和 `--json` 之前。写在它们之一之后的 target 可能会被当作标签、工具名称或 JSON 输出路径。
 
@@ -893,6 +897,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | `/plugin` | | 在 **Discover** 选项卡上打开面板 |
 | `/plugin help` | | 内联打印 `/plugin` 子命令列表。需要 Claude Code v2.1.337 或更高版本 |
 | `/plugin list [--enabled\|--disabled]` | `ls` | 内联打印您从市场安装的插件，带有版本、作用域和状态。过滤标志仅显示该状态。启用状态尚未应用的插件标记为 `run /reload-plugins to apply` |
+| `/plugin errors` | | 打开 **Errors** 选项卡，在 [`/notifications`](https://code.claude.com/docs/zh-CN/commands#all-commands) 可用的会话中。其他任何地方它在 **Discover** 选项卡上打开面板 |
 | `/plugin install` | `i` | 打开 **Discover** 选项卡 |
 | `/plugin install <plugin>` | `i` | 仅使用 `name` 时，在 **Discover** 选项卡中打开该插件的详细信息。如果您输入 `name@marketplace`，在 v2.1.339 或更高版本上，该插件会[在用户作用域安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) |
 | `/plugin install <git address>` | `i` | 当您[输入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)时，在用户作用域安装该仓库的插件。如果仓库中有多个插件，则改为列出它们的名称。如果您传递路径，您会看到 [`Marketplace "<name>" not found`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#marketplace-not-found)。需要 Claude Code v2.1.337 或更高版本 |

@@ -84,7 +84,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 `marketplace.json` 的顶级 `plugins` 数组中的每个对象指明一个插件并说明从哪里获取它。`name` 和 `source` 是必需的。
 
-条目也接受除 [目录列表字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#directory-listing-fields) 以外的每个 [`plugin.json` 字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference)，如 `description`、`version`、`author`、`commands` 和 `hooks`。有关这些字段何时适用，请参阅 [条目如何与 plugin.json 结合](#entry-and-plugin-json)。
+除了[目录列表字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#directory-listing-fields)之外，条目还接受所有 [`plugin.json` 字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference)，例如 `description`、`version`、`author`、`commands` 和 `hooks`。有关这些字段何时生效，请参阅[条目如何与 plugin.json 组合](#entry-and-plugin-json)。
 
 该表列出条目自己的字段，以及含义在条目中发生变化的清单字段。
 
@@ -115,7 +115,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 #### 条目中的 hook
 
-将条目的 `hooks` 字段写成内联对象，将 hook 事件名称映射到匹配器数组。如果您改为写文件路径或数组，Claude Code 会为插件报告错误，例如 `not yet supported in a marketplace entry`。`claude plugin validate` 命令仍会让该条目通过。将基于文件的 hook 放在插件自己的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components) 或 `plugin.json` 中。
+将条目的 `hooks` 字段写成内联对象，将 hook 事件名称映射到匹配器数组。如果您改为写文件路径或数组，Claude Code 会为插件报告错误，例如 `not yet supported in a marketplace entry`。将基于文件的 hook 放在插件自己的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components) 或 `plugin.json` 中。
 
 #### 显示字段
 
@@ -503,8 +503,10 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 | `Plugin "x" sets headersHelper but is not "strict": false` | 错误 | `plugins[i].headersHelper`，在 `archive` 条目上 |
 | `chain does not resolve (<reason>) — target must be a name in plugins[], a key in renames, or null` | 错误 | `renames.<old>` |
 | `target "x" is not a valid plugin name (PluginIdSchema)` | 错误 | `renames.<old>` |
+| `<path> is a link. Claude Code may unpack the plugin's MCP bundles through it and write outside the plugin. Delete it.` | 错误 | `plugins[i].source`，当插件在 `.mcpb-cache` 文件夹处或其内部附带链接时 |
 | `Unknown field 'x'. Claude Code ignores it at load time.` | 警告 | 消息所指明的键，位于顶级、`metadata` 下、条目中或条目的 `relevance` 下 |
 | `'engines' must be an object such as { "claude-code": ">=2.1.0" }; got <type>. It will be ignored at load time.` | 警告 | `plugins[i].engines` |
+| `The file-path and array forms are not yet supported in a marketplace entry` | 警告；当消息指出插件将无法加载时为错误 | `plugins[i].hooks`。请参阅 [条目中的 hook](#hooks-in-an-entry) |
 | `Marketplace has no plugins defined` | 警告 | `plugins` 为空 |
 | `Plugin "x" sets headers/headersHelper, which only apply to "archive" sources; they have no effect on this entry.` | 警告 | `plugins[i].headers` 或 `plugins[i].headersHelper`，在 `source` 不是 `archive` 的条目上 |
 | `Plugin "x" fetches its archive with a headersHelper but sets no sha256 pin` | 警告 | `plugins[i].source.sha256` |
@@ -531,7 +533,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 
 ### 验证未捕获的失败
 
-`claude plugin validate` 不会报告每个失败。写作文件路径或数组的条目 `hooks` 通过验证，错误仅在插件加载时出现，如 [条目中的 hook](#hooks-in-an-entry) 所述。获取 `source` 的错误也仅在安装后出现，不在验证中出现。
+在 `claude plugin validate` 通过后，安装或加载插件时仍可能出现错误，例如获取其 `source` 失败。
 
 [`claude plugin list`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 显示加载失败的插件及其错误，[排查插件问题](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 涵盖加载时字符串。
 

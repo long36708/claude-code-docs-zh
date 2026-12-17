@@ -102,7 +102,7 @@ agent:
 
 ### 被托管设置阻止的 skill 目录插件
 
-如果 `~/.claude/skills/` 或项目 `.claude/skills/` 中的插件文件夹未加载且您没有看到任何错误，您的管理员可能已通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)阻止了它。这些文件夹来自您或您的仓库，而不是来自市场，因此当您的管理员设置以下限制之一时，Claude Code 会跳过它们：
+如果 `~/.claude/skills/` 或项目 `.claude/skills/` 中的插件文件夹未加载，您的管理员可能已通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)阻止了它。这些文件夹来自您或您的仓库，而不是来自市场，因此当您的管理员设置以下限制之一时，Claude Code 会跳过它们：
 
 * **自定义锁定为仅插件**：[`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 设置为 `true`，或设置为列出一种或多种要锁定的自定义类型的数组。只要锁定了任意一种类型（例如 `mcp`），无论插件包含哪些组件，整个插件都会被跳过。
 * **市场来源受限**：[`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 允许列表中没有 `{ "source": "skills-dir" }` 条目，或 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表中包含该条目。
@@ -399,7 +399,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 在交互式会话中，在您发送第一条消息后，Claude Code 等待最多十分钟的随机延迟。然后它刷新每个启用自动更新的市场，并更新从它们安装的磁盘上的插件。
 
-当您看到 `Plugin updated: <name> · Run /reload-plugins to apply` 时，请在该会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。无论您是否重新加载，新版本都会在下次启动时加载。
+新版本会在您下次启动时加载。要更早加载它们，请在该会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。
 
 #### 哪些市场和插件自动更新
 
@@ -425,9 +425,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 当您设置 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 时，Claude Code 跳过两个后台运行。即使设置了该变量，显式安装和更新仍会运行该命令。
 
-当命令的哈希输出已更改时，Claude Code 将结果安装为新版本并在运行中的交互式会话中重新加载它，切换[`/reload-plugins` 切换的相同组件](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。您会看到插件已重新加载的通知。
-
-如果就地重新加载会使会话的提示缓存失效，Claude Code 改为提示您运行 `/reload-plugins`，它[警告缓存成本并在使用 `--force` 重新运行时应用](https://code.claude.com/docs/zh-CN/prompt-caching#enabling-or-disabling-a-plugin)。
+当命令的哈希输出已更改时，Claude Code 将结果安装为新版本，并在运行中的交互式会话中[重新加载它](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)。如果重新加载会[使会话的提示缓存失效](https://code.claude.com/docs/zh-CN/prompt-caching.md#enabling-or-disabling-a-plugin)，您的会话将保留旧版本，直到您运行 `/reload-plugins --force`。
 
 ## 名称冲突
 

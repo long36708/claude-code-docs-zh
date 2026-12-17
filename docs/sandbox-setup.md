@@ -208,8 +208,6 @@ Claude Code v2.1.341 及更高版本[默认隐藏常见的凭据位置](https://
 }
 ```
 
-之后，沙箱会隐藏被拒绝的文件或文件夹的内容。
-
 要同时阻止 Claude 的 Read 工具，请添加一条 [`Read` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#read-and-edit)。
 
 ## 控制在沙箱外运行的内容

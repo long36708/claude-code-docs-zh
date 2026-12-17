@@ -334,7 +334,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 
 所有结果子类型都包含 `total_cost_usd`、`usage`、`num_turns` 和 `session_id`，因此你可以跟踪成本并在错误后恢复。需要防范两件事：
 
-* 在会话崩溃后，最终结果是一个 `error_during_execution`，其成本字段可能被清零，其 `stop_reason` 为 `null`，进程在发出它后退出。请参阅 [会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)。
+* 会话崩溃时可能没有任何结果，也可能以一个 `error_during_execution` 结果结束，其成本字段可能被清零，其 `stop_reason` 为 `null`。请参阅 [会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)。
 * 在 Python 中，`total_cost_usd`、`usage` 和 `model_usage` 被类型化为可选的，因此在读取它们之前检查它们不是 `None`。
 
 `usage` 字段仅涵盖主代理循环。使用 `modelUsage` 或 Python 中的 `model_usage` 进行整个树的令牌和成本计算。有关解释 `usage` 字段的详情，请参阅 [跟踪成本和使用](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)。
@@ -344,7 +344,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 > 当查询以错误结果结束时：
 >
 > * 单次 `query()` 调用会产生最终结果消息，然后抛出一个包含失败文本的错误，例如 `Reached maximum number of turns`。抛出是有意的。如果你的代码需要在其后继续，请将循环包装在 try 块中。底层 Claude Code 进程也会以非零代码退出。
-> * 流式输入会话保持活跃，您可以继续发送消息，除了会话崩溃后，它会发出最终的 `error_during_execution` 结果并退出进程。
+> * 流式输入会话保持活跃，您可以继续发送消息，但会话崩溃后除外。
 > * 在 TypeScript 中，当最后一个响应以错误结果结束时，流式输入会话中对 `query()` 的循环会抛出错误。如果您的代码需要在其后继续，请将循环包装在 try 块中。
 
 结果还包括一个 `stop_reason` 字段（TypeScript 中的 `string | null`，Python 中的 `str | None`），指示模型为什么在其最后轮次停止生成。常见值是 `end_turn`（模型正常完成）、`max_tokens`（达到输出令牌限制）和 `refusal`（模型拒绝了请求）。在循环产生的错误结果上，`stop_reason` 携带循环结束前最后一个助手响应的值；会话崩溃后 Claude Code 合成的结果携带 `null`。

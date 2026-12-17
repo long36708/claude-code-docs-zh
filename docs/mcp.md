@@ -282,7 +282,7 @@ Claude Code 还会应用来自未跟踪的 `.claude/settings.local.json` 的批�
 >
 > 发现缓存及其 `cached` 状态需要 Claude Code v2.1.221 或更高版本。
 
-除非逐步推出已为您的账户启用了发现缓存，否则它默认处于关闭状态。设置 [`MCP_DISCOVERY_CACHE=1`](https://code.claude.com/docs/zh-CN/env-vars) 可将其打开，设置为 `0` 则即使逐步推出已启用它也保持关闭。在 v2.1.238 之前，该缓存默认处于打开状态。
+除非逐步推出已为您的账户启用了发现缓存，否则它默认处于关闭状态。设置 [`MCP_DISCOVERY_CACHE=1`](https://code.claude.com/docs/zh-CN/env-vars) 可将其打开，设置为 `0` 则即使逐步推出已启用它也保持关闭。要将某个服务器排除在缓存之外，请在该服务器的配置中将 `discoveryCache` 字段设置为 `false`。在 v2.1.238 之前，该缓存默认处于打开状态。
 
 当您在 `/mcp` 中从服务器菜单选择 **Disable** 或 **Clear authentication** 时，Claude Code 也会丢弃该服务器的缓存条目。对于已连接或失败的服务器，**Reconnect** 也会丢弃该条目；对于 `cached` 服务器，**Reconnect** 会立即连接该服务器并保留该条目。在丢弃条目后，Claude Code 下次连接该服务器时，会从服务器而不是从缓存获取工具列表。
 
@@ -1171,7 +1171,7 @@ claude mcp login sentry --no-browser
 您可以单独使用 `--callback-port`（使用动态客户端注册）或与 `--client-id` 一起使用（使用预配置的凭据）。
 
 ```bash theme={null}
-# Fixed callback port with dynamic client registration
+# 使用动态客户端注册的固定回调端口
 claude mcp add --transport http \
   --callback-port 8080 \
   my-server https://mcp.example.com/mcp
@@ -1295,7 +1295,9 @@ URL 必须使用 `https://`。元数据 URL 的 `scopes_supported` 覆盖上游�
 
 如果授权服务器在 `scopes_supported` 中宣传 `offline_access`，Claude Code 会将其附加到固定作用域，以便可以在没有新浏览器登录的情况下刷新访问令牌。
 
-如果服务器稍后为工具调用返回 403 `insufficient_scope`，调用会失败并显示 [`needs additional permissions`](https://code.claude.com/docs/zh-CN/errors#mcp-server-needs-you-to-sign-in-again) 消息，该消息命名服务器要求的作用域。该服务器在 `/mcp` 中显示为需要身份验证。
+#### 添加服务器要求的作用域
+
+如果服务器稍后为工具调用返回 403 `insufficient_scope`，调用可能会失败并显示 [`needs additional permissions`](https://code.claude.com/docs/zh-CN/errors#mcp-server-needs-you-to-sign-in-again) 消息，该消息会指明服务器要求的作用域。随后，该服务器在 `/mcp` 中显示为需要身份验证。
 
 如果该作用域不在您的固定 `oauth.scopes` 中，请添加它，然后运行 `/mcp` 并再次对服务器进行身份验证。Claude Code 请求固定作用域而不是服务器命名的作用域，因此如果您在不添加它的情况下再次进行身份验证，您获得的令牌仍然缺少它。
 
@@ -1623,7 +1625,7 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 
 ### 连接器如何到达 Claude Code
 
-下表显示 claude.ai 连接器如何到达每种会话，以及在那里由哪些设置控制它们。桌面应用的 WSL 会话没有对应的行，因为连接器[仍在逐步向其推出](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)。
+下表显示 claude.ai 连接器如何到达每种会话，以及在那里由哪些设置控制它们。有关桌面应用的 WSL 会话，请参阅[如果终端或连接器不可用](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)。
 
 | 会话运行的位置 | Connectors 如何到达 | 什么管理它们 |
 | :- | :- | :- |
@@ -1852,7 +1854,7 @@ claude
 
 ### API 拒绝其输入 schema 的工具
 
-如果调试日志中的某一行包含 `the API refused this tool's input schema`，则该行指明了一个在请求中被 API 拒绝其 schema 的工具。Claude Code 会使用该工具的简化 schema 重新发送该请求，因此 Claude 仍然可以调用该工具。
+如果调试日志中的某一行包含 `the API refused this tool's input schema`，则该行指明了一个在请求中被 API 拒绝其 schema 的工具。Claude Code 会移除该 schema 的部分或全部内容并重新发送该请求，因此 Claude 仍然可以调用该工具。
 
 * **如果会话因按位置指明某个工具的 400 错误而失败**：请按照[工具输入 schema 无效](https://code.claude.com/docs/zh-CN/errors.md#tool-input-schema-is-invalid)中的步骤操作
 * **如果您维护该服务器**：在服务器上修复该工具的输入 schema。该日志行以 `The API said:` 以及 API 拒绝该 schema 的原因结尾。请验证服务器收到的参数，因为 Claude 的调用可能与您的 schema 不匹配
@@ -2015,7 +2017,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 > [!NOTE]
 >
-> 在本地会话中，在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅[支持的环境](#where-mcp-skills-are-supported)。
+> 当您在输入框中键入 skill 的命令或通过 Remote Control 发送该命令时，skill 可以在无需批准的情况下加载。
 
 #### 为服务器的 skill 设置规则
 
@@ -2037,7 +2039,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 ### MCP skill 的安全扫描
 
-Anthropic 会扫描来自部分连接器的 skill，但存在[例外和限制](#limitations-of-mcp-skills)。对于以下连接器，某个版本只有在通过扫描后才会加载：
+Anthropic 会扫描来自部分连接器的 skill，但存在[例外和限制](#limitations-of-mcp-skills)。对于以下连接器，skill 版本只有在扫描完成后才能加载，未通过扫描的版本会被阻止：
 
 * 您在 claude.ai 上添加的第三方 [Directory](https://claude.ai/directory) 连接器
 * 自定义连接器，前提是您的 Enterprise 组织在 [**Organization settings** 的 **Policy** 标签页或页面](https://claude.ai/admin-settings/skills?tab=policy)中保持安全扫描处于开启状态。该设置名为 **Plugin security scanning** 或 **Skill and plugin security scanning**。
@@ -2058,17 +2060,20 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 您可以在 VS Code 扩展中、在 Desktop 应用中启动的本地会话中，以及在终端中（包括在 JetBrains IDE 中）使用 MCP skill。您还可以在从 claude.ai/code 或 Desktop 应用、移动应用中启动的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中使用它们。
 
+来自 claude.ai 连接器的 skill 正在逐步向 Desktop 本地会话推出。如果您在那里尚无法使用，请使用终端会话。
+
 您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本。除非您使用[云提供商](#mcp-skills-on-cloud-providers)，否则您需要直接连接到 Anthropic，并开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
 
-* **会话**：`claude -p`、`claude remote-control` 服务器模式、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 以及 Agent SDK
+* **会话**：`claude -p`、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 以及 Agent SDK
+* **[`claude remote-control` 服务器模式](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session)**：Team 和 Enterprise 计划、v2.1.349 之前的 Claude Code，以及并非从 claude.ai/code 或 Desktop 应用、移动应用中启动的会话
 * **云端会话**：通过 `claude --cloud` 或从 Slack 启动的云端会话、[定时任务](https://code.claude.com/docs/zh-CN/routines.md)、[claude.ai 项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程以及[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)
-* **Desktop 应用中的服务器**：云端会话之外的 claude.ai 连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
+* **Desktop 应用中的服务器**：[SSH](https://code.claude.com/docs/zh-CN/desktop-ssh.md) 和 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 会话中的 claude.ai 连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
 * **连接**：自定义的 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 以及 `ANTHROPIC_AUTH_TOKEN`。在云提供商上，请改为参阅[端点要求](#mcp-skills-on-cloud-providers)。
 * **合规设置**：启用了 [HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)等设置的组织。对于连接器，这还包括[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)。在云提供商上，则改为[由您的管理员决定](#mcp-skills-on-cloud-providers)。
 
 使用 API 密钥、Console 登录或长期令牌时，如果您的组织使用客户管理的加密密钥或已关闭产品反馈，MCP skill 也会处于关闭状态。
 
-要从手机或浏览器使用交互式终端会话的 MCP skill，请通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到该会话，然后让 Claude 使用 skill。在 Claude Code v2.1.332 或更高版本中，您也可以发送该 skill 的命令。您发送的命令与 Claude 加载的 skill 需要相同的[批准](#approvals-for-mcp-skills)。
+要从手机或浏览器使用交互式终端会话的 MCP skill，请通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到该会话，然后让 Claude 使用 skill。在 Claude Code v2.1.332 或更高版本中，您也可以发送该 skill 的命令。
 
 ### MCP skill 的限制
 
@@ -2103,12 +2108,14 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 #### 为组织限制 MCP skill
 
-要限制某个连接器的 skill，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中打开该连接器，并更改 **Default restriction for unconfigured tools**：
+要限制某个连接器的 skill，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中打开该连接器。关闭 **Skills from this connector** 开关即可阻止其 skill（包括[键入的命令](#run-an-mcp-skill)），同时保持其工具可用。
+
+要同时限制该连接器的 skill 和未配置的工具，请更改 **Default restriction for unconfigured tools**：
 
 * **Restrict to Always ask**：Claude 每次加载 skill 时都需要批准
 * **Restrict to Blocked**：不加载任何 skill，包括键入的命令
 
-无论哪种方式，您还会限制该连接器中未配置的工具。[按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
+[按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
 
 在您管理的设备上，用户也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)中将以下键设置为 `true`：
 

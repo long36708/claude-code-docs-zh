@@ -14,7 +14,7 @@ agent:
 
 > 从 Claude Desktop 通过 SSH 在远程机器上运行 Claude Code，并让任务在那里持续运行。
 
-SSH 会话在远程机器（例如开发机或云虚拟机）上运行 Claude Code，而您在自己计算机上的 Claude Desktop 中工作。
+SSH 会话在远程机器（例如开发机或云虚拟机）上运行 Claude Code，而您在自己计算机上的 Claude Desktop 中工作。使用它来处理该机器上的代码，或在合上笔记本电脑后让任务继续运行。
 
 > [!NOTE]
 >
@@ -40,25 +40,23 @@ SSH 会话在远程机器（例如开发机或云虚拟机）上运行 Claude Co
 
 > [!WARNING]
 >
-> 请仅连接到您信任的机器。在 Desktop 保持连接期间，控制了远程机器的人可以利用该连接在 Claude 中冒充您。如果会话在 Auto 或 Bypass permissions 模式下运行，他们还可以在您自己的计算机上使用 Claude 的部分工具。
+> 请仅连接到您信任的机器。控制了远程机器的人可以在 Claude 中冒充您，即使在您断开连接之后也是如此。在您保持连接期间，他们还可以在您自己的计算机上使用 Claude 的部分工具。
 
 要连接并启动会话，请按以下步骤操作：
 
 **1. 打开 Add SSH connection 对话框**
 
-在 Desktop 的 **Code** 标签页中，打开[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，其工具提示显示为 **Runs on** 或 **Environment**。选择 **Other machines**，然后选择 **Add SSH connection**。如果您没有看到 **Other machines** 子菜单，请选择 **Add SSH connection…**。
+在 Desktop 的 **Code** 标签页中，打开[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，其工具提示显示为 **Runs on** 或 **Environment**。
+
+选择 **Add SSH connection**。如果您没有看到它，请先打开 **Other machines** 子菜单。
 
 **2. 输入主机**
 
-在 **SSH host** 字段中，输入您在终端中 `ssh` 之后键入的内容：可以是 `~/.ssh/config` 中的名称（例如 `devbox`），也可以是 `user@hostname`（例如 `dev@build.example.com`）。
+在 **SSH host** 字段中，输入 `~/.ssh/config` 中的名称（例如 `devbox`），或输入 `user@hostname`（例如 `dev@build.example.com`）。
 
-如果您在终端中向 `ssh` 传递端口或密钥文件，请在 **SSH port** 或 **SSH key (optional)** 字段中输入。
+如果您的 `ssh` 命令仅设置了端口、用户或密钥文件，您可以将其整条粘贴，例如 `ssh -p 2222 -i ~/.ssh/id_ed25519 dev@build.example.com`。如果它包含任何其他选项（例如 `-J`），请将其所有设置放入 [`~/.ssh/config`](#use-your-ssh-configuration) 中的一个 `Host` 条目，然后输入该条目的名称。
 
-**3. 根据需要设置 worktree 文件夹**
-
-要选择新会话使用 [worktree](https://code.claude.com/docs/zh-CN/desktop.md#run-a-session-in-its-own-worktree) 时 Desktop 在何处创建它，请在可选的 **Worktree folder** 字段中输入远程机器上的一个文件夹，例如 `~/worktrees`。在 Windows 远程机器上，Desktop 会忽略此字段，并在您的项目文件夹内创建 worktree。
-
-**4. 测试并保存连接**
+**3. 测试连接**
 
 选择 **Test connection**。
 
@@ -68,11 +66,19 @@ Desktop 在连接时可能会显示以下对话框：
 * `Connect to <host> for the first time?`：在选择 **Trust and connect** 之前，请先[检查主机密钥](#check-a-remote-machines-host-key)
 * 登录提示（如果 `ssh` 需要）：输入密码、密钥口令或一次性验证码
 
-如果出现 `Connection failed`，请参阅[SSH 会话故障排除](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md)。否则，选择 **Add SSH connection** 保存该连接。
+如果出现 `Connection failed`，请参阅[SSH 会话故障排除](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md)。
+
+**4. 保存连接**
+
+要选择新会话使用 [worktree](https://code.claude.com/docs/zh-CN/desktop.md#run-a-session-in-its-own-worktree) 时 Desktop 在何处创建它，请在可选的 **Worktree folder** 字段中输入远程机器上的一个文件夹，例如 `~/worktrees`。在 Windows 远程机器上，Desktop 会忽略此字段，并在您的项目文件夹内创建 worktree。
+
+选择 **Add SSH connection** 保存该连接。
 
 **5. 选择项目文件夹**
 
-如果保存后没有自动打开任何内容，请选择环境选择器旁边的 **Choose folder**。在菜单中，如果看到 **Folders** 则选择它，然后选择带有您连接名称的 **Open a folder on** 项。在 **Select remote folder** 对话框中，打开包含您代码的文件夹，然后选择 **Select folder**。
+如果保存后 **Select remote folder** 对话框没有自动打开，请选择环境选择器旁边的 **Choose folder**。如果这会打开一个菜单，请在看到 **Folders** 时选择它，然后选择带有您连接名称的 **Open a folder on** 项。
+
+在 **Select remote folder** 对话框中，打开包含您代码的文件夹，然后选择 **Select folder**。
 
 **6. 回应工作区信任对话框**
 
@@ -179,13 +185,13 @@ Claude Desktop 不会从您的计算机复制以下 skill、hook、设置、MCP 
 
 ### 让任务通宵运行
 
-要让任务通宵运行，请保持 Claude Code 在远程机器上的登录状态，因为该登录过期时任务会停止。您计算机上的 Claude Desktop 会为您登录 Claude Code，除非您的组织在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上运行 Desktop：在这种情况下，请参阅[第三方 SSH 指南](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions)。
+若要让任务在夜间持续运行，请保持远程机器上的 Claude Code 处于登录状态，因为登录过期后任务将无法继续。您计算机上的 Claude Desktop 会为您完成 Claude Code 的登录，除非您的组织在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上运行 Desktop：在这种情况下，请参阅[第三方 SSH 指南](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions)。
 
-Desktop 可以为 Claude Code 提供最长持续 30 天的登录，这样即使计算机处于睡眠或关机状态，任务也能继续运行。并非所有套餐和组织都能获得此登录。如果您的套餐或组织可以获得，它会在您已保存 SSH 连接的情况下下次登录 Desktop 时生效。要更早获得它，请在 Desktop 中退出登录，然后重新登录。
+Desktop 可以为 Claude Code 提供最长持续 30 天的登录，这样即使计算机处于睡眠或关机状态，任务也能继续运行。并非所有套餐和组织都能获得此登录。如果您的套餐或组织可以获得，它会在您已保存 SSH 连接的情况下下次登录 Desktop 时生效。要更早获得它，请在没有 SSH 会话正在运行任务时，在 Desktop 中退出登录，然后重新登录。
 
 Desktop 不会显示您是否拥有更长时间的登录，因此在离开之前，还请执行以下操作之一：
 
-* **任务需要六小时或更短时间**：在合上笔记本电脑或退出 Desktop 之前，发送最后一条消息，并等待 Claude 开始响应。如果登录剩余时间不足六小时，Desktop 可以在您发送该消息时续期。续期后，任务至少有六小时。如果没有续期，剩余时间不定，可能只有几分钟。
+* **任务需要六小时或更短时间**：在合上笔记本电脑或退出 Desktop 之前，发送最后一条消息，然后在 Claude 开始响应后等待两分钟，以便 Desktop 可以续期登录。
 * **任务需要超过六小时**：保持 Desktop 连接，因为只有在 Desktop 正在运行、已登录并连接到该机器时，它才能续期登录。让您的计算机保持唤醒和联网状态，并保持笔记本上盖打开。对于远程机器和任何[跳板机](#use-your-ssh-configuration)，请使用无需提示即可完成的登录方式，以便 Desktop 在网络中断后能够自行重新连接。
 
 Desktop 不会显示登录的剩余时间，因此对于不能中断的任务，请启动[云端会话](https://code.claude.com/docs/zh-CN/desktop.md#run-long-running-tasks-in-the-cloud)。

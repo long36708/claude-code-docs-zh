@@ -302,7 +302,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 在拥有任务所需文件夹的计算机上，通过以下两种方式之一使其可通过 Remote Control 访问。两种方式都需要该计算机上安装 Claude Code v2.1.302 或更高版本。
 
-* **在 Claude 桌面应用中**：打开 **Settings > Code** 或 **Settings > Claude Code**，启用 **Let your phone and claude.ai start sessions here**。将该文件夹添加到该开关下方的列表中。应用打开期间，线程可以在此计算机上运行。
+* **在 Claude 桌面应用中**：将 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)设置为 **Continue and start new sessions** 或 **Only start new sessions**。将该文件夹添加到应用设置中的 **Folders** 列表。应用打开期间，线程可以在此计算机上运行。
 * **在终端中**：在该文件夹中运行 `claude remote-control` 并保持运行。在 git 仓库中，添加 `--spawn worktree`，为在此运行的每个线程提供各自的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md)，而不是直接使用该文件夹本身。
 
 **2. 提出任务**
@@ -322,7 +322,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 线程运行时，其标题中的笔记本电脑图标会显示您的计算机是否已连接。点击该图标可查看线程正在使用哪个文件夹，或关闭连接。当该计算机处于睡眠状态时，线程会暂停；如果桌面应用或 `claude remote-control` 退出，线程会停止。
 
 * **要让线程重新运行**：请参阅 [Lost contact with your folder](#lost-contact-with-your-folder)
-* **要防止计算机自动进入睡眠**：在桌面应用中，在 **Settings > Code** 或 **Settings > Claude Code** 中启用 **Keep this computer awake for Remote Control**
+* **要防止计算机自动进入睡眠**：在桌面应用中，在 **Settings > Code** 或 **Settings > Claude Code** 中将 **Keep computer awake for Claude Code** 下拉菜单设置为 **While Remote Control is on**
 
 ## 给项目提供常规上下文
 
@@ -620,7 +620,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 在您的计算机上运行的线程在该处的 Claude Code 会话停止响应时显示此消息，通常是因为计算机进入睡眠状态，或桌面应用或 `claude remote-control` 退出。唤醒计算机。如果桌面应用或 `claude remote-control` 不再在那里运行，请重新启动它：
 
-* **桌面应用**：重新打开应用，并确认 **Settings > Code** 或 **Settings > Claude Code** 下的 **Let your phone and claude.ai start sessions here** 仍处于打开状态
+* **桌面应用**：重新打开应用，并确认 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)仍设置为 **Continue and start new sessions** 或 **Only start new sessions**
 * **终端**：在同一文件夹中再次运行 `claude remote-control`
 
 ### 其他消息

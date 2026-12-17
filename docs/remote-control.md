@@ -162,6 +162,18 @@ Remote Control 已连接时，交互式终端会话会显示一个 `/rc` 指示�
 
 如果 `/remote-control` 打开一个显示 `Remote Control isn't connected.` 的对话框，请按照对话框给出的步骤操作，例如运行 `/login`，或选择 **Continue** 后重试。
 
+### 从手机或浏览器启动新会话
+
+要从手机或浏览器在您的计算机上启动会话，请先让该计算机上的某个文件夹可用：
+
+* **Desktop 应用**：将 [Remote Control 下拉菜单](https://code.claude.com/docs/zh-CN/desktop.md#choose-what-remote-control-does)设置为 **Continue and start new sessions** 或 **Only start new sessions**。如果您看不到该下拉菜单，请使用终端。如果您的文件夹不在 Desktop 设置的 **Folders** 列表中，且您[信任它](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，请将该文件夹添加到列表中。添加文件夹会将其标记为受信任。请保持应用打开。
+* **终端**：在该文件夹中运行 `claude remote-control` 并保持其运行。
+
+在计算机保持唤醒状态时，在您的另一台设备上选择该文件夹并发送第一条消息：
+
+* **在 [claude.ai/code](https://claude.ai/code) 上**：打开[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)，在 **Remote Control** 下选择您的计算机或文件夹，或在 **Other machines** 下选择您的计算机。如果您选择的是计算机，请点击选择器旁显示的文件夹以选择其他文件夹。
+* **在 Claude 应用中**：打开 **Code** 标签页，在 **Devices** 列表中点击您的计算机，然后选择文件夹。
+
 ### 从另一台设备连接
 
 Remote Control 会话处于活动状态后，您可以通过以下几种方式从另一台设备连接：
@@ -210,16 +222,16 @@ Remote Control 会话处于活动状态后，您可以通过以下几种方式�
 
 ### 为所有会话启用 Remote Control
 
-除非开启了自动连接，否则只有在您显式运行 `claude remote-control`、`claude --remote-control` 或 `/remote-control` 时，Remote Control 才会激活。要为每个交互式会话开启自动连接，请在 Claude Code 中运行 `/config` 并设置 **Enable Remote Control for all sessions**。该开关有三个值：
+要让每个交互式会话自动连接到 Remote Control，请在 Claude Code 中运行 `/config`，并将 **Enable Remote Control for all sessions** 选项设置为以下三个值之一：
 
 * **`on`**：交互式会话启动时自动连接。
 * **`off`**：在您的用户设置中关闭自动连接。
 * **`default`**：清除您的选择，如果您的组织设置了管理员默认值，则遵循该默认值，否则遵循 Claude Code 自身的默认值。当适用于您的默认值为开启时，Claude Code 会先在终端会话中询问您，然后再开启自动连接。如果您设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，请参阅[设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK` 时的自动连接](#auto-connect-with-disable-telemetry-or-do-not-track)。
 
-VS Code 扩展和 Desktop 应用也有自动连接开关：
+VS Code 扩展和 Desktop 应用也有自动连接设置：
 
 * **VS Code 扩展**：[命令菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu) Settings 部分中的 **Enable Remote Control for all sessions**。
-* **Desktop 应用**：**Settings > Code** 或 **Settings > Claude Code** 中的 **Connect new sessions to Remote Control**。请参阅[控制哪些会话显示在您的其他设备上](https://code.claude.com/docs/zh-CN/desktop.md#control-which-sessions-appear-on-your-other-devices)。
+* **Desktop 应用**：请参阅[控制哪些会话显示在您的其他设备上](https://code.claude.com/docs/zh-CN/desktop.md#control-which-sessions-appear-on-your-other-devices)。
 
 如果要改为通过设置开启自动连接，请将 [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) 设为 `true`。对于终端会话，结果取决于您在何处设置该键：
 
@@ -351,7 +363,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 
 | | 触发方式 | Claude 运行位置 | 设置 | 最适合 |
 | :- | :- | :- | :- | :- |
-| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用驱动正在运行的会话 | 您的机器（CLI、Desktop 或 VS Code） | 运行 [`claude remote-control` 或 `/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) | 从另一台设备控制进行中的工作 |
+| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用启动或驱动会话 | 您的机器（CLI、Desktop 或 VS Code） | 运行 [`claude remote-control` 或 `/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) | 从另一台设备控制进行中的工作 |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | 从聊天应用（如 Telegram 或 Discord）或您自己的服务器推送事件 | 您的机器（CLI） | [安装频道插件](https://code.claude.com/docs/zh-CN/channels.md#quickstart) 或 [构建您自己的](https://code.claude.com/docs/zh-CN/channels-reference.md) | 对外部事件（如 CI 失败或聊天消息）做出反应 |
 | [Self-hosted environments](https://code.claude.com/docs/zh-CN/self-hosted-environments) | 启动 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)并选择您组织的环境 | 您组织的基础设施 | [部署运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，在 Team 和 Enterprise 计划上 | 必须在您的网络内运行的云会话 |
 | [Scheduled tasks](https://code.claude.com/docs/zh-CN/scheduled-tasks.md) | 设置计划 | [CLI](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)、[Desktop](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md) 或 [云](https://code.claude.com/docs/zh-CN/routines.md) | 选择频率 | 定期自动化，如每日审查 |

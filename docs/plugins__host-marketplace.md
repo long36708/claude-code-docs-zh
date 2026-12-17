@@ -187,7 +187,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 没有自动更新，用户在会话中运行 `/plugin marketplace update <name>` 或在 shell 中运行 `claude plugin update <plugin>@<name>` 时接收你的更改。
 
-对于用户在更新到达他们时看到的内容，请参阅 [自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。
+有关自动更新的运行时机，请参阅 [自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。
 
 ### 发布新版本
 

@@ -54,7 +54,7 @@ Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/ov
 
 **4. 尝试 mod**
 
-使用您请求的功能。对于示例提示词，当前分支名称会显示在输入框上方。要调整 mod，请告诉 Claude 需要更改什么。mod 会在每个更改其代码的轮次结束时重新加载，因此 Claude 完成后您就可以立即尝试该更改。
+使用您请求的功能。如果您在第一步中请求的是 git 分支 mod，当前分支名称会显示在输入框上方。要调整 mod，请告诉 Claude 需要更改什么。
 
 如果会话记录中以该 mod 名称开头的某一行显示[更改未加载](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#this-mods-change-didnt-load)，请在向 Claude 请求修复时将该行粘贴到您的下一条消息中。除非您粘贴，否则 Claude 看不到该行。
 
@@ -320,6 +320,19 @@ claude plugin validate ./first-mod
 您可以将 `$` 传递给在 hook 所在文件顶层声明的函数，以及 [`$.state`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#keep-state) 使用的 `read` 和 `update` 函数。对于名为 `loadNotes` 且调用 `$.store.get` 的函数，`calls:` 行会显示 `$.store.get (via loadNotes)`。将 `$` 传递给方法或在 hook 内部定义的函数会导致验证失败。
 
 在 Claude Code v2.1.299 或更高版本中，您还可以将 `$` 传递给从您的其他文件导入的函数。在该文件中使用 `function` 关键字声明它，例如 `export function loadNotes($) { ... }`。导入的箭头函数会失败，并报告 `a name bound to a function expression, outside the hook's own file`。
+
+### 向 mods API 添加命名空间
+
+要向 mods API 添加命名空间，请在 `register` 函数中从 [`engine.create`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#other-mods) hook 返回它。
+
+以下 hook 添加了 `$.greeter.hello`：
+
+```javascript theme={null}
+on('engine.create', async ($, e, next) => {
+  const api = await next(e)
+  return { ...api, greeter: { hello: async ({ name }) => 'Hello, ' + name } }
+})
+```
 
 ### 测试 mod
 

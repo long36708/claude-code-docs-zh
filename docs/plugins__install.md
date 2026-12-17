@@ -143,7 +143,7 @@ agent:
 
 ### 选择安装作用域
 
-插件的安装范围决定了谁获得该插件以及哪个设置文件将其记录为已启用：
+您可以为自己、为仓库中的每个人，或仅在某一个仓库中为自己启用插件。每个作用域都会在各自的设置文件中记录该插件：
 
 * **User scope**：该插件在此机器上的每个项目中为您启用。条目进入 `~/.claude/settings.json` 中的 `enabledPlugins`。
 * **Project scope**：该插件为在此仓库中工作的每个人启用。条目进入 `.claude/settings.json`，由您提交。提交该条目会为您的协作者打开插件，但不会将其下载到他们的机器上。每个协作者还需在每个克隆中运行一次 `claude plugin install <name>@<marketplace> --scope project`；请参阅[在项目设置中启用但未安装](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)。
@@ -370,7 +370,7 @@ claude plugin uninstall formatter@your-org --scope project
 
 当插件来自的市场打开了自动更新时，插件会自动更新。会话启动后，Claude Code 刷新这些市场并更新您从中安装的插件的磁盘副本。
 
-当您看到 `Plugin updated: <name> · Run /reload-plugins to apply` 时，请在该会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。无论您是否重新加载，新版本都会在您下次启动时加载。
+新版本会在您下次启动时加载。要更早加载它们，请在会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins)。
 
 这些是每种市场类型的自动更新默认值：
 

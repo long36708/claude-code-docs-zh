@@ -348,7 +348,7 @@ Worktree 隔离默认使用 git。对于 SVN、Perforce、Mercurial 或其他系
 }
 ```
 
-将其与 `WorktreeRemove` hook 配对以在会话结束时进行清理。有关输入架构和删除示例，请参阅 [hooks 参考](https://code.claude.com/docs/zh-CN/hooks.md#worktreecreate)。
+将其与 `WorktreeRemove` hook 配对以在会话结束时进行清理。有关输入 schema，请参阅 [hooks 参考](https://code.claude.com/docs/zh-CN/hooks.md#worktreeremove)。
 
 `WorktreeCreate` hook 还允许您在 git 存储库外运行 [`/batch`](https://code.claude.com/docs/zh-CN/commands#all-commands)。每个 `/batch` 子代理随后使用您项目的版本控制命令发布其更改，当它无法打开拉取请求时，报告它发布的内容。在 git 存储库外运行 `/batch` 需要 Claude Code v2.1.281 或更高版本。
 

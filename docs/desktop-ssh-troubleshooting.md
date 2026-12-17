@@ -202,7 +202,7 @@ SSH 会话中的某些错误卡片会报告会话已停止、对话缺失、连�
 
 当 Claude Desktop 断开连接时，任务可能会停止或等待，例如：
 
-* **远程机器上 Claude Code 的登录已过期**：您会看到 `Claude Code on <host> stopped when its sign-in ended`。为避免下次出现这种情况，请按照[让任务通宵运行](https://code.claude.com/docs/zh-CN/desktop-ssh.md#keep-a-task-running-overnight)操作。
+* **远程机器上 Claude Code 的登录已过期**：任务会等待 Desktop 重新连接，或者停止并显示 `Claude Code on <host> stopped when its sign-in ended`。为避免下次出现这种情况，请按照[让任务通宵运行](https://code.claude.com/docs/zh-CN/desktop-ssh.md#keep-a-task-running-overnight)操作。
 * **Claude 需要您的批准或回答**：要让 Claude 减少询问，请参阅[断开连接前准备任务](https://code.claude.com/docs/zh-CN/desktop-ssh.md#prepare-a-task-before-you-disconnect)
 
 要继续在您离开期间停止的任务，请打开其会话，然后选择 **Try again**，或在该任务的对话中发送消息。
@@ -223,6 +223,7 @@ SSH 会话中的某些错误卡片会报告会话已停止、对话缺失、连�
 * [macOS 或 Linux 上需要 shell 变量或 AWS 凭据的 `ProxyCommand`](#shell-variables-and-aws-credentials-in-a-proxycommand)
 * [进入容器的 `RemoteCommand`](#sessions-in-a-container)
 * [端口转发](#reach-a-port-on-the-remote-machine)
+* [连接到其本地网络中其他设备的 macOS 远程机器](#no-route-to-host-on-a-macs-local-network)
 
 如果您没有使用上述任何设置，请[获取 Desktop 的日志](#get-claude-desktops-logs)以排除连接故障。
 
@@ -297,6 +298,12 @@ ssh -N -L 3000:localhost:3000 devbox
 ```
 
 连接后，该命令不会打印任何内容。让它保持运行，然后打开 `http://localhost:3000`。如果您需要指定 SSH 端口或密钥才能连接到远程机器，请使用 `-p` 传递端口，或使用 `-i` 传递密钥。如果 `ssh` 打印 `open failed: administratively prohibited`，请让该机器的管理员在 `sshd_config` 中启用 `AllowTcpForwarding`。
+
+### Mac 本地网络上的 `No route to host`
+
+在 macOS 远程机器上，macOS 可能会阻止您的会话访问该 Mac 的本地网络。此时，连接到该网络上其他设备的命令会失败并报告 `No route to host`，即使它在终端中通过 `ssh` 可以正常工作。
+
+要让会话能够访问该网络，请让该 Mac 的管理员[将该网络添加到 Mac 允许的本地网络中](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)，然后重新启动该 Mac。之后，该 Mac 上的所有程序都可以访问该网络。此设置需要 macOS 15.5 或更高版本。
 
 ## API、代理和证书错误
 

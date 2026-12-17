@@ -134,6 +134,12 @@ Plugins can run code on your computer, with access to your files and shell. Make
 
 如果您的组织在[托管设置](https://code.claude.com/docs/zh-CN/plugins/org.md)中设置了 `pluginTrustMessage`，Claude Code 会将该文本附加到警告中。
 
+### 安装后的权限警告
+
+当 `claude plugin install` 或 `claude plugin enable` 打印 `Review what <plugin> can do` 时，请阅读其下方的各行内容。这些行列出了插件为自身授予的广泛权限，例如无需询问即可运行任何 shell 命令。如果您不接受这些权限，请[移除该插件](#remove-a-plugin-you-no-longer-trust)。此警告需要[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
+
+此警告不会列出插件可以运行的所有内容，例如 MCP 服务器，因此请在安装之前[审查每个插件](#review-a-plugin-before-you-install)。
+
 ### 不受信任的市场来源和失败的完整性检查
 
 Claude Code 在这些情况下拒绝加载市场或安装插件，每种情况都有自己的错误消息：
@@ -157,7 +163,7 @@ Claude Code 在这些情况下拒绝加载市场或安装插件，每种情况�
 
 ## 在遥测中查找插件
 
-如果您的组织将 Claude Code 的 [OpenTelemetry 事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md)导出到其自己的后端，[市场层级](#marketplace-tiers)决定哪些插件名称出现在那里：
+如果您的组织将 Claude Code 的 [OpenTelemetry 事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md)导出到其自己的后端，[市场层级](#marketplace-tiers)决定哪些插件名称出现在以下记录中：
 
 * **[插件加载事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-loaded-event)**：事件按原样报告官方层级插件和市场名称。对于社区和第三方层级，`plugin.name` 和 `marketplace.name` 是字面字符串 `third-party`，除非您设置 `OTEL_LOG_TOOL_DETAILS=1`。
 * **插件范围**：加载事件的 `plugin.scope` 仍然报告插件来自的位置，例如 `org` 用于您的托管设置启用的插件或 `user-local` 用于任何其他第三方插件。[插件加载事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-loaded-event)列出每个值。

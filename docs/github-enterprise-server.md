@@ -20,7 +20,7 @@ agent:
 
 GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理托管在自管理 GitHub 实例上的存储库，而不是 github.com。一旦所有者连接您的 GHES 实例，开发人员可以运行云会话和获得自动化代码审查，无需任何按存储库的配置。您实例上托管的插件市场也受支持；凭证要求因表面而异，如 [GHES 上的插件市场](#plugin-marketplaces-on-ghes) 中所述。
 
-对于 github.com 上的存储库，请参阅 [云上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [代码审查](https://code.claude.com/docs/zh-CN/code-review.md)。要在您自己的 CI 基础设施中运行 Claude，请参阅 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)。
+对于 github.com 上的仓库，请参阅 [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)。要在您自己的 CI 基础设施中运行 Claude，请参阅 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)。要在启用数据驻留的 GitHub Enterprise Cloud 上运行云端会话，请让所有者按照 [管理员设置](#admin-setup) 操作，并输入您企业的主机名，例如 `acme.ghe.com`。
 
 ## GitHub Enterprise Server 支持的功能
 

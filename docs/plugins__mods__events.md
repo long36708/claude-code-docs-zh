@@ -275,7 +275,7 @@ on('tool.check', { tool: /^mcp__github__/ }, async ($, e, next) => {
 | 要执行的操作 | 返回的内容 |
 | :- | :- |
 | 改写以纯文本形式输入的提示词。会话记录和您的[提示词历史](https://code.claude.com/docs/zh-CN/interactive-mode.md#command-history)会显示新文本。 | `next({ ...e, text: newText })` |
-| 在提示词之后添加只有 Claude 读取的文本 | `next({ ...e, context: [...(e.context ?? []), extraText] })` |
+| 添加只有 Claude 读取的文本 | `next({ ...e, context: [...(e.context ?? []), extraText] })` |
 | 阻止发送提示词 | `{ drop: 'the reason' }` |
 
 当提示词中提到 Pull Request 时，此 hook 会为 Claude 添加当前分支名称：
@@ -292,7 +292,7 @@ on('prompt.submit', async ($, e, next) => {
 })
 ```
 
-当您发送诸如 `open a PR for this change` 之类的提示词时，您的消息在会话记录中看起来不变，而 Claude 还会在其后读取诸如 `Current branch: feature/auth` 的一行。未提及 Pull Request 的提示词会原样通过，且不会运行 `git`。
+当您发送诸如 `open a PR for this change` 之类的提示词时，您的消息在会话记录中看起来不变，而 Claude 还会读取诸如 `Current branch: feature/auth` 的一行。
 
 #### 阻止提示词
 

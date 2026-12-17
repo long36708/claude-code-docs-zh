@@ -204,7 +204,7 @@ Claude Code 从启动它的目录和每个父目录（直到存储库根目录�
 
 ### 从项目外的目录加载 skills
 
-当您使用 `--add-dir` 或 `/add-dir` 添加目录时，Claude Code 会加载该目录的 `.claude/skills/` 中的 skills，以及其 `.claude/commands/` 和 `.claude/agents/`。Agent SDK 通过 TypeScript 中的 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 或 Python 中的 [`add_dirs`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 添加的目录以相同方式加载，因为 SDK 将它们作为 `--add-dir` 传递。`settings.json` 中的 `permissions.additionalDirectories` 设置仅授予文件访问权限，不加载这些中的任何一个。
+当您使用 `--add-dir` 或 `/add-dir` 添加目录时，Claude Code 会加载该目录的 `.claude/skills/` 中的 skills，以及其 `.claude/commands/` 和 `.claude/agents/`。Agent SDK 通过 TypeScript 中的 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 或 Python 中的 [`add_dirs`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 添加的目录以相同方式加载，因为 SDK 将它们作为 `--add-dir` 传递。如果您改为在 `permissions.additionalDirectories` 下列出目录，请参阅 [如何加载其 skill](https://code.claude.com/docs/zh-CN/permissions.md#load-skills-from-a-listed-directory)。
 
 Claude Code 在启动时使用 `--add-dir` 传递的目录中监视 `.claude/skills/`，如 [在会话期间编辑 skill](#live-change-detection) 所述。它不监视添加目录的 `.claude/commands/` 或 `.claude/agents/`，因此在更改该处的文件后重新启动会话。
 
@@ -227,7 +227,7 @@ Claude Code 在启动时使用 `--add-dir` 传递的目录中监视 `.claude/ski
 | :- | :- |
 | 企业、个人和项目中的两个 | 企业优先于个人，个人优先于项目。在 `~/.claude/skills/` 和项目的 `.claude/skills/` 中都有 `deploy` 时，`/deploy` 运行个人的 |
 | 这些位置中的任何一个和 [随附 skill](#bundled-skills) | 您的 skill，除非 Claude Code 保留了该名称。项目 `doctor` skill 替换 `/doctor`，别名 `/checkup` 仍然运行随附 skill。要在本地终端会话中确认您的 skill 已加载，请在 `/skills` 中查找它，该列表不包含随附 skill |
-| 这些位置中的任何一个和 [内置命令](https://code.claude.com/docs/zh-CN/commands.md) | 在本地终端会话中，您的 skill 替换内置命令，但不替换其别名。项目 `usage` skill 替换 `/usage`，内置别名 `/cost` 仍然运行内置命令 |
+| 这些位置中的任何一个和 [内置命令](https://code.claude.com/docs/zh-CN/commands.md) | 在本地终端会话中，您的 skill 可以替换内置命令，但不能替换其别名。项目 `usage` skill 替换 `/usage`，内置别名 `/cost` 仍然运行内置命令 |
 | Skill 和 `.claude/commands/` 中的文件 | Skill |
 | 您的名为 `ship`、`ship-local` 或 `steward` 的 skill 或命令 | 在 `/ship` 可用的情况下，运行随附的 `/ship` 或 `/steward`。Claude Code [不会加载您的](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#a-custom-%2Fship-or-%2Fsteward-command-stopped-loading) |
 | 项目根 skill 和嵌套 skill | 两者都加载。请参阅 [monorepos 和子目录](#discovery-from-parent-and-nested-directories) |
@@ -819,7 +819,7 @@ PowerShell 工具对它运行的命令应用相同的超时、后台化和输出
 
 注入命令在技能呈现时永远不会提示权限。Claude Code 首先根据你的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)检查每一个。命令与拒绝规则匹配的命令会中止调用，显示 `Shell command permission check failed for pattern "..."`。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)之外，当命令的权限检查返回除允许之外的任何结果时，Claude Code 都会中止调用。为避免未匹配的命令导致中止，请使用 [`allowed-tools`](#pre-approve-tools-for-a-skill) 预先批准它，但须遵守以下限制：
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)之外，当命令的权限检查返回的结果不是 allow 时，Claude Code 会中止该调用。为防止未匹配的命令被中止，请使用 [`allowed-tools`](#pre-approve-tools-for-a-skill) 预先批准该命令，但需遵守如下限制：
 
 * **拒绝规则和询问规则**：与其中任一规则匹配的命令仍会导致中止。要查找该规则，请参阅[管理权限](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)。
 * **仅托管规则**：如果会话中的 `/status` 将该 skill 列在 `allowed-tools ignored this session` 下，请参阅[仅应用托管权限规则时](#when-only-managed-permission-rules-apply)。

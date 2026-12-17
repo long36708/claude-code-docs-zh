@@ -233,6 +233,7 @@ agent:
 | [`sandbox.ripgrep`](#sandbox-ripgrep) | 在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)内使用您自己的 ripgrep 二进制文件 | 沙箱设置 | User or managed |
 | [`sandbox.socatPath`](#sandbox-socatpath) | 将[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)代理指向 `PATH` 之外的 `socat` 二进制文件 | 沙箱设置 | Managed |
 | [`showClearContextOnPlanAccept`](#showclearcontextonplanaccept) | 在[计划接受界面](https://code.claude.com/docs/zh-CN/permission-modes.md#review-and-approve-a-plan)上显示"clear context"选项 | 界面与终端 | Any file |
+| [`showNotificationPreviews`](#shownotificationpreviews) | 选择[桌面通知](https://code.claude.com/docs/zh-CN/terminal-config.md#get-a-terminal-bell-or-notification)是否预览对话内容 | 全局配置设置 | Global config |
 | [`showThinkingSummaries`](#showthinkingsummaries) | 查看 Claude [思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)的摘要，而不是折叠的占位内容 | 模型与回复 | Any file |
 | [`showTurnDuration`](#showturnduration) | 隐藏每条回复后的"Cooked for"时长 | 界面与终端 | Any file |
 | [`skillListingBudgetFraction`](#skilllistingbudgetfraction) | 为 [skill 列表](https://code.claude.com/docs/zh-CN/skills.md#skill-descriptions-are-cut-short)预留更多或更少的上下文 | 记忆与上下文 | Any file |
@@ -1075,7 +1076,9 @@ Claude Code 不会以同样的方式拒绝 shell 命令：
 * [任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)介绍了读取此类路径的 shell 命令何时会向您发出提示
 * [阻止状态下的沙箱命令](#sandboxed-commands-under-the-block)介绍了沙箱中的命令可以读取哪些内容
 
-shell 解析器无法追踪的 Bash 命令（例如多次切换目录或运行子 shell 的命令），即使在自动模式和 `bypassPermissions` 模式下也会向您发出提示。即使命令未指明工作目录之外的任何路径，也会出现该提示。当命令在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)中运行且沙箱强制执行该阻止时，此提示不适用。
+shell 解析器无法追踪的 Bash 命令（例如多次切换目录或运行子 shell 的命令），即使在 `bypassPermissions` 模式下也会向您发出提示。无论命令指明了哪些路径，都会出现该提示。当命令在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)中运行且沙箱强制执行该阻止时，此提示不适用。
+
+在直接连接 Anthropic API 的自动模式或计划模式下，[自动模式分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)可以审查[原本会向您发出提示的 shell 命令](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。
 
 * **作用域**：[`Any file`](#scopes)。任何文件中的 `true` 都会生效，因此仓库可以为自身开启阻止，但无法解除您设置的阻止。
 * **类型**：Boolean
@@ -1396,7 +1399,7 @@ no approval surface in this session; permission request denied automatically
 }
 ```
 
-在 Claude Code v2.1.345 及更高版本中，此设置不会在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下批准命令，但会改变在该模式下[由谁审查被阻止的读取](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。
+在 Claude Code v2.1.345 及更高版本中，此设置不会在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下批准命令。如果同时启用了 [`permissions.blockReadsOutsideWorkingDirectories`](#permissions-blockreadsoutsideworkingdirectories)，`sandbox.autoAllowBashIfSandboxed` 设置可能会改变读取工作目录之外内容的命令[由您还是由自动模式分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。
 
 ### `sandbox.excludedCommands`
 
@@ -2447,7 +2450,7 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 * **作用域**：[`Any file`](#scopes)
 * **类型**：token 数量，至少为 `100000`。Claude Code 会将该值限制在您所用模型的上下文窗口以内；[模型概览](https://platform.claude.com/docs/en/about-claude/models/overview)列出了每个模型的上下文窗口
 * **默认值**：未设置，此时 Claude Code 会选择[针对您的模型调优的窗口](https://code.claude.com/docs/zh-CN/model-config.md#default-auto-compact-thresholds)
-* **单会话覆盖**：[`--autocompact`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 在单个会话中优先于此键，而 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars) 优先于这两者，除非 Claude Code [忽略该变量的值](https://code.claude.com/docs/zh-CN/model-config.md#claude_code_auto_compact_window-values)
+* **单会话覆盖**：您传递给 [`--autocompact`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 的大小在单个会话中优先于此键，而 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars) 优先于这两者，除非 Claude Code [忽略该变量的值](https://code.claude.com/docs/zh-CN/model-config.md#claude_code_auto_compact_window-values)
 
 ```json settings.json theme={null}
 {
@@ -3188,7 +3191,7 @@ your-repo-file-index --query "$query" | head -20
 
 ### `spinnerTipsEnabled`
 
-在 Claude 工作时，加载指示器行会轮流显示关于 Claude Code 功能的简短提示，例如 "Use Plan Mode to prepare for a complex request before making changes."。将此键设置为 `false` 可隐藏这些提示。在 `/config` 中显示为 **Show tips**。
+在 Claude 工作时，加载指示器行会轮流显示关于 Claude Code 功能的简短提示，例如 "Use plan mode to prepare for a complex request before making changes."。将此键设置为 `false` 可隐藏这些提示。在 `/config` 中显示为 **Show tips**。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
@@ -3375,7 +3378,7 @@ Claude Code 会设置您终端标签页的标题。默认情况下，它使用�
   * `"dark-ansi"`：仅使用终端 ANSI 调色板的深色主题
   * `"light-ansi"`：仅使用终端 ANSI 调色板的浅色主题
   * `"custom:<slug>"` 或 `"custom:<plugin-name>:<slug>"`：来自 `~/.claude/themes/` 或插件的自定义主题
-* **默认值**：`"dark"`
+* **默认值**：在您完成首次运行设置（该设置会保存您选择的主题）之前为 `"auto"`，之后在未设置值时为 `"dark"`
 
 ```json settings.json theme={null}
 {
@@ -3665,7 +3668,7 @@ Claude Code 仅将模板应用于其自身呈现的链接；Claude 在消息中�
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：字符串
-* **默认值**：未设置，此时 Claude Code 会添加 `Co-Authored-By: <name> <noreply@anthropic.com>`。其中的名称是进行提交时所使用的模型，例如 `Claude Sonnet 5`。当由[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)进行提交时，trailer 中的名称为该子代理的模型。
+* **默认值**：未设置，此时 Claude Code 会添加 `Co-Authored-By: <name> <noreply@anthropic.com>`。`<name>` 为模型名称，例如 `Claude Sonnet 5`。当由[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)进行提交时，trailer 中的名称为该子代理的模型。
   * 当 Claude Code 能识别出该模型是 Claude 模型但无法确认其确切版本时，只写入 `Claude`。
   * 当无法将模型 ID 与任何 Claude 模型匹配时（例如通过自定义 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 提供的第三方模型），写入 `Claude Code`。
 
@@ -4841,14 +4844,14 @@ Anthropic 不会扫描这些 skill。它们可能包含导致 Claude 执行意�
 
 ### `crossSessionInbound`
 
-选择此会话如何处理[来自您其他 Claude Code 会话的消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)。当没有适用的值时，Claude Code 会根据两个会话的权限模式类别逐条消息做出决定。
+选择此会话如何处理[来自您其他 Claude Code 会话的消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)。
 
 * **作用域**：[`Any file`](#scopes)。项目或本地值仅在比托管设置、`--settings` 标志或用户设置给出的值更严格时才生效。
 * **类型**：字符串，取值之一：
   * `"accept"`：Claude Code 将消息传递给 Claude
   * `"hold"`：Claude Code 为该消息显示通知，但不传递消息
   * `"refuse"`：Claude Code 丢弃该消息
-* **默认值**：未设置，因此 Claude Code 逐条消息做出决定
+* **默认值**：未设置，因此 Claude Code [逐条消息做出决定](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)
 
 ```json settings.json theme={null}
 {
@@ -4856,7 +4859,7 @@ Anthropic 不会扫描这些 skill。它们可能包含导致 Claude 执行意�
 }
 ```
 
-Claude Code 首先读取托管设置，然后读取 `--settings` 标志，再读取用户设置，并应用找到的第一个值。`refuse` 比 `hold` 更严格，`hold` 比 `accept` 更严格。当所有受信任的来源都未设置值时，项目或本地的 `hold` 或 `refuse` 仍然生效，取代逐条消息的默认行为。在启用跨会话消息的会话中，此键在 `/config` 中显示为 **Messages from your other sessions**，该项会将其写入用户设置；此行需要 Claude Code v2.1.232 或更高版本，并且当 `--settings` 标志或托管设置设置了此键时，Claude Code 会将其隐藏。
+受信任的来源包括托管设置、`--settings` 标志和用户设置。Claude Code 按此顺序读取它们，并应用找到的第一个值。`refuse` 比 `hold` 更严格，`hold` 比 `accept` 更严格。当所有受信任的来源都未设置值时，项目或本地的 `hold` 或 `refuse` 仍然生效，取代逐条消息的默认行为。
 
 当您设置了无法识别的值时，Claude Code 会[发出警告](https://code.claude.com/docs/zh-CN/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)。只要该值存在于用户、项目、本地或 `--settings` 文件中，Claude Code 就会暂留传入消息，即使优先级更高的来源设置了 `accept` 也是如此。其他来源设置的 `refuse` 仍然生效。修正或删除该值即可解除暂留。
 
@@ -6520,6 +6523,24 @@ Claude Code 会忽略 `settings.json` 中的此键。
 ```json ~/.claude.json theme={null}
 {
   "prStatusFooterEnabled": false
+}
+```
+
+Claude Code 会忽略 `settings.json` 中的此键。
+
+### `showNotificationPreviews`
+
+选择[来自终端的桌面通知](https://code.claude.com/docs/zh-CN/terminal-config.md#get-a-terminal-bell-or-notification)是否预览对话内容。预览功能正在逐步推出。当推出范围覆盖到您时，`/config` 会列出 **Show previews in local notifications** 行。需要 Claude Code v2.1.348 或更高版本。
+
+* **作用域**：[`Global config`](#scopes)
+* **类型**：Boolean
+  * `true`：通知可以显示会话名称以及 Claude 回复或问题的开头部分
+  * `false`：通知显示通用消息，例如 `Claude is waiting for your input`
+* **默认值**：`true`
+
+```json ~/.claude.json theme={null}
+{
+  "showNotificationPreviews": false
 }
 ```
 

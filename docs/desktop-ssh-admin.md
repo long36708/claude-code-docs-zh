@@ -24,7 +24,7 @@ Claude Desktop 的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.m
 
 ## 限制 Claude Desktop 运行会话的位置
 
-要控制 Claude Desktop 在何处运行 Claude Code 会话，请按需将以下一个或多个[托管设置](#where-the-settings-go)键部署到每位用户的计算机上：
+要控制 Claude Desktop 在何处运行 Claude Code 会话，请将以下一个或两个[托管设置](#where-the-settings-go)键部署到每位用户的计算机上：
 
 * **将 SSH 会话限制为已批准的主机**：[`sshHostAllowlist`](https://code.claude.com/docs/zh-CN/settings-reference#sshhostallowlist) 键
 * **关闭本地会话**：[`disableDesktopLocalSessions`](https://code.claude.com/docs/zh-CN/settings-reference#disabledesktoplocalsessions) 键
@@ -216,7 +216,7 @@ Claude Code 留在后台的程序不会出现在 `pgrep` 输出中。使用 `ps 
 
 使用 Claude 账户时，Claude Desktop 可以在远程机器上为 Claude Code 保持登录最长 30 天，如果[您组织的会话时长](#shorten-the-session-length)更短，则以其为准。SSH 会话也可以使用 Desktop Code 标签页的单独登录运行，该登录最长持续 30 天，不受组织会话时长影响。
 
-并非所有套餐和组织都能获得远程机器登录功能，而且您无法列出哪些成员拥有该功能，因此请按每次登录最长持续 30 天进行规划。没有任何设置能够只关闭远程机器上的 Claude Code 登录。每位成员都可以在 claude.ai 的 **Settings > Account** 下查看自己的 Claude Code 登录，并退出其中任何一个。
+并非所有套餐和组织都能获得远程机器登录功能，而且您无法列出哪些成员拥有该功能，因此请按每次登录最长持续 30 天进行规划。没有任何设置能够只关闭远程机器上的 Claude Code 登录。每位成员都可以在 claude.ai 的 **Settings > Account** 下退出自己的登录，其中 Desktop 的登录名为 **Claude desktop app**。
 
 > [!WARNING]
 >
@@ -269,7 +269,7 @@ Desktop 还会将 [`claude_desktop_config.json`](https://code.claude.com/docs/zh
 
 当任务仍在拒绝该用户密钥的机器上运行时，Desktop 会不断尝试登录。每次尝试都会在服务器日志中记录为一次失败的登录。
 
-如果 SSH 服务器的日志显示有在登录前就关闭的连接，这些可能是 Desktop 对 SSH 端口的测试。Desktop 会打开一个到该端口的连接并立即关闭，不发送任何内容。
+如果 SSH 服务器的日志中显示有在登录之前就关闭的连接，这些连接可能是 Desktop 对 SSH 端口进行的测试。Desktop 会打开一个到该端口的连接，然后在不发送任何内容的情况下将其关闭。
 
 ### Windows 远程机器
 

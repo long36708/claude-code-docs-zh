@@ -100,6 +100,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `app:redraw` | （未绑定） | 强制重绘终端 |
 | `app:toggleTodos` | Ctrl+T | 切换 Claude 待办清单的显示。这不是 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 后台任务视图 |
 | `app:toggleTranscript` | Ctrl+O | 切换详细会话记录 |
+| `app:openArtifact` | Ctrl+] | 重新打开本会话最近的 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#create-an-artifact) |
 
 ### 历史操作
 
@@ -125,6 +126,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `chat:modelPicker` | Meta+P | 打开模型选择器 |
 | `chat:fastMode` | Meta+O | 切换快速模式 |
 | `chat:thinkingToggle` | Meta+T | 切换扩展思考 |
+| `chat:workflowKeywordToggle` | Meta+W | 在当前提示词中忽略或恢复 [`ultracode` 关键字](https://code.claude.com/docs/zh-CN/workflows#dismiss-or-turn-off-the-keyword) |
 | `chat:submit` | Enter | 提交消息 |
 | `chat:queueSubmit` | Ctrl+X Enter | 提交消息并将其标记为排队等候：当 Claude 正在工作时，Claude Code 会[将其加入队列](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)，且绝不会中断当前轮次。与 `chat:submit` 不同，即使自动补全建议处于高亮状态，它也会提交草稿。需要 v2.1.247 或更高版本 |
 | `chat:sendNow` | Ctrl+Enter, Ctrl+X Ctrl+S | 立即发送您[排队的消息](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)以及您的草稿。[Claude Code 何时发送您排队的内容](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)介绍了 Claude 正在进行的轮次会发生什么。当没有任何内容在运行时，该键会提交草稿；在 [shell 模式](https://code.claude.com/docs/zh-CN/interactive-mode.md#shell-mode-with-prefix)下，它只会将命令加入队列。不报告扩展键的终端会将 `Ctrl+Enter` 作为普通 `Enter` 传递，因此 `Ctrl+X Ctrl+S` 是在任何终端中都有效的绑定。需要 v2.1.275 或更高版本 |
@@ -242,6 +244,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | 操作 | 默认 | 描述 |
 | :- | :- | :- |
 | `theme:toggleSyntaxHighlighting` | Ctrl+T | 切换语法高亮 |
+| `theme:editCustom` | Ctrl+E | 编辑高亮的[自定义主题](https://code.claude.com/docs/zh-CN/terminal-config.md#create-a-custom-theme) |
 
 ### 帮助操作
 
@@ -396,7 +399,7 @@ diff 详细视图还将分页器风格的按键绑定到标准[滚动操作](#sc
 | `select:accept` | Enter | 接受选择 |
 | `select:cancel` | Escape | 取消选择 |
 
-在 `/skills`、`/mcp` 和 `/tasks` 等列表面板中，Claude Code 会应用您的 `select:pageUp`、`select:pageDown`、`select:first` 和 `select:last` 绑定。在大多数其他列表中（例如 `/model` 选择器），会应用您的 `select:first` 和 `select:last` 绑定。在这些列表中，无论您如何绑定，PageUp 和 PageDown 都会按页浏览选项。
+在 `/skills`、`/mcp` 和 `/tasks` 等列表面板中，Claude Code 会应用您的 `select:pageUp`、`select:pageDown`、`select:first` 和 `select:last` 绑定。在大多数其他列表中，会应用您的 `select:first` 和 `select:last` 绑定，PageUp 和 PageDown 键用于按页浏览选项。
 
 在 v2.1.280 之前，这些其他列表会忽略 Home、End 以及您的 `select:first` 和 `select:last` 绑定。
 
@@ -458,6 +461,9 @@ diff 详细视图还将分页器风格的按键绑定到标准[滚动操作](#sc
 | 操作 | 默认 | 描述 |
 | :- | :- | :- |
 | `settings:search` | / | 进入搜索模式 |
+| `settings:periodDay` | D | 在 [`/usage` 计划用量明细](https://code.claude.com/docs/zh-CN/costs#plan-usage-breakdown)中显示过去 24 小时 |
+| `settings:periodWeek` | W | 在 `/usage` 计划用量明细中显示过去 7 天 |
+| `settings:sortByTokens` | T | 切换是否按 token 数对 `/skills` 列表排序 |
 | `settings:retry` | R | 出错时重试加载用量数据 |
 | `settings:fixUsage` | F | 当 `/usage` 页脚提供修复时，将 Claude Code 可应用的 [`/usage` 建议](https://code.claude.com/docs/zh-CN/costs#apply-recommendations-with-the-fix-shortcut)发送到您的会话。需要 v2.1.305 或更高版本 |
 | `select:accept` | Enter, Space | 更改所选设置项或打开其子菜单 |

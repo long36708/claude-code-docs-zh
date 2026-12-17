@@ -335,7 +335,34 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 HIPAA 配置不会移除云提供商或 GitHub 凭据，因此推送到 GitHub 或调用其他服务的命令仍然可以使用该开发人员的访问权限正常工作。您与 Anthropic 签订的 BAA 不涵盖发送到这些位置的数据。有关合格服务的完整列表，请参阅[实施指南](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)。
 
-要限制 Claude 可以使用的命令和主机，请参阅[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)和[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+## 限制 Claude Code 可以从开发者计算机访问的内容
+
+默认情况下，Claude Code 在开发者计算机上启动的程序可以访问开发者能够访问的相同文件和服务。
+
+这些程序包括：
+
+* Claude 运行的 shell 命令
+* hook 和本地 MCP 服务器，包括来自插件的那些
+* [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 启动的程序
+
+当您[阻止某个连接器](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools)时，以及在 [WebFetch 关闭](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-availability)期间，这些程序仍保留开发者的访问权限。例如，在您阻止 Slack 连接器后，Claude 无法使用该连接器，但 shell 命令或 hook 仍然可以连接到 Slack。
+
+要限制运行的内容以及 shell 命令可以连接的主机，请在[托管设置](#deploy-managed-settings)中设置以下限制：
+
+| 要限制的内容 | 设置 |
+| :- | :- |
+| Claude 运行哪些命令 | [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings) |
+| 沙箱中的 shell 命令连接到哪些主机 | [强制 Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)，并配合[锁定的允许主机列表](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#keep-developers-from-widening-the-policy) |
+| 开发者及其插件添加的 hook 和 mod | [`allowManagedHooksOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedhooksonly) 键。设置该键后，请查看[仍会运行的内容](https://code.claude.com/docs/zh-CN/settings-reference.md#what-runs-under-allowmanagedhooksonly) |
+| 加载哪些 MCP 服务器 | [托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md)，例如服务器允许列表 |
+| 开发者从何处安装插件 | [市场允许列表或拒绝列表](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
+
+阻止连接器或强制使用沙箱会留下如下漏洞：
+
+* **自带 MCP 服务器的插件**：阻止连接器不会阻止为同一服务自带服务器的插件。要阻止这些插件，请在您安装到每台计算机上的托管设置中[限制 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
+* **沙箱之外的程序**：hook、本地 MCP 服务器和 mod [在沙箱之外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，并且默认情况下开发者可以将命令排除在沙箱之外。Bash 沙箱隔离[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+
+要限制在开发者计算机上运行的其他任何内容，请使用您的设备管理和防火墙工具。
 
 ## 管理本地会话数据
 
@@ -366,23 +393,37 @@ Code 标签页将数据存储在以下位置：
 
 ### 立即删除会话数据
 
-如果您的组织需要在保留清理删除之前移除某位开发人员的会话数据，您可以使用一条命令移除其中的大部分数据。以该开发人员的身份登录计算机，打开任意 shell，然后运行与已安装的 Claude Code 版本对应的命令。
+如果贵组织需要在[保留清理](#claude-code-data)删除开发者的会话数据之前将其移除，您可以使用 [`claude purge`](https://code.claude.com/docs/zh-CN/claude-directory#clear-local-data) 命令移除其中的大部分数据。
 
-在 Claude Code v2.1.288 或更高版本上，运行 `claude purge`：
+清除操作会删除以下数据：
+
+* `~/.claude/projects/` 中的会话记录和自动记忆
+* `~/.claude/` 中 `tasks/`、`debug/` 和 `file-history/` 文件夹内的条目
+* `~/.claude/history.jsonl` 中的提示词历史记录
+* `~/.claude.json` 中的项目条目
+
+在清除之前，请以该开发者身份登录计算机，完全退出 Claude Desktop，并退出在终端或编辑器中运行的每个 Claude Code 会话。在终端中仍处于打开状态的会话里输入的新提示词会在清除之后被保存。
+
+在开发者使用 Claude Code 的每个环境中（例如 Windows 和 WSL），运行以下命令以停止[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#manage-sessions-from-the-shell)，然后清除数据：
 
 ```bash theme={null}
+claude daemon stop --any
 claude purge --all --yes
 ```
 
-在 v2.1.126 至 v2.1.287 上，运行 `claude project purge`，它接受相同的标志：
+如需先查看删除计划并进行确认，请省略 `--yes` 标志。
 
-```bash theme={null}
-claude project purge --all --yes
-```
+> [!NOTE]
+>
+> `claude purge` 命令需要 Claude Code v2.1.288 或更高版本。在 v2.1.126 至 v2.1.287 版本上，请将第二条命令替换为 `claude project purge --all --yes`。
 
-这两个命令都会删除每个项目的会话记录和自动记忆、`tasks/`、`debug/` 和 `file-history/` 中的条目、`history.jsonl`，以及 `~/.claude.json` 中的项目条目。如果不加 `--yes`，它会先输出计划并进行询问。
+清除操作会保留其他可能包含会话内容的数据，因此还请检查以下位置：
 
-清除操作会保留其他可能包含会话内容的路径，例如 `paste-cache/` 中粘贴的文本。[清除本地数据](https://code.claude.com/docs/zh-CN/claude-directory.md#clear-local-data)列出了您可以手动删除的路径。要彻底清理一台计算机（例如在重新分配之前），请[擦除它](#offboard-a-developer)。
+* **`~/.claude/jobs/` 中的后台会话文件夹**：为每个会话运行 [`claude rm <id>`](https://code.claude.com/docs/zh-CN/agent-view#manage-sessions-from-the-shell)，其中 `<id>` 是文件夹的名称。如果 Claude Code [拒绝删除该会话](https://code.claude.com/docs/zh-CN/agent-view.md#delete-a-session-after-claude-code-refuses)，其文件夹将保留。
+* **Claude Desktop 数据文件夹和 Cowork 数据**：有关其位置，请参阅 [Code 标签页数据](#code-tab-data)和 [Cowork 数据](#cowork-data)。
+* **其他路径，例如 `~/.claude/paste-cache/` 中粘贴的文本**：[清除本地数据](https://code.claude.com/docs/zh-CN/claude-directory.md#clear-local-data)列出了您可以自行删除的路径。
+
+如需彻底清理计算机（例如在重新分配之前），请[擦除该计算机](#offboard-a-developer)。
 
 ### 开发人员离职处理
 

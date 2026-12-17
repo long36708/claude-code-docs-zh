@@ -14,7 +14,7 @@ agent:
 
 > 解决 Claude Code 自动模式通知提示此会话不符合条件的问题：它的含义、为什么出现，以及该怎么做。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，分类器会在 shell 命令和网络请求等操作运行之前对其进行检查。在[已启用服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的情况下，服务器会将这些检查作为会话自身模型请求的一部分来执行。
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，分类器会在 shell 命令和网络请求等操作运行之前对其进行检查。在[已启用服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的情况下，服务器会将其中大部分检查作为会话自身模型请求的一部分来执行。
 
 此通知表示服务器的检查未能作用于您的会话，因此 Claude Code 改为自行发起分类器请求：
 
@@ -32,16 +32,23 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 * **Enter** 表示继续：被暂停的操作以及会话的其余部分将使用 Claude Code 自身的分类器请求，并像以前一样按 token 用量计费，除非 [API 已停止接受这些请求](#stop-approval-prompts-behind-a-gateway)。该通知在此会话中不会再次出现。如果通知中指明了网关，确认后该通知在此计算机上 24 小时内不会再次出现。如果未指明网关，则下次会话回退时通知会再次出现。
 * **Esc** 或 **Ctrl+C** 取消：保持的操作不会运行，当前轮次停止，会话仍处于自动模式。没有任何内容被记住，所以通知会在下一个检查的操作之前再次出现。
+* 若要改为停止使用自动模式，请在您回答后使用 `Shift+Tab` 切换权限模式。
 
-要停止使用自动模式，请在您回答后使用 `Shift+Tab` 切换权限模式。
+当通知无法等待回答时（例如在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中），会话将继续以自动模式运行。在 v2.1.337 或更高版本中，如果 [API 已停止接受 Claude Code 自身的分类器请求](#stop-approval-prompts-behind-a-gateway)，Claude Code 可能会拒绝自动模式本应检查的操作。
 
-当通知无法等待回答时（例如在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中），会话将继续以自动模式运行。使用 `-p` 时，请在 stderr 中查找通知的文本。在 `stream-json` 输出中，请改为查找 `system` 警告消息，Agent SDK 应用程序可以从消息流中读取该消息。在您确认命名了网关的通知后，Claude Code 可以在这台机器上的 24 小时内跳过该通知的文本。
+使用 `-p` 时，请在 stderr 中查找通知的文本。在 `stream-json` 输出中，该通知是一条 `system` 警告消息，Agent SDK 应用程序可以从消息流中读取该消息。在您确认指明了网关的通知后，Claude Code 可以在这台计算机上的 24 小时内跳过该通知的文本。
 
 ## 在网关后停止批准提示
 
-当自动模式的服务器端检查无法到达您的交互式终端会话，并且 API 已停止接受 Claude Code 的回退分类器请求时，您需要逐一批准自动模式本应检查的每个操作。提示内容为 `Auto mode can't check actions in this session, so this one needs your approval`。
+当服务器端检查无法到达您的会话，并且 API 已停止接受 Claude Code 的回退分类器请求时，自动模式本应检查的大多数操作都需要您批准，否则会被拒绝。在终端中，您会看到 `Auto mode can't check actions in this session, so this one needs your approval`。在 v2.1.337 或更高版本中，VS Code 面板和 Desktop 的 Code 标签页也会进行询问。
 
-要停止这些提示，请让您的网关放行服务器的检查（如[使会话符合条件](#make-the-session-eligible)中所述），然后重新启动 Claude Code。仅执行 `/clear` 是不够的。
+在 v2.1.337 或更高版本中，Claude Code 在 `-p` 运行、后台会话、[agent teammates 的分割窗格](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)、Desktop Routine 以及默认情况下的 Agent SDK 中会直接拒绝操作，而不是询问。如果 `autoMode.soft_deny` 或 `autoMode.hard_deny` 规则来自托管设置或 `--settings` 标志，它也会直接拒绝而不是询问。
+
+在 v2.1.337 或更高版本中，请按照以下步骤停止这些提示或拒绝：
+
+1. 让您的网关放行服务器的检查，如[使会话符合条件](#make-the-session-eligible)中所述。
+2. 如果您设置了 `CLAUDE_CODE_AUTO_MODE_SERVER=0`，请将其移除；如果您的网关不需要 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`，也请将其移除。这两个变量中的任何一个都可能关闭服务器的检查，而 `0` 并不能停止这些提示或拒绝。
+3. 重新启动 Claude Code。仅执行 `/clear` 是不够的。
 
 在分类器收费通知处按 **Enter** 并不能停止这些提示。如果 Claude Code 提议将您切换到接受编辑模式，请注意该模式没有安全检查。
 

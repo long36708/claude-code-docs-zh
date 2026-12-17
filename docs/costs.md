@@ -201,9 +201,9 @@ API 组织通过组织的[支出限制](https://platform.claude.com/docs/en/api/
 >
 > 对于具有自定义速率限制的组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。您可以在 Claude Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)，以限制该工作区的占用份额。
 
-在 Console 的 [Cost](https://platform.claude.com/spending/cost) 和 [Usage](https://platform.claude.com/spending/api-usage) 页面上，**No API key** 包含[未使用 API 密钥登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)的开发者产生的 Claude Code 用量。
+在 Console 的 [Cost](https://platform.claude.com/spending/cost) 和 [Usage](https://platform.claude.com/spending/api-usage) 页面上，**No API key** 条目包含[未使用 API 密钥登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)的开发者的 Claude Code 使用量。
 
-要查看每个人的用量（无论是否使用 API 密钥），请在任一页面上将 **Group by** 设为 **User**。未关联到具体人员的用量（例如服务账户的用量）显示为 **No user**。按用户分组需要能够查看所有成员和工作区的角色，例如 [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions)。
+要查看每个人的用量，请在 Cost 或 Usage 页面上将 **Group by** 设为 **User**。未关联到具体人员的用量（例如服务账户的用量）显示为 **No user**。按用户分组需要能够查看所有成员和工作区的角色，例如 [Admin](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions)。
 
 对于按用户报告，[Console 仪表板](https://platform.claude.com/claude-code)显示每位成员的支出和已接受的代码行数，[Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) 则可通过 [Admin API 密钥](https://platform.claude.com/settings/admin-keys)以编程方式返回每日按用户指标。请参阅[面向 API 客户的分析](https://code.claude.com/docs/zh-CN/analytics.md#access-analytics-for-api-customers)。
 

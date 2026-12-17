@@ -117,11 +117,11 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
       <td>[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)</td>
       <td>✓</td>
       <td>✓</td>
-      <td>参见注释 <sup>[2](#fn2)</sup></td>
+      <td>✓ <sup>[2](#fn2)</sup></td>
       <td>✓</td>
       <td>✓</td>
-      <td>参见注释 <sup>[2](#fn2)</sup></td>
-      <td>参见注释 <sup>[2](#fn2)</sup></td>
+      <td>✓ <sup>[2](#fn2)</sup></td>
+      <td>✓ <sup>[2](#fn2)</sup></td>
     </tr>
 
     <tr>
@@ -187,7 +187,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
       <td>✓</td>
       <td>✓</td>
       <td>✓</td>
-      <td>✗</td>
+      <td>✓</td>
     </tr>
   </tbody>
 </table>
@@ -248,7 +248,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
 <sup>1</sup> 在 Google Cloud (Google managed) 上，web search 适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。\
 
-<sup>2</sup> 在这些提供商上，自动模式仅支持 Claude Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型。请参阅 [Auto mode 配置](https://code.claude.com/docs/zh-CN/auto-mode-config.md)。有关会话在这些提供商上启动时所处的权限模式，请参阅[会话启动时的模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)。\
+<sup>2</sup> 在 Amazon Bedrock、Google Cloud (Google managed) 和 Microsoft Foundry 上，将自动模式与 Opus 4.6 或 Sonnet 4.6 配合使用需要 Claude Code v2.1.328 或更高版本。使用 Haiku 5.5 时，需要 v2.1.293 或更高版本。有关支持的模型，请参阅[在 Bedrock、Agent Platform 或 Foundry 上使用自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)。\
 
 <sup>3</sup> 受您与云提供商的协议约束。\
 
@@ -273,7 +273,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 > **部分支持：**
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：仅通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
-> * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
+> * [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 和 Sonnet 4.6 需要 Claude Code v2.1.328 或更高版本，Haiku 5.5 需要 v2.1.293 或更高版本
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 AWS 协议约束
 >
@@ -315,7 +315,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
 > * [网络搜索](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型
 > * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us` 和 `eu` 区域中的 Fable 5.2；如果 Agent Platform 拒绝快速模式，则使用标准速度
-> * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
+> * [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 和 Sonnet 4.6 需要 Claude Code v2.1.328 或更高版本，Haiku 5.5 需要 v2.1.293 或更高版本
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 Google Cloud 协议约束
 >
@@ -323,16 +323,16 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 
 > [tab] Microsoft Foundry
 >
-> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+> **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)、[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)、[频道](https://code.claude.com/docs/zh-CN/channels.md)、[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)、[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
 > **部分支持：**
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：仅通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
-> * [自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)：仅 Sonnet 5 或更高版本、Opus 4.7 或更高版本、Haiku 5.5 以及 Fable 模型
+> * [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 和 Sonnet 4.6 需要 Claude Code v2.1.328 或更高版本，Haiku 5.5 需要 v2.1.293 或更高版本
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 Azure 协议约束
 >
-> **替代方案：** 对于调度，使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 而不是 `/schedule`。对于云会话，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)。
+> **替代方案：** 对于调度，使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 而不是 `/schedule`。对于云会话，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 或 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)。
 
 > [tab] Anthropic Console
 >

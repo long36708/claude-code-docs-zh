@@ -211,9 +211,7 @@ The new column is tenant_id, and rebasing on main is safe now.
 
 除了编辑设置文件，您还可以在 `/config` 的 **Messages from your other sessions** 行中选择该值。Claude Code 会将您选择的值写入您的用户设置。该行需要 Claude Code v2.1.232 或更高版本，并且当托管设置或 `--settings` 标志设置了该设置项时不会出现，因为此时用户设置中的值不会生效。对于此设置项，Claude Code 会拒绝 `/config crossSessionInbound=value` 简写形式。
 
-要查看哪个值适用，请遵循[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md#crosssessioninbound)中的 `crossSessionInbound` 优先级规则。
-
-当没有值适用时，Claude Code 会根据两个会话的权限模式逐条消息做出决定。它将[绕过权限提示](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)的会话归为一类，将其他所有会话归为另一类。在可使用绕过权限的交互式终端会话中，计划模式被视为绕过，而 [auto](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)、`acceptEdits` 和 `dontAsk` 被视为提示：
+当根据[优先级规则](https://code.claude.com/docs/zh-CN/settings-reference.md#crosssessioninbound)没有值适用时，Claude Code 会根据两个会话的权限模式逐条消息做出决定，但也有例外，例如[在某些 Agent SDK 应用中被拒绝](#non-interactive-sessions)的消息。它将[绕过权限提示](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)的会话归为一类，将其他所有会话归为另一类。在可使用绕过权限的交互式终端会话中，计划模式被视为绕过，而 [auto](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)、`acceptEdits` 和 `dontAsk` 被视为提示：
 
 * **接收会话会提示权限**：Claude Code 传递每条消息。仅当发送会话将自身标识为绕过权限提示时，它才会保留该消息以等待您的批准。
 * **接收会话绕过权限提示**：Claude Code 保留每条消息以等待您的批准。仅当发送会话也将自身标识为绕过时，它才会传递该消息。
@@ -242,6 +240,10 @@ Claude Code 会像交互式会话一样为 [`claude -p`](https://code.claude.com
 将 `dialogExpiry` 设置为 `"never"`，可将默认暂挂的消息保留到会话结束。由显式 `hold` 设置暂挂的消息不会过期；当之后有 `accept` 生效时，Claude Code 会投递该消息。
 
 要让 `-p` 工作进程在无人值守的情况下接收消息，请在其 `--settings` 值中将 `crossSessionInbound` 设置为 `accept` 来启动它。在您的用户设置中设置 `accept` 也有效，但会应用于您运行的每个会话。
+
+> [!NOTE]
+>
+> 要让 macOS 或 Linux 上的 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 应用接收来自配置目录与该应用不同的会话的消息，请在 SDK 的 [`settings` 选项](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)中将 `crossSessionInbound` 设置为 `accept`。当您的应用设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 并排除了 `user` [设置来源](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)时，Claude Code v2.1.349 及更高版本可能会拒绝这些消息。仅当您信任可以向该应用发送消息的会话时才使用 `accept`。
 
 ### 会话的收件箱套接字
 

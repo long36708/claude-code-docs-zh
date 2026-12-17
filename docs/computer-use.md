@@ -71,7 +71,7 @@ Computer use 作为称为 `computer-use` 的内置 MCP server 可用。默认情
 
 Claude 第一次尝试使用您的计算机时，您会看到一个提示来授予两个 macOS 权限：
 
-* **Accessibility**：让 Claude 点击、输入和滚动
+* **Accessibility**：让 Claude 点击、输入和滚动。在 macOS 27.0 至 27.2 上，请改为在系统设置中查找 **Device Control and Data Access**。
 * **Screen Recording**：让 Claude 看到您屏幕上的内容
 
 该提示包括打开相关系统设置窗格的链接。授予两者，然后在提示中选择 **Try again**。授予 Screen Recording 后，macOS 可能需要您重启 Claude Code。

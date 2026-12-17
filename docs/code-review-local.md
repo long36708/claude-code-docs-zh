@@ -62,7 +62,10 @@ agent:
 | 按编号指定的 Pull Request | `/code-review 1234` |
 | 文件或目录路径 | `/code-review src/auth` |
 
-不指定目标时，`/code-review` 会审查您的分支领先于 `origin` 远程默认分支的提交，以及对已跟踪文件的未提交变更。对于使用 Graphite 或 git-town 堆叠的分支，Claude Code v2.1.347 或更高版本会与父分支进行比较。
+不指定目标时，`/code-review` 会审查您的分支领先于 `origin` 远程默认分支的提交，以及对已跟踪文件的未提交变更。以下情况会改变其审查的提交范围：
+
+* **使用 Graphite 或 git-town 堆叠的分支**：Claude Code v2.1.347 或更高版本在检测到堆叠时会与父分支进行比较。
+* **其他任何情况下，使用 Claude Opus 5 且 [effort](#tune-effort-and-arguments) 为 `medium` 或 `high` 时**：审查会与您分支的上游进行比较，因此会跳过您已推送到上游的提交。如需审查整个分支，请传入 `main...my-feature` 之类的目标。
 
 使用 `ultra` 时，Claude Code 会以不同方式解读目标，详见 [effort 级别和标志之后的文本](#text-after-the-effort-level-and-flags)。
 
@@ -95,7 +98,7 @@ agent:
 
 ### 显示 nit 和预先存在的 bug
 
-在 Claude Opus 5.5 和 [Fable 模型](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)上，当 [effort](#tune-effort-and-arguments) 低于 `max` 时，`/code-review` 默认会隐藏预先存在的 bug 以及称为 nit 的小问题。要包含这些发现，请运行 `/code-review --include-nits --include-pre-existing`。此默认行为适用于终端，并且从 Claude Code v2.1.347 起也适用于 [`claude -p`](https://code.claude.com/docs/zh-CN/headless) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)。
+在 [Fable 模型](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)以及 Claude Opus 5.5 或更高版本上，当 [effort](#tune-effort-and-arguments) 低于 `max` 时，`/code-review` 默认会隐藏预先存在的 bug 以及称为 nit 的小问题。要包含这些发现，请运行 `/code-review --include-nits --include-pre-existing`。此默认行为适用于终端，并且从 Claude Code v2.1.347 起也适用于 [`claude -p`](https://code.claude.com/docs/zh-CN/headless) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)。从 v2.1.348 起，它还适用于 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)、[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)和[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 
 如果 Claude 将某个 nit 或预先存在的 bug 标记为安全问题或违反 [`REVIEW.md`](https://code.claude.com/docs/zh-CN/code-review-customize#use-review-md-for-review-only-rules) 的问题，它仍会显示。在输出为文本或 JSON 的 `claude -p` 运行中，Claude 会在回复文本中以值为 `security` 或 `review-md` 的 `category` 标记这些发现。
 
@@ -187,8 +190,6 @@ Ultrareview 使用自己的范围：
 * **替换命令**：编写一个名为 `code-review` 的项目或个人 skill 来替换 `/code-review`。请参阅[解决同名 skill 的冲突](https://code.claude.com/docs/zh-CN/skills.md#resolve-skills-that-share-a-name)。
 * **构建您自己的审查器**：编写一个审查[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)或审查 [skill](https://code.claude.com/docs/zh-CN/skills.md)
 * **使用相邻命令**：[`/simplify`](https://code.claude.com/docs/zh-CN/commands) 仅审查清理方面的问题并应用其修复，[`/verify`](https://code.claude.com/docs/zh-CN/commands) 会运行您的应用以确认变更有效
-
-在 v2.1.147 之前，该命令名为 `/simplify`，当时它默认会应用修复。如果您曾编写脚本使用 `/simplify` 查找 bug，请改用 `/code-review --fix`。
 
 ## 相关资源
 

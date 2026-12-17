@@ -386,6 +386,7 @@ Claude Code 会将您的命令写入 stdout 的纯文本添加到 Claude 的上�
   "hooks": {
     "SessionStart": [
       {
+        "matcher": "startup|resume|clear|fork",
         "hooks": [
           {
             "type": "command",

@@ -144,7 +144,7 @@ shell 命令也可以在沙箱外运行，例如：
 | 权限模式 | 您尚未允许的主机 | 需要批准的非沙箱命令 |
 | :- | :- | :- |
 | 手动、`acceptEdits` | 询问您 | 询问您 |
-| `auto` | Claude 可以在命令的 `allowed_domains` 参数中指明该主机，由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)与命令一起审查。Claude 未指明的主机可能会被阻止 | 由分类器决定 |
+| `auto` | Claude 可以在命令的 `allowed_domains` 参数中指明该主机，由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)与命令一起审查。Claude 未指明的主机可能会被阻止 | 由分类器决定，但[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)除外 |
 | `plan` | 如果 `bypassPermissions` 模式可用，命令可以连接。否则会询问您 | 请参阅[计划模式如何处理命令](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) |
 | `dontAsk` | 被阻止 | 被拒绝 |
 | `bypassPermissions` | 命令直接连接，不显示提示 | 命令可以直接运行，不显示提示，但[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)除外 |

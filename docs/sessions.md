@@ -126,6 +126,10 @@ Claude Code 以何种权限模式启动恢复的会话取决于您如何恢复�
 * **Resume**：继续在保存的对话中工作。
 * **Start a new conversation**：切换到不需要保存的对话的工作。要稍后重新打开它，请在输入框中运行 [`/resume`](#use-the-session-picker)。该估算不适用于您在新对话中的第一条消息。如果该选项表明 Claude 可以查找此对话，您仍然可以在新对话中引用之前的工作。
 
+> [!NOTE]
+>
+> 如果您看到另一个带有 **Resume from summary** 选项的对话框，请选择该选项，从已保存的[后台摘要](https://code.claude.com/docs/zh-CN/settings-reference.md#precomputecompactionenabled)继续，以减少对用量限制的占用。如果您在该对话框中选择 **Don't ask again**，也会同时关闭 "Resume this conversation?" 对话框。
+
 ### 会话选择器查看的位置
 
 Claude Code 按项目目录存储会话。默认情况下，会话选择器显示：

@@ -151,7 +151,7 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 
 要在您打开的每个 Pull Request 上向 PR Steward 提供相同的指令，请在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)。
 
-点击 **Instructions for Steward** 设置旁边的 **Edit**，输入最多 1,000 个字符，然后点击 **Save changes**。
+如果您选择了 **Off** 选项，请[选择其他选项](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)以显示 **Edit** 按钮。点击 **Instructions for Steward** 设置旁边的 **Edit**，输入最多 1,000 个字符，然后点击 **Save changes**。
 
 以下指令要求 PR Steward 保持提交精简，并由您自己回复审查者：
 

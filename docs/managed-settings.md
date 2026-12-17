@@ -374,7 +374,7 @@ Claude Code 对 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-ref
 这些情况不会失败关闭：
 
 * `null` 删除该键。
-* 无效的 `disableAllHooks`，即使是带引号的布尔值，也会被丢弃并带有警告，因为强制执行 `true` 也会卸载您自己的托管设置部署的 hook。
+* 在您部署的设置中，无效的 `disableAllHooks`（即使是带引号的布尔值）会被丢弃并带有警告，因为强制执行 `true` 也会卸载您的托管 hook。来自[嵌入主机](#let-an-embedding-host-add-policy)的无效值仍然可以关闭用户、项目和本地 hook。
 * 对于规则涵盖的每个其他布尔设置项，字符串 `"true"` 或 `"false"` 读取为该布尔值，在 `/status` 中带有通知，要求您删除引号。
 
 Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribution` 块，而不是将其整体丢弃：

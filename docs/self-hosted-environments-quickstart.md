@@ -81,11 +81,9 @@ claude self-hosted-runner setup
 
 **1. 创建环境**
 
-转到管理设置中的[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)。在 **Self-hosted environments** 下，选择 **New**，命名环境，然后选择 **Create**。在向导的第二步，选择 **Copy environment key** 以复制环境密钥，管理 UI 将其标记为环境密钥。claude.ai 仅显示一次密钥，您之后无法检索它；它在创建后 365 天过期。环境的 `ccpool_...` ID 在其详细信息对话框中保持可见；您需要它用于[令牌验证](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)中的 `aud` 检查，以及用于从 CI [分派测试会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop)。
+转到管理设置中的[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)。在 **Self-hosted environments** 下，选择 **New**，命名环境，然后选择 **Create**。
 
-如果密钥可能已泄露，请按照[部署页面中针对疑似泄露的步骤](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#after-a-suspected-compromise)操作，而不是执行下面的轮换。
-
-如果您丢失了密钥或计划轮换它，请从环境的 **Configuration** 选项卡创建新密钥。将新密钥推出到您的运行器，然后撤销旧密钥。持有已撤销密钥的运行器在其下一次经过身份验证的轮询时失败并退出，记录 `poll auth failed`，您的编排器使用新密钥重新启动它们。
+在向导的第二步，选择 **Copy environment key** 以复制环境密钥，管理 UI 将其标记为环境密钥。claude.ai 仅显示一次密钥，它在创建后 365 天过期。如果您丢失了密钥，请[替换密钥](#replace-the-environment-secret)。
 
 **2. 启动运行器**
 
@@ -135,6 +133,15 @@ claude self-hosted-runner --environment-secret-file '/etc/claude/environment-sec
   * **改为通过 SSH 克隆**：如果运行器主机已有 SSH 密钥，请参阅[为私有网络重写 git URL](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks)
   * **完成任一修复后**：再次启动运行器并观察失败的会话，而不是启动新会话。如果该会话已失败多次，请等待几分钟，直到运行器记录 `Picked up session`。
   * **改为使用其他仓库**：[归档](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#archive-sessions)或[删除](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#delete-sessions)失败的会话，然后再次启动运行器并启动新会话。否则，运行器可能会拾取失败的会话而不是新会话。
+
+### 替换环境密钥
+
+在怀疑密钥泄露、丢失密钥后，或为了轮换密钥时，请替换环境密钥：
+
+* **密钥可能已泄露**：请按照[部署页面中针对疑似泄露的步骤](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#after-a-suspected-compromise)操作。
+* **您丢失了密钥或计划轮换它**：请让[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)转到[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)，打开环境的 **Configuration** 选项卡，然后选择 **Issue new key**。将新密钥推出到您的运行器，然后让所有者在同一选项卡上撤销旧密钥。
+
+旧密钥被撤销后，使用旧密钥启动的运行器会在其下一次经过身份验证的轮询时失败并退出，记录 `poll auth failed`。请使用新密钥再次启动它们，或让您的编排器重新启动它们。
 
 ### 如果运行器退出
 

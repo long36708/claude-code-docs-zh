@@ -106,7 +106,7 @@ Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官
 
 ## 了解安装作用域
 
-插件的安装作用域决定为谁启用该插件：
+您可以为自己启用插件、为仓库中的每个人启用插件，或仅在某个仓库中为自己启用插件：
 
 * **用户作用域**：在此计算机上的每个项目中为您启用
 * **项目作用域**：通过提交的 `.claude/settings.json` 为在此存储库中工作的每个人启用。每个协作者仍然[在自己的计算机上安装它](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)

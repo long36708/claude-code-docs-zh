@@ -28,7 +28,9 @@ Ultrareview 是在 Anthropic 基础设施上运行的[云会话](https://code.cl
 
 ## 要求
 
-Ultrareview 需要使用 claude.ai 账户进行身份验证，因为它作为云端会话在 Anthropic 的基础设施上运行。如果您仅使用 API 密钥登录，请先运行 `/login` 并通过 claude.ai 进行身份验证。您的套餐、提供商和组织也会影响您能否运行 ultrareview：
+Ultrareview 需要使用 claude.ai 账户进行身份验证，因为它作为云端会话在 Anthropic 的基础设施上运行。要从 API 密钥切换，请取消设置 `ANTHROPIC_API_KEY` 或任何其他[优先于 `/login` 登录的凭据](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)，重新启动 Claude Code，然后使用您的 claude.ai 账户运行 `/login`。
+
+您的套餐、提供商和组织也会影响您能否运行 ultrareview：
 
 * **Team 和 Enterprise 套餐**：您需要 Claude Code v2.1.321 或更高版本、[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)的访问权限，并且您的组织需要[开启使用额度](#pricing-and-free-runs)。在较早的版本上，`/code-review ultra` 会改为在您的会话中运行本地审查。
 * **Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry**：ultrareview 不可用，`/code-review ultra` 会改为在您的会话中运行本地审查

@@ -58,7 +58,7 @@ agent:
 
 您无法在设置中为 WSL 会话启用集成终端或连接器：
 
-* **Claude 账户**：这两项功能正在分别推出。请选择 **Help > Check for Updates…**。如果是通过 Microsoft Store 安装的，请在 Store 中更新。如果更新后某项功能仍然缺失，则无需进行任何操作。
+* **Claude 账户**：[更新 Desktop](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)。终端功能仍在逐步推出，因此更新后它可能仍然缺失。
 * **[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)**：在 Claude Desktop v7.37095.0 之前，WSL 会话中 **+** 菜单里的 **Connectors** 条目显示为灰色；从该版本起即可使用。如果[您的版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)低于该版本，请选择 **Help > Check for Updates…**；如果您看不到该菜单项，请让管理员更新 Desktop。如果是通过 Microsoft Store 安装的，请在 Store 中更新。
 
 ## 受管设备

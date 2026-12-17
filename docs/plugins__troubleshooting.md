@@ -36,11 +36,7 @@ agent:
 
 ### `/plugin isn't available in this environment`
 
-您在 Claude Code 终端会话之外的某个地方键入了 `/plugin`，Claude 用这一行回复而不是打开任何东西。
-
-例如，您会在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)、Agent SDK 和 VS Code 扩展面板中看到此回复。
-
-在 VS Code 扩展面板中，只有 `/plugin` 行后面跟着内容（例如 `/plugin install <plugin>@<marketplace>`）才会收到此回复。单独键入 `/plugin` 或 `/plugins` 会打开 **Manage plugins** 对话框。
+您在 Claude Code 终端会话之外的某个地方键入了 `/plugin`，Claude 用这一行进行了回复。例如，您会在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 中看到此回复。
 
 从您所在的表面安装插件：
 
@@ -669,7 +665,7 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 
 ### `Run /reload-plugins to apply.`
 
-`/plugin` 中的安装摘要以 `Run /reload-plugins to apply.` 结尾，而不是 `Plugin is now active.`。同时，输入框上方可能会出现 `Plugins changed. Run /reload-plugins to activate.` 通知。
+`/plugin` 中的安装摘要以 `Run /reload-plugins to apply.` 结尾，而不是 `Plugin is now active.`。同时可能会出现 `Plugins changed. Run /reload-plugins to activate.` 通知。
 
 您不需要键入命令。面板关闭，Claude Code 为您运行 `/reload-plugins`，或将其排队直到流式传输的响应完成。
 

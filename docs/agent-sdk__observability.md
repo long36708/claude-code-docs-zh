@@ -46,7 +46,7 @@ CLI 导出三个独立的 OpenTelemetry 信号。每个都有自己的启用开�
 | 日志事件 | 每个提示、API 请求、API 错误和工具结果的结构化记录 | `OTEL_LOGS_EXPORTER` |
 | 跟踪 | 每个交互、模型请求、工具调用和 hook 的跨度（测试版） | `OTEL_TRACES_EXPORTER` 加上 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
 
-有关完整的指标名称、事件名称和属性列表，请参阅 Claude Code [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)参考。Agent SDK 发出相同的数据，因为它运行相同的 CLI。跨度名称列在下面的[读取代理跟踪](#read-agent-traces)中。
+有关指标名称、事件名称和属性，请参阅 Claude Code [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)参考。Agent SDK 发出相同的数据，因为它运行相同的 CLI。跨度名称列在下面的[读取 Agent 跟踪](#read-agent-traces)中。
 
 ## 启用遥测导出
 
@@ -231,7 +231,7 @@ const options = {
 * `mcp_server_connection`：MCP 服务器连接和连接失败
 * `permission_mode_changed`：权限模式更改
 
-这些事件导出为以 `claude_code.` 前缀命名的日志记录，例如 `claude_code.tool_decision`。有关完整的安全相关事件列表和每个事件携带的属性，请参阅监控参考中的[审计安全事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#audit-security-events)。
+这些事件导出为以 `claude_code.` 前缀命名的日志记录，例如 `claude_code.tool_decision`。有关安全相关事件以及每个事件携带的属性，请参阅监控参考中的[审计安全事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#audit-security-events)。
 
 ## 控制导出中的敏感数据
 
@@ -244,7 +244,7 @@ const options = {
 | `OTEL_LOG_TOOL_CONTENT=1` | `claude_code.tool` 上的[`tool.output` 跨度事件](https://code.claude.com/docs/zh-CN/monitoring-usage#tool-output-span-event)，包含文件内容、Bash 输出以及 MCP 工具、WebFetch 和 WebSearch 返回的内容，默认在 60 KB 处截断，可通过 `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` 配置，需要 Claude Code v2.1.214 或更高版本。来自 MCP 工具、WebFetch 和 WebSearch 的结果需要 Claude Code v2.1.283 或更高版本。需要启用[跟踪](#read-agent-traces)。跨度属性在[其自己的门控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#new-context-gates)下携带工具内容 |
 | `OTEL_LOG_RAW_API_BODIES` | 完整的 Anthropic Messages API 请求和响应 JSON，作为 `claude_code.api_request_body` 和 `claude_code.api_response_body` 日志事件。设置为 `1` 表示内联体，[默认在 60 KB 处截断](https://code.claude.com/docs/zh-CN/monitoring-usage.md#common-configuration-variables)；或设置为 `file:<dir>` 表示磁盘上的未截断体，事件中带有 `body_ref` 路径。体可能包括整个对话历史记录，扩展思考内容会被脱敏。启用此项意味着同意上述三个变量将揭示的所有内容 |
 
-除非您的可观测性管道被批准存储您的代理处理的数据，否则请不要设置这些。有关完整的属性列表和脱敏行为，请参阅监控参考中的[安全和隐私](https://code.claude.com/docs/zh-CN/monitoring-usage.md#security-and-privacy)。
+除非您的可观测性管道被批准存储您的 Agent 处理的数据，否则请不要设置这些。如需同时在 [`plugin.name` 和 `skill.name`](https://code.claude.com/docs/zh-CN/monitoring-usage#cost-counter) 中隐藏第三方插件和 skill 名称，请设置 `OTEL_LOG_TOOL_DETAILS=0`。有关属性和脱敏行为，请参阅监控参考中的[安全和隐私](https://code.claude.com/docs/zh-CN/monitoring-usage.md#security-and-privacy)。
 
 ## 相关文档
 
@@ -252,4 +252,4 @@ const options = {
 
 * [跟踪成本和使用情况](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)：从消息流读取令牌和成本数据，无需外部后端。
 * [托管 Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/hosting.md)：在容器中部署代理，您可以在环境级别设置 OpenTelemetry 变量。
-* [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：CLI 发出的每个环境变量、指标和事件的完整参考。
+* [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：CLI 的环境变量、指标和事件参考。

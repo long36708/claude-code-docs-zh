@@ -25,9 +25,10 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | 工具 | 描述 |
 | :- | :- |
 | `Agent` | 生成一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，具有自己的上下文窗口来处理任务。启用 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 后，携带 `name` 的调用可以改为启动一个[队友](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)。请参阅 [Agent 工具行为](#agent-tool-behavior) |
-| `Artifact` | 将 HTML 或 Markdown 文件作为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 发布到 claude.ai：一个私有的交互式页面。您可以通过公开链接共享它，或在 Team 和 Enterprise 计划上在您的组织内共享，其中公开共享需要所有者[启用它](https://code.claude.com/docs/zh-CN/artifacts.md#control-public-sharing)。需要 Pro、Max、Ultra、Team 或 Enterprise 计划和 `/login` 身份验证；请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability) |
+| `Artifact` | 将 HTML 文件作为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 发布到 claude.ai：一个私有的交互式页面。您可以通过公开链接共享它，或在 Team 和 Enterprise 计划上在您的组织内共享，其中公开共享需要所有者[启用它](https://code.claude.com/docs/zh-CN/artifacts.md#control-public-sharing)。需要 Pro、Max、Ultra、Team 或 Enterprise 计划和 `/login` 身份验证；请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability) |
 | `AskUserQuestion` | 提出多选问题以收集要求或澄清歧义。问题默认保持打开状态，直到您回答。请参阅 [AskUserQuestion 工具行为](#askuserquestion-tool-behavior) |
 | `Bash` | 在您的环境中执行 shell 命令。请参阅 [Bash 工具行为](#bash-tool-behavior) |
+| `CodeHost` | 以您的名义发表评论、解决讨论串，或重新运行失败的 GitLab 或 Azure DevOps 检查。在 GitLab、Bitbucket 或 Azure DevOps 上的 [`/ship` 或 `/steward` 监视](https://code.claude.com/docs/zh-CN/ship-command#what-claude-does-during-a-watch)期间可用，[受限监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)除外。需要 Claude Code v2.1.348 或更高版本 |
 | `CronCreate` | 在当前会话中安排重复或一次性提示词。请参阅[会话级定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md) |
 | `CronDelete` | 按 ID 取消会话级定时任务 |
 | `CronList` | 列出所有会话级定时任务 |
@@ -184,11 +185,11 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 | 结果 | Claude 获得的内容 |
 | :- | :- |
 | 有效 | 默认内联最多约 30,000 个字符。超过该值，为保存到会话目录的文件的路径（文件超过 64 MiB 的部分会被截断），加上最多 2,000 个字符的预览。预览显示输出的开头，在某些[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中则显示其开头和结尾。Claude 在需要其余部分时读取或搜索该文件 |
-| 失败 | 内联最多约 10,000 个字符；超过该值，从读回窗口中切割的该大小的头尾摘录，没有文件路径 |
+| 失败 | 内联最多约 10,000 个字符。超过该值，为该大小的头尾摘录，没有文件路径 |
 
 退出码为 1 的命令仅当 Claude Code 识别退出码 1 为该命令的良性结果时，才计为 Bash 工具的有效结果：`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test` 和 `[`，加上 `git diff` 和 `git grep`。退出码为 1 的所有其他命令都计为失败，即使退出 1 是良性信息结果：`pgrep` 和 `jq -e` 没有匹配项，`cmp` 的文件不同。
 
-[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/zh-CN/env-vars) 设置 Claude Code 从工作文件读回到命令结果中的输出字符数：默认 30,000，最多 150,000。当您的命令经常溢出该窗口时（例如详细的构建或完整的测试套件日志），请提高它。提高它会扩大读回窗口，这也是失败命令的摘录被切割的窗口。它不会提高内联上限：超过内联上限的有效结果作为文件路径加预览到达，无论此变量如何。
+[`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/zh-CN/env-vars) 变量设置 Claude Code 从工作文件开头读回的字符数：默认 30,000，最多 150,000。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，Claude Code 从此读回窗口中获取失败命令的摘录。要让该摘录更深入地覆盖详细的构建或完整的测试套件日志，请提高此变量。
 
 要更改有效结果中 Claude 接收的内联内容量，请改为设置 [`bashOutputMaxChars`](https://code.claude.com/docs/zh-CN/settings-reference#bashoutputmaxchars) 设置，最多 128,000 个字符。它同时调整内联上限和读回窗口的大小，Claude Code 然后忽略 `BASH_MAX_OUTPUT_LENGTH`。需要 Claude Code v2.1.261 或更高版本。
 
@@ -226,7 +227,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 #### 移到后台的前台命令
 
-当前台命令在完成前达到其超时时，Claude Code 会将其移到后台而不是停止它，除非命令以 `sleep` 开头。
+当前台命令达到其超时时，Claude Code 可以将其移到后台。
 
 设置 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`](https://code.claude.com/docs/zh-CN/env-vars#variables) 或在 [bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)下运行会禁用自动后台处理，因此达到超时的命令会改为停止。
 
@@ -569,7 +570,9 @@ Read 会拒绝读取其视为二进制扩展名的文件，例如 `.xlsx`、`.pa
 
 ### 大型文件
 
-Claude 可以读取大于单次 Read 调用所能返回内容的文本文件。默认情况下，单次调用最多返回 25,000 个 token，或您在 [`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/zh-CN/env-vars) 中设置的值，并且会拒绝读取超过 256 KB 的整个文件，因此 Claude 会使用 `offset` 和 `limit` 分页读取较大的文件。在 Claude Code v2.1.296 或更高版本中，Claude 可以在需要时（例如因为您要求读取整个文件）通过设置 `allow_large: true`，在一次调用中读取整个文件或较长的行范围。此类读取的大小依据会话[上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)中的剩余空间来确定，而不是依据默认限制。图像、PDF 和笔记本仍保留各自的限制。
+单次 Read 调用最多返回一定的 token 限制。要更改该限制，请设置 [`CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/zh-CN/env-vars) 变量。Claude 会使用 `offset` 和 `limit` 参数分页读取较大的文本文件。
+
+在 Claude Code v2.1.296 或更高版本中，Claude 也可以改为设置 `allow_large: true`，在一次调用中读取整个文件或较长的行范围。它会在需要时这样做，例如因为您要求读取整个文件。此类读取的大小依据会话[上下文窗口](https://code.claude.com/docs/zh-CN/context-window.md)中的剩余空间来确定，而不是依据默认限制。图像、PDF 和笔记本仍保留各自的限制。
 
 当读取超过默认限制时，Claude 收到的内容：
 

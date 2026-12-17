@@ -270,19 +270,20 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 > [!NOTE]
 >
-> 您可以在 Pro、Max 和 Ultra 计划中，在您自己于[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)之外启动的会话中连接计算机。需要 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) v5.11492.5 或更高版本。
+> 如果要在您的计算机上运行会话本身并从其他设备访问该会话，请参阅 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)。
 >
-> 如果要在您的计算机上运行会话并从其他设备访问这些会话，请改用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)。
+> 您可以在 Pro、Max、Ultra 和 Team 计划中，在您自己于[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)之外启动的会话中连接计算机。具体要求取决于您的计划：
+>
+> * **Pro、Max 和 Ultra**：[Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) v5.11492.5 或更高版本
+> * **Team**：Claude Desktop v19.28495.0 或更高版本。[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 还需要在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中同时打开 **Remote Control** 和 **Remote tool calling** 开关。
 
 #### 设置 Claude Desktop
 
 要允许云端会话连接到您的计算机，请在 Claude Desktop 中打开 **Settings > Code** 或 **Settings > Claude Code**，滚动到 **Remote Control** 组，然后进行以下更改：
 
-* 打开 **Let your phone and claude.ai start sessions here** 开关。
-* 打开 **Let cloud sessions run commands here in auto mode** 开关，然后选择 **Allow** 按钮。即使不在自动模式下，您也需要打开此开关。
+* 将 **Use Remote Control from your phone and other devices** 下拉菜单设置为 **Continue and start new sessions** 或 **Only start new sessions**。
+* 在 **Cloud sessions on this computer** 下，打开 **Let cloud sessions use this computer** 开关，然后选择 **Allow** 按钮。
 * 如果您希望 Claude 在其中工作的文件夹（例如您的 Xcode 项目）不在 **Folders** 列表中，请选择 **Add folder** 按钮。
-
-![Claude Desktop 的 Settings 窗口，侧边栏中选中了 Code，并滚动到 Remote Control 组。Let your phone and claude.ai start sessions here 开关和 Let cloud sessions run commands here in auto mode 开关均已打开。其下方的 Folders 列表显示一个文件夹 MyApp，以及 Add folder 按钮。](https://mintcdn.com/claude-code/bsjxVT29fUQSmPTt/images/cloud-session-computer-settings-light.png?fit=max\&auto=format\&n=bsjxVT29fUQSmPTt\&q=85\&s=0f7d4e540c1e3aafbc9b9e0eebfd9bee)
 
 #### 将会话连接到您的计算机
 

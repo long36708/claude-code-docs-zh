@@ -32,7 +32,7 @@ Subagents 帮助您：
 
 Claude 使用每个 subagent 的描述来决定何时委托任务。创建 subagent 时，请编写清晰的描述，以便 Claude 知道何时使用它。
 
-这些描述会占用上下文，因此请保持简洁。当您的 subagents（除了内置的 subagents）的组合描述超过 15,000 个 token 时，Claude Code 会在启动时显示 [包含总 token 计数的警告](https://code.claude.com/docs/zh-CN/errors.md#agent-descriptions-are-over-the-15000-token-limit)。修剪您的 subagents 的 `description` 字段，并将详细信息移到每个 subagent 的系统提示中，该提示仅在该 subagent 运行时加载。
+这些描述会占用上下文，因此请保持简洁。当您的 subagents（除了内置的 subagents）的组合描述超过 15,000 个 token 时，Claude Code 会显示[警告](https://code.claude.com/docs/zh-CN/errors.md#agent-descriptions-are-over-the-15000-token-limit)。修剪您的 subagents 的 `description` 字段，并将详细信息移到每个 subagent 的系统提示词中，该系统提示词仅在该 subagent 运行时加载。
 
 ## 内置 subagents
 
@@ -50,7 +50,7 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 > * **Tools**: 包括 Bash 和 MCP 工具；不包括 Edit、Write 和 NotebookEdit
 > * **Purpose**: 文件发现、代码搜索、代码库探索
 >
-> 名为 `Explore` 的[用户或项目子代理](#choose-the-subagent-scope)会覆盖内置的子代理，并保持其自己的 `model` 字段，因此可以定义一个带有 `model: haiku` 的子代理，在较低成本的模型上运行探索。要将同一个模型强制应用于每个子代理（包括 Explore），请参阅[在一个模型上运行每个子代理](#run-every-subagent-on-one-model)。
+> 名为 `Explore` 的[用户或项目子代理](#choose-the-subagent-scope)会覆盖内置的子代理，并保持其自己的 `model` 字段，因此可以定义一个带有 `model: haiku` 的子代理，在较低成本的模型上运行探索。在使用 [`--trust-workspace false`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 的自托管运行器上，Claude Code v2.1.349 及更高版本会忽略具有内置名称的项目子代理。要将同一个模型强制应用于每个子代理（包括 Explore），请参阅[在一个模型上运行每个子代理](#run-every-subagent-on-one-model)。
 >
 > 当 Claude 需要搜索或理解代码库而不进行更改时，它会委托给 Explore。这样可以将探索结果保持在主对话上下文之外。
 >
@@ -452,6 +452,7 @@ experimental:
 
 * `Agent`，当子代理达到[深度限制](#let-subagents-spawn-their-own-subagents)时；在[分叉](#fork-the-current-conversation)中，该工具仍会列出，但会返回错误而不是生成子代理
 * `AskUserQuestion`
+* `CodeHost`
 * `EndConversation`，它只能结束主对话；请参阅 [EndConversation 工具行为](https://code.claude.com/docs/zh-CN/tools-reference.md#endconversation-tool-behavior)
 * `EnterPlanMode`
 * `ExitPlanMode`，除非子代理的 [`permissionMode`](#permission-modes) 为 `plan`
@@ -1142,7 +1143,7 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 
 非 fork 子代理的初始上下文包含：
 
-* **系统提示词**：Agent 自身的提示词加上 Claude Code 附加的环境详情，而不是 Claude Code 系统提示词。自定义子代理在 [markdown 正文](#write-subagent-files)或 `prompt` 字段中定义其系统提示词。
+* **系统提示词**：Agent 自身的提示词加上 Claude Code 附加的环境详情。自定义子代理在 [markdown 正文](#write-subagent-files)或 `prompt` 字段中定义其系统提示词。
 * **任务消息**：Claude 在移交工作时编写的委托提示词。
 * **CLAUDE.md 文件**：主对话所加载的 [CLAUDE.md 层级结构](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)中的每一级，包括 `~/.claude/CLAUDE.md`、项目规则、`CLAUDE.local.md`、托管策略文件，以及作为项目指令加载的任何 [`AGENTS.md` 文件](https://code.claude.com/docs/zh-CN/memory#agents-md)。内置的 Explore、Plan 和 [`web-fetch`](https://code.claude.com/docs/zh-CN/tools-reference#web-fetch-subagent) Agent 会跳过这些。定义中设置了 [`omitClaudeMd`](#supported-frontmatter-fields) 的子代理只加载托管策略文件；如果该定义来自[托管设置](#choose-the-subagent-scope)，则一个也不加载。
 * **Git 状态**：子代理启动时 Claude Code 从您的仓库读取的快照。对于在该仓库的[自有 worktree](https://code.claude.com/docs/zh-CN/worktrees.md#isolate-subagents-with-worktrees) 中运行的子代理，快照会显示该 worktree 的分支、状态和最近的提交。在 Git 仓库之外或快照被关闭时不存在；请参阅 [`includeGitInstructions`](https://code.claude.com/docs/zh-CN/settings-reference#includegitinstructions)。Explore 和 Plan 无论如何都会跳过它。

@@ -49,6 +49,9 @@ Component inventory
   MCP servers (1)  formatter-tools  (tool schemas resolved at runtime; not counted)
   LSP servers (0)
 
+Permissions
+  Hook PostToolUse: ${CLAUDE_PLUGIN_ROOT}/scripts/format.sh
+
 Projected token cost
   Always-on:   ~146 tok   added to every session
 
@@ -63,7 +66,7 @@ Per-component (rounded)
   Token counts are estimates and may differ from actual usage.
 ```
 
-输出的每个部分回答了一个不同的问题：
+输出中的以下部分可帮助您测量成本：
 
 * **Component inventory**：Claude Code 在插件中找到的内容。Commands 与 skills 一起计数，所以 `format-all` 出现在 `Skills` 下。Hooks 和 MCP 服务器没有成本估计和每个组件行；要查看插件的 MCP 工具添加的内容，请在启用插件的会话中运行 `/context`，并阅读 `MCP tools` 类别。
 * **Always-on**：插件的 skills、agents 和 commands 的名称和描述添加到启用插件的每个会话中的令牌，无论是否有任何东西运行。这是每个用户携带的数字，也是要减少的数字。
@@ -148,7 +151,7 @@ Claude Code 不会向其作者报告插件的使用情况。使用情况记录�
 
 ### 后端中的脱敏插件名称
 
-来自官方市场的插件将其插件名称和市场名称逐字报告到你的后端。所有其他插件的名称默认被脱敏或省略，包括来自你组织自己市场的插件。插件的[信任等级](https://code.claude.com/docs/zh-CN/plugins/security.md#find-plugins-in-telemetry)决定了哪个。
+来自官方市场的插件将其插件名称和市场名称逐字报告到您的后端。在插件和 skill 事件上，所有其他插件的名称默认被脱敏或省略，包括来自您组织自己市场的插件。插件的[信任等级](https://code.claude.com/docs/zh-CN/plugins/security.md#find-plugins-in-telemetry)决定是哪一种。
 
 要在某些事件上获取真实名称，请在导出遥测的机器上将[`OTEL_LOG_TOOL_DETAILS`](https://code.claude.com/docs/zh-CN/monitoring-usage#common-configuration-variables)环境变量设置为 `1`，例如在配置导出器的同一[托管设置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration)的 `env` 块中：
 
@@ -156,7 +159,7 @@ Claude Code 不会向其作者报告插件的使用情况。使用情况记录�
 | :- | :- | :- |
 | `plugin_loaded` | `plugin.name` 和 `marketplace.name` 是字符串 `third-party` | 真实名称 |
 | `plugin_installed`、`skill_activated` | `plugin.name` 和 `marketplace.name` 被省略；在 `skill_activated` 上，`skill.name` 是 `custom_skill` | 真实名称 |
-| 成本计数器 | `plugin.name` 是 `third-party`；`marketplace.name` 不存在 | 真实 `plugin.name`；`marketplace.name` 仍然不存在 |
+| 成本计数器 | `plugin.name` 是 `third-party` 或[真实名称](https://code.claude.com/docs/zh-CN/monitoring-usage.md#cost-counter)；`marketplace.name` 不存在 | 真实 `plugin.name`；`marketplace.name` 仍然不存在 |
 
 在 `plugin_loaded` 上，`plugin_id_hash` 仍然默认识别每个插件，所以你可以计算不同的第三方插件。
 
