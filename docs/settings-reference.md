@@ -664,10 +664,16 @@ Claude Code 会丢弃无法解析的行并保留其余行。请参阅[修复损�
 
 #### `modelPricing` 的字段
 
+`modelPricing` 键接受两个字段：
+
 | 字段 | 类型 | 作用 |
 | :- | :- | :- |
 | `multiplier` | 大于 0 且不超过 10 的数字 | 缩放 Claude Code 计算的每一项成本，无论是否有 `overrides` 行涵盖它。小于 1 为折扣，大于 1 为加价 |
-| `overrides` | 从模型 ID 到费率对象的映射，费率对象包含 `input`、`output`、`cacheRead` 和 `cacheWrite`，每项取值为 0 到 10000 | 该模型每百万 token 的美元费率，四项均为必需。`cacheWrite` 同时涵盖五分钟和一小时的缓存写入。请参阅[行适用于哪些模型](#which-models-a-modelpricing-row-applies-to) |
+| `overrides` | 从模型 ID 到费率对象的映射，费率对象包含 `input`、`output`、`cacheRead`、`cacheWrite5m` 和 `cacheWrite1h`，每项取值为 0 到 10000 | 该模型每百万 token 的美元费率。请参阅[行适用于哪些模型](#which-models-a-modelpricing-row-applies-to) |
+
+每个 `overrides` 行都需要全部五项费率，但旧版的 `cacheWrite` 会填补未设置的缓存写入费率。v2.1.334 之前的版本要求设置 `cacheWrite`。
+
+要设置 Haiku 5.5 的[长提示词费率](https://code.claude.com/docs/zh-CN/model-config.md#haiku-5-5-context-window-and-pricing)，请在其行中添加一个 `longPrompt` 对象，其中包含 `abovePromptTokens: 100000`、`input`、`output`、`cacheRead`、`cacheWrite5m` 和 `cacheWrite1h`。需要 v2.1.334 或更高版本。
 
 Claude Code 完全按照您编写的费率使用某一行，不会加上快速模式附加费或[仅限美国推理的费率](https://platform.claude.com/docs/en/about-claude/pricing)。如果您还设置了 `multiplier`，Claude Code 会在该行费率的基础上应用它。Claude Code 会丢弃包含无法解析的费率的行，或无法解析的 `multiplier`，并保留其余部分；请参阅[修复损坏的设置文件](https://code.claude.com/docs/zh-CN/settings.md#fix-a-broken-settings-file)。
 
@@ -5435,7 +5441,7 @@ Claude Code 无法识别为提供商名称的条目会被丢弃并报告，列�
 
 * **`"customEndpoint"` 会话**：指定主机的变量，例如 `ANTHROPIC_BASE_URL`
 * **Amazon Bedrock**：AWS SDK 的 `AWS_ENDPOINT_URL`、`AWS_ENDPOINT_URL_BEDROCK` 和 `AWS_ENDPOINT_URL_BEDROCK_RUNTIME` 变量指向 Bedrock 自有服务之外时。会话仍归于 `"bedrock"` 而非 `"customEndpoint"`
-* **网关登录的 URL**：会话仍归于 `"gateway"`，并且 [`forceLoginGatewayUrl`](#forcelogingatewayurl) 也算作固定值
+* **网关登录的 URL**：机器自身托管设置中的 [`forceLoginGatewayUrl`](#forcelogingatewayurl) 值也算作固定值
 
 哪些 `env` 块算作固定值取决于列表的设置位置：
 

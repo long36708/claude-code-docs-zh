@@ -178,19 +178,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 ### 云提供商身份验证
 
-对于使用 Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 的团队：
-
-**1. 遵循提供商设置**
-
-遵循 [Amazon Bedrock 文档](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform 文档](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry 文档](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)。
-
-**2. 分发配置**
-
-将环境变量和生成云凭证的说明分发给您的用户。阅读有关如何 [在此处管理配置](https://code.claude.com/docs/zh-CN/settings.md) 的更多信息。
-
-**3. 安装 Claude Code**
-
-用户可以 [安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
+要在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上设置团队，请按照相应提供商的设置页面操作。然后向您的用户提供[环境变量](https://code.claude.com/docs/zh-CN/settings.md)以及生成云凭据的说明，并让他们[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
 
 ### 限制登录到您的组织
 
@@ -303,7 +291,13 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 如果您的组织在 Enterprise Admin Console 中设置了您的提供商或网关，并且您[已登录该组织](#log-in-to-claude-code)，请改为参阅[您的请求去往何处](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#how-console-settings-reach-claude-code)。
 
-如果您的机器的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)将 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 设置为 `"gateway"` 或设置 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)，并且您没有通过 `CLAUDE_CODE_USE_BEDROCK` 或 `CLAUDE_CODE_USE_VERTEX` 等变量选择云提供商，您的会话仅使用网关登录。Claude Code 跳过其他凭证源并要求您使用 `/login` 登录。有关每个剩余凭证的情况，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。需要 Claude Code v2.1.261 或更高版本，或在仅设置 `forceLoginGatewayUrl` 的机器上需要 v2.1.265 或更高版本。
+当以下所有条件都成立时，您的会话仅使用网关登录：
+
+* 您从终端或 IDE 启动会话
+* 您的机器的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)将 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 设置为 `"gateway"`，或设置了 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)
+* 您没有通过 `CLAUDE_CODE_USE_BEDROCK` 或 `CLAUDE_CODE_USE_VERTEX` 等变量选择云提供商
+
+当机器上仍存在其他凭据时您会看到什么，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。需要 Claude Code v2.1.261 或更高版本，或在仅设置 `forceLoginGatewayUrl` 的机器上需要 v2.1.265 或更高版本。
 
 如果您有活跃的 Claude 订阅，但环境中也设置了 `ANTHROPIC_API_KEY`，Claude Code 会在您批准后使用 API 密钥。如果密钥属于已禁用或过期的组织，这可能会导致身份验证失败。
 

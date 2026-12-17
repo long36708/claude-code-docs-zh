@@ -170,19 +170,24 @@ Claude Code 将最新报告写入 `~/.claude/usage-data/report.html`，并在同
 
 默认情况下，Claude Code 向开发者显示的每个成本数字都按标价计算，因此如果您的组织支付的是合同费率，`/usage`、状态栏和 OpenTelemetry 中的数字将与您的账单不符。要使其一致，请将 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 托管设置设为您的费率。该设置改变的是 Claude Code 报告的内容，而不是 Anthropic 收取的费用。需要 Claude Code v2.1.242 或更高版本。
 
-**1. 从合同中获取费率**
+**1. 编写设置**
 
-输入合同中的每百万 token 费率。Claude Code 不会从 Claude Console 获取这些费率，因此合同变更时请更新该设置。
+在以下一个或两个字段中输入合同中的条款。[`modelPricing` 条目](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing)中提供了示例。
 
-**2. 编写设置**
+* **`overrides`**：每个模型的每百万 token 费率
+* **`multiplier`**：小于 1 表示统一折扣，大于 1 表示加价。加价需要 Claude Code v2.1.271 或更高版本。
 
-将 `multiplier` 设为小于 1 的值以获得统一折扣，或设为大于 1 的值以进行加价；也可以在 `overrides` 下列出每个模型的四项按 token 费率，或两者同时使用。加价需要 Claude Code v2.1.271 或更高版本。[`modelPricing` 条目](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing)中提供了结构说明和可直接粘贴的示例。
+**2. 通过托管设置部署**
 
-**3. 通过托管设置部署**
+将其作为[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)下发：服务器托管设置、MDM 策略、`managed-settings.json` 或[策略辅助程序](https://code.claude.com/docs/zh-CN/managed-settings.md#compute-the-policy-with-a-helper-program)。
 
-将其作为[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)下发：服务器托管设置、MDM 策略、`managed-settings.json` 或[策略辅助程序](https://code.claude.com/docs/zh-CN/managed-settings.md#compute-the-policy-with-a-helper-program)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的该键。
+**3. 确认设置已加载**
 
-要确认该设置已加载，请在[已收到托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-%2Fstatus)的会话中运行 `/usage`：Session 区块的 `Estimated cost` 行会附带注释 `at your organization's configured rates`。这些数字是估算值。`/model` 选择器中的每百万 token 价格仍保持标价。
+在[已收到托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-%2Fstatus)的会话中运行 `/usage`。Session 区块的 `Estimated cost` 行会显示 `at your organization's configured rates`。
+
+合同变更时请更新该设置。
+
+这些数字是估算值。`/model` 选择器中的每百万 token 价格仍保持标价。
 
 ### Claude for Teams 和 Enterprise
 

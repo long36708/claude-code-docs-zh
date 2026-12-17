@@ -66,7 +66,7 @@ Claude Code 支持 Google Cloud 的 Agent Platform [全局](https://cloud.google
 
 > [!NOTE]
 >
-> Google Cloud 的 Agent Platform 可能不支持 Claude Code 默认模型在每个端点类型上。模型可用性在[特定区域](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#genai-partner-models)、多区域位置和[全局端点](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models#supported_models)之间有所不同。您可能需要切换到支持的位置或指定支持的模型。
+> 模型可用性在[特定区域](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#genai-partner-models)、多区域位置和[全局端点](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models#supported_models)之间有所不同。您可能需要切换到支持的位置或指定支持的模型。
 
 ## 手动设置
 
@@ -95,9 +95,7 @@ gcloud services enable aiplatform.googleapis.com
 
 ### 3. 配置 GCP 凭证
 
-Claude Code 使用标准的 Google Cloud 身份验证。
-
-有关更多信息，请参阅 [Google Cloud 身份验证文档](https://cloud.google.com/docs/authentication)。
+Claude Code 使用标准的 [Google Cloud 身份验证](https://cloud.google.com/docs/authentication)。
 
 Claude Code 通过相同的应用默认凭证链支持[基于 X.509 证书的工作负载身份联合](https://cloud.google.com/iam/docs/workload-identity-federation-with-x509-certificates)。将 `GOOGLE_APPLICATION_CREDENTIALS` 设置为您的凭证配置文件的路径。
 
@@ -135,19 +133,19 @@ export CLOUD_ML_REGION=global
 export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 
 # 可选：为自定义端点或网关覆盖 Agent Platform 端点 URL
-# export ANTHROPIC_VERTEX_BASE_URL=https://aiplatform.googleapis.com
+# export ANTHROPIC_VERTEX_BASE_URL=https://aiplatform.googleapis.com/v1
 
 # 当 CLOUD_ML_REGION=global 时，为不支持全局端点的模型覆盖区域
 # export VERTEX_REGION_CLAUDE_HAIKU_4_5=us-east5
 # export VERTEX_REGION_CLAUDE_4_6_SONNET=europe-west1
 ```
 
-大多数模型版本都有对应的 `VERTEX_REGION_CLAUDE_*` 变量。有关完整列表，请参阅[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md#variables)。检查 [Google Cloud 的 Agent Platform Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) 以确定哪些模型支持全局端点与仅区域端点。
+大多数模型版本都有对应的 `VERTEX_REGION_CLAUDE_*` 变量，列于[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md#variables)中。检查 [Google Cloud 的 Agent Platform Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) 以确定哪些模型支持全局端点与仅区域端点。
 
-如果区域值的形状不像区域或位置名称，Claude Code 会将其视为未设置。例如，Claude Code 将包含斜杠、点或空格的值视为未设置。Claude Code 为每个变量回退到不同的源：
+如果区域值的形状不像区域或位置名称，例如包含斜杠、点或空格的值，Claude Code 会将其视为未设置。此时每个变量回退到不同的源：
 
-* `VERTEX_REGION_CLAUDE_*`：Claude Code 回退到 `CLOUD_ML_REGION`。
-* `CLOUD_ML_REGION`：Claude Code 回退到 `us-east5`。
+* `VERTEX_REGION_CLAUDE_*`：回退到 `CLOUD_ML_REGION`
+* `CLOUD_ML_REGION`：回退到 `us-east5`
 
 [提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)会自动启用。要禁用它，请设置 `DISABLE_PROMPT_CACHING=1`。要请求 1 小时的缓存 TTL 而不是 5 分钟的默认值，请设置 `ENABLE_PROMPT_CACHING_1H=1`；具有 1 小时 TTL 的缓存写入按更高费率计费。要为您的主对话和 Claude Code 在其外部进行的请求设置不同的 TTL，请[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 
@@ -157,8 +155,6 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 
 * **Claude Opus 4.5、Sonnet 4.5、Haiku 4.5 及更高版本**：Claude Code 默认启用工具搜索。
 * **早期模型**：Claude Code 预先加载 MCP 工具定义，因为它们的 Agent Platform 服务堆栈拒绝所需的 beta 标头。设置 `ENABLE_TOOL_SEARCH=true` 不会覆盖此行为。
-
-设置 `ENABLE_TOOL_SEARCH=false` 以在每个模型上禁用工具搜索。
 
 ### 5. 固定模型版本
 
@@ -275,10 +271,6 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 对于更严格的权限，请创建仅包含上述权限的自定义角色。
 
 有关详细信息，请参阅 [Google Cloud 的 Agent Platform IAM 文档](https://cloud.google.com/vertex-ai/docs/general/access-control)。
-
-> [!NOTE]
->
-> 为 Claude Code 创建专用的 GCP 项目，以简化成本跟踪和访问控制。
 
 ## 1M token 上下文窗口
 
