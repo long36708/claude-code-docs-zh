@@ -4719,7 +4719,9 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 ### `disableDirectMcpSkills`
 
-为您的组织启用或关闭[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。此键涵盖除 claude.ai 连接器之外的所有服务器。对于连接器，改由 Owner 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中使用 **Skills over MCP** 开关进行控制。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本。
+为您的组织启用或关闭[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。此键涵盖除 claude.ai 连接器之外的所有服务器。对于连接器，改由 Owner 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中使用 **Skills over MCP** 开关进行控制。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本；对于连接器，则需要 v2.1.347 或更高版本。
+
+自 2027 年 1 月 21 日起，MCP skill 将[在 Team 和 Enterprise 计划中默认启用](https://code.claude.com/docs/zh-CN/mcp.md#mcp-skills-default-change)。如需让连接器以外的服务器的 MCP skill 保持关闭，请在该日期之前将此键设置为 `true`。
 
 * **作用域**：[`Managed`](#scopes)。如果您使用多个[托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)，请在排名最高的来源中设置 `false`。Claude Code 会忽略 Windows HKCU 注册表中的 `false`
 * **类型**：Boolean

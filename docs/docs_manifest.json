@@ -543,8 +543,8 @@
     "desktop-ios-simulator.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/desktop-ios-simulator",
       "original_md_url": "https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md",
-      "hash": "7fbebb2ae8b51cffa9bcf232dc75ed242105e297aaeafbaa780a97c3838b0ea9",
-      "last_updated": "2026-12-17T18:33:44.357497"
+      "hash": "1f7539018d2e953bcdae5b74825e8a80c1b5eba66cfb361857ba99cb533079b9",
+      "last_updated": "2026-12-18T14:12:46.237343"
     },
     "desktop-linux.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/desktop-linux",
@@ -783,8 +783,8 @@
     "mcp.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/mcp",
       "original_md_url": "https://code.claude.com/docs/zh-CN/mcp.md",
-      "hash": "98ea23c8628a7f96d8a1479baf97f90985221f492555f92c4504f5db9536746a",
-      "last_updated": "2026-12-17T11:10:25.319212"
+      "hash": "8fa68c70b80ca5261784fce9fba3d486fd26b7363b1b5709986898e53a8db4d2",
+      "last_updated": "2026-12-18T14:13:17.178373"
     },
     "mcp-quickstart.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/mcp-quickstart",
@@ -1227,8 +1227,8 @@
     "settings-reference.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/settings-reference",
       "original_md_url": "https://code.claude.com/docs/zh-CN/settings-reference.md",
-      "hash": "c8fb4a275908f7e1dff200d6a0f34105e69091a061145aa577d019969ccfd78a",
-      "last_updated": "2026-12-18T06:56:04.383402"
+      "hash": "e95df8917cfb90f2be8dd25e542877eba50d14273193f37542ce72946beea5e7",
+      "last_updated": "2026-12-18T14:14:11.206990"
     },
     "setup.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/setup",
@@ -1257,8 +1257,8 @@
     "skills.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/skills",
       "original_md_url": "https://code.claude.com/docs/zh-CN/skills.md",
-      "hash": "170b86fe862834927e231291ff2807648c4cb647fa85be0d27f65ac14e58dc71",
-      "last_updated": "2026-12-17T02:40:21.152003"
+      "hash": "c56e3a571b17c567e80896d1e54d57bf4f7ab366b4dd2f1ed849dc844f8307f1",
+      "last_updated": "2026-12-18T14:14:14.790257"
     },
     "statusline.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/statusline",
@@ -1378,8 +1378,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-18T06:56:18.011290",
-    "fetch_duration_seconds": 141.349728,
+    "last_fetch_completed": "2026-12-18T14:14:28.150628",
+    "fetch_duration_seconds": 169.204545,
     "total_pages_discovered": 227,
     "pages_fetched_successfully": 229,
     "pages_failed": 0,
@@ -1389,7 +1389,7 @@
     "total_files": 229,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-18T06:56:18.011314",
+  "last_updated": "2026-12-18T14:14:28.150674",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",

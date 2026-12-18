@@ -324,7 +324,7 @@ Claude Code 对同步 skill 的正文的处理取决于会话运行的位置：
 
 ### 来自 MCP 服务器的 skill
 
-[MCP 服务器可以提供 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers)。使用它们需要 Claude Code v2.1.331 或更高版本。Claude 将 skill 的支持文件作为 [MCP 资源](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-resources) 从服务器读取。有关提示词和规则，请参阅 [MCP skill 的批准](https://code.claude.com/docs/zh-CN/mcp.md#approvals-for-mcp-skills)。
+[MCP 服务器可以提供 skill](https://code.claude.com/docs/zh-CN/mcp.md#use-skills-from-mcp-servers)。使用它们需要 Claude Code v2.1.331 或更高版本。来自 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai) 的 skill 需要 v2.1.347 或更高版本。Claude 将 skill 的支持文件作为 [MCP 资源](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-resources) 从服务器读取。有关提示和规则，请参阅 [MCP skill 的批准](https://code.claude.com/docs/zh-CN/mcp.md#approvals-for-mcp-skills)。
 
 #### Claude Code 在 MCP skill 中忽略的功能
 

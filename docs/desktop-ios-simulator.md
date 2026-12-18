@@ -157,11 +157,22 @@ Claude 第一次使用模拟器时，桌面应用会要求您允许它。同意�
 
 ### 遵循你的权限模式的操作
 
-即使在您允许设备之后，以下三个操作仍遵循您会话的[权限模式](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)：
+除非[严格沙箱模式阻止了这些操作](#test-your-app-with-strict-sandbox-mode-on)，否则即使在您允许设备之后，以下三个操作仍遵循您会话的[权限模式](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)：
 
 * 在设备上打开 URL，例如测试深层链接或在设备的 Safari 中加载页面，因为 URL 可以将数据从设备中携带出去。
 * 构建应用，因为 `xcodebuild` 在你的 Mac 上运行你的项目的构建脚本。检查已在进行的构建不会提示。
 * 安装和启动应用，因为 Claude 可以运行它指定的任何应用，而不仅仅是您正在构建的应用。
+
+### 在启用严格沙箱模式的情况下测试应用
+
+如果在您的[用户、项目或本地设置](https://code.claude.com/docs/zh-CN/settings.md#find-or-create-your-settings-files)中启用了 [Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)和[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)，Claude 的模拟器工具会拒绝执行[构建、运行和打开 URL 操作](#actions-that-follow-your-permission-mode)。这些操作之所以被阻止，是因为它们会在沙箱之外的 Mac 上运行。
+
+要在启用严格沙箱模式的情况下继续测试，请从 Xcode 在模拟器上运行您的应用，然后让 Claude 在该模拟器上点击、输入和拍摄屏幕截图。
+
+要让 Claude 构建和运行您的应用，请关闭严格沙箱模式，这也会允许 Claude [在沙箱之外重试 shell 命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)：
+
+1. 在桌面应用中，打开 **Settings > Code** 或 **Settings > Claude Code**（以您看到的为准），然后关闭 **Strict sandbox mode** 开关。关闭该开关时，您更改的是用户设置，该设置适用于您的所有项目。
+2. 在仍设置了 `"allowUnsandboxedCommands": false` 的任何用户、项目或本地设置文件中，从 `sandbox` 对象中移除该项。如果您将该修改提交到 `.claude/settings.json`，它也会应用于您的团队成员。
 
 ### 关闭模拟器访问
 
