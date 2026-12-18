@@ -30,7 +30,7 @@ Claude Code 使用分层权限系统来平衡功能和安全性。该表显示�
 
 权限提示会显示 Claude 即将执行的操作，然后列出您的选项。以下示例是 Manual 模式会话中 Bash 命令的提示：
 
-![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚显示了用于修改和取消的按键。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
+![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚显示了用于修改和取消的按键。](https://mintcdn.com/claude-code/h0dn5eMdlA7RD-he/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=h0dn5eMdlA7RD-he\&q=85\&s=46e1c20ab454411e4e0577bf3102fa90)
 
 第三个选项 **Yes, and switch to auto mode** [并不会出现在每个提示中](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
 
@@ -829,7 +829,7 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 ## 托管设置
 
-对于需要集中控制的组织，管理员部署托管设置，用户和项目设置无法覆盖，除了少数[安全敏感的键](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
+对于需要集中控制的组织，管理员部署托管设置，其优先级高于用户和项目设置。开发者仍然可以[更改或添加部分值](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。服务器托管设置是一种客户端控制：[安全注意事项](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)列出了会话不应用这些设置的情况。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
 
 其中一个键[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
 

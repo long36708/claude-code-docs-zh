@@ -480,6 +480,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 | 用户运行较旧的 Claude Code 版本 | 早于服务器管理设置的版本不会获取或应用它们 |
 | API 不可用 | 未过期的缓存设置会被应用，但存在[例外情况](#fetch-and-caching-behavior)。如果缓存的设置已过期或缺失，使用已保存的 Team 或 Enterprise claude.ai 登录的会话[通常无法启动](#fetch-and-caching-behavior)。确实能够启动的会话可以在没有服务器管理设置的情况下运行，直到获取成功。使用 `forceRemoteSettingsRefresh: true` 或通过[Claude 应用网关](#platform-availability)登录时，即使存在缓存副本，CLI 也会在启动时退出，但[`claude auth` 子命令](#enforce-fail-closed-startup)除外 |
 | 用户使用不同的组织进行身份验证 | 不为托管组织外的账户传递设置，包括使用 [Console API 密钥](#platform-availability)进行身份验证的会话 |
+| 用户在某个仓库中工作，该仓库的 `.claude/settings.json` 在其 `env` 块中将 `ANTHROPIC_API_KEY` 设置为来自 [Console 组织](#platform-availability)的 API 密钥 | 该会话可能会停止应用其原有的服务器管理设置，因为该密钥不会接收您组织的设置。要让 Claude Code 在会话启动时拒绝使用 `ANTHROPIC_API_KEY` 的会话，请按照[将登录限制为您的组织](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)中的说明，通过设备管理部署 `forceLoginOrgUUID` 或 `forceLoginMethod` |
 | 用户配置[第三方模型提供商](#platform-availability) | 服务器管理的设置被绕过。这包括设置 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_MANTLE`、`CLAUDE_CODE_USE_VERTEX`、`CLAUDE_CODE_USE_FOUNDRY`、`CLAUDE_CODE_USE_ANTHROPIC_AWS` 或非默认的 `ANTHROPIC_BASE_URL` |
 | 网络流量被拦截或重定向 | 禁用的 TLS 验证或拦截的流量可以改变客户端接收的设置 |
 

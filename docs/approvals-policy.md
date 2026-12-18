@@ -159,7 +159,7 @@ rules:
 | `rule/files_changed`、`rule/files_added`、`rule/files_removed` | `"rule/files_changed = pr/files_changed"` | 此规则的 `paths` 所匹配文件中的计数 |
 | `pr/authors` | `"ALL pr/authors = bot:dependabot"` | 编写或推送过提交的账户，以及打开该 Pull Request 的账户 |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | 打开该 Pull Request 的账户。当其他人向机器人的 Pull Request 推送后，基于 `pr/opened_by = bot:dependabot` 的覆盖将不再降低该规则的要求 |
-| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 批准了当前 diff 且具有写入权限的账户。作者和 Claude 不在其中。只有当条件右侧的[人员列表](#people-lists)包含某个机器人时，该机器人才会计入。也可以使用 `= empty` 和 `!= empty`，此时不带 `ANY` 或 `ALL` |
+| `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 批准了当前 diff 且具有写入权限的账户，作者和 Claude 除外。仅当条件右侧的[人员列表](#people-lists)包含某个 bot 时，该 bot 才会被计入。也接受 `= empty` 和 `!= empty`，此时不带 `ANY` 或 `ALL` |
 | `pr/base` | `"pr/base = 'release/**'"` | 该 Pull Request 的目标分支 |
 | `settings/repo_visibility` | `"settings/repo_visibility = public"` | 仓库的可见性：`public`、`internal` 或 `private`。 |
 
@@ -265,7 +265,7 @@ rules:
 * **匹配这些文件的每条规则**：在每条规则上都编写 `reuse`
 * **当 `claude/diff` 没有给出答案时**：读取它的条件不会保留任何内容
 * **在驳回或强制推送之后**：如果已更改文件上的规则使用该示例，则当 GitHub 在推送时驳回某项审批后，该审批将不再计入。在更改 diff 并替换已批准提交的强制推送（如变基、amend 或 squash）之后，该审批同样不再计入。您可以使用唯一分类器为 `claude/diff` 的 `seats` 条件保留这些审批，例如 `"claude/diff <= same_intent"`。
-* **受保护的文件**：如果您的 `reuse` 键保留审批，则在审批之后推送到[受保护文件](#protected-files)的编辑可能会在无人查看的情况下被合并。要使该审批不再计入，请[为该文件添加一条规则](#stop-reusing-approvals-after-a-protected-file-changes)。
+* **受保护的文件**：如果您的 `reuse` 键保留审批，则 Pull Request 的作者可以先获得审批，然后编辑[受保护文件](#protected-files)，并在没有人工审查的情况下合并该编辑。要使之前的审批不再计入，请[为该文件添加一条规则](#stop-reusing-approvals-after-a-protected-file-changes)。
 * **之前的作者也会计入**：如果您的 `reuse` 键保留审批，则在之前某个提交中[未批准即被计入](#whether-a-pull-request’s-author-counts)的人员可以继续计入。两位这样的作者可能在无人批准的情况下满足 `seats: 2`。为防止这种情况，请在规则的 verdict 和覆盖中排除作者，如 `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`。
 * **推送到其他文件**：一旦策略文件包含 `reuse` 键，某人的审批在仅更改了该审批无法计入的文件的推送之后仍可能计入。没有规则涵盖的文件就是一个例子。
 
@@ -405,7 +405,7 @@ Approvals 要求的人可以是 Pull Request 的作者：
 
 ### 受保护文件更改后停止复用审批
 
-若要在某次推送添加了对受保护文件的更改后停止复用审批，请在根策略文件中为该文件添加一条规则。仅在该规则中省略 [`reuse` 键](#reuse)。
+如果您的策略[复用审批](#reuse)，那么在某次推送添加了对受保护文件的更改后，审批仍可能计入。若要使该审批不再计入，请在根策略文件中为该受保护文件添加一条规则。仅在该规则中省略 `reuse` 键。
 
 在此示例中，`nested: inherit` 使该规则在[子目录中的策略文件](#policy-files-in-subdirectories)下仍然有效：
 

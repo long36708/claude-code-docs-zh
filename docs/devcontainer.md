@@ -127,7 +127,7 @@ RUN mkdir -p /etc/claude-code
 COPY managed-settings.json /etc/claude-code/managed-settings.json
 ```
 
-因为 Dockerfile 存在于存储库中，任何具有写入权限的人都可以更改或删除此步骤。对于工程师无法通过编辑存储库文件来绕过的策略，请通过[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)或您的 MDM 提供托管设置。有关可用的键和其他交付路径，请参阅[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。
+因为 Dockerfile 存在于仓库中，任何具有写入权限的人都可以更改或删除此步骤。要将策略保留在仓库之外，请改为通过[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)提供托管设置。有关可用的键和其他交付路径，请参阅[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。
 
 要设置适用于容器中每个 Claude Code 会话的[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)，请将它们添加到 `devcontainer.json` 中的 `containerEnv`。以下示例选择退出遥测和错误报告，并防止 Claude Code 在安装后自动更新：
 
@@ -195,7 +195,7 @@ Dev Container Feature 始终安装最新的 Claude Code 版本。要为可重现
 Claude Code 在您的开发容器中运行后，下面的页面涵盖了组织推出的其余部分：选择身份验证路径、在存储库外交付托管策略、监控使用情况以及了解 Claude Code 存储和发送的内容。
 
 * [为您的组织设置 Claude Code](https://code.claude.com/docs/zh-CN/admin-setup.md)：选择身份验证提供商、决定策略如何到达设备以及规划推出
-* [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从 claude.ai 管理控制台交付托管策略，以便工程师无法通过编辑存储库文件来绕过它
+* [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：从 claude.ai 管理控制台在仓库外交付托管策略
 * [监控使用情况和审计活动](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：导出 OpenTelemetry 指标并查看您的团队正在运行的内容
 * [网络访问要求](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)：代理和防火墙的完整域允许列表
 * [遥测服务和选择退出](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)：Claude Code 默认发送的内容以及禁用它的环境变量

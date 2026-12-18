@@ -654,8 +654,6 @@ secrets:
 2. 终止每个会话的进程树，包括 Claude 仍在运行的任何命令，但不包括[在其 shell 命令退出后仍在运行的进程](#processes-a-stopped-session-leaves)。
 3. 运行 [`post-session` 生命周期 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session)。
 
-在整个排空过程中，运行器持续轮询 Anthropic。这会使其会话保持分配给它，因此在您的 `post-session` hook 仍在保存未提交的工作时，其他运行器不会接管这些会话。
-
 记录的时间是以下各值之和：
 
 * 步骤 1 的 `--drain-wait-sec`，默认为 0 秒
@@ -664,20 +662,21 @@ secrets:
 * 固定的 15 秒余量
 * 设置 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 时额外的 30 秒
 
-在默认设置下，总计为 0 + 5 + 60 + 15 = 80 秒。更高的 `--capacity` 不会增加该时间，因为运行器会同时排空其所有会话。
-
 如果您设置了以下任一标志，请预留更多时间：
 
 * **使用 [`--retire-at`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)**：在退休时间与主机停止时间之间留出足够的时间，以便典型轮次完成，再加上 [运行器生命周期](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle) 所述的后台任务等待时间，再加上记录的时间。在每次启动时计算退休时间，例如 `date +%s` 加上运行器的预期生命周期。
-* **使用 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**：停止超时时间还必须涵盖您配置的分钟数，以及排空开始前的进一步等待时间（默认设置下为 75 秒）。[延迟排空超过第一个信号](#defer-the-drain-past-the-first-signal) 对这两者都有说明。运行器同样会在启动时记录这一更长的时间。
+* **使用 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**：停止超时时间还必须涵盖排空开始之前的时间。请参阅[调整停止超时时间](#size-the-stop-timeout)。
 
 ### 在重启前让正在运行的轮次完成
 
-若要在滚动重启前让正在运行的轮次完成，请设置 `--drain-wait-sec`，并将停止超时时间提高到至少该等待时间加 80 秒。在默认等待时间为 `0` 的情况下，重启会中断任何仍在运行的轮次，会话将在另一个运行器上恢复，但不包含其[未推送的工作](#resumed-sessions-lose-unpushed-work)。
+若要在滚动重启前让正在运行的轮次完成，请设置 `--drain-wait-sec` 并提高停止超时时间。在默认等待时间为 `0` 的情况下，重启会中断任何仍在运行的轮次，会话将在另一个运行器上恢复，但不包含其[未推送的工作](#resumed-sessions-lose-unpushed-work)。
 
-* **`--drain-wait-sec`**：大致设为您希望等待完成的轮次和后台任务所需的时长。这是一个上限：如果它们先完成，等待会提前结束。
-* **您的停止超时时间**：Kubernetes 中的 `terminationGracePeriodSeconds`，Docker Compose 中的 `stop_grace_period`。例如，使用 `--drain-wait-sec 120` 时，将 [Kubernetes](#kubernetes) 或 [Docker Compose](#docker-compose) 配方中的 `90` 替换为 `200`。
-* **如果您更改了其他关闭设置**：80 秒仅适用于默认设置。使用您的标志启动一个运行器，并至少采用其启动日志行 `This runner needs up to` 中的数字，该数字已包含等待时间。如果设置了 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)，请使用下一条启动日志行中 `Size the stop timeout to at least` 之后的更大数字。[关闭时序](#shutdown-timing) 列出了会增加这些数字的因素。
+请先确定等待时间，因为停止超时时间必须涵盖它：
+
+* **`--drain-wait-sec`**：大致设为您希望等待完成的轮次和后台任务所需的时长。如果它们先完成，等待会提前结束。
+* **您的停止超时时间**：在默认设置下，至少为该等待时间加 80 秒。例如，使用 `--drain-wait-sec 120` 时，将 [Kubernetes](#kubernetes) 或 [Docker Compose](#docker-compose) 配方中的 `90` 替换为 `200`。
+
+如果您更改了其他[关闭设置](#shutdown-timing)，请使用您的标志启动一个运行器，并至少采用其启动日志行 `This runner needs up to` 中的数字，该数字已包含等待时间。如果设置了 `--defer-shutdown-max-min`，请使用运行器随后打印的[更大数字](#size-the-stop-timeout)。
 
 > [!WARNING]
 >
@@ -699,13 +698,13 @@ secrets:
 * **当 `n` 分钟用完时**：运行器释放它仍然持有的每个会话，无论是否空闲。运行器等待处于轮次中途的会话结束该轮次，并为轮次的后台任务再等待最多 60 秒，然后释放该会话。
 * **当发布后宽限期用完时**：运行器排空它仍然持有的任何会话，控制平面立即将每个排空的会话重新排队到另一个运行器。发布后宽限期从 `n` 分钟用完时开始，默认为 75 秒。如果你设置 `--drain-wait-sec` 超过 60 秒，发布后宽限期是 `--drain-wait-sec` 加 15 秒。
 
-在任何阶段，运行器一旦不持有任何会话就以 0 退出。第二个信号缩短阶段：运行器立即排空，就像在没有 `--defer-shutdown-max-min` 的第一个信号上一样。一旦排空开始，下一个信号强制退出运行器。这适用于第二个信号或发布后宽限期用完是否启动了排空。
+在任何阶段，运行器一旦不再持有任何会话就以 0 退出。若要立即[排空](#shutdown-timing)，请在前两个阶段中发送第二个信号。一旦排空开始，下一个信号会强制退出运行器。
 
 #### 调整停止超时
 
-给您的主机停止超时至少三个部分的总和：您配置的 `n` 分钟、发布后宽限期和 [关闭时序](#shutdown-timing) 描述的排空。使用默认设置，发布后宽限期为 75 秒，排空最多需要 80 秒，因此允许 `n` 分钟加 155 秒。当设置 `--defer-shutdown-max-min` 时，运行器在启动时打印此总和。
+设置 `--defer-shutdown-max-min <n>` 后，请为主机的停止超时时间预留至少以下各项之和：`n` 分钟、释放后宽限期以及[排空](#shutdown-timing)。在默认设置下，释放后宽限期为 75 秒，排空最多需要 80 秒，因此请预留 `n` 分钟加 155 秒。运行器会在启动时于 `Size the stop timeout to at least` 之后打印此总和。
 
-如果停止超时时间在运行器完成之前用完，它仍持有的会话将不会运行 `post-session` hook。运行器不会注销，因此控制平面可能需要几分钟甚至更长时间才能重新排队这些会话。如果您无法为停止超时时间预留这一总和，请不要设置 `--defer-shutdown-max-min`，让运行器在收到第一个信号时就进行排空。
+如果停止超时时间在运行器完成之前用完，它仍持有的会话将不会运行 `post-session` hook。如果您无法为停止超时时间预留这一总和，请不要设置 `--defer-shutdown-max-min`，让运行器在收到第一个信号时就进行排空。
 
 ### 什么到达运行的 post-session 钩子
 
@@ -790,18 +789,20 @@ secrets:
 如果您使用[按需 runner](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，请在 `spawn-runner` hook 使用的镜像和环境变量中进行这些更改。请勿重启这些 runner。凡是以下步骤中要求重启的地方，请改为在新启动的 runner 上开始一个新会话。
 
 1. **检查您的网关。** 如果您使用代理或网关，请确保它[放行自动模式的检查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。
-2. **将 Claude Code 更新**到[最新版本](#pin-the-version)（至少 v2.1.345），即使服务器端检查已经开启也要更新。
+2. **更新 Claude Code** 至[最新版本](#pin-the-version)（至少 v2.1.345），包括已启用服务器端检查的运行器。
 3. **删除关闭检查的设置：**
    * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
    * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。如果您的网关或云提供商需要此设置，请保留它，并在 runner 的环境中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`；如果您是在托管设置中设置的，则在托管设置中设置。
-4. **将连接设置从仓库复制到 runner。** 要让自动模式正常工作，仓库的 Claude Code 设置不能控制 Claude 如何连接到其模型。如果您的仓库设置了以下任何一项，并且您信任这些设置，请也在 runner 上设置它们，这样它们会应用于每个仓库：
+
+     如果会话直接调用 Anthropic API 或通过 `HTTPS_PROXY` 调用，请在所有代理都接受 [beta 功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)后删除 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`，因为在这种情况下 `CLAUDE_CODE_AUTO_MODE_SERVER=1` 不会覆盖它。
+4. **将连接设置从仓库复制到 runner。** 检查迁移到服务器端后，自动模式无法使用仅来自仓库 [Claude Code 设置](https://code.claude.com/docs/zh-CN/settings.md#settings-files-and-who-they-affect)的连接设置。如果您的仓库设置了以下任何一项，并且您信任这些设置，请也在 runner 上设置它们，这样它们会应用于每个仓库：
 
    * **Amazon Bedrock 或 Google Cloud：** [按照此指南操作](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。
    * **代理或证书**（例如 `HTTPS_PROXY` 或 `NODE_EXTRA_CA_CERTS`）：将它们添加到 runner 的环境变量中。
 
    请勿在 runner 上设置网关地址（`ANTHROPIC_BASE_URL`），因为 runner 会覆盖它。
 5. **检查您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)。** 如果它只向 Claude Code 传递特定的环境变量，请添加 `CLAUDE_CODE_AUTO_MODE_SERVER` 以及您在第 4 步中设置的任何变量。
-6. **在 runner 空闲时重启它，** 并[确认服务器端检查已开启](#check-auto-mode-server-review)。此测试无法告诉您是否遗漏了第 4 步。
+6. **在 runner 空闲时重启它，** 并[确认服务器端检查已开启](#check-auto-mode-server-review)。此测试无法告诉您是否遗漏了第 4 步。如果 runner 记录了 `Claude Code started without`，请按照其建议操作。
 
 按同样的方式**更新其他 runner**。在重启它们之前，请让会话[推送其工作](#resumed-sessions-lose-unpushed-work)。
 
@@ -839,13 +840,15 @@ secrets:
 
 以下步骤假定运行器以非 root 用户在主机上运行。如果您的运行器以 `root` 身份运行，其会话可以自行 touch 该文件，因此请先将其改为以专用用户身份运行。
 
-**1. 为文件选择路径**
+**1. 为文件创建目录**
 
-选择一个本地常规文件，例如 `/var/lib/claude-hold/hold-idle`，它应位于会话无法写入的目录中（所有上级目录也须如此），这样会话就无法写入该文件。运行器及其会话共用同一个操作系统用户，因此请先创建该目录，使其归另一个用户（例如 `root`）所有，并将模式设为 `755`。
+创建一个本地目录，例如 `/var/lib/claude-hold`，模式为 `755`，归运行器用户以外的其他用户（例如 `root`）所有。运行器及其会话共用同一个操作系统用户，因此请检查该用户无法写入该目录或其各级父目录。
 
 **2. 启动运行器**
 
-在您的 shell 中，使用 `--hold-idle-file`、`--release-idle-session-min` 和 [`--max-hold-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，后者是保留的上限，从会话进入空闲时开始计算。如果不设置，上限为一天。请将其设置为高于 `--release-idle-session-min`，否则不会保留任何会话。按照[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-manually)中的说明替换 `<writable-dir>`。此示例在 30 分钟后释放空闲会话，并在被保留的会话进入空闲后最多 4 小时将其释放：
+在您的 shell 中，使用 `--hold-idle-file`、`--release-idle-session-min` 和 `--max-hold-min` 启动运行器。将 `--hold-idle-file` 指向该目录中的一个常规文件。按照[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-manually)中的说明替换 `<writable-dir>`。
+
+此示例在 30 分钟后释放空闲会话，并在被保留的会话进入空闲后最多 4 小时将其释放：
 
 ```bash theme={null}
 claude self-hosted-runner \
@@ -855,6 +858,8 @@ claude self-hosted-runner \
   --hold-idle-file /var/lib/claude-hold/hold-idle \
   --max-hold-min 240
 ```
+
+请将保留的上限 [`--max-hold-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 设置为高于 `--release-idle-session-min`，否则不会保留任何会话。
 
 **3. 在进程运行期间 touch 该文件**
 
@@ -870,7 +875,9 @@ claude self-hosted-runner \
 
 **4. 确认保留**
 
-在进程运行期间，检查该文件的修改时间是否始终在三分钟以内。当会话的空闲时间耗尽时，在运行器的日志中查找 `idle release held`。如果没有出现这样的行，请读取运行器在启动时记录的 `watchdog config` 行中的 `leftover-hold=`，它会显示文件和上限，或者说明为何没有保留任何会话。
+在进程运行期间，检查该文件的修改时间是否始终在三分钟以内。
+
+当会话的空闲时间耗尽时，在运行器的日志中查找 `idle release held`。如果没有看到它，请读取运行器在启动时记录的 `watchdog config` 行中的 `leftover-hold=`，它会显示文件和上限，或者说明为何没有保留任何会话。
 
 最后一次 `touch` 三分钟后，保留结束。再过大约一分钟，日志会显示 `idle release no longer held`，运行器随即释放该会话。
 
@@ -1072,9 +1079,9 @@ claude self-hosted-runner doctor
 
 #### 使用增长的等待时间重新启动
 
-如何获得增长的等待时间取决于您的监督程序。
+当运行器在启动后立即不断退出时，请让您的监督程序在每次重新启动之前等待更长时间：
 
-* **Kubernetes**：此页面上的 [Deployment](#kubernetes) 不需要更改。容器退出后，kubelet 默认在重新启动容器之前等待，并且等待时间在每次重新启动时增长到一个上限。一旦容器运行了一段时间而没有退出，等待就会重新开始。
+* **Kubernetes**：对于此页面上的 [Deployment](#kubernetes)，kubelet 默认会这样做，并且等待时间在每次重新启动时增长，直到一个上限。
 
   当容器仅运行很短时间时，kubelet 在正常退出后应用相同的等待。经常耗尽的运行器因此也可以显示 `CrashLoopBackOff` 状态，所以在得出运行器无法启动的结论之前请阅读输出。下面的命令从 Deployment 的一个 pod 读取最后一次运行的输出：
 
@@ -1083,15 +1090,19 @@ claude self-hosted-runner doctor
   ```
 
   当最后一次运行是启动失败时，`[runner:fatal]` 或 `error:` 行在输出的最后几行中。要读取另一个 pod 的最后一次运行，请在 `deploy/claude-runner` 的位置命名该 pod。
-* **Docker 和 Docker Compose**：此页面上的 [Compose 配方](#docker-compose)不需要更改。使用 `restart: always`，Docker 在保持退出的容器的每次重新启动之前等待更长时间，直到一个上限。在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：
+* **Docker 和 Docker Compose**：使用 `restart: always`（如此页面上的 [Compose 配方](#docker-compose)所示）时，Docker 在不断退出的容器的每次重新启动之前等待更长时间，直到一个上限。
+
+  在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：
 
   ```bash theme={null}
   docker inspect --format '{{.RestartCount}}' <container>
   ```
 
-  该命令打印一个数字。不断增加的数字意味着 Docker 不断重新启动运行器。
-* **systemd 单元**：默认情况下，systemd 在每次重新启动之前等待相同的 `RestartSec`，并且不会延长它，因此具有 `Restart=always` 的单元以相同的间隔重新启动无法启动的运行器。当启动速度足够快以达到单元的启动速率限制（默认为 10 秒内 5 次启动）时，systemd 停止重新启动该单元。该单元保持停止状态，直到有人再次启动它，systemd 允许在速率限制的间隔已过或在 `systemctl reset-failed` 之后启动。因为 `RestartSec` 适用于每次重新启动，更长的值也会延迟正常退出后的重新启动。选择一个平衡两者的值，并对单元的重新启动计数进行警报。
-* **shell 循环或您自己的监督程序**：自己应用相同的规则。从 5 秒的等待开始。在每次在一分钟内结束的运行之后，将下一次重新启动的等待加倍，最多 5 分钟。在运行了一分钟或更长时间的运行之后，回到 5 秒。
+  不断增加的数字意味着 Docker 不断重新启动运行器。
+* **systemd 单元**：使用 `Restart=always` 时，默认情况下 systemd 在每次重新启动之前等待相同的 `RestartSec`，无论是在启动失败之后还是在正常退出之后。选择一个同时适合两者的值，并对单元的重新启动计数进行警报。
+
+  如果单元达到其启动速率限制（默认为 10 秒内 5 次启动），systemd 会停止重新启动它。在速率限制的间隔已过之后，或在您运行 `systemctl reset-failed` 之后，再次启动它。
+* **shell 循环或您自己的监督程序**：从 5 秒的等待开始。在每次在一分钟内结束的运行之后，将下一次重新启动的等待加倍，最多 5 分钟。在运行了一分钟或更长时间的运行之后，回到 5 秒。
 
 #### 检查运行器为什么保持退出
 

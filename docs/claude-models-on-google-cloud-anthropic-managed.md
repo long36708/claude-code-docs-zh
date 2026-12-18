@@ -109,7 +109,7 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 
 在 Claude Models on Google Cloud（Anthropic managed）中，您无法使用的功能包括：
 
-* [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)：您无法通过 `/fast` 或 `fastMode` 设置启用它
+* [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 选项卡中的[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
 * [来自 claude.ai 的 MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)
 * [频道](https://code.claude.com/docs/zh-CN/channels.md)

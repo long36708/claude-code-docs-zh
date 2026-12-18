@@ -472,11 +472,11 @@ agent:
 
 在可用的会话中开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)，适用于快速迭代或实时调试等需要以更高的每 token 成本换取速度的交互式工作。通常无需手动编辑此键。运行 `/fast` 会将 `fastMode: true` 写入 `~/.claude/settings.json`，再次运行以关闭快速模式则会移除该键。
 
-在 Anthropic API 上，Fable 5.2、Opus 5.5 和 Opus 5 支持快速模式。在 Opus 4.8 以外的不受支持模型上运行 `/fast` 会将您切换到 Opus。请参阅[在快速模式开启时切换模型](https://code.claude.com/docs/zh-CN/fast-mode.md#switch-models-while-fast-mode-is-on)。在 Google Cloud 的 Agent Platform 上，[`/fast` 则会将您切换到 Fable 5.2](https://code.claude.com/docs/zh-CN/fast-mode#use-fast-mode-on-agent-platform)，且不会写入此键，Claude Code 也会忽略已保存的 `true`。
+在 Anthropic API 上，Fable 5.2、Opus 5.5 和 Opus 5 支持快速模式。在该平台上，从 Opus 4.8 以外的不受支持模型运行 `/fast` 会将您切换到 Opus。请参阅[在快速模式开启时切换模型](https://code.claude.com/docs/zh-CN/fast-mode.md#switch-models-while-fast-mode-is-on)。在 [Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform) 和 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) 上，`/fast` 不会写入此键，Claude Code 也会忽略已保存的 `true`。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：Boolean
-  * `true`：Claude Code 在可用的会话中开启快速模式。在 Fable 5.2 上，您还必须[在使用 Fable 5.2 时运行 `/fast`](https://code.claude.com/docs/zh-CN/fast-mode#switch-models-while-fast-mode-is-on)
+  * `true`：Claude Code 在可用的会话中开启快速模式。要让已保存的 `true` 在 Fable 5.2 上生效，您还必须[在使用 Fable 5.2 时运行 `/fast`](https://code.claude.com/docs/zh-CN/fast-mode#switch-models-while-fast-mode-is-on)
   * `false`：快速模式保持关闭
 * **默认值**：未设置，因此快速模式处于关闭状态
 * **单会话覆盖**：[`CLAUDE_CODE_DISABLE_FAST_MODE`](https://code.claude.com/docs/zh-CN/env-vars) 会在单个会话中关闭快速模式，且此键无法将其重新开启

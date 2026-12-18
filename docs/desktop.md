@@ -669,6 +669,15 @@ Claude Code 在跨会话时应用三项安全行为：
 * 选择 **Continue in cloud** 可启动一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，您的对话会以摘要形式带过去。在您确认之前，对话框会说明您的文件是否也会一并移动，以及云端会话就绪后此会话是否会被存档。通过 [SSH](#ssh-sessions) 或在 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 中运行的会话无法以这种方式移动。
 * 选择 **Open in**，然后选择已安装的编辑器或文件管理器，即可在该应用中打开该会话的文件夹
 
+### 将聊天移至 Claude Code
+
+要在 **Code** 选项卡中继续 claude.ai 聊天，请将其移至新的[本地会话](#start-a-session)，或使用 `@` 将其添加到本地会话的提示词中。这两个选项正在逐步推出。
+
+* **移动聊天**：在侧边栏的聊天列表中右键点击该聊天，然后选择 **Move to Claude Code**。如果移动成功，会打开一个新会话，并且原始聊天会被存档。要恢复它，请在[会话菜单](#continue-in-another-surface)中选择 **Move back to Chat**。如果您将聊天移回，Code 会话仍会保留。
+* **添加聊天**：在本地会话的输入框中输入 `@` 并选择该聊天。原始聊天保持原位。
+
+Claude Code 会在您的计算机上保存该聊天的副本，之后的会话可以读取该副本。删除聊天不会删除该副本。要移除该副本，请删除该会话；如果该会话也列在 [claude.ai/code](https://claude.ai/code) 上，也请在那里删除。其他副本可能仍会保留。Anthropic 也会保留该会话的副本：有关其使用方式以及[如何删除](https://code.claude.com/docs/zh-CN/data-usage.md#data-retention)，请参阅[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)。
+
 ### 控制哪些会话显示在您的其他设备上
 
 本地会话在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 将其连接后，会显示在您的其他设备上。已连接的会话会出现在 [claude.ai/code](https://claude.ai/code) 的会话列表中，以及登录了您 claude.ai 账户的设备上的 Claude 应用中。

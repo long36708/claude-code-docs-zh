@@ -247,7 +247,7 @@ rules:
 * **运行哪个定义**：默认分支上的定义和提示词副本。Pull Request 自身的副本不会运行。该文件夹中的文件是[受保护文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#protected-files)。
 * **更改定义会使先前的回答失效**：对 `def.yml` 或 `prompt.md` 的编辑在进入默认分支后生效。打开的 Pull Request 会保留其检查，直到下一次评估，例如推送或重新运行。该评估会丢弃先前的回答，分类器可以再次运行。
 * **在更改 diff 的推送之后**：如果 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse) 保留了先前的回答，或者推送仅更改了其规则未命名该分类器的受覆盖文件，则先前的回答仍可有效
-* **在读取了提交信息的运行之后**：任何推送都可以启动另一次运行，即使该推送未改变 diff
+* **在读取了提交信息的运行之后**：任何推送都可以启动另一次运行
 * **顺序**：使用默认的 `run: sequential` 时，某个覆盖的分类器通常会等待其上方的覆盖。使用 `run: parallel` 时，它们可以同时启动，这可能会对任何 verdict 都不需要的运行计费。
 
 ### 分类器运行可以读取和更改什么

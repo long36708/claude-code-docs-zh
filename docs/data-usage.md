@@ -65,6 +65,8 @@ Anthropic 根据您的账户类型和偏好保留 Claude Code 数据。
 
 您可以随时删除单个云端会话。删除会话会永久移除该会话的事件数据。有关如何删除会话的说明，请参阅[删除会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#delete-sessions)。
 
+您还可以要求 Anthropic 删除其保存的、您使用 claude.ai 账户在自己计算机上运行的会话的副本。在 claude.ai 的 **Settings** 中搜索 **Delete sessions stored by Anthropic**，然后选择 **Delete**。此操作不会删除为 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 保留的副本，这些副本的删除方式与云端会话相同。
+
 在我们的[隐私中心](https://privacy.anthropic.com/)了解有关数据保留做法的更多信息。
 
 有关完整详情，请查阅我们的[商业服务条款](https://www.anthropic.com/legal/commercial-terms)（适用于 Team、Enterprise 和 API 用户）或[消费者条款](https://www.anthropic.com/legal/consumer-terms)（适用于 Free、Pro、Max 和 Ultra 用户）以及[隐私政策](https://www.anthropic.com/legal/privacy)。
