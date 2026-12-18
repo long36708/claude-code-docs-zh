@@ -33,7 +33,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 需要了解的内容：
 
-* 使用 `/fast` 在 Claude Code CLI 中切换快速模式。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)在选定的模型支持快速模式时提供**切换快速模式**命令。在 Anthropic API 上，Claude Code 将该切换保存到您的 [`fastMode` 设置](#toggle-fast-mode)。
+* 使用 `/fast` 在 Claude Code CLI 中切换快速模式。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)在选定的模型支持快速模式时提供 **Toggle fast mode** 命令。在 Anthropic API 上，Claude Code 将该切换保存到您的 [`fastMode` 设置](#toggle-fast-mode)。
 * Anthropic 的快速模式定价（每 MTok 输入/输出）在 Fable 5.2 上为 \$16/\$80，在 Opus 5.5 上为 \$8/\$40，在 Opus 5 上为 \$10/\$50。
 * 可供订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户、Claude 控制台使用，并可[在满足条件时](#requirements)在 Google Cloud 上使用。Team 和 Enterprise 组织需要所有者先启用它，Console 组织需要先配置访问权限才能在 Opus 5 上使用它。[要求](#requirements)对这两者进行了说明。
 * 对于订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户，快速模式仅通过使用额度提供，不包含在订阅速率限制中。

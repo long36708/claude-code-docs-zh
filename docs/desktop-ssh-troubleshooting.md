@@ -172,7 +172,7 @@ Host devbox
 针对该方法进行相应更改，然后退出并重新打开 Claude Desktop：
 
 * **`SSH key exchange`，或 `no matching key exchange method`**：更新服务器上的 OpenSSH；如果文本中提到 `jump host`，则更新跳板主机上的 OpenSSH。如果其 `sshd_config` 中有 `KexAlgorithms` 行，请添加 Claude Desktop 接受的 `ecdh-sha2-nistp521`，然后重新加载 `sshd`。
-* **`SSH key type ssh-dss (DSA)`**：使用 `ssh-keygen -t ed25519` 创建一个 Ed25519 密钥，并将其公钥添加到服务器上的 `~/.ssh/authorized_keys` 中。将连接的 **SSH key (optional)** 字段设置为新私钥的路径，然后使用 `ssh-add -d` 加上该密钥的路径，从您的 SSH Agent 中删除 DSA 密钥。
+* **`SSH key type ssh-dss (DSA)`**：使用 `ssh-keygen -t ed25519` 创建一个 Ed25519 密钥，并将其公钥添加到服务器上的 `~/.ssh/authorized_keys` 中。将连接的 **SSH key (optional)** 字段设置为新私钥的路径，然后使用 `ssh-add -d` 加上 DSA 密钥的路径，从您的 SSH Agent 中删除该 DSA 密钥。
 * **`no matching` 后跟 `host key type`、`cipher` 或 `MAC`**：请服务器的管理员更新其 SSH 服务器
 
 ### SSH 登录后远程设置失败
@@ -202,7 +202,7 @@ SSH 会话中的某些错误卡片会报告会话已停止、对话缺失、连�
 | 卡片标题 | 含义 | 处理方法 |
 | - | - | - |
 | `Session was interrupted` | 会话已停止，例如因为远程机器上的 Claude Code 进程已结束 | 选择 **Try again** 或发送 `continue`，除非卡片提示您重新发送消息 |
-| `<host> doesn’t have this conversation` | Claude Code 未找到该对话的[已保存历史记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，默认情况下它位于远程机器上的 `~/.claude/projects/` 下 | 如果您的 SSH 用户缺少 `~/.claude/projects/`，请先将其恢复（例如通过挂载主目录），然后再选择 **Try again**。如果选择 **Start fresh**，会话将无法返回之前的对话。 |
+| `<host> doesn’t have this conversation` | Claude Code 未找到该对话的[已保存历史记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，默认情况下它位于远程机器上的 `~/.claude/projects/` 下 | 如果您的 SSH 用户缺少 `~/.claude/projects/`，请将其恢复（例如通过挂载主目录）。然后选择 **Try again**。如果选择 **Start fresh**，会话将无法返回之前的对话。 |
 | `Lost connection to Claude Code on <host>` | Claude Desktop 无法判断 Claude Code 在远程机器上的工作是否仍在进行 | 如果该工作不能运行两次，请先在远程机器上检查它是否已完成。如果您选择 **Continue here anyway**，Claude Code 可能会重复该工作。不要在远程机器上针对该对话运行 `claude --resume`，因为该对话的 Claude Code 进程可能仍在运行。 |
 | 在 macOS 远程机器上出现 `Couldn’t access this folder`，或在浏览文件夹时出现 `Couldn’t open this path` | macOS 可能会阻止 SSH 登录访问 `~/Desktop`、`~/Documents` 和 `~/Downloads` 下的文件夹 | 将项目从 `~/Desktop`、`~/Documents` 或 `~/Downloads` 移到主目录中的其他文件夹。或者，该 Mac 的管理员可以在 **System Settings > General > Sharing > Remote Login** 下打开 [**Allow full disk access for remote users**](https://support.apple.com/guide/mac-help/mchlp1066/mac)。该设置会授予所有远程用户对该 Mac 磁盘的完全访问权限。 |
 

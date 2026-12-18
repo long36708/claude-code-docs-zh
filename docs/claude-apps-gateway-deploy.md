@@ -84,7 +84,7 @@ agent:
 
 如果您在网关前面放置了负载均衡器或 ingress，请检查以下设置：
 
-* **客户端地址**：如果负载均衡器会将每个客户端的地址追加到 `X-Forwarded-For`，请在 [`listen.trusted_proxies`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#listen) 中列出其源地址范围。在您完成此操作之前，开发人员会共享同一个按 IP 计算的[登录限制](#large-rollouts)，并且网关会在您的 [`access_control`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#http-tuning) 列表和审计事件中使用负载均衡器的 IP。[Google Cloud](https://code.claude.com/docs/zh-CN/claude-apps-gateway-on-gcp.md) 和 [AWS](https://code.claude.com/docs/zh-CN/claude-apps-gateway-on-aws.md) 示例提供了具体值。
+* **客户端地址**：如果负载均衡器会将每个客户端的地址追加到 `X-Forwarded-For`，请在 [`listen.trusted_proxies`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#listen) 中列出负载均衡器的源地址范围。在您完成此操作之前，开发人员会共享同一个按 IP 计算的[登录限制](#large-rollouts)，并且网关会在您的 [`access_control`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#http-tuning) 列表和审计事件中使用负载均衡器的 IP。[Google Cloud](https://code.claude.com/docs/zh-CN/claude-apps-gateway-on-gcp.md) 和 [AWS](https://code.claude.com/docs/zh-CN/claude-apps-gateway-on-aws.md) 示例提供了具体值。
 * **重定向**：不要对发往网关设备授权端点和令牌端点的请求进行重定向，例如在 ingress 处使用 HTTP 到 HTTPS 或主机名规范化的重写。Claude Code 不会跟随这些请求上的重定向，因此对这些请求进行重定向的 ingress 规则会导致登录和令牌刷新失败。
 * **空闲超时**：将负载均衡器的空闲超时时间设置为长于网关的保活间隔。诸如 ALB 默认的 60 秒这样的值足以保持安静的流处于打开状态。
 
@@ -320,7 +320,7 @@ export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 | `spend` | 每个主体期间至今支出计数器，以美分计 | `admin.spend_retention_months`，默认 13 |
 | `spend_limits` | 配置的支出上限和共享预算 | 直到通过 API 删除 |
 | `admin_audit` | 管理员 API 变更跟踪 | `admin.audit_retention_days`，默认 365 |
-| `principal_emails` | 每个主体的最后看到的电子邮件、显示名称和 IdP 组。包含 PII。 | `admin.identity_retention_days` 自上次活动以来，默认 90 |
+| `principal_emails` | 最近一次为每个主体记录的电子邮件、显示名称和 IdP 组。包含 PII。 | `admin.identity_retention_days` 自上次活动以来，默认 90 |
 | `principal_groups` | 从网关 v2.1.317 起，每个主体令牌中的 IdP 组，按 UTC 日记录。包含 PII。 | `admin.identity_retention_days` 自该行的日期起，默认 90 |
 | `pooled_spend` | 从网关 v2.1.316 起，每个组相对于其共享预算的月度支出，以美分计。 | `admin.spend_retention_months`，默认 13 |
 

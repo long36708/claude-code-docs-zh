@@ -5897,18 +5897,18 @@ Claude 通过这些工具启动的构建和应用会在沙箱之外运行。有�
 
 ### `attributionProject`
 
-设置此键后，您组织的使用情况报告会将您的 Claude Code 使用量归入某个 claude.ai Project 之下。需要 Claude Code v2.1.305 或更高版本。按 Project 报告使用情况仅适用于启用了 Project 标签的组织；Project 标签是组织在其 claude.ai Project 上设置的标签。
+设置此键后，您组织的使用情况报告会将您的 Claude Code 使用量归入某个 claude.ai Project 之下。需要 Claude Code v2.1.305 或更高版本。若要按 Project 报告使用情况，您的组织需要 Claude Enterprise 计划，并且必须[符合使用 Project 标签的条件](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 
 仅在满足以下所有条件的会话中，Claude Code 才会将此键指定的 Project 发送给 Anthropic：
 
 * 您使用 claude.ai 账户登录
 * Claude Code 直接使用 Anthropic API 提供商，而不是 LLM 网关、[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)或自定义 `ANTHROPIC_BASE_URL`。它也未设置为使用 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry
-* 该会话不是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+* 该会话不是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，云端会话有[其自身的规则](#which-source-sets-the-project)
 * [`CLAUDE_CODE_ATTRIBUTION_HEADER`](https://code.claude.com/docs/zh-CN/env-vars#variables) 未设置为 `0`
 
 对于地址中 `/project/` 之后为 UUID 的 Project（例如 `https://claude.ai/project/<uuid>`），请将此键设置为该 UUID。
 
-对于新版本的 Project，请使用 `/project/` 之后以 `chan_` 开头的 ID，截至任何问号为止。需要 Claude Code v2.1.318 或更高版本。
+对于地址中 `/project/` 之后为以 `chan_` 开头的 ID 的 Project，请使用该 ID，截至任何问号为止。需要 Claude Code v2.1.318 或更高版本。
 
 对于位于 `https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13` 的 Project，将以下内容添加到 `~/.claude/settings.json`，即可默认将其用于您自己的会话：
 
@@ -5928,7 +5928,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：字符串，可以是 Project UUID 或 Project ID，也可以是 Claude apps 网关上的计费组
-* **默认值**：未设置，因此如果管理员通过 [`attributionProjectPolicy`](#attributionprojectpolicy) 设置了组织的默认 Project，您的使用情况将归入该默认 Project 之下报告
+* **默认值**：未设置，因此仅当其他[来源](#which-source-sets-the-project)指定了 Project 时（例如您组织通过 [`attributionProjectPolicy`](#attributionprojectpolicy) 设置的默认值），您的使用情况才会归入某个 Project 之下报告
 
 若要从仓库自身的设置文件中使用此键，请[信任该仓库的文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，或信任其上级某个信任范围覆盖它的文件夹。`claude -p` 和 SDK 运行仅在该信任已直接或通过上级文件夹建立时，才会从仓库的文件中读取此键。
 
@@ -5953,12 +5953,19 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 #### 由哪个来源设置 Project
 
-当有多个位置指定了 Project 时，Claude Code 会按以下顺序发送第一个具有有效值的来源：
+在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 仅发送 Anthropic 服务器分配的 Project。发送该 Project 需要会话环境中的 Claude Code 为 v2.1.332 或更高版本。如果该会话不满足[登录、Anthropic API 或 `CLAUDE_CODE_ATTRIBUTION_HEADER` 方面的要求](#attributionproject)，Claude Code 可能不会发送 Project。
 
-1. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
-2. 您通过 [`/project`](#set-the-claude-ai-project-for-a-session) 设置的 Project，除非您的管理员在托管设置中设置了 `attributionProject`
-3. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。
-4. 您组织通过 `attributionProjectPolicy` 设置的默认值
+在其他会话中，当有多个位置指定了 Project 时，Claude Code 会按以下顺序发送第一个具有有效值的来源：
+
+1. 对于运行 claude.ai [Project 线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话，为 Anthropic 服务器分配的 Project
+2. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
+3. 您通过 [`/project`](#set-the-claude-ai-project-for-a-session) 设置的 Project，除非您的管理员在托管设置中设置了 `attributionProject`
+4. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。
+5. 您组织通过 `attributionProjectPolicy` 设置的默认值
+
+如果您在 Git 检出目录的某个子文件夹中启动 Claude Code，则在该子文件夹的 `.claude/settings.json` 中设置的 Project 优先于在检出目录根文件夹中设置的任何 Project。如果该子文件夹未设置 Project，Claude Code 可以使用其上级文件夹（直至该根文件夹）中 `.claude/settings.json` 设置的 Project，这一点与其他键不同。需要 Claude Code v2.1.339 或更高版本。
+
+在 Linux 和 macOS 上，如果仓库归另一个操作系统账户所有，Claude Code 会跳过您启动时所在子文件夹之上的仓库设置文件。
 
 #### 修复交互式会话中的启动行问题
 
@@ -5972,7 +5979,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 为使用情况报告设置您组织的默认 Project。Claude Code 在与 [`attributionProject`](#attributionproject) 相同的条件下发送该默认值，除非某个[更早的来源](#which-source-sets-the-project)具有有效值。需要 Claude Code v2.1.305 或更高版本。
 
-* **作用域**：[`Managed`](#scopes)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的此键，并显示警告。在 Windows 上，它还会忽略用户可写的 HKCU 注册表中的此键，并显示警告。
+* **作用域**：[`Managed`](#scopes)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的此键。在 Windows 上，Claude Code 还会忽略用户可写的 HKCU 注册表中的此键。
 * **类型**：包含一个字段的对象：
   * `default`：字符串，Project 的 UUID 或 ID
 * **默认值**：无
@@ -5984,6 +5991,10 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
   }
 }
 ```
+
+按 Project 统计的使用情况是[自行报告的](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags#h_b16fc7dd98)：用户可以自行选择 Project，Anthropic 不会检查他们的工作是否属于该 Project。如果 Claude Code 发送的 Project 是某人无法在 claude.ai 中打开的，则其使用情况可能会在没有 Project 的情况下报告。
+
+若要阻止用户通过其设置文件或 `--settings` 选择其他 Project，请在托管设置中设置 `attributionProject`。他们仍然可以在启动 Claude Code 之前设置 [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 来选择 Project。
 
 ### `cleanupPeriodDays`
 

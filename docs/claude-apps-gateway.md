@@ -140,7 +140,7 @@ auto_include_builtin_models: true
 
 **4. 运行它**
 
-围绕满足[镜像要求](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#container-image)的 `claude` 二进制文件构建容器镜像，然后将其与 Postgres 一起运行。Compose 文件将镜像引用为 `registry.example.com/claude-gateway:<version>`；替换为您自己的注册表和镜像标签：
+围绕 `claude` 二进制文件构建满足[镜像要求](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#container-image)的容器镜像，然后将其与 Postgres 一起运行。Compose 文件将镜像引用为 `registry.example.com/claude-gateway:<version>`；替换为您自己的注册表和镜像标签：
 
 ```yaml docker-compose.yaml theme={null}
 services:

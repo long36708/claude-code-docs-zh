@@ -157,7 +157,7 @@ Claude Code 通过向网关发送单独的请求来读取美元金额，即使�
 
 * `user_id` 是 OIDC `sub`。
 * `actor.name` 和 `actor.email_address` 是 `null`，直到主体通过网关的第一个推理请求。网关没有用户目录；它从每个用户自己的会话 JWT 记录最后看到的值。
-* 每一行还带有一个 `groups` 数组，即该主体最后一次看到的 IdP 组。
+* 每一行还带有一个 `groups` 数组，即最近一次为该主体记录的 IdP 组。
 * 没有 `user_ids[]` 过滤器，它列出有记录支出的主体，因为网关无法枚举所有组织成员。
 
 `/effective` 端点接受以下查询参数：
@@ -167,7 +167,7 @@ Claude Code 通过向网关发送单独的请求来读取美元金额，即使�
 | `user_ids[]` | 可重复。按 OIDC `sub` 过滤到特定主体。 |
 | `period[]` | 可重复。过滤到 `daily`、`weekly` 或 `monthly` 行。 |
 | `sort` | `spend_desc` 首先列出最高支出者。需要恰好一个 `period[]`。 |
-| `q` | 对 OIDC `sub`、最后看到的电子邮件和最后看到的显示名称的不区分大小写的子字符串过滤。 |
+| `q` | 对 OIDC `sub`、最近一次记录的电子邮件和最近一次记录的显示名称的不区分大小写的子字符串过滤。 |
 | `limit` / `page` | 页面大小（1–1000，默认 20）和前一个响应的 `next_page` 中的不透明游标。 |
 
 > [!WARNING]
@@ -255,7 +255,7 @@ Claude apps 网关保留以下与支出相关的表，并通过每小时一次�
 | `spend` | 按主体期间至今的计数器（美分） | [`admin.spend_retention_months`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin)，默认 13 |
 | `spend_limits` | 已配置的上限和共享预算 | 直到通过 API 删除 |
 | `admin_audit` | 变更跟踪 | [`admin.audit_retention_days`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin)，默认 365 |
-| `principal_emails` | 每个主体的最后看到的电子邮件、显示名称和 IdP 组。包含 PII。 | [`admin.identity_retention_days`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin) 自上次活动以来，默认 90 |
+| `principal_emails` | 最近一次为每个主体记录的电子邮件、显示名称和 IdP 组。包含 PII。 | [`admin.identity_retention_days`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin) 自上次活动以来，默认 90 |
 | `principal_groups` | 从网关 v2.1.317 起，每个主体令牌中的 IdP 组，按 UTC 日记录。包含 PII。 | 自该行所属日期起 [`admin.identity_retention_days`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin)，默认 90 |
 | `pooled_spend` | 从网关 v2.1.316 起，每个组针对其共享预算的每月支出，以美分为单位。 | [`admin.spend_retention_months`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin)，默认 13 |
 

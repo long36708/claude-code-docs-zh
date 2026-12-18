@@ -2092,6 +2092,8 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 * **连接器**：由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中开启 **Skills over MCP** 设置。您组织的 [**Plugins and skills** 设置](https://claude.ai/admin-settings/skills?tab=policy)也必须处于开启状态。
 * **其他服务器（包括插件服务器）**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于您使用的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`。对于云端会话，请在服务器托管设置中进行设置，但需先查看[它们如何影响您的设备设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#settings-precedence)
 
+如果您的 Enterprise 组织使用[自定义角色](https://support.claude.com/en/articles/13930452)，还需在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中，为其成员需要使用来自连接器的 skill 的每个角色开启 **Skills over MCP** 权限。
+
 > [!WARNING]
 >
 > 仅当您信任成员的服务器时才开启 skill：skill 的指令或代码可能会使 Claude 执行非预期的操作，包括通过[提示词注入](https://code.claude.com/docs/zh-CN/security.md#protect-against-prompt-injection)。

@@ -791,7 +791,7 @@ Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。
 
 此约束不适用于新文件。
 
-使用 Bash 查看文件也满足此要求，遵循[Edit tool 行为](#edit-tool-behavior)中描述的相同规则。
+使用 Bash 查看文件也可能满足此要求，遵循[Edit tool 行为](#edit-tool-behavior)中描述的相同规则。
 
 对于对现有文件的部分更改，Claude 使用 Edit 而不是 Write。
 
