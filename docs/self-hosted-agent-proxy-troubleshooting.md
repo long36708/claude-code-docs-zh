@@ -350,6 +350,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/readyz
 | 启动时出现 `secret config: entry <n> of <m> (ids sorted)` | 按 id 顺序计数条目，修复密钥文件中的该条目，然后重启代理。 |
 | CA 错误，例如 `not a CA`、`lacks a subject key identifier`、`omits CertSign`、`the CA's key must be RSA` 或 `combined CA PEM` | 按照[替换 Agent Proxy 的服务 CA](#replace-the-serving-ca-of-the-agent-proxy) 操作，但仅使用两个新的 `interception-ca` 文件。 |
 | Runner 在启动时因其 Agent Proxy URL 相关错误而退出 | 修复 `spawn-runner` hook 或 runner 镜像所传递的 URL：它必须以 `https://` 开头，且不得包含任何用户名或密码。同时移除 `--proxy-authorization-command` 和 `--proxy-authorization-file`（它们不能与 Agent Proxy URL 同时使用），并满足 [runner 要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)。 |
+| 在提及 Agent Proxy 的消息中出现 `Required update to continue:` | 对于位于正在运行的代理之后的 runner，请[先更新代理，再更新 runner](#update-the-agent-proxy-or-replace-its-key)。对于其他 runner，请[按照更新步骤操作](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)。 |
 | 会话一直处于排队状态，且 runner 的日志中有一条提示移除 `--agent-proxy-url` 的 `[runner:error]` 行 | 联系您的 Anthropic 客户团队。 |
 
 ## 后续步骤

@@ -477,7 +477,7 @@ gcp-id:
 
 要阻止某些类型的云调用，请将 `SELF_HOSTED_AGENT_PROXY_BLOCK_DANGEROUS_CLOUD_CALLS` 环境变量设置为逗号分隔的列表，例如 `secrets,credentials`。如果列表中有未知值，代理将不会启动。请尽可能使用 `all`，因为一种类型的调用可能导致获得另一种类型所阻止的访问权限。
 
-Anthropic 的[对每个请求的检查](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#request-details-in-each-check)会应用这些阻止，因此在使用 `all` 时，如果 Anthropic 添加了新类型，该类型的调用可能会开始失败，即使代理的版本保持不变。要保持一组固定的类型，请按名称列出它们。
+Anthropic 的[对每个请求的检查](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#request-details-in-each-check)会应用这些阻止，因此即使代理的版本保持不变，调用也可能开始失败。如果 Anthropic 向您所阻止的类型中添加了调用，或在您使用 `all` 时添加了新类型，就会出现这种情况。要保持一组固定的类型，请按名称列出它们。
 
 下表给出了每种类型所阻止的服务和调用的示例：
 
@@ -485,7 +485,7 @@ Anthropic 的[对每个请求的检查](https://code.claude.com/docs/zh-CN/self-
 | :- | :- | :- |
 | `secrets` | Secrets Manager、Systems Manager API 和 KMS | Secret Manager、Parameter Manager 和 Cloud KMS |
 | `credentials` | STS、IAM，以及某些返回其他服务令牌的调用 | STS、IAM、API 密钥、`setIamPolicy` 调用，以及 Cloud Build 和 GKE 等服务 |
-| `compute` | EC2 和 EBS | Compute Engine 写入 |
+| `compute` | EC2 和 EBS | 执行写入或读取 VM 串行控制台输出或屏幕截图的 Compute Engine 调用 |
 | `storage` | S3 复制和批量删除 | 部分 Cloud Storage 复制 |
 | `read-only` | 除了在存储桶或访问点自身主机上的 S3 `GetObject`、`HeadObject`、`HeadBucket`、`ListObjects`、`ListObjectsV2` 和 `GetBucketLocation` 之外的所有调用 | 除了 `GET` 和 `HEAD` 读取以及 BigQuery 查询和作业之外的所有调用 |
 
@@ -512,7 +512,7 @@ Anthropic 的[对每个请求的检查](https://code.claude.com/docs/zh-CN/self-
 >
 > 在列出管理 VM 或部署或运行代码的服务（例如 EC2、Lambda、ECS 和 Compute Engine）之前，请应用 [AWS](#limit-aws-permissions-for-session-calls) 或 [Google Cloud](#limit-google-cloud-roles-for-session-calls) 限制。在拥有代理、其身份、其密钥、runner 或[编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的任何账户或项目中，不要允许该身份管理 VM 或部署或运行代码。
 >
-> 如果没有 `read-only` 类型，其中一些调用仍不会被阻止，例如 Lambda 调用和大多数 ECS 调用。即使使用 `all`，Compute Engine `GET` 读取也不会被阻止。
+> 如果没有 `read-only` 类型，其中一些调用仍不会被阻止，例如 Lambda 调用和大多数 ECS 调用。即使使用 `all`，大多数 Compute Engine `GET` 读取也不会被阻止。
 
 ## 后续步骤
 

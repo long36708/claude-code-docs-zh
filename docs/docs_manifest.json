@@ -417,8 +417,8 @@
     "cli-reference.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/cli-reference",
       "original_md_url": "https://code.claude.com/docs/zh-CN/cli-reference.md",
-      "hash": "b912cbaac3b40d81c5226735a878bd83a9937eb8dbcdb6404718b014dd2362fa",
-      "last_updated": "2026-12-19T06:47:18.418527"
+      "hash": "9cb5488fee0d15deed3db936e72fccbbe56a24ce027a3ebf52f0e1e7baabf680",
+      "last_updated": "2026-12-19T13:28:10.521773"
     },
     "cloud-environments.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/cloud-environments",
@@ -1161,14 +1161,14 @@
     "self-hosted-agent-proxy.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy",
       "original_md_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy.md",
-      "hash": "066e7fdf996869a088b4366a319d542d7e31c8249b8779dc97e5b49ba6555c35",
-      "last_updated": "2026-12-19T06:48:32.923385"
+      "hash": "df49d41a273a07929b2ce5c9dfb852083fd3d6011b1096f4a32c8de40c4332d7",
+      "last_updated": "2026-12-19T13:29:19.890071"
     },
     "self-hosted-agent-proxy-credentials.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials",
       "original_md_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md",
-      "hash": "43eca1f26033d0ca20026ee66e5d653fdb7a33a007e17d50b296ea675c54a11c",
-      "last_updated": "2026-12-19T06:48:33.663107"
+      "hash": "24d4e8a7f01a9d85d1083d645cbad4b10fa9b6bf1ad707adb77c26813bf26b32",
+      "last_updated": "2026-12-19T13:29:20.446719"
     },
     "self-hosted-agent-proxy-data.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data",
@@ -1179,8 +1179,8 @@
     "self-hosted-agent-proxy-deploy.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy",
       "original_md_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md",
-      "hash": "3da26a2ecf908c6525701fd9dd3d837c0c8033c4d0a0233179ab3766e98016bc",
-      "last_updated": "2026-12-19T06:48:34.809008"
+      "hash": "cbabd4eb9161ba775f90c08112f6f3519b0b1f3744aec87958e6bddaed185a52",
+      "last_updated": "2026-12-19T13:29:21.557496"
     },
     "self-hosted-agent-proxy-hooks.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks",
@@ -1197,14 +1197,14 @@
     "self-hosted-agent-proxy-setup.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup",
       "original_md_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md",
-      "hash": "289bd601cb25d657d3a83b135306682c635374c74fc0cd279187062dba9a5b23",
-      "last_updated": "2026-12-19T06:48:36.525918"
+      "hash": "320bb589517324d89e199c2e836178f14c38a100882f489eddae0d536d5ce653",
+      "last_updated": "2026-12-19T13:29:23.235458"
     },
     "self-hosted-agent-proxy-troubleshooting.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting",
       "original_md_url": "https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md",
-      "hash": "5b49c2c42b62c6a4f1988e44194d3442ff1a3c5f0b2d32bc18fa6bd334da00d9",
-      "last_updated": "2026-12-19T06:48:37.097437"
+      "hash": "e0d9db66251bd160ce5825a525eefe6eb6c6da70957851497098c88efc7a911a",
+      "last_updated": "2026-12-19T13:29:23.782646"
     },
     "self-hosted-environments.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-environments",
@@ -1221,8 +1221,8 @@
     "self-hosted-environments-deploy.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy",
       "original_md_url": "https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md",
-      "hash": "cb472b1baf15300f0530c6f998e5b0e7ac9aacee5550222afa4c6c60bfc765bd",
-      "last_updated": "2026-12-19T06:48:38.834993"
+      "hash": "c4140d1d658562d386865a0f398e1346b886d5b58c093113dc460809fb2ba34f",
+      "last_updated": "2026-12-19T13:29:25.454481"
     },
     "self-hosted-environments-identity.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/self-hosted-environments-identity",
@@ -1426,8 +1426,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-19T06:48:58.472013",
-    "fetch_duration_seconds": 141.09748,
+    "last_fetch_completed": "2026-12-19T13:29:43.516914",
+    "fetch_duration_seconds": 132.14381,
     "total_pages_discovered": 235,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1437,7 +1437,7 @@
     "total_files": 237,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-19T06:48:58.472143",
+  "last_updated": "2026-12-19T13:29:43.516942",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",

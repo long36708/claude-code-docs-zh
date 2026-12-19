@@ -64,7 +64,7 @@ agent:
 | runner 在启动时退出，错误中包含 `(HTTP 407)` 并提到了 Agent Proxy | 更新代理的每个副本。检查 [runner 启动时使用的机密](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#secrets-and-data-in-each-part-of-a-proxy-setup)是否为最新，以及 [Agent Proxy 密钥](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)是否属于同一环境。如果仍然失败，请联系您的 Anthropic 客户团队。在按照错误提示选择退出之前，请参阅[直接向 Anthropic 注册 runner](#register-a-runner-directly-with-anthropic)。 |
 | runner 在启动时退出，并且代理 `refused the connection (HTTP 403)` | 检查代理前面的某个设备是否拒绝了该 runner。如果不是，请联系您的 Anthropic 客户团队，因为您组织的合规设置可能不允许使用该代理。 |
 | runner 在启动时退出，并且代理 `refused the connection (HTTP 503)` | 查看[通过 Agent Proxy 的请求上的错误](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#errors-on-requests-through-the-agent-proxy)中针对 `proxy unavailable` 列出的原因。 |
-| 受[出口规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)约束的 runner 退出并显示 `RegisterRunner failed: getaddrinfo EAI_AGAIN api.anthropic.com` | 该 runner 正在直接注册。检查它是否获得了代理的地址。然后检查是否存在较旧的 `claude`，包括由包装脚本启动的。从 `latest` 频道[先更新代理的每个副本，再更新 runner 的 Claude Code](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#update-to-a-newer-agent-proxy-version)。最后，检查是否存在[使其直接注册的设置](#register-a-runner-directly-with-anthropic)。保持 DNS 关闭，并且不要设置 `HTTPS_PROXY`。 |
+| 受[出口规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)约束的 runner 退出并显示 `RegisterRunner failed: getaddrinfo EAI_AGAIN api.anthropic.com` | 该 runner 正在直接注册。检查它是否获得了代理的地址。然后检查是否存在[较旧的 `claude`](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup#runner-requirements-behind-the-agent-proxy)，包括由包装脚本启动的。[先更新代理的每个副本，再更新 runner 的 Claude Code](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#update-the-agent-proxy-or-replace-its-key)。最后，检查是否存在[使其直接注册的设置](#register-a-runner-directly-with-anthropic)。保持 DNS 关闭，并且不要设置 `HTTPS_PROXY`。 |
 | 403 `proxy refused: with no live session, this credential carries only its own calls` | 检查会话是否已结束。如果被拒绝的请求是由 runner 发送的，并且您去除了 `Authorization` 标头，请直接注册该 runner。 |
 | 会话启动的程序收到来自 Anthropic API 的 401 | 原因之一是程序读取的令牌早于会话令牌的刷新。请让会话重新启动该程序。 |
 
@@ -134,7 +134,7 @@ Agent Proxy 按以下方式处理会话中的 `GH_TOKEN` 环境变量和已保�
 
 代理的镜像必须满足以下要求：
 
-* **来自 `latest` 频道的 Claude Code，而不是代理的二进制文件**：`run` 命令会在启动时将二进制文件下载到 `$XDG_DATA_HOME`。如果该路径上有其他用户可写的文件夹（例如 `emptyDir` 的顶层文件夹），它会拒绝使用。
+* **Claude Code v2.1.352 或更高版本，而不是代理的二进制文件**：`run` 命令会在启动时将二进制文件下载到 `$XDG_DATA_HOME`。如果该路径上有其他用户可写的文件夹（例如 `emptyDir` 的顶层文件夹），它会拒绝使用。
 * **镜像中的用户**：需要为代理的用户 ID 提供账户条目，否则 [`doctor`](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting#health-checks-for-the-agent-proxy) 的登录检查会失败。
 * **关闭自动更新**：在镜像中该用户的[设置文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#create-the-agent-proxy-account-and-install-its-claude-code)中关闭，或在容器环境中使用 `DISABLE_AUTOUPDATER` 变量关闭。
 

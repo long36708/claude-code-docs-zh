@@ -18,7 +18,7 @@ agent:
 
 代理在转发会话的请求之前，会先向 Anthropic 检查这些请求。当 Anthropic 允许某个请求时，代理会添加您的组织为该请求的主机保存的凭据，然后转发该请求。这样，您的会话无需获得您服务的凭据，即可使用您的内部 API 和工具。要设置代理，请参阅[设置自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md)。
 
-该代理目前处于公测阶段，需要[已设置 Claude Tag](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#what-setup-needs)，并且在启用了[受限合规设置](#bundle-and-compliance-limits-of-the-agent-proxy)（例如 [HIPAA](https://code.claude.com/docs/zh-CN/legal-and-compliance.md#healthcare-compliance-baa)）时不可用。自托管环境的[可用性限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)同样适用。自托管 Agent Proxy 与 Anthropic 为 Anthropic 托管环境运行的 [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity#agent-proxy) 是分开的。
+该代理目前处于公测阶段，需要[已设置 Claude Tag](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#what-setup-needs)，并且在启用了[受限合规设置](#bundle-and-compliance-limits-of-the-agent-proxy)（例如 [HIPAA](https://code.claude.com/docs/zh-CN/legal-and-compliance.md#healthcare-compliance-baa)）时不可用。自托管环境的[可用性限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)同样适用。该代理在 Anthropic 的[支持地区](https://www.anthropic.com/supported-countries)可用。自托管 Agent Proxy 与 Anthropic 为 Anthropic 托管环境运行的 [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity#agent-proxy) 是分开的。
 
 ## 自托管 Agent Proxy 的工作原理
 
@@ -100,6 +100,7 @@ Agent Proxy 为会话请求添加的凭据来自其 secrets 文件、其自身�
 
 请对照 Agent Proxy 的以下限制检查您的网络和环境：
 
+* **Runner 版本**：一旦某个环境拥有 [Agent Proxy 密钥](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#secrets-and-data-in-each-part-of-a-proxy-setup)，该环境中运行过时版本 Claude Code 的会话就可能会失败，即使在不使用该代理的 runner 上也是如此。请在签发该密钥之前[更新该环境的所有 runner](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)。
 * **企业出站代理**：转发的会话流量和 OAuth 2.0 令牌请求会忽略 `HTTPS_PROXY`，因此代理所在机器需要有一条[直达路由](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-reference.md#plan-the-agent-proxy%E2%80%99s-network)，通往这些请求发往的主机，包括 Anthropic API。
 * **纯 IPv6 网络**：代理无法连接到您的网络通过 NAT64 访问的纯 IPv4 主机。
 * **在其他环境中的工作**：Anthropic 会[拒绝部分内置会话工具调用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#built-in-session-tool-calls-refused-behind-an-agent-proxy)，这些调用会将工作发送到会话所在环境之外，例如在 Anthropic 托管环境中启动会话。

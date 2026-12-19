@@ -26,9 +26,10 @@ agent:
 
 请先查看[开始之前](#before-you-start)，然后按以下顺序完成设置：
 
-1. 在代理专用的 VM 上[设置代理](#set-up-the-self-hosted-agent-proxy)。
-2. [将运行器指向它](#point-runners-at-the-agent-proxy)，并在[运行器出站规则](#apply-the-runner-egress-rule)下替换运行器。
-3. [检查运行器是否使用它](#check-that-runners-use-the-agent-proxy)。
+1. 在签发环境的第一个 Agent Proxy 密钥之前，[更新该环境的所有运行器](#issue-and-place-the-agent-proxy-key)。
+2. 在代理专用的 VM 上[设置代理](#set-up-the-self-hosted-agent-proxy)。
+3. [将运行器指向它](#point-runners-at-the-agent-proxy)，并在[运行器出站规则](#apply-the-runner-egress-rule)下替换运行器。
+4. [检查运行器是否使用它](#check-that-runners-use-the-agent-proxy)。
 
 ## 完成后的设置是什么样子
 
@@ -133,7 +134,7 @@ agent:
 
 **2. 为该账户安装 Claude Code**
 
-仅为该账户[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)，使用原生安装程序和 `latest` 频道。仅将其用于代理。
+使用原生安装程序，仅为该账户[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code) v2.1.352 或更高版本。仅将其用于代理。
 
 **3. 关闭自动更新**
 
@@ -270,7 +271,13 @@ WantedBy=multi-user.target
 
 > [!WARNING]
 >
-> 在为环境签发第一个 Agent Proxy 密钥之前，请为所有运行器（包括不会使用代理的运行器）从 `latest` 频道[更新 Claude Code](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。然后替换每个正在运行的运行器，这会中断其会话。一旦环境拥有密钥，在使用过时 Claude Code 启动的运行器上，新会话可能会失败并显示 `Required update to continue`。正在运行的会话也可能失败。
+> 在为您的自托管环境签发第一个 Agent Proxy 密钥之前，请将其所有运行器更新到 Claude Code v2.1.352 或更高版本，包括不会使用代理的运行器。一旦环境拥有密钥，在使用过时 Claude Code 启动的运行器上，新会话可能会失败并显示 `Required update to continue`。正在运行的会话也可能失败。
+>
+> 替换或停止运行器会中断其会话，这可能会[丢失未推送的工作](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)。要更新运行器，请按以下步骤操作：
+>
+> 1. [为更新准备运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#check-setup-before-update)。
+> 2. [更新 Claude Code](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
+> 3. 替换每个正在运行的运行器；如果它是[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，则将其停止。
 
 在签发密钥之前，请确认目标 VM 和密钥文件的路径。您将从自己的终端直接把密钥写入该文件，该文件只有代理的账户可以读取。密钥只保存在该文件中：
 
@@ -446,7 +453,7 @@ openssl x509 -noout -fingerprint -sha256 -in interception-ca.crt
 
 * 在向运行器提供地址之前，先[允许所需主机](#hosts-that-sessions-reach-through-the-agent-proxy)。然后在每个运行器和编排器上使用 [`--agent-proxy-url`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 标志设置 `https://<proxy-host>:8443`。使用编排器时，您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 必须在其启动的每个运行器上设置该地址。
 * 不要通过企业出站代理将运行器路由到代理。在[出站规则](#apply-the-runner-egress-rule)下，请勿在运行器上设置 `HTTPS_PROXY`。
-* 使用 `latest` 渠道中的最新 Claude Code，包装脚本和[生命周期 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#lifecycle-hooks) 中也是如此。如果 `claude self-hosted-runner --help` 未列出 `--no-agent-proxy-session-tokens`，请更新它。不支持 Agent Proxy 的 `claude` 会忽略其环境变量中的代理地址且不报错，其会话可能会直接连接。
+* 使用 Claude Code v2.1.352 或更高版本，包装脚本和[生命周期 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#lifecycle-hooks) 中也是如此。不支持 Agent Proxy 的 `claude` 会忽略其环境变量中的代理地址且不报错，其会话可能会直接连接。
 * 让任何启动 `claude` 的包装脚本或生命周期 hook 透传运行器提供给它的环境变量。否则，运行器的会话可能会直接连接且不报错。
 * 安装 git 2.31 或更高版本。对于 [Anthropic 托管 git](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)，请参阅[其要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#turn-the-anthropic-git-proxy-on)。
 

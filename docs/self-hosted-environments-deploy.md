@@ -447,7 +447,7 @@ docker build \
 
 命令替换查找当前 `stable` 发布号并将其作为构建参数传递，因此在新的稳定版本发布后运行相同的命令会使用较新的二进制文件重建下载层。要为可重现的构建固定特定版本，请直接将版本号作为 `CLAUDE_CODE_VERSION` 传递。当您需要比稳定通道更新的版本（例如[新推出的模型所需的版本](https://code.claude.com/docs/zh-CN/model-config.md)）时，在查找 URL 中将 `stable` 替换为 `latest`。
 
-使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请使用 `latest` 通道的 Claude Code 进行构建。对于[出口检查脚本](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)，还需添加 `iputils-ping` 包。
+使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请使用 Claude Code v2.1.352 或更高版本进行构建。对于[出口检查脚本](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)，还需添加 `iputils-ping` 包。
 
 ## 为会话调整 CPU 和内存大小
 
