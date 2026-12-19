@@ -150,7 +150,7 @@ Git version floors on the runner host: [`--configure-git`](#let-the-runner-confi
 
 > [!NOTE]
 >
-> Behind a self-hosted Agent Proxy, see the git version in [Runner requirements behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy). Without Anthropic-managed git, the runner's HTTPS clone goes through the Agent Proxy without the machine's own git sign-in. Save that credential in a [Claude Tag bundle](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy) instead. For pushes from the runner or its lifecycle hooks, see [Git and GitHub limits behind a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy).
+> Behind a self-hosted Agent Proxy, see the git version in [Runner requirements behind the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy). Unless the runner uses Anthropic-managed git or a [`checkout` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#checkout), its HTTPS clone goes through the Agent Proxy without the machine's own git sign-in. Save that credential in a [Claude Tag bundle](https://code.claude.com/docs/en/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy) instead. For the runner's pushes and its lifecycle hooks' clones and pushes, see [Runner traffic that skips the Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy).
 
 ### Let the runner configure git
 
@@ -767,14 +767,16 @@ To use a clone outside `--base-dir`, pass its real path to [`--repository-folder
 What the reuse path does and doesn't guarantee:
 
 * **Clone depth**: build the clone without `--depth`, with or without `--single-branch`. The runner never passes `--depth` when it fetches into a clone with an `origin` remote, even if you set [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/en/self-hosted-environments-reference#environment-variable-only-settings). With a full clone, each session downloads only the commits the clone lacks. With a shallow clone, a session on a branch that forked before the clone's oldest commit downloads that branch's whole history.
-* **Tracked changes reset, untracked files persist**: at `--capacity 1`, each session starts from a hard reset that wipes the previous session's tracked modifications, but the runner never runs `git clean`, so untracked files from the locked owner's earlier sessions stay in the tree.
+* **Tracked changes reset, untracked files persist**: at `--capacity 1`, each session starts from a hard reset that wipes the previous session's tracked modifications. When the runner keeps the clone, untracked files from the locked owner's earlier sessions stay in the tree.
 * **Per-session directories persist too**: alongside the checkout, the runner creates per-session entries under `<base-dir>/_sessions/` for every session it runs. The session's Claude config directory holds a local copy of the conversation transcript. Next to it sit the session's uploaded files, when the session has any. The session directory sits there too: it holds any per-session worktrees and `checkout` hook checkouts while the session runs, and it keeps whatever else Claude wrote in it.
 
   By default the runner leaves these in place when the session ends, so on a disk that outlives the runner process they accumulate. Every session runs as the runner's own user, so any later session that disk serves can read them. If you keep a persistent `--base-dir`, size the volume for that growth. The same applies to any setup that restarts the runner on the same filesystem, including the [Docker Compose recipe](#docker-compose).
 * **With `--remove-session-state`, per-session directories don't persist**: start the runner with [`--remove-session-state`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) to have it delete each session's per-session directories as the session ends. The deletion is best-effort: the directories stay when the runner is killed before its cleanup runs. The canonical clone and files a session wrote elsewhere on the host, such as the temporary directory, stay regardless.
 * **With the git proxy, the reset becomes a checkout**: with [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy), the runner sanitizes the clone's `.git/` before each session. It keeps the object store and shallow state, and deletes the index. Without the index, each session starts with a full working-tree checkout instead of a near-instant reset. The runner still fetches into the existing clone rather than cloning the repository again. Submodule pre-warms aren't supported under the proxy.
 * **With the git proxy, a `reftable` pre-warm loses its refs**: when the runner sanitizes `.git/` before each session, it keeps `.git/refs/` and removes the `.git/reftable/` directory. A clone pre-warmed in git's `reftable` ref format loses its refs that way, so pre-warm the clone in git's `files` ref format instead.
-* **Behind a self-hosted Agent Proxy, a reused runner clones again**: this applies without `--use-anthropic-git-proxy`, at `--capacity 1` with `--drain-grace-sec` above `0`. After another session has run, the runner deletes a repository it cloned into `--base-dir` through a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy) and clones it again. Have sessions push their work first.
+* **Behind a self-hosted Agent Proxy, a runner that takes another session clones again**: this applies without `--use-anthropic-git-proxy`, at `--capacity 1` with `--drain-grace-sec` above its default of `0`. When the next session starts, the runner deletes an HTTPS clone in `--base-dir`, including untracked files and a clone that you supplied. It then clones again through the [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy).
+  * Have sessions push their work before they end.
+  * To keep your clone, move it outside `--base-dir` and pass its path to the runner's [`--repository-folder` flag](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags).
 * **Long clones need no workaround**: the runner bounds each git operation with a 120-second no-progress watchdog and a 30-minute hard cap, not a flat timeout, so a slow cold clone that keeps reporting progress completes.
 
 ### Confirm that the runner uses your clone
@@ -810,7 +812,7 @@ Choose which version your sessions run and when it changes:
 
 ### Update runners for auto mode
 
-Auto mode's checks are moving from Claude Code to the server. To get your self-hosted runners ready, first try these steps on one runner in its own [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner).
+Auto mode's checks are moving from Claude Code to the server. Update runners before [February 16, 2027](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#when-the-fallback-ends). First try these steps on one runner in its own [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner).
 
 If you use [on-demand runners](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#on-demand-runners), make these changes in the image and environment variables that your `spawn-runner` hook uses. Don't restart these runners. Wherever these steps say to restart, start a new session on a newly started runner instead.
 
@@ -832,7 +834,7 @@ If you use [on-demand runners](https://code.claude.com/docs/en/self-hosted-envir
 
 **Update your other runners** the same way. Before you restart them, have sessions [push their work](#resumed-sessions-lose-unpushed-work).
 
-**If sessions break,** have them push their work, undo these changes, and restart the runner when it's idle. This is only a temporary fix.
+**If sessions break,** have them push their work, undo these changes, and restart the runner when it's idle. This works only until February 16.
 
 ## Scale the fleet
 

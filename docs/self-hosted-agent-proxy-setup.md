@@ -376,12 +376,12 @@ First, check whether your runners need to [register directly](https://code.claud
 
 In a [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) that applies to your runners' sessions, allow each host they need, other than the Anthropic API's host and [Anthropic hosts allowed by default](https://code.claude.com/docs/en/self-hosted-agent-proxy-reference.md#anthropic-hosts-allowed-by-default). Add a credential for a host that needs a sign-in, and a [**Domain**](https://claude.com/docs/claude-tag/admins/add-connections#add-a-domain) entry for one that doesn't. To keep a credential's value on the proxy's side, [use a secret reference](https://code.claude.com/docs/en/self-hosted-agent-proxy-credentials.md#use-a-secret-reference).
 
-Allow each git host that a runner without [Anthropic-managed git](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) clones from over HTTPS. A domain entry is **Read-only** until you [change its methods](https://claude.com/docs/claude-tag/admins/add-connections#add-a-domain), and `git clone` needs `POST`. Allow only the methods that sessions need.
+Allow each git host that a runner without [Anthropic-managed git](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) clones from over HTTPS. A new domain entry is **Read-only** until you [change its methods](https://claude.com/docs/claude-tag/admins/add-connections#add-a-domain), and `git clone` needs `POST`. Allow only the methods that sessions need.
 
 When you add a credential or rely on an existing bundle, limit which hosts and sessions it covers:
 
 * **Keep it narrow**: give the [custom connector](https://claude.com/docs/claude-tag/admins/connections/custom) only the **Allowed websites** entries and path prefixes it needs, without the Anthropic API's host. Keep each credential short-lived.
-* **Check where the bundle applies**: sessions started at claude.ai/code get a bundle only when its [**Everywhere** switch](https://code.claude.com/docs/en/self-hosted-agent-proxy#which-sessions-get-bundle-credentials) is on. With it on, the bundle also reaches cloud sessions in Anthropic-hosted environments, where your request hook doesn't run.
+* **Check where the bundle applies**: look at the bundle's [**Everywhere** switch](https://code.claude.com/docs/en/self-hosted-agent-proxy#which-sessions-get-bundle-credentials). With it on, the bundle reaches sessions started at claude.ai/code. It also reaches cloud sessions in Anthropic-hosted environments, where your request hook doesn't run.
 * **Check broad domains**: the proxy [connects to private address ranges](https://code.claude.com/docs/en/self-hosted-agent-proxy-reference.md#cloud-services-and-refused-address-ranges), so list specific hosts instead of `*` or a broad wildcard.
 * **Don't rely on method and path limits alone**: a host that honors overrides, such as an `X-HTTP-Method-Override` header or a `_method` parameter, or that ignores letter case or `;` parameters, can accept requests that your bundle doesn't allow. Limit each credential's permissions at the service, and allow only the paths that sessions need instead of blocking part of a prefix.
   * **Override headers**: for sessions through the self-hosted Agent Proxy, also [strip override headers](https://code.claude.com/docs/en/self-hosted-agent-proxy-hooks.md#methods-hosts-and-paths-a-hook-matches).
@@ -452,7 +452,7 @@ Give each runner the proxy's address, a direct path to it, and current software:
 
 You can set the `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` environment variable instead of the flag, and a `spawn-runner` hook receives the address in it. When the address is set, the runner's log at startup says `Every session on this runner goes through the agent proxy at` and the address.
 
-A runner without Anthropic-managed git sends its HTTPS clones through the proxy without the machine's own git sign-in. If the git host needs a sign-in, add a credential for it in a [bundle](#hosts-that-sessions-reach-through-the-agent-proxy).
+Unless a [`checkout` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#checkout) prepares the repository, a runner without Anthropic-managed git sends its HTTPS clones through the proxy without the machine's own git sign-in. If the git host needs a sign-in, add a credential for it in a [bundle](#hosts-that-sessions-reach-through-the-agent-proxy). On a runner without Anthropic-managed git, a `checkout` hook's own clone [skips the proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy), so the [egress rule](#apply-the-runner-egress-rule) blocks it.
 
 #### Limit runner privileges, secrets, and host access
 
@@ -940,15 +940,9 @@ Start replacement runners from the new unit or pod template. For on-demand runne
 
 Run a test session of each kind your runners serve, from a Slack channel or claude.ai/code, that [the bundle applies to](https://code.claude.com/docs/en/self-hosted-agent-proxy#which-sessions-get-bundle-credentials). For Slack, [set the channel's environment](https://code.claude.com/docs/en/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) first.
 
-**7. Test a bundle credential and check the proxy's log**
+**7. Test a bundle credential**
 
-In the test sessions, include a request that needs a bundle credential, such as `git ls-remote` on a private repository, and check that it succeeds.
-
-On the proxy's VM, check that the list of requests it forwarded in the last few minutes isn't empty:
-
-```bash theme={null}
-sudo journalctl -u agent-proxy --since '5 minutes ago' | grep agent_proxy_forward_complete
-```
+In the test sessions, include a request that needs a bundle credential, such as a call to an API that needs it, and check that it succeeds.
 
 **8. Check the tokens and the rule**
 

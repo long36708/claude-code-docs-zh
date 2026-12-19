@@ -345,7 +345,7 @@ The script must meet these requirements:
 
 ## Refuse secrets from your organization's settings
 
-To have the secrets file supply every secret, set `SELF_HOSTED_AGENT_PROXY_ACCEPT_INLINE_SECRETS` to `false` in the proxy's environment. By default, the proxy accepts the secrets and tokens that Anthropic sends from credentials saved in your organization's settings. With `false`, the proxy tells Anthropic, and Anthropic then refuses each request through that proxy that needs one of these:
+To refuse secrets saved in your organization's settings, set `SELF_HOSTED_AGENT_PROXY_ACCEPT_INLINE_SECRETS` to `false` in the proxy's environment. By default, the proxy accepts the secrets and tokens that Anthropic sends from credentials saved in your organization's settings. With `false`, the proxy tells Anthropic, and Anthropic then refuses each request through that proxy that needs one of these:
 
 * A secret saved in your organization's settings
 * A header value that a rule in a bundle adds
@@ -464,7 +464,7 @@ Don't grant the proxy's Google Cloud identity the rights ruled out in [Protect t
 
 To add best-effort blocks on sessions' calls that can expose secrets, cloud credentials, or the proxy's machine, set the `SELF_HOSTED_AGENT_PROXY_BLOCK_DANGEROUS_CLOUD_CALLS` environment variable. The variable applies to calls that use an `identity: aws_credentials` or `identity: gcp_access_token` entry, and in part to a `gcp_id_token` entry. By default it's empty and blocks none of these calls.
 
-If you set `all` or list the [`storage` type](#types-of-cloud-call-the-agent-proxy-can-block), S3 and Cloud Storage copies made with any other credential, such as a saved key, also fail. No other type applies to those credentials. The blocks are best effort, so rely on the identity's [AWS permissions](#limit-aws-permissions-for-session-calls) or [Google Cloud roles](#limit-google-cloud-roles-for-session-calls) as the limit, and check the [hosts to keep out of the entry](#hosts-to-keep-out-of-a-cloud-identity-entry).
+If you set `all` or list the [`storage` type](#types-of-cloud-call-the-agent-proxy-can-block), S3 and Cloud Storage copies made with another credential, such as a saved key, can also fail. No other type applies to those credentials, so limit them with their own permissions. The blocks are best effort, so rely on the identity's [AWS permissions](#limit-aws-permissions-for-session-calls) or [Google Cloud roles](#limit-google-cloud-roles-for-session-calls) as the limit, and check the [hosts to keep out of the entry](#hosts-to-keep-out-of-a-cloud-identity-entry).
 
 The value to set depends on what sessions do with the identity:
 
