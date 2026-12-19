@@ -172,7 +172,7 @@ Claude Desktop 不会从您的计算机复制以下内容，因此请在远程�
 如果远程机器重启，或该机器在您的 SSH 连接关闭时终止您的进程，任务将停止：
 
 * **Linux 远程机器**：询问该机器的管理员，systemd-logind 的 `KillUserProcesses` 设置是否为 `yes` 且适用于您的用户。如果是，请让管理员[为您的用户设置豁免](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#when-the-processes-stop)。
-* **[Windows 远程机器](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#windows-remote-machines)**：在任务运行期间保持 Desktop 连接，除非您确定该 SSH 服务器允许程序在启动它的连接关闭后继续运行
+* **[Windows 远程机器](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#windows-remote-machines)**：使用 Microsoft 的 OpenSSH Server 9.5 时，连接关闭后您的任务会继续运行。使用其他版本或其他 SSH 服务器时，请在任务运行期间保持 Desktop 连接，除非您确定该 SSH 服务器允许程序在启动它的连接关闭后继续运行。
 
 ### 让任务通宵运行
 

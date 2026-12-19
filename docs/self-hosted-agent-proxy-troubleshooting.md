@@ -24,7 +24,7 @@ agent:
 
 > [!WARNING]
 >
-> 如果您的[密钥文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)中有 `identity:` 条目，较新的代理可能会允许当前代理所拒绝的云调用，包括 AWS 写入和密钥读取。在原地更新或设置新代理之前，请将该条目的主机以及代理云身份的授权限制在代理和会话所需的范围内。同时设置用于[阻止危险云调用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#block-dangerous-cloud-calls-from-the-proxy%E2%80%99s-identity)的变量。
+> 如果您的[机密文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)中有 `identity:` 条目，较新的代理可能会允许当前代理所拒绝的云调用，包括 AWS 写入和密钥读取。在原地更新或设置新代理之前，请将该条目的主机以及代理云身份的授权限制在代理和会话所需的范围内。同时设置用于[阻止危险云调用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#block-dangerous-cloud-calls-from-the-proxy%E2%80%99s-identity)的变量。
 
 ## 检查是否原地更新 Agent Proxy
 
@@ -38,7 +38,7 @@ agent:
 
 ## 更新到较新的 Agent Proxy 版本
 
-先更新代理的每个副本，再更新其 runner。如果您的密钥文件中有 `identity:` 条目，请[先限制其云访问](#update-the-agent-proxy-or-replace-its-key)。在 Kubernetes 中，发布包含新 Claude Code 的新代理镜像，并[等待发布完成](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#wait-for-an-agent-proxy-rollout-to-finish)。要更新 runner，请将其替换为包含新 Claude Code 的 runner，然后[检查它是否使用代理](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#check-that-runners-use-the-agent-proxy)。替换正在运行的 runner 会中断其会话。
+先更新代理的每个副本，再更新其 runner。如果您的机密文件中有 `identity:` 条目，请[先限制其云访问](#update-the-agent-proxy-or-replace-its-key)。在 Kubernetes 中，发布包含新 Claude Code 的新代理镜像，并[等待发布完成](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#wait-for-an-agent-proxy-rollout-to-finish)。要更新 runner，请将其替换为包含新 Claude Code 的 runner，然后[检查它是否使用代理](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#check-that-runners-use-the-agent-proxy)。替换正在运行的 runner 会中断其会话。
 
 在代理的 VM 上，请在您自己的终端中、以您自己的登录身份运行以下命令。这些命令以代理的账户运行 unit 的 `ExecStart` 中的 `claude`，因此请使用您的 unit 的账户和路径：
 
@@ -180,7 +180,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/readyz
 
 ## 应对 Agent Proxy 密钥泄露
 
-如果您的 Agent Proxy 密钥可能已泄露，请先撤销它。然后替换该密钥以及适用于其环境中会话的已保存凭据，无论这些凭据位于 [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) 中，还是在没有 bundle 的情况下添加的。如果暴露的不止是密钥，例如代理的其他文件、其 Kubernetes Secret 或其云身份，请改为按照[应对 Agent Proxy 机器暴露](#respond-to-an-exposed-agent-proxy-machine)操作。
+如果您的 Agent Proxy 密钥可能已泄露，请先撤销它。然后替换该密钥以及适用于其环境中会话的已保存凭据，无论这些凭据位于 [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) 中，还是在没有 bundle 的情况下添加的。如果可能暴露的不止是密钥，例如代理的其他文件、其 Kubernetes Secret 或其云身份，请改为按照[应对 Agent Proxy 机器暴露](#respond-to-an-exposed-agent-proxy-machine)操作。
 
 **1. 撤销泄露的密钥**
 
@@ -192,11 +192,11 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/readyz
 
 **3. 轮换已保存的凭据**
 
-找到每个[适用于该密钥所在环境中会话的 bundle](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy#which-sessions-get-bundle-credentials)，以及每个可访问这些会话的[在没有 bundle 的情况下添加的连接器](https://claude.com/docs/claude-tag/admins/attach-to-scope#add-a-single-connector-repository-plugin-or-skill)。对于其中保存的每个密钥和 OAuth 登录，在颁发它的服务处进行轮换。然后保存新值，或重新登录。
+找到每个[适用于该密钥所在环境中会话的 bundle](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy#which-sessions-get-bundle-credentials)，以及每个适用于这些会话的[在没有 bundle 的情况下添加的连接器](https://claude.com/docs/claude-tag/admins/attach-to-scope#add-a-single-connector-repository-plugin-or-skill)。对于其中保存的每个密钥和 OAuth 登录，在颁发它的服务处进行轮换。然后保存新值，或重新登录。
 
 ### 应对 Agent Proxy 机器暴露
 
-如果暴露的不止是 Agent Proxy 密钥，例如代理的其他文件、Kubernetes Secret 或云身份，请将代理拥有或见过的所有内容都视为已暴露。要替换代理，请按以下步骤操作：
+如果可能暴露的不止是 Agent Proxy 密钥，例如代理的其他文件、Kubernetes Secret 或云身份，请将代理拥有或见过的所有内容都视为已暴露。要替换代理，请按以下步骤操作：
 
 **1. 切断旧代理**
 
@@ -210,7 +210,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/readyz
 
 **3. 设置新代理**
 
-在新的 [VM](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#set-up-the-self-hosted-agent-proxy) 或 [pod](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#run-the-agent-proxy-in-a-kubernetes-pod) 上设置新代理，使用新密钥、新 CA，如有需要还使用新的云身份。不要重复使用旧代理的文件或备份。从保存在旧机器之外的副本重新应用您的设置和[请求 hook](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#request-hooks)。最后启动新的 runner，并从中移除旧 CA。
+在新的 [VM](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#set-up-the-self-hosted-agent-proxy) 或 [pod](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#run-the-agent-proxy-in-a-kubernetes-pod) 上设置新代理，使用新密钥、新 CA，如有需要还使用新的云身份。不要重复使用旧代理的文件或备份。从保存在旧机器之外的副本重新应用您的设置和[请求 hook](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#request-hooks)。先从新的 runner 中移除旧 CA，最后再启动它们。
 
 ## 回滚 Agent Proxy 更新
 
@@ -343,11 +343,11 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/readyz
 | 响应体以 `request blocked: no rule allows host` 开头的 403 | 原因之一是该主机未在适用于此会话的任何 bundle 中被允许。如果会话应当访问该主机，请[在 bundle 中允许它，并检查该 bundle 的适用范围](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy)。 |
 | `this host is served by a built-in integration` | 对于此会话，代理会拒绝该主机，更改 bundle 也无法改变这一点。对于 `github.com`，请检查 [Anthropic 托管的 git 的要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#turn-the-anthropic-git-proxy-on)。如果会话仍需要访问该主机，请联系您的 Anthropic 客户团队。 |
 | 重复出现 `http_status` 为 401 的 `agent_proxy_forward_complete` 行 | 原因之一是存在针对 `api.anthropic.com` 的 bundle 凭据，或者在 runner [直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)时该主机位于某个 bundle 的允许域名中。请从您的 bundle 的凭据和允许域名中移除该主机。 |
-| 使用密钥引用的请求被拒绝 | 按顺序检查：`SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` 已设置，该 id 位于[密钥文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)中，其值存在且不为空，并且该主机位于其 `allowed_hosts` 中。更改密钥文件或设置后，请重启代理。新的 `file:` 值无需重启即可生效。 |
+| 使用密钥引用的请求被拒绝 | 按顺序检查：`SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` 已设置，该 id 位于[机密文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)中，其值存在且不为空，并且该主机位于其 `allowed_hosts` 中。更改机密文件或设置后，请重启代理。新的 `file:` 值无需重启即可生效。 |
 | 您的会话调用的主机收到了 `secret:<id>` | 勾选 **Use secret references from your self-hosted agent proxy** 复选框后重新输入该凭据。 |
 | 出现 `agent_proxy_hook_failed` 行，且请求返回 503 | 请求 hook 失败，该行的 `reason` 字段说明了失败方式：`start`、`exit`、`response`、`timeout`、`busy`、`body`、`body_timeout`、`files` 或 `canceled`。按照[测试请求 hook](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#test-a-request-hook) 中的说明，在示例请求上运行该 hook。 |
-| 启动时出现 `agent_proxy_hook_missing` | 代理在 hooks 文件夹中未找到 `request` 文件，或未找到该文件夹，因此在没有请求 hook 的情况下运行。按照[安装请求 hook](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#install-a-request-hook) 中的说明安装并读取该 hook。然后重启代理。 |
-| 启动时出现 `secret config: entry <n> of <m> (ids sorted)` | 按 id 顺序计数条目，修复密钥文件中的该条目，然后重启代理。 |
+| 启动时出现 `agent_proxy_hook_missing` | 代理在 hooks 文件夹中未找到 `request` 文件，或未找到该文件夹，因此在没有请求 hook 的情况下运行。按照[安装请求 hook](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#install-a-request-hook) 中的说明安装并审阅该 hook。然后重启代理。 |
+| 启动时出现 `secret config: entry <n> of <m> (ids sorted)` | 按 id 顺序计数条目，修复机密文件中的该条目，然后重启代理。 |
 | CA 错误，例如 `not a CA`、`lacks a subject key identifier`、`omits CertSign`、`the CA's key must be RSA` 或 `combined CA PEM` | 按照[替换 Agent Proxy 的服务 CA](#replace-the-serving-ca-of-the-agent-proxy) 操作，但仅使用两个新的 `interception-ca` 文件。 |
 | Runner 在启动时因其 Agent Proxy URL 相关错误而退出 | 修复 `spawn-runner` hook 或 runner 镜像所传递的 URL：它必须以 `https://` 开头，且不得包含任何用户名或密码。同时移除 `--proxy-authorization-command` 和 `--proxy-authorization-file`（它们不能与 Agent Proxy URL 同时使用），并满足 [runner 要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)。 |
 | 在提及 Agent Proxy 的消息中出现 `Required update to continue:` | 对于位于正在运行的代理之后的 runner，请[先更新代理，再更新 runner](#update-the-agent-proxy-or-replace-its-key)。对于其他 runner，请[按照更新步骤操作](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)。 |

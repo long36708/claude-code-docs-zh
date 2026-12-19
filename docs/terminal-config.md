@@ -253,7 +253,7 @@ Claude Code 会监视 `~/.claude/themes/`，并在添加或更改文件时重新
 > | `bashBorder` | 输入 `!` shell 命令时的输入框边框 |
 > | `ide` | IDE 连接指示器 |
 > | `fastMode` | 快速模式指示器 |
-> | `effortUltra` | 启用 [ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 时输入框边框上的 `ultracode` 标签。您对此颜色的覆盖在 Claude Code v2.1.239 或更高版本中生效 |
+> | `effortUltra` | 启用 [ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 时输入框边框上的 `ultracode` 标签 |
 >
 > #### Diff 渲染
 >

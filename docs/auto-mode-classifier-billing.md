@@ -65,7 +65,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 ### Claude Code 自身的分类器请求何时结束
 
-自 2027 年 2 月 16 日 18:00 UTC 起，如果您设置了 `CLAUDE_CODE_AUTO_MODE_SERVER=0`，Claude Code v2.1.345 或更高版本将不再发送其自身的分类器请求。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，自该日期起 Claude Code 还会忽略该 `0`，并请求服务器检查每个需要检查的操作。若要使大多数操作免于这些检查，请使用[手动模式或接受编辑模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
+自 2027 年 2 月 16 日 18:00 UTC 起，如果您设置了 `CLAUDE_CODE_AUTO_MODE_SERVER=0`，Claude Code v2.1.345 或更高版本将不再发送其自身的分类器请求，无论使用哪个提供商。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，自该日期起 Claude Code 还会忽略该 `0`，并请求服务器检查每个需要检查的操作。若要使大多数操作免于这些检查，请使用[手动模式或接受编辑模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
 
 在 Anthropic API 上（无论是直接访问还是通过 `ANTHROPIC_BASE_URL`），自 2027 年 2 月 16 日起，即使您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`，服务器的检查也会保持开启。在网关之后，无论 `CLAUDE_CODE_AUTO_MODE_SERVER` 设置为何值，[批准提示](#stop-approval-prompts-behind-a-gateway)或拒绝都可能已经取代 Claude Code 自身的分类器请求。
 
@@ -83,6 +83,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 * 使用非 Claude 模型的会话，Anthropic [不提供支持](https://code.claude.com/docs/zh-CN/llm-gateway)
 * 位于未转发[检查所需内容](#make-the-session-eligible)的网关之后的会话
+* 位于[尚未提供这些检查的区域](#why-the-notice-appears)中的会话
 
 自动模式会检查的操作包括会更改内容的 shell 命令。只读操作以及您工作目录中的大多数文件编辑仍会在不询问的情况下运行，[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)除外。
 

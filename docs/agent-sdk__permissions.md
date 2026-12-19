@@ -50,7 +50,7 @@ Claude Agent SDK 提供权限控制来管理 Claude 如何使用工具。使用�
 
 * 在 `bypassPermissions` 模式下，Claude Code 批准到达此步骤的每个调用，除非它属于 [任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。关于其中哪些操作会发送到您的 `canUseTool` 回调，请参阅 [绕过权限模式](#bypass-permissions-mode-bypasspermissions)。
 * 在 `acceptEdits` 模式下，Claude Code 批准 [接受编辑模式](#accept-edits-mode-acceptedits) 下列出的文件操作。
-* 在 `plan` 模式下，部分调用会到达您的回调；当自动模式可用时，其他调用则会转到其分类器。有关更多信息，请参阅 [计划模式](#plan-mode-plan)。
+* 在 `plan` 模式下，部分调用会到达您的回调，其他调用则可能转到自动模式的分类器。有关更多信息，请参阅 [计划模式](#plan-mode-plan)。
 * 在 `default` 和 `dontAsk` 模式下，调用会继续进入允许规则。
 * 关于 `auto` 模式，请参阅 [自动模式](#auto-mode-auto)。
 
@@ -331,14 +331,14 @@ SDK 支持以下权限模式：
 
 Claude 会探索代码库并制定计划。在规划期间，使用 Claude 的文件工具在[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)之外所做的编辑会交给您的 `canUseTool` 回调，即使某条允许规则与之匹配或 `PreToolUse` hook 返回 `allow` 也是如此。[`AskUserQuestion`](https://code.claude.com/docs/zh-CN/agent-sdk/user-input#handle-clarifying-questions) 调用也会交给您的回调，即使某条允许规则指定了该工具。
 
-当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)可用时，对于没有允许规则批准的以下调用，Claude Code 会在规划期间将其发送给[自动模式的分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)进行审查，而不是交给您的回调：
+当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)可用时，对于没有允许规则批准的以下调用，Claude Code 可以在规划期间将其发送给[自动模式的分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)进行审查，而不是交给您的回调：
 
 * Shell 命令
 * 网页获取
 * 网页搜索
 * 对其服务器标记为只读的 MCP 工具的调用
 
-此审查默认开启。要关闭它，请在传递给 `query()` 的 `settings` 选项中或在您的用户设置中将 [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan) 设置为 `false`。审查关闭时，网页搜索以及对标记为只读的 MCP 工具的调用会交给您的回调。
+此审查默认开启。要关闭它，请在传递给 `query()` 的 `settings` 选项中或在您的用户设置中将 [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan) 设置为 `false`。自 2027 年 2 月 16 日起，在 Claude Code v2.1.348 或更高版本中，此审查在[例如云提供商上的会话](https://code.claude.com/docs/zh-CN/permission-modes.md#permission-prompts-in-plan-mode)中也可能处于关闭状态。审查关闭时，网页搜索以及对标记为只读的 MCP 工具的调用会交给您的回调。
 
 对于 shell 命令和网页获取，下表显示了每个调用是否会交给您的回调：
 
@@ -348,6 +348,8 @@ Claude 会探索代码库并制定计划。在规划期间，使用 Claude 的�
 | 没有允许规则批准的其他任何 shell 命令（部分[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)除外） | 交给分类器，由其批准或拒绝，不经过您的回调 | 交给您的回调 |
 | 对[预先批准的文档域名](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior)的 `WebFetch` 调用 | 直接运行，不会交给您的回调 | 直接运行，不会交给您的回调 |
 | 没有允许规则批准的其他任何 `WebFetch` 调用 | 交给分类器，由其批准或拒绝，不经过您的回调 | 交给您的回调 |
+
+在[自 2027 年 2 月 16 日起发生变化的会话](https://code.claude.com/docs/zh-CN/permission-modes.md#permission-prompts-in-plan-mode)中，如果您从 `dontAsk` 模式进入计划模式，Claude Code 可能会拒绝原本会交给您的回调的调用。
 
 有关分类器连续拒绝多个调用后会发生什么，请参阅[重复阻止阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#repeated-block-thresholds)。
 

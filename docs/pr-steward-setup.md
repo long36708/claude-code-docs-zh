@@ -280,19 +280,21 @@ PR Steward 会继续处理已带有 `claude-pr-steward-watching` 标签的 Pull 
 
 ### 在自托管环境中运行 PR Steward
 
-对于 PR Steward 运行的环境，您可以选择[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。其运行器需要 Claude Code v2.1.317 或更高版本。[审批和合并方面的限制](https://code.claude.com/docs/zh-CN/pr-steward-security.md#limits-on-approvals-and-merges)仅针对 Anthropic 托管的会话进行描述。在没有 [Anthropic 托管 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) 的运行器上，PR Steward 使用运行器自己的 git 凭据进行推送。
+对于 PR Steward 运行的环境，您可以选择[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。其运行器需要 Claude Code v2.1.317 或更高版本。
+
+> [!NOTE]
+>
+> 从 [2027 年 2 月 16 日](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#when-the-fallback-ends)起，您的运行器需要 Claude Code v2.1.345 或更高版本才能运行 PR Steward。在该日期之前，请按照[为自动模式更新运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#update-runners-for-auto-mode)中的步骤操作。为使运行器保持在 PR Steward 的最低版本或更高版本，请在新的 Claude Code 版本发布时[升级您的运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
+>
+> 如果您的运行器将 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0`，请确保任何代理或网关都[放行自动模式的服务器审查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)，然后删除该变量。这是一个临时设置。
+
+[审批和合并方面的限制](https://code.claude.com/docs/zh-CN/pr-steward-security.md#limits-on-approvals-and-merges)仅针对 Anthropic 托管的会话进行描述。在没有 [Anthropic 托管 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) 的运行器上，PR Steward 使用运行器自己的 git 凭据进行推送。
 
 > [!WARNING]
 >
 > 在自托管环境中，Claude 可以使用[会话能够读取的任何 GitHub 凭据](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)直接访问 GitHub。Anthropic 的服务无法拒绝以这种方式做出的审批。GitHub 可能会将其计入您要求的审批数量。
 
 在自托管环境中，PR Steward 不会从运行器或运行器检出的 Pull Request 中加载 `CLAUDE.md` 或规则文件。它也不会加载[托管的 `CLAUDE.md`](https://code.claude.com/docs/zh-CN/memory#deploy-organization-wide-claude-md)。请将 PR Steward 应遵循的内容放在[仓库的默认分支上](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository)。
-
-> [!NOTE]
->
-> 为使运行器保持在 PR Steward 的最低版本或更高版本，请在新的 Claude Code 版本发布时[升级您的运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#pin-the-version)。
->
-> 如果您的运行器将 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `0`，请确保任何代理或网关都[放行自动模式的服务器审查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)，然后删除该变量。这是一个临时设置。
 
 ### 通过 Claude Tag 捆绑包为 PR Steward 提供凭据
 

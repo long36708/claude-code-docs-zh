@@ -26,7 +26,7 @@ agent:
 | :- | :- | :- |
 | `default` | 工作目录内的文件读取以及[启动子代理](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior)等操作 | 敏感工作，不熟悉的代码 |
 | [`acceptEdits`](#auto-approve-file-edits-with-acceptedits-mode) | 读取、文件编辑和常见文件系统命令（`mkdir`、`touch`、`mv`、`cp` 等） | 迭代您正在审查的代码 |
-| [`plan`](#analyze-before-you-edit-with-plan-mode) | 读取，加上当 [auto 模式](#eliminate-prompts-with-auto-mode) 可用时分类器批准的命令 | 在更改代码库之前探索它 |
+| [`plan`](#analyze-before-you-edit-with-plan-mode) | 读取，加上由[自动模式](#eliminate-prompts-with-auto-mode)分类器审查并批准的命令 | 在更改代码库之前探索它 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | 一切，带有后台安全检查 | 长任务，减少提示疲劳 |
 | [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | 工作目录内的文件读取和预批准的工具；任何会提示的内容都被拒绝，但您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准其中的部分调用 | 锁定的 CI 和脚本 |
 | [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | 一切，但有少数例外 | 仅限隔离容器和虚拟机 |
@@ -315,7 +315,7 @@ claude --permission-mode acceptEdits
 规划期间 shell 命令的处理方式取决于会话，以下情况中第一个匹配的情况适用：
 
 * **可使用绕过权限的交互式终端会话**：规划命令可以在既不经过分类器、也不弹出提示的情况下运行。[使用 bypassPermissions 模式跳过所有检查](#skip-all-checks-with-bypasspermissions-mode)介绍了在这种情况下仍会提示的操作。
-* **[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)可用且 `useAutoModeDuringPlan` 设置已开启**（默认开启）：分类器会审查除部分[关键路径删除](#critical-paths)以外的 shell 命令，而不是提示您。
+* **[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)可用且 `useAutoModeDuringPlan` 设置已开启**（默认开启）：分类器会审查除部分[关键路径删除](#critical-paths)以外的 shell 命令，而不是请您批准。自 2027 年 2 月 16 日起，[权限提示可能会取代此审查](#permission-prompts-in-plan-mode)。
 * **自动模式不可用，或 `useAutoModeDuringPlan` 已关闭**：[内置只读命令集](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)以外的命令会提示您批准，即使启用了沙箱的[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)也是如此。
 
 要以计划模式启动会话，请传入 `--permission-mode plan` 标志：
@@ -325,6 +325,23 @@ claude --permission-mode plan
 ```
 
 除非在您的会话中 [`/plan` 会打开侧边栏](#plan-in-a-sidebar)，否则您也可以按 `Shift+Tab` 或在单条提示词前加上 `/plan` 前缀来进入计划模式。在没有打开批准提示时，再次按 `Shift+Tab` 可退出计划模式。在批准提示中，请先按 `Esc`，因为在该提示中按 `Shift+Tab` 会批准计划。
+
+### 自 2027 年 2 月 16 日起计划模式中的权限提示
+
+自 2027 年 2 月 16 日起，在 Claude Code v2.1.348 或更高版本中，当您在以下会话中进行规划时，权限提示可能会取代[自动模式](#eliminate-prompts-with-auto-mode)分类器的审查：
+
+* 使用[云提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)（例如 Amazon Bedrock）或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)的会话
+* 通过在仓库设置文件之外设置的环境变量关闭了[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话
+* 关闭了 VS Code 遥测设置的 VS Code 扩展会话
+
+此时，原本由分类器审查的 shell 命令将需要您批准。[内置只读命令集](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)中的命令，以及由[允许规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)批准的命令，可以在没有权限提示的情况下运行。如果您从 [`dontAsk` 模式](#allow-only-pre-approved-tools-with-dontask-mode)进入计划模式，Claude Code 会拒绝需要批准的命令。
+
+除非您从 `dontAsk` 模式进入计划模式，否则 2 月 16 日的变更在以下情况下不适用：
+
+* 您直接从自动模式进入计划模式
+* 在您的 `-p` 或 Agent SDK 运行中，没有任何方可以响应权限提示
+* 该会话是尚无人加入的 [Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)
+* 该会话是[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)
 
 ### 审阅并批准计划
 
@@ -802,7 +819,7 @@ Bypass permissions was requested at launch and ignored · if that was you, ~/.cl
 | 模式 | 受保护路径写入 |
 | :- | :- |
 | `default`、`acceptEdits` | 提示 |
-| `plan` | 在[绕过权限](#skip-all-checks-with-bypasspermissions-mode)可用的交互式终端会话中可以被允许。否则，当[自动模式](#eliminate-prompts-with-auto-mode)在规划期间可用时路由到分类器，当它不可用时提示 |
+| `plan` | 在[绕过权限](#skip-all-checks-with-bypasspermissions-mode)可用的交互式终端会话中可以被允许。否则，当[分类器在规划期间审查命令](#analyze-before-you-edit-with-plan-mode)时路由到分类器，当它不审查时提示 |
 | `auto` | 路由到分类器，由分类器决定 |
 | `dontAsk` | 拒绝 |
 | `bypassPermissions` | 允许 |

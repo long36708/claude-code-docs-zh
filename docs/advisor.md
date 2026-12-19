@@ -16,9 +16,18 @@ agent:
 
 > [!NOTE]
 >
-> 顾问工具是实验性的，需要 Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md)。在 Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed) 上，需要 Claude Code v2.1.300 或更高版本。它在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用。行为、定价和可用性可能会改变。
+> 顾问工具已弃用，需要 Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md)。在 Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed) 上，需要 Claude Code v2.1.300 或更高版本。它在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用。行为、定价和可用性可能会改变。
 
 顾问工具让 Claude 在任务期间的关键时刻咨询第二个通常更强大的模型，例如在提交方法之前、陷入重复错误时或在声明任务完成之前。顾问接收完整的对话，包括每个工具调用和结果，并返回 Claude 在继续之前应用的指导。
+
+> [!WARNING]
+>
+> Claude Code 中的顾问已弃用，并将在以下日期关闭：
+>
+> * **Claude 订阅和 Anthropic Console 账户**：2027 年 1 月 5 日 UTC；对于通过 AWS Marketplace 计费的 Enterprise 组织，为 2027 年 1 月 20 日 UTC
+> * **Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)**：2027 年 1 月 20 日 UTC，需使用 Claude Code v2.1.353 或更高版本。若要在更早的版本上停止使用顾问，请[自行关闭它](#turn-the-advisor-off)。
+>
+> Claude Code 已经过优化，无需 Advisor 即可运行，因此我们建议改为使用 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 选择单个强大的模型。若要在顾问关闭后继续使用它，请将 [`CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为 `1`，然后重启 Claude Code。该变量需要 Claude Code v2.1.353 或更高版本。
 
 顾问在 Anthropic 基础设施上作为[服务器工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool)运行，可供订阅和 API 计费账户使用。您选择哪个模型充当顾问，Claude 决定何时调用它。
 
@@ -38,7 +47,7 @@ agent:
 * **`advisorModel` 设置**：在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中配置持久默认值
 * **`--advisor` 标志**：在启动时为单个会话设置顾问
 
-这些方法中的每一种都会为主模型[支持它](#choose-an-advisor-model)的会话启用顾问。会话启动后，Claude Code 会显示一条 `Advisor Tool (experimental) is on and may use more tokens · /advisor` 通知。要停止使用顾问，请参阅[关闭顾问](#turn-the-advisor-off)。
+顾问需要一个[支持它](#choose-an-advisor-model)的主模型。要停止使用顾问，请参阅[关闭顾问](#turn-the-advisor-off)。
 
 在某些计划中，使用 Fable 作为顾问还需要您[同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。有关您给予该同意之前会发生什么，请参阅 [Fable 顾问和使用额度](#fable-advisor-and-usage-credits)。
 
@@ -183,7 +192,7 @@ Claude 在决策点而不是每一轮都调用顾问，因此将更快的主模�
 * **提供商**：Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude Models on Google Cloud（Anthropic 托管）](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md)，而不是 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。在 Claude Platform on AWS 或 Claude Models on Google Cloud（Anthropic 托管）上，顾问需要 Claude Code v2.1.300 或更高版本。
 * **LLM 网关**：通过配置了 `ANTHROPIC_BASE_URL` 的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，可用性取决于网关是否将请求完整转发到 Anthropic API。如果网关或其上游不识别顾问工具，请参阅[自动重试和错误转发](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#automatic-retry-and-error-forwarding)了解 Claude Code 如何响应。
 * **支持的主模型**：Fable、Opus 4.6 或更高版本、Sonnet 4.6 或更高版本、Haiku 4.5 或 Haiku 5.5。请参阅[选择顾问模型](#choose-an-advisor-model)了解每个主模型接受哪些顾问。
-* **功能标志获取**：除非您使用的是 Claude Platform on AWS 或 Claude Models on Google Cloud（Anthropic 托管），否则顾问需要从 Anthropic 获取的功能标志。设置了关闭获取的变量（例如 `DISABLE_TELEMETRY`）的会话不会拥有该标志。要检查您的会话，请参阅[哪些会话会跳过获取或在没有该标志的情况下启动](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
+* **功能标志获取**：除非您使用的是 Claude Platform on AWS 或 Claude Models on Google Cloud（Anthropic 托管），否则顾问需要从 Anthropic 获取的功能标志。设置了关闭获取的变量（例如 `DISABLE_TELEMETRY`）的会话不会拥有该标志。要检查您的会话，请参阅[哪些会话会跳过获取或在没有该标志的情况下启动](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。要在没有该标志的情况下在 Anthropic API 上使用顾问，请设置 [`CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1`](https://code.claude.com/docs/zh-CN/env-vars#variables)。
 
 ## 关闭顾问
 

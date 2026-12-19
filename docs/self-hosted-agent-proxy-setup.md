@@ -87,7 +87,7 @@ agent:
 
 #### 限制对 Agent Proxy VM 的入站访问
 
-如果您的云提供网络防火墙或安全组，请在那里设置代理的入站规则。检查是否存在会开放监听器的[宽泛内部规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#what-often-goes-wrong-with-an-agent-proxy)。对于 pod，请参阅 [pod 的网络访问](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#network-access-for-the-agent-proxy-pod)。
+如果您的云提供网络防火墙或安全组，请在那里设置代理的入站规则。确认没有任何[宽泛内部规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#what-often-goes-wrong-with-an-agent-proxy)开放监听器。对于 pod，请参阅 [pod 的网络访问](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#network-access-for-the-agent-proxy-pod)。
 
 在没有网络防火墙或安全组的 VM 上，请使用 nftables 等主机防火墙应用相同的规则。同时允许环回、出站连接的回复以及 IPv6 邻居发现。在代理启动之前加载该防火墙，并确保重新加载防火墙服务时规则得以保留。在关闭当前 SSH 连接之前，先测试一个新的 SSH 连接。
 
@@ -371,7 +371,7 @@ sudo -u agent-proxy -H /var/lib/agent-proxy/.local/bin/claude self-hosted-agent-
 
 ## 将运行器指向 Agent Proxy
 
-只有在[将运行器切换到出站规则](#switch-runners-to-the-egress-rule)时，才将现有运行器迁移到代理上。在此之前，请准备一个[信任代理 CA](#trust-the-cas-of-a-self-hosted-agent-proxy) 的运行器镜像，并完成 [Agent Proxy 后方的运行器要求](#runner-requirements-behind-the-agent-proxy)中的设置。在会话发送流量之前，请查看 [Anthropic 会收到哪些内容以及如何加以限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#limit-what-anthropic-receives-from-the-agent-proxy)。
+只有在[将运行器切换到出站规则](#switch-runners-to-the-egress-rule)时，才将现有运行器迁移到代理上。在此之前，请准备一个[信任代理 CA](#trust-the-cas-of-a-self-hosted-agent-proxy) 的运行器镜像，并准备好 [Agent Proxy 后方的运行器要求](#runner-requirements-behind-the-agent-proxy)中的设置。在会话发送流量之前，请查看 [Anthropic 会收到哪些内容以及如何加以限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#limit-what-anthropic-receives-from-the-agent-proxy)。
 
 请查看会话保留的[绕过代理的路径](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#paths-a-session-keeps-around-the-agent-proxy)，以及 [git 和 GitHub 的限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)。
 
@@ -1056,7 +1056,7 @@ exit "$status"
 * **`API_IP`、`DNS_IP` 和 `UPSTREAM`**：在另一台机器上查找 `API_IP`，并将 `DNS_IP` 设置为集群的 DNS 服务或 VM 的上游解析器。将 `UPSTREAM` 设置为您的会话调用的某个内部主机的 IPv4 地址和端口。
 * **`NODE`**：对于 pod 或容器，请在每次运行前、该 pod 或容器运行后设置它。使用其所在节点或主机的地址，以及该处除 `::1` 以外的每个 IPv6 地址（不带前缀长度），后跟一个开放端口。在每个 `fe80::` 地址末尾加上 `%` 和 pod 或容器的接口名称，例如 `NODE='10.0.0.5 fd00::5 fe80::1%eth0 10250'`。
 * **需设置为 `none` 的值**：对于直接位于 VM 上的运行器，将 `NODE` 设置为 `none`；在 Kubernetes 之外，将 `KUBE_API` 设置为 `none`。在 pod 或容器中，或在没有 SSH 服务器的 VM 上，将 `LOCAL_SSH` 设置为 `none`。
-* **其他值**：仅当您开放了直接 API 访问时，才将 `DIRECT_API_OPEN` 设置为 `yes`，并添加您的云平台使用的任何其他云凭据地址。
+* **其他值**：仅当您开放了直接 API 访问时，才将 `DIRECT_API_OPEN` 设置为 `yes`。另外，请添加您的云平台使用的任何其他云凭据地址。
 
 #### 运行出站检查脚本
 
@@ -1134,6 +1134,6 @@ sudo journalctl -u claude-runner --since '5 minutes ago' | grep 'the self-hosted
 * [自托管 Agent Proxy 向 Anthropic 发送的内容](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md)：数据流、请求检查、API 调用和 GitHub 流量
 * [限制 Anthropic 从 Agent Proxy 接收的内容](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#limit-what-anthropic-receives-from-the-agent-proxy)：脱敏、请求 hook 和密钥引用
 * [将 Agent Proxy 部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md)：runner 注册、绕过代理的路径、git 和 GitHub 限制以及 Kubernetes
-* [凭据](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md)：密钥引用、密钥文件、云密钥管理器，以及代理自身的 AWS 和 Google Cloud 身份
+* [凭据](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md)：密钥引用、机密文件、云密钥管理器，以及代理自身的 AWS 和 Google Cloud 身份
 * [更新和故障排除](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md)：新版本、密钥、服务 CA、回滚、健康检查和错误消息
 * [将自托管环境部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)：runner 集群的加固、出站流量和 git

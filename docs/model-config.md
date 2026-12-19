@@ -564,8 +564,6 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 
 较旧的允许版本的替换适用于 Anthropic API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。在 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry 和 Mantle 上，其部署使用提供商特定的模型 ID，当升级模型被排除时，计划模式会保持在会话的模型上。
 
-关于 Claude 在任务中途决定何时咨询第二个模型而不是在计划边界处切换的混合方法，请参阅[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)。
-
 ### 备用模型链
 
 当主模型过载、不可用或返回另一个不可重试的服务器错误时，Claude Code 可以切换到备用模型，而不是使请求失败。当[某个模型对您的账户不可用](#when-a-model-is-not-available-to-your-account)时，Claude Code 也可以切换。

@@ -273,6 +273,7 @@ agent:
 | `Can't switch to the default model` | [请求错误](#cant-switch-to-the-default-model) |
 | `Model switch ... blocked by a PreModelSwitch hook` | [请求错误](#model-switch-was-blocked-by-a-premodelswitch-hook) |
 | `couldn't save it as your default` / `couldn't confirm it was saved as your default` | [请求错误](#couldnt-save-it-as-your-default) |
+| `Advisor is deprecated` / `Advisor turned off` / `The advisor is turned off` | [Advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md) |
 | `is less capable than the current main model` / `Advisor will not activate on the main model` / `cannot advise` | [请求错误](#advisor-is-less-capable-than-the-current-main-model) |
 | `Fast mode needs Vertex region global, us or eu` | [在 Agent Platform 上使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform) |
 | `thinking.type.enabled is not supported for this model` | [请求错误](#thinking-type-enabled-is-not-supported-for-this-model) |
@@ -2978,7 +2979,7 @@ Claude Code 在响应到达时以及加载保存的对话时将这样的名称�
 
 ### There's an issue with the selected model
 
-配置的模型名称未被识别，或您的帐户无权访问它。从 v2.1.160 开始，尾部提示（此处以其交互形式显示）因使用入口而异。
+配置的模型名称未被识别，或您的帐户无权访问它。尾部提示（此处以其交互形式显示）因使用入口而异。
 
 ```text theme={null}
 There's an issue with the selected model (claude-...). It may not exist or you may not have access to it. Run /model to pick a different model.
@@ -3217,7 +3218,7 @@ Note: Opus 4.8 is less capable than the current main model (Sonnet 5.5), so the 
 
 其他消息报告相同的情况：
 
-* 在交互式会话中，通知显示 `Advisor will not activate on the main model (advisor is less capable); subagents may still use it and may use more tokens · /advisor`。
+* 在交互式会话中，通知显示 `Advisor will not activate on the main model (advisor is less capable). Subagents may still use it and may use more tokens · /advisor`。
 * 当您在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下使用 `--advisor` 标志启动，且该运行不是[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)时，会向 stderr 输出一条警告，运行仍会开始。警告为 `"<advisor>" cannot advise "<main model>" (the advisor must be at least as capable as the main model). The advisor will not be used for the main model.`。交互式会话只会将该警告写入[调试日志](#configuration-warnings)。
 
 **要做什么：**

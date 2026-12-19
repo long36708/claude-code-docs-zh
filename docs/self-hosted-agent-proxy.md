@@ -45,15 +45,15 @@ agent:
 
 ## Agent Proxy 从何处获取凭据
 
-Agent Proxy 为会话请求添加的凭据来自其 secrets 文件、其自身的云身份，或保存在您组织设置中的凭据：
+Agent Proxy 为会话请求添加的凭据来自其机密文件、其自身的云身份，或保存在您组织设置中的凭据：
 
-* **代理的 secrets 文件**：代理所在机器上的一个 YAML 文件。claude.ai 中的凭据通过[密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secret-references)指定其中的某个条目。要进行设置，请按照[使用密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#use-a-secret-reference)操作。
+* **代理的机密文件**：代理所在机器上的一个 YAML 文件。claude.ai 中的凭据通过[密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secret-references)指定其中的某个条目。要进行设置，请按照[使用密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#use-a-secret-reference)操作。
 * **代理自身的云身份**：在 AWS 或 Google Cloud 上，代理可以以其所运行的机器或 pod 的身份对请求进行签名或获取令牌。要限制会话可以使用该身份执行的操作，请参阅[自托管 Agent Proxy 的云身份](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#cloud-identity-for-the-self-hosted-agent-proxy)。
 * **您组织的设置**：您在 [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag) 中保存在 bundle 里的凭据。
 
 当您在组织设置中保存密钥本身，或通过 OAuth 登录某项服务时，Anthropic 会存储该密钥。有关哪些密钥和令牌会在 Anthropic 与代理之间传递，请参阅[使用自托管 Agent Proxy 时的凭据](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#credentials-with-a-self-hosted-agent-proxy)。
 
-会话可以使用已保存凭据能够访问的任何内容。如果某项服务在其响应中回显凭据，会话也能读取该凭据。使用代理云身份的调用可能会向会话返回密钥或凭据，因此请将[密钥存储和其他高风险主机](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#hosts-to-keep-out-of-a-cloud-identity-entry)排除在该身份的 secrets 文件条目之外。请保存范围窄、有效期短的令牌。
+会话可以使用已保存凭据能够访问的任何内容。如果某项服务在其响应中回显凭据，会话也能读取该凭据。使用代理云身份的调用可能会向会话返回密钥或凭据，因此请将[密钥存储和其他高风险主机](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#hosts-to-keep-out-of-a-cloud-identity-entry)排除在该身份的机密文件条目之外。请保存范围窄、有效期短的令牌。
 
 对于 GitHub，请保存不具有管理员权限的令牌：
 
@@ -74,9 +74,9 @@ Agent Proxy 为会话请求添加的凭据来自其 secrets 文件、其自身�
 
 ## 自托管 Agent Proxy 的限制
 
-在将会话迁移到 Agent Proxy 之后之前，请先检查以下限制，首先是会话仍然可以访问和发送的内容：
+在将会话迁移到 Agent Proxy 后方之前，请先检查以下限制，首先是会话仍然可以访问和发送的内容：
 
-* **绕过代理的路径**：在会话的[出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)允许的情况下，代理无法阻止会话直接访问 Anthropic API，也无法阻止会话读取 runner 启动时所用的密钥。要为每条路径做好规划，请参阅[会话绕过 Agent Proxy 的路径](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#paths-a-session-keeps-around-the-agent-proxy)。
+* **绕过代理的路径**：代理无法阻止会话在其[出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)允许的情况下直接访问 Anthropic API，也无法阻止会话读取 runner 启动时所用的密钥。要为每条路径做好规划，请参阅[会话绕过 Agent Proxy 的路径](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#paths-a-session-keeps-around-the-agent-proxy)。
 * **会话向外发送的数据**：会话可以将其读取过的任何内容（例如您的代码或某个 API 响应）发送到它能访问的任何主机，包括您的 bundle 所允许的所有主机。请仅允许会话所需的主机、方法和路径。部分 [Anthropic 主机默认处于允许状态](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-reference.md#anthropic-hosts-allowed-by-default)，您可以阻止对它们的请求。要根据内容阻止请求，请在[其限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#rules-for-a-request-hook)范围内使用[请求 hook](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#request-hooks)。
 
 ### Agent Proxy 的 bundle 和合规限制

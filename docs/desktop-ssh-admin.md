@@ -280,7 +280,7 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 | 方面 | 在 Windows 远程机器上 |
 | - | - |
 | 沙箱 | Claude Code 在原生 Windows 上运行，在那里它会在[无沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)的情况下运行命令 |
-| Desktop 断开连接期间的任务 | 只有当 SSH 服务器允许程序在启动它的连接关闭后继续存在时，任务才会继续运行 |
+| Desktop 断开连接期间的任务 | 使用 Microsoft 的 OpenSSH Server 9.5 时，以及使用任何其他允许程序在启动它的连接关闭后继续存在的 SSH 服务器时，任务会继续运行 |
 | 需要检查的残留进程 | 会话结束后，请检查机器上由 Claude Code 启动的程序，因为它们可能会继续运行。`~/.claude/remote/` 中的辅助程序不会自行停止。 |
 
 ## 拒绝未加载服务器托管设置的 SSH 会话

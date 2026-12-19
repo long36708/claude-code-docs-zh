@@ -124,7 +124,7 @@ Agent Proxy 按以下方式处理会话中的 `GH_TOKEN` 环境变量和已保�
 
 如果您无法确认这两点，请使用 VM，并且不要将 Agent Proxy 密钥放在该集群中。
 
-如果您使用 pod，并且您的 runner 与其共享集群，还需让准入策略拒绝 runner 命名空间中以代理节点为目标的 pod。有关此步骤和相关命名空间设置，请在[限制 runner 的权限、机密和主机访问](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#limit-runner-privileges-secrets-and-host-access)下展开 **how to pass the secret a runner starts with**。
+如果您使用 pod，并且您的 runner 与其共享集群，还需让准入策略拒绝 runner 命名空间中以代理节点为目标的 pod。有关此步骤和相关命名空间设置，请在[限制 runner 的权限、机密和主机访问](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#limit-runner-privileges-secrets-and-host-access)下展开 **如何传递运行器启动时使用的密钥**。
 
 ## Agent Proxy pod 的要求
 
@@ -353,7 +353,7 @@ spec:
 * **Runner**：示例允许 `claude-runners` 中带有 `app: claude-runner` 标签的 pod。还需为您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 启动的 pod 添加该标签。
 * **屏蔽的地址范围**：在 `except` 下列出每个[要屏蔽的范围](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-reference.md#plan-the-agent-proxy%E2%80%99s-network)，包括 IPv4 和 IPv6。包括集群的 pod 和 Service 地址范围、其节点和 API 服务器地址，以及云元数据地址（除非 pod 的身份使用该地址）。
 * **同一集群中的主机**：对于会话调用的每个此类主机，为其 pod 和端口添加一个 `egress` 项。如果您的网络插件按集群 IP 匹配，还需允许 DNS 和这些主机的集群 IP。
-* **DNS 和监控**：匹配您集群的 DNS，并替换 `<monitoring-namespace>`。如果没有任何监控或负载均衡器读取端口 `8081`，请删除整个 `ingress` 项，包括其 `ports`。
+* **DNS 和监控**：匹配您集群的 DNS，并替换 `<monitoring-namespace>`。如果没有任何监控或负载均衡器读取端口 `8081`，请删除该端口对应的那一个 `ingress` 项，包括其 `ports`。
 
 要应用并检查该策略，请在可访问该集群的 shell 中按照以下步骤操作：
 
@@ -428,7 +428,7 @@ pod 就绪后，检查以下结果：
 
 ## 在 pod 中放置 Agent Proxy 密钥
 
-在签发 Agent Proxy 密钥之前，请确认其目标位置：集群上下文、命名空间和 Secret 名称。检查 `kubectl` 能否访问该命名空间。按照 [VM 步骤](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)所述签发密钥，并在您自己的终端中输入或粘贴它，且只能粘贴到不回显的读取提示中。
+在签发 Agent Proxy 密钥之前，请确认其目标位置：集群上下文、命名空间和 Secret 名称。检查 `kubectl` 能否访问该命名空间。按照 [VM 步骤](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#issue-and-place-the-agent-proxy-key)所述签发密钥，并在您自己的终端中输入或粘贴它，且只能输入或粘贴到不回显的读取提示中。
 
 不要使用 `kubectl apply` 或 `--from-literal` 将此密钥或任何私钥写入 Secret。默认情况下，`kubectl apply` 会将该值复制到注解中，而 `--from-literal` 会将其放在命令行上。
 

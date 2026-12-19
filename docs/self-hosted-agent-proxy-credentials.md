@@ -14,11 +14,11 @@ agent:
 
 > 通过密钥引用将凭据值保留在自托管 Agent Proxy 一侧，并为代理赋予其自己的 AWS 或 Google Cloud 身份。
 
-为[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 设置密钥引用和密钥文件，并选择代理从何处读取每个值。要为代理赋予其自己的 AWS 或 Google Cloud 身份，请参阅[自托管 Agent Proxy 的云身份](#cloud-identity-for-the-self-hosted-agent-proxy)。
+为[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 设置密钥引用和机密文件，并选择代理从何处读取每个值。要为代理赋予其自己的 AWS 或 Google Cloud 身份，请参阅[自托管 Agent Proxy 的云身份](#cloud-identity-for-the-self-hosted-agent-proxy)。
 
 ## 密钥引用
 
-密钥引用是一种可选方式，用于将凭据的值保留在代理一侧，而不是保存在 claude.ai 中。claude.ai 中的凭据只包含 `secret:<id>`，其中 id 指向代理密钥文件中的一个条目。代理从[该条目指定的来源](#value-sources-for-a-secrets-file-entry)读取值。它只会将该值添加到发往该条目 `allowed_hosts` 的请求中，并拒绝任何其他需要该值的请求。
+密钥引用是一种可选方式，用于将凭据的值保留在代理一侧，而不是保存在 claude.ai 中。claude.ai 中的凭据只包含 `secret:<id>`，其中 id 指向代理机密文件中的一个条目。代理从[该条目指定的来源](#value-sources-for-a-secrets-file-entry)读取值。它只会将该值添加到发往该条目 `allowed_hosts` 的请求中，并拒绝任何其他需要该值的请求。
 
 在 VM 上，请在您自己的终端中于代理所在机器上写入每个 `file:` 值。您也可以将值保存在代理可读取的[云密钥管理器](#values-from-a-cloud-secret-manager)中。
 
@@ -31,7 +31,7 @@ agent:
 
 ## 使用密钥引用
 
-要将凭据的值保留在代理一侧，请将其存储在那里，并在[密钥文件](#secrets-file-entries)中为其添加一个条目。然后在 claude.ai 上输入该条目的 id 来代替值。
+要将凭据的值保留在代理一侧，请将其存储在那里，并在[机密文件](#secrets-file-entries)中为其添加一个条目。然后在 claude.ai 上输入该条目的 id 来代替值。
 
 ### 表单何时提供密钥引用
 
@@ -105,7 +105,7 @@ echo Saved
 >
 > 该命令会输出 `secret/example-api-token created`。
 
-**3. 写入密钥文件**
+**3. 写入机密文件**
 
 将条目保存为 `secrets.yaml`。该条目指明值所在的位置以及它可以发送到的主机。
 
@@ -239,12 +239,12 @@ echo Saved
 在第一次测试之前，请确保代理使用的是新值：
 
 * **`file:` 值**：代理无需重启即可获取新值。在 Pod 中，文件会在一段延迟后才更改，延迟可能超过一分钟，因此请先检查文件的时间。在吊销旧令牌之前，请在代理的容器中运行 `ls -lL /etc/agent-proxy-secrets/example-api-token`。
-* **`env:` 值或已更改的密钥文件**：重启代理。
+* **`env:` 值或已更改的机密文件**：重启代理。
 * **[云密钥管理器](#values-from-a-cloud-secret-manager)中的值**：等待 5 分钟。
 
-### 谁可以发送密钥文件条目
+### 谁可以发送机密文件条目
 
-有权编辑组织设置中已保存凭据的人员，可以让任意引用指向任意条目。该人员可以使条目的密钥被发送（例如在 bearer 标头中）到其 `allowed_hosts` 中的每个主机。密钥文件不会标记每个条目包含的是哪种密钥。
+有权编辑组织设置中已保存凭据的人员，可以让任意引用指向任意条目。该人员可以使条目的密钥被发送（例如在 bearer 标头中）到其 `allowed_hosts` 中的每个主机。机密文件不会标记每个条目包含的是哪种密钥。
 
 > [!WARNING]
 >
@@ -260,9 +260,9 @@ echo Saved
 * **谁可以保存**：拥有全组织范围内管理 [Claude Tag](https://claude.com/docs/claude-tag/overview)（即 Slack 集成）权限的人员。仅拥有某一个 Slack 频道的权限是不够的。关于谁能看到引用复选框，请参阅[表单何时提供密钥引用](#when-the-form-offers-secret-references)。
 * **哪些会话**：引用仅适用于通过自托管 Agent Proxy 的会话。
 
-## 密钥文件条目
+## 机密文件条目
 
-密钥文件是 Agent Proxy 所在机器上的一个 YAML 文件。在 VM 上，将密钥文件的权限模式设为 640、所有者设为 `root:agent-proxy`，使代理的账户可以读取但不能修改它。将 `SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` 环境变量设置为其路径。每个条目都有一个最多 256 个字符的 id，由字母、数字、`.`、`_` 和 `-` 组成。
+机密文件是 Agent Proxy 所在机器上的一个 YAML 文件。在 VM 上，将机密文件的权限模式设为 640、所有者设为 `root:agent-proxy`，使代理的账户可以读取但不能修改它。将 `SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` 环境变量设置为其路径。每个条目都有一个最多 256 个字符的 id，由字母、数字、`.`、`_` 和 `-` 组成。
 
 此条目将文件中的 API 令牌发送到 `api.example.com`：
 
@@ -272,7 +272,7 @@ example-api-token:
   allowed_hosts: [api.example.com]
 ```
 
-### 密钥文件条目允许的主机
+### 机密文件条目允许的主机
 
 以下规则限制 Agent Proxy 将密钥发送到何处：
 
@@ -280,15 +280,15 @@ example-api-token:
 * **Anthropic 的主机**：请将其排除在 `allowed_hosts` 之外，否则密钥或代理创建的 Google Cloud ID 令牌可能会到达 Anthropic。
 * **仅限 TLS**：通过纯 HTTP 携带已保存凭据的请求会被以 HTTP 403 拒绝，并且不会向主机发送任何内容。`allowed_hosts` 不限制端口。
 
-如[谁可以发送密钥文件条目](#who-can-send-a-secrets-file-entry)所述，请为每个条目设置其所需的最小 `allowed_hosts`。要对使用 AWS 或 Google Cloud 密钥进行的 S3 和 Cloud Storage 复制添加尽力而为的阻止，请启用 [`storage` 类型的阻止](#block-dangerous-cloud-calls-from-the-proxy%E2%80%99s-identity)。
+如[谁可以发送机密文件条目](#who-can-send-a-secrets-file-entry)所述，请为每个条目设置其所需的最小 `allowed_hosts`。要对使用 AWS 或 Google Cloud 密钥进行的 S3 和 Cloud Storage 复制添加尽力而为的阻止，请启用 [`storage` 类型的阻止](#block-dangerous-cloud-calls-from-the-proxy%E2%80%99s-identity)。
 
-### 密钥文件条目的值来源
+### 机密文件条目的值来源
 
-以下规则涵盖条目的 `material` 字段以及 Agent Proxy 读取密钥文件的方式：
+以下规则涵盖条目的 `material` 字段以及 Agent Proxy 读取机密文件的方式：
 
 * **`material`**：值的来源：`file:<path>`、`env:<NAME>`，在 AWS 上为 `aws-secretsmanager:<arn-or-name>`，在 Google Cloud 上为 `gcp-secretmanager:projects/<project>/secrets/<secret>/versions/<version>`。不要写 `inline:`，它会将值放入文件中。`file:` 值在每次请求时读取，因此更改无需重启即可生效。`env:` 值在启动时读取。
 * **VM 上的 `env:`**：不要将密钥值放在 unit 的 `Environment=` 行中。请使用 `file:` material，或者使用所有者为 root、权限模式为 600 的 `EnvironmentFile=`。在该文件中，systemd 可能会更改包含反斜杠或引号的值，因此 `env:` 仅用于简单的令牌。
-* **读取**：代理仅在启动时读取密钥文件，如果文件无法解析则不会启动。对于每个需要某个值的请求，如果该值无法读取、为空或包含控制字符，代理会以 HTTP 502 拒绝该请求。
+* **读取**：代理仅在启动时读取机密文件，如果文件无法解析则不会启动。对于每个需要某个值的请求，如果该值无法读取、为空或包含控制字符，代理会以 HTTP 502 拒绝该请求。
 
 ## 每个密钥值包含的内容
 
@@ -334,7 +334,7 @@ example-api-token:
 
 ### 通过 root 脚本使用其他密钥管理器
 
-对于 AWS Secrets Manager 或 Google Cloud Secret Manager 以外的密钥管理器，请编写一个 root 脚本，将每个密钥复制到文件中。在密钥文件中使用 `file:` 指定每个文件。
+对于 AWS Secrets Manager 或 Google Cloud Secret Manager 以外的密钥管理器，请编写一个 root 脚本，将每个密钥复制到文件中。在机密文件中使用 `file:` 指定每个文件。
 
 该脚本必须满足以下要求：
 
@@ -352,17 +352,17 @@ example-api-token:
 * 用于 OAuth 登录的令牌
 * 由已保存的私钥或服务账号密钥生成的令牌
 
-代理本身也会拒绝发送给它的任何此类值，但仍会获取[它所保留的 Anthropic 令牌](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)，即 Anthropic API 直接接受的 runner 令牌和会话令牌。使用指向密钥文件的密钥引用的凭据仍然有效。
+代理本身也会拒绝发送给它的任何此类值，但仍会获取[它所保留的 Anthropic 令牌](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)，即 Anthropic API 直接接受的 runner 令牌和会话令牌。使用指向机密文件的密钥引用的凭据仍然有效。
 
 当该设置为 `false` 时，Anthropic 仍会存储您在组织设置中保存的内容。默认情况下，[检查](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#request-details-in-each-check)仍会携带您会话自身请求中包含的值，例如 cookie、`Authorization` 以外标头中的 API 密钥，以及查询字符串中的令牌。
 
 ## 自托管 Agent Proxy 的云身份
 
-您可以为[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 赋予其自己的 AWS 或 Google Cloud 身份，并在代理[密钥文件](#secrets-file-entries)的条目中使用该身份。
+您可以为[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 赋予其自己的 AWS 或 Google Cloud 身份，并在代理[机密文件](#secrets-file-entries)的条目中使用该身份。
 
 > [!WARNING]
 >
-> 默认情况下，会话可以在其密钥文件条目列出的主机上，进行代理云身份有权进行的调用，包括写入和读取密钥。在添加该条目之前，请应用 [AWS](#limit-aws-permissions-for-session-calls) 或 [Google Cloud](#limit-google-cloud-roles-for-session-calls) 限制，包括以下各项：
+> 默认情况下，会话可以在代理的机密文件条目列出的主机上，进行代理云身份有权进行的调用，包括写入操作和密钥读取。在添加该条目之前，请应用 [AWS](#limit-aws-permissions-for-session-calls) 或 [Google Cloud](#limit-google-cloud-roles-for-session-calls) 限制，包括以下各项：
 >
 > * **角色**：不要授予 Owner、Editor 或管理员级别的角色或策略，也不要授予管理 IAM 的权限。
 > * **计算**：在托管代理、runner 或[编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的任何账户或项目中，不要授予更改 VM、读取磁盘或部署或运行代码的权限。同样的限制也适用于拥有代理云身份或密钥的账户或项目。
@@ -371,9 +371,9 @@ example-api-token:
 
 ## 代理自己的 AWS 身份
 
-在 AWS 上，要让 Agent Proxy 以其 AWS 身份对会话的请求进行签名，请在密钥文件条目中设置 `identity: aws_credentials`，以代替其 `material` 字段。当组织设置中保存的凭据使用代理的 AWS 身份时，代理随后会以该身份对请求进行签名。
+在 AWS 上，要让 Agent Proxy 以其 AWS 身份对会话的请求进行签名，请在机密文件条目中设置 `identity: aws_credentials`，以代替其 `material` 字段。当组织设置中保存的凭据使用代理的 AWS 身份时，代理随后会以该身份对请求进行签名。
 
-代理仅为该条目的 `allowed_hosts` 签名，这些主机必须是确切主机，并且密钥文件中只能包含一个此类条目。在 Kubernetes 中，请在添加此条目之前[为代理的 Pod 赋予其自己的 IAM 角色](#where-the-agent-proxy-finds-its-aws-identity)。
+代理仅为该条目的 `allowed_hosts` 签名，这些主机必须是确切主机，并且机密文件中只能包含一个此类条目。在 Kubernetes 中，请在添加此条目之前[为代理的 Pod 赋予其自己的 IAM 角色](#where-the-agent-proxy-finds-its-aws-identity)。
 
 ### 为 AWS 身份条目保存凭据
 
@@ -401,7 +401,7 @@ Amazon ECR、AWS CodeArtifact 和 Amazon S3 的只读策略可能包含返回令
 
 ## Agent Proxy 的 Google Cloud 身份
 
-当您的密钥文件[读取 Google Cloud Secret Manager](#google-cloud-secret-manager-references) 或向会话的请求[添加 Google Cloud 令牌](#google-cloud-tokens-from-the-proxy%E2%80%99s-identity)时，Agent Proxy 需要 Google Cloud 身份。否则，请跳过本节。
+当您的机密文件[读取 Google Cloud Secret Manager](#google-cloud-secret-manager-references) 或向会话的请求[添加 Google Cloud 令牌](#google-cloud-tokens-from-the-proxy%E2%80%99s-identity)时，Agent Proxy 需要 Google Cloud 身份。否则，请跳过本节。
 
 请为代理提供一个服务账号，而不是某个人的登录信息。它以与 Google Cloud 的 Application Default Credentials 相同的方式查找该账号：
 
@@ -415,9 +415,9 @@ Amazon ECR、AWS CodeArtifact 和 Amazon S3 的只读策略可能包含返回令
 
 ## 来自代理身份的 Google Cloud 令牌
 
-要向会话的请求添加 Google Cloud 令牌，请在密钥文件条目中设置 `identity: gcp_access_token` 或 `identity: gcp_id_token`，以代替其 `material` 字段。
+要向会话的请求添加 Google Cloud 令牌，请在机密文件条目中设置 `identity: gcp_access_token` 或 `identity: gcp_id_token`，以代替其 `material` 字段。
 
-存在此类条目时，Agent Proxy 会以其自己的 Google Cloud 身份创建令牌，并将其添加到发往该条目主机的请求中。密钥文件中每种类型只能包含一个条目。
+存在此类条目时，Agent Proxy 会以其自己的 Google Cloud 身份创建令牌，并将其添加到发往该条目主机的请求中。机密文件中每种类型只能包含一个条目。
 
 此示例中每种类型各有一个条目：
 

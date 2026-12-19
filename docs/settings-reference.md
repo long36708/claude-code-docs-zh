@@ -24,7 +24,7 @@ agent:
 
 | Key | Description | Topic | Scope |
 | :- | :- | :- | :- |
-| [`advisorModel`](#advisormodel) | 选择 Claude 询问 [advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md)时由哪个模型作答 | 模型与回复 | Any file |
+| [`advisorModel`](#advisormodel) | advisor 已弃用，将于 2027 年 1 月起关闭。选择 Claude 询问 [advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md)时由哪个模型作答 | 模型与回复 | Any file |
 | [`agent`](#agent) | 以指定名称的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)启动会话，使用其提示词、工具和模型 | Agent、会话与 worktree | Any file |
 | [`agentPushNotifEnabled`](#agentpushnotifenabled) | 允许 Claude 在其认为合适时[向您的手机发送推送通知](https://code.claude.com/docs/zh-CN/remote-control.md#mobile-push-notifications) | 远程、桌面与通知 | Any file |
 | [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | 在已部署 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#exclusive-control-with-managed-mcp-json) 的同时，加载 Claude Code 自行获取的 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md) | MCP | Managed |
@@ -240,7 +240,7 @@ agent:
 | [`skillListingBudgetFraction`](#skilllistingbudgetfraction) | 为 [skill 列表](https://code.claude.com/docs/zh-CN/skills.md#skill-descriptions-are-cut-short)预留更多或更少的上下文 | 记忆与上下文 | Any file |
 | [`skillListingMaxDescChars`](#skilllistingmaxdescchars) | 限制 [skill 列表](https://code.claude.com/docs/zh-CN/skills.md#skill-descriptions-are-cut-short)中每个 skill 描述的长度 | 记忆与上下文 | Any file |
 | [`skillOverrides`](#skilloverrides) | 无需编辑 SKILL.md 即可[隐藏或折叠 skill](https://code.claude.com/docs/zh-CN/skills.md#override-skill-visibility-from-settings) | 插件与 skill | Any file |
-| [`skipAutoPermissionPrompt`](#skipautopermissionprompt) | 跳过您首次自行进入（而非通过内置默认值进入）[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)时 Claude Code 显示的一次性通知 | 权限设置 | User or managed |
+| [`skipAutoPermissionPrompt`](#skipautopermissionprompt) | 在 v2.1.353 及更高版本中不起作用 | 权限设置 | User or managed |
 | [`skipDangerousModePermissionPrompt`](#skipdangerousmodepermissionprompt) | 跳过进入 [bypassPermissions 模式](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)前的确认对话框 | 权限设置 | User, local, or managed |
 | [`skipWebFetchPreflight`](#skipwebfetchpreflight) | 在无法访问 Anthropic 时跳过 [WebFetch 主机名检查](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) | 隐私与遥测 | Any file |
 | [`spellcheck`](#spellcheck) | 使用您安装的[拼写检查器](https://code.claude.com/docs/zh-CN/interactive-mode.md#check-spelling-as-you-type)为输入框中拼写错误的单词添加下划线 | 界面与终端 | User or managed |
@@ -295,7 +295,7 @@ agent:
 
 ### `advisorModel`
 
-选择 Claude 调用服务器端 [advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md)时由哪个模型来回答。取消设置即可关闭 advisor。advisor 的能力必须至少与主模型相当。有关可接受的模型组合以及选择不被接受的模型时会发生什么，请参阅[选择 advisor 模型](https://code.claude.com/docs/zh-CN/advisor.md#choose-an-advisor-model)。
+advisor 已弃用，并将自 2027 年 1 月起关闭。选择 Claude 调用服务器端 [advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md)时由哪个模型来回答。取消设置即可关闭 advisor。advisor 的能力必须至少与主模型相当。有关可接受的模型组合以及选择不被接受的模型时会发生什么，请参阅[选择 advisor 模型](https://code.claude.com/docs/zh-CN/advisor.md#choose-an-advisor-model)。
 
 通常无需手动编辑此键。运行 `/advisor` 会打开一个选择器，其中显示当前选择、可以担任 advisor 的模型以及 **No advisor**。Claude Code 会将您的选择保存到 `~/.claude/settings.json` 中的此键。如果您从 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 客户端或在连接到远程 worker 的会话中进行选择，该选择仅适用于该会话，不会更改此键。
 
@@ -491,7 +491,7 @@ agent:
 
 通常，运行 `/fast` 会将 [`fastMode`](#fastmode) 保存到个人的用户设置中，因此在受支持模型上的新会话开始时快速模式都会开启。在 Fable 5.2 上，只有当用户[在使用 Fable 5.2 时开启了快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#switch-models-while-fast-mode-is-on)，才会如此。要让每个人在每个想要使用快速模式的会话中运行 `/fast`，请将此键设置为 `true`。Claude Code 会保留其文件中的 `fastMode`，因此关闭此键即可恢复原来的行为。
 
-Team 或 Enterprise 计划的所有者可以通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在整个组织中部署此项。当托管设置设置了此键时，`/fast on` 在交互式终端会话之外会被拒绝，并报告您的组织已禁用快速模式。这涵盖[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)和[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
+Team 或 Enterprise 计划的 Owner 可以通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在整个组织中部署此项。当托管设置设置了此键时，`/fast on` 在交互式终端会话之外会被拒绝，并报告您的组织已禁用快速模式。这涵盖[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)和[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：Boolean
@@ -962,7 +962,7 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 * **作用域**：[`User, local, or managed`](#scopes)。
   * 这些文件中任何一个或 `--settings` 中的 `false` 都会将其关闭，除非您使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 等选项排除了该用户或本地文件。忽略被排除的文件需要 Claude Code v2.1.314 或更高版本
 * **类型**：Boolean
-  * `true`：与未设置相同；当自动模式可用时，分类器会在规划期间审查 shell 命令
+  * `true`：与未设置相同；当自动模式可用时，分类器[可以在规划期间审查 shell 命令](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
   * `false`：对于内置只读命令集之外的每条命令，您都会收到权限提示
 * **默认值**：`true`
 
@@ -1279,13 +1279,13 @@ no approval surface in this session; permission request denied automatically
 
 ### `skipAutoPermissionPrompt`
 
-跳过描述[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)的一次性通知。当您首次自行进入自动模式时（例如通过您自己的设置或模式选择器，而不是由内置默认值以该模式启动会话），Claude Code 会显示此通知。Claude Code 只显示一次该通知，之后会记录它已显示过，因此此键仅在通知尚未出现时才有意义。
+`skipAutoPermissionPrompt` 设置在 v2.1.353 及更高版本中不起任何作用。Claude Code 仍接受该键，因此您可以将其保留在设置文件中。
+
+在 v2.1.352 或更早版本中，将该键设置为 `true` 可跳过您或您的组织启用[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)后显示的一次性终端通知。
 
 * **作用域**：[`User or managed`](#scopes)。仓库无法替您设置它。
 * **类型**：Boolean
-  * `true`：Claude Code 跳过该通知
-  * `false`：与未设置相同；除非这些文件中的另一个设置了 `true`，否则通知会出现一次
-* **默认值**：未设置，因此通知会出现一次
+* **默认值**：未设置
 
 ```json settings.json theme={null}
 {
@@ -5957,7 +5957,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 在其他会话中，当有多个位置指定了 Project 时，Claude Code 会按以下顺序发送第一个具有有效值的来源：
 
-1. 对于运行 claude.ai [Project 线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话，为 Anthropic 服务器分配的 Project
+1. 对于运行 claude.ai [Project 线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话，由 Anthropic 服务器分配的 Project
 2. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
 3. 您通过 [`/project`](#set-the-claude-ai-project-for-a-session) 设置的 Project，除非您的管理员在托管设置中设置了 `attributionProject`
 4. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。

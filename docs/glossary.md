@@ -20,7 +20,7 @@ agent:
 
 ### Advisor
 
-第二个通常更强的模型，Claude 会在任务的关键时刻（例如在确定某种方法之前）向其咨询。要启用它，请使用 `/advisor` 选择一个模型。advisor 是实验性功能。
+第二个通常更强的模型，Claude 会在任务的关键时刻（例如在确定某种方法之前）向其咨询。advisor 已弃用，并将从 2027 年 1 月起关闭。
 
 了解更多：[借助 advisor 工具处理困难决策](https://code.claude.com/docs/zh-CN/advisor.md)
 

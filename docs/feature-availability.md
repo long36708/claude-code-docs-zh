@@ -125,7 +125,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
     </tr>
 
     <tr>
-      <td>[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)</td>
+      <td>[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)（已弃用）：自 2027 年 1 月起关闭</td>
       <td>✓</td>
       <td>✓</td>
       <td>✗</td>

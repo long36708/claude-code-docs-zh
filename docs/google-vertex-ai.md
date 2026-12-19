@@ -23,12 +23,13 @@ Contact sales
 
 > [!NOTE]
 >
-> 在以下情况下，请使用其他页面：
+> 如果您使用 Claude Models on Google Cloud（由 Anthropic 管理），或者在 Claude Desktop 应用的 **Code** 标签页中使用 Agent Platform，则需要不同的设置步骤：
 >
 > * **Claude Models on Google Cloud（由 Anthropic 管理）**：请按照[其 Claude Code 设置页面](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md)进行操作
-> * **不确定您使用的是哪种 Google Cloud 产品**：请参阅[您使用的是哪种产品？](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview#which-offering-are-you-using)
 > * **Code 标签页，且您的组织已安装 Claude Desktop 应用**：请让您的管理员[为 Agent Platform 配置该应用](https://claude.com/docs/third-party/claude-desktop/vertex)
 > * **Code 标签页，且您自行安装 Claude Desktop 应用**：请按照[单机设置步骤](https://claude.com/docs/third-party/claude-desktop/installation#single-machine-setup)进行操作，并输入 [Agent Platform 的连接和模型值](https://claude.com/docs/third-party/claude-desktop/vertex#configure-the-app)
+>
+> 要确认您使用的是这两种 Google Cloud 产品中的哪一种，请参阅[您使用的是哪种产品？](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview#which-offering-are-you-using)
 
 ## 前置条件
 

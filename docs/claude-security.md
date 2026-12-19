@@ -284,7 +284,7 @@ Claude 会读取您的代码和任何扫描报告，然后询问您的系统情�
 
 ## 从 shell 扫描
 
-`claude-security` 命令会扫描您运行它时所在的文件夹，并将[相同的报告](#read-the-scan-results)写入该文件夹。扫描在[插件的沙箱](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md#running-in-a-sandbox)中运行。它使用您的 Claude Code 登录信息或您的提供商的环境变量进行登录。
+`claude-security` 命令会扫描您运行它时所在的文件夹，并将[扫描报告](#read-the-scan-results)写入该文件夹。扫描在[插件的沙箱](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/README.md#running-in-a-sandbox)中运行。
 
 沙箱仅在 Linux 上运行：
 
@@ -295,6 +295,11 @@ Claude 会读取您的代码和任何扫描报告，然后询问您的系统情�
 > [!WARNING]
 >
 > 该命令不会加载您仓库的 `.claude/` 设置或 hook，因此其中的拒绝规则不适用。在沙箱中，您组织的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)也不适用。如果您添加 `--no-sandbox`，扫描将以您用户的访问权限在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下运行。请参阅插件的[信任模型](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/SECURITY.md#trust-model)。
+
+请检查沙箱是否支持您的登录方式：
+
+* **可在沙箱中使用**：您的 Claude Code 登录信息、您当前的 `gcloud` 账户，或来自环境变量的提供商访问密钥、API 密钥或令牌
+* **在 Linux 上，请改为[在会话中扫描](#scan-and-fix-your-codebase)**：其他云提供商登录方式，例如 AWS profile、AWS SSO、`az login` 或 Application Default Credentials
 
 该命令包含在插件中。要将其添加到您的 `PATH`，请在 Claude Code 中输入 `/claude-security:install-cli`，并按照其输出的内容操作。
 
@@ -333,7 +338,18 @@ Claude 会读取您的代码和任何扫描报告，然后询问您的系统情�
 >
 > 在公共仓库中，审查、作业摘要或作业的报告制品可能会泄露尚未修复的漏洞。若要将发现结果保密，请改为[在您的会话中扫描](#scan-only-your-changes)。
 
-该作业需要 GitHub.com 上由 GitHub 托管的 Linux 运行器，以及 [Anthropic API 访问权限](https://platform.claude.com/docs/en/get-api-key)或[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)，因为它无法使用付费计划登录。请按照插件的 [GitHub Actions 指南](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/CI.md)添加工作流，并创建仅供此作业使用的凭据。若要升级到 0.13.0 版本，请在每个工作流中将其提交放在 `@` 之后：`d0d514288960e7a78e1a76e4a3ec694416458726`。
+该作业无法使用付费计划登录。若要运行它，您需要：
+
+* GitHub.com 上由 GitHub 托管的 Linux 运行器
+* [Anthropic API 访问权限](https://platform.claude.com/docs/en/get-api-key)或[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)
+
+若要添加工作流并创建仅供此作业使用的凭据，请按照插件的 [GitHub Actions 指南](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/claude-security/CI.md)操作。
+
+若要运行 0.13.1 版本，请在工作流中的每个 `claude-security` 步骤上设置以下值：
+
+```yaml theme={null}
+uses: anthropics/claude-plugins-official/plugins/claude-security@0fbfda5a91f4adc311daca25acc99132f40f0b6e
+```
 
 使用该指南中的示例工作流时，来自您仓库分支的草稿 Pull Request 在您将其标记为可供审查之前，会在不经扫描的情况下通过。来自 Dependabot 的 Pull Request 也会在不经扫描的情况下通过，因此请自行审查其变更。
 

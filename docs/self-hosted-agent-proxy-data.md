@@ -46,7 +46,7 @@ Anthropic 令牌是 Anthropic API 直接接受的 runner 令牌和会话令牌�
 代理不会将以下凭据发送给 Anthropic，除非某个服务在对会话的响应中回显了其中之一，或某个[使用其云身份的调用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#hosts-to-keep-out-of-a-cloud-identity-entry)返回了其中之一：
 
 * 代理自身云身份的凭据
-* 当条目的 `allowed_hosts` 不包含任何 Anthropic 主机时，来自[密钥文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)的密钥，或代理创建的 Google Cloud ID 令牌
+* 当条目的 `allowed_hosts` 不包含任何 Anthropic 主机时，来自[机密文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)的密钥，或代理创建的 Google Cloud ID 令牌
 
 会话读取的内容可能会到达 Anthropic，例如在其[会话记录](#api-calls-through-the-agent-proxy)中。有关不经过代理的流量，请参阅[绕过 Agent Proxy 的 runner 流量](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy)和[会话绕过 Agent Proxy 的路径](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#paths-a-session-keeps-around-the-agent-proxy)。
 
@@ -130,7 +130,7 @@ Anthropic 令牌是 Anthropic API 直接接受的 runner 令牌和会话令牌�
 
 ## 自托管 Agent Proxy 的凭据
 
-代理可以添加来自其密钥文件、其自身云身份或您组织设置中保存的凭据。来自密钥文件的密钥，或代理创建的 Google Cloud ID 令牌，不会发送给 Anthropic，以下情况除外：
+代理可以添加来自其机密文件、其自身云身份或您组织设置中保存的凭据。来自机密文件的密钥，或代理创建的 Google Cloud ID 令牌，不会发送给 Anthropic，以下情况除外：
 
 * 条目的 `allowed_hosts` 包含 Anthropic 主机。
 * 某个服务在对会话的响应中回显了它。
@@ -140,7 +140,7 @@ Anthropic 令牌是 Anthropic API 直接接受的 runner 令牌和会话令牌�
 
 请检查每个来源在何处保存其密钥，以及代理从中获得什么：
 
-* **代理的密钥文件**：代理机器上的一个 YAML 文件。每个条目指定该密钥可以发送到的主机。它还指定代理从何处读取密钥，例如文件、环境变量、AWS Secrets Manager 或 Google Cloud Secret Manager。代理自行读取密钥。请参阅[设置步骤](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#use-a-secret-reference)和[值来源](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#value-sources-for-a-secrets-file-entry)。
+* **代理的机密文件**：代理机器上的一个 YAML 文件。每个条目指定该密钥可以发送到的主机。它还指定代理从何处读取密钥，例如文件、环境变量、AWS Secrets Manager 或 Google Cloud Secret Manager。代理自行读取密钥。请参阅[设置步骤](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#use-a-secret-reference)和[值来源](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#value-sources-for-a-secrets-file-entry)。
 * **代理自身的云身份**：在 AWS 或 Google Cloud 上，代理可以以其运行所在机器或 pod 的身份签名请求或获取令牌。有关该身份的凭据何时可能到达 Anthropic，请参阅[通过自托管 Agent Proxy 的数据流](#data-flow-through-the-self-hosted-agent-proxy)。
   * **权限**：当代理使用其 [AWS 身份](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#the-proxy%E2%80%99s-own-aws-identity)签名请求，或添加来自其 Google Cloud 身份的令牌时，该请求将获得该身份的权限。请仅为该身份授予会话所需的访问权限。
 * **您组织的设置**：您在 [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag) 中保存到包里的凭据。Anthropic 会存储这些凭据。静态密钥（例如 bearer 令牌、密码或 AWS 私有访问密钥）会在请求需要时发送给代理。

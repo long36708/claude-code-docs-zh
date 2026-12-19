@@ -30,7 +30,7 @@ agent:
 | `SELF_HOSTED_AGENT_PROXY_TLS_KEY_FILE` | 无 | 监听器证书私钥的路径 |
 | `SELF_HOSTED_AGENT_PROXY_TLS_TERMINATED_IN_FRONT` | `false` | 当位于此代理前面的负载均衡器或其他代理终止 TLS 时设为 `true`。请参阅[自托管 Agent Proxy 前面的 TLS 终止器](#tls-terminators-in-front-of-a-self-hosted-agent-proxy)。 |
 | `SELF_HOSTED_AGENT_PROXY_DISABLE_STRONG_TLS` | `false` | 设为 `true` 时，与主机及会话中的程序通信时使用早期代理版本的 TLS 密钥交换。请参阅[新的或更新后的 Agent Proxy 出现 TLS 故障](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#tls-failures-with-a-new-or-updated-agent-proxy)。 |
-| `SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` | 无 | [密钥文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)的路径 |
+| `SELF_HOSTED_AGENT_PROXY_SECRETS_FILE` | 无 | [机密文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)的路径 |
 | `SELF_HOSTED_AGENT_PROXY_ACCEPT_INLINE_SECRETS` | `true` | 设为 `false` 时，拒绝 Anthropic 根据保存在 claude.ai 上您组织设置中的凭据所发送的密钥和令牌。请参阅[拒绝来自组织设置的密钥](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#refuse-secrets-from-your-organization%E2%80%99s-settings)。 |
 | `SELF_HOSTED_AGENT_PROXY_BLOCK_DANGEROUS_CLOUD_CALLS` | 无 | `all`，或由 `secrets`、`credentials`、`compute`、`storage` 和 `read-only` 组成的逗号分隔列表：当会话以代理的云身份发起这些类型的调用时，尽力予以拒绝。`storage` 和 `all` 还可以拒绝使用其他凭据进行的 S3 和 Cloud Storage 复制。请参阅[阻止以代理身份发起的危险云调用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#block-dangerous-cloud-calls-from-the-proxy%E2%80%99s-identity)。 |
 | `SELF_HOSTED_AGENT_PROXY_STRIP_HEADERS` | 无 | 在转发请求之前要额外移除的请求标头名称，以逗号分隔。以 `*` 结尾的名称表示前缀。请参阅[对标头和查询值进行脱敏或移除](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-hooks.md#redact-or-strip-header-and-query-values)。 |
@@ -83,12 +83,12 @@ agent:
 
 ## 自托管 Agent Proxy 读取的文件
 
-Agent Proxy 会读取其设置所指定的文件以及其[密钥文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)中的 `file:` 路径，因此其账户必须能够读取所有这些文件：
+Agent Proxy 会读取其设置所指定的文件以及其[机密文件](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secrets-file-entries)中的 `file:` 路径，因此其账户必须能够读取所有这些文件：
 
 * **Agent Proxy 密钥**：将其存储在只有代理账户可以读取的文件中。要更换该密钥，请参阅[更换 Agent Proxy 密钥](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#replace-the-agent-proxy-key)。
 * **拦截 CA**：一个 PEM 文件，包含 CA 证书及其未加密的 RSA 私钥，长度至少为 2048 位。该证书必须是 CA（`basicConstraints=critical,CA:TRUE`），允许证书签名，并带有主体密钥标识符。代理使用此 CA 为会话访问的每个主机签发证书，因此会话信任的是此 CA 的证书，而不是其密钥。
 * **监听器证书和密钥**：PEM 文件。该证书由服务 CA 签名，允许 `serverAuth`，并在其主体备用名称中以 `DNS:` 或 `IP:` 条目包含 runner 连接的每个地址。服务 CA 的证书是允许证书签名的 CA（`basicConstraints=critical,CA:TRUE`）。当监听器位于环回 IP 地址上或位于 [TLS 终止器](#tls-terminators-in-front-of-a-self-hosted-agent-proxy)之后时，不需要此项。
-* **密钥文件**：可选。请参阅[密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secret-references)。
+* **机密文件**：可选。请参阅[密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secret-references)。
 
 Claude Code 下载代理时会打印许可证和 beta 声明；当代理作为服务运行时，这些内容会输出到日志中。首次下载后，`LICENSE.txt` 和 `THIRD_PARTY_NOTICES.txt` 位于已下载代理旁边的 `claude-agent-proxy/versions/<version>/` 中。该文件夹位于代理账户的 `$XDG_DATA_HOME` 下，默认为 `~/.local/share`。
 
@@ -129,7 +129,7 @@ Claude Code 下载代理时会打印许可证和 beta 声明；当代理作为�
 * **监听器**（`SELF_HOSTED_AGENT_PROXY_LISTEN_ADDR`）：runner 和会话像连接 HTTPS 代理一样连接到这里。
 * **健康检查监听器**（`SELF_HOSTED_AGENT_PROXY_HEALTH_ADDR`）：纯 HTTP，最好保持在 `127.0.0.1` 上，或仅允许您的监控、探针和负载均衡器健康检查访问。进程运行期间 `GET /healthz` 返回 200；Anthropic 接受心跳后 `GET /readyz` 返回 200。
 
-如果您在负载均衡器后运行多个代理副本，请让负载均衡器移除 `/readyz` 返回 503 的副本。如果只运行一个副本，请保留它，因为它在关闭之前会持续接受连接。
+如果您在负载均衡器后运行多个代理副本，请让负载均衡器移除 `/readyz` 返回 503 的副本。如果只运行一个副本，请将其保留在负载均衡器中，因为它在关闭之前会持续接受连接。
 
 收到 `SIGTERM`、`SIGINT` 或 `SIGHUP` 时，代理会让进行中的请求在最多 15 秒内完成，并在约 25 秒内退出。安装了请求 hook 时，如果 hook 的超时时间加 5 秒更长，则改为最多等待这么长时间。
 
@@ -142,7 +142,7 @@ Claude Code 下载代理时会打印许可证和 beta 声明；当代理作为�
 * **会话不需要的地址范围**：代理[会连接私有地址范围](#cloud-services-and-refused-address-ranges)，因此请阻止到集群控制平面、管理和生产网络以及 runner 网络等范围的新连接。如果您的云或平台的元数据地址不是链路本地地址，也请将其阻止，除非代理的云身份需要它。请保持代理的出站路径及其云凭据端点可访问。在您的 bundle 中，还请[检查宽泛的域名](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy)。
 * **企业出站代理**：为代理所在机器提供到您会话所调用主机和 Anthropic API 的直接路由。代理在发出 OAuth 2.0 令牌请求或转发流量（包括来自 runner 和会话的 Anthropic API 调用）时会直接连接，并忽略 `HTTPS_PROXY` 和 `NO_PROXY`。使用来自[密钥引用](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#secret-references)的 Google Cloud 服务账号密钥发出的令牌请求也会直接连接。
 
-  代理自身为其[云身份](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#google-cloud-identity-for-the-agent-proxy)和 Secret Manager 向 Anthropic API、AWS 和 Google Cloud 发出的 HTTPS 调用会遵循 `HTTPS_PROXY` 和 `NO_PROXY`。[代理中继的 GitHub 流量](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)也会遵循它们。
+  代理自身向 Anthropic API 和 AWS 发出的 HTTPS 调用，以及为其[云身份](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-credentials.md#google-cloud-identity-for-the-agent-proxy)和 Secret Manager 向 Google Cloud 发出的 HTTPS 调用，都会遵循 `HTTPS_PROXY` 和 `NO_PROXY`。[代理中继的 GitHub 流量](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)也会遵循它们。
 
 ## 云服务和被拒绝的地址范围
 

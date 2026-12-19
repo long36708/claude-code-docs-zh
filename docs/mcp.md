@@ -2041,7 +2041,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 ### MCP skill 的安全扫描
 
-Anthropic 会扫描来自部分连接器的 skill，但存在[例外和限制](#limitations-of-mcp-skills)。在某些组织中（包括使用[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)的组织），在 Owner 开启 [**Skills over MCP** 设置](#turn-on-skills-for-an-organization)后，连接器 skill 会在未经扫描的情况下加载。除此之外，对于以下连接器，skill 版本只有在扫描完成后才能加载，未通过扫描的版本会被阻止：
+Anthropic 会扫描来自部分连接器的 skill，但存在[例外和限制](#limitations-of-mcp-skills)。在某些组织中（包括使用[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)的组织），在 Owner 开启 [**Skills over MCP** 设置](#turn-on-skills-for-an-organization)后，连接器 skill 会在未经扫描的情况下加载。在其他情况下，对于以下连接器，skill 版本只有在扫描完成后才能加载，未通过扫描的版本会被阻止：
 
 * 您在 claude.ai 上添加的第三方 [Directory](https://claude.ai/directory) 连接器
 * 自定义连接器，前提是您的 Enterprise 组织在 [**Organization settings** 的 **Policy** 标签页或页面](https://claude.ai/admin-settings/skills?tab=policy)中保持安全扫描处于开启状态。该设置名为 **Plugin security scanning** 或 **Skill and plugin security scanning**。
@@ -2160,7 +2160,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 | 确认提示中出现 `Claude Code could not read whether your organization limits this connector` | 重启 Claude Code |
 | `scan of this skill has no result yet` | 一分钟后重试，15 分钟后再重试一次。如果仍然看到该消息，请让连接器的提供方检查原因，例如[不支持的 `.zip` 归档文件](#limitations-of-mcp-skills)。 |
 | `scan stopped this version` | 告知连接器的提供方 |
-| 在 v2.1.347 之前的版本上，claude.ai 连接器显示工具但不显示 skill | 从最新的[发布渠道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)更新到 Claude Code v2.1.347 或更高版本 |
+| 在 v2.1.347 之前的版本上，claude.ai 连接器显示工具但不显示 skill | 从 latest [发布渠道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)更新到 Claude Code v2.1.347 或更高版本 |
 | 连接器或服务器显示工具但不显示 skill | 询问其提供方是否向 Claude Code 提供 skill。Anthropic 会为部分连接器关闭 skill。 |
 | 已连接服务器的 `/mcp` 页面上没有 **Protocol** 行 | 确认该服务器通过 HTTP 或 stdio 支持 [MCP 修订版](#mcp-client-runtimes) 2026-07-28 或更高版本。如果 stdio 服务器启动时间超过 3 秒，请将其命令从 `npx` 更改为已安装的程序，然后选择 **Reconnect**。 |
 | 在 v2.1.331 上，已连接服务器的 `/mcp` 页面上有 **Protocol** 行，但没有 **View skills** 选项 | 更新到 Claude Code v2.1.332 或更高版本。某些服务器不会向更早的版本列出 skill。 |
