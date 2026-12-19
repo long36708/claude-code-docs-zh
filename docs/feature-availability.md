@@ -70,7 +70,7 @@ Claude Code CLI 可在每个提供商上运行。有关每个提供商的设置�
 * [`/access` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)
 * [`/eval-builder` 命令](https://code.claude.com/docs/zh-CN/eval-builder)
 
-Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 还可以在 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry 或自托管 LLM 网关上运行 Code 选项卡。它还可以使用 Anthropic Console API 密钥在 [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上运行 Code 选项卡。有关这些功能的按计划可用性，请参阅[按订阅计划的可用性](#availability-by-subscription-plan)。
+Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 还可以在[其支持的云提供商](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider)或自托管 LLM 网关上运行 Code 选项卡。它还可以使用 Anthropic Console API 密钥在 [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上运行 Code 选项卡。有关这些功能的按计划可用性，请参阅[按订阅计划的可用性](#availability-by-subscription-plan)。
 
 ### 按提供商变化的 CLI 功能
 
@@ -287,6 +287,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > **部分支持：**
 >
+> * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider)。需要 Claude Desktop v19.9903.0 或更高版本
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 >
 > **替代方案：** 对于调度，使用 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 而不是 `/schedule`。对于云会话，使用 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md)。
@@ -299,7 +300,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > **部分支持：**
 >
-> * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration)
+> * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider)。需要 Claude Desktop v19.9903.0 或更高版本
 > * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Claude Code v2.1.352 或更高版本中的 Opus 5.5 和 Fable 5.2
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)：可申请。请联系您的 Anthropic 客户代表

@@ -74,7 +74,11 @@ Claude 第一次尝试使用您的计算机时，您会看到一个提示来授�
 * **Accessibility**：让 Claude 点击、输入和滚动。在 macOS 27.0 至 27.2 上，请改为在系统设置中查找 **Device Control and Data Access**。
 * **Screen Recording**：让 Claude 看到您屏幕上的内容
 
-该提示包括打开相关系统设置窗格的链接。授予两者，然后在提示中选择 **Try again**。授予 Screen Recording 后，macOS 可能需要您重启 Claude Code。
+要在 macOS 27.3 或更高版本上授予 Accessibility 权限，请打开 **System Settings > Privacy & Security > System & App Protection Override**，点击 **+**，然后添加您的终端应用。接着点击 **Override System Protections**，这将允许您的终端应用控制整台 Mac。
+
+如果您点击 **Choose Apps**，Claude 将无法可靠地点击或输入。如果您已经点击了 **Choose Apps**，请从 **System & App Protection Override** 中移除您的终端应用，然后使用 **+** 重新添加。
+
+该提示包含用于打开相关"系统设置"面板的链接。授予这两项权限，然后在提示中选择 **Try again**。授予"屏幕录制"权限后，macOS 可能会要求您重启 Claude Code。
 
 设置后，要求 Claude 做需要 GUI 的事情：
 

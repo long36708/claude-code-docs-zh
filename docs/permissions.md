@@ -849,7 +849,9 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 ## 项目允许规则和工作区信任
 
-项目的 `.claude/settings.json` 中的 `permissions.allow` 规则和 `permissions.additionalDirectories` 条目授予功能，因此 Claude Code 仅在您接受该文件夹的[工作区信任对话框](https://code.claude.com/docs/zh-CN/security.md#additional-safeguards)后才应用它们。对话框列出了该文件夹将授予的规则和目录，以便您可以先查看它们。`deny` 和 `ask` 规则不受影响，因为它们仅限制。
+项目的 `.claude/settings.json` 中的 `permissions.allow` 规则和 `permissions.additionalDirectories` 条目授予功能，因此 Claude Code 仅在您接受该文件夹的[工作区信任对话框](https://code.claude.com/docs/zh-CN/security.md#additional-safeguards)后才应用它们。`deny` 和 `ask` 规则不受影响，因为它们仅限制。
+
+信任文件夹后，其中的文件还可以在您的计算机上运行命令，例如通过 [hook](https://code.claude.com/docs/zh-CN/hooks.md#workspace-trust) 和 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 设置。在信任并非由您编写的仓库之前，请阅读其中的每个 `.claude/` 文件夹和 `.mcp.json` 文件，包括子目录中的那些。
 
 Claude Code 根据您启动它的位置来保存和存储您接受的信任：
 
@@ -857,7 +859,7 @@ Claude Code 根据您启动它的位置来保存和存储您接受的信任：
 * 在仓库外，Claude Code 根据您启动它的目录来保存信任，信任覆盖该目录的任何子目录，除了其中嵌套的 git 仓库（如克隆）。每个被覆盖的子目录随后都被视为一个您信任其父目录的文件夹。
 * 当您从主目录启动时，Claude Code 仅在当前会话期间保持信任，不会将其写入磁盘；请参阅[其他保护措施](https://code.claude.com/docs/zh-CN/security.md#additional-safeguards)说明。
 
-VS Code 扩展在启动会话之前会请求相同的信任，对话框标题为 `Trust this folder in Claude Code?`。Claude Code 在交互式终端会话中显示信任对话框，但在 `claude -p` 或 SDK 会话中不显示。信任父文件夹不计入这些规则。[在您信任文件夹之前运行什么](#what-runs-before-you-trust-a-folder)说明了在每种情况下 Claude Code 仍然使用哪些仓库内容。
+VS Code 扩展在启动会话之前会请求相同的信任，对话框标题为 `Trust this folder in Claude Code?`。Claude Code 在交互式终端会话中显示信任对话框，但在 `claude -p` 或 SDK 会话中不显示。信任父文件夹不计入允许规则或附加目录。[在您信任文件夹之前运行什么](#what-runs-before-you-trust-a-folder)列出了在每种情况下 Claude Code 仍然使用的内容。
 
 在启动或重启[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)之前，Claude Code 还会检查会话运行所在目录的工作区信任。如果您从您尚未信任的目录中的终端运行 `claude --bg`，信任对话框会首先出现，一旦您接受它，会话就会启动。在无法出现对话框的地方（如脚本中），命令会改为以[`Workspace not trusted`](https://code.claude.com/docs/zh-CN/errors#workspace-not-trusted-when-dispatching-a-background-session)错误退出。
 
@@ -881,11 +883,11 @@ Claude Code 运行 git 来区分两者，并且仅在您信任该文件夹后才
 | 仓库提供的内容 | 您仅信任了父文件夹 | `claude -p` 或 SDK，文件夹从未被信任 |
 | :- | :- | :- |
 | 设置文件中的 [Hooks](https://code.claude.com/docs/zh-CN/hooks.md)、[`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 块和辅助命令（如 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper)），以及项目 skill 的 [hook](https://code.claude.com/docs/zh-CN/hooks.md#hooks-in-skills-and-agents) 和 [`allowed-tools`](https://code.claude.com/docs/zh-CN/skills#pre-approve-tools-for-a-skill) | 已使用 | 已使用 |
-| `.claude/settings.json` 中的 `permissions.allow` 规则和 `additionalDirectories` | 在您接受信任对话框之前不使用，对话框再次出现列出它们 | 不使用。Claude Code 向 stderr 打印 [`this workspace has not been trusted`](https://code.claude.com/docs/zh-CN/errors#workspace-has-not-been-trusted) 警告 |
+| `.claude/settings.json` 中的 `permissions.allow` 规则和 `additionalDirectories` | 在您接受信任对话框之前不使用，对话框会再次出现 | 不使用。Claude Code 向 stderr 打印 [`this workspace has not been trusted`](https://code.claude.com/docs/zh-CN/errors#workspace-has-not-been-trusted) 警告 |
 | 项目[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#hooks-in-subagent-frontmatter)中的 frontmatter hook、项目 [`@skills-dir` 插件](https://code.claude.com/docs/zh-CN/plugins/loading#plugins-shared-through-a-repository) 和来自仓库或 `--add-dir` 目录的 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 条目 | 不使用，不提供对话框 | 不使用 |
 | 来自仓库或 `--add-dir` 目录的子代理 frontmatter 中的内联 [`mcpServers`](https://code.claude.com/docs/zh-CN/sub-agents#scope-mcp-servers-to-a-subagent) | 不使用，不提供对话框 | 不使用 |
 | `.mcp.json` 中的服务器，包括仓库[在其自己的设置中批准的](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)服务器 | Claude Code 在连接它们之前询问您。仓库自己的批准不计数 | 连接而不询问，无论是否批准。SDK 仅在 `settingSources` 包括项目设置时加载它们。同一文件夹中的 `claude mcp list` 仍然将此类服务器报告为待处理 |
-| `.mcp.json` 中服务器上的 [`headersHelper`](https://code.claude.com/docs/zh-CN/mcp#trust-a-folder-before-its-headershelper-runs) | 在您接受信任对话框之前不运行，对话框再次出现命名声明辅助程序的位置。Claude Code 仅使用其静态 `headers` 连接服务器直到那时 | 不运行。Claude Code 仅使用其静态 `headers` 连接服务器，并为每个服务器向 stderr 打印 [`headersHelper not run`](https://code.claude.com/docs/zh-CN/errors#headershelper-not-run) 行 |
+| `.mcp.json` 中服务器上的 [`headersHelper`](https://code.claude.com/docs/zh-CN/mcp#trust-a-folder-before-its-headershelper-runs) | 在您接受信任对话框之前不运行，对话框会再次出现。在此之前，Claude Code 仅使用其静态 `headers` 连接服务器 | 不运行。Claude Code 仅使用其静态 `headers` 连接服务器，并为每个服务器向 stderr 打印 [`headersHelper not run`](https://code.claude.com/docs/zh-CN/errors#headershelper-not-run) 行 |
 
 如果您在 `claude remote-control` 所服务目录的子文件夹中启动 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话，则适用 `claude -p` 列，除非您已信任该子文件夹或其仓库。
 

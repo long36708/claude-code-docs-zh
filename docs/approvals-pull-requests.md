@@ -123,7 +123,7 @@ Approvals 也可以响应来自 GitHub App 机器人账户的 `@claude approvals
 要让 Claude 批准这些 Pull Request，请添加第二个应用：
 
 1. **安装**：请您的 GitHub 组织的所有者在该仓库上安装 [Claude Approvals GitHub App](https://github.com/apps/claude-approvals/installations/new)。
-2. **关联**：请一位既是 GitHub 组织所有者、又是 Claude 组织 Owner 或 Primary Owner 的人[将该应用关联到您的 Claude 组织](https://claude.ai/settings/claude-approvals/github/finish)。如果他们无法完成关联，请联系 [Anthropic 支持](https://support.claude.com)。
+2. **关联**：请一位同时也是该 GitHub 组织所有者的 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)[将该应用关联到您的 Claude 组织](https://claude.ai/settings/claude-approvals/github/finish)。如果他们无法完成关联，请联系 [Anthropic 支持](https://support.claude.com)。
 
 然后，在由 `claude[bot]` 打开的未关闭 Pull Request 上[重新运行检查](#comment-commands-for-approvals)。请保持必需检查的来源不变，因为 [Claude GitHub App](https://github.com/apps/claude) 仍会报告该检查。
 

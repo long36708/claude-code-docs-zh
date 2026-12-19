@@ -381,6 +381,10 @@ claude --permission-mode plan
 
 另一条指明某个模型并表示自动模式"cannot determine the safety"（无法确定安全性）的消息，意味着某次分类器请求失败。这种失败通常是暂时的，但在 Amazon Bedrock 上，它可能会反复出现，直到您的账户能够调用所指明的模型。有关原因和处理方法，请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)。
 
+> [!NOTE]
+>
+> 要在 2027 年 2 月 16 日起继续正常使用自动模式，请将 [Claude Code 更新](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)到 v2.1.345 或更高版本，并检查您的会话是否使用[服务器端分类器审查](#server-side-classifier-review)。否则，对于自动模式本会检查的操作，您可能会看到权限提示或拒绝。有关具体步骤，请参阅[保留自动模式的检查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#keep-auto-modes-checks)。
+
 ### Bedrock、Agent Platform 或 Foundry 上的自动模式
 
 在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 以及已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话中，自动模式默认可用。您可以在这些环境中将其与 Claude Opus 4.6 或更高版本、Sonnet 4.6 或更高版本、Haiku 5.5 以及 Fable 模型一起使用。对于 Claude Desktop，请改为参阅[自动模式可用性](https://code.claude.com/docs/zh-CN/desktop.md#auto-mode-availability)。
@@ -418,7 +422,11 @@ claude --permission-mode plan
 
 如果您的网关或代理阻碍了服务器审查，请让其运维人员[透传审查请求和结果](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。在您的网关修复之前，如果自动模式拒绝了操作，请[切换到 Manual 模式](#switch-permission-modes)。在无法向您显示提示的会话（例如 `-p` 运行）中，还请为您希望 Claude 执行的操作添加[允许规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)。
 
-如果您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 且未设置 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars)，Claude Code 会停止请求服务器审查，[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)中描述的情况除外。在直接连接到 Anthropic API 时，设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1` 会在尚未启用服务器审查的会话中启用它，除非 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 使其保持关闭。在直接连接上，`CLAUDE_CODE_AUTO_MODE_SERVER` 变量需要 Claude Code v2.1.281 或更高版本。
+在 [2027 年 2 月 16 日](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#when-the-fallback-ends)之前，如果您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 且未设置 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars)，Claude Code 会停止请求服务器审查，[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)中描述的情况除外。在直接连接到 Anthropic API 时，设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1` 会在尚未启用服务器审查的会话中启用它，除非 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 使其保持关闭。在直接连接上，`CLAUDE_CODE_AUTO_MODE_SERVER` 变量需要 Claude Code v2.1.281 或更高版本。
+
+#### 添加密钥的 hook
+
+从 2027 年 2 月 16 日起，如果 hook 向某个操作添加了密钥（例如在标志、标头或 URL 中），该操作可能不会运行。如果某个 Bash 命令不读取任何变量，请让 hook 改为在命令开头将密钥放入变量中，例如 `GH_TOKEN=<token> gh pr list`。对于其他操作，或者如果该命令仍未运行，请使用其他权限模式。
 
 ### 默认分类器模型
 
@@ -711,7 +719,7 @@ claude --permission-mode dontAsk
 
 ## 使用 bypassPermissions 模式跳过所有检查
 
-`bypassPermissions` 模式禁用大多数权限提示和安全检查，以便工具调用立即执行，包括对[受保护路径](#protected-paths)的写入。
+`bypassPermissions` 模式禁用大多数权限提示和安全检查，以便工具调用立即执行，包括对[受保护路径](#protected-paths)的写入。在此模式下，[Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 操作可以跳过安全检查和权限提示。在 Claude Code v2.1.345 或更高版本上，桌面版[浏览器窗格](https://code.claude.com/docs/zh-CN/desktop.md#preview-your-app)操作也可以跳过它们。
 
 在 `bypassPermissions` 模式下，每项[任何模式都不会自动批准的操作](#actions-no-mode-auto-approves)默认都会触发提示或被拒绝，不过您可以[关闭针对危险 `rm` 命令的提示](#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。沙箱的自动允许模式[可以批准内联脚本中的某些删除操作](#critical-paths)。[PowerShell 中的 Remove-Item](#remove-item-in-powershell) 拒绝也适用于此模式。
 

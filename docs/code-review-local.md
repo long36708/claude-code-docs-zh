@@ -20,7 +20,7 @@ agent:
 
 > [!NOTE]
 >
-> 如需在 GitHub 上自动审查仓库中的每个 Pull Request，请参阅 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)，这是一项由 Claude 组织的 Owner 启用的托管服务。
+> 如需在 GitHub 上自动审查仓库中的每个 Pull Request，请参阅 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)，这是一项由 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)启用的托管服务。
 
 `/review` 是 `/code-review` 的别名。
 

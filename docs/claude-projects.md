@@ -455,7 +455,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ## 为您的组织启用 Projects
 
-要为 Team 或 Enterprise 组织启用 Projects，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 需要按以下顺序启用三项设置：**Cloud sessions**、**Chat and Cowork unified** 和 **Project coordinator**。部分组织无法使用 Projects，因此请在开始之前查看[组织和席位要求](#organization-and-seat-requirements)。
+要为 Team 或 Enterprise 组织启用 Projects，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 需要按以下顺序启用三项设置：**Cloud sessions**、**Chat and Cowork unified** 和 **Project coordinator**。在 Team 计划中，**Project coordinator** 设置可能默认处于启用状态，您可以[将其关闭](#turn-projects-off)。部分组织无法使用 Projects，因此请在开始之前查看[组织和席位要求](#organization-and-seat-requirements)。
 
 **1. 启用 Cloud sessions**
 
@@ -520,10 +520,6 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 * **云端线程**：[暂停其项目](#pause-archive-or-delete-a-project)，然后在您重新启用 **Project coordinator** 设置后恢复这些项目。
 * **在其自己计算机上运行的线程**：[退出桌面应用或 `claude remote-control`](#run-a-thread-on-your-own-computer)，以他们连接文件夹时所用的方式为准。
-
-#### 在 Team 计划中保持 Projects 关闭
-
-如果 **Project coordinator** 开关下方的通知显示将为您的团队启用 Projects，请选择通知下方的 **Keep disabled** 以保持关闭状态。
 
 ## 使用和成本
 

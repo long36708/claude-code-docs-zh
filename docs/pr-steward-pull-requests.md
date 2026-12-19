@@ -115,7 +115,7 @@ PR Steward 的默认指令是给 Claude 的指令，因此它们描述的是 PR 
 | :- | :- |
 | **Off** | 仅在您本人添加 `claude-pr-steward-watching` 标签或评论 `@claude steward` 时启动 |
 | **Only when tagged** | 仅在您或具有写入权限的团队成员添加 `claude-pr-steward-watching` 标签或评论 `@claude steward` 时启动 |
-| **Act on its own** | 在每个[符合条件的 Pull Request](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts) 上启动，包括在 Owner [设置为 **Manual**](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) 的仓库中 |
+| **Act on its own** | 在每个[符合条件的 Pull Request](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts) 上启动，包括在 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)[设置为 **Manual**](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) 的仓库中 |
 | **Customize** | 遵循每个仓库自身关于何时启动的设置。由您[选择它要处理的内容](#choose-what-pr-steward-works-on) |
 
 在您选择选项之前，设置页面显示 **Act on its own** 为已选中状态。在您做出选择之前，PR Steward 会遵循每个仓库自身的设置。

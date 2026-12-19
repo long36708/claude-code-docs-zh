@@ -14,22 +14,25 @@ agent:
 
 > 配置 Claude Code，使其通过您的 Google Cloud 项目使用由 Anthropic 运行的 Claude API，并使用 Google Cloud 凭据、IAM 和 Marketplace 计费。
 
-Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运行、通过您的 Google Cloud 项目访问的 Claude API。要在 Claude Code 中使用它，请登录 Google Cloud 并设置三个环境变量。
+Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运行、通过您的 Google Cloud 项目访问的 Claude API。要在 Claude Code 中使用它，请登录 Google Cloud 并设置三个环境变量。要在 Claude Desktop 应用的 **Code** 标签页中使用它，请按照 [Claude Desktop 设置指南](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed)操作。
 
 > [!NOTE]
 >
 > Google Cloud 还通过 Google Cloud 的 Agent Platform（前身为 Vertex AI）提供 Claude，该平台由 Google 管理。如果您使用的是 Agent Platform，请改为参阅 [Google Cloud Agent Platform 上的 Claude Code](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)。要确定您使用的是哪一种，请参阅 [Which offering are you using?](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/overview#which-offering-are-you-using)
 
-开始之前，请[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code) v2.1.307 或更高版本。要检查版本，请在 shell 中运行 `claude --version`。要更新，请运行 `claude update`。
-
 ## 前提条件
 
+开始之前，请确保您具备以下条件：
+
+* [Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code) v2.1.307 或更高版本
 * 一个已完成[账户设置](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account)的 Google Cloud 项目
 * 运行 Claude Code 的每个 Google 账号或服务账号在该项目上都具有 `roles/claude.user` [IAM 角色](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)
 * 您的项目 ID 和[工作区 ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id)（以 `wrkspc_` 开头）
 * 如果您使用 Google 账号而非服务账号密钥文件登录，则需要 [gcloud CLI](https://cloud.google.com/sdk/docs/install)
 
 ## 设置 Claude Code
+
+要将 Claude Code 连接到您的 Google Cloud 项目，请按照以下步骤操作：
 
 **1. 创建应用默认凭据**
 
@@ -40,8 +43,6 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 > ```bash theme={null}
 > gcloud auth application-default login
 > ```
->
-> 即使您已经运行过 `gcloud auth login`，也请运行此命令。
 >
 > 如果设置了 `GOOGLE_APPLICATION_CREDENTIALS`，请取消设置。只要设置了该变量，Claude Code 就会使用它指定的文件，并忽略该命令保存的凭据。
 
@@ -63,15 +64,19 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 }
 ```
 
-请使用您自己的项目 ID 和[工作区 ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) 替换 `my-project-id` 和 `wrkspc_` 值。如果要改为仅配置单个 shell 或 CI 作业，请在该环境中设置相同的三个变量。
+请使用您自己的项目 ID 和[工作区 ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) 替换 `my-project-id` 和 `wrkspc_` 值。
 
-您无需登录 Anthropic 账户，也无需从 Anthropic 账户注销。
+如果要改为仅配置单个 shell 或 CI 作业，请在该环境中设置相同的三个变量。
 
-**3. 启动 Claude Code 并检查提供商**
+**3. 检查提供商**
 
-在 shell 中运行 `claude`，然后在 Claude Code 提示符处运行 `/status`。`API provider` 行包含 `on Google Cloud`，其后的各行显示您的 `Workspace ID`、`GCP project` 和 `GCP location`。要从 shell 或 CI 作业中输出相同的内容，请运行 [`claude auth status --text`](https://code.claude.com/docs/zh-CN/cli-reference)。
+在 shell 中运行 `claude`，然后在 Claude Code 提示符处运行 `/status`。在 CI 作业中，请改为运行 [`claude auth status --text`](https://code.claude.com/docs/zh-CN/cli-reference)。确认 `API provider` 行包含 `on Google Cloud`。
 
-如果您看到 `on Google Cloud`，请发送一条提示词，或在 CI 作业中运行 `claude -p "hello"`。收到回复即表示您的凭据和 IAM 角色正常工作。如果您没有看到它，或者 Claude Code 显示错误，请[排查提供商设置问题](#troubleshooting)。
+**4. 发送测试提示词**
+
+如果 `API provider` 行包含 `on Google Cloud`，请发送一条提示词，或在 CI 作业中运行 `claude -p "hello"`。收到回复即表示您的凭据和 IAM 角色正常工作。
+
+如果您没有看到 `on Google Cloud`，或者 Claude Code 显示错误，请[排查提供商设置问题](#troubleshooting)。
 
 ### 为团队设置 Claude Code
 
@@ -96,6 +101,8 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 
 ## 环境变量
 
+下表列出了此提供商的环境变量：
+
 | 变量 | 是否必需 | 说明 |
 | - | - | - |
 | `CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD` | 是 | 设置为 `1` 可将模型请求发送到 Google Cloud 上的 Claude 模型（由 Anthropic 管理） |
@@ -117,6 +124,15 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 * [服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)。要为团队强制执行设置，请改为在每台计算机上使用[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)
 
 要查看其他不可用或仅部分支持的功能，请在[功能可用性摘要](https://code.claude.com/docs/zh-CN/feature-availability.md#summary-by-provider)中选择 **Google Cloud (Anthropic managed)** 选项卡。
+
+## 自动模式检查
+
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，Claude Code 默认会请求 Claude Models on Google Cloud (Anthropic managed) 在 Claude 的操作运行之前对其进行检查。关于在没有这些检查的会话中会发生什么，请参阅[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。
+
+要确认主对话的检查正在运行，请使用与您的连接方式相对应的测试：
+
+* **直接连接**：在 Claude Code v2.1.319 或更高版本中，在自动模式下发送一条提示词并等待回复。然后运行 `/status`，并在 **Auto mode server** 行中查找 `Enabled`。
+* **通过网关或代理**：请按照[调试自动模式检查](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#debug-auto-mode-checks)中的说明操作。
 
 ## 故障排除
 

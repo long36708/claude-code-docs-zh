@@ -58,7 +58,7 @@ Steward 的设计是不批准也不合并 Pull Request。请使用分支保护�
 
 ## 设置 Claude Ship
 
-前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) 查看 Claude Ship 的设置。您需要拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
+前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) 查看 Claude Ship 的设置。您需要拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](#delegate-claude-ship-administration)。
 
 请在一个仓库中按以下顺序逐个启用 Agent：
 
@@ -71,6 +71,28 @@ Steward 的设计是不批准也不合并 Pull Request。请使用分支保护�
 Code Review 的设置已移至 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)。
 
 一旦 Claude Approvals 策略文件 `.claude/approvals.yml` 位于默认分支上，除非有匹配的规则指定了 `claude/code_review` [分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)，否则 Pull Request 上的自动审查通常会停止。这同时适用于强制执行的策略和观察模式。要保留自动审查，请[将该分类器添加到规则中](https://code.claude.com/docs/zh-CN/approvals-policy.md#advisory)。
+
+## 委派 Claude Ship 管理
+
+在 Enterprise 计划中，Owner 可以通过授予其他成员 **Claude Ship Admin** 权限，让他们管理 Claude Ship。
+
+Claude Ship 管理员可以为所有仓库设置和管理 Code Review、PR Steward 和 Claude Approvals，并查看其分析数据。拥有此权限并不能让他们添加[使用额度](#plans-and-billing)或更改组织支出限额。
+
+要将成员设为 Claude Ship 管理员，请按照以下步骤操作：
+
+**1. 创建角色**
+
+在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加一个角色。在 **Admin permissions** 下，将 **Claude Ship Admin** 设置为 **Can manage**。
+
+在 **Capabilities** 下，仅保留该成员在自身工作中使用的功能，然后保存。
+
+**2. 分配角色**
+
+在 [**Groups**](https://claude.ai/admin-settings/groups) 中，添加一个包含该角色和该成员的组。
+
+**3. 将成员的角色更改为 Custom**
+
+在 [**Members**](https://claude.ai/admin-settings/members) 中（如果由身份提供商管理角色，则在身份提供商中），将该成员的角色设置为 **Custom**。该成员将失去其内置角色，例如 User 或 Admin。
 
 ## 计划和计费
 

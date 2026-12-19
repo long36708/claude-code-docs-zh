@@ -41,11 +41,11 @@ agent:
 | 评论内容 | 操作 |
 | :- | :- |
 | Approvals "did not run on this change" | 按照评论所述操作。其中一个原因是 Pull Request 将文件移入或移出策略规则所覆盖的路径。请分两个 Pull Request 完成该移动：一个以新名称添加文件，另一个删除旧文件 |
-| "More than one Claude organization is connected to this GitHub account" | 请应运行 Approvals 的 Claude 组织的 Owner 在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) 上点击仓库所属 GitHub 组织旁边的 **Connect**。然后推送一个提交 |
+| "More than one Claude organization is connected to this GitHub account" | 请应运行 Approvals 的 Claude 组织的 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) 上点击仓库所属 GitHub 组织旁边的 **Connect**。然后推送一个提交 |
 
-### 请 Owner 检查您的 Claude 组织
+### 请 Owner 或 Claude Ship 管理员检查您的 Claude 组织
 
-请 Owner 针对您的 Claude 组织逐项检查以下内容：
+请 Owner 或 Claude Ship 管理员针对您的 Claude 组织逐项检查以下内容：
 
 | 检查内容 | 位置 |
 | :- | :- |

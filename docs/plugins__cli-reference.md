@@ -190,13 +190,15 @@ Claude Code 会打印 `Successfully uninstalled plugin: formatter (scope: projec
 
 #### 卸载会删除和保留的内容
 
-当您从该插件仅剩的最后一个安装作用域卸载它时，Claude Code 还会删除该插件存储的[选项和密钥](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)以及其数据目录 `~/.claude/plugins/data/<id>/`。其中部分或全部内容可能会保留，例如在以下情况下：
+如果您卸载的插件仍安装在另一个[作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)或另一个项目中，Claude Code 会保留该插件存储的[选项和密钥](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#user-configuration)以及数据目录 `~/.claude/plugins/data/<id>/`。使用 `--json` 时，无论是 Claude Code 删除了该目录，还是仅因存在另一个安装而保留了该目录，您看到的都是 `keptData: false`。
 
-* 使用 `--keep-data` 时，数据目录会保留
-* 当另一个已安装的插件使用同一文件夹时（例如 ID 与此插件仅在字母大小写上不同的插件），数据目录会保留
+当您卸载该插件仅剩的最后一个安装时，Claude Code 会删除选项、密钥和数据目录。其中部分或全部内容仍可能保留，例如：
+
+* 如果您传入 `--keep-data`，或在 `/plugin` 询问如何处理数据时选择 **Yes, uninstall and keep its data** 选项，数据目录会保留
+* 当另一个已安装的插件使用同一文件夹时（例如其 ID 与此插件仅在字母大小写上不同的插件），数据目录会保留
 * 当 Claude Code 从该作用域移除插件后无法读回已安装插件列表时，选项、密钥和数据目录都会保留，因为该插件可能仍安装在另一个作用域。卸载仍然成功。消息会列出保留了哪些内容以及如何删除它们，使用 `--json` 时，结果中带有 `savedKept: "install_records_unreadable"`
 
-使用 `--json` 时，`keptData` 会报告目录是否保留，保留时 `/plugin` 会显示 `· data preserved`。对于未使用 `--keep-data` 却被保留的目录，此报告需要 Claude Code v2.1.281 或更高版本。`savedKept` 字段需要 Claude Code v2.1.282 或更高版本。
+在这些情况下，使用 `--json` 时您会看到 `keptData: true`，如果 `/plugin` 询问过如何处理数据，则会看到 `· data preserved`。除非您选择了保留数据，否则 `keptData: true` 和 `· data preserved` 需要 Claude Code v2.1.281 或更高版本。`savedKept` 字段需要 Claude Code v2.1.282 或更高版本。
 
 当 Claude Code 删除选项和密钥时，还会删除 v2.1.326 或更高版本从插件的 [MCP 捆绑包](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)中提取到 `~/.claude/plugins/mcpb/` 的文件。当另一个插件使用相同的捆绑包时，这些文件会保留。您在那里仍能找到的任何已提取文件，会在 `cleanupPeriodDays` 期间内没有任何会话使用后被[自动清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)。
 

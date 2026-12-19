@@ -87,7 +87,7 @@ Approvals 目前作为 [Claude Ship](https://code.claude.com/docs/zh-CN/claude-s
 
 ### 谁可以启用或关闭 Approvals
 
-满足[前提条件](https://code.claude.com/docs/zh-CN/approvals-setup.md#prerequisites)后，任何能够将策略文件合并到默认分支的人都可以启用 Approvals。Claude 组织的 Owner 可以为整个组织[关闭 Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals)，此后即使合并了策略文件，它也会保持关闭。
+满足[前提条件](https://code.claude.com/docs/zh-CN/approvals-setup.md#prerequisites)后，任何能够将策略文件合并到默认分支的人都可以启用 Approvals。Claude 组织的 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)可以为整个组织[关闭 Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals)，此后即使合并了策略文件，它也会保持关闭。
 
 ### 未经人工审查的合并
 

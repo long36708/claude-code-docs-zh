@@ -164,7 +164,11 @@ Claude Code 支持 AWS SSO 和企业身份提供程序的自动凭证刷新。�
 
 在运行 `awsAuthRefresh` 命令之前，Claude Code 会进行 STS `GetCallerIdentity` 调用以确认您的凭证确实已过期，并在凭证仍然有效时跳过该命令。Claude Code 通过您的[代理配置](https://code.claude.com/docs/zh-CN/network-config.md#proxy-configuration)发送此检查，遵守 `HTTPS_PROXY` 和 `NO_PROXY`。在 v2.1.239 之前，Claude Code 直接发送此检查，在仅允许通过代理出站的网络上在启动时挂起。
 
-##### 示例配置
+##### 使用 `awsAuthRefresh` 刷新凭据
+
+对于修改 `.aws` 目录的命令（例如基于浏览器的 SSO 登录），请使用 `awsAuthRefresh` 设置。在交互式会话中，您会看到该命令的输出，例如 URL 或代码。您无法向该命令输入内容。
+
+此示例为 `myprofile` 配置文件运行 `aws sso login`：
 
 ```json theme={null}
 {
@@ -175,11 +179,11 @@ Claude Code 支持 AWS SSO 和企业身份提供程序的自动凭证刷新。�
 }
 ```
 
-##### 配置设置说明
+##### 使用 `awsCredentialExport` 导出凭据
 
-**`awsAuthRefresh`**：用于修改 `.aws` 目录的命令，例如更新凭证、SSO 缓存或配置文件。命令的输出显示给用户，但不支持交互式输入。这适用于基于浏览器的 SSO 流，其中 CLI 显示 URL 或代码，您在浏览器中完成身份验证。
+对于打印凭据的命令，请使用 `awsCredentialExport` 设置。Claude Code 会捕获输出而不显示它。
 
-**`awsCredentialExport`**：仅当您无法修改 `.aws` 且必须直接返回凭证时才使用此选项。输出被静默捕获，不显示给用户。命令必须输出以下格式的 JSON：
+该命令必须输出以下格式的 JSON：
 
 ```json theme={null}
 {
@@ -195,8 +199,6 @@ Claude Code 支持 AWS SSO 和企业身份提供程序的自动凭证刷新。�
 来自 `aws configure export-credentials --format process` 的平面输出也被接受，在顶级而不是嵌套在 `Credentials` 下具有相同的键。
 
 `Expiration` 是可选的。当命令返回有效的 ISO 8601 `Expiration` 时，Claude Code 会缓存凭证直到该时间前五分钟。没有它，凭证被缓存一小时。
-
-当您配置 `awsCredentialExport` 而不配置 `awsAuthRefresh` 时，Claude Code 直接使用导出的凭据，不在启动时重新解析 AWS 默认凭据提供程序链。
 
 ### 3. 配置 Claude Code
 
@@ -372,9 +374,11 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 
 ### 当模型在会话中被禁用时
 
-当 Amazon Bedrock 以您的账户无法使用为由拒绝您会话的模型时，Claude Code 会将您的会话切换到另一个模型，您可以继续工作。您会看到一条以 `Switched to <fallback> because <model> is not available` 开头的消息。例如，当管理员禁用该模型，或者最新模型尚未对您的账户开放时，就会发生这种情况。
+当 Amazon Bedrock 以您的账户无法使用为由拒绝您会话的模型时，Claude Code 会将您的会话切换到另一个模型，您可以继续工作。您会看到一条以 `Switched to <fallback> because <model> is not available` 开头的消息。
 
-如果您配置了[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，Claude Code 会改为切换到您配置的备用模型。如果没有备用模型链，请求会在以下这类情况下失败：
+如果您配置了[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，Claude Code 会改为切换到您配置的备用模型。
+
+如果没有备用模型链，请求失败的情况包括以下几种：
 
 * 您的会话使用的是[固定模型](#4-pin-model-versions)或[应用推理配置文件 ARN](#map-each-model-version-to-an-inference-profile)
 * 您的会话仍在使用[您启动会话时所用的特定 Sonnet 或 Opus 版本](#start-a-session-on-a-specific-model)，例如通过 `--model` 标志指定的版本
@@ -383,7 +387,7 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 
 如果请求因模型不可用而失败，请运行 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)，选中您的账户可以使用的模型，然后按 `s` 为此会话切换模型。`403` 会显示为 [AWS authentication failed](https://code.claude.com/docs/zh-CN/errors.md#aws-authentication-failed)。
 
-要使被拒绝的请求失败而不是切换，请设置 [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/zh-CN/env-vars)。如果您配置了备用模型链，也请将其移除，因为 Claude Code 仍会切换到该备用模型。
+要使被拒绝的请求失败而不是切换，请设置 [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/zh-CN/env-vars)，并移除您配置的所有备用模型链。
 
 ## 跨区域推理配置文件前缀
 
@@ -503,9 +507,9 @@ export ANTHROPIC_BEDROCK_SERVICE_TIER=priority
 
 [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) 让您为 Claude Code 实现内容过滤。在 [Amazon Bedrock 控制台](https://console.aws.amazon.com/bedrock/)中创建 Guardrail 并发布一个版本。如果您使用跨区域推理配置文件，请在您的 Guardrail 上启用跨区域推理。
 
-要通过 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 应用 Guardrail，请按照[应用 Amazon Bedrock guardrail](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#apply-an-amazon-bedrock-guardrail) 中的说明操作。如果没有 Claude apps gateway，请将 Guardrail 标头添加到您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)。
+要通过 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)应用 Guardrail，请按照[应用 Amazon Bedrock guardrail](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#apply-an-amazon-bedrock-guardrail) 操作。
 
-设置文件配置示例：
+如果不使用 Claude apps 网关，请将 Guardrail 标头添加到您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中：
 
 ```json theme={null}
 {
@@ -577,26 +581,28 @@ export CLAUDE_CODE_SKIP_MANTLE_AUTH=1
 export ANTHROPIC_BEDROCK_MANTLE_BASE_URL=https://your-gateway.example.com
 ```
 
-### Mantle 环境变量
+## 自动模式检查
 
-这些变量特定于 Mantle 端点。请参阅[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)了解完整列表。
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)下，Claude Code 默认会请求 Amazon Bedrock 在 Claude 的操作运行之前对其进行检查。关于没有这些检查时会话中会发生什么，请参阅[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。
 
-| 变量 | 目的 |
-| :- | :- |
-| `CLAUDE_CODE_USE_MANTLE` | 启用 Mantle 端点。设置为 `1` 或 `true`。 |
-| `ANTHROPIC_BEDROCK_MANTLE_BASE_URL` | 覆盖默认 Mantle 端点 URL |
-| `CLAUDE_CODE_SKIP_MANTLE_AUTH` | 跳过客户端身份验证以用于代理设置 |
-| `ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION` | 覆盖 Haiku 类模型的 AWS 区域（与 Amazon Bedrock 共享） |
+要确认检查正在针对主对话运行，请使用与您的连接方式相匹配的测试：
+
+* **直接连接**：在 Claude Code v2.1.319 或更高版本上，在自动模式下使用[受支持的模型](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)发送提示词并等待回复。然后运行 `/status`，并在 **Auto mode server** 行中查找 `Enabled`。
+* **通过网关或代理**：请按照[调试自动模式检查](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#debug-auto-mode-checks)进行操作。
+
+### 子代理的自动模式检查
+
+在自动模式下，对于使用 Sonnet 4.5、Opus 4.1 或更早模型的子代理，Claude Code 不会请求 Amazon Bedrock 进行检查。要为子代理启用检查，请将其 [`model` 字段设置](https://code.claude.com/docs/zh-CN/sub-agents#choose-a-model)为较新模型的完整 ID，例如 Sonnet 5。
+
+对使用 Haiku 4.5 和 Opus 4.5 的子代理进行检查需要 Claude Code v2.1.341 或更高版本。
 
 ## 故障排除
 
 ### 使用 SSO 和企业代理的身份验证循环
 
-如果在使用 AWS SSO 时浏览器登录标签页不断打开，请从您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中删除 `awsAuthRefresh` 设置。
+如果在使用 AWS SSO 时浏览器登录标签页不断打开，请从您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中删除 `awsAuthRefresh` 设置。在启动 Claude Code 之前，在 shell 中使用您的 AWS 配置文件名称运行 `aws sso login --profile=your-profile-name`。
 
-当企业 VPN 或 TLS 检查代理中断 SSO 浏览器流程时，可能会出现此循环。Claude Code 将中断的连接视为身份验证失败。当后续请求发现凭据仍处于过期状态时，Claude Code 会重新运行 `awsAuthRefresh`，从而打开另一个标签页。
-
-如果您的网络环境干扰自动基于浏览器的 SSO 流，请在启动 Claude Code 之前手动使用 `aws sso login`，而不是依赖 `awsAuthRefresh`。
+当企业 VPN 或 TLS 检查代理中断 SSO 浏览器流程时，可能会出现此循环。当后续请求发现凭据仍已过期时，Claude Code 会重新运行 `awsAuthRefresh`，从而打开另一个标签页。
 
 ### TLS 检查代理后的证书错误
 
@@ -649,14 +655,14 @@ Amazon Bedrock 以二进制事件流格式流式传输 `InvokeModelWithResponseS
 
 如果在设置 `CLAUDE_CODE_USE_MANTLE` 后 `/status` 没有显示 `Amazon Bedrock (Mantle)`，则该变量没有到达进程。确认它在您启动 `claude` 的 shell 中被导出，或在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置它。
 
-来自 Mantle 端点的 `403` 的含义取决于错误是否命名了 IAM 操作：
+要修复来自 Mantle 端点的 `403`，请检查错误是否注明了某个 IAM 操作：
 
 * 如果错误命名了 `bedrock-mantle:` 操作，请为您的 IAM 身份授予该操作。
 * 如果错误没有命名任何操作且您的凭证有效，您的 AWS 账户没有被授予访问您请求的模型的权限。联系您的 AWS 账户团队以请求访问。
 
 指出模型 ID 的 `400` 意味着该模型不在 Mantle 上提供。Mantle 有其自己的模型阵容，与标准 Amazon Bedrock 目录分开，因此推理配置文件 ID（如 `us.anthropic.claude-sonnet-4-6`）不起作用。
 
-修复方法取决于您是否通过网关连接：
+要修复 `400`，请检查您是否通过网关连接：
 
 * **不使用网关**：使用 Mantle 提供的 [Mantle 格式 ID](#select-a-mantle-model)，或[将 Mantle 与 Invoke API 一起运行](#run-mantle-alongside-the-invoke-api)，以便将其他格式的 ID 发送到该 API。
 * **通过网关**：向网关的运营方询问应使用哪些模型 ID。

@@ -101,6 +101,7 @@ Approvals 不会评估合并队列创建的提交：
 | 任何可以在您的 GitHub 组织中创建 `claude-config` 仓库的人，或可以推送到您的[配置仓库](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)默认分支的人 | 设置组织的规则，或通过 `nested: bypass` 绕过您仓库的规则 |
 | Claude 组织中的 Owner 角色 | 选择另一个配置仓库，或关闭组织策略 |
 | GitHub 仓库管理员 | 在仓库自身的分支规则中取消对 **Claude Approvals** 检查的要求 |
+| [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration) | 关闭组织策略，或[关闭 Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals) |
 | 任何可以绕过所有要求该检查的规则的人 | 绕过该检查进行合并 |
 | Claude 组织中的 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) | 为某个 GitHub 组织、其 **Edit** 对话框中显示 **Claude Approvals** 的仓库或整个 Claude 组织[关闭 Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals) |
 

@@ -61,7 +61,7 @@ GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理�
 
 **5. 启用 Code Review**
 
-转到 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review)，使用与 github.com 相同的配置为您的 GHES 仓库启用 [Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)。
+转到 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review)，使用与 github.com 相同的配置为您的 GHES 仓库启用 [Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)。
 
 ### GitHub App 权限
 

@@ -187,7 +187,9 @@ export function register(on) {
 
 要选择 `ui.render` hook 在哪个渲染位置绘制，请将一个过滤器（称为[匹配器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)）作为第二个参数传递给 `on`。`{ component: 'Pane' }` 仅为窗格运行该 hook。在 hook 中，`e.component` 指明位置名称，`e.surface` 说明哪个应用在绘制，`e.props` 保存该位置自己的数据。对于窗格，`e.requestId` 是您打开它时使用的 `id`。
 
-窗格和条带在 mod 填充之前都是空的。选择一个选项卡，查看它们各自是什么以及如何在其中绘制：
+窗格、输入框上方的条带以及输入框旁边的空间在 mod 填充之前都是空的。
+
+选择一个选项卡，查看每个位置是什么以及如何在其中绘制：
 
 > [tab] 窗格
 >
@@ -204,6 +206,33 @@ export function register(on) {
 > 要绘制您的 mod 的那一行，请过滤 `{ component: 'AbovePrompt' }` 并返回一棵[树](#build-a-tree-from-elements)。要不绘制任何内容，请返回 `next(e)`。
 >
 > 在 v2.1.323 之前，所有 mod 在条带中共享同一个绘制内容，您的树会替换在您之后运行的 mod 所绘制的内容。要同时支持这些版本，请将 `await next(e)` 的结果放在一个[保持有效的 `Box`](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot#another-mods-band-shows-and-yours-doesnt) 的子项中。在 v2.1.323 或更高版本中，该子项不会绘制其他 mod 的行。
+
+> [tab] 输入框旁边
+>
+> 在 [`BesidePrompt`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#render-sites) 中绘制，可以在输入框旁边（终端右下角）持续显示一条简短的状态。请将状态控制在 `e.props.maxColumns` 列以内。
+>
+> 您需要 Claude Code v2.1.331 或更高版本。在终端中，您还需要[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)，因此请在 Claude Code 提示符处运行 `/tui fullscreen`。
+>
+> 此示例显示 `busy` 或 `idle` 以及工具调用次数：
+>
+> ```javascript theme={null}
+> let calls = 0
+>
+> on('tool.call', async ($, e, next) => {
+>   calls += 1
+>   // 使用新的计数重新绘制
+>   $.ui.invalidate('ui.render')
+>   return next(e)
+> })
+>
+> on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+>   const { Text } = $.ui.resolve(e)
+>   const status = (e.props.isWorking ? 'busy ' : 'idle ') + calls
+>   // 状态过宽时将事件传递下去
+>   if (status.length > e.props.maxColumns) return next(e)
+>   return Text({ children: [status] })
+> })
+> ```
 
 mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-transcript)。
 

@@ -14,7 +14,7 @@ agent:
 
 > 为您的 Claude 组织启用 PR Steward：要求审查、添加仓库、设置支出限额，并选择它何时启动以及为哪些作者工作
 
-要设置 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md)，请先为您的 Claude 组织启用它，然后为每个仓库启用它。您需要拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
+要设置 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md)，请先为您的 Claude 组织启用它，然后为每个仓库启用它。您需要拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)。
 
 在某个仓库中启用后，PR Steward 会向该仓库中的 Pull Request 推送提交以处理审查反馈，并尝试修复失败的检查和解决合并冲突。它会自行启动或在有人请求时启动，[具体由您为每个仓库选择](#choose-when-pr-steward-starts-in-each-repository)。
 
@@ -24,15 +24,17 @@ agent:
 
 在您于 [claude.ai](https://claude.ai/admin-settings) 管理的 Claude 组织中，您需要：
 
-* [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)
+* [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)
 * [使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，用于支付 PR Steward 的工作费用
 * GitHub 连接器，需在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中启用。启用后，您组织中的成员可以将其 [GitHub 账户连接](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)到 Claude
+
+如果您仅拥有 Claude Ship Admin 权限，请在开始之前请一位 Owner 添加使用额度并启用 GitHub 连接器。在设置过程中，请该 Owner 设置[每月支出上限](#set-pr-steward’s-spend-limits)，并在 PR Steward 需要时选择[构建环境](#set-up-pr-steward’s-build-environment)。
 
 在 GitHub 上，您需要具备以下权限，或由具备这些权限的人员操作：
 
 * GitHub 组织的 Owner，用于安装 [Claude GitHub App](https://github.com/apps/claude) 并[将其关联到您的 Claude 组织](https://code.claude.com/docs/zh-CN/admin-setup.md#connected-github-accounts)
 * 仓库的管理员，用于添加分支规则。私有仓库还需要 [GitHub 付费计划](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)
-* 您连接到 Claude 的 GitHub 账户对该仓库拥有推送权限
+* 您连接到 Claude 的 GitHub 账户对您添加的每个仓库拥有推送权限
 
 ## 使用分支规则要求审查
 
@@ -90,6 +92,8 @@ agent:
 点击 **Steward** 开关，然后点击 **Turn on**。
 
 **4. 设置 PR Steward 的每月限额**
+
+如果您仅拥有 Claude Ship Admin 权限，请在继续之前让 Owner 完成此步骤。
 
 前往 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage)。在 **Services** 下，在 **PR Steward** 行中设置限额。在您设置之前，PR Steward 没有自己的支出限额。
 
@@ -161,7 +165,7 @@ PR Steward 的推送以及它添加和移除的[标签](https://code.claude.com/
 
 ### 为 bot 启用 PR Steward
 
-一个仓库最多可以列出 20 个 bot，即登录名以 `[bot]` 结尾的其他服务的账户。请不要列出 `claude[bot]`，因为如果列表中包含该账户，PR Steward 会拒绝整个列表。第 2 步和第 3 步需要 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 角色。
+一个仓库最多可以列出 20 个 bot，即登录名以 `[bot]` 结尾的其他服务的账户。请不要列出 `claude[bot]`，因为如果列表中包含该账户，PR Steward 会拒绝整个列表。第 2 步和第 3 步需要 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 角色或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)。
 
 要为 bot 启用 PR Steward，请列出该 bot、检查组织的设置并测试结果：
 
@@ -292,7 +296,7 @@ PR Steward 会继续处理已带有 `claude-pr-steward-watching` 标签的 Pull 
 
 ### 通过 Claude Tag 捆绑包为 PR Steward 提供凭据
 
-要为 PR Steward 提供凭据（例如私有包注册表的登录信息），请将其保存在 [Claude Tag 捆绑包](https://claude.com/docs/claude-tag/concepts/glossary#bundle)中，并为 PR Steward 启用该捆绑包。当 PR Steward 在 Anthropic 托管的环境中运行时，即在除[自托管环境](#run-pr-steward-in-a-self-hosted-environment)以外的任何环境中运行时，它都可以使用捆绑包。
+要为 PR Steward 提供凭据（例如私有包注册表的登录信息），请将其保存在 [Claude Tag 捆绑包](https://claude.com/docs/claude-tag/concepts/glossary#bundle)中，并为 PR Steward 启用该捆绑包。在[自托管环境](#run-pr-steward-in-a-self-hosted-environment)中，PR Steward 只能通过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 使用捆绑包。有关 PR Steward 在 Agent Proxy 之后进行的推送，请参阅[自托管 Agent Proxy 之后的 Git 和 GitHub 限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)。
 
 要将凭据放入捆绑包，请[设置 Claude Tag](https://claude.com/docs/claude-tag/admins/setup-overview) 并[创建捆绑包](https://claude.com/docs/claude-tag/admins/add-connections#create-a-bundle)。
 

@@ -80,7 +80,7 @@ agent:
 | `GitHub CLI (gh) isn't installed` 或 `GitHub CLI (gh) isn't signed in` | 安装它，在 shell 中运行 `gh auth login`，然后再次运行该命令 |
 | `Claude Code can't find GitHub CLI (gh)`，在[原生 Windows](https://code.claude.com/docs/zh-CN/setup.md#install-on-native-windows) 上 | 如果尚未安装 GitHub CLI，请先安装。退出 Claude Code 以及运行它的终端、编辑器或应用。在新终端中运行 `gh auth login`，然后启动 Claude Code 并再次运行该命令 |
 | `gh couldn't tell me about a pull request here` | 括号中的文字说明了失败的内容。要查看 `gh` 自身的错误，请在 shell 中运行 `gh pr view`。一个原因是您检出的仓库的所有远程都不在 `gh` 已登录的 GitHub 主机上。对于 GitHub Enterprise，请在 shell 中运行 `gh auth login --hostname HOST` |
-| `I can't watch the branch with git alone` 或 `I can't watch this branch:` | 您检出的仓库中没有任何远程仓库位于 `gh` 已登录的 GitHub 主机上。对于 GitHub Enterprise，请在 shell 中运行 `gh auth login --hostname HOST`，然后再次运行该命令。在其他主机上，冒号后的文字会说明需要修复的内容，例如先推送分支。请参阅[自行打开 Pull Request](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself) 或[自托管服务器的 Web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) |
+| `I can't watch the branch with git alone` 或 `I can't watch this branch:` | 您检出的仓库中没有任何远程仓库位于 `gh` 已登录的 GitHub 主机上。对于 GitHub Enterprise，请在 shell 中运行 `gh auth login --hostname HOST`，然后再次运行该命令。在其他主机上，该消息或其上方的几行会说明需要修复的内容，例如先推送分支。请参阅[自行打开 Pull Request](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself) 或[自托管服务器的 Web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api) |
 
 ## /ship 未提交或推送任何内容
 
@@ -137,7 +137,7 @@ agent:
 
 ## 在 GitLab、Bitbucket 或 Azure DevOps 上使用 /ship
 
-在 [GitLab、Bitbucket 或 Azure DevOps](https://code.claude.com/docs/zh-CN/ship-command.md#set-up-%2Fship-and-%2Fsteward) 上，如果看到有关 git 登录的消息，例如 `git gave Claude Code no sign-in for`，请按照消息中列出的步骤操作。
+在 [GitLab、Bitbucket 或 Azure DevOps](https://code.claude.com/docs/zh-CN/ship-command.md#set-up-%2Fship-and-%2Fsteward) 上，如果看到有关登录的消息，请按照消息中列出的步骤操作。该消息可能以 `Sign in to GitLab so` 或 `git gave Claude Code no sign-in for` 开头。
 
 如果消息提到 `gh` 或 GitHub，请在 shell 中运行 `git remote -v`。如果输出中列出了 github.com 上的远程仓库，`/ship` 和 `/steward` 会将该检出视为 GitHub 检出。如果您不需要该远程仓库，请将其移除，例如 `git remote remove upstream`。
 
@@ -152,15 +152,16 @@ agent:
 
 ### /ship 没有自行提交或推送
 
-如果消息以 `/ship didn't commit or push by itself` 开头，其后的文字会说明原因。在 VS Code 和 Desktop 应用中，消息以 `/ship didn't commit or push anything` 开头。下次输入 `/ship` 或 `/steward` 时，请包含您指定过的任何基础分支，例如 `/ship origin/develop`。
+如果消息以 `/ship didn't commit or push by itself` 或 `Nothing pushed:` 开头，其后的文字会说明原因。在 VS Code 和 Desktop 应用中，消息以 `/ship didn't commit or push anything` 开头。下次输入 `/ship` 或 `/steward` 时，请包含您指定过的任何基础分支，例如 `/ship origin/develop`。
 
 | 消息 | 含义 | 处理方法 |
 | :- | :- | :- |
 | `A permission rule or a hook in this session applies` | 某条[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)会对 `git push` 等命令进行询问，或者某个针对 shell 命令的 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 来自托管设置、Agent 或 skill 等来源 | 如果 Claude 在审查后提出推送，请接受，然后打开 Merge Request 或 Pull Request，并输入 `/steward`。否则，请[自行推送您的分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself)。某些 hook 还会[阻止监视](#a-tool-rule-or-hook-blocks-a-watch) |
 | `Claude Code's network settings, your organization's policy` | 某项设置或策略阻止了 Web API 调用，例如 [`sandbox.network.deniedDomains` 中的主机](https://code.claude.com/docs/zh-CN/ship-command#where-your-gitlab-bitbucket-or-azure-devops-token-goes)，或不包含 `api.bitbucket.org` 的[托管域名允许列表](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-network-allowmanageddomainsonly) | 对于网络设置，如果设置者同意，请更改它。否则，请[自行推送您的分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself) |
-| `Claude Code's sandbox would stop the watch` | 例如，[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)已开启，且会话未处于自动模式 | 如果您未处于自动模式，请[切换到自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)，然后再次运行 `/ship`。否则，请[自行推送您的分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself)，并在您的托管平台上跟进其检查和评论 |
+| `Nothing pushed: the sandbox is on` 或 `Claude Code's sandbox is on, and` | [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)阻止了您的代码托管平台或监视 | 执行消息中给出的步骤，或[自行推送您的分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself) |
+| `Claude Code's sandbox would stop the watch`，v2.1.352 之前 | 例如，[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)已开启，且会话未处于自动模式 | 如果您未处于自动模式，请[切换到自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)，然后再次运行 `/ship`。否则，请[自行推送您的分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself)，并在您的托管平台上跟进其检查和评论 |
 | `may land merge request` 或 `may land pull request` | 您的 Merge Request 或 Pull Request 已经打开，托管平台可能会自行合并它，例如开启了自动合并时 | 为避免它在不包含您较新工作的情况下被合并，请在 GitLab 上关闭自动合并，或在 Azure DevOps 上取消自动完成。在 bitbucket.org 上，将该 Pull Request 从合并队列中移除。然后提交该工作，并在 shell 中运行 `git push <remote> <branch>` |
-| `didn't answer, or it has no branches yet` | 例如，托管平台对您的远程仓库地址进行了重定向 | 在 shell 中运行 `git ls-remote <remote>`。如果它输出 `warning: redirecting to` 和一个地址，请使用该地址运行 `git remote set-url <remote>`，然后再次运行 `/ship`。否则，请[自行推送该分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself) |
+| `Couldn't reach`，或 `didn't answer, or it has no branches yet` | 例如，托管平台对您的远程仓库地址进行了重定向 | 在 shell 中运行 `git ls-remote <remote>`。如果它输出 `warning: redirecting to` 和一个地址，请使用该地址运行 `git remote set-url <remote>`，然后再次运行 `/ship`。否则，请按照消息中的步骤操作，或[自行推送该分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself) |
 
 如果 `/ship` 在没有出现 `/ship didn't commit or push` 消息的情况下进入审查，且未提交任何内容，请[推送您的分支](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself)。原因包括：
 
@@ -173,11 +174,11 @@ agent:
 
 ### 监视遗漏了检查或评论
 
-以下消息表示 Claude 在[监视](https://code.claude.com/docs/zh-CN/ship-command.md#what-claude-does-during-a-watch)期间没有看到某项检查或某条评论。再次输入 `/steward` 时，请包含您使用过的任何[参数](https://code.claude.com/docs/zh-CN/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)。
+以下消息表示 Claude 在 `/ship` 启动时或在[监视](https://code.claude.com/docs/zh-CN/ship-command.md#what-claude-does-during-a-watch)期间无法看到某项检查或某条评论。再次输入 `/steward` 时，请包含您使用过的任何[参数](https://code.claude.com/docs/zh-CN/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)。
 
 | 消息 | 处理方法 |
 | :- | :- |
-| `refused git's saved` 或 `refused your saved sign-in` | 按照该消息下方的步骤替换您[保存的令牌](https://code.claude.com/docs/zh-CN/ship-command.md#sign-in-to-your-code-host)，或输入 `/steward` 获取这些步骤。然后再次输入 `/steward` |
+| `rejected your token`、`rejected your sign-in`、`refused access to this repository`、`refused git's saved` 或 `refused your saved sign-in` | 按照该消息下方的步骤替换您[保存的令牌](https://code.claude.com/docs/zh-CN/ship-command.md#sign-in-to-your-code-host)，或输入 `/steward` 获取这些步骤。然后重新输入最初输出该消息的 `/ship` 或 `/steward` 命令 |
 | `Watch its comments yourself` | 在终端中再次输入 `/steward`。在 bitbucket.org 上，原因之一是令牌缺少某个作用域，因此如果系统要求您提供令牌，请[粘贴新令牌](https://code.claude.com/docs/zh-CN/ship-command.md#sign-in-to-your-code-host) |
 | `Claude can't see checks or comments on` | 监视开始时，Claude Code 无法使用托管平台的 Web API。输入 `/ship terms`。如果它给出了原因，请修复该问题，然后再次输入 `/steward`。对于自托管服务器，请参阅 [Claude Code 无法使用自托管服务器的 Web API](#claude-code-can’t-use-a-self-hosted-server’s-web-api)。在[其他类型的托管平台](https://code.claude.com/docs/zh-CN/ship-command.md#connect-a-self-hosted-server)（例如 Gitea）上，请自行关注检查和评论 |
 | `Claude Code found no open` | 您的分支需要恰好有一个打开的 Merge Request 或 Pull Request，且它由您[保存的令牌](https://code.claude.com/docs/zh-CN/ship-command.md#sign-in-to-your-code-host)所属的账户创建、不是来自 fork。如果您的请求合并到另一个分支，请输入 `/ship stop`，然后输入 `/steward origin/<branch>`。否则，请创建一个合并到消息中所指分支的请求，或关闭多余的请求 |
@@ -204,7 +205,10 @@ agent:
 
 监视是 Claude 在您的 Pull Request 上持续进行的工作，它在 `/ship` 的审查之后或您输入 `/steward` 时启动。在某些情况下，监视不会启动，Claude 会说明原因。其消息可能包含 `/steward didn't start.`、`I can't watch` 或 `is running on pull request`。
 
-修复原因后，输入 `/steward` 即可启动监视，且不会进行第二次审查。请附上您指定过的任何基础分支。如果 GitHub 上的某个分支仍然没有 Pull Request，请输入 `/ship`。
+修复原因后，输入以下命令之一，并附上您指定过的任何基础分支：
+
+* **`/ship`**：如果消息提示再次运行 `/ship`，或者您在 GitHub 上的分支没有 Pull Request
+* **`/steward`**：在其他情况下使用，用于启动监视且不进行第二次审查。如果您的分支没有 Pull Request，请先[打开一个](https://code.claude.com/docs/zh-CN/ship-command.md#open-a-pull-request-yourself)
 
 ### 您的 Pull Request 或分支尚未准备好进行监视
 

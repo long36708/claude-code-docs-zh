@@ -558,7 +558,7 @@ Shell 形式 hook 命令、monitor 命令和 MCP [`headersHelper`](https://code.
 
 ## 环境变量
 
-Claude Code 为 plugin 组件提供三个路径变量。在[每个变量解析的位置](#where-each-variable-resolves)下列出的字段中将它们引用为 `${NAME}`，并在接收它们的进程中将它们读取为环境变量。
+要引用插件的文件、其数据或项目，请在[解析这些变量的字段](#where-each-variable-resolves)中使用以下路径变量：
 
 | 变量 | 解析为 | 用途 |
 | :- | :- | :- |
@@ -566,9 +566,9 @@ Claude Code 为 plugin 组件提供三个路径变量。在[每个变量解析�
 | `${CLAUDE_PLUGIN_DATA}` | `~/.claude/plugins/data/<id>/`，在首次引用时创建并在 plugin 更新中保留。`<id>` 是 plugin 标识符，其中除字母、数字、`_` 或 `-` 外的每个字符都被替换为 `-` | 已安装的依赖项（如 `node_modules`）、生成的代码和缓存 |
 | `${CLAUDE_PROJECT_DIR}` | 项目根目录 | 项目本地脚本和配置文件 |
 
-`${CLAUDE_PLUGIN_ROOT}` 在 plugin 更新时改变，因此不要在那里写入状态。有关根目录移动的位置和旧目录何时被清理，参见[加载页面](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
+要在更新之间保留文件，请将其写入 `${CLAUDE_PLUGIN_DATA}` 目录，因为 `${CLAUDE_PLUGIN_ROOT}` 路径[会在插件更新时改变](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-plugins-on-disk)。
 
-默认情况下，当您从 plugin 仅剩的最后一个安装位置卸载它时，Claude Code 会删除 `${CLAUDE_PLUGIN_DATA}` 目录。有关 `--keep-data` 和其他保留它的情况，参见 [plugin 卸载](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
+默认情况下，当您从插件仅剩的最后一个安装位置卸载它时，Claude Code 会删除 `${CLAUDE_PLUGIN_DATA}` 目录。有关 `--keep-data` 和其他保留它的情况，参见 [plugin uninstall](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
 
 ### 每个变量解析的位置
 

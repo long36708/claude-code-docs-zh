@@ -2062,8 +2062,6 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 您可以在 VS Code 扩展中、在 Desktop 应用中启动的本地会话中，以及在终端中（包括在 JetBrains IDE 中）使用 MCP skill。您还可以在从 claude.ai/code 或 Desktop 应用、移动应用中启动的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中使用它们。
 
-来自 claude.ai 连接器的 skill 正在逐步向 Desktop 本地会话推出。如果您在那里尚无法使用，请使用终端会话。
-
 您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本。除非您使用[云提供商](#mcp-skills-on-cloud-providers)，否则您需要直接连接到 Anthropic，并开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
 
 * **会话**：`claude -p`、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 以及 Agent SDK

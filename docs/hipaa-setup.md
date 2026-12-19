@@ -18,7 +18,12 @@ agent:
 
 应用统一 HIPAA 配置并不会启用云端会话、云端定时任务或 Remote Control。只有在应用统一 HIPAA 配置且 Owner 已启用相应功能之后，您的 BAA 才涵盖云端会话、云端定时任务和 Remote Control。
 
-有些组织应用的是针对 Claude Code（本地模式）和 Cowork（本地模式）的[早期 HIPAA 配置](#check-which-configuration-is-applied)。在本页中，“HIPAA 配置”指其中任意一种。在早期配置下，云端会话、云端定时任务和 Remote Control 不可用。
+您的组织应用的可能不是统一配置，而是以下之一：
+
+* **[早期 HIPAA 配置](https://support.claude.com/en/articles/17318731#h_0661d987dc)**，针对 Claude Code（本地模式）和 Cowork（本地模式）：在该配置下，云端会话、云端定时任务和 Remote Control 不可用
+* **[仅为聊天启用 HIPAA](https://support.claude.com/en/articles/17318731#h_8fa7e371d8)**：未对 Claude Code 或 Cowork 应用任何 HIPAA 配置。有关您的 BAA 何时扩展到 Claude Code，请参阅[医疗保健合规（BAA）](https://code.claude.com/docs/zh-CN/legal-and-compliance.md#healthcare-compliance-baa)。
+
+要了解是否应用了统一配置，请参阅[检查应用了哪种配置](#check-which-configuration-is-applied)。在本页中，“HIPAA 配置”指统一配置或早期配置。
 
 > [!NOTE]
 >
@@ -32,16 +37,16 @@ agent:
 
 本页面向负责准备开发人员计算机的 IT 或安全管理员，以及负责启用云端功能的 Owner。配置本身由您的 Claude 组织的 Primary Owner 应用。[面向 HIPAA 客户的统一 Claude 覆盖范围](https://support.claude.com/en/articles/17318731)说明了您的 BAA 包含哪些内容、哪些设置会被关闭，以及如何应用该配置。
 
-如果您组织的成员也使用 Cowork，请同时按照[为 HIPAA 就绪组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)进行操作。该页面涵盖 Claude Desktop 策略和 Cowork 的本地数据。
+如果您组织的成员也使用 Cowork，请同时按照[为 HIPAA 就绪组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)进行操作。
 
 下表列出了设置的各个部分应在何时完成：
 
 | 时间 | 操作内容 |
 | :- | :- |
-| 应用配置之前 | [准备计算机](#prepare-computers-before-the-hipaa-configuration-is-applied)：备份本地工作、检查开发人员的连接方式、更新应用、允许网络访问、部署托管设置，并限制 Claude Desktop 登录。请阅读[应用统一配置会带来哪些变化](#what-applying-the-unified-configuration-changes) |
-| 应用配置之后 | [在计算机上确认配置](#confirm-the-configuration-on-a-computer)：检查 Claude Code 的页脚和 `/status`，并确认 Claude Desktop 中的 Code 标签页仍处于启用状态，因为应用配置可能会将其关闭。然后[检查哪些云端功能仍保持启用](#what-applying-the-unified-configuration-changes) |
+| 应用配置之前 | [准备计算机](#prepare-computers-before-the-hipaa-configuration-is-applied)，首先[备份本地工作](#back-up-local-work)。请阅读[应用统一配置会带来哪些变化](#what-applying-the-unified-configuration-changes) |
+| 应用配置之后 | [在计算机上确认配置](#confirm-the-configuration-on-a-computer)，然后[检查哪些云端功能仍保持启用](#what-applying-the-unified-configuration-changes) |
 | 应用配置至少 1 小时之后 | 如果您的组织计划使用云端会话和 Remote Control，请[启用云端会话和 Remote Control](#turn-on-cloud-sessions-and-remote-control) |
-| 持续进行 | [管理本地会话数据](#manage-local-session-data) |
+| 持续进行 | [管理本地会话数据](#manage-local-session-data)。在向成员授予 Claude Code 访问权限之前，[请让其备份本地工作](#back-up-local-work) |
 
 ## 在应用 HIPAA 配置之前准备计算机
 
@@ -52,6 +57,10 @@ agent:
 在您[部署托管设置](#deploy-managed-settings)之前，请让开发人员备份[本地工作](#manage-local-session-data)。应用配置后，他们的计算机可能会永久删除已闲置 30 天的工作，或闲置时间达到您或开发人员所设置清理期限的工作。这包括 Code 标签页会话、Cowork（本地模式）任务，以及 Claude Code 会话记录和提示词历史记录。这可能会在应用下次打开后的几分钟内开始。
 
 如果您的组织已经使用较早的（本地模式）配置，迁移到统一配置不会删除本地工作。开发人员计算机上已在运行的清理会继续进行。
+
+> [!WARNING]
+>
+> 应用 HIPAA 配置后，在为成员授予 Claude Code 访问权限之前，请让他们备份本地工作。这包括将他们从 **Chat** 席位转为 **Chat + Claude Code** 席位。之后，他们的计算机可能会永久删除已闲置 30 天的工作，或闲置时间达到所设置清理期限的工作。
 
 ### 检查开发人员的登录和连接方式
 
@@ -95,7 +104,7 @@ claude --version
 
 #### 开发人员在旧版本上会看到什么
 
-对于具有 HIPAA 配置的组织，Anthropic 的服务器会拒绝来自低于最低版本的请求。Anthropic 会随时间提高最低版本，您无需进行任何配置。
+对于具有 HIPAA 配置的组织，Anthropic 的服务器会拒绝来自低于最低版本的请求。Anthropic 会随时间提高最低版本。
 
 | 应用 | 开发人员在旧版本上会看到的内容 |
 | :- | :- |
@@ -226,15 +235,19 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 ### 检查已应用的配置
 
-请[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)打开 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls)，查看 **HIPAA configuration** 行下方的内容：
+要了解统一配置是否已应用，请 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 打开 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls)，查看 **HIPAA configuration** 行下方的内容：
 
 * **带有勾选标记且没有按钮的 Unified HIPAA configuration 行**：表示已应用。
 * **标题以 HIPAA configuration 结尾且带有 Apply 按钮的行**：表示尚未应用。只有主要所有者可以应用该配置，且应用后无法撤销。如果该按钮对主要所有者显示为灰色，请让其将鼠标悬停在按钮上查看原因。
-* **以上两种情况都不是，或者按钮仅显示 Apply HIPAA configuration**：请联系您的 Anthropic 客户团队；如果您没有客户团队，请联系 [Anthropic 支持](https://support.claude.com)。仅显示 **Apply HIPAA configuration** 的按钮表示统一配置尚未应用，且点击该按钮并不会应用它。如果根本没有此类行或按钮，则 **Data and privacy** 页面不会显示是否已应用。
+* **仅显示 Apply HIPAA configuration 的按钮**：统一配置尚未应用，且点击该按钮并不会应用它。请联系您的 Anthropic 客户团队；如果您没有客户团队，请联系 [Anthropic 支持](https://support.claude.com)。
+* **以上情况都不是**：请向您的客户团队或 Anthropic 支持询问是否已应用。
 
 ### 应用统一配置会带来哪些变化
 
-应用该配置可能会关闭云端会话、云端定时任务和 Remote Control。其中已经启用且可供成员使用的功能可能会保持启用状态，因此请在应用后检查这三项。**Cloud sessions** 和 **Remote Control** 位于 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)，**Scheduled tasks** 位于 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。请关闭您的策略不允许的任何功能。
+应用该配置可能会关闭云端会话、云端定时任务和 Remote Control。其中已经启用且可供成员使用的功能可能会保持启用状态。应用后，请检查这三个开关，并关闭您的策略不允许的任何功能：
+
+* **Cloud sessions** 和 **Remote Control**：位于 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)
+* **Scheduled tasks**：位于 [**Organization settings > Capabilities > Automation**](https://claude.ai/admin-settings/capabilities)
 
 应用该配置还会更改 GitHub 和网络访问：
 
@@ -249,57 +262,54 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 ### 启用云端会话和 Remote Control
 
-仅启用您的策略允许的功能。在应用配置后至少等待 1 小时。在这一小时内，**Data and privacy** 页面上的 **Unified HIPAA configuration** 行会显示等待何时结束。
+请与 Owner 一起按顺序完成本节中的步骤。仅启用您的策略允许的功能。在应用配置后至少等待 1 小时。在这一小时内，**Data and privacy** 页面上的 **Unified HIPAA configuration** 行会显示等待何时结束。
 
 如果您的组织为 Claude Code 启用了零数据保留，Anthropic 会自动将其关闭，通常在您应用配置后约一小时完成。在此之前，云端会话、云端定时任务和 Remote Control 仍不可用，该行会显示 **Cloud features aren't available yet**，而不是结束时间。请在该消息消失后再开始执行这些步骤。如果在您应用配置一天后该消息仍然存在，请联系您的 Anthropic 客户团队。
 
-等待结束后，与所有者一起完成以下步骤：
+#### 启用功能开关
 
-**1. 启用云端会话和 Remote Control**
+[等待结束后](#turn-on-cloud-sessions-and-remote-control)，请 Owner 前往 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 并启用 **Cloud sessions**。然后，如有需要，启用 **Remote Control**，它需要先启用云端会话。
 
-前往 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 并启用 **Cloud sessions**。然后，如有需要，启用 **Remote Control**，它需要先启用云端会话。
+#### 决定 GitHub 和网络访问
 
-**2. 决定 GitHub 和网络访问**
+在决定 GitHub 和网络访问之前，请先审查您自己的网络策略。两者都可能为云端会话打开出站路径，而您的 BAA 不涵盖通过它们流出的数据。如果您让 GitHub 保持关闭，会话[仍可使用开发人员在您应用配置之前连接的 GitHub 账户](#what-applying-the-unified-configuration-changes)。跳过接下来四个步骤中您不需要的任何步骤。
 
-请先审查您自己的网络策略。两者都可能为云端会话打开出站路径，而您的 BAA 不涵盖通过它们流出的数据。如果您让 GitHub 保持关闭，会话[仍可使用开发人员在您应用配置之前连接的 GitHub 账户](#what-applying-the-unified-configuration-changes)。跳过接下来四个步骤中您不需要的任何步骤。
-
-**3. 检查保持启用的网络出站**
+**1. 检查保持启用的网络出站**
 
 如果 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中的 **Allow network egress** 保持启用，请将其关闭或更改您不再需要的行。个人环境中的会话以及聊天和 Cowork 中的代码执行会使用这些行。
 
-**4. 如需 GitHub，请重新启用**
+**2. 如需 GitHub，请重新启用**
 
 如果开发人员需要连接 github.com 账户，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中重新启用 GitHub 并接受通知。
 
-**5. 如果会话需要推送，请关联您的 GitHub 组织**
+**3. 如果会话需要推送，请关联您的 GitHub 组织**
 
 如需让会话推送到尚未关联的 GitHub 组织，请在 **Connectors** 下启用 GitHub 的同时，在 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 中关联该组织。建立关联的人必须是该 GitHub 组织的所有者。该 GitHub 组织需要安装 Claude GitHub App，并授予其访问会话所推送的每个仓库的权限。
 
-**6. 如果会话需要更多域名，请允许它们**
+**4. 如果会话需要更多域名，请允许它们**
 
-如果云端会话需要访问某个域名（例如包注册表），请让所有者允许该域名。之后每位开发人员还需完成最后一步。请参阅[统一 HIPAA 配置下的网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。
+如果云端会话需要访问某个域名（例如包注册表），请让 Owner 按照[统一 HIPAA 配置下的网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)进行操作。
 
-**7. 将权限添加到自定义角色**
+#### 将权限添加到自定义角色
 
 如果您的组织使用[自定义角色](https://support.claude.com/en/articles/13930452)，请在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加相应权限，以便拥有这些角色的成员可以使用这些功能。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。定时任务有其单独的权限。
 
-**8. 决定定时任务**
+#### 决定定时任务
 
 只要 **Scheduled tasks** 开关处于启用状态，开发人员的云端定时任务就会运行，即使 **Cloud sessions** 已关闭也是如此。在开关关闭期间到期的任何任务都会运行一次，时间在您启用开关后的几秒到大约一小时之间。
 
-前往 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。如果您需要[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)，请启用 **Scheduled tasks**。否则，请确保其处于关闭状态。
+在 [**Organization settings > Capabilities > Automation**](https://claude.ai/admin-settings/capabilities) 中设置 **Scheduled tasks** 开关：
 
-**9. 让开发人员检查其定时任务**
+* **如果您需要[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)**：将其启用
+* **否则**：确保其处于关闭状态
 
-如果 **Scheduled tasks** 开关处于启用状态，请立即要求开发人员[检查其云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)，并暂停或删除他们不再需要的任务。所有者无法代为完成此操作，因为每位开发人员只能看到自己的任务，且仅在开关启用时才能看到。在网页端，任务列表还需要启用 **Cloud sessions**。
+如果 **Scheduled tasks** 开关处于启用状态，请立即要求开发人员[检查其云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)，并暂停或删除他们不再需要的任务。每位开发人员只能看到自己的任务，且仅在开关启用时才能看到。在网页端，任务列表还需要启用 **Cloud sessions**。
 
-**10. 从托管设置中移除 Remote Control 键**
+#### 更新托管设置并重启 Claude Code
 
 要允许 Remote Control，如果您的托管设置中将 [`disableRemoteControl`](https://code.claude.com/docs/zh-CN/settings-reference#disableremotecontrol) 设置为 `true`（如 [`settings-hipaa.json` 示例](https://github.com/anthropics/claude-code/tree/main/examples/settings)中那样），请将其移除。如果您已将该键复制到服务器托管设置中，也请从那里移除。
 
-**11. 重启 Claude Code**
-
-请开发人员重启 Claude Code，以使其应用这些更改。
+完成后，请开发人员重启 Claude Code，以使其应用这些更改。
 
 ### 开发人员在云端会话中会看到什么
 
@@ -309,7 +319,7 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 | :- | :- |
 | 推送到 github.com 仓库被拒绝 | 该仓库是公开的，或者您的组织在 **Git providers** 下关联的 Claude GitHub App 安装均未涵盖该仓库 |
 | 云端会话无法访问某个域名 | 所有者设置云端会话可以访问哪些域名。请按确切名称[请求所有者允许该域名](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。云端会话会跳过通配符条目和内部名称，例如以 `.internal` 或 `.local` 结尾的名称 |
-| `claude --cloud` 拒绝上传本地仓库 | 上传本地仓库功能已关闭。请改为从 GitHub 仓库启动会话 |
+| `claude --cloud` 拒绝上传本地仓库 | 上传本地仓库功能已关闭。要从 GitHub 启动会话，开发人员如果尚未[连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)，需要先进行连接，这需要 Owner [启用 GitHub](#decide-on-github-and-network-access)。然后在该仓库上安装 Claude GitHub App 并推送分支 |
 | `/web-setup` 不可用 | 快速设置已关闭。开发人员改为在浏览器中连接 GitHub |
 | WebFetch 工具不可用 | WebFetch 在云端会话中同样处于关闭状态 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 和[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)不可用 | 没有任何设置可以启用它们 |

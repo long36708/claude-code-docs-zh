@@ -326,6 +326,10 @@ return audits.filter(Boolean)
 
 如果您在 `agent()` 调用上传递 `schema`，该子代理将返回与形状匹配的 JSON 而不是散文。Claude Code 在启动子代理之前检查架构：当它可以证明架构自相矛盾时，调用失败并显示一个错误，命名矛盾，子代理永远不会启动。它可以证明的一个矛盾是 `additionalProperties: false` 排除的 `required` 键。
 
+> [!NOTE]
+>
+> 自 2027 年 2 月 16 日起，若要让子代理在自动模式下启动，请将其 schema 控制在 4,096 个字符以内（不含描述）。超出此限制时，调用将解析为 `null`。
+
 如果子代理的输出在五次尝试后仍然无法通过验证，调用将失败并显示一个错误，其中包括最后的验证失败。要更改尝试次数，请设置 [`MAX_STRUCTURED_OUTPUT_RETRIES`](https://code.claude.com/docs/zh-CN/env-vars)。
 
 ### 编辑保存的脚本

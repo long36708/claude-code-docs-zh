@@ -14,7 +14,7 @@ agent:
 
 > 阅读 GitHub Pull Request 上的 Code Review 发现，回复或忽略这些发现，并使用 `@claude review` 请求审查。
 
-Code Review 是一项托管服务，由您的 Claude 组织中的 Owner 为一组 GitHub 仓库启用。启用后，Claude 会审查这些仓库中的 Pull Request。它会将其发现以内联评论、审查正文中的摘要以及名为 **Claude Code Review** 的检查运行的形式发布。Owner 可以为每个仓库控制[审查何时运行](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)以及[审查的详尽程度](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)。
+Code Review 是一项托管服务，由您的 Claude 组织为一组 GitHub 仓库启用。启用后，Claude 会审查这些仓库中的 Pull Request。它会将其发现以内联评论、审查正文中的摘要以及名为 **Claude Code Review** 的检查运行的形式发布。Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)可以为每个仓库控制[审查何时运行](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)以及[审查的详尽程度](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)。
 
 审查本身不会批准或阻止您的 Pull Request。如果仓库中有 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md#keep-automatic-code-reviews) 策略文件，该策略可以使用审查结果来决定由谁进行审批。它还可以更改哪些 Pull Request 会获得自动审查。
 
@@ -184,7 +184,7 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 
 * [Code Review 故障排除](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md)：未启动、失败或因预算而被跳过的审查
 * [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)：该服务是什么以及审查如何运行
-* [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)：供 Owner 使用，启用 Code Review 并选择审查的运行时机和级别
+* [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)：供 Owner 和 Claude Ship 管理员使用，启用 Code Review 并选择审查的运行时机和级别
 * [自定义 Code Review](https://code.claude.com/docs/zh-CN/code-review-customize.md)：使用 `REVIEW.md` 和 `CLAUDE.md` 更改 Claude 标记的内容
 * [Code Review 费用和用量](https://code.claude.com/docs/zh-CN/code-review-costs.md)：审查如何计费以及在何处设置支出限额
 * [使用 `/code-review` 在本地审查](https://code.claude.com/docs/zh-CN/code-review-local)：从 Claude Code 会话中对您的分支运行审查

@@ -239,8 +239,8 @@ Claude Code 在一个插件根目录下保存插件文件和状态记录，该�
 
 | 路径 | 它保存什么 |
 | :- | :- |
-| `cache/<marketplace>/<plugin>/<version>/` | 市场插件的每个已安装版本一个目录。`<plugin>` 是市场条目名称，`<version>` 是[已解析版本](#versions-and-updates)。`${CLAUDE_PLUGIN_ROOT}` 指向此目录 |
-| `data/<plugin-id>/` | 插件的持久目录，公开为 `${CLAUDE_PLUGIN_DATA}`。有关如何形成 `<plugin-id>`，请参阅[路径变量和持久数据](https://code.claude.com/docs/zh-CN/plugins/components.md#path-variables-and-persistent-data)。Claude Code 在插件组件首次使用它时创建它，并在更新中保留它。默认情况下，当您从其最后一个范围卸载插件时，Claude Code 会删除它。有关 `--keep-data` 和它保留的其他情况，请参阅[插件卸载](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall) |
+| `cache/<marketplace>/<plugin>/<version>/` | 市场插件的每个已安装版本一个目录。`<plugin>` 是市场条目名称，`<version>` 是[已解析版本](#versions-and-updates)。`${CLAUDE_PLUGIN_ROOT}` 指向此目录，因此其路径随每个版本而变化 |
+| `data/<plugin-id>/` | 插件的持久目录，[以其插件 ID 命名](https://code.claude.com/docs/zh-CN/plugins/components.md#path-variables-and-persistent-data)，在首次使用时创建，并在更新中保留。`${CLAUDE_PLUGIN_DATA}` 指向此目录。默认情况下，当您卸载该插件仅剩的唯一一个安装时，Claude Code 会删除它。有关 `--keep-data` 和它被保留的其他情况，请参阅[插件卸载](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall) |
 | `marketplaces/<name>/` | 从 GitHub、另一个 Git 主机或 URL 添加的市场的克隆或下载。从本地 `file` 或 `directory` 源添加的市场在此处没有副本，其 `installLocation` 在 `known_marketplaces.json` 中是您给定的路径 |
 | `mcpb/` | Claude Code 从插件声明的 [MCP 捆绑包](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)中提取的文件。需要 Claude Code v2.1.324 或更高版本 |
 | `synced/` | Claude Code [从您的 claude.ai 账户同步的](#synced-plugins)插件 |
@@ -249,14 +249,12 @@ Claude Code 在一个插件根目录下保存插件文件和状态记录，该�
 | `flagged-plugins.json` | 因其市场将其除名而被 Claude Code 标记为已移除的插件；请参阅[托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 | `installed_plugins.set-aside.<date>.<hash>.json` 和 `installed_plugins.unreadable.<date>.<hash>.kept` | Claude Code 在删除任何版本的 Claude Code 都无法使用的安装记录或重建不可读的 `installed_plugins.json` 之前保留的日期副本。请参阅[恢复说明](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#installed-plugins-json-could-not-be-read-and-was-rebuilt)。它们按照 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划过期清除 |
 
-因为 `${CLAUDE_PLUGIN_ROOT}` 指向版本目录，插件的根路径随每个版本更改。改为在 `${CLAUDE_PLUGIN_DATA}` 中保留插件的持久文件。
-
 ### 就地和复制的插件
 
 Claude Code 根据插件的来源，从您保存它们的位置就地加载某些插件，并将其余的复制到缓存中：
 
 * **`--plugin-dir` 和 skill 目录插件**：在您的机器上，目录就地加载。`--plugin-url` 存档或 `--plugin-dir` `.zip` 首先被提取到会话临时目录中
-* **您从本地路径添加的市场中的相对路径插件**：插件从市场文件夹内的其路径就地加载。您对源目录的编辑在下次会话启动或 `/reload-plugins` 时生效，您不需要增加版本。插件的 hook 进程以及 MCP 和 LSP 服务器接收指向源目录的 `CLAUDE_PLUGIN_ROOT`。有关其 Node.js 包依赖项，请参阅[依赖项安装何时运行](#when-the-dependency-install-runs)
+* **您从本地路径添加的市场中的相对路径插件**：插件从市场文件夹内的其路径就地加载。您对源目录的编辑在下次会话启动或 `/reload-plugins` 时生效，无需增加版本。插件的 hook 进程以及 MCP 和 LSP 服务器接收指向源目录的 `CLAUDE_PLUGIN_ROOT`
 * **[链接模式](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#command-plugin-source)下的 `command` 来源插件**：该命令输出的目录通过缓存条目中的链接原地加载
 * **每个其他市场插件**：Claude Code 在安装时将插件复制到 `cache/<marketplace>/<plugin>/<version>/` 中，并从该副本加载。插件目录外的文件不会被复制，因此当复制的插件内的脚本读取插件根目录上方的路径（如 `../shared`）时，它找不到它们
 

@@ -43,7 +43,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 | 变量 | 描述 |
 | :- | :- |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话 JWT，前缀为 `sk-ant-cc-`。其 `act` 声明标识会话创建者，并在创建会话的使用入口记录了创建者电子邮件时包含该电子邮件。该值是生成时的令牌；刷新通过子进程的 stdin 到达，因此包装脚本只看到初始值。请参阅[验证会话身份](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。 |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话 JWT，前缀为 `sk-ant-cc-`。其 `act` 声明标识会话创建者，并在创建会话的使用入口记录了创建者电子邮件时包含该电子邮件。该值是生成时的令牌；刷新通过子进程的 stdin 到达，因此包装脚本只看到初始值。请参阅[验证会话身份](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 后面时，该值改为[仅能通过该代理使用的令牌](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)，除非运行器[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)。 |
 | `CCR_SESSION_ACCOUNT_EMAIL` | 会话创建者的电子邮件，由运行器从令牌的 `act.email` 声明中预先提取，未经签名验证。适合用于标记，例如提交 trailer。当电子邮件控制凭据发放时，请改为验证令牌并从中读取声明。请参阅 [配置作用域限定为会话创建者的凭据](#provision-credentials-scoped-to-the-session-creator)。当令牌不包含创建者电子邮件时未设置，例如在由您组织的服务身份创建的会话中。视为个人可识别信息。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app`、`ios`、`claude_code_cli` 或 `scheduled_trigger`。Anthropic 在会话创建时记录该值一次，因此包装脚本和每个生命周期 hook 都看到相同的值。仅将其用于采用分析和标记，不用作授权信号。当会话没有记录或识别的使用入口时未设置。需要 Claude Code v2.1.229 或更高版本。 |
 | `CLAUDE_RUNNER_CLAUDE_BIN` | 运行器自己的 Claude Code 二进制文件的绝对路径。使用 `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` 结束您的包装脚本，以移交到固定的二进制文件，而无需硬编码安装路径。 |
@@ -56,7 +56,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CONFIG_DIR` | 按会话 Claude 配置目录，在会话启动时从运行器在启动时捕获的运行器主机配置快照中写入；请参阅 [权限和工具批准](#permissions-and-tool-approval)。此处的写入仅限于此会话。除非您使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，否则会话结束后该目录仍会保留在 `<base-dir>/_sessions/` 下；请参阅 [重用预热的检出](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)。 |
 | `CLAUDE_CODE_REMOTE_MCP_CONFIG` | 指向 `CLAUDE_CONFIG_DIR` 中某个文件的路径，该文件保存控制平面交付的 MCP 服务器。如果您的包装脚本重建子进程的环境，请原样携带此变量、[`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 和 `CLAUDE_CODE_ENVIRONMENT_KIND`；运行器会设置这三个变量。如果 `CLAUDE_CODE_REMOTE` 已传入，但此变量或 `CLAUDE_CODE_ENVIRONMENT_KIND` 未传入，那么对于您的包装脚本通过 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 添加、但交付服务器的更新中未包含的 stdio、HTTP 和 SSE 服务器，子进程会将其停止。需要 Claude Code v2.1.299 或更高版本。 |
 | `ANTHROPIC_BASE_URL` | 子进程将使用的 API 基础 URL，由控制平面按会话交付，通常为 `https://api.anthropic.com`。不要覆盖它：会话的推理凭据是 Anthropic 颁发的 OAuth 令牌，其他提供者不接受。 |
-| `CLAUDE_CODE_OAUTH_TOKEN` | 子进程用于模型推理的短期 OAuth 访问令牌，生命周期约为 30 分钟。运行器在过期前重新生成它，并通过子进程的 stdin 交付轮换，因此不[保持 stdin 连接](#keep-stdin-and-file-descriptor-3-attached)的包装脚本只看到初始值。不要依赖您的组织 IP 允许列表来限制此令牌的使用：将其视为持有者凭据，如果泄露，大约 30 分钟内仍可使用，不要记录它、写入磁盘或在会话容器外转发它。 |
+| `CLAUDE_CODE_OAUTH_TOKEN` | 子进程用于模型推理的短期 OAuth 访问令牌，生命周期约为 30 分钟。运行器在过期前重新生成它，并通过子进程的 stdin 交付轮换，因此不[保持 stdin 连接](#keep-stdin-and-file-descriptor-3-attached)的包装脚本只看到初始值。不要依赖您的组织 IP 允许列表来限制此令牌的使用：将其视为持有者凭据，如果泄露，大约 30 分钟内仍可使用，不要记录它、写入磁盘或在会话容器外转发它。在自托管 Agent Proxy 后面时，该值改为会话的[仅能通过该代理使用的令牌](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)，除非运行器[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)。 |
 | `CLAUDE_RUNNER_ALIVE_EVERY_MS` | 当[轮次在子进程初始化之前开始](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-startup-timeout)时，运行器通过此变量设置子进程报告自身存活的频率（以毫秒为单位）。如果您的包装脚本重建子进程的环境，请携带此变量，否则运行器可能会在该轮次期间释放会话并记录 `no child output for <n> — releasing`。需要运行器和子进程均为 v2.1.309 或更高版本。 |
 | `CLAUDE_RUNNER_REPORT_READY_IDLE` | 运行器将此变量设置为 `1`，以便子进程在会话已加载且没有需要运行的内容时进行报告。如果您的包装脚本重建子进程的环境，请携带此变量，否则 `ready_idle_sessions` [指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)会一直保持为 `0`。需要运行器和子进程均为 v2.1.337 或更高版本。 |
 | `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | 用于会话作用域调用的 Anthropic API 地址。如果您的包装脚本重建子进程的环境，请携带这两个变量。v2.1.339 或更高版本上的运行器会向包装脚本传递 `CLAUDE_RUNNER_API_BASE_URL`。 |
@@ -131,7 +131,9 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --append-system-prompt "$(cat /opt/team-in
 
 ### 配置作用域限定为会话创建者的凭据
 
-使用 `decode-token` 子命令从会话 JWT 读取声明。它从参数、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 或 stdin 读取令牌，按该顺序；请参阅 [在会话内验证令牌](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md#verify-the-token-inside-the-session) 了解它检查的内容。下面的示例解码创建者身份，将其交换为短期 AWS 凭据，并 exec 进入 Claude Code：
+使用 `decode-token` 子命令从会话 JWT 读取声明。它从参数、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 或 stdin 读取令牌，按该顺序；请参阅 [在会话内验证令牌](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md#verify-the-token-inside-the-session) 了解它检查的内容。在自托管 Agent Proxy 后面时，`decode-token` 需要一个[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
+
+下面的示例解码创建者身份，将其交换为短期 AWS 凭据，并 exec 进入 Claude Code：
 
 ```bash theme={null}
 #!/bin/bash
@@ -170,7 +172,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 | `CLAUDE_RUNNER_SESSION_UUID` | 相同的会话 ID，采用规范 UUID 形式 |
 | `CLAUDE_RUNNER_API_BASE_URL` | Anthropic API 基础 URL，用于会话范围的调用 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app` 或 `ios`。当会话没有记录或可识别的使用入口时未设置，因此在 `set -u` 下请以 `"${CLAUDE_RUNNER_CLIENT_PLATFORM:-}"` 的形式引用它。需要 Claude Code v2.1.229 或更高版本。 |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话访问令牌，用于会话范围的 API 调用 |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话访问令牌，用于会话范围的 API 调用。在自托管 Agent Proxy 之后，若要验证该令牌，或将其发送到除从 Anthropic 托管 git 进行 git 获取之外的任何位置，请[直接注册运行器](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)。 |
 | `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_n`、`GIT_CONFIG_VALUE_n` | 运行器为您的 hook 所运行的 git 固定的 Git 设置。[生命周期 hook 中的 Git 配置](#git-configuration-inside-lifecycle-hooks)对其进行了说明。需要 Claude Code v2.1.280 或更高版本。 |
 
 脚本必须在 `CLAUDE_RUNNER_CHECKOUT_PATH` 处留下一个检出到所请求修订版本的工作树。分离的 HEAD 也可以，因为运行器会在其上创建会话的工作分支。
@@ -185,7 +187,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 运行器不会将 git 凭据传递给 hook。`decode-token` 子命令在此处同样不可用，因为 `CLAUDE_RUNNER_CLAUDE_BIN` 未在 checkout-hook 环境中设置。请改为从会话的身份生成按会话的克隆凭据，或回退到主机自身的 git 身份验证：
 
-* **按会话的克隆凭据**：使用标准 JWT 库，针对 `CLAUDE_RUNNER_API_BASE_URL` 下的 JWKS 端点验证 `CLAUDE_CODE_SESSION_ACCESS_TOKEN`，如[从您的服务验证令牌](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md#verify-the-token-from-your-service)中所述。然后让您的凭据服务为令牌 `act` 声明中的身份发放短期克隆凭据。请以 `act.sub` 作为该凭据的键，不要依赖 `act.email`。
+* **按会话的克隆凭据**：使用标准 JWT 库，针对 `CLAUDE_RUNNER_API_BASE_URL` 下的 JWKS 端点验证 `CLAUDE_CODE_SESSION_ACCESS_TOKEN`，如[从您的服务验证令牌](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md#verify-the-token-from-your-service)中所述。然后让您的凭据服务为令牌 `act` 声明中的身份发放短期克隆凭据。请以 `act.sub` 作为该凭据的键，不要要求 `act.email`。在自托管 Agent Proxy 之后，验证该令牌需要一个[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 * **主机 git 身份验证**：使用主机已有的任何 git 身份验证，例如 SSH agent、凭据助手或 `.netrc`。
 
 #### hook 失败时
@@ -206,7 +208,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 在 Claude Code 子进程退出后、运行器拆卸工作区之前运行。此 hook 是保存未提交工作的唯一机会，因为未提交的跟踪更改在以下两条路径上都不会保留：
 
 * **在 `--capacity` 高于 1 时**：运行器在 hook 返回后立即删除按会话的 worktree
-* **在 `--capacity 1` 时**：重用的[规范克隆](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)会在下一个会话启动时被硬重置
+* **在 `--capacity 1` 时**：重用的[规范克隆](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)会在下一个会话启动时被硬重置或重新克隆
 
 典型用途是推送未提交更改的快照分支、存档日志或向您自己的系统发出会话结束事件。
 
@@ -223,7 +225,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 | `CLAUDE_RUNNER_DEBUG_LOG_PATH` | 会话的调试日志的路径，在钩子运行时仍在磁盘上 |
 | `CLAUDE_RUNNER_API_BASE_URL` | Anthropic API 基础 URL，用于会话范围的调用 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app` 或 `ios`。当会话没有记录或可识别的使用入口时未设置，因此在 `set -u` 下请以 `"${CLAUDE_RUNNER_CLIENT_PLATFORM:-}"` 的形式引用它。需要 Claude Code v2.1.229 或更高版本。 |
-| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话访问令牌，用于会话范围的 API 调用 |
+| `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话访问令牌，用于会话范围的 API 调用。在自托管 Agent Proxy 之后，若要验证或交换该令牌，或将其直接发送到 Anthropic API，请[直接注册运行器](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)。 |
 | `GIT_CONFIG_COUNT`、`GIT_CONFIG_KEY_n`、`GIT_CONFIG_VALUE_n` | 运行器为您的 hook 所运行的 git 固定的 Git 设置。[生命周期 hook 中的 Git 配置](#git-configuration-inside-lifecycle-hooks)对其进行了说明。需要 Claude Code v2.1.280 或更高版本。 |
 
 `CLAUDE_RUNNER_EXIT_REASON` 采用四个值之一：
@@ -248,20 +250,20 @@ hook 报告为 `interrupted` 的某些会话在[会话生命周期计数器](htt
 set -u
 export GIT_ALLOW_PROTOCOL=${GIT_ALLOW_PROTOCOL:-https:http:ssh}
 IFS=':'
-rc=0  # becomes 1 when a step fails; a non-zero exit makes the runner log it
-# -c overrides beat repo-local settings, blocking session-written fsmonitor,
-# hook-path, and gpg-program config from executing code with the hook's
-# privileges. -c commit.gpgsign=false also leaves these rescue commits
-# unsigned under --configure-git.
-# Repo-local credential.helper and pushurl still apply, and on a runner
-# before v2.1.280 so does core.sshCommand; see the note below the script
-# before you give this push a credential.
+rc=0  # 某个步骤失败时变为 1；非零退出会使运行器将其记入日志
+# -c 覆盖的优先级高于仓库本地设置，可阻止会话写入的 fsmonitor、
+# hook 路径和 gpg 程序配置以 hook 的
+# 权限执行代码。-c commit.gpgsign=false 还会使这些救援提交
+# 在 --configure-git 下保持未签名。
+# 仓库本地的 credential.helper 和 pushurl 仍然生效，在
+# v2.1.280 之前的运行器上 core.sshCommand 也是如此；在为此推送提供凭据之前，
+# 请参阅脚本下方的说明。
 g() { git -c core.fsmonitor=false -c core.hooksPath=/dev/null \
         -c commit.gpgsign=false "$@"; }
 for ws in $CLAUDE_RUNNER_WORKSPACE_PATHS; do
   cd "$ws" || { rc=1; continue; }
   g add -A || rc=1
-  g diff-index --cached --quiet HEAD && continue  # nothing to save
+  g diff-index --cached --quiet HEAD && continue  # 没有需要保存的内容
   g commit -q -m "runner snapshot: $CLAUDE_RUNNER_SESSION_ID ($CLAUDE_RUNNER_EXIT_REASON)" || { rc=1; continue; }
   g push -q origin "HEAD:refs/heads/rescue/$CLAUDE_RUNNER_SESSION_ID" || rc=1
 done
@@ -271,6 +273,10 @@ exit "$rc"
 脚本中的 `GIT_ALLOW_PROTOCOL` 行将 git 限制为 HTTPS、HTTP 和 SSH 远程。如果运行器的环境已经设置了自己的非空 `GIT_ALLOW_PROTOCOL` 列表，脚本会保留该列表。
 
 hook 使用运行器主机上其自身环境中可用的任何 git 凭据进行推送。在[镜像中不含凭据的部署方式](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)下，包括内置克隆通过 Anthropic git 代理进行时，都没有可用凭据，因此请在推送前于 hook 内生成短期推送凭据：将 hook 在 `CLAUDE_CODE_SESSION_ACCESS_TOKEN` 中收到的会话令牌与您自己的令牌服务进行交换，并按照[验证会话身份](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)中的说明对其进行验证。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，交换会话令牌需要一个[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 
 请将您的 hook 提供给 git 的任何凭据都视为会话可以获取的凭据，并在生成时使其只能完成此次推送。hook 中的 git 会读取会话可以写入的配置文件，而其中某个文件指定的凭据助手或过滤器驱动程序会以您的 hook 的权限运行。无论您指定哪个远程，这些文件中的设置还可能改变推送的目标位置。有关运行器在您的 hook 中固定的 git 设置以及留给这些文件决定的设置，请参阅[生命周期 hook 中的 Git 配置](#git-configuration-inside-lifecycle-hooks)。
 
@@ -327,6 +333,10 @@ claude self-hosted-runner orchestrator \
 ```
 
 编排器在轮询之间保持无状态，因此您可以针对同一环境运行两个或多个副本以实现可用性。每个生成请求由服务器端的恰好一个副本认领。所有副本必须使用相同的 `--expected-spawn-seconds` 值；请参阅 [hook 约定](#the-spawn-runner-hook)。
+
+> [!NOTE]
+>
+> 使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请使用 `--agent-proxy-url https://<proxy-host>:8443` 启动编排器。`spawn-runner` hook 会以 `SELF_HOSTED_RUNNER_AGENT_PROXY_URL` 的形式接收代理的地址，并且必须在其启动的每个运行器上设置该地址。在新部署中，请在第一个运行器启动之前设置好[运行器出口规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)。请参阅[将运行器指向 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#point-runners-at-the-agent-proxy)。
 
 ### spawn-runner hook
 
@@ -742,62 +752,62 @@ Anthropic 托管的会话运行 [`Stop` hook](https://code.claude.com/docs/zh-CN
 
 ```sh theme={null}
 #!/bin/sh
-# Stop-hook reference implementation for self-hosted runners.
+# 适用于自托管运行器的 Stop hook 参考实现。
 #
-# Nudges Claude once per turn if the project directory has uncommitted
-# changes OR unpushed commits, so work isn't lost when an idle session
-# is released and so the "Create PR" button on claude.ai/code lights up.
+# 如果项目目录存在未提交的更改或未推送的提交，则每个轮次提醒
+# Claude 一次，这样空闲会话被释放时工作不会丢失，
+# 同时 claude.ai/code 上的 "Create PR" 按钮也会亮起。
 #
-# Runner-level (no repo changes): drop this file at ~/.claude/hooks/ on
-# the runner host and merge the accompanying Stop-hook settings block
-# into ~/.claude/settings.json — the runner seeds both into every session.
-# Repo-level alternative: commit to <repo>/.claude/hooks/ and change the
-# settings.json command path to $CLAUDE_PROJECT_DIR/.claude/hooks/.
+# 运行器级别（无需更改仓库）：将此文件放到运行器主机上的
+# ~/.claude/hooks/ 中，并将配套的 Stop hook 设置块合并到
+# ~/.claude/settings.json 中——运行器会将两者播种到每个会话中。
+# 仓库级别的替代方案：提交到 <repo>/.claude/hooks/，并将
+# settings.json 中的命令路径改为 $CLAUDE_PROJECT_DIR/.claude/hooks/。
 #
-# stdin: hook JSON payload (see https://code.claude.com/docs/en/hooks)
-# stdout: {"decision":"block","reason":"..."} to nudge, or nothing to allow stop.
+# stdin：hook JSON 数据（参见 https://code.claude.com/docs/en/hooks）
+# stdout：输出 {"decision":"block","reason":"..."} 以提醒，或不输出任何内容以允许停止。
 
-# Re-entry guard: the harness sets stop_hook_active=true when re-invoking
-# the Stop hook after a block. Bail so we only nudge once per turn. The
-# harness emits compact JSON (no space after the colon), which this
-# pattern relies on; use jq if you need a whitespace-tolerant check.
+# 重入保护：在 block 之后重新调用 Stop hook 时，harness 会设置
+# stop_hook_active=true。此时直接退出，以确保每个轮次只提醒一次。
+# harness 输出紧凑的 JSON（冒号后没有空格），此模式依赖于这一点；
+# 如果需要能容忍空白字符的检查，请使用 jq。
 in=$(cat)
 case "$in" in *'"stop_hook_active":true'*) exit 0 ;; esac
 
 d="$CLAUDE_PROJECT_DIR"
 
-# Hardening: this script runs outside Claude Code's Bash sandbox, so its git
-# calls skip some features that can start a program named in the checkout's
-# git settings. They don't skip them all, so don't count on the sandbox alone.
+# 加固：此脚本在 Claude Code 的 Bash 沙箱之外运行，因此其 git
+# 调用会跳过某些可能启动检出的 git 设置中所指定程序的功能。
+# 但并不会跳过全部此类功能，因此不要仅依赖沙箱。
 GIT_OPTIONAL_LOCKS=0
 export GIT_OPTIONAL_LOCKS
 git() { command git -c core.fsmonitor= -c core.hooksPath=/dev/null "$@"; }
 
-# Not a git repo → nothing to nudge.
+# 不是 git 仓库 → 无需提醒。
 git -C "$d" rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-# No remote → "push to the remote" is unsatisfiable; bail.
+# 没有远程 → “推送到远程”无法满足；直接退出。
 [ -z "$(git -C "$d" remote 2>/dev/null)" ] && exit 0
 
-# Uncommitted changes (staged, unstaged, or untracked). Exclude .claude/
-# entirely — operator-seeded settings and CLI-written runtime state
-# (scheduler lock, worktrees, routine state) live there and neither is
-# "uncommitted work" the model needs to push.
+# 未提交的更改（已暂存、未暂存或未跟踪）。完全排除 .claude/
+# ——运营方播种的设置以及 CLI 写入的运行时状态
+# （调度器锁、worktree、Routine 状态）都位于其中，二者都不是
+# 模型需要推送的“未提交的工作”。
 s=$(git -C "$d" status --porcelain --ignore-submodules=dirty -- . ':(exclude).claude/' 2>/dev/null)
 if [ -n "$s" ]; then
   printf '{"decision":"block","reason":"There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."}'
   exit 0
 fi
 
-# Unpushed commits. Count commits on HEAD not reachable from any
-# remote-tracking ref or FETCH_HEAD. This works uniformly for:
-#   - init+fetch checkouts (runner default: only FETCH_HEAD exists)
-#   - clone-based checkouts (origin/* exist)
-#   - the runner default: the child starts on the session's outcome
-#     branch, which the runner creates after checkout
-#   - detached HEAD, when a custom setup skips that branch creation
-# With no reference point at all (never fetched), stay silent rather
-# than false-positive on a read-only turn.
+# 未推送的提交。统计 HEAD 上无法从任何远程跟踪引用
+# 或 FETCH_HEAD 到达的提交。这对以下情况统一适用：
+#   - init+fetch 检出（运行器默认：仅存在 FETCH_HEAD）
+#   - 基于 clone 的检出（存在 origin/*）
+#   - 运行器默认：子进程从会话的结果分支开始，
+#     该分支由运行器在检出后创建
+#   - 分离的 HEAD，当自定义设置跳过该分支创建时
+# 如果完全没有参考点（从未 fetch），则保持沉默，
+# 而不是在只读轮次上产生误报。
 base=""
 git -C "$d" rev-parse --verify -q FETCH_HEAD >/dev/null && base="FETCH_HEAD"
 if [ -z "$base" ] && [ -z "$(git -C "$d" for-each-ref --count=1 refs/remotes/origin 2>/dev/null)" ]; then
@@ -806,9 +816,9 @@ fi
 # shellcheck disable=SC2086  # $base is either "" or "FETCH_HEAD", intentional word-split
 unpushed=$(git -C "$d" rev-list HEAD --not $base --remotes=origin --count 2>/dev/null) || unpushed=0
 if [ "$unpushed" -gt 0 ]; then
-  # The branch name is not trusted text, so the message leaves it out.
-  # $unpushed is a count from git rev-list, or 0.
-  # With -q, symbolic-ref exits 1 on a detached HEAD.
+  # 分支名称不是可信文本，因此消息中不包含它。
+  # $unpushed 是来自 git rev-list 的计数，或者为 0。
+  # 使用 -q 时，symbolic-ref 在分离的 HEAD 上以 1 退出。
   git -C "$d" symbolic-ref -q HEAD >/dev/null 2>&1
   if [ $? -eq 1 ]; then
     printf '{"decision":"block","reason":"There are %s unpushed commit(s) on a detached HEAD. Please create a branch and push it to the remote repository."}' "$unpushed"
@@ -827,7 +837,7 @@ Stop hook 只负责提示 Claude。要使提交和推送能够成功，请完成
 
 * **git 身份**：在运行器镜像中设置 `user.name` 和 `user.email`，或使用 [`--configure-git`](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy#let-the-runner-configure-git) 启动运行器
 * **推送凭据**：使用 [Anthropic 托管的 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，或按照[在镜像中提供 git 配置](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#ship-git-config-in-your-image)中的说明提供凭据
-* **对于恢复的会话**：在环境中的每个运行器上设置 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)。这样，恢复的会话将从 Claude 推送到该会话分支的提交开始。有关该标志的限制，请参阅[恢复的会话会丢失未推送的工作](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)。
+* **对于恢复的会话**：在环境中的每个运行器上设置 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)。这样，恢复的会话将从 Claude 推送到该会话分支的提交开始。有关该标志的限制，请参阅[恢复的会话会丢失未推送的工作](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#resumed-sessions-lose-unpushed-work)。如果位于自托管 Agent Proxy 之后，请在设置该标志之前参阅[自托管 Agent Proxy 背后的 Git 和 GitHub 限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)。
 
 Stop hook 每个轮次最多提示一次。如果提交或推送失败，该轮次仍会结束。请在会话中查找 git 的错误信息，并修复其中指出的问题。
 

@@ -209,14 +209,15 @@ rules:
 | `labels` | 添加仓库中已有的标签，并移除由它添加的标签 | 8 个标签。不能是名称以 `approvals:` 或 `claude-` 开头的标签 |
 | `reviewers` | 添加审查者，并移除由它添加的审查者 | 8 个审查者 |
 
-在观察模式下以及在某些 Pull Request 上，Approvals 会限制运行的部分 `tools`：
+在[来自 fork 和外部贡献者的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，Approvals 允许运行使用其 `tools` 条目，包括 `comment` 和 `labels`，而这些 Pull Request 的作者可以编写引导该运行的文本。
 
-* **在观察模式下**：运行仅保留其 `tools` 中的 `findings` 和 `code`。Approvals 可以在其自己的评论中列出这些发现，且不会打开新的审查线程。当您的策略文件，或命名该分类器并匹配某个已更改文件的每条规则，都声明 [`mode: observe`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 时，此情况成立。
-* **在某些 Pull Request 上**：运行不会添加评论、标签、审查线程或 GitHub 审查请求。例如来自 fork 的 Pull Request，以及作者缺少写入权限的 Pull Request
+在观察模式下，运行仅保留其 `tools` 中的 `findings` 和 `code`。Approvals 可以在解释其裁定的评论中列出新发现，以代替新的审查线程。当您的策略文件，或命名该分类器并匹配某个已更改文件的每条规则，都声明 [`mode: observe`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 时，此情况成立。
 
 #### `labels`
 
 当某个标签用于把控合并、部署或工作流时，不要授予 `labels`。运行添加的标签是 Pull Request 上的真实标签，任何读取标签的东西都可以据此采取行动。
+
+例如，一旦维护者[为某个 fork 的提交作担保](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)，Pull Request 的文本就可能引导运行添加一个 `safe-to-test` 标签，从而启动一个使用您的密钥的工作流。
 
 #### `reviewers`
 

@@ -216,11 +216,11 @@ cancel the deploy check job
 
 安排在 `:00` 或 `:30` 的一次性任务最多会提前 90 秒运行。Claude Code 不会调整安排在其他任何分钟的一次性任务，因此当时间很重要时，请避开整点和半点进行安排：使用 `3 9 * * *` 而不是 `0 9 * * *`。
 
-### 重复任务过期
+### 重复任务何时过期
 
-重复任务在创建后 30 天自动过期。任务最后触发一次，然后删除自己。这限制了被遗忘的循环可以运行多长时间。在 v2.1.330 之前，该限制为 7 天，在这些版本上使用 `CronCreate` 创建的重复任务仍保留该限制。
+重复任务在创建后 30 天过期。如果您的会话仍在运行，该任务会最后运行一次，然后删除自己。要让任务继续运行，请在过期前[取消](#manage-scheduled-tasks)并重新创建它，或改用[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或 [Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)。
 
-如果您需要重复任务持续更长时间，请在过期前取消并重新创建它，或使用[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或 [Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)进行持久调度。
+在 v2.1.330 之前，重复任务在 7 天后过期。在这些版本上创建的固定间隔循环和其他重复任务仍保留该限制。
 
 ## Cron 表达式参考
 

@@ -31,7 +31,7 @@ Claude Code 在任何地方运行相同的底层引擎，但每个界面都针�
 
 CLI 是终端原生工作最完整的使用入口：脚本编写和 Agent SDK 仅限 CLI。Desktop 和 IDE 扩展为了视觉审查和更紧密的编辑器集成而放弃了一些仅限 CLI 的功能。您可以在同一项目上混合使用多个使用入口。CLI、Desktop 和 IDE 扩展中的本地会话读取相同的设置、`CLAUDE.md` 和 `.mcp.json` 文件。
 
-第三方提供商可在 CLI、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#use-third-party-providers) 和 [JetBrains](https://code.claude.com/docs/zh-CN/feature-availability.md#features-available-on-every-provider) 中使用，后者在您的 IDE 终端中运行 CLI。[Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 可以[通过 LLM 网关连接](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。要在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上运行 Desktop 的 Code 选项卡，请使用 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)。
+第三方提供商可在 CLI、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#use-third-party-providers) 和 [JetBrains](https://code.claude.com/docs/zh-CN/feature-availability.md#features-available-on-every-provider) 中使用，后者在您的 IDE 终端中运行 CLI。[Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 可以[通过 LLM 网关连接](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。要在受支持的云提供商（例如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 或 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)）上运行 Desktop 的 Code 选项卡，请使用 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)。
 
 ## 连接您的工具
 

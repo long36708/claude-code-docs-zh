@@ -14,9 +14,9 @@ agent:
 
 > 为您的 Claude 组织启用 Code Review：连接 GitHub、安装 Claude GitHub App、选择仓库，并设置审查的运行时机
 
-由您的 Claude 组织的 Owner 在 claude.ai 上的 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) 中启用 Code Review。审查在 Anthropic 基础设施上运行，因此无需向仓库中添加工作流文件。
+由您的 Claude 组织的 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)在 claude.ai 上的 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 中启用 Code Review。审查在 Anthropic 基础设施上运行，因此无需向仓库中添加工作流文件。
 
-设置完成后，Owner 可以为每个仓库选择审查的细致程度及运行时机。审查级别越高、审查运行越频繁，花费就越多。请参阅 [Code Review 费用](https://code.claude.com/docs/zh-CN/code-review-costs.md#pricing)。
+设置完成后，Owner 或 Claude Ship 管理员可以为每个仓库选择审查的细致程度及运行时机。审查级别越高、审查运行越频繁，花费就越多。请参阅 [Code Review 费用](https://code.claude.com/docs/zh-CN/code-review-costs.md#pricing)。
 
 ## 启用 Code Review 所需的条件
 
@@ -24,7 +24,7 @@ agent:
 
 | 访问权限 | 用途 |
 | :- | :- |
-| Claude 组织中的 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) | 管理页面上的每个步骤 |
+| Claude 组织中的 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration) | 启用 Code Review 并更改其设置 |
 | GitHub 组织的所有者 | 安装 Claude GitHub App 并[将其关联到您的 Claude 组织](https://code.claude.com/docs/zh-CN/admin-setup.md#connected-github-accounts)。如果所有者是其他人，请在开始之前让对方安装并关联该应用 |
 | 从您连接到 Claude 的 GitHub 账户对要添加的每个仓库拥有写入权限 | 添加仓库 |
 
@@ -32,7 +32,7 @@ agent:
 
 **1. 打开 Review 下的开关**
 
-前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review)，打开 **Review** 下的开关。在 **Turn on Code review** 对话框中，点击 **Turn on**。
+前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review)，打开 **Review** 下的开关。在 **Turn on Code review** 对话框中，点击 **Turn on**。
 
 如果您的组织已经关联了 Claude GitHub App 或已添加了仓库，则不会再弹出其他对话框，Code Review 即已启用。请前往[添加更多仓库](#add-more-repositories)，然后再返回完成最后一步。
 
@@ -75,7 +75,7 @@ agent:
 
 ## 为组织设置默认值
 
-作为 Owner，您可以决定审查的细致程度和运行频率。这两项都在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) 中设置：一是 Claude 组织的默认审查级别，二是每个仓库或[整个 GitHub 组织](#cover-a-whole-github-organization)的审查运行时机。
+Owner 或 Claude Ship 管理员决定审查的细致程度和运行频率。这两项都在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 中设置：一是 Claude 组织的默认审查级别，二是每个仓库或[整个 GitHub 组织](#cover-a-whole-github-organization)的审查运行时机。
 
 ### 设置默认审查级别
 
@@ -102,7 +102,7 @@ agent:
 
 对于流量较大的仓库，如果您希望只让特定的 Pull Request 接受审查，或仅在 Pull Request 准备就绪后才开始审查，Manual 会很有用。要比较每个选项对花费的影响，请参阅[审查的运行频率](https://code.claude.com/docs/zh-CN/code-review-costs.md#how-often-reviews-run)。
 
-要在 [**Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) 页面上更改此设置，请点击 **Repositories** 表中该仓库所在行的 **Edit**，然后选择一个 **Review runs** 选项：
+要在 [**Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 页面上更改此设置，请点击 **Repositories** 表中该仓库所在行的 **Edit**，然后选择一个 **Review runs** 选项：
 
 ![某个仓库的 Edit 对话框，其中 Review runs 菜单已展开，列出了 Once after PR creation、After every push（已选中）和 Manual (@claude review)。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=fddd9984bd21a77039ed3e213d93d1f7)
 
@@ -125,7 +125,7 @@ agent:
 
 ### 开发人员可以更改的内容
 
-开发人员如需更改审查级别、**Review runs** 设置或接受审查的仓库，需要请 Owner 进行更改。在没有 Owner 角色的情况下，他们可以在 GitHub 上执行以下操作：
+开发人员如需更改审查级别、**Review runs** 设置或接受审查的仓库，需要请 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)进行更改。开发人员可以自行在 GitHub 上执行以下操作：
 
 * **请求审查**：在 Pull Request 上评论 [`@claude review`](https://code.claude.com/docs/zh-CN/code-review-pull-requests#comment-commands)。这需要对仓库拥有写入权限，并且适用于自动审查会跳过的[草稿以及来自复刻的 Pull Request](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)。
 * **让单个 Pull Request 在每次推送时接受审查**：在[既非草稿也非来自复刻](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)的 Pull Request 上评论 `@claude review always`，例如在设置为 Manual 的仓库中
@@ -139,7 +139,9 @@ agent:
 
 ### 添加更多仓库
 
-要在设置完成后添加仓库，请点击 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) 中 **Repositories** 表上方的 **Add**。**Add a repository** 对话框随即打开。选择仓库并点击添加按钮；例如选择了两个仓库时，该按钮显示为 **Add 2 repositories**。
+要在设置完成后添加仓库，请点击 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 中 **Repositories** 表上方的 **Add**。**Add a repository** 对话框随即打开。
+
+选择仓库并点击添加按钮；例如选择了两个仓库时，该按钮显示为 **Add 2 repositories**。
 
 * **首先打开的是 Connect GitHub 对话框**：请按照[连接您的 GitHub 账户](#turn-on-code-review)步骤操作，该步骤结束时 **Add a repository** 会处于打开状态
 * **某个仓库未列出**：请参阅[某个仓库未在 Add a repository 中列出](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#a-repository-isn’t-listed-in-add-a-repository)。
@@ -164,7 +166,7 @@ agent:
 
 ### 关闭 Code Review 或移除仓库
 
-在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) 中，您可以为单个仓库、某个 GitHub 组织或全部内容关闭 Code Review，也可以移除仓库：
+在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 中，您可以为单个仓库、某个 GitHub 组织或全部内容关闭 Code Review，也可以移除仓库：
 
 * **单个仓库，保留在列表中**：点击其所在行的 **Edit**，然后关闭 **Code review**。表中会将该仓库显示为 Off。
 * **单个仓库，将其移除**：点击其所在行的 **Edit**，然后点击对话框底部的 **Remove repository**。之后其他 Claude 组织就可以设置该仓库。当该仓库所属的 GitHub 组织被整体覆盖时，无法将其移除；请改为关闭其 **Code review** 开关。

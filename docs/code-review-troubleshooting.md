@@ -40,7 +40,7 @@ agent:
 
 在您评论 `@claude review` 后，请在 Pull Request 上查找标题为 **Code review queued...** 或 **Code review in progress...** 的 **Claude Code Review** 检查运行。您的评论上出现 👀 表情回应并不能确认审查即将进行。如果没有出现检查运行，请逐一排查以下原因：
 
-* **此仓库未启用 Code Review**：请让 Owner [添加该仓库](https://code.claude.com/docs/zh-CN/code-review-setup.md#add-more-repositories)。如果某个 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 策略会读取 Claude 的审查，那么仅包含 `@claude review` 的新评论仍可启动审查。
+* **此仓库未启用 Code Review**：请让 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)[添加该仓库](https://code.claude.com/docs/zh-CN/code-review-setup.md#add-more-repositories)。如果某个 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 策略会读取 Claude 的审查，那么仅包含 `@claude review` 的新评论仍可启动审查。
 * **评论不满足某个条件**：如果您将命令放在了内联评论、审查正文或编辑后的评论中，请在一条新的顶层评论开头重新发布该命令。有关其他要求，请参阅[评论命令的条件](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#comment-commands)。
 * **您没有写入权限**：您需要拥有该仓库的 write、maintain 或 admin 权限；对于来自 fork 的 Pull Request，起作用的是基础仓库上的权限。除非该 Pull Request 是您自己的，否则 Claude 可能会回复一条[提示](https://code.claude.com/docs/zh-CN/code-review-setup.md#turn-tip-comments-on-or-off)："No review was started: manual reviews can only be requested by someone with write access to this repository."。请让具有写入权限的人来发表评论。
 * **预算已用尽**：Claude 会发布一条以 "⚠️ Code review skipped" 开头的评论。请参阅[审查未运行且 PR 显示预算消息](#review-didn’t-run-and-the-pr-shows-a-budget-message)。
@@ -93,7 +93,7 @@ agent:
 
 ## 设置问题
 
-以下情况会在 Owner [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md) 时出现。
+以下情况会在 Owner 或 Claude Ship 管理员[设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md) 时出现。
 
 ### 仓库未在 Add a repository 中列出
 
@@ -101,11 +101,11 @@ agent:
 
 ### 测试 Pull Request 上没有出现检查运行
 
-在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) 中，确认 **Review** 下的开关已开启，并且该仓库已列在 **Repositories** 下。同时确认 Claude GitHub App 可以访问该仓库。在启用了自动审查的仓库中，将草稿 Pull Request 标记为可供审查。在设置为 **Manual (@claude review)** 的仓库中，评论 `@claude review` 以启动首次审查。
+在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 中，确认 **Review** 下的开关已开启，并且该仓库已列在 **Repositories** 下。同时确认 Claude GitHub App 可以访问该仓库。在启用了自动审查的仓库中，将草稿 Pull Request 标记为可供审查。在设置为 **Manual (@claude review)** 的仓库中，评论 `@claude review` 以启动首次审查。
 
 ## 相关资源
 
 * [在 Pull Request 上阅读和请求审查](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md)：发现项和检查运行的含义，以及评论命令
-* [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)：供 Owner 使用，启用 Code Review 并管理仓库
+* [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)：供 Owner 和 Claude Ship 管理员使用，启用 Code Review 并管理仓库
 * [Code Review 费用和使用情况](https://code.claude.com/docs/zh-CN/code-review-costs.md)：预算消息背后的支出限额
 * [自定义 Code Review](https://code.claude.com/docs/zh-CN/code-review-customize.md)：审查读取的是哪一份 `REVIEW.md`

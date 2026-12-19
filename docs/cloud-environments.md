@@ -29,7 +29,7 @@ agent:
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)
 * [Claude Tag](https://claude.com/docs/claude-tag/overview)
 
-这些使用入口中的每一个也可以路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)涵盖了当 Claude Tag 会话在其中运行时 Claude 还不能使用的内容。
+这些使用入口中的每一个也可以路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)介绍了在其中运行的 Claude Tag 会话需要满足哪些条件才能使用 [Claude Tag 捆绑包](https://claude.com/docs/claude-tag/concepts/glossary#bundle)。
 
 > [!NOTE]
 >
@@ -233,7 +233,9 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 **1. 为成员设置环境**
 
-在 [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) 中，添加或编辑共享环境。要限制其域，请[选择 **Limited** 并列出您允许的域](#allow-specific-domains)。您也可以改用[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
+在 [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments) 中，添加或编辑共享环境。要限制其域，请[选择 **Limited** 并列出您允许的域](#allow-specific-domains)。如果您的组织可以使用[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，您也可以改用自托管环境。
+
+应用统一 HIPAA 配置后，请按照[在共享环境中允许域](#allow-a-domain-in-a-shared-environment)操作，因为共享环境不会获得您在 **Allow network egress** 下允许的域。
 
 **2. 将其设为组织的默认环境**
 

@@ -574,6 +574,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
 | 标准提示缓存 | 可用 | 网关将 `cache_control` 断点转发到每个上游。[缓存位置](https://code.claude.com/docs/zh-CN/prompt-caching.md#where-the-cache-lives)涵盖 CLI 标记的块 |
 | 1 小时缓存 TTL | 可用（需要选择加入） | CLI 在网关会话上默认使用 5 分钟 TTL。要请求 1 小时 TTL，请[在策略中](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#one-hour-prompt-cache)进行设置。仅当您的上游为网关提供的每个模型都提供 1 小时 TTL 时才设置此项，因为如果上游拒绝该 TTL，请求将失败 |
 | 自动模式 | 可用 | 请参阅 [Bedrock、Agent Platform 或 Foundry 上的自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)，了解支持的模型以及其中部分模型在开发人员机器上所需的 Claude Code 版本。在 v2.1.207 之前，网关会话上的自动模式需要设置 `CLAUDE_CODE_ENABLE_AUTO_MODE=1`，可通过托管策略 `env` 块交付 |
+| 自动模式服务器端检查 | 可用 | 网关会转发上游[在自动模式下检查操作](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)所需的内容 |
 | 仅第一方优化，如全局缓存范围和令牌高效工具 | 不可用 | CLI 在网关会话上不启用它们；请参阅上面的 beta 标头注释 |
 | OTLP/gRPC | 不支持 | 仅 OTLP over HTTP |
 | SAML、LDAP 和其他非 OIDC 身份验证 | 不支持 | 仅 OIDC。如果需要，使用 OIDC 桥前置 |

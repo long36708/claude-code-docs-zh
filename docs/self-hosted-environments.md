@@ -30,13 +30,16 @@ agent:
 
 ## 自托管环境如何工作
 
-自托管有三个部分：
+自托管有三个必需部分，另外推荐使用[自托管 Agent 代理](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy)：
 
 * **环境**：云会话可以发送到的命名目标。您的组织在 claude.ai 管理员设置中创建环境，每个环境都组织一组运行器。
 * **运行器**：在您网络内的主机上运行的程序。运行器执行会话；其思想与自托管 CI 运行器相同。
 * **会话**：开发者启动的一个 Claude Code 任务。
+* **自托管 Agent 代理**：您在自己网络中运行的代理，它会将已保存的凭据添加到会话的请求中。默认情况下请使用它，除非[其限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy#limits-of-the-self-hosted-agent-proxy)使其不适用。它目前处于公测阶段，需要 [Claude Tag](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#what-setup-needs)，并且会[将请求详细信息发送给 Anthropic](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md)。
 
 当开发者启动云端会话时，会话启动 UI 显示一个环境选择器，列出 Anthropic 托管的环境以及您的组织创建的任何环境。如果他们选择您的环境，Anthropic 的控制平面将会话放在您的环境队列上，运行器认领它，克隆开发者选择的仓库，并在您的主机上启动 Claude Code 进程来运行它。运行器使用您配置的凭据向您的 git 主机进行身份验证；[配置 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)涵盖了这些选项。会话从您网络内部到达您的内部服务，当您的 git 主机是内部的时，也以相同的方式到达它；到 Anthropic 的流量，即队列轮询、会话的事件流以及默认情况下的模型推理，是到 `api.anthropic.com` 的出站 HTTPS，会话还可以到达的其他少量主机列在[网络要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#network-requirements)中。Anthropic 从不连接到您的网络。
+
+下图显示了未使用自托管 Agent 代理时的网络路径：
 
 ![自托管环境的架构图：您的网络边界包含一个运行器、其中的两个 Claude Code 会话进程和您的 git 主机，api.anthropic.com 在外部持有队列、会话流和推理。运行器轮询队列并到达 git 主机，每个会话进程打开自己的流、推理和 git 连接，每个连接都是从您的网络出站的，没有入站的。](https://mintcdn.com/claude-code/Y0sJ2uDoOVbOVZrQ/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=Y0sJ2uDoOVbOVZrQ\&q=85\&s=8056103fc1c5564c7f0ef219d260b99d)
 
@@ -51,7 +54,7 @@ agent:
 * **计划**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments**，这需要为组织启用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 * **零数据保留和 HIPAA**：对于启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织不可用。
 * **模型推理**：默认情况下，会话使用 Anthropic API。您可以将 runner 配置为[将模型请求发送到 Amazon Bedrock 或 Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。在这两种情况下，会话内容都会发送给 Anthropic。在以这种方式配置的 runner 上，来自 claude.ai 的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)和组织策略不会作用于会话。
-* **使用入口**：从 [claude.ai/code](https://claude.ai/code)、移动和桌面应用、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)以及终端启动的会话，带有 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 或 [`--environment` 调度](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing#run-the-test-loop)，可以在自托管环境中运行。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以在其中运行，但 Claude 还不能在这些会话中使用[访问包](https://claude.com/docs/claude-tag/concepts/glossary#access-bundle)。[Claude Security](https://code.claude.com/docs/zh-CN/claude-security.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会话还不能路由到它们。对这两个使用入口的支持将单独跟进。
+* **使用入口**：从 [claude.ai/code](https://claude.ai/code)、移动和桌面应用、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)以及终端启动的会话，带有 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 或 [`--environment` 调度](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing#run-the-test-loop)，可以在自托管环境中运行。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以在其中运行，但 Claude 只能通过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 在这些会话中使用 [Claude Tag 捆绑包](https://claude.com/docs/claude-tag/concepts/glossary#bundle)。[Claude Security](https://code.claude.com/docs/zh-CN/claude-security.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会话还不能路由到它们。对这两个使用入口的支持将单独跟进。
 * **仓库**：会话从 GitHub 或 GitHub Enterprise Server 检出仓库。通过 `--environment` 调度启动的会话还可以使用其他 git 主机：
   * **GitHub**：请参阅 [GitHub 身份验证选项](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#github-authentication-options)。
   * **GitHub Enterprise Server**：请参阅其[网络要求](https://code.claude.com/docs/zh-CN/github-enterprise-server.md#network-requirements)。
@@ -140,11 +143,28 @@ agent:
 * **代理身份验证**：如果您的代理还需要 `Proxy-Authorization` 标头，运行器可以将其添加到它打开到代理的每个连接；请参阅[向出站代理进行身份验证](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#authenticate-to-an-egress-proxy)。
 * **长连接响应**：如果运行器拾取了会话，但 Claude 始终没有回答其第一条消息，原因可能在于您的代理。请参阅[会话已被拾取，但 Claude 始终没有回答其第一条消息](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#when-a-sessions-first-message-is-never-answered)。
 
+#### 使用自托管 Agent Proxy 时的网络路径
+
+当您将运行器指向[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，运行器默认通过它进行[注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#how-runners-register-through-the-agent-proxy)和轮询。该运行器上的 Claude Code 会将每个会话的请求发送到 Agent Proxy，包括发往 `api.anthropic.com` 的请求。请对每个运行器应用[运行器出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)，因为只有该规则能阻止会话直接访问其他主机。
+
+下图显示了使用自托管 Agent Proxy 时的网络路径：
+
+![使用 Agent Proxy 的自托管环境示意图：运行器及其会话将请求发送到代理，代理向 Anthropic 核验这些请求，将 API 调用转发给 Anthropic，并将允许的请求转发到会话调用的主机。可选的编排器启动运行器并直接轮询 Anthropic。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=53e747968fbd715910f74a365fdcda5c)
+
+请了解自托管 Agent Proxy 如何与 [Anthropic 托管 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) 以及企业出站代理配合工作：
+
+* **Anthropic 托管 git**：自托管 Agent Proxy 会[将 GitHub 流量中继](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)到 Anthropic，取代[会话子进程的 WebSocket 连接](#network-paths)。
+* **企业出站代理**：自托管 Agent Proxy 与您的企业出站代理相互独立。运行器及其会话直接连接到 Agent Proxy，对其忽略 `HTTPS_PROXY`。您不能将运行器的 [`--agent-proxy-url`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 标志与 `--proxy-authorization-command` 或 `--proxy-authorization-file` 组合使用。请参阅 [Agent Proxy 后方的运行器要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)。
+
 ## 保留在您的基础设施上的内容
 
 仓库检出、构建产物、密钥以及会话创建或修改的任何文件都保留在您配置的机器上。对话本身，包括提示词、回复和工具结果，会发送到 `api.anthropic.com`，Anthropic 会存储会话记录，以便您可以从另一个[受支持的使用入口](#availability-and-limitations)恢复会话。当运行器[将模型请求发送到 Amazon Bedrock 或 Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform) 时，对话仍会通过会话的事件流发送到 `api.anthropic.com`。
 
 自托管环境将会话执行移到您的网络中。控制平面仍然是 Anthropic 托管的：会话编排、队列和 claude.ai 界面继续在 Anthropic 的基础设施上运行。
+
+> [!NOTE]
+>
+> 当会话经过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，Anthropic 还会收到该代理的[检查](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#request-details-in-each-check)以及[该代理转发的 GitHub 流量](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md#github-traffic-the-proxy-relays)。Anthropic 收到的内容可能包括您的会话发送的机密信息，例如 cookie、请求头中的 API 密钥以及查询字符串中的令牌。请参阅[自托管 Agent Proxy 向 Anthropic 发送的内容](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-data.md)。
 
 ## 开始使用
 
@@ -152,6 +172,7 @@ agent:
 
 * [快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)：安装 Claude Code、创建环境、启动运行器并路由您的第一个会话
 * [部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)：安全加固、网络出站、git 凭证、Kubernetes 和 Compose 配方、已知问题和故障排除
+* [自托管 Agent 代理](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy)：在您的网络中运行一个代理，将您的 [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) 中的凭据添加到会话的请求中
 * [自定义会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md)：每个会话凭证的包装脚本、生命周期钩子、按需运行器、MCP 服务器和权限
 * [端到端测试](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md)：CI 烟雾测试，在您推广运行器镜像之前验证它
 * [参考](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md)：每个 CLI 标志、环境变量、指标和健康端点

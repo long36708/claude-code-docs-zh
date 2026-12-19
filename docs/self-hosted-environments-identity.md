@@ -22,6 +22,10 @@ agent:
 
 自托管环境中的每个会话都会在 `CLAUDE_CODE_SESSION_ACCESS_TOKEN` 环境变量中收到一个签名的 JSON Web Token (JWT)。会话像任何持有者凭证一样呈现令牌；例如，Claude 运行的脚本可以使用 `curl -H "Authorization: Bearer $CLAUDE_CODE_SESSION_ACCESS_TOKEN"` 调用您的服务。Anthropic 对令牌进行签名，并在公开 JWKS 端点发布验证密钥。您的服务获取这些密钥，验证签名，并读取声明以决定授予什么访问权限。
 
+> [!NOTE]
+>
+> 默认情况下，位于[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 之后的会话获得的令牌只能通过该代理使用，因此您的服务无法验证它。要验证会话令牌，请[直接注册 runner](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)。
+
 ## 会话令牌
 
 在编写验证代码之前，了解令牌建立的内容以及 JWT 库将看到的形状。

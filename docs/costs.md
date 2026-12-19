@@ -208,7 +208,7 @@ API 组织通过组织的[支出限制](https://platform.claude.com/docs/en/api/
 >
 > 当某位成员首次登录、Claude Code 为其[创建 API 密钥](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)时，系统会在您的 Console 组织中自动创建一个名为"Claude Code"的工作区。您无法自行为该工作区创建 API 密钥；它专门用于 Claude Code 的身份验证和使用。
 >
-> 对于具有自定义速率限制的组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。您可以在 Claude Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)，以限制该工作区的占用份额。
+> 对于大多数组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。要限制该工作区的占用份额，您可以在 Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)。
 
 在 Console 的 [Cost](https://platform.claude.com/spending/cost) 和 [Usage](https://platform.claude.com/spending/api-usage) 页面上，**No API key** 条目包含[未使用 API 密钥登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)的开发者的 Claude Code 使用量。
 

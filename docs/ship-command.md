@@ -29,7 +29,7 @@ agent:
 
 ## 何时使用 /ship 和 /steward
 
-当您的更改已完成时使用 `/ship`；如果要在已打开的 Pull Request 上跳过审查，请使用 [`/steward`](#start-a-watch-with-%2Fsteward)。两个命令都在您的会话中运行，因此其工作会计入您的用量。
+当您的更改已完成时使用 `/ship`；如果要在已打开的 Pull Request 上跳过审查，请使用 [`/steward`](#start-a-watch-with-%2Fsteward)。两个命令都在您的会话中运行，因此其工作会计入您的套餐用量或 API 计费。
 
 Claude Code 还有其他用于审查和修复的功能：
 
@@ -77,7 +77,7 @@ Claude Code 还有其他用于审查和修复的功能：
 > 1. 输入 `/ship`。如果 git 已有您的托管平台接受的登录信息，`/ship` 现在就可以[提交、推送并打开 Pull Request](#run-%2Fship-on-a-finished-change)。
 > 2. 如果 `/ship` 打印了创建和保存令牌的步骤，请在另一个终端中按步骤操作。在 GitLab 上，请创建具有 `api` 作用域的个人访问令牌。等待 Claude 的审查完成，然后再次输入相同的命令。
 >
-> 如果您看到的是 **Sign in to Bitbucket** 对话框，请创建其中描述的令牌并将其粘贴到该对话框中。
+> 如果您看到的是 **Sign in to Bitbucket** 或 **Sign in to gitlab.com** 之类的对话框，请创建其中描述的令牌并将其粘贴到该对话框中。
 >
 > 在 bitbucket.org 和 Azure DevOps 上，Claude 可能会跳过队友的评论。在私有仓库中，您可以[允许这些评论](#add-a-reviewer-or-a-review-bot)。
 
@@ -87,14 +87,14 @@ Claude Code 还有其他用于审查和修复的功能：
 
 > [!WARNING]
 >
-> 仅连接您信任的服务器。Claude Code 会将 git 为该服务器保存的密码或令牌发送到该服务器的 Web API。要阻止这种行为，请在 `~/.claude.json` 中将 `codeHostReads` 下的 `yes` 改为 `no`。
+> 仅连接您信任的服务器。Claude Code 会将 git 为该服务器保存的密码或令牌，或者您粘贴到登录对话框中的令牌，发送到该服务器的 Web API。要阻止这种行为，请在 `~/.claude.json` 中将 `codeHostReads` 下的 `yes` 改为 `no`。
 
 要连接您的服务器，请在 Claude Code CLI 中执行以下步骤：
 
 1. [准备好您的更改](#get-your-change-ready)，因为 `/ship` 会继续执行提交和推送。
 2. 输入 `/ship` 并附上仓库页面的地址，例如 `/ship https://git.example.com/team/app`。
 3. 当 Claude Code 询问您的服务器时（现在或在下一步之后），选择 **Yes**。预选的答案会跳过 `/ship` 自身的提交和推送。
-4. 如果 `/ship` 打印了创建和保存令牌的步骤，请在另一个终端中按步骤操作。等待 Claude 的审查完成，然后再次输入相同的命令。
+4. 如果对话框要求提供令牌，请创建一个令牌并将其粘贴到该对话框中。如果 `/ship` 打印了创建和保存令牌的步骤，请在另一个终端中按步骤操作，然后在 Claude 的审查完成后再次输入相同的 `/ship` 命令。
 
 在 Azure DevOps Server、Gitea 或位于子路径下的 GitLab 上，请[自行打开 Pull Request](#open-a-pull-request-yourself)。在这些平台上，监视可以解决冲突并推送，但无法看到检查或评论。
 
@@ -246,7 +246,9 @@ Claude 可能会跳过安装或下载内容的行，并且[Claude Code 在监视
 
 ### 监视期间 Claude Code 阻止的内容
 
-当 Claude 在没有您消息的情况下行动时，Claude Code 会阻止用于合并 Pull Request、批准 Pull Request、启用自动合并或强制推送的 `gh` 和 `git` 命令。此时，Claude Code 还会将 Claude 的 `gh` 和 `git` 命令限制在一个简短的列表中，并拒绝监视不需要的工具，例如连接器、`WebFetch` 和 `WebSearch`。要查看这些限制，请在监视运行期间输入 `/ship terms`。
+当 Claude 在没有您消息的情况下行动时，Claude Code 会阻止 Claude 直接执行用于合并 Pull Request、批准 Pull Request、启用自动合并或强制推送的 `gh` 和 `git` 命令。
+
+此时，Claude Code 还会将 Claude 的 `gh` 和 `git` 命令限制在一个简短的列表中，并拒绝监视不需要的工具，例如连接器、`WebFetch` 和 `WebSearch`。要查看这些限制，请在监视运行期间输入 `/ship terms`。
 
 > [!WARNING]
 >
@@ -299,7 +301,8 @@ Claude Code 会自行在[沙箱之外](https://code.claude.com/docs/zh-CN/sandbo
 Claude Code 按以下方式处理该登录凭据：
 
 * **发送到哪里**：gitlab.com、api.bitbucket.org、dev.azure.com 或您的自托管服务器。仅对于自托管服务器，会先询问您
-* **保存在哪里**：保存在您的 git [凭据助手](https://git-scm.com/docs/gitcredentials)中。`store` 助手会以未加密的形式将其保存在磁盘上。您粘贴到 Bitbucket 对话框中的令牌会[与您的 Claude 登录信息一起](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)保存
+* **git 的登录凭据保存在哪里**：保存在您的 git [凭据助手](https://git-scm.com/docs/gitcredentials)中。`store` 助手会以未加密的形式将其保存在磁盘上
+* **粘贴的令牌保存在哪里**：您粘贴到登录对话框中的令牌会保存在 macOS 钥匙串中，或[与您的 Claude 登录信息一起](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)保存
 * **停止 Web API 调用**：将托管平台的主机名（不带端口）添加到 [`sandbox.network.deniedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-denieddomains)。这也会停止 `/ship` 的提交和推送。仍可能出现 Claude Code `about to read` 该 API 的通知，但不会实际进行调用。Claude Code 自行运行的 Git 命令仍会连接该托管平台
 
 ## 为您的组织关闭 /ship 和 /steward

@@ -127,7 +127,7 @@ Claude 回复后，Code 选项卡可能会在空的输入框中以灰色文本�
 | **Accept edits** | `acceptEdits` | Claude 自动接受文件编辑和常见的文件系统命令，如 `mkdir`、`touch` 和 `mv`，但在云端会话之外，运行其他非只读的终端命令之前仍会询问。当您信任文件更改并希望更快迭代时，请使用此选项。 |
 | **Plan** | `plan` | Claude 读取文件并运行命令进行探索，然后在开始工作之前提出计划。适合复杂任务，您想先审查方法。 |
 | **Auto** | `auto` | Claude 在运行时不会出现常规的权限提示；在大多数 shell 命令和网络请求等操作运行之前，后台分类器会检查这些操作是否符合您的请求。如果模式选择器中的 **Auto** 选项显示为灰色或缺失，请参阅[自动模式可用性](#auto-mode-availability)。 |
-| **Bypass permissions** | `bypassPermissions` | Claude 运行时不需要权限提示，除了[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)、当 Claude [在外部网站上操作](#browse-external-sites)时的安全分类器，或删除会话等桌面操作（但[归档会话](#work-across-sessions)不在此列）。等同于 CLI 中的 `--dangerously-skip-permissions`。在 Pro、Max 和 Ultra 套餐上，请在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"。在 Team 和 Enterprise 套餐上没有设置切换，而是由组织策略控制它。仅在沙箱容器或虚拟机中使用。 |
+| **Bypass permissions** | `bypassPermissions` | Claude 会跳过大多数权限提示。检查仍可能阻止[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)以及删除会话等桌面操作，不过[归档会话](#work-across-sessions)会照常运行。等同于 `--dangerously-skip-permissions`。在 Pro、Max 和 Ultra 套餐上，请在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"。在 Team 和 Enterprise 套餐上，由组织策略控制它。仅在沙箱容器或虚拟机中使用。 |
 
 当您在以下任一位置将 `permissions.defaultMode` 键设置为 `dontAsk` 时，模式选择器会为新的本地、SSH 或 WSL 会话列出 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)：
 
@@ -220,7 +220,7 @@ Claude 根据您的项目创建初始服务器配置。如果您的应用使用�
 
 Claude 可以使用与[验证您的应用](#preview-your-app)相同的工具读取和交互外部页面，并进行两项额外的安全检查：
 
-* 当会话的[自动模式可用](#auto-mode-availability)时，其安全分类器会在每个权限模式中审查 Claude 在外部页面上的写入操作，例如输入。被标记的操作会被阻止，或在[多次被阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)后向您发出提示。
+* 当会话的[自动模式可用](#auto-mode-availability)时，其安全分类器会审查 Claude 在外部页面上的写入操作，例如输入。该审查适用于每个权限模式，不过 Claude Code v2.1.345 或更高版本[可以在 Bypass permissions 模式下跳过它](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。被标记的操作会被阻止，或在[多次被阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)后需要您的批准。
 * 在 Auto 和 Bypass permissions 以外的权限模式中，在 Claude 导航到新网站之前也会应用域名允许列表检查。
 
 #### 批准 Claude 在网站上的操作

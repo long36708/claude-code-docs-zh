@@ -61,7 +61,32 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 一旦您的网关做到这一点，如果您设置了 [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/zh-CN/env-vars)，请将其移除。之后新会话将重新使用服务器的检查。`CLAUDE_CODE_AUTO_MODE_SERVER` 是一个临时设置，可能会在后续版本中移除。
 
-在未设置 `CLAUDE_CODE_AUTO_MODE_SERVER` 的情况下设置 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 会关闭服务器的检查，[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)中所述的情况除外。
+在 [2027 年 2 月 16 日](#when-the-fallback-ends)之前，如果您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 且未设置 `CLAUDE_CODE_AUTO_MODE_SERVER`，则会关闭服务器的检查，[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)中所述的情况除外。
+
+### Claude Code 自身的分类器请求何时结束
+
+自 2027 年 2 月 16 日 18:00 UTC 起，如果您设置了 `CLAUDE_CODE_AUTO_MODE_SERVER=0`，Claude Code v2.1.345 或更高版本将不再发送其自身的分类器请求。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，自该日期起 Claude Code 还会忽略该 `0`，并请求服务器检查每个需要检查的操作。若要使大多数操作免于这些检查，请使用[手动模式或接受编辑模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
+
+在 Anthropic API 上（无论是直接访问还是通过 `ANTHROPIC_BASE_URL`），自 2027 年 2 月 16 日起，即使您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`，服务器的检查也会保持开启。在网关之后，无论 `CLAUDE_CODE_AUTO_MODE_SERVER` 设置为何值，[批准提示](#stop-approval-prompts-behind-a-gateway)或拒绝都可能已经取代 Claude Code 自身的分类器请求。
+
+#### 保留自动模式的检查
+
+若要保留自动模式的检查，请在 2027 年 2 月 16 日之前按以下步骤操作：
+
+1. 按照[各安装方式对应的步骤](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model)，将您运行的每个 Claude Code 更新到 v2.1.345 或更高版本。自该日期起，在较早的版本上，您可能会看到权限提示、拒绝或[请求错误](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-needs-a-newer-version-of-claude-code)。
+2. 按照[停止批准提示或拒绝的步骤](#stop-approval-prompts-behind-a-gateway)操作。
+3. 若要确认服务器是否会检查某个设置环境，请按照[调试自动模式检查](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#debug-auto-mode-checks)中所述，在 v2.1.345 或更高版本上进行测试。该部分还介绍了需要 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 的网关。
+
+#### 没有服务器检查的会话
+
+自 2027 年 2 月 16 日起，在以下这类会话中，自动模式原本会检查的操作需要由您批准，或者[由 Claude Code 拒绝](#stop-approval-prompts-behind-a-gateway)：
+
+* 使用非 Claude 模型的会话，Anthropic [不提供支持](https://code.claude.com/docs/zh-CN/llm-gateway)
+* 位于未转发[检查所需内容](#make-the-session-eligible)的网关之后的会话
+
+自动模式会检查的操作包括会更改内容的 shell 命令。只读操作以及您工作目录中的大多数文件编辑仍会在不询问的情况下运行，[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)除外。
+
+在没有服务器检查的会话中，当[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)使用自动模式的检查时，您会看到相同的批准提示或拒绝。若要避免这些情况，您可以[切换权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。对于 `-p` 和 Agent SDK 运行，您可以将 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)与允许规则结合使用。
 
 ## 为什么会出现通知
 

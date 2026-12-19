@@ -5936,7 +5936,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 若要将此会话的使用情况归入某个 claude.ai Project 之下报告，请使用该 Project 的地址或 ID 运行 `/project`，例如 `/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`。单独运行 `/project` 可查看当前 Project。您设置的 Project 在 Claude Code 重启之前一直有效，除非[其他来源优先](#which-source-sets-the-project)。在 v2.1.347 或更高版本上，[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)会在重启后保留该 Project。在 v2.1.347 之前，当您将会话移至后台时，该 Project 即停止生效。
 
-需要 Claude Code v2.1.345 或更高版本、[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，以及满足[发送 Project 的要求](#attributionproject)的会话。在 Enterprise 计划中以 beta 形式提供，具体取决于您组织的[数据与合规设置](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
+需要 Claude Code v2.1.345 或更高版本、[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，以及满足[发送 Project 的要求](#attributionproject)的会话。在 Enterprise 计划中提供，具体取决于您组织的[数据与合规设置](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 
 您可以保存或清除通过 `/project` 设置的 Project：
 

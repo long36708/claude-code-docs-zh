@@ -24,6 +24,10 @@ Claude Platform on AWS 是 Anthropic 运营的 Claude API，支持 AWS 身份验
 
 部分 Claude Code 功能在 Claude Platform on AWS 中不可用或工作方式有所不同。请参阅[功能可用性矩阵](https://code.claude.com/docs/zh-CN/feature-availability.md#summary-by-provider)以及[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
 
+> [!NOTE]
+>
+> 要在 Claude Desktop 应用的 **Code** 选项卡中使用 Claude Platform on AWS，请参阅[使用 Claude Platform on AWS 在 3P 上部署 Claude Desktop](https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws)。
+
 ## 前置条件
 
 在配置 Claude Code 之前，您需要：

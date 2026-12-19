@@ -42,6 +42,8 @@ agent:
   * 会话容器网络命名空间中 `169.254.169.254` 的显式拒绝
 
   该阻止也适用于您的包装脚本和生命周期钩子，因为它们共享容器。使用[会话 JWT](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)针对您自己的令牌服务通过允许列表出站流量验证任何令牌交换，或使用基于文件的 Web 身份，例如 Amazon EKS 上的 IAM Roles for Service Accounts (IRSA)。
+
+  在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 之后，会话 JWT 交换需要一个[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 * **按运行器文件系统隔离**：每个运行器进程获得自己的工作目录，主机上的其他进程无法读取或写入。使 `--hooks-dir`、包装脚本和主机的 `~/.claude/` 对会话只读，无论是内置在镜像中还是以只读方式挂载。
 * **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果所有者[将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭证。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以从 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
 * **强制执行 repo-settings 保护**：使用 [`--confine-repo-settings`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 选择保护模式。默认的 `warn` 记录违规并仍然生成会话，`enforce` 拒绝会话，`off` 禁用扫描。运行器扫描每个存储库的提交设置以查找：
@@ -54,13 +56,13 @@ agent:
 
 > [!NOTE]
 >
-> 如果您的组织启用了 [IP 允许列表](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)，请在启动运行器和会话容器之前，将它们的公共出站地址添加到允许列表中。如果您运行[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，还需添加编排器主机的地址。不要将允许列表作为运行器或会话流量的网络控制，而应在您自己的网络边界应用默认拒绝出站流量。
+> 如果您的组织启用了 [IP 允许列表](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)，请在启动运行器和会话容器之前，将它们的公共出站地址添加到允许列表中。如果您运行[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，还需添加编排器主机的地址。使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请添加该代理的出站地址。不要将允许列表作为运行器或会话流量的网络控制，而应在您自己的网络边界应用默认拒绝出站流量。
 
 ## 网络要求
 
-运行器及其生成的会话子进程向以下主机进行出站连接。将会话容器出站流量限制为这些主机和会话需要到达的特定内部服务；[默认拒绝出站流量](#default-deny-egress)涵盖如何以及为什么。
+运行器及其生成的会话子进程向以下主机进行出站连接。将会话容器出站流量限制为这些主机和会话需要到达的特定内部服务；[默认拒绝出站流量](#default-deny-egress)涵盖如何以及为什么。在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 后方，请进一步将其收窄为[运行器出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)。
 
-这些主机始终是必需的：
+在没有自托管 Agent Proxy 的情况下，需要以下主机：
 
 | 主机 | 端口 | 用途 |
 | :- | :- | :- |
@@ -98,6 +100,10 @@ agent:
 
 在网络段或命名空间中部署运行器和会话容器，其出站流量限制为[网络要求表](#network-requirements)中的主机、您的 git 主机和会话需要到达的特定内部服务。该产品无法验证或强制执行此操作，因此在每个环境的您自己的网络边界应用它。会话代码是模型指导的，可以尝试连接到任意主机；网络层的默认拒绝出站流量限制这些尝试可以到达的位置。这适用于任何权限模式：默认预批准工具集已包括 `Bash`，因此即使没有[自动模式](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval)，shell 出站流量也会在没有权限提示的情况下运行。
 
+> [!NOTE]
+>
+> 在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 后方，请将该允许主机列表替换为[运行器出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)。
+
 有关每个会话发出的遥测详情以及如何关闭它，请参阅[遥测](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#telemetry)。
 
 ### 向出站代理进行身份验证
@@ -119,6 +125,7 @@ agent:
 * **任一标志与 `--nested-model-access` 同时使用**：移除代理授权标志或关闭 `--nested-model-access`。
 * **没有代理 URL**：`HTTPS_PROXY` 和 `HTTP_PROXY` 都不包含 `http://` 或 `https://` URL。运行器以大写或小写读取两个变量，不查询 `ALL_PROXY`。
 * **任一标志传递给编排器子命令**：`self-hosted-runner orchestrator` 不接受标志或其环境变量。改为将标志传递给编排器启动的每个运行器。
+* **任一标志与自托管 Agent Proxy URL 同时使用**：同时设置了 `--agent-proxy-url` 或其环境变量。在 Agent Proxy 后方，请移除代理授权标志，并为运行器提供通往 Agent Proxy 的直接路径，如 [Agent Proxy 后方的运行器要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)所述。
 
 #### 设置代理授权标志时运行器更改的内容
 
@@ -140,6 +147,10 @@ agent:
 对于 github.com 上的仓库，您还可以使用 [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 启动运行器，或设置 `CLAUDE_RUNNER_USE_GIT_PROXY=1`，以请求 Anthropic 为运行器的会话提供 git 服务。
 
 运行器主机上的 Git 版本下限：[`--configure-git`](#let-the-runner-configure-git) SSH 提交签名需要 Git 2.34 或更高版本，[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 需要 2.32 或更高版本，从 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 推送的分支恢复会话需要 2.29 或更高版本。如果您省略所有三个并自己管理 git 身份，Git 2.24 就足够了。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，请参阅 [Agent Proxy 之后的运行器要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)中的 git 版本。除非运行器使用 Anthropic 管理的 git 或 [`checkout` 钩子](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout)，否则其 HTTPS 克隆会经过 Agent Proxy，且不带本机自身的 git 登录信息。请改为将该凭据保存在 [Claude Tag 包](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy)中。有关运行器的推送及其生命周期钩子的克隆和推送，请参阅[绕过 Agent Proxy 的运行器流量](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy)。
 
 ### 让运行器配置 git
 
@@ -170,6 +181,10 @@ RUN git config --system user.name "Claude" && \
 没有身份，`git commit` 失败并显示 `Please tell me who you are`，会话无法取得进展。您可以改用自己的机器人身份；运行器不会覆盖这些值。
 
 不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对，这需要 `--capacity 1`，因此没有凭据超过铸造它的会话；请参阅[加固部分](#harden-your-deployment)。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，解码会话 JWT 需要一个[直接向 Anthropic 注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 
 如果您必须在镜像级别配置推送凭证，例如对于只读部署密钥，请尽可能紧密地限制它们：
 
@@ -311,6 +326,10 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 使用 Anthropic 管理的 git 时，请勿在镜像中包含 GitHub CLI，以改用内置 `gh`。
 
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，会话中的 `GH_TOKEN` 不会让 `gh` 能够访问 github.com。请参阅 [Agent Proxy 之后的 GitHub 令牌和已保存凭据](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#github-tokens-and-saved-credentials-behind-the-agent-proxy)。
+
 #### 使用 Anthropic 管理的 git 信任专用证书颁发机构
 
 如果您在运行器的环境中设置 `GIT_SSL_CAINFO` 或 `GIT_SSL_NO_VERIFY`，其会话使用 Anthropic 管理的 git，本部分适用。它描述的处理需要运行器运行 Claude Code v2.1.283 或更高版本。
@@ -335,6 +354,10 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 按会话证书文件需要在运行器主机上的 `/etc/ssl/certs/ca-certificates.crt` 或 `/etc/pki/tls/certs/ca-bundle.crt` 处的系统 CA 包。它还需要一个 `GIT_SSL_CAINFO` 文件，运行器的用户可以读取，保存 PEM `CERTIFICATE` 块，最多 1 MiB。当运行器无法构建按会话文件时，它记录一行 `[runner:warn]` 包含 `did not build the certificate file` 和原因。Git 然后按原样为 Anthropic 管理的 git 使用您的文件。修复该行命名的内容。
 
 对于使用 Anthropic 管理的 git 的每个会话，运行器还记录一行 `[runner:warn]` 开始于 `governed git: GIT_SSL_CAINFO is set` 或 `governed git: GIT_SSL_NO_VERIFY is set`。该行说明运行器对其自己的 git、会话内的 git 和您的生命周期钩子对该变量所做的操作。它以您是否需要更改任何内容结束。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，运行器还需要信任该代理的 CA。请参阅[信任自托管 Agent Proxy 的 CA](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#trust-the-cas-of-a-self-hosted-agent-proxy)。
 
 ### 将 github.com 仓库添加到 Claude Tag 频道会话
 
@@ -416,13 +439,15 @@ ENTRYPOINT ["claude"]
 如果您的节点是 ARM，将 `linux-x64` 交换为 `linux-arm64`，或在 Alpine 等 musl 基础镜像上交换为 `linux-x64-musl` 或 `linux-arm64-musl`；请参阅 [Alpine Linux 设置](https://code.claude.com/docs/zh-CN/setup.md#alpine-linux-and-musl-based-distributions)了解 musl 镜像需要的额外包。URL 是标准 Claude Code 发布位置，因此您可以根据[二进制完整性和代码签名](https://code.claude.com/docs/zh-CN/setup.md#binary-integrity-and-code-signing)中描述的发布的已签名清单验证下载的二进制文件。运行器需要 Claude Code 版本 2.1.224 或更高版本；若要为 Claude Tag 会话提供服务，则需要 2.1.229 或更高版本。构建镜像，然后将其推送到您的注册表并在下面的配方中引用它：
 
 ```bash theme={null}
-# If your model needs a newer release, change stable to latest in the URL
+# 如果您的模型需要更新的版本，请在 URL 中将 stable 改为 latest
 docker build \
   --build-arg CLAUDE_CODE_VERSION="$(curl -fsSL https://downloads.claude.ai/claude-code-releases/stable)" \
   -t <your-registry>/claude-runner:latest .
 ```
 
 命令替换查找当前 `stable` 发布号并将其作为构建参数传递，因此在新的稳定版本发布后运行相同的命令会使用较新的二进制文件重建下载层。要为可重现的构建固定特定版本，请直接将版本号作为 `CLAUDE_CODE_VERSION` 传递。当您需要比稳定通道更新的版本（例如[新推出的模型所需的版本](https://code.claude.com/docs/zh-CN/model-config.md)）时，在查找 URL 中将 `stable` 替换为 `latest`。
+
+使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请使用 `latest` 通道的 Claude Code 进行构建。对于[出口检查脚本](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)，还需添加 `iputils-ping` 包。
 
 ## 为会话调整 CPU 和内存大小
 
@@ -742,13 +767,16 @@ secrets:
 重用路径的保证和不保证的内容：
 
 * **克隆深度**：构建克隆时不要使用 `--depth`，是否使用 `--single-branch` 均可。当运行器获取到带有 `origin` 远程的克隆中时，永远不会传递 `--depth`，即使您设置了 [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#environment-variable-only-settings) 也是如此。使用完整克隆时，每个会话只下载克隆所缺少的提交。使用浅层克隆时，如果会话所在的分支是在克隆最旧的提交之前分叉的，该会话会下载该分支的完整历史。
-* **跟踪的更改重置，未跟踪的文件保留**：在 `--capacity 1` 时，每个会话从硬重置开始，该重置会清除前一个会话的跟踪修改，但运行器永远不会运行 `git clean`，因此来自锁定所有者早期会话的未跟踪文件保留在树中。
+* **跟踪的更改重置，未跟踪的文件保留**：在 `--capacity 1` 时，每个会话从硬重置开始，该重置会清除前一个会话的跟踪修改。当运行器保留该克隆时，来自锁定所有者早期会话的未跟踪文件会保留在树中。
 * **按会话目录也会保留**：在检出旁边，运行器在 `<base-dir>/_sessions/` 下为其运行的每个会话创建按会话条目。会话的 Claude 配置目录保存对话记录的本地副本。在其旁边是会话的上传文件，当会话有任何文件时。会话目录也在那里：它保存会话运行时的任何按会话工作树和 `checkout` hook 检出，以及 Claude 在其中写入的任何其他内容。
 
   默认情况下，运行器在会话结束时将这些保留在原地，因此在持久化的磁盘上它们会累积。每个会话都以运行器自己的用户身份运行，因此该磁盘服务的任何后续会话都可以读取它们。如果保持持久的 `--base-dir`，请为该增长调整卷的大小。同样适用于在同一文件系统上重启运行器的任何设置，包括 [Docker Compose 配方](#docker-compose)。
 * **使用 `--remove-session-state` 时，按会话目录不会保留**：使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，以便在会话结束时删除每个会话的按会话目录。删除是尽力而为的：当运行器在清理运行前被杀死时，目录保留。规范克隆和会话在主机上其他地方写入的文件，例如临时目录，无论如何都会保留。
 * **使用 git 代理时，重置变成检出**：使用 [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 时，运行器在每个会话前清理克隆的 `.git/`。它保留对象存储和浅层状态，并删除索引。没有索引，每个会话都以完整的工作树检出开始，而不是近乎瞬间的重置。运行器仍然获取到现有克隆中，而不是再次克隆仓库。代理下不支持子模块预热。
 * **使用 git 代理时，`reftable` 预热会丢失其引用**：当运行器在每个会话前清理 `.git/` 时，它会保留 `.git/refs/` 并删除 `.git/reftable/` 目录。以 git 的 `reftable` 引用格式预热的克隆会因此丢失其引用，因此请改为以 git 的 `files` 引用格式预热克隆。
+* **位于自托管 Agent Proxy 之后时，接收另一个会话的运行器会重新克隆**：这适用于未使用 `--use-anthropic-git-proxy`、处于 `--capacity 1` 且 `--drain-grace-sec` 高于其默认值 `0` 的情况。当下一个会话启动时，运行器会删除 `--base-dir` 中的 HTTPS 克隆，包括未跟踪的文件以及您提供的克隆。然后它会通过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 重新克隆。
+  * 让会话在结束前推送其工作。
+  * 要保留您的克隆，请将其移到 `--base-dir` 之外，并将其路径传递给运行器的 [`--repository-folder` 标志](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)。
 * **长克隆不需要解决方法**：运行器使用 120 秒无进度监视器和 30 分钟硬上限来限制每个 git 操作，而不是平面超时，因此保持报告进度的缓慢冷克隆会完成。
 
 ### 确认运行器使用您的克隆
@@ -784,7 +812,7 @@ secrets:
 
 ### 为自动模式更新 runner
 
-自动模式的检查正在从 Claude Code 迁移到服务器端。为了让您的自托管 runner 做好准备，请先在一个 runner 上、在其独立的[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中尝试以下步骤。
+自动模式的检查正在从 Claude Code 迁移到服务器端。请在 [2027 年 2 月 16 日](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#when-the-fallback-ends)之前更新 runner。请先在一个 runner 上、在其独立的[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中尝试以下步骤。
 
 如果您使用[按需 runner](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，请在 `spawn-runner` hook 使用的镜像和环境变量中进行这些更改。请勿重启这些 runner。凡是以下步骤中要求重启的地方，请改为在新启动的 runner 上开始一个新会话。
 
@@ -806,7 +834,7 @@ secrets:
 
 按同样的方式**更新其他 runner**。在重启它们之前，请让会话[推送其工作](#resumed-sessions-lose-unpushed-work)。
 
-**如果会话出现故障，** 请让它们推送其工作，撤销这些更改，并在 runner 空闲时重启它。这只是临时解决方案。
+**如果会话出现故障，** 请让它们推送其工作，撤销这些更改，并在 runner 空闲时重启它。此方法仅在 2 月 16 日之前有效。
 
 ## 扩展机群
 
@@ -931,6 +959,8 @@ Anthropic 从其自己的基础设施而不是从您的运行器调用连接器�
 > [!WARNING]
 >
 > 设置该标志之前，请限制谁可以推送到源远程上的 `claude/*` refs。在恢复时，运行器会获取之前推送的分支，而不验证是谁推送的。
+>
+> 如果位于自托管 Agent Proxy 之后，请先参阅[自托管 Agent Proxy 之后的 Git 和 GitHub 限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)。
 
 即使设置了该标志，也请通过其他方式保存以下工作：
 

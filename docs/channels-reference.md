@@ -153,7 +153,7 @@ claude --dangerously-load-development-channels server:webhook
 
 在会话打开之前，请依次响应以下对话框，它们按此顺序出现：
 
-* **文件夹信任**：当您尚未[信任此文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)或其上级文件夹时出现。选择以 **Yes, I trust this folder** 开头的选项。
+* **文件夹信任**：当您尚未[信任此文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)或其上级文件夹时出现。选择以 **Yes** 开头的选项。
 * **项目服务器同意**：在您将服务器添加到项目级 `.mcp.json` 文件后首次启动会话时出现。对话框会显示"New MCP server found in this project: webhook"。选择 **Use this MCP server**。
 * **开发频道警告**：列出您正在加载的开发频道。选择 **I am using this for local development** 继续，或选择 **Exit** 退出。
 

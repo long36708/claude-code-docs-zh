@@ -504,7 +504,7 @@ rules:
 
 1. 在各仓库的策略文件中，移除每个指向当前配置仓库的 `"@name"` 和 `org/<name>` 引用，除非您要迁移到的配置仓库定义了相同的名称。
 2. 在每个将不再有任何规则的仓库中，[查看 GitHub 如何处理过时的审批，并停止将 **Claude Approvals** 检查设为必需](https://code.claude.com/docs/zh-CN/approvals-setup.md#turn-off-approvals)。
-3. 使用 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，并在该 GitHub 组织所在行点击 **Edit**。选择另一个 **Config repository**，或关闭 **Organization policy**。
+3. 使用 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，并在该 GitHub 组织所在行点击 **Edit**。关闭 **Organization policy**，或请 Owner 选择另一个 **Config repository**。
 4. 在每个不再有任何规则的仓库中，撤销 Claude 在未关闭的 Pull Request 上给出的批准审查。
 
 当 **Organization policy** 开关处于关闭状态时，在没有策略文件的仓库中，默认分支上设为必需的 **Claude Approvals** 检查通常会以中性结果结束。GitHub 会将其视为通过。
