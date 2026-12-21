@@ -65,7 +65,7 @@ rules:
 | `claude: comments` | Approvals 不会发布 Claude 的批准 |
 | `nested: inherit` | 该规则同样适用于[子目录中的策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#policy-files-in-subdirectories)之下。父级策略文件可以通过 [`nested: bypass`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 绕过该规则 |
 | `humans` | [机器用户](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)（即由脚本或 Agent 驱动的用户账户）可以填补此席位。若要将某个机器用户排除在外，请添加其登录名，例如 `[humans, "!pr/authors", "!acme-ci"]` |
-| `"!pr/authors"` | 排除 Pull Request 的作者。对于[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)，任何批准都不计入此席位 |
+| `"!pr/authors"` | 排除 Pull Request 的[已知作者](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)。对于来自 fork 的 Pull Request，Approvals 可能无法识别推送者 |
 | `advisory` | [保留自动 Code Review](https://code.claude.com/docs/zh-CN/approvals.md#keep-automatic-code-reviews) |
 
 对于需要更多人员的路径，请复制该规则，缩小 `paths` 范围，并提高 `count`。

@@ -73,7 +73,7 @@ Deny 规则的行为取决于它们是命名工具还是在工具内范围化模
 >
 > 权限规则由 Claude Code 强制执行，而不是由模型强制执行。您的提示词或 `CLAUDE.md` 中的说明会影响 Claude 尝试执行的操作，但它们不会改变这些规则。要授予或撤销访问权限，请使用 `/permissions`、此处描述的规则、[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md) 或 [PreToolUse hook](#extend-permissions-with-hooks)。
 
-当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)对您的会话可用时，此对话框还包括 [auto mode 分类器规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#edit-rules-from-permissions)。选择 **Auto mode** 选项卡以查看它们。
+当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)对您的会话可用时，此对话框还包括 [自动模式分类器规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#edit-rules-from-permissions)。选择 **Auto mode** 选项卡以查看它们。
 
 ## 权限模式
 
@@ -589,8 +589,8 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 | 规则 | 在 `allow` 中 | 在 `deny` 中 |
 | :- | :- | :- |
-| `WebFetch` | Claude 无需提示您即可获取。不改变沙箱命令可以到达的主机。 | Claude Code 移除 `WebFetch` 工具。不改变沙箱命令可以到达的主机。 |
-| `WebFetch(domain:*)` | Claude 无需提示您即可获取，沙箱命令可以到达任何主机。 | Claude Code 保留工具并拒绝每次获取，沙箱命令无法到达任何主机。 |
+| `WebFetch` | Claude 获取内容时不显示权限提示。不会改变沙箱命令可以访问的主机。 | Claude Code 移除 `WebFetch` 工具。不改变沙箱命令可以到达的主机。 |
+| `WebFetch(domain:*)` | Claude 无需提示您即可获取，沙箱命令可以到达您的[沙箱设置](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)未拒绝的任何主机。 | Claude Code 保留工具并拒绝每次获取，沙箱命令无法到达任何主机。 |
 
 两种形式也在 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的读取上有所不同，即 Artifact 工具在 claude.ai 上发布的页面。裸 `WebFetch` deny 或 ask 规则不适用于 Artifact 工具的读取。覆盖 `claude.ai` 或 `*.claudeusercontent.com` 内容主机的 `domain:` 规则，如 `WebFetch(domain:claude.ai)` 或 `WebFetch(domain:*)`，拒绝每次读取或在读取前提示。
 
@@ -829,7 +829,7 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 ## 托管设置
 
-对于需要集中控制的组织，管理员部署托管设置，其优先级高于用户和项目设置。开发者仍然可以[更改或添加部分值](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。服务器托管设置是一种客户端控制：[安全注意事项](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)列出了会话不应用这些设置的情况。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
+对于需要集中控制的组织，管理员部署托管设置，其优先级高于用户和项目设置。开发者仍然可以[更改部分值或向其中追加内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。服务器托管设置是一种客户端控制：[安全注意事项](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)列出了会话不应用这些设置的一些情况。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
 
 其中一个键[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
 
@@ -893,7 +893,7 @@ Claude Code 运行 git 来区分两者，并且仅在您信任该文件夹后才
 
 对于需要此确切文件夹被信任的行，手动信任它：在 `~/.claude.json` 中设置 `projects["<path>"].hasTrustDialogAccepted` 为 `true`，其中 `<path>` 是仓库根目录，或仓库外的文件夹本身。Claude Code 在跳过的子代理 hook 或内联 MCP 服务器的调试日志行中打印确切的键，在跳过的允许规则的 stderr 警告中，以及在跳过的辅助程序的 `headersHelper not run` 行中。
 
-在您未编写的仓库中运行 `claude -p` 之前，决定它可能在您的机器上运行什么：
+在您未编写的仓库中运行 `claude -p` 之前，决定允许它在您的机器上运行什么：
 
 * 传递 `--setting-sources user`，或设置 SDK 的 `settingSources` 而不包括项目设置，以便 Claude Code 既不读取项目的设置文件也不读取其 `.mcp.json`
 * 使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 启动，以便 Claude Code 跳过项目中的 hook、skill、自定义命令、子代理和 `.mcp.json` 服务器。项目的 `env` 块和 `awsAuthRefresh` 等辅助程序在其设置文件中仍然适用，Claude Code 仅从 `--settings` 读取 `apiKeyHelper`

@@ -16,14 +16,14 @@ agent:
 
 > [!NOTE]
 >
-> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段，默认关闭。请参阅[可用性和限制](#availability-and-limitations)了解启用路径和排除的内容。
+> 自托管环境在 Team 和 Enterprise 套餐上处于公开测试阶段，默认关闭。请参阅[可用性和限制](#availability-and-limitations)了解启用路径和排除的内容。
 
 自托管环境在您的组织运营的基础设施上执行 Claude Code 云端会话。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)是指在开发者机器以外的任何地方运行的会话。开发者可以从 claude.ai、移动和桌面应用、带有 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 的终端以及[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)启动这些会话。默认情况下，云端会话在 Anthropic 的基础设施上执行。
 
 在自托管环境中，这些相同的会话在您的网络内执行。除了[可用性和限制](#availability-and-limitations)中的差异以及部署页面的[已知问题](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#known-issues-and-limitations)之外，开发者体验完全相同。
 
 * 如果您的团队不使用云端会话，这里没有什么需要配置的：终端或 IDE 中的会话始终在开发者自己的机器上运行
-* 如需在自己的常开机器上运行 Claude Code 并从其他设备驱动它，请使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)，它也可在 Pro、Max 和 Ultra 计划上使用
+* 如需在自己的常开机器上运行 Claude Code 并从其他设备驱动它，请使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)，它也可在 Pro、Max 和 Ultra 套餐上使用
 * 当您准备好设置时，直接转到[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)；如需先审查安全态势，请从[部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)开始
 
 要了解自托管的工作原理以及何时选择它，请阅读[自托管环境的工作原理](#how-self-hosted-environments-work)和[为什么选择自托管](#why-self-host)。
@@ -51,7 +51,7 @@ agent:
 
 在规划推出之前检查这些：
 
-* **计划**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments**，这需要为组织启用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
+* **套餐**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments**，这需要为组织启用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 * **零数据保留和 HIPAA**：对于启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织不可用。
 * **模型推理**：默认情况下，会话使用 Anthropic API。您可以将 runner 配置为[将模型请求发送到 Amazon Bedrock 或 Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。在这两种情况下，会话内容都会发送给 Anthropic。在以这种方式配置的 runner 上，来自 claude.ai 的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)和组织策略不会作用于会话。
 * **使用入口**：从 [claude.ai/code](https://claude.ai/code)、移动和桌面应用、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)以及终端启动的会话，带有 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 或 [`--environment` 调度](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing#run-the-test-loop)，可以在自托管环境中运行。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以在其中运行，但 Claude 只能通过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 在这些会话中使用 [Claude Tag 捆绑包](https://claude.com/docs/claude-tag/concepts/glossary#bundle)。[Claude Security](https://code.claude.com/docs/zh-CN/claude-security.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会话还不能路由到它们。对这两个使用入口的支持将单独跟进。
@@ -82,7 +82,7 @@ agent:
 | 术语 | 它是什么 |
 | :- | :- |
 | 环境 | 您的运行器的命名组，在 claude.ai 设置中创建。会话被路由到环境，而不是单个运行器。 |
-| 环境密钥 | 运行器用来向环境进行身份验证和注册的单个共享凭证。在环境创建时显示一次，在管理 UI 中标记为**环境密钥**。 |
+| 环境密钥 | 运行器用来向环境进行身份验证和注册的单个共享凭证。在环境创建时显示一次，在管理 UI 中标记为 **environment key**。 |
 | 运行器 | 您部署的长期进程。运行器向环境注册、接收运行器令牌并轮询会话。 |
 | 会话 | 一个 Claude Code 任务，从 claude.ai、移动应用或其他 Anthropic 使用入口（如定时任务或 Agent）启动。每个会话作为运行器生成的子 Claude Code 进程运行。 |
 

@@ -31,7 +31,7 @@ agent:
 
 ## 内置输出样式
 
-Claude Code 从[**默认**](#default)样式开始，这是其完成软件工程任务的标准指令。其他四种内置样式保留这些指令并添加各自的特定内容。
+Claude Code 从 [**Default**](#default) 样式开始，这是其完成软件工程任务的标准指令。其他四种内置样式保留这些指令并添加各自的特定内容。
 
 此表显示每种样式改变了什么以及何时适合使用：
 
@@ -42,9 +42,9 @@ Claude Code 从[**默认**](#default)样式开始，这是其完成软件工程�
 | [Explanatory](#explanatory) | Claude 添加简短的 `Insight` 块，解释其编写代码背后的选择 | 你正在了解一个代码库或想要随着更改一起获得推理 |
 | [Learning](#learning) | Claude 解释其选择，并留下小段代码供你自己编写 | 你想要在完成任务的同时获得实践编码经验 |
 
-### 默认
+### Default
 
-默认意味着未选择任何输出样式。Claude Code 不添加样式指令，Claude 从 Claude Code 的标准系统提示词工作，该提示词是为软件工程任务编写的。
+Default 意味着未选择任何输出样式。Claude Code 不添加样式指令，Claude 从 Claude Code 的标准系统提示词工作，该提示词是为软件工程任务编写的。
 
 `default` 出现在 `/output-style` 列表中与其他样式一起，所以你[以相同的方式选择它](#change-your-output-style)。
 
@@ -58,7 +58,7 @@ Claude Code 从[**默认**](#default)样式开始，这是其完成软件工程�
 
 ### Concise
 
-在 Concise 样式中，回复的第一句陈述发生了什么或答案是什么。Claude 省略引言、逐步叙述和结尾总结，并用一到三句话回答简单问题。它完成工程工作的彻底程度与默认样式相同。
+在 Concise 样式中，回复的第一句陈述发生了什么或答案是什么。Claude 省略引言、逐步叙述和结尾总结，并用一到三句话回答简单问题。它完成工程工作的彻底程度与 Default 样式相同。
 
 Claude 在以下情况下仍然会完整编写：
 
@@ -67,7 +67,7 @@ Claude 在以下情况下仍然会完整编写：
 
 ### Explanatory
 
-在 Explanatory 样式中，Claude 以与默认样式相同的方式完成任务，并添加简短的解释，说明其做出这些选择的原因。每条解释都出现在对话中，位于其相关代码之前或之后，放在标记为 `Insight` 的块中。
+在 Explanatory 样式中，Claude 以与 Default 样式相同的方式完成任务，并添加简短的解释，说明其做出这些选择的原因。每条解释都出现在对话中，位于其相关代码之前或之后，放在标记为 `Insight` 的块中。
 
 `Insight` 块包含关于你的代码库或 Claude 编写的代码的两到三个要点，例如添加 API 端点后的这个：
 
@@ -104,8 +104,8 @@ Claude 然后停止并等待。在 `TODO(human)` 注释处编写你的代码，�
 
   该命令也适用于[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 会话，以及来自移动应用或网页的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)；通过 Remote Control 时，你只能列出和选择[内置样式](#built-in-output-styles)。需要 Claude Code v2.1.269 或更高版本。
 * **Terminal 菜单**：运行 `/config` 并选择 **Output style** 从菜单中选择一种样式。
-* **VS Code 扩展**：使用 `/` 打开[命令菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)并选择**输出样式**来选择一种样式，包括您的自定义样式。需要 Claude Code v2.1.257 或更高版本。
-* **桌面应用**：在设置文件中设置 `outputStyle` 字段，例如 `.claude/settings.local.json`，这是终端菜单写入的文件。当您在桌面应用中运行 `/config` 时，Claude Code 会[打开**设置 > Code** 或**设置 > Claude Code**](https://code.claude.com/docs/zh-CN/desktop.md#what’s-not-available-in-desktop)，而不是菜单。
+* **VS Code 扩展**：使用 `/` 打开[命令菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)并选择 **Output styles** 来选择一种样式，包括您的自定义样式。需要 Claude Code v2.1.257 或更高版本。
+* **桌面应用**：在设置文件中设置 `outputStyle` 字段，例如 `.claude/settings.local.json`，这是终端菜单写入的文件。当您在桌面应用中运行 `/config` 时，Claude Code 会[打开 **Settings > Code** 或 **Settings > Claude Code**](https://code.claude.com/docs/zh-CN/desktop.md#what’s-not-available-in-desktop)，而不是菜单。
 
 要在不使用菜单的情况下设置样式，直接编辑设置文件中的 `outputStyle` 字段：
 
@@ -125,7 +125,7 @@ Claude 然后停止并等待。在 `TODO(human)` 注释处编写你的代码，�
 
 自定义输出样式是一个 Markdown 文件：frontmatter 用于元数据，然后是 Claude 的说明。
 
-在 VS Code 扩展中，您也可以从[**输出样式**菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)创建文件，而不是手动编写。这需要 Claude Code v2.1.261 或更高版本。
+在 VS Code 扩展中，您也可以从 [**Output styles** 菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)创建文件，而不是手动编写。这需要 Claude Code v2.1.261 或更高版本。
 
 **1. 创建一个 Markdown 文件**
 

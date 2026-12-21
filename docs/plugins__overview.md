@@ -122,7 +122,7 @@ Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官
 
 ## 后续步骤
 
-大多数人首先从 Anthropic 的官方市场安装插件，Claude Code 在您第一次启动交互式终端会话时添加该市场。在终端会话中运行 `/plugin` 来浏览它，或按照[安装和管理插件](https://code.claude.com/docs/zh-CN/plugins/install.md)，其中也涵盖了桌面应用和 VS Code。要在打开 Claude Code 之前查看该市场中的内容，请在网络上浏览 [Claude Marketplace](https://claude.com/marketplace/plugins)。
+首先从 Anthropic 的官方市场[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)，Claude Code 会在您第一次启动交互式终端会话时添加该市场。要查看可用的内容，请在终端会话中运行 `/plugin`，或在网络上浏览 [Claude Marketplace](https://claude.com/marketplace/plugins)。
 
 要构建您自己的，[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)从空目录开始，以可工作插件结束。
 

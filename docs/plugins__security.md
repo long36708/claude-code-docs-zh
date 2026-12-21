@@ -96,11 +96,11 @@ Claude Code 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)
 
 **2. 阅读详情窗格**
 
-在 Claude Code 会话中，运行 `/plugin` 并选择插件。详情窗格显示一个**将安装**部分，列出插件的 commands、agents、skills、hooks 和 MCP 及 LSP 服务器。对于 Anthropic 没有发布组件数据的插件，该部分显示市场条目声明的内容，或一个注释：`Components will be discovered at installation` 用于存储在市场内的插件，或 `Component summary not available for remote plugin` 用于从其他地方获取的插件。
+在 Claude Code 会话中，运行 `/plugin` 并选择插件。详情窗格显示一个 **Will install** 部分，列出插件的 commands、agents、skills、hooks 和 MCP 及 LSP 服务器。对于 Anthropic 没有发布组件数据的插件，该部分显示市场条目声明的内容，或一个注释：`Components will be discovered at installation` 用于存储在市场内的插件，或 `Component summary not available for remote plugin` 用于从其他地方获取的插件。
 
 **3. 阅读插件的源代码**
 
-在详情窗格中，选择安装选项下方的**打开主页**或**在 GitHub 上查看**。如果窗格都不提供，请打开您在第一步中找到的市场存储库。在那里找到插件的目录。**将安装**部分显示 hook 存在但不显示它运行的内容，所以请阅读插件目录中的这些文件：
+在详情窗格中，选择安装选项下方的 **Open homepage** 或 **View on GitHub**。如果窗格都不提供，请打开您在第一步中找到的市场存储库。在那里找到插件的目录。**Will install** 部分显示 hook 存在但不显示它运行的内容，所以请阅读插件目录中的这些文件：
 
 * **`hooks/hooks.json`**：每个 hook 运行的命令
 * **`.mcp.json`**：每个服务器的命令或 URL

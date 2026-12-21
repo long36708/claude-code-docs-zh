@@ -71,7 +71,7 @@ claude mcp list
 | `! Needs authentication` | 服务器可以访问但需要浏览器登录，或使用 `--header` 传递的令牌。请参阅[连接需要登录的服务器](#connect-a-server-that-requires-sign-in) |
 | `✘ Failed to connect` | 服务器没有响应。请参阅 [故障排除](#troubleshooting) |
 | `✘ Connection error` | 连接尝试抛出错误。请参阅 [故障排除](#troubleshooting) |
-| ``⏸ Pending approval (run `claude` to approve)`` | 您尚未批准的项目范围服务器。请参阅 [直接编辑 .mcp.json](#edit-mcp-json-directly) |
+| ``⏸ Pending approval (run `claude` here and approve when asked)`` | 您尚未批准的项目作用域服务器。请参阅 [直接编辑 .mcp.json](#edit-mcp-json-directly) |
 | `⊘ Disabled for this project (re-enable via /mcp)` | 由项目的 `disabledMcpServers` 列表为此项目关闭的服务器。请参阅 [禁用服务器而不删除它](https://code.claude.com/docs/zh-CN/mcp.md#disable-a-server-without-removing-it) |
 | `✘ Blocked by enterprise managed policy` | 您组织的某项策略阻止了此服务器，因此 Claude Code 不会连接。请询问您的管理员是哪项策略。请参阅 [服务器状态](https://code.claude.com/docs/zh-CN/mcp.md#server-status) |
 

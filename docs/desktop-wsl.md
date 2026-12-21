@@ -51,14 +51,14 @@ agent:
 
 * **终端和连接器**：您的会话可能缺少[集成终端](https://code.claude.com/docs/zh-CN/desktop.md#run-commands-in-the-terminal)、[连接器](https://code.claude.com/docs/zh-CN/desktop.md#connect-external-tools)，或两者都缺少。请参阅[如果终端或连接器不可用](#check-for-the-terminal-and-connectors)。
 * **[插件](https://code.claude.com/docs/zh-CN/desktop.md#install-plugins)**：在 WSL 会话中不可用
-* **文件编辑**：您可以在[文件窗格](https://code.claude.com/docs/zh-CN/desktop.md#open-and-edit-files)中查看文件，但无法在其中编辑，因此请让 Claude 进行更改
+* **文件编辑**：如果[文件窗格](https://code.claude.com/docs/zh-CN/desktop.md#open-and-edit-files)为只读，请让 Claude 编辑该文件
 * **附件**：如果 **+** 菜单显示的是 **Add image** 而不是 **Add files or photos**，则您只能附加图片。请参阅[向提示词添加文件和上下文](https://code.claude.com/docs/zh-CN/desktop.md#add-files-and-context-to-prompts)。
 
 ### 如果终端或连接器不可用
 
 您无法在设置中为 WSL 会话启用集成终端或连接器：
 
-* **Claude 账户**：[更新 Desktop](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)。终端功能仍在逐步推出，因此更新后它可能仍然缺失。
+* **Claude 账户**：[更新 Desktop](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)
 * **[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)**：在 Claude Desktop v7.37095.0 之前，WSL 会话中 **+** 菜单里的 **Connectors** 条目显示为灰色；从该版本起即可使用。如果[您的版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)低于该版本，请选择 **Help > Check for Updates…**；如果您看不到该菜单项，请让管理员更新 Desktop。如果是通过 Microsoft Store 安装的，请在 Store 中更新。
 
 ## 受管设备

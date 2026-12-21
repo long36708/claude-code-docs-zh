@@ -45,7 +45,7 @@ Approvals 会在推送或批准等事件发生后评估您的 Pull Request。它
 | **Waiting on human review from any person (1/2)** | 请具有写入权限的人批准。数字分别表示目前已计入的批准数和策略要求的批准数，并且作者通常已经[计为其中一个](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)。标题可能省略 "from any person"，也可能列出某条规则要求的人员或团队名称。如果标题列出了人员或团队而没有 "any person"，则数字仅计入他们的批准 |
 | **Claude's approval still stands; dismiss it** | [驳回 Claude 的审查](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/dismissing-a-pull-request-review)，或请有权在该分支上驳回审查的人操作。GitHub 未允许 Approvals 驳回该审查 |
 
-要减少看到 **Claude's approval still stands; dismiss it** 的情况，请让仓库管理员启用 [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#required-reviews-and-codeowners)。这样，GitHub 会在大多数推送时驳回所有人之前的批准，因此相关人员可能需要[重新批准](https://code.claude.com/docs/zh-CN/approvals-policy.md#earlier-approvals-after-a-new-push)。
+如需减少 **Claude's approval still stands; dismiss it** 出现的频率，请让仓库管理员启用 [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#required-reviews-and-codeowners)。启用后，GitHub 会在大多数推送时撤销所有人此前的审批，因此审阅者可能需要[再次批准](https://code.claude.com/docs/zh-CN/approvals-policy.md#earlier-approvals-after-a-new-push)。
 
 ### Approvals 等待 Code Review 或分类器
 
@@ -105,12 +105,24 @@ Approvals 会在推送或批准等事件发生后评估您的 Pull Request。它
 | 命令 | 作用 |
 | :- | :- |
 | `@claude approvals rerun` | 再次评估最新提交。分类器可能会再次运行并产生费用。请将其单独放在评论的第一行。在来自 fork 的 Pull Request 上，[请先阅读更改，然后添加最新提交的完整 SHA，并使其成为评论的唯一文本](#pull-requests-from-forks-and-outside-contributors) |
+| `@claude approvals rerun <classifier>` | 可以[重新运行单个分类器](#rerun-one-classifier)。每次运行都会产生费用 |
 | `@claude approve` | 对于 **Claude Approvals** 检查，可以计为您对最新提交的批准。要指定某个提交，请添加其完整 SHA，来自 fork 的 Pull Request 必须这样做。请使其成为评论的唯一文本 |
 | `@claude approvals resolve <ids>` | 如果策略的 [`findings`](https://code.claude.com/docs/zh-CN/approvals-policy#findings) 列表中包含您，可以关闭具有这些 ID 的问题。请将其单独放在第一行，并附上一到八个问题 ID，例如 `f-1a2b3c4d` |
 
 Approvals 也可以响应来自 GitHub App 机器人账户的 `@claude approvals rerun`。该评论会启动一次评估，其中分类器可能会运行并产生费用，并且不会为 [fork 的提交](#pull-requests-from-forks-and-outside-contributors)作担保。
 
 当检查摘要说明您[不计为一个批准](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)时，请在您自己的 Pull Request 上评论 `@claude approve`。要撤回该批准，请编辑或删除您的每条 `@claude approve` 评论。Approvals 不会将已编辑的评论计为批准，因此要再次批准，请发布一条新评论。
+
+### 重新运行单个分类器
+
+您可以重新运行策略所使用的 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 或[自定义分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)。请在处于[观察模式](#approvals-in-observe-mode)之外的非草稿 Pull Request 上评论 `@claude approvals rerun <classifier>`。在来自 fork 的 Pull Request 上，请[先为最新提交作担保](#pull-requests-from-forks-and-outside-contributors)。请将该命令单独放在评论的第一行，如以下示例所示：
+
+* **Code Review**：`@claude approvals rerun claude/code_review`
+* **自定义分类器**：`@claude approvals rerun repo/change_risk`
+
+一条评论可能会启动多次运行，例如当多个子目录中的 `.claude/classifiers/` 文件夹各自定义了您所指定的分类器时。每次运行都会产生费用。在新答案到达之前，分类器之前的答案仍可能生效，因此 **Claude Approvals** 检查已通过的 Pull Request 可能会在重新运行完成之前被合并。
+
+在[对同一 diff 给出三次答案](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs)之后，当您重新运行自定义分类器时，它通常会重复其上一次的答案。要让它再次运行，请推送一个会改变 diff 的提交。
 
 ## 来自 Claude、fork 和外部贡献者的 Pull Request
 
@@ -134,7 +146,7 @@ Approvals 也可以响应来自 GitHub App 机器人账户的 `@claude approvals
 * **在维护者为某个提交作担保之前**：任何分类器的回复都不计入，包括 Code Review 的回复。如果某条规则依赖于分类器，**Claude Approvals** 检查的标题可能显示为 **No classifier result counts on this commit**。
 * **为提交担保**：在观察模式之外，如果您拥有写入权限，请先审阅该变更。然后发表评论 `@claude approvals rerun`，后跟最新提交的完整 SHA，作为该评论的唯一文本。之后分类器即可针对该提交运行。如果省略 SHA，该命令可能会覆盖您发表评论时的最新提交。
 * **通过需要等待维护者**：这适用于观察模式之外、且有规则覆盖某个已更改文件的情况。在来自 fork 的 Pull Request 上，或在由没有写入权限的人打开的 Pull Request 上，只有在打开者以外的一位维护者批准之后，检查才能通过，这与作担保是分开的
-* **带有 `"!pr/authors"` 的规则**：在来自 fork 的 Pull Request 上，任何批准都不会计入该规则，并且一旦有人批准，检查的标题可能显示为 **Cannot tell who wrote this change**。检查的摘要会说明策略文件的维护者可以更改什么
+* **带有 `"!pr/authors"` 的规则**：不是[已知作者](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)的维护者可以通过批准来填补排除作者的席位。如果检查的标题显示为 **Cannot tell who wrote this change**，请按照检查摘要中的步骤操作
 
 ## 相关资源
 

@@ -53,7 +53,7 @@ agent:
 
 > [!NOTE]
 >
-> 当 Desktop 已登录 claude.ai 时，用户机器上的 Cowork 会话计为 [`"anthropic"`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders)。如果您在 MDM 策略或托管设置文件中将其排除在此列表之外，该会话将被拒绝。如果将其包含在内，直接发送到 Anthropic 的会话也会通过此列表。
+> 当 Desktop 已登录 claude.ai 时，[直接在用户机器上运行](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的 Cowork 会话计为 [`"anthropic"`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders)。如果您在 MDM 策略或托管设置文件中从 `allowedProviders` 省略 `"anthropic"`，该会话将被拒绝。如果包含它，该列表也会允许直接发送到 Anthropic 的会话。
 
 ## 订阅和网关
 

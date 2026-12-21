@@ -95,7 +95,7 @@ for await (const message of query({
 
 | 输入 | 行为 | 禁用方式 |
 | :- | :- | :- |
-| 托管策略设置 | 端点管理的策略（例如 MDM plist、注册表策略或托管设置文件）从主机加载。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在会话使用符合条件的凭证（例如组织 OAuth 登录、直接配置的 API 密钥或 `user_oauth` [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)）进行身份验证时，在[符合条件的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)上获取 | 端点策略：从主机中删除托管设置文件、plist 或注册表策略。服务器管理的设置：由您的 Claude 组织中的[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)控制；您无法从 SDK 禁用它们 |
+| 托管策略设置 | 端点管理的策略（例如 MDM plist、注册表策略或托管设置文件）从主机加载。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在会话使用符合条件的凭据（例如组织 OAuth 登录、直接配置的 API 密钥或 `user_oauth` [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)）进行身份验证时，在[符合条件的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)上获取 | 端点策略：从主机中删除托管设置文件、plist 或注册表策略。服务器管理的设置：由您的 Claude 组织中的 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 控制；您无法从 SDK 禁用它们 |
 | `~/.claude.json` 全局配置 | 无论 `settingSources` 取何值都会读取。要加载该文件中的 MCP 服务器，请包含 `"user"` 源以加载用户范围的服务器，包含 `"local"` 源以加载本地范围的服务器 | 使用 `env` 中的 `CLAUDE_CONFIG_DIR` 重新定位 |
 | `~/.claude/projects/<project>/memory/` 处的自动记忆 | 在会话启动时加载到系统提示中。代理使用标准 `Write` 和 `Edit` 工具而不是专用记忆工具在那里写入新记忆，因此必须启用这些工具才能让代理保存记忆 | 在设置中设置 `autoMemoryEnabled: false`，或在 `env` 中设置 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` |
 | [claude.ai MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai) | 当会话使用您的 claude.ai 登录进行身份验证时加载。当 `CLAUDE_CODE_OAUTH_TOKEN` 持有来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的令牌时不加载。传递 `mcpServers: {}` 不会抑制连接器 | 设置 `strictMcpConfig: true`、在设置中设置 [`disableClaudeAiConnectors: true`](https://code.claude.com/docs/zh-CN/mcp#disable-claude-ai-connectors)，或在 `env` 中设置 `ENABLE_CLAUDEAI_MCP_SERVERS=false` |
@@ -103,7 +103,7 @@ for await (const message of query({
 
 > [!WARNING]
 >
-> 不要依赖默认 `query()` 选项进行多租户隔离。因为上述输入无论 `settingSources` 如何都会被读取，SDK 进程可能会获取主机级配置和按目录记忆。对于多租户部署，在自己的文件系统中运行每个租户，并设置 `settingSources: []` 加上 `env` 中的 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在进程使用组织凭证进行身份验证时获取；文件系统隔离不会删除它们。请参阅[安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)。
+> 不要依赖默认 `query()` 选项进行多租户隔离。因为上述输入无论 `settingSources` 如何都会被读取，SDK 进程可能会获取主机级配置和按目录记忆。对于多租户部署，让每个租户在各自的文件系统中运行，并设置 `settingSources: []` 加上 `env` 中的 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在进程使用组织凭据进行身份验证时获取；文件系统隔离不会删除它们。请参阅[安全部署](https://code.claude.com/docs/zh-CN/agent-sdk/secure-deployment.md)。
 
 ## 项目说明（CLAUDE.md 和规则）
 

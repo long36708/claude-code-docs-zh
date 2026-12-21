@@ -21,7 +21,7 @@ agent:
 > [!NOTE]
 >
 > * 要为您的组织推出现有或第三方网关，请参阅[推出 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md)
-> * 如果您是使用给定的凭证向网关验证 Claude Code 的个人开发者，请参阅[将 Claude Code 连接到 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md)
+> * 如果您是使用给定的凭据向网关验证 Claude Code 的个人开发者，请参阅[将 Claude Code 连接到 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md)
 
 本页面涵盖：
 
@@ -58,7 +58,12 @@ Microsoft Foundry 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-C
 
 ### 可选端点和启动流量
 
-令牌计数端点是唯一可选的：当它们不存在时，Claude Code 会回退到基于字符的上下文使用估计。
+token 计数端点是可选的。如果省略它们，Claude Code 会根据字符数估算上下文使用量。
+
+在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 上，当 token 计数返回 `501` 时，Claude Code 可以通过发送一个计费的模型请求来获取计数。它会在以下会话中发送该计费请求：
+
+* 通过 `/login` 登录的会话
+* Claude Desktop 会话，前提是网关策略具有 [`code` 设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)
 
 根据路径而不是完整 URL 进行匹配：
 
@@ -116,7 +121,7 @@ Claude Code 会在每个流式推理响应到达时逐个事件地读取它，�
 | 发送的 `anthropic-beta` 值 | Amazon Bedrock 和 Agent Platform 接受的子集 | [功能传递](#feature-pass-through)下描述的完整集合，除非开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](#disable-pre-release-capabilities) | Amazon Bedrock 和 Agent Platform 接受的子集 |
 | Claude Code 无法识别的模型 ID（例如网关别名）的请求字段 | 使用固定预算的思考而不是自适应推理，以及没有努力或上下文管理字段。Claude Code 仍会发送[对话中途的系统消息](#feature-pass-through) | 当前 Claude 模型在 Claude API 上接受的所有内容，包括自适应推理、努力和上下文管理，Amazon Bedrock 或 Agent Platform 上游可能会拒绝 | 与 Amazon Bedrock 或 Agent Platform 格式相同 |
 | 开发者选择加入时的一小时 [提示缓存 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself) | 通过 `cache_control` 中的 `ttl` 字段请求，没有 beta 值 | 通过 `ttl` 字段加上 `anthropic-beta` 中的 `extended-cache-ttl` 值请求，您必须转发 | 通过 `ttl` 字段请求，没有 beta 值。请参阅[一小时提示缓存](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#one-hour-prompt-cache) |
-| [后台任务](https://code.claude.com/docs/zh-CN/costs.md#background-token-usage) 的模型，除非 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 固定一个 | 默认 Sonnet 模型，或选择主模型后的主模型，如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#4-pin-model-versions) 和 [Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#5-pin-model-versions) 页面所述 | 主模型，或当 `ANTHROPIC_API_KEY` 或 `apiKeyHelper` 提供 Anthropic Console 密钥且 `ANTHROPIC_AUTH_TOKEN` 未设置时的默认 Haiku 模型 | 默认 Haiku 模型；当 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 列表省略默认 Haiku 模型或 [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) 列出它时，则为主模型。在 v2.1.295 之前为主模型 |
+| 后台任务（例如会话标题）的模型，除非 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 固定一个 | 默认 Sonnet 模型，或选择主模型后的主模型，如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#4-pin-model-versions) 和 [Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#5-pin-model-versions) 页面所述 | 主模型，或当 `ANTHROPIC_API_KEY` 或 `apiKeyHelper` 提供 Anthropic Console 密钥且 `ANTHROPIC_AUTH_TOKEN` 未设置时的默认 Haiku 模型 | 默认 Haiku 模型；当 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 列表省略默认 Haiku 模型或 [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) 列出它时，则为主模型。在 v2.1.295 之前为主模型 |
 
 有关每个连接支持的功能以及它默认发送给 Anthropic 的遥测，请参阅 [功能可用性](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-model-provider) 和 [按 API 提供商的默认行为](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider)。
 
@@ -205,12 +210,12 @@ Claude Code 在系统提示词前面加上一个短的归属块，其中包含�
 * 将该块保留在其自己的数组条目中，不要将 `system` 转换为单个字符串。端点将以归属标头开头的合并块整体视为归属，并删除合并到其中的所有内容，包括系统提示词的其余部分。
 * 如果您的网关必须重新整形系统内容，请设置 [`CLAUDE_CODE_ATTRIBUTION_HEADER=0`](https://code.claude.com/docs/zh-CN/env-vars) 以便 Claude Code 省略该块。Anthropic 和云提供商的 Claude 端点读取该块以进行归属，因此要在客户端省略它，而不是在网关中删除或移动它。
 
-该变量存在是为了网关和第三方缓存兼容性，而不是作为隐私控制：在直接连接上，完整请求无论如何都已经发送到 Anthropic API。当以下两个条件都成立时，Claude Code 即使在您将变量设置为 `0` 时也会在 [auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 分类器请求上保留该块：
+该变量存在是为了网关和第三方缓存兼容性，而不是作为隐私控制：在直接连接上，完整请求无论如何都已经发送到 Anthropic API。当以下两个条件都成立时，Claude Code 即使在您将变量设置为 `0` 时也会在 [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 分类器请求上保留该块：
 
 * 请求发送到 `api.anthropic.com`，`ANTHROPIC_BASE_URL` 未设置或已指定该主机，且未选择第三方提供商。
-* 活跃凭证不是 [Anthropic 配置文件或联合凭证](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)。
+* 活跃凭据不是 [Anthropic 配置文件或联合凭据](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)。
 
-分类器请求跳过 Claude Code 系统提示的其余部分，因此在这些请求上该块是请求体中唯一标识它们为 Claude Code 流量的标记。当任一条件失败时，通过 LLM 网关、在第三方提供商上或使用活跃的配置文件或联合凭证，设置 `0` 也会从分类器请求中删除该块。在 v2.1.229 之前，此例外不存在：设置 `0` 会从这些分类器请求中删除该块，当 API 拒绝未识别的请求时，auto mode 在它发送给分类器的每个操作上都会失败。
+分类器请求跳过 Claude Code 系统提示词的其余部分，因此在这些请求上该块是请求体中唯一标识它们为 Claude Code 流量的标记。当任一条件不成立时，即通过 LLM 网关、在第三方提供商上或使用活跃的配置文件或联合凭据时，设置 `0` 也会从分类器请求中删除该块。在 v2.1.229 之前，此例外不存在：设置 `0` 会从这些分类器请求中删除该块，当 API 拒绝未识别的请求时，自动模式在它发送给分类器的每个操作上都会失败。
 
 从 Claude Code v2.1.181 开始，当请求通过自定义基础 URL 路由时，该块在对话的生命周期内是稳定的，因此以完整请求体为键的网关端提示缓存可以在不禁用它的情况下工作，您的网关转发到的任何提供商都会接收稳定的提示前缀。在 v2.1.181 之前，该块包含每个请求的令牌，使系统提示的开头在每个请求中都发生变化。在这些版本上，当您的网关执行以下任一操作时，请设置 `CLAUDE_CODE_ATTRIBUTION_HEADER=0`：
 
@@ -240,7 +245,7 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 | [按轮次设置的努力](https://code.claude.com/docs/zh-CN/prompt-caching.md#changing-effort-level) | 在 Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 和 Fable 5.1 等模型上，beta 请求头与 `role: "system"` 条目上的 `output_config.effort` 配对。此类条目是系统消息或内容为空的条目 | 当您的网关从空条目中删除该字段时，出现带有 `messages.N: system content must contain at least one block` 的 `400` | 转发两者，或设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](#disable-pre-release-capabilities)（例如在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 `env` 块中设置），以停止发送该字段和空条目 |
 | 自动模式下的[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) | 请求该审查的 `anthropic-beta` 值（当前为 `dangerous-tool-use-2026-09-03`）与 `safeguards` 请求体字段配对。审查结果在响应的 `safeguard_results` 字段中返回 | 当该对或结果被移除、工具使用 ID 被重写，或 `400` 提及该值或该字段时，Claude Code 可能会回退到其自身的分类器请求。在 Claude Code v2.1.345 或更高版本中，[该回退将于 2027 年 2 月 16 日结束](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#when-the-fallback-ends)。从 v2.1.319 起，已通过变量关闭[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的 `ANTHROPIC_BASE_URL` 会话可能已经没有回退可用。被截断或无法读取的响应最终会导致[没有裁定结果的拒绝](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict) | 原封不动地转发该请求头和该字段。如果您的网关按名称放行 `anthropic-beta` 值，请放行该值，并且仍要转发该字段。原封不动地返回响应和流式事件，包括 `safeguard_results` 和工具使用 ID |
 | [提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md) | 无 beta 配对。Claude Code 将 `cache_control` 标记附加到 `system` 块和 `messages` 条目，包括在对话中途附加的 `role: "system"` 条目 | 无错误：对话在每个回合都作为未缓存的输入计费，在 `usage` 中可见为高 `input_tokens` 且缓存活动很少或没有 | 在任何地方原封不动地转发 `cache_control`，并且不要将块形式的 `system` 或消息内容转换为纯字符串 |
-| [令牌计数](https://platform.claude.com/docs/en/build-with-claude/token-counting) | 无 beta 配对；使用 `count_tokens` 端点 | 无错误：Claude Code 回退到基于字符的估计，因此 `/context` 显示近似计数 | 公开该端点以获得精确的令牌计数 |
+| [token 计数](https://platform.claude.com/docs/en/build-with-claude/token-counting) | 无 beta 配对；使用 `count_tokens` 端点 | 无错误：Claude Code 回退到基于字符的估计，因此 `/context` 显示近似计数。在 Claude apps gateway 上，Claude Code 可能会改为[发送一个计费请求来获取计数](#optional-endpoints-and-startup-traffic) | 公开该端点以获得精确的 token 计数 |
 
 `ANTHROPIC_DEFAULT_*_MODEL_SUPPORTED_CAPABILITIES` [变量](https://code.claude.com/docs/zh-CN/model-config.md)仅在提供商配置中声明模型功能：`CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX`、`CLAUDE_CODE_USE_FOUNDRY` 和 [`CLAUDE_CODE_USE_MANTLE`](https://code.claude.com/docs/zh-CN/amazon-bedrock#use-the-mantle-endpoint)。它们在 `ANTHROPIC_BASE_URL` gateway 后面没有效果。
 
@@ -412,18 +417,18 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 
 ### 请求和响应
 
-请求是 `GET /v1/models?limit=1000`，默认超时为 3 秒，任何重定向都被视为失败，因此凭证不会泄露到重定向目标。响应慢于超时时间或重定向 `/v1/models` 的 gateway，即使是 `http` 到 `https`，也会使发现静默失败；在配置的基础 URL 处直接提供端点。
+请求是 `GET /v1/models?limit=1000`，默认超时为 3 秒，任何重定向都被视为失败，因此凭据不会泄露到重定向目标。响应慢于超时时间或重定向 `/v1/models` 的网关，即使是 `http` 到 `https`，也会使发现静默失败；在配置的基础 URL 处直接提供端点。
 
 要给缓慢的 gateway 更长的时间，请设置 [`CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables)。该变量需要 Claude Code v2.1.269 或更高版本。
 
-Claude Code 使用下面两个凭证请求头发送发现请求，并省略其值无法解析的请求头。发送两个请求头需要 Claude Code v2.1.248 或更高版本。早期版本在设置了 `ANTHROPIC_AUTH_TOKEN` 时仅发送 `Authorization`，否则仅发送 `x-api-key`。
+Claude Code 使用下面两个凭据请求头发送发现请求，并省略其值无法解析的请求头。发送两个请求头需要 Claude Code v2.1.248 或更高版本。早期版本在设置了 `ANTHROPIC_AUTH_TOKEN` 时仅发送 `Authorization`，否则仅发送 `x-api-key`。
 
 * `Authorization`：`ANTHROPIC_AUTH_TOKEN` 作为承载令牌，否则 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/llm-gateway-connect#rotate-credentials-with-apikeyhelper) 值作为承载令牌。使用[公司账号登录](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)时，则改为使用登录所获得的令牌。
-* `x-api-key`：Claude Code 解析的 API 密钥，例如 `ANTHROPIC_API_KEY`。当助手值是唯一的凭证时，此请求头也会携带它，因此该值会在两个请求头中到达。使用公司账号登录时，Claude Code 会省略此请求头。
+* `x-api-key`：Claude Code 解析的 API 密钥，例如 `ANTHROPIC_API_KEY`。当助手值是唯一的凭据时，此请求头也会携带它，因此该值会在两个请求头中到达。使用公司账号登录时，Claude Code 会省略此请求头。
 
 Claude Code 还发送来自 `ANTHROPIC_CUSTOM_HEADERS` 的任何请求头。当自定义请求头具有非空值时，Claude Code 会发送它来代替同名的内置请求头，不区分大小写地匹配名称。使用公司账号登录时，Claude Code 会丢弃自定义的 `Authorization` 或 `x-api-key` 请求头。
 
-当两个凭证请求头的值都无法解析时，Claude Code 会跳过发现，并在 `claude --debug` 会话的调试日志中写入 `[gatewayDiscovery] skipped` 行。如果您仅通过 `ANTHROPIC_CUSTOM_HEADERS` 提供凭证，Claude Code 仍然会跳过发现。
+当两个凭据请求头的值都无法解析时，Claude Code 会跳过发现，并在 `claude --debug` 会话的调试日志中写入 `[gatewayDiscovery] skipped` 行。如果您仅通过 `ANTHROPIC_CUSTOM_HEADERS` 提供凭据，Claude Code 仍然会跳过发现。
 
 Claude Code 从响应的 `data` 数组中的每个条目读取 `id`、可选的 `display_name` 和可选的 `description`：
 

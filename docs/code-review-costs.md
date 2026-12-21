@@ -61,7 +61,7 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 * **组织支出上限**：您的组织在使用额度上的整体每月支出上限。可在同一页面提高该上限。
 * **使用额度余额**：您的组织的使用额度余额。可在同一页面添加额度。
 
-当剩余额度低于一次审查的预期费用时，Code Review 也会跳过审查。审查被跳过时，开发者会看到一条 [PR 评论](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)，其中说明原因并链接到用量设置。
+当剩余额度低于一次审查的预期费用时，Code Review 也会跳过审查。在这些情况下，开发者会看到一条 [PR 评论](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)。
 
 要监控支出，请使用[分析仪表板](#view-usage)。
 

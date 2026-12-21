@@ -208,6 +208,8 @@ your-project/
 
 没有 [`paths` frontmatter](#path-specific-rules) 的规则会在启动时加载，其优先级与 `.claude/CLAUDE.md` 相同。
 
+子目录中的 `.claude/rules/` 文件会像该子目录的 CLAUDE.md 一样[按需](#how-claude-md-files-load)加载。
+
 如果您从 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 中排除了 `project`，则会跳过项目规则。在 v2.1.211 之前，按需加载的规则（包括限定路径的规则和嵌套 `.claude/rules/` 目录中的规则）即使在排除了 `project` 时也会加载。
 
 #### 特定路径规则
@@ -231,7 +233,7 @@ paths:
 
 如果 Claude 使用 `sed -i` 等 shell 命令更改匹配的文件，则限定路径的规则不会加载。要让 Claude 在进行这些更改时也获得该规则的指令，请将这些指令放入[在会话开始时加载](#set-up-rules)的规则中。
 
-每个模式都相对于规则的基准目录：
+`paths` 中的每个模式都相对于规则的基准目录：
 
 * **项目规则**：包含该规则所在 `.claude` 文件夹的目录
 * **[用户级规则](#user-level-rules)**：会话的[主工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)
@@ -485,7 +487,7 @@ ln -s AGENTS.md CLAUDE.md
 * **编辑**：Claude 通过链接读取 `CLAUDE.md`，但 Edit 和 Write 工具[拒绝通过符号链接写入](https://code.claude.com/docs/zh-CN/errors.md#refusing-after-a-symlink-changed)，拒绝指示 Claude 编辑链接的目标 `AGENTS.md`
 * **Windows**：如果您或克隆存储库的任何人在 Windows 上工作，请改用 `@AGENTS.md` 导入。在那里创建符号链接需要管理员权限或开发人员模式，Git 会将提交的符号链接检出为纯文本文件，除非启用了 `core.symlinks`，这会使该克隆具有一行 `CLAUDE.md` 代替您的说明
 
-使用任一方法，在您的下一个会话中运行 `/context all` 并确认 `CLAUDE.md` 出现在**记忆文件**下。
+使用任一方法，在您的下一个会话中运行 `/context all` 并确认 `CLAUDE.md` 出现在 **Memory files** 下。
 
 ### 从其他工具迁移说明
 
@@ -672,9 +674,9 @@ CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系�
 
 ### 在 `/compact` 后指令似乎丢失了
 
-项目根 CLAUDE.md 在压缩后仍会保留：在 `/compact` 之后，Claude 从磁盘重新读取它并将其重新注入到会话中。子目录中的嵌套 CLAUDE.md 文件和具有 [`paths:` frontmatter](#path-specific-rules) 的规则会按需重新加载。
+项目根 CLAUDE.md 在压缩后仍会保留：在 `/compact` 之后，Claude 从磁盘重新读取它并将其重新注入到会话中。具有 [`paths:` frontmatter](#path-specific-rules) 的规则会按需重新加载，子目录中的 CLAUDE.md 和 `.claude/rules/` 文件也是如此。
 
-如果指令在压缩后消失，它要么仅在对话中给出，要么位于尚未重新加载的嵌套 CLAUDE.md 中，或者是此后尚未匹配到文件的路径范围规则。将仅在对话中给出的指令添加到 CLAUDE.md 以使其持久化。有关完整的细分，请参阅 [压缩后保留的内容](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)。
+如果指令在压缩后消失，说明它要么仅在对话中给出，要么位于按需加载且尚未重新加载的文件中。将仅在对话中给出的指令添加到 CLAUDE.md 以使其持久化。请参阅 [压缩后保留的内容](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)。
 
 有关大小、结构和具体性的指导，请参阅 [编写有效的指令](#write-effective-instructions)。
 

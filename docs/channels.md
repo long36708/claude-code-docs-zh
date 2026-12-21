@@ -307,7 +307,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 管理员通过两个[托管设置](https://code.claude.com/docs/zh-CN/settings.md)控制可用性，用户无法覆盖。默认值取决于您如何进行身份验证：
 
-* **claude.ai Team 和 Enterprise**：channels 被阻止，直到所有者[启用它们](#enable-channels-for-your-organization)。
+* **claude.ai Team 和 Enterprise**：频道被阻止，直到 Owner [启用它们](#enable-channels-for-your-organization)。
 * **Anthropic 控制台与 API 密钥身份验证**：channels 默认被允许。仅当您的组织部署托管设置时才需要此设置。
 
 在所有情况下，在用户使用 `--channels` 为会话选择加入之前，没有 channel 会运行。
@@ -321,7 +321,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 ### 为您的组织启用 channels
 
-可以从 [**Organization settings > Claude Code > Channels**](https://claude.ai/admin-settings/claude-code) 为您的组织启用频道（需要所有者角色），或通过在托管设置中将 `channelsEnabled` 设置为 `true`。
+可以从 [**Organization settings > Claude Code > Channels**](https://claude.ai/admin-settings/claude-code) 为您的组织启用频道（需要 Owner 角色），或在托管设置中将 `channelsEnabled` 设置为 `true`。
 
 启用后，您组织中的用户可以使用 `--channels` 将 channel 服务器选择加入到各个会话中。如果设置被禁用或未设置，MCP 服务器仍会连接，其工具可以工作，但 channel 消息不会到达。启动警告会告诉用户让管理员启用该设置。
 
@@ -344,7 +344,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 如果您设置空数组，您会阻止允许列表中的所有频道插件，但 `--dangerously-load-development-channels` 仍可以为本地测试绕过该阻止。若要对 Team、Enterprise 和控制台登录同时阻止开发标志，请改为保持 `channelsEnabled` 未设置。
 
-此设置需要 `channelsEnabled: true`。如果用户将不在您列表中的插件传递给 `--channels`，Claude Code 会正常启动，但 channel 不会注册，启动通知会解释该插件不在组织的批准列表中。在 v2 MCP 客户端运行时上，channel 也可能无法注册，因为 Claude Code [不会注册协商协议修订版本 2026-07-28 的 channel 服务器](https://code.claude.com/docs/zh-CN/mcp.md#push-messages-with-channels)。
+`allowedChannelPlugins` 设置需要 `channelsEnabled: true`。如果用户将不在您列表中的插件传递给 `--channels`，Claude Code 会正常启动，但该频道不会注册。如果您列表中的某个频道的服务器[协商 MCP 协议修订版本 2026-07-28](https://code.claude.com/docs/zh-CN/mcp.md#push-messages-with-channels)，该频道同样无法注册。
 
 ## 研究预览
 

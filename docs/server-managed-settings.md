@@ -14,7 +14,7 @@ agent:
 
 > 通过服务器交付的设置为您的组织集中配置 Claude Code，无需设备管理基础设施。
 
-服务器管理的设置允许组织所有者通过 claude.ai 控制台中的 [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) 集中配置 Claude Code。Claude Code 客户端在用户使用符合条件的凭据在支持服务器管理交付的平台上进行身份验证时自动获取这些设置。请参阅[平台可用性](#platform-availability)了解符合条件的凭据和平台。
+服务器管理的设置允许组织 Owner 通过 claude.ai 控制台中的 [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) 集中配置 Claude Code。Claude Code 客户端在用户使用符合条件的凭据在支持服务器管理交付的平台上进行身份验证时自动获取这些设置。请参阅[平台可用性](#platform-availability)了解符合条件的凭据和平台。
 
 > [!NOTE]
 >
@@ -26,8 +26,8 @@ agent:
 
 要使用服务器管理的设置，您需要：
 
-* Claude for Teams 或 Claude for Enterprise 计划
-* 您的 Claude 组织中的所有者或主要所有者角色，以查看和编辑配置
+* Claude for Teams 或 Claude for Enterprise 套餐
+* 您的 Claude 组织中的 Owner 或 Primary Owner 角色，以查看和编辑配置
 * 对 `api.anthropic.com` 的网络访问
 
 ## 在服务器管理和端点管理的设置之间选择
@@ -120,7 +120,7 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 ### 为不同的组提供不同的设置
 
-在 Enterprise 计划中，您可以为每个成员组提供各自的配置，而不是使用一个组织范围的配置。如果您的组织已[启用 HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则组配置暂不可用。每个组都必须已经存在，可以是通过 SCIM 从您的身份提供商同步的组，也可以是您在管理控制台中管理的自定义组。
+在 Enterprise 套餐中，您可以为每个成员组提供各自的配置，而不是使用一个组织范围的配置。如果您的组织已[启用 HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则组配置暂不可用。每个组都必须已经存在，可以是通过 SCIM 从您的身份提供商同步的组，也可以是您在管理控制台中管理的自定义组。
 
 每个成员最多接收一个配置，并且在每台设备上都相同：
 
@@ -155,7 +155,7 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 组的模型限制在本地 Claude Code 会话中有效。云端会话受通用配置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 列表约束。如果没有通用配置，该列表来自您的组织范围配置，即使在您切换到基于组的模式之后也是如此。如果您在通用配置中省略 `availableModels`，则成员在云端会话中不受该列表限制。
 
-在 Enterprise 计划中，无论您使用哪种模式，claude.ai 都[不会将服务器管理的设置中的 `availableModels` 列表应用于 Cowork](https://code.claude.com/docs/zh-CN/model-config#when-the-allowlist-limits-cowork)。
+在 Enterprise 套餐中，无论您使用哪种模式，claude.ai 都[不会将服务器管理的设置中的 `availableModels` 列表应用于 Cowork](https://code.claude.com/docs/zh-CN/model-config#when-the-allowlist-limits-cowork)。
 
 如果您使用组的配置来设置 API 请求的去向，这仅适用于 Claude Code，而不适用于调用该 API 的其他工具。
 
@@ -200,7 +200,7 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 服务器管理的设置有以下限制：
 
-* 在 Team 计划中，设置统一应用于组织中的所有用户。[组配置](#give-groups-different-settings)需要 Enterprise 计划。在从 Enterprise 转到 Team 之前，请将成员所需的设置复制到您的[组织范围配置](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)中，然后[切换到组织范围模式](#give-groups-different-settings)以将其应用于所有人。
+* 在 Team 套餐中，设置统一应用于组织中的所有用户。[组配置](#give-groups-different-settings)需要 Enterprise 套餐。在从 Enterprise 转到 Team 之前，请将成员所需的设置复制到您的[组织范围配置](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)中，然后[切换到组织范围模式](#give-groups-different-settings)以将其应用于所有人。
 * 您无法通过服务器管理的设置分发 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp) 文件。改为在那里传递 `allowedMcpServers` 和 `deniedMcpServers` 策略键。在 Claude Code v2.1.259 或更高版本上，您还可以通过 [`managedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp#provide-servers-through-managed-settings) 提供远程服务器，它仅接受 `http` 和 `sse` 服务器，并且不会像文件那样获得独占控制。
 
   Claude Code 在其[系统路径](https://code.claude.com/docs/zh-CN/managed-mcp.md#exclusive-control-with-managed-mcp-json)处部署的 `managed-mcp.json` 与托管设置层分开读取，因此当服务器管理的设置生效时，该文件仍然适用。
@@ -356,10 +356,11 @@ Claude Code 会从缓存的设置中读取服务器下发的值。要在不依�
 
 ### 安全批准对话框
 
-在能够显示批准对话框的交互式会话中，当以下两点同时成立时，Claude Code v2.1.315 或更高版本会跳过该对话框，并在不询问的情况下应用下发的设置：
+在能够显示批准对话框的交互式会话中，当以下所有条件均成立时，Claude Code v2.1.315 或更高版本会跳过该对话框，并在不询问的情况下应用下发的设置：
 
 * Claude Code 使用通过 `/login` 或 `claude auth login` 保存的 Team 或 Enterprise claude.ai 登录从 `api.anthropic.com` 获取设置
 * 机器的 [MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#which-managed-source-supplies-login-keys)中的 [`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid) 设置未设置，或包含该登录的组织
+* 在 v2.1.337 或更高版本上，如果机器未设置 `forceLoginOrgUUID`，则其 [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids) 设置未设置，或包含该登录的组织
 
 在其他能够显示该对话框的交互式会话中，Claude Code 会在应用需要批准的设置之前询问用户。这包括使用 API 密钥、`CLAUDE_CODE_OAUTH_TOKEN` 变量或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录来获取设置的会话。本文档中凡提到该对话框出现之处，指的都是这些会话。
 
@@ -379,30 +380,27 @@ Claude Code 会从缓存的设置中读取服务器下发的值。要在不依�
 
 Claude Code 会将您的批准记录在您的配置目录中，除非您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars)，否则该目录为 `~/.claude`。记录的内容取决于设置获取所使用的凭据：
 
-* **通过 `/login` 或 `claude auth login` 保存的 claude.ai 登录，或[无密钥 Console 登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)**：每个组织一个批准，由最近一次批准的账户持有。
+* **通过 `/login` 或 `claude auth login` 保存的 claude.ai 登录，或[无密钥 Console 登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)**：每个组织一个批准，由最近一次批准的账户持有。在 Claude Code [会请求批准](#security-approval-dialogs)的会话中，当需要批准的设置发生变化，或另一个账户登录到该组织时，对话框会再次出现。
 * **[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录**：每个网关一个批准。
 
-  如果您注销后重新登录到同一网关，只要需要批准的设置未发生变化，Claude Code 就不会再次显示该对话框。当这些设置发生变化、您登录到其他网关，或您为同一网关接受新证书时，Claude Code 会再次显示该对话框。
+  当需要批准的设置发生变化、您登录到其他网关，或您为同一网关接受新证书时，对话框会再次出现。
 
   对于通过纯 HTTP 访问的环回开发网关，Claude Code 不会保存批准，因此每次登录后都会再次出现该对话框。
 * **任何其他凭据**，例如 API 密钥或 `CLAUDE_CODE_OAUTH_TOKEN`：对下发的设置记录一个批准，与该配置目录中设置的缓存副本保存在一起。当需要批准的设置发生变化时，以及在您运行 `/logout` 或 `claude auth logout`（两者都会删除缓存副本）之后，Claude Code 会再次显示该对话框。
 
 对 `sandbox.credentials` 或 `sandbox.network.tlsTerminate` 的批准也涵盖同一批下发设置中的 [`sandbox.network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) 条目，因为这两个设置都作用于该允许列表。当您的管理员添加或删除其中某个条目时，对话框会再次出现，即使 `sandbox.network.allowedDomains` 本身不需要批准。
 
-在 Claude Code 会请求批准的会话中（例如在 v2.1.315 之前的版本上）使用已保存的 claude.ai 登录时：
+#### 当您无法回应批准对话框时
 
-* 如果您注销后重新登录，或切换到另一个组织后再切换回来，只要这些设置未发生变化，Claude Code 就不会再次显示该对话框，除非在此期间另一个账户在同一配置目录中为该组织批准了这些设置。
-* 如果您使用其他账户登录到同一组织，即使设置未发生变化，Claude Code 也会再次显示该对话框。该账户的批准会取代之前的批准，因此当您切换回来时，Claude Code 会再次显示该对话框。
-
-Claude Code 并非总能显示该对话框，例如以下情况：
+以下示例展示了当您无法回应该对话框时，需要批准的设置会如何处理：
 
 * **无法显示对话框的交互式会话**：Claude Code 不应用下发的设置，并保留上次批准的设置。对话框会在下一个能够显示它的会话中出现。
 * **`claude install` 或 `claude update`**：在这两个命令中的任何一个运行期间，Claude Code 都不会显示该对话框。命令会使用上次批准的设置运行，对话框会在您的下一个交互式会话中出现。如果 Claude Code 在启动时等待设置获取（例如设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，或在 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)部署中），它会改为在命令运行期间显示该对话框，并且从管道运行的安装会失败；请参阅[安装期间出现 `Raw mode is not supported`](https://code.claude.com/docs/zh-CN/troubleshoot-install#raw-mode-is-not-supported-during-install)。在 v2.1.246 之前，Claude Code 在这两个命令运行期间也会尝试显示该对话框。
 * **输出到终端但无法从键盘读取的 `claude plugin` 命令**：当 Claude Code 在启动时不等待设置获取时，该命令不会应用下发的设置。在没有[缓存设置](#fetch-and-caching-behavior)的情况下，更改您的插件或市场的命令会[报错停止](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-need-your-approval)。在有缓存设置的情况下，它会使用上次批准的设置运行。对话框会在您下次于终端中运行 `claude` 时出现。
 
-  在 Windows 上，当您通过管道传入或重定向其输入时，该命令无法从键盘读取；在 macOS 和 Linux 上，则是在您通过管道传入或重定向其输入、并且它也无法打开 `/dev/tty` 时无法读取。如果您同时通过管道传出或重定向其输出，则该运行会变为非交互式，下发的设置会对该次运行生效。
+  在 Windows 上，当您通过管道传入或重定向其输入时，该命令无法从键盘读取；在 macOS 和 Linux 上，则是在您通过管道传入或重定向其输入、并且它也无法打开 `/dev/tty` 时无法读取。如果您同时通过管道传出或重定向其输出，则该命令被视为非交互式运行。
 * **错误在您作答之前关闭了对话框**：Claude Code 不应用下发的设置，并保留上次批准的设置。它会在下一个能够显示该对话框的会话中再次显示它。
-* **非交互式运行**，例如 `claude -p`、Agent SDK 会话，或 VS Code 扩展聊天面板中的会话或桌面应用 Code 标签页中的会话：Claude Code 无法显示该对话框。当下发的设置需要批准时，这些设置将在该次运行中直接生效。
+* **非交互式运行**，例如 `claude -p`、Agent SDK 会话，或 VS Code 扩展聊天面板中的会话或桌面应用 Code 标签页中的会话：Claude Code 无法显示该对话框。如果需要批准的设置是由网关发送的，或者发送这些设置的组织满足 [`forceLoginOrgUUID` 和 `allowedAdminConsoleOrgUUIDs` 条件](#security-approval-dialogs)，这些设置通常会在该次运行中生效。
 
   Claude Code 不会将这些设置记录为已批准。它通常不会[缓存这些设置](#fetch-and-caching-behavior)，因此下一次运行必须重新获取它们。
 
@@ -486,7 +484,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 要记录对本地设置文件（包括 `managed-settings.json`）的编辑，请使用 [`ConfigChange` hooks](https://code.claude.com/docs/zh-CN/hooks#configchange)。当服务器管理的设置到达或刷新时，或当 MDM 配置文件或注册表策略更改时，Claude Code 不会运行它们，并且 hook 无法阻止 `policy_settings` 更改。
 
-要限制用户可以使用客户端提供的凭证访问的组织，请参阅 Claude 帮助中心中的[使用租户限制强制执行网络级访问控制](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)。为了获得更强的强制执行保证，请在已在 MDM 解决方案中注册的设备上使用[端点管理的设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。
+要限制用户可以使用客户端提供的凭据访问的组织，请参阅 Claude 帮助中心中的[使用租户限制强制执行网络级访问控制](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)。为了获得更强的强制执行保证，请在已在 MDM 解决方案中注册的设备上使用[端点管理的设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。
 
 > [!WARNING]
 >

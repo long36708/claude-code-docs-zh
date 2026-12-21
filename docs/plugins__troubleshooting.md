@@ -728,8 +728,8 @@ claude plugin install <name>@<marketplace>
 * **`claude plugin list`**：将其打印为 `Note:`
 * **`claude plugin install`、`uninstall` 和 `update`**：拒绝并显示 `Plugin "<name>" was not installed:`、`Plugin "<name>" was not uninstalled:` 或 `Plugin "<name>" was not updated:`，后跟相同的文本
 * **这三个命令中任何一个上的 `--json`**：结果行携带相同的 `message` 和 `failureCode: "install_records_unreadable"`
-* **多个这样的记录**：消息读作 `holds records under`
-* **整个文件声明此版本不知道的格式**：消息读作 `installed_plugins.json is in a format (version <N>) that this version of Claude Code does not know` 而不是
+* **多个这样的记录**：消息显示为 `holds records under`
+* **整个文件声明此版本不知道的格式**：消息会改为显示 `installed_plugins.json is in a format (version <N>) that this version of Claude Code does not know`
 
 消息指明的记录在 `installed_plugins.json` 中是有效的 JSON，在有效的插件 id 下，但其字段对此版本不解析。最可能是另一个版本的 Claude Code 写了它，也许是更新的版本。
 
@@ -1189,7 +1189,7 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 **Errors** 选项卡显示此行，或 `Marketplace "<name>" is blocked by enterprise policy`，用于您已注册的市场。
 
-阻止 [市场源](#marketplace-source-is-blocked-by-enterprise-policy) 的托管设置同样在加载时应用。`strictKnownMarketplaces` 不包括此市场，或 `blockedMarketplaces` 列出了它，因此 Claude Code 停止加载它及其插件。对于允许列表变体，指导行显示允许的源，或 `Contact your administrator to configure allowed marketplace sources`。对于阻止列表变体，它显示为 `This marketplace source is explicitly blocked by your administrator`。
+阻止 [市场源](#marketplace-source-is-blocked-by-enterprise-policy) 的托管设置同样在加载时应用。`strictKnownMarketplaces` 不包括此市场，或 `blockedMarketplaces` 列出了它，因此 Claude Code 未加载该市场中的一个或多个插件。对于允许列表变体，指导行显示允许的源，或 `Contact your administrator to configure allowed marketplace sources`。对于阻止列表变体，它显示为 `This marketplace source is explicitly blocked by your administrator`。
 
 ### `Plugin "<name>" is blocked by your organization's policy and cannot be installed`
 

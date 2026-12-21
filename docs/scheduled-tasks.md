@@ -86,7 +86,7 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 在 [Monitor 工具可用](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool)的会话中，当您请求动态 `/loop` 计划时，Claude 可能会直接使用该工具。Monitor 会运行后台脚本并将每一行输出流式传回，从而完全避免轮询，并且通常比按间隔重新运行提示词更节省 token、响应更及时。
 
-动态安排的循环会出现在您的[定时任务列表](#manage-scheduled-tasks)中，因此您可以让 Claude 列出或取消它。列表将其待处理的唤醒显示为一次性任务，因此安排在 `:00` 或 `:30` 的唤醒可能会[稍早运行](#when-a-one-shot-task-runs-early)。该循环会[在启动 30 天后过期](#recurring-task-expiry)。
+动态安排的循环会出现在您的[定时任务列表](#manage-scheduled-tasks)中，因此您可以让 Claude 列出或取消它。该循环会[在启动 30 天后过期](#recurring-task-expiry)。
 
 > [!NOTE]
 >
@@ -134,7 +134,7 @@ quiet, say so in one line.
 
 ### 停止循环
 
-* **[自定节奏的循环](#let-claude-choose-the-interval)**：在循环等待下一次迭代时，在空输入框中按 `Esc` 即可停止它。在 Claude 空闲时，您也可以按 `Ctrl+C` 停止它，但在[您已附加到的后台会话](#detach-without-stopping-a-loop)中除外。`Pending wakeup cancelled` 通知会确认该循环不会再次触发。
+* **[自定节奏的循环](#let-claude-choose-the-interval)**：在循环等待下一次迭代时，在空输入框中按 `Esc` 即可停止它。在 Claude 空闲时，您也可以按 `Ctrl+C` 停止它，但在[您已附加到的后台会话](#detach-without-stopping-a-loop)中除外。停止后，您会看到 `Pending wakeup cancelled` 通知。
 * **[固定间隔的循环](#run-on-a-fixed-interval)**：要停止 `/loop 5m` 之类的循环，请让 Claude 取消它，例如 `cancel the deploy check loop`。`Esc` 和 `Ctrl+C` 无法停止它，也无法停止任何您[通过直接询问 Claude 安排的任务](#manage-scheduled-tasks)。未取消的循环会在[启动 30 天后](#recurring-task-expiry)结束。
 
 在[自定节奏模式](#let-claude-choose-the-interval)下，Claude 也可以在任务完成后自行结束循环。Claude 会使用 `stop: true` 调用 [`ScheduleWakeup` 工具](https://code.claude.com/docs/zh-CN/tools-reference)，从而立即取消待处理的唤醒。
@@ -185,11 +185,11 @@ cancel the deploy check job
 
 调度程序每秒检查一次到期的任务，并以低优先级将其加入队列。计划的提示词在您的回合之间触发，而不是在 Claude 正在响应时。如果 Claude 在任务到期时忙碌，提示词会等到当前回合结束。
 
-所有时间都在您的本地时区中解释。像 `0 9 * * *` 这样的 cron 表达式表示您运行 Claude Code 所在地的上午 9 点。
+任务在运行 Claude Code 的机器或容器所在的时区中运行，因此 cron 表达式 `0 9 * * *` 表示该时区的上午 9 点。
 
 ### 抖动
 
-定时任务的实际运行时间可能与其计划时间不同。如果每个会话的任务都严格按计划运行，许多任务会在同一时刻调用 API，因此 Claude Code 会调整每个任务的运行时间。重复任务会延后运行，但每五分钟运行一次的任务（写作 `*/5 * * * *`）除外。安排在整点或半点的一次性任务会稍微提前运行。
+定时任务的实际运行时间可能与其计划时间不同。为避免许多会话在同一时刻调用 API，Claude Code 可能会[延后启动重复任务](#how-late-a-recurring-task-runs)或[提前启动一次性任务](#when-a-one-shot-task-runs-early)。
 
 要查看任务下次到期的时间，请查看终端中 Claude 的 `CronCreate` 调用下方的行。该行会在计划之后显示该时间，例如 `next run 10:21 AM`。之后如需再次查看，请[让 Claude 列出您的任务](#manage-scheduled-tasks)，并在 `CronList` 调用下方的行中查找 `next run`。这些行中的下次运行时间需要 Claude Code v2.1.299 或更高版本。
 
@@ -210,11 +210,11 @@ cancel the deploy check job
 | 每 30 分钟 | 延后 0 到 15 分钟 |
 | 每小时，或频率更低（例如每天） | 延后 0 到 30 分钟 |
 
-例如，`7,37 * * * *` 将任务安排在 `:07` 和 `:37` 运行，两者相隔 30 分钟，因此其延迟介于 0 到 15 分钟之间。如果该任务的延迟为 14 分钟，它会在每小时的 `:21` 和 `:51` 运行。将计划更改为其他分钟会改变运行时间，但仍会在其基础上添加延迟。
+例如，`7,37 * * * *` 将任务安排在每小时的第 7 分钟和第 37 分钟运行，两者相隔 30 分钟，因此其延迟介于 0 到 15 分钟之间。如果该任务的延迟为 6 分钟，它会在每小时的第 13 分钟和第 43 分钟运行。将计划更改为其他分钟会改变运行时间，但仍会在其基础上添加延迟。
 
 #### 一次性任务何时提前运行
 
-安排在 `:00` 或 `:30` 的一次性任务最多会提前 90 秒运行。Claude Code 不会调整安排在其他任何分钟的一次性任务，因此当时间很重要时，请避开整点和半点进行安排：使用 `3 9 * * *` 而不是 `0 9 * * *`。
+安排在整点或每小时第 15、30、45 分钟的一次性任务最多可能提前 5 分钟运行。当时间很重要时，请将其安排在其他任意分钟，例如 `3 9 * * *`。
 
 ### 重复任务何时过期
 

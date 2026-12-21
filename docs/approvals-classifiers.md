@@ -203,7 +203,7 @@ rules:
 
 | 条目 | 允许运行 | 限制 |
 | :- | :- | :- |
-| `findings` | 读取 Pull Request 审查线程的部分内容，将发现报告为新发现，并解决或重新打开其自己的发现 | 16 个未关闭线程 |
+| `findings` | 读取 Pull Request 审查线程的部分内容，将发现报告为新线程，并解决或重新打开其自己的线程 | 16 个未关闭线程 |
 | `comment` | 发布一条评论 | 5,000 个字符 |
 | `code` | 读取 diff 之外的文件 | 只读 |
 | `labels` | 添加仓库中已有的标签，并移除由它添加的标签 | 8 个标签。不能是名称以 `approvals:` 或 `claude-` 开头的标签 |
@@ -223,7 +223,7 @@ rules:
 
 在提示词中按登录名说明要添加谁。当某条[适用](https://code.claude.com/docs/zh-CN/approvals-policy.md#how-rules-combine-into-one-verdict)的规则[读取分类器的回答](#read-a-classifier’s-answer-from-a-rule)时，除 [`seats`](https://code.claude.com/docs/zh-CN/approvals-policy#verdict) 之外，**Claude Approvals** 检查还可以等待他们的批准。请指定具有写入权限的人员。如果子目录中有策略文件，请[仅在 `advisory` 下列出该分类器](https://code.claude.com/docs/zh-CN/approvals-policy#policy-files-in-subdirectories)。
 
-要移除无法批准的审查者，如果提示词中点名了此人，请先合并对提示词的更改，并等待五分钟。然后在 Pull Request 上评论 [`@claude approvals rerun`](https://code.claude.com/docs/zh-CN/approvals-pull-requests#comment-commands-for-approvals)。
+要移除无法批准的审查者，请先合并对分类器提示词的更改，使其不再添加此人，并等待五分钟。然后在 Pull Request 上评论 [`@claude approvals rerun`](https://code.claude.com/docs/zh-CN/approvals-pull-requests#comment-commands-for-approvals)。
 
 ### `budget`
 
@@ -249,6 +249,7 @@ rules:
 * **更改定义会使先前的回答失效**：对 `def.yml` 或 `prompt.md` 的编辑在进入默认分支后生效。打开的 Pull Request 会保留其检查，直到下一次评估，例如推送或重新运行。该评估会丢弃先前的回答，分类器可以再次运行。
 * **在更改 diff 的推送之后**：如果 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse) 保留了先前的回答，或者推送仅更改了其规则未命名该分类器的受覆盖文件，则先前的回答仍可有效
 * **在读取了提交信息的运行之后**：任何推送都可以启动另一次运行
+* **在同一 diff 上给出三次回答之后**：`repo/` 分类器通常会重复其上一次的回答。要让分类器再次运行，请推送一个更改 diff 的提交，或合并对其定义或提示词的更改
 * **顺序**：使用默认的 `run: sequential` 时，某个覆盖的分类器通常会等待其上方的覆盖。使用 `run: parallel` 时，它们可以同时启动，这可能会对任何 verdict 都不需要的运行计费。
 
 ### 分类器运行可以读取和更改什么

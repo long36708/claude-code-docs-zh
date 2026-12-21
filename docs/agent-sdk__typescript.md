@@ -4008,7 +4008,7 @@ type RemoteTriggerInput = {
 * **`create_webhook_trigger`**：将事件源附加到现有定时任务，例如触发它的 [GitHub 事件](https://code.claude.com/docs/zh-CN/routines.md#add-a-github-trigger)。`body` 指定源、事件和要触发的任务。需要 Claude Code v2.1.225 或更高版本。
 * **`list_runs` 和 `get_run_log`**：`list_runs` 列出定时任务的最近运行，`get_run_log` 读取一次运行的日志。`session_id` 从 `list_runs` 结果中指定要读取的运行，`cursor` 分页浏览任一操作的结果。两个操作都需要 Claude Code v2.1.227 或更高版本。
 
-此工具仅在会话使用启用了云端定时任务的计划的 claude.ai 账户进行身份验证时可用。当您的组织的 `allow_remote_sessions` 策略关闭时，该工具不存在。在 Claude Code v2.1.227 或更高版本上，当所有者[为组织关闭定时任务](https://code.claude.com/docs/zh-CN/routines.md#routines-are-disabled-by-your-organizations-policy)时，该工具也不存在。
+此工具仅在会话使用启用了云端定时任务的套餐的 claude.ai 账户进行身份验证时可用。当您的组织的 `allow_remote_sessions` 策略关闭时，该工具不存在。在 Claude Code v2.1.227 或更高版本上，当 Owner [为组织关闭定时任务](https://code.claude.com/docs/zh-CN/routines.md#routines-are-disabled-by-your-organizations-policy)时，该工具也不存在。
 
 ### PushNotification
 

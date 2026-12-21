@@ -25,7 +25,7 @@ Linux 上的桌面应用为您提供 Chat、[Cowork](#cowork-requirements) 和 C
 * 基于 Debian 的发行版：Ubuntu 22.04 或更高版本，或 Debian 12 或更高版本
 * x86\_64 或 arm64
 
-其他满足这些要求的基于 Debian 的发行版可能可以工作，但未经过官方测试。在非基于 Debian 的发行版上，例如 Fedora 或 Arch，请改为运行 [CLI](https://code.claude.com/docs/zh-CN/setup.md#system-requirements)。如果您在 WSL 2 上使用 Windows，请安装 Windows 桌面应用程序并在您的发行版内运行会话；请参阅 [Claude Code Desktop 在 WSL 中](https://code.claude.com/docs/zh-CN/desktop-wsl.md)。
+其他满足这些要求的基于 Debian 的发行版可能可以工作，但未经过官方测试。在非基于 Debian 的发行版上，例如 Fedora 或 Arch，请改为运行 [CLI](https://code.claude.com/docs/zh-CN/setup.md#system-requirements)。如果您在 Windows 上使用 WSL 2，请安装 Windows 桌面应用程序并在您的发行版内运行会话；请参阅 [Claude Code Desktop 在 WSL 中](https://code.claude.com/docs/zh-CN/desktop-wsl.md)。
 
 ### Cowork 要求
 
@@ -163,10 +163,10 @@ Claude Desktop 将您的登录信息保存在您桌面的密钥环中，例如 G
 
 如果 Cowork 显示以下消息之一，请修复它指出的要求，然后重新启动应用：
 
-* **Cowork 需要 QEMU**：安装消息列出的 [QEMU 和 UEFI 固件软件包](#cowork-requirements)。
-* **Cowork 需要硬件虚拟化 (KVM)**：在您的固件设置中打开[硬件虚拟化](#cowork-requirements)。
-* **Claude 没有权限使用虚拟化 (/dev/kvm)**：将您的用户添加到 [`kvm` 组](#cowork-requirements)，然后注销并重新登录。
-* **Cowork 需要 `vhost_vsock` 内核模块**：运行 `sudo modprobe vhost_vsock`，然后重新启动应用。这仅为当前启动加载模块。要在每次启动时加载它，请运行 `echo vhost_vsock | sudo tee /etc/modules-load.d/vhost_vsock.conf`。
+* **Cowork requires QEMU**：安装消息列出的 [QEMU 和 UEFI 固件软件包](#cowork-requirements)。
+* **Cowork requires hardware virtualization (KVM)**：在您的固件设置中打开[硬件虚拟化](#cowork-requirements)。
+* **Claude doesn't have permission to use virtualization (/dev/kvm)**：将您的用户添加到 [`kvm` 组](#cowork-requirements)，然后注销并重新登录。
+* **Cowork requires the `vhost_vsock` kernel module**：运行 `sudo modprobe vhost_vsock`，然后重新启动应用。这仅为当前启动加载模块。要在每次启动时加载它，请运行 `echo vhost_vsock | sudo tee /etc/modules-load.d/vhost_vsock.conf`。
 
 ## Linux 测试版中尚未包含的内容
 

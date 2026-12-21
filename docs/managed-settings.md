@@ -55,7 +55,7 @@ agent:
 
 ## 选择交付机制
 
-上述步骤中的文件是将托管设置放到机器上的四种方式之一。每种机制都携带与 `settings.json` 文件相同的策略键，因此[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)适用于所有这些。少数键与特定源相关联，每个条目的 Scope 行说明了哪些：
+上述步骤中的文件是将托管设置放到机器上的四种方式之一。每种机制都携带与 `settings.json` 文件相同的策略键，因此[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)适用于所有这些。少数键与特定源相关联，每个条目的"作用域"行说明了哪些：
 
 * **交付控制**：[`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 和 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior)
 * **网关登录键**：[`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks)、[`inferenceIdpOidc`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值
@@ -74,7 +74,7 @@ MDM 和文件行一起称为端点托管设置，因为策略存储在开发者�
 | [服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) | 在 claude.ai 管理控制台中，或在自托管[Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上 | 在启动时获取并每小时轮询一次；请参阅[需要批准的更改](#where-and-when-a-policy-applies) | 您想要一个地方为 claude.ai 组织更改策略，而无需接触每台机器 |
 | MDM 或操作系统级策略 | 作为 macOS 配置文件或 Windows `HKLM` 注册表值，通过 Jamf、Intune、组策略或类似工具；请参阅[每个机制存储策略的位置](#where-each-mechanism-stores-the-policy) | 在启动时读取并每 30 分钟检查一次更改 | 您已经使用 MDM 或组策略管理设备 |
 | 基于文件 | 作为每台机器上系统目录中的 `managed-settings.json`；请参阅[每个机制存储策略的位置](#where-each-mechanism-stores-the-policy) | 在启动时读取并在文件更改时重新加载 | 没有 MDM 的机器、Linux 主机或您自己构建的镜像 |
-| HKCU 注册表，Windows 和 WSL | 作为 Windows `HKCU` 注册表值；请参阅[每个机制存储策略的位置](#where-each-mechanism-stores-the-policy) | 在启动时读取并每 30 分钟检查一次更改；Claude Code 仅在没有[上面存在的管理文档](#present-admin-documents)且没有[主机提供的父设置](#let-an-embedding-host-add-policy)提供限制性键时使用它 | 您无法写入机器级 `HKLM` 注册表项 |
+| HKCU 注册表 | 作为 Windows `HKCU` 注册表值；请参阅[每个机制存储策略的位置](#where-each-mechanism-stores-the-policy) | 在启动时读取并每 30 分钟检查一次更改；请参阅[Claude Code 何时选择它](#how-claude-code-combines-managed-sources) | 您无法写入机器级 `HKLM` 注册表项 |
 
 Jamf、Iru、Intune 和组策略的入门模板在[MDM 示例存储库](https://github.com/anthropics/claude-code/tree/main/examples/mdm)中。
 
@@ -98,11 +98,10 @@ Jamf、Iru、Intune 和组策略的入门模板在[MDM 示例存储库](https://
   在每种情况下，当任何人从 claude.ai 上的 git 仓库或从 Cowork 的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 都会应用管理控制台的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)描述了该检查。[使用入口覆盖范围](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)表比较了 Cowork 与其他使用入口。
 
   如果您设置了 [`browserExternalPageTools`](https://code.claude.com/docs/zh-CN/settings-reference#browserexternalpagetools) 或 [`disableBrowserExternalNavigation`](https://code.claude.com/docs/zh-CN/settings-reference#disablebrowserexternalnavigation)，还会在聊天中以及本地、完整 VM 沙箱和远程 Cowork 会话中[限制桌面应用的内置浏览器](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)。桌面应用会独立于 Claude Code，自行从管理控制台或设备的 MDM 策略或托管设置文件中读取这两个键。
-* **运行会话**：大多数更改在[交付机制表](#choose-a-delivery-mechanism)中的计划上到达运行会话，无需重启。
-  * 对 [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion) 和[某些用户可编辑键](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)的更改在下一个会话启动时生效。
+* **运行中的会话**：大多数更改会按照[交付机制表](#choose-a-delivery-mechanism)中的时间安排到达运行中的会话，无需重启。
+  * 对 [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion)、[某些服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)和[某些用户可编辑键](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)的更改在下一个会话启动时生效。
   * 新的或更改的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 条目在下一次启动时生效。如果服务器托管设置在该启动时遮蔽了助手，助手会在获取报告这些设置被删除时立即运行。
-* **需要批准的更改**：[需要批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs)的服务器托管更改（例如 hook 或 `env` 变量）会在 Claude Code 请求批准时等待开发者批准。在 Claude Code 跳过该对话框的交互式会话中，此类更改会直接应用而不询问；在由 IDE 扩展或 Agent SDK 托管的会话中，此类更改会直接应用于当前运行。在每种情况下，[某些更新](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)都会等到下一次启动。
-* **长期会话**：保持打开数周的会话仍然可能滞后于推出。[`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion)阻止过时的二进制文件启动，不会结束已经运行的会话。
+* **需要批准的更改**：[需要批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs)的服务器托管更改（例如 hook 或 `env` 变量）会在 Claude Code 请求批准时等待开发者批准。[安全批准对话框](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs)列出了无需询问即应用该更改的会话。
 
 ### 每个机制存储策略的位置
 
@@ -156,7 +155,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
    如果您设置了提供商或 `ANTHROPIC_BASE_URL`，请 [在机器上检查获取结果](https://code.claude.com/docs/zh-CN/server-managed-settings.md#verify-settings-delivery)，以确认 Claude Code 是否跳过此源
 2. MDM 或操作系统级策略：macOS plist 或 HKLM 注册表项
 3. 托管设置文件，`managed-settings.d/*.json` 和 `managed-settings.json` 合并在一起
-4. HKCU 注册表，在 Windows 上，以及在 WSL 上一旦 HKLM 注册表或 Windows 托管设置文件打开 [`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 并且 HKCU 值也设置它时。Claude Code 仅在 [其上方没有存在的管理员文档](#present-admin-documents) 且没有 [主机提供的父设置](#let-an-embedding-host-add-policy) 提供限制性键时才读取它
+4. HKCU 注册表，在 Windows 上，以及在 WSL 上一旦 HKLM 注册表或 Windows 托管设置文件打开 [`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 并且 HKCU 值也设置它时。Claude Code 仅在 [其上方没有存在的管理员文档](#present-admin-documents) 且没有 [主机提供的父设置](#let-an-embedding-host-add-policy) 提供限制性键时才选择它
 
 此图显示排名，以及 Claude Code 在任一设置下从前三个源读取的跨源键的示例：
 
@@ -164,10 +163,12 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 
 ### 管理员文档何时算作存在
 
-在 [托管源的排名](#how-claude-code-combines-managed-sources) 中，Claude Code 永远不会在存在的管理员文档之下应用用户可写的 HKCU 注册表。文档在以下情况下算作存在：
+在 [托管源的排名](#how-claude-code-combines-managed-sources) 中，只要其上方存在管理员文档，Claude Code 就不会选择用户可写的 HKCU 注册表。文档在以下情况下算作存在：
 
 * 它将任何策略键设置为非 `null` 值，即使是 Claude Code 无法读取的值
-* 它是存在但无法读取的 HKLM 值、托管设置文件或 `managed-settings.d` 目录
+* 它是存在但无法读取的托管设置文件或 `managed-settings.d` 目录
+* 它是过大而无法读取的 HKLM 值
+* 在 WSL 之外，它是 Windows 拒绝访问的 HKLM 值
 
 在 WSL 上，`/etc/claude-code` 也是用户可写的，[`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 条目说明 Windows 文档何时位于其上方。
 
@@ -200,9 +201,9 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/server-managed-settings)
 * `env`，跨管理员源按变量合并：每个变量来自定义它的最高优先级源，因此较低源填充较高源未设置的变量。少数变量遵循自己的规则；[跨托管源的每个键例外](https://code.claude.com/docs/zh-CN/server-managed-settings.md#per-key-exceptions-across-managed-sources) 列出每一个。需要 Claude Code v2.1.223 或更高版本。在 v2.1.223 之前，Claude Code 仅应用选定源的整个 `env` 块
 
-[`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 有自己的规则：其条目的 Scope 注释说明机器上设置的列表如何与服务器管理的列表组合。需要 Claude Code v2.1.285 或更高版本。
+[`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 有自己的规则：其条目的"作用域"注释说明机器上设置的列表如何与服务器管理的列表组合。需要 Claude Code v2.1.285 或更高版本。
 
-要了解机器托管设置中的 `customHeadersHelper` 命令何时优先于服务器管理的设置，请阅读 [设置参考中该键的 Scope 注释](https://code.claude.com/docs/zh-CN/settings-reference.md#customheadershelper)。
+要了解机器托管设置中的 `customHeadersHelper` 命令何时优先于服务器管理的设置，请阅读 [设置参考中该键的"作用域"注释](https://code.claude.com/docs/zh-CN/settings-reference.md#customheadershelper)。
 
 当管理员源设置 `allowManagedMcpServersOnly` 或 `allowedMcpServers` 列表且该值不是生效的值时，`/status` 和 `claude doctor` 指出该源和键。
 
@@ -220,9 +221,9 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 
 ### 组合每个托管源
 
-要让 Claude Code 应用您的组织交付的每个管理员源，请在您部署的最高排名源中将 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 设置为 `"merge"`。Claude Code 仅从具有该键或策略键的最高排名源读取该键，因此较低源无法选择自己与上面的源合并，从不接收服务器管理设置的机器也需要在其 MDM 配置文件中有该键。用户可写的 HKCU 注册表永远不会与另一个源合并。需要 Claude Code v2.1.242 或更高版本。
+要让 Claude Code 应用您的组织交付的每个 [管理员源](#how-claude-code-combines-managed-sources)，请在您部署的最高排名源中将 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 设置为 `"merge"`。Claude Code 仅从带有该键或 [策略键](#how-claude-code-combines-managed-sources) 的最高排名源读取该键。对于不接收服务器管理设置的机器，也请在其 MDM 配置文件中设置该键。需要 Claude Code v2.1.242 或更高版本。
 
-在 `"merge"` 下，Claude Code 添加较低源的列表条目，如 `permissions.allow` 规则和 hooks，到策略中，因此仅当排名低于最高源的每个源都在管理员的控制下时才打开它。
+在 `"merge"` 下，Claude Code 会将较低源的列表条目（如 `permissions.allow` 规则和 hooks）添加到策略中。仅当排名低于最高源的每个源都在管理员的控制下时才打开它。用户可写的 HKCU 注册表不参与合并。
 
 此表显示 Claude Code 在 `"merge"` 下如何组合键：
 
@@ -233,14 +234,14 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 | 限制允许列表 | 从设置它的最高排名源整体取值，不添加来自较低源的条目 | `availableModels`、`allowedMcpServers`、`strictKnownMarketplaces`、`allowedChannelPlugins` 和 `fallbackModel` 链 |
 | 整体取值 | 从设置它的最高排名源整体取值，不组合来自较低源的条目或字段 | `sandbox.credentials.awsPairs`、`sandbox.ripgrep` |
 | 提供的 MCP 服务器 | 组合来自每个源的服务器名称；当两个源设置相同的名称时，应用较高排名源的整个条目 | `managedMcpServers` |
-| 仅从最高排名源读取的键 | 忽略每个较低源中的键，即使最高排名源未设置它 | `modelPicker`、`permissions.defaultMode` 以及凭据助手如 `apiKeyHelper`。有关适用于 `customHeadersHelper` 的例外，请参阅 [其 Scope 注释](https://code.claude.com/docs/zh-CN/settings-reference.md#customheadershelper)。 |
+| 仅从最高排名源读取的键 | 忽略每个较低源中的键，即使最高排名源未设置它 | `modelPicker`、`permissions.defaultMode` 以及凭据助手如 `apiKeyHelper`。有关适用于 `customHeadersHelper` 的例外，请参阅 [其"作用域"注释](https://code.claude.com/docs/zh-CN/settings-reference.md#customheadershelper)。 |
 | `env` | 在任一设置下跨管理员源按变量合并，如 [从每个管理员源读取的键](#keys-read-from-every-admin-source) 所述 | |
 | 登录键 | 在任一设置下，从 MDM 策略或托管设置文件中获取（以其中带有 [策略键](#how-claude-code-combines-managed-sources) 的排名较高者为准），[优先于远程设置](#which-managed-source-supplies-login-keys) | `forceLoginOrgUUID`、`forceLoginMethod` 和 [网关登录键](#choose-a-delivery-mechanism) |
 | 其他字符串、数字和布尔值 | 从设置它的最高排名源取值 | `model`、`cleanupPeriodDays` |
 
 [`managedSourcesBehavior` 条目](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 列出了每个限制允许列表键。
 
-要确认机器上组合了哪些源，请 [读取 `/status` 中的 `Setting sources` 行](#read-the-source-in-/status)；该部分说明每个标签的含义。
+要确认机器上组合了哪些源，请 [读取 `/status` 中的 `Setting sources` 行](#read-the-source-in-/status)。
 
 ### 使用辅助程序计算策略
 
@@ -449,8 +450,8 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 | [`channelsEnabled`](https://code.claude.com/docs/zh-CN/settings-reference#channelsenabled) | 允许组织的[通道](https://code.claude.com/docs/zh-CN/channels.md)。请参阅[企业控制](https://code.claude.com/docs/zh-CN/channels.md#enterprise-controls)以获取每个计划上的默认值 |
 | [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) | 当 `true` 时，完全阻止[`command` 插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)，因此市场声明的命令永远不会运行。也阻止市场[`headersHelper` 命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace#authenticate-archive-downloads)，除了托管设置本身声明的市场。未设置时，遵循 `allowManagedHooksOnly`。需要 Claude Code v2.1.229 或更高版本，对 `headersHelper` 的阻止需要 v2.1.238 或更高版本 |
 | [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) | 控制[来自 claude.ai 连接器以外的 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。设置为 `false` 可为 Team 和 Enterprise 计划或[云提供商](https://code.claude.com/docs/zh-CN/mcp.md#mcp-skills-on-cloud-providers)启用它们，设置为 `true` 可关闭它们。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本，在云提供商上则需要 v2.1.347 或更高版本 |
-| [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) | 在启动时拒绝 `--plugin-dir`、`--plugin-url`、`--agents` 和 `--mcp-config` 标志。在云会话中，Claude Code 删除服务器通过 `--mcp-config` 交付的 MCP 服务器，除了其[参考条目](https://code.claude.com/docs/zh-CN/settings-reference.md#disablesideloadflags)列出的例外，并启动会话。需要 Claude Code v2.1.193 或更高版本 |
-| [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh) | 当 `true` 时，阻止 CLI 启动，直到远程托管设置被新鲜获取，如果获取失败则退出。请参阅[失败关闭强制执行](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup) |
+| [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) | 在启动时拒绝 `--plugin-dir`、`--plugin-url`、`--agents` 和 `--mcp-config` 标志。在云端会话中，Claude Code 则会启动会话，并忽略服务器通过 `--mcp-config` 交付的服务器，但存在例外，例如 [`disableSideloadFlags` 条目](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags)列出的那些。需要 Claude Code v2.1.193 或更高版本 |
+| [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh) | 当 `true` 时，获取服务器托管设置的会话在启动时会等待一次全新获取，如果获取失败则退出。请参阅[失败关闭强制执行](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup) |
 | [`managedMcpServers`](https://code.claude.com/docs/zh-CN/settings-reference#managedmcpservers) | 提供给每个用户的远程 MCP 服务器，与他们自己的一起。它提供服务器而不是锁定任何东西。请参阅[通过托管设置提供服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)。需要 Claude Code v2.1.259 或更高版本 |
 | [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) | Claude Code 是仅应用最高优先级托管源还是[组合它们中的每一个](#compose-every-managed-source) |
 | [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) | 主机提供的父设置是否在托管策略下合并 |
@@ -485,7 +486,7 @@ Claude Code 默认在使用 Anthropic API 的会话上向 Anthropic 发送操作
 
 Claude Code 应用 `1` 的值而不向用户显示[批准对话](https://code.claude.com/docs/zh-CN/server-managed-settings.md#environment-variables-and-the-approval-dialog)。
 
-如果您关闭遥测，Claude Code 停止发送为您的组织[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)提供的使用数据，用于策略到达的开发者。该变量也关闭[需要功能标志获取的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的功能标志获取。对于远程控制，请参阅[远程控制要求](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)。
+如果您关闭遥测，对于策略覆盖的开发者，Claude Code 会停止发送您的组织[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md)所依据的使用数据。对于这些开发者，该变量还会关闭[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。对于 Remote Control，请参阅 [Remote Control 要求](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)。
 
 [策略应用的位置和时间](#where-and-when-a-policy-applies)说明哪个交付机制到达每个表面，[平台可用性](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)说明哪些会话跳过服务器托管设置获取。
 

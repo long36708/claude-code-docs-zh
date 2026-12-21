@@ -42,7 +42,7 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 | :- | :- | :- |
 | [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 云基础设施上的会话，默认由 Anthropic 托管 | 您的存储库在 GitHub 上，任务应在您放下手机后继续运行。请参阅[云快速入门](https://code.claude.com/docs/zh-CN/web-quickstart.md)进行设置。 |
 | [项目](https://code.claude.com/docs/zh-CN/claude-projects.md) | Claude 协调平行工作线程并报告回复的对话 | 您有一系列相关工作而不是一个任务，并且想要查看哪些线程已完成或需要您。 |
-| [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) | 在您的计算机上运行的 Claude Code 会话 | 工作需要您的本地文件系统、工具或 MCP 服务器。 |
+| [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 在您的计算机上运行的 Claude Code 会话 | 工作需要您的本地文件系统、工具或 MCP 服务器。 |
 
 如果您的计算机将关闭，请使用云端会话或项目，它们在云端运行，并在您的笔记本电脑合上后继续运行。Remote Control 需要您的机器保持开启并运行 Claude Code 或桌面应用程序。如果您的机器在 Remote Control 会话期间进入睡眠状态，Claude Code 会在机器重新上线时重新连接。
 
@@ -54,16 +54,16 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 
 在应用程序中打开会话以检查进度、回答 Claude 的问题或将其引导到新的方向。您也可以告诉 Claude [监视拉取请求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests)并在 CI 失败或审查评论到达时修复它们。要连接 GitHub 并设置您的环境，请按照[云快速入门](https://code.claude.com/docs/zh-CN/web-quickstart.md)进行操作，并查看[在云中使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 了解云会话可以执行的所有操作。
 
-### 使用远程控制继续本地会话
+### 使用 Remote Control 继续本地会话
 
-远程控制将 Claude 应用程序连接到在您的机器上运行的 Claude Code 会话，因此代码执行和文件系统访问保持本地，而您从手机驱动会话。在您的计算机上使用 `claude remote-control` 启动会话，或在已打开的会话中运行 `/remote-control`。然后扫描终端可以显示的会话二维码，或打开 Claude 应用程序，点击 **Code**，然后从列表中选择会话。有关每个选项，请参阅[从另一个设备连接](https://code.claude.com/docs/zh-CN/remote-control.md#connect-from-another-device)。
+Remote Control 将 Claude 应用程序连接到在您的机器上运行的 Claude Code 会话，因此代码执行和文件系统访问保持本地，而您从手机驱动会话。在您的计算机上使用 `claude remote-control` 启动会话，或在已打开的会话中运行 `/remote-control`。然后扫描终端可以显示的会话二维码，或打开 Claude 应用程序，点击 **Code**，然后从列表中选择会话。有关每个选项，请参阅[从另一个设备连接](https://code.claude.com/docs/zh-CN/remote-control.md#connect-from-another-device)。
 
 当您在 Claude 应用程序中添加附件时，它也会到达本地会话：
 
 * **照片**：Claude 直接将附加的照片视为您消息的一部分。Claude Code 还会将每张照片保存在 `~/.claude/uploads/` 下，并告诉 Claude 保存的文件路径，以便 Claude 可以将图像复制到它创建的文件中。
 * **其他文件**：Claude Code 将它们下载到您的机器，并将它们作为 `@` 文件引用传递给 Claude。
 
-有关要求、调用模式和故障排除，请参阅[远程控制概述](https://code.claude.com/docs/zh-CN/remote-control.md)。
+有关要求、调用模式和故障排除，请参阅 [Remote Control 概述](https://code.claude.com/docs/zh-CN/remote-control.md)。
 
 ### 获取推送通知
 
@@ -103,7 +103,7 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 
 移动客户端涵盖了会话需要的大部分内容，但有一些限制：
 
-* **仅限本地命令**：仅在终端界面中运行的命令，例如 `/plugin` 和 `/resume`，无法从应用程序中工作。[远程控制限制](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)列出了从移动设备工作的命令以及它们的行为如何不同。
+* **仅限本地命令**：仅在终端界面中运行的命令，例如 `/plugin` 和 `/resume`，无法从应用程序中工作。[Remote Control 限制](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)列出了从移动设备工作的命令以及它们的行为如何不同。
 * **权限模式**：云端会话提供接受编辑、Plan 和 Auto，Remote Control 会话提供 Manual、接受编辑、Plan 和 Auto。在任何一种情况下，您都无法从应用程序中选择 Bypass permissions。有关 Auto 何时可用，请参阅[切换权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
 
 ## 相关资源
@@ -111,5 +111,5 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 * [平台和集成](https://code.claude.com/docs/zh-CN/platforms.md)：比较 Claude Code 运行的每个表面
 * [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：云会话如何运行以及如何在您的终端之间移动工作
 * [配置云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：云会话的网络访问级别、环境变量和设置脚本
-* [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)：从任何设备继续本地会话
+* [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：从任何设备继续本地会话
 * [频道](https://code.claude.com/docs/zh-CN/channels.md)：通过 Telegram、Discord 或 iMessage 从您的手机询问 Claude 一些事情，同时工作在您的机器上运行

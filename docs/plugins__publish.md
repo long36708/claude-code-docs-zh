@@ -80,7 +80,7 @@ agent:
 * **对于一个会话**：他们从他们的 shell 启动 Claude Code，使用 `claude --plugin-dir ./deploy-helper`，其中路径是克隆、解压的文件夹或 `.zip` 本身。请参阅[为一个会话加载插件的标志](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#flags-that-load-a-plugin-for-one-session)。
 * **对于每个会话**：他们将插件目录（带有其 `.claude-plugin/plugin.json`）移到 `~/.claude/skills/` 下。此后 Claude Code 会在启动时加载它，除非他们的管理员已[阻止 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)。
 
-要让人们按名称安装并使用命令更新，请[通过您自己的市场发布](#publish-through-your-own-marketplace)。
+要让您的用户按名称安装并使用命令更新，请[通过您自己的市场发布](#publish-through-your-own-marketplace)。
 
 ### 随您自己的工具一起发布插件
 
@@ -110,7 +110,7 @@ agent:
 
 ### 控制谁可以安装
 
-任何可以克隆存储库的人都可以从中安装，因此如果存储库是私有的，市场也是私有的。对于 git 存储库以外的主机，请参阅[托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)。要到达整个公司的每个人，包括不使用 git 的人，请参阅[向整个公司推出](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#roll-out-to-a-whole-company)。
+任何可以克隆仓库的人都可以从中安装，因此如果仓库是私有的，市场也是私有的。对于 git 仓库以外的主机，请参阅[托管市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)。要到达整个公司的每个人，包括不使用 git 的人，请参阅[向整个公司推出](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#roll-out-to-a-whole-company)。
 
 ### 告诉用户如何安装
 
@@ -132,34 +132,41 @@ agent:
 
 ## 提交到 Anthropic 的目录
 
-[Anthropic 的目录](https://claude.ai/directory)是人们在 claude.ai 和 Cowork 中浏览以添加插件和连接器的目录。在那里的一个列表可以覆盖 claude.ai、Cowork 和 Claude Code 上的用户。您可以从开发者门户 [claude.ai/directory/manage](https://claude.ai/directory/manage) 提交，claude.com 上的 [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) 逐步介绍了门户的使用方法。
+[Anthropic 的目录](https://claude.ai/directory)是用户在 claude.ai 和 Cowork 中浏览以添加插件和连接器的目录。您的列表也会覆盖 Claude Code 用户。您可以从开发者门户 [claude.ai/directory/manage](https://claude.ai/directory/manage) 提交，claude.com 上的 [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) 逐步介绍了门户的使用方法。
 
 Anthropic 的官方市场 `claude-plugins-official` 不通过目录门户接受提交。
 
-要提交插件：
+要提交插件，请按照以下步骤操作：
 
 **1. 确认您可以提交**
 
-提交需要付费的 claude.ai 计划。在 Pro、Max 和 Ultra 上，您可以从自己的账户提交。在 Team 和 Enterprise 上，Owner 可以提交，在 Enterprise 上，Owner 还可以通过 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 下的自定义角色向其他成员授予 **Directory** 权限。请参阅 [Confirm you can submit to the directory](https://claude.com/docs/directory/publish#confirm-you-can-submit-to-the-directory)。
+提交需要付费的 claude.ai 计划。在 Team 和 Enterprise 上，您还需要一个[可以提交的角色](https://claude.com/docs/directory/publish#confirm-you-can-submit-to-the-directory)，例如 Owner。
 
 **2. 在本地验证插件**
 
-在您的 shell 中运行 `claude plugin validate ./your-plugin --strict`。用您的插件目录的路径替换 `./your-plugin`。该命令在本地捕获清单错误；[plugin validate](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-validate) 列出了每次运行读取的文件。门户应用了 CLI 不检查的额外目录规则，因此本地运行通过并不保证门户验证通过。
+要查找[会导致提交被拒绝的问题](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#check-a-plugin-against-anthropics-directory)，请在您的 shell 中运行以下命令，并将 `./your-plugin` 替换为您的插件目录的路径：
 
-claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit) 列出了提交前要运行和修复的检查。
+```bash theme={null}
+claude plugin validate ./your-plugin --profile directory --strict
+```
 
-**3. 检查在哪里加载**
+`--profile directory` 标志需要 Claude Code v2.1.305 或更高版本。
 
-某些插件组件仅限 Claude Code，不在 claude.ai 或 Cowork 中加载。[component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app) 按应用列出了每个组件，因此您知道 Claude Code 之外的用户会获得什么。
+**3. 完成提交前检查清单**
 
-**4. 在开发者门户中提交**
+`claude plugin validate` 命令只运行 Anthropic 目录检查的一部分，因此还请完成 claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit)。
+
+**4. 检查哪些组件在 Claude Code 之外加载**
+
+要查看插件的哪些组件会在 claude.ai 和 Cowork 中加载，请查看 claude.com 上的 [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)。
+
+**5. 在开发者门户中提交**
 
 打开开发者门户 [claude.ai/directory/manage](https://claude.ai/directory/manage)，并按照 claude.com 上的 [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) 操作。
 
 流程的其余部分记录在 claude.com 上：
 
 * [Prepare for review](https://claude.com/docs/directory/publish#prepare-for-review)：每个版本在发布前会发生什么
-* [Update a published plugin](https://claude.com/docs/plugins/submit#update-a-published-plugin)：新版本如何到达已安装您插件的用户
 * [Submit your plugin, and your MCP server as a connector](https://claude.com/docs/directory/publish#submit-your-plugin-and-your-mcp-server-as-a-connector)：您可以提交什么
 * [Move an earlier submission to the developer portal](https://claude.com/docs/directory/publish#move-an-earlier-submission-to-the-developer-portal)：如果您通过早期提交表单之一提交了插件（在门户存在之前），该怎么办
 
@@ -216,4 +223,4 @@ claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plug
 * [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：发布新版本并让用户保持最新
 * [插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)：声明和版本化您的插件所依赖的插件
 * [从您的 CLI 推荐您的插件](https://code.claude.com/docs/zh-CN/plugins/cli-hints.md)：提示您的 CLI 的 Claude Code 用户安装插件
-* [测量插件成本和使用情况](https://code.claude.com/docs/zh-CN/plugins/measure.md)：查看您的插件在上下文中的成本以及人们是否使用它
+* [测量插件成本和使用情况](https://code.claude.com/docs/zh-CN/plugins/measure.md)：查看您的插件在上下文中的成本以及其使用情况体现在何处

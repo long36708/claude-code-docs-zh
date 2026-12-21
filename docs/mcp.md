@@ -253,12 +253,16 @@ claude mcp remove notion
 
 `claude mcp list` 会在列出的每个服务器旁边显示健康状态，例如 `✔ Connected`、`! Needs authentication` 或 `✘ Failed to connect`。失败状态表示 Claude Code 无法连接到该服务器，而不是列表命令失败。
 
-以下列表中的状态反映的是配置决定，而不是连接尝试，因此 Claude Code 在打印它们时不会连接服务器：
+以下状态反映的是配置决定，因此 `claude mcp get <name>` 在打印它们时不会连接服务器，而 `claude mcp list` 会打印除 `Rejected` 之外的所有状态：
 
-* ``⏸ Pending approval (run `claude` to approve)``：来自 `.mcp.json` 且您尚未批准的项目作用域服务器。Claude Code 会在 `claude mcp list` 和 `claude mcp get <name>` 中都显示它。以交互方式运行 `claude` 来审查并批准它。
-* `✘ Rejected (see disabledMcpjsonServers in settings)`：被 [`disabledMcpjsonServers`](https://code.claude.com/docs/zh-CN/settings-reference#disabledmcpjsonservers) 条目拒绝的 `.mcp.json` 服务器。Claude Code 仅在 `claude mcp get <name>` 中显示它。
-* `⊘ Disabled for this project (re-enable via /mcp)`：在项目的 [`disabledMcpServers`](#disable-a-server-without-removing-it) 列表中列出的服务器。Claude Code 会在 `claude mcp list` 和 `claude mcp get <name>` 中都显示它。请在 `/mcp` 面板中重新启用该服务器。
-* `✘ Blocked by enterprise managed policy`：被您组织的某项策略拒绝的服务器。Claude Code 会在 `claude mcp list` 和 `claude mcp get <name>` 中都显示它。被[托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md#how-restrictions-appear-to-users)中的允许列表、拒绝列表或其他限制阻止的服务器，会在这两条命令中都被隐藏，而不是以此状态显示。请询问您的管理员是哪项策略阻止了该服务器。
+* ``⏸ Pending approval (run `claude` here and approve when asked)``：来自 `.mcp.json` 且您尚未批准的项目作用域服务器。在终端中从项目文件夹运行 `claude`，并在出现提示时批准该服务器。
+* `Rejected (see disabledMcpjsonServers in settings)`：被 [`disabledMcpjsonServers`](https://code.claude.com/docs/zh-CN/settings-reference#disabledmcpjsonservers) 条目拒绝的 `.mcp.json` 服务器。如果您在出现提示时拒绝了该服务器，请从项目文件夹运行以下命令，以重置您对该项目服务器的批准和拒绝：
+  ```bash theme={null}
+  claude mcp reset-project-choices
+  ```
+  然后在该文件夹中运行 `claude` 并批准该服务器。
+* `⊘ Disabled for this project (re-enable via /mcp)`：在项目的 [`disabledMcpServers`](#disable-a-server-without-removing-it) 列表中列出的服务器。请在 `/mcp` 面板中重新启用该服务器。
+* `✘ Blocked by enterprise managed policy`：被您组织的某项策略拒绝的服务器。被[托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md#how-restrictions-appear-to-users)中的允许列表、拒绝列表或其他限制阻止的服务器，会在这两条命令中都被隐藏，而不是以此状态显示。请询问您的管理员是哪项策略阻止了该服务器。
 
 #### 项目服务器批准与工作区信任
 
@@ -348,27 +352,32 @@ Claude Code 会针对以下配置问题发出警告。每个条目都说明了 C
 
 ### MCP 客户端运行时
 
-Claude Code 通过两种客户端运行时之一连接 MCP 服务器。v1 运行时基于 MCP TypeScript SDK 1.x 构建。v2 运行时是相同的代码，但基于 [MCP TypeScript SDK 2.0](https://ts.sdk.modelcontextprotocol.io/v2/)，它增加了 MCP 协议修订版 2026-07-28。本页其余内容适用于这两种运行时，除非某个章节指明了 v2 运行时。
+在 v2.1.323 或更高版本中，Claude Code 仅通过 v2 客户端运行时连接 MCP 服务器。该运行时基于 [MCP TypeScript SDK 2.x](https://ts.sdk.modelcontextprotocol.io/v2/) 构建，并支持 MCP 协议修订版 2026-07-28。
 
-Claude Code 在每次启动时选择一种运行时，并一直保持到您退出。在它[获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话中，它会在 Claude Code v2.1.232 或更高版本上使用 v2 运行时。
+在 v2 运行时上，除[兼容模式](#compatibility-mode)外，Claude Code 会：
 
-在它不获取功能标志的会话中，Claude Code 在 v2.1.274 或更高版本上默认使用 v2 运行时：
-
-* Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的会话，除非嵌入 Claude Code 的宿主平台设置了 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars)
-* 通过 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录的会话
-* 您关闭了遥测或功能标志获取的会话，例如使用 `DISABLE_TELEMETRY`
-
-在 v2 上，Claude Code 还会：
-
-* 询问 HTTP、stdio 和 claude.ai 连接器服务器是否支持较新的修订版，并对支持的服务器使用该修订版。这包括云端会话和 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话的连接器。Claude Code 连接其他所有服务器的方式与 v1 相同。
-* 通过[保持打开的流](#notification-streams-on-the-v2-runtime)接收来自使用较新修订版的服务器的 `list_changed` 通知。
-* 不注册以较新修订版连接的[频道](#push-messages-with-channels)服务器，因为该修订版无法承载频道消息。
+* 询问 HTTP、stdio 和 claude.ai 连接器服务器是否支持修订版 2026-07-28，并对支持的服务器使用该修订版。其他服务器使用该修订版之前的握手方式进行连接。
 * 当授权响应指明了意外的颁发者时，使 [MCP OAuth 登录](#authenticate-with-remote-mcp-servers)失败。
 * 仅将 [MCP OAuth](#authenticate-with-remote-mcp-servers) 凭据发送到通过 HTTPS 提供服务或位于 `localhost`、`*.localhost`、`127.0.0.1` 或 `::1` 的令牌端点。如果服务器的令牌端点在其他任何位置使用 `http://`（例如您本地网络上的设备），则登录会失败。请参阅 [Refusing to send credentials to non-https token endpoint](https://code.claude.com/docs/zh-CN/errors.md#refusing-to-send-credentials-to-non-https-token-endpoint)。
 
-Anthropic 可以通过 Claude Code 获取的功能标志，让特定服务器保持使用较早的协议，或不使用该流。要自行选择运行时，请将 [`MCP_SDK_GENERATION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `v1` 或 `v2`。
+Anthropic 可以通过 Claude Code 获取的功能标志，让特定服务器保持使用较早的握手，或不使用其[通知流](#notification-streams-on-the-v2-runtime)。
 
-要决定 Claude Code 是否询问服务器关于较新修订版的支持情况，请将 [`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `auto` 或 `legacy`。如果未设置该变量，Claude Code 可能在 7 天内跳过对某个 stdio 服务器的询问，例如在该服务器被询问时退出之后。要让已升级的服务器更早被询问，请设置 `auto`。
+如果已升级的 stdio 服务器仍使用较早的握手进行连接，请将 [`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `auto`。如果未设置该变量，Claude Code 可能在 7 天内跳过对某个 stdio 服务器的询问，例如在该服务器被询问时退出之后。要阻止 Claude Code 询问服务器关于修订版 2026-07-28 的支持情况，请将该变量设置为 `legacy`。
+
+#### 兼容模式
+
+如果您在启动 Claude Code v2.1.323 或更高版本时设置了 [`MCP_SDK_GENERATION=v1`](https://code.claude.com/docs/zh-CN/env-vars)，它会以兼容模式运行 v2 运行时。在该模式下，Claude Code 使用较早的握手和较弱的登录检查：
+
+* 无论您为 `MCP_PROTOCOL_NEGOTIATION` 设置了什么值，每个服务器都使用协议修订版 2026-07-28 之前的握手进行连接
+* 工具调用不会成为 [MCP 任务](#mcp-tasks-that-run-on-the-server)
+* 当授权响应指明了意外的颁发者，或者在服务器元数据承诺会指明颁发者的情况下未指明任何颁发者时，[MCP OAuth 登录](#authenticate-with-remote-mcp-servers)仍会继续
+* MCP OAuth 令牌请求可以发送到不位于 `localhost`、`*.localhost`、`127.0.0.1` 或 `::1` 的 `http://` 令牌端点
+
+> [!WARNING]
+>
+> 设置 `MCP_SDK_GENERATION=v1` 后，登录可能会在授权服务器混淆攻击期间完成，并且您的凭据可能会以未加密的方式在网络上传输。当您的服务器在不设置该变量的情况下能够正常工作时，请删除该变量。
+
+要检查与 MCP 服务器的会话是否以兼容模式运行，请使用 `claude --debug-file /tmp/claude-debug.log` 启动会话，并在该文件中搜索 `mcp runtime arm`。在兼容模式下，该行以 `(source: env_v1_compat)` 结尾。
 
 ### 动态工具更新
 
@@ -381,10 +390,7 @@ MCP 服务器可以在连接期间更改其提供的工具、提示词或资源�
 
 #### v2 运行时上的通知流
 
-在 [v2 运行时](#mcp-client-runtimes)上，Claude Code 通过保持打开的流接收来自使用较新协议修订版的服务器的 `list_changed` 通知。当流关闭时，Claude Code 会重新打开它，但有两个限制：
-
-* **流在 10 秒内再次关闭**：Claude Code 最多重新打开三次，然后针对该连接停止。
-* **流保持打开超过 10 秒后关闭**（通往无服务器主机的流通常如此）：在一小时内重新打开五次后，Claude Code 会等待大约六小时再进行下一次。
+Claude Code 通过保持打开的流接收来自使用[协议修订版 2026-07-28](#mcp-client-runtimes) 的服务器的 `list_changed` 通知。当流关闭时，Claude Code 会重新打开它。如果流持续关闭，Claude Code 可能会等待约六小时后再进行下一次尝试，或者停止对该连接的重试。
 
 在流重新打开之前，您会保留该服务器上次获取的工具、提示词和资源。要更早获取其更改，请从 `/mcp` 重新连接该服务器。
 
@@ -415,6 +421,8 @@ Claude Code 首先会以指数退避方式尝试重新连接断开的远程服�
 * WebSocket 服务器的首次连接。要在交互式终端会话中再次尝试，请在 `/mcp` 中从该服务器的菜单选择 **Reconnect**
 * 身份验证错误或未找到错误，因为它们需要更改配置才能解决。当 [`headersHelper`](#use-dynamic-headers-for-custom-authentication) 是服务器 `Authorization` 标头的唯一来源时，Claude Code 仍会重试身份验证错误，因为它在每次尝试时都会重新运行该辅助程序，并可能获得新的凭据
 
+如果服务器需要超过 30 秒才能启动，请调高 [`MCP_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars)（以毫秒为单位），例如 `MCP_TIMEOUT=60000 claude`。
+
 #### 退出或启动失败的 stdio 服务器
 
 下表显示了在交互式会话、`claude -p` 运行或 Agent SDK 会话中，stdio 服务器退出或启动失败时会发生什么。
@@ -444,24 +452,7 @@ Claude Code 是否会告知 Claude 某个已配置的服务器连接失败，取
 
 MCP 服务器还可以将消息直接推送到您的会话中，以便 Claude 对外部事件（例如 CI 结果、监控警报或聊天消息）做出反应。请参阅[频道](https://code.claude.com/docs/zh-CN/channels.md)以使用官方支持的频道，或参阅[频道参考](https://code.claude.com/docs/zh-CN/channels-reference.md)以构建您自己的频道。
 
-在 [v2 运行时](#mcp-client-runtimes)上，协商了 MCP 协议修订版 2026-07-28 的频道服务器无法传递频道消息，因此 Claude Code 不会将其注册为频道。不支持该修订版的频道服务器会以较早的握手方式连接，并像以前一样注册。
-
-Claude Code 默认会向 stdio 服务器请求该修订版。要让 stdio 频道服务器保持使用较早的握手方式，请将 [`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `legacy`，这会让所有服务器都保持使用较早的握手方式。
-
-> [!TIP]
->
-> 提示：
->
-> * 使用 `-s` 或 `--scope` 标志指定配置的存储位置：
->   * `local`（默认）：在当前项目中仅对您本人可用
->   * `project`：通过 `.mcp.json` 文件与项目中的所有人共享
->   * `user`：在所有项目中对您可用
-> * 使用 `-e` 或 `--env` 标志设置环境变量（例如 `-e KEY=value`）
-> * `--transport` 和 `--header` 标志也接受 `-t` 和 `-H` 短格式
-> * 使用 `MCP_TIMEOUT` 环境变量配置 MCP 服务器启动超时时间（例如，`MCP_TIMEOUT=10000 claude` 设置 10 秒超时时间）
-> * 通过在服务器的 `.mcp.json` 条目中添加以毫秒为单位的 `timeout` 字段来设置该服务器的工具执行超时时间，例如 `"timeout": 600000` 表示十分钟。这仅针对该服务器覆盖 `MCP_TOOL_TIMEOUT` 环境变量
-> * 有关工具输出大小的限制，请参阅 [MCP 输出限制和警告](#mcp-output-limits-and-warnings)
-> * 使用 `/mcp` 对需要 OAuth 2.0 身份验证的远程服务器进行身份验证
+在[兼容模式](#compatibility-mode)之外的 [v2 运行时](#mcp-client-runtimes)上，协商了 MCP 协议修订版 2026-07-28 的频道服务器无法传递频道消息，因此 Claude Code 不会将其注册为频道。要让频道服务器保持使用较早的握手方式，请将 [`MCP_PROTOCOL_NEGOTIATION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `legacy`。此后 Claude Code 也不会再向您的其他服务器询问该修订版。
 
 ### 订阅来自 MCP 服务器的事件
 
@@ -1032,8 +1023,6 @@ Claude Code 支持在 `.mcp.json` 文件中进行环境变量扩展，使团队�
 * 服务器 `/mcp` 详情视图中的 URL 或命令行
 * `claude mcp list` 和 `claude mcp get` 的输出
 
-在 Claude Code v2.1.268 或更高版本中，`/mcp` 详情视图会以这种方式显示引用。
-
 对于您的组织通过 `managedMcpServers` 设置提供的服务器，这些使用入口仅显示 [URL 的主机](https://code.claude.com/docs/zh-CN/managed-mcp.md#what-users-can-see-and-change)。
 
 要查看连接失败时 `claude mcp list`、`claude mcp get` 和 `/mcp` 显示的内容，请参阅[服务器状态详情](#server-status-detail)。
@@ -1503,7 +1492,7 @@ claude mcp list
 
 Anthropic 本身也提供一些 connectors，无需您或 Owner 添加。在 [Claude Docs](https://code.claude.com/docs/zh-CN/artifacts.md#write-a-document-with-claude-docs) 可用的账户上，`/mcp` 列出 `claude.ai Claude Docs`，无需设置，当您要求创建供他人使用的文档时，Claude 会使用它。要仅关闭此 connector，请参阅[禁用 claude.ai connectors](#disable-claude-ai-connectors)。
 
-当您的组织在 claude.ai 中管理其身份验证时，Claude Code 在 `/mcp` 和 [`/plugin`](https://code.claude.com/docs/zh-CN/plugins/install) 管理器中将 connector 标记为 `managed`。Managed 状态不会改变 Claude Code 连接到 connector 的方式或应用您组织的 [工具控制](#organization-controls-on-connector-tools)。
+当您的组织在 claude.ai 中管理某个连接器的身份验证时，Claude Code 在 `/mcp` 和 [`/plugin`](https://code.claude.com/docs/zh-CN/plugins/install) 管理器中将该连接器标记为 `managed`。Managed 状态不会改变 Claude Code 连接到该连接器的方式，也不会改变其应用您组织的 [工具控制](#organization-controls-on-connector-tools) 的方式。
 
 您从未登录过的 Connectors 会折叠在 claude.ai 部分末尾的 `Show unused connectors` 行后面，因此组织预配的列表不会填满面板。选择该行以展开它们。您之前登录过的 connector 即使当前需要重新身份验证，也会保持可见。
 
@@ -1522,8 +1511,6 @@ Connectors 来自 claude.ai 仅在您的活跃 [身份验证方法](https://code
 
 1. 运行 `/login` 以重新登录。
 2. 从 `/mcp` 重新连接 connector。
-
-在 v2.1.222 之前，Claude Code 将 connectors 标记为需要身份验证，授权它们无法解决此问题。
 
 您在 Claude Code 中添加的服务器[优先于](#scope-hierarchy-and-precedence)指向相同 URL 的 claude.ai connector。发生这种情况时，`/mcp` 将 connector 列为隐藏，并显示如何删除重复项（如果您更希望使用 connector）。
 
@@ -2130,7 +2117,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 [按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
 
-在您管理的设备上，用户也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)中将以下键设置为 `true`：
+在您管理的设备上，开发者也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)中将以下键设置为 `true`：
 
 * **`disableDirectMcpSkills`**：关闭来自连接器以外服务器的 skill
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**：关闭 Claude Code 获取的连接器，包括其 skill 和工具

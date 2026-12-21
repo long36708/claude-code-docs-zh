@@ -635,7 +635,7 @@ Claude 会自行决定何时生成子代理以及生成多少个子代理。每�
 | 限制 | 设置方式 | 默认值 | Claude Code 在达到限制时的行为 |
 | :- | :- | :- | :- |
 | 深度 | [`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`](https://code.claude.com/docs/zh-CN/env-vars) | 主代理下方的`3`层子代理。`1`会阻止您的子代理生成任何自己的子代理 | 使底层的子代理无法生成，因此它会自己完成委派的工作。请参阅[嵌套子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-subagents-spawn-their-own-subagents) |
-| 并发 | [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) | 至少`20`个子代理同时运行，计算 Claude 使用 Agent 工具生成的每个子代理 | 拒绝生成另一个子代理，返回 `Concurrent subagent limit reached`，直到运行计数降至限制以下。启用了[ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)的会话不受此限制。请参阅[并发子代理限制](https://code.claude.com/docs/zh-CN/sub-agents.md#concurrent-subagent-limit) |
+| 并发 | [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) | 最多`64`个子代理同时运行 | 拒绝生成另一个子代理，返回 `Concurrent subagent limit reached`。请参阅[默认值和例外情况](https://code.claude.com/docs/zh-CN/sub-agents.md#concurrent-subagent-limit) |
 | 支出 | TypeScript 中的 `maxBudgetUsd`，Python 中的 `max_budget_usd` | 无限制。计算调用自身的支出，包括子代理请求 | 拒绝生成更多子代理，返回 `Budget limit reached`，并停止仍在运行的后台子代理。达到上限的轮次以 `error_max_budget_usd` 结果子类型结束。关于上限在会话中的行为方式，请参阅[轮次和预算](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#turns-and-budget) |
 
 两个 SDK 对 `env` 选项的处理方式不同：TypeScript SDK 用它替换子进程环境，因此将 `process.env` 展开到其中以保留 `PATH` 等变量，而 Python SDK 将其合并到继承的环境中。此示例关闭嵌套，最多允许五个子代理同时运行，并在估计支出达到 \$5 时停止查询：

@@ -146,7 +146,7 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 
 ### `No workspace ID found`
 
-将 `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` 设置为您的[工作区 ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id)，然后重启 Claude Code。请忽略消息中提到的 `workspaceId` 构造函数选项：它适用于在自己的代码中调用 Anthropic SDK 的用户。
+将 `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` 设置为您的[工作区 ID](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id)，然后重启 Claude Code。请忽略消息中提到的 `workspaceId` 构造函数选项。该选项适用于在自己的代码中调用 Anthropic SDK 的开发者。
 
 ### `No project was given`
 

@@ -179,7 +179,7 @@ Claude apps 网关向 stderr 写入两个流：
 
 * **审计事件**：每个安全相关事件一行 JSON。将 stderr 管道传输到您的日志聚合器。
 
-  发出的事件包括 `config.load`、`session.mint`、`session.refresh`、`device.authorize`、`device.verify`、`device.callback`、`auth.denied`、`access.denied`、`access.public_client`、`inference`、`managed.serve`、`desktop_bootstrap.serve`、`desktop_bootstrap.denied`、`spend.blocked`、`admin.denied`、`admin.limit.upsert` 和 `admin.limit.delete`。字段因事件而异：
+  发出的事件包括 `config.load`、`session.mint`、`session.refresh`、`device.authorize`、`device.verify`、`device.callback`、`device.token`、`auth.denied`、`access.denied`、`access.public_client`、`inference`、`managed.serve`、`desktop_bootstrap.serve`、`desktop_bootstrap.denied`、`spend.blocked`、`admin.denied`、`admin.limit.upsert` 和 `admin.limit.delete`。字段因事件而异：
 
   * 成功的 mint 和 refresh 事件携带 `sub`、`email`、`client_ip` 和结果
   * `auth.denied` 和 `access.denied` 携带原因和客户端 IP，加上 `auth.denied` 的请求路径，因为在这些拒绝时不存在用户身份。两个 `access.denied` 原因改变事件携带的内容：
@@ -201,6 +201,17 @@ Claude apps 网关向 stderr 写入两个流：
 要更改运维日志记录的详细程度，请将 `CLAUDE_GATEWAY_LOG_LEVEL` 环境变量设置为 `debug`、`info`、`warn` 或 `error`。默认为 `info`。网关在每个级别都会发出审计事件。
 
 在 `debug` 级别时，每次登录和刷新也会记录 id\_token 中声明的名称（不是值），加上当 `userinfo_fallback` 提供了任何声明时 userinfo 声明的名称，因此您可以诊断 `email_claim` 和 `groups_claim` 设置而不记录 PII。
+
+#### 发现使用开发者网关令牌的其他程序
+
+要查找正在使用开发者网关令牌的 Claude Code 以外的程序，请检查该开发者的 `inference` 审计事件中的 `user_agent` 字段。Claude Code 和 Claude Desktop 发送的值以 `claude-cli/` 开头或包含 `Claude/`，因此任何其他值都表明是另一个程序。需要网关服务器上的 Claude Code v2.1.340 或更高版本。
+
+程序可以发送与 Claude Code 相同的值，并且[网关无法验证是哪个程序在登录](https://code.claude.com/docs/zh-CN/claude-apps-gateway#other-gateway-implementations)。在相同的 `inference` 事件中，以下字段也可能表明是另一个程序：
+
+* `client_ip`：查找对该开发者而言不寻常的地址。
+* `request_id_from_client`：查找 `true`，因为对于来自 Claude Code 和 Claude Desktop 的请求，网关会生成请求 ID。
+
+要拒绝大多数其他程序，请启用 [`require_loaded_settings`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#reject-most-programs-other-than-claude-code) 设置。
 
 #### 以 JSON 格式写入运维日志
 

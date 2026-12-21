@@ -214,7 +214,7 @@ Claude 看不到此行，因此在请求 Claude 修复时，请将其粘贴到�
 
 ### `mods that run in the hooks worker are off for this session`
 
-该行读取 `hooks: mods that run in the hooks worker are off for this session: it crashed 3 times`。工作线程停止了三次，Claude Code 无法将停止追踪到一个 mod，因此它卸载了每个不是内置的 mod，包括您的组织安装的 mod。此行在每个交互式会话中到达会话记录。
+该行显示 `hooks: mods that run in the hooks worker are off for this session: it crashed 3 times`。工作线程停止了三次，Claude Code 无法将停止追踪到一个 mod，因此它卸载了每个不是内置的 mod，包括您的组织安装的 mod。此行在每个交互式会话中到达会话记录。
 
 运行 `/reload-plugins` 以再次加载它们。
 

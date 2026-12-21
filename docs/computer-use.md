@@ -12,7 +12,7 @@ agent:
 
 # 让 Claude 从 CLI 使用您的计算机
 
-> 在 Claude Code CLI 中启用 computer use，使 Claude 能够在 macOS 上打开应用、点击、输入和查看您的屏幕。测试原生应用、调试视觉问题，以及自动化仅限 GUI 的工具，无需离开您的终端。
+> 在 Claude Code CLI 中启用 computer use，使 Claude 能够在 macOS 上打开应用、点击、输入和查看您的屏幕。
 
 > [!NOTE]
 >
@@ -46,8 +46,9 @@ Claude 有多种方式与应用或服务交互。Computer use 是最广泛和最
 
 Computer use 作为称为 `computer-use` 的内置 MCP server 可用。默认情况下它是关闭的，直到您启用它。
 
-如果 Claude Code 在任务执行期间询问 **Turn on computer use?**，请选择 **Turn on**，以便在您的所有项目中允许使用它，但您已在 `/mcp` 中禁用它的项目除外。然后按照下面最后一步授予 macOS 权限。如果您选择其他任一选项，computer use 将保持关闭：
+如果 Claude Code 在任务执行期间询问 **Turn on computer use?**，请选择以下答案之一：
 
+* **Turn on**：在您的所有项目中允许使用 computer use，但您已在 `/mcp` 中禁用它的项目除外。然后按照下面的 **授予 macOS 权限** 步骤操作。
 * **Not now**：Claude Code 稍后可能会再次询问
 * **Turn off**：在您于 `/mcp` 中启用 computer use 之前，Claude Code 不会在任何项目中再次询问
 
@@ -61,11 +62,9 @@ Computer use 作为称为 `computer-use` 的内置 MCP server 可用。默认情
 /mcp
 ```
 
-在服务器列表中找到 `computer-use`。它显示为已禁用。
-
 **2. 启用服务器**
 
-选择 `computer-use` 并选择 **Enable**。如果 Claude Code 询问 **Turn on computer use?**，请选择 **Turn on**。
+在服务器列表中选择 `computer-use` 并选择 **Enable**。如果 Claude Code 询问 **Turn on computer use?**，请选择 **Turn on**。
 
 **3. 授予 macOS 权限**
 
@@ -93,7 +92,7 @@ Claude 第一次尝试使用您的计算机时，您会看到一个提示来授�
 
 * Claude 想要控制哪些应用
 * 请求的任何额外权限，例如剪贴板访问
-* Claude 工作期间将隐藏多少个其他应用
+* 如果 Claude 将[完全控制](#background-and-full-control)您的屏幕，将隐藏多少个其他应用
 
 选择 **Allow for this session** 或 **Deny**。
 
@@ -113,25 +112,29 @@ Claude 的控制级别也因应用类别而异：浏览器和交易平台仅可�
 
 理解流程有助于您预期 Claude 将做什么以及如何干预。
 
+### 后台与完全控制
+
+在 macOS 15 或更高版本上使用 Claude Code v2.1.340 或更高版本时，您可以在 Claude 于后台工作期间继续使用您的 Mac。否则，Claude 在工作时会完全控制您的屏幕。
+
+如果 Claude 正在后台工作且需要使用您的整个屏幕，它会请求完全控制，除非您之前的批准仍然适用。要让 Claude 无需询问即可完全控制，请运行 `/config` 并将 **How Claude uses the apps you allow** 设置更改为 **Full control**。
+
 ### 一次一个会话
 
 一次只有一个会话可以使用您的计算机。会话在其第一个计算机使用操作时获取锁，并在会话退出时释放它，而不是在任务完成时释放。第二个会话的计算机使用会失败并显示一条错误消息，说明哪个会话持有该锁。首先退出该会话。
 
-### Claude 工作时应用被隐藏
+### Claude 完全控制您的屏幕时应用被隐藏
 
-当 Claude 开始控制您的屏幕时，其他可见应用被隐藏，以便 Claude 仅与批准的应用交互。您的终端窗口保持可见并被排除在屏幕截图之外，因此您可以观看会话，Claude 永远看不到自己的输出。
+当 Claude 完全控制您的屏幕时，其他可见应用被隐藏，以便 Claude 仅与批准的应用交互。您的终端窗口保持可见，以便您可以观看会话。终端窗口被排除在屏幕截图之外。
 
 当 Claude 完成轮次时，隐藏的应用会自动恢复。
 
 ### 屏幕截图自动缩小
 
-Claude Code 在将每个屏幕截图发送到模型之前会缩小它。您不需要降低显示分辨率或在 Retina 或其他高分辨率显示器上调整窗口大小。16 英寸 MacBook Pro 以原生 Retina 分辨率捕获 3456×2234，并缩小到大约 1372×887，保持宽高比。
-
-没有设置可以更改目标大小。如果屏幕上的文本或控件在缩小后对 Claude 来说太小而无法读取，请增加应用中的大小，而不是更改显示分辨率。
+Claude Code 在将较大的屏幕截图发送到模型之前会将其缩小。如果屏幕上的文本或控件在缩小后对 Claude 来说太小而无法读取，请增加它们在应用中的大小。
 
 ### 随时停止
 
-要停止当前轮次并恢复隐藏的应用，请按 `Esc`。如果 Claude 仍在继续工作，请在终端中按 `Ctrl+C`。会话保持 [computer use 锁](#one-session-at-a-time)，直到它退出。
+要停止 Claude，请在终端中按 `Esc`。当 Claude [完全控制](#background-and-full-control)您的屏幕时，您也可以在已批准的应用中按 `Esc`。如果 Claude 仍在继续工作，请在终端中按 `Ctrl+C`。
 
 ## 安全性和信任边界
 
@@ -144,7 +147,7 @@ Claude Code 在将每个屏幕截图发送到模型之前会缩小它。您不�
 * **按应用批准**：Claude 只能控制您在当前会话中批准的应用。
 * **哨兵警告**：授予 shell、文件系统或系统设置访问权限的应用在您批准之前被标记。
 * **终端被排除在屏幕截图之外**：Claude 永远看不到您的终端窗口，因此您会话中的屏幕提示无法反馈到模型中。
-* **全局转义**：您可以在任何位置按 `Esc` 来[停止正在运行的操作](#stop-at-any-time)。
+* **Escape**：在终端中按 `Esc` 即可[停止 Claude](#stop-at-any-time)。
 * **锁文件**：一次只有一个会话可以控制您的机器。
 
 ## 示例工作流
@@ -182,11 +185,11 @@ Claude 调整窗口大小、捕获损坏的状态，并读取相关的样式表�
 并告诉我是否有任何屏幕加载时间超过一秒。
 ```
 
-Claude 以您使用鼠标的方式控制模拟器。此流程适用于 CLI；在 Desktop 应用中，相同的请求会打开 [iOS Simulator 窗格](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md)，而不是屏幕控制。
+如果您在 Desktop 应用中发送此提示词，Claude 会打开 [iOS Simulator 窗格](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md)。
 
 ## 与 Desktop 应用的差异
 
-CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
+下表比较了 Desktop 应用和 CLI 中的 computer use：
 
 | 功能 | Desktop | CLI |
 | :- | :- | :- |
@@ -203,16 +206,18 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 
 ### macOS 权限提示不断重新出现
 
-授予 Screen Recording 后，macOS 有时需要重启请求进程。完全退出 Claude Code 并启动新会话。如果提示仍然存在，打开 **System Settings > Privacy & Security > Screen Recording** 并确认您的终端应用已列出并启用。
+授予 Screen Recording 后，macOS 可能要求您重启 Claude Code。完全退出 Claude Code 并启动新会话。
+
+如果提示仍然存在，打开 **System Settings > Privacy & Security > Screen Recording** 并确认您的终端应用已列出并启用。
 
 ### `computer-use` 不出现在 `/mcp` 中
 
-服务器仅在符合条件的设置上出现。检查：
+如果 `/mcp` 没有列出 `computer-use` 服务器，请检查以下各项是否均成立：
 
 * 您使用的是 macOS 14 或更高版本。在 Windows 上，改用 [Desktop 中的 computer use](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)。
 * 您的套餐[包含 computer use](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。运行 `/status` 来确认您的订阅。
-* 您通过 claude.ai 进行身份验证。Computer use 不适用于第三方提供商，如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您仅通过第三方提供商访问 Claude，您需要单独的 claude.ai 账户来使用此功能。
-* 您在交互式会话中。Computer use 在使用 `-p` 标志的非交互式模式下不可用。
+* 您通过 claude.ai 进行身份验证。Computer use 不适用于第三方提供商，如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。
+* 您处于交互式会话中。在使用 `-p` 标志的非交互模式下，computer use 不可用。
 * 在 Team 或 Enterprise 上，您已更新到 Claude Code v2.1.336 或更高版本。运行 `claude --version` 进行检查，如果版本较旧，请[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)。
 * 在 Team 或 Enterprise 上，Owner 已为您的组织开启 computer use。请 Owner 确认您拥有访问权限，然后启动新会话。如果 `computer-use` 仍然缺失，请再启动一个会话。
 

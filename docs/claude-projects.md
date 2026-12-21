@@ -86,7 +86,7 @@ agent:
 您在 [claude.ai/code](https://claude.ai/code)、桌面应用的 Code 标签页或 Claude 移动应用中创建和使用项目，支持 [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和 [Android](https://play.google.com/store/apps/details?id=com.anthropic.claude)。在浏览器和桌面应用中，您可以通过以下方式启动项目：
 
 * **从头开始**，当您知道希望 Claude 运行的工作流时：打开 **New project** 对话框并命名它。[从头开始启动新项目](#start-a-new-project-from-scratch)会逐步讲解对话框。
-* **从已在进行该工作的云端会话开始**：在 Pro、Max 或 Ultra 计划中，打开该会话的侧边栏菜单，选择 **Continue in project**，然后选择 **Continue as new project**。Claude 会根据该会话正在进行的工作来建议项目的设置。请参阅[从现有云端会话开始](#start-from-an-existing-cloud-session)。
+* **从已在进行该工作的云端会话开始**：[将该会话的工作引入项目](#start-from-an-existing-cloud-session)。
 
 请先[检查前提条件](#check-the-prerequisites)。
 
@@ -132,11 +132,11 @@ agent:
 
 ### 从现有会话启动
 
-在 Team 和 Enterprise 计划中，会话的侧边栏菜单中不会显示 **Continue in project** 选项。请改为[自行将会话的工作引入项目](#bring-work-into-a-project-yourself)。
+在 Team 和 Enterprise 计划中，会话的侧边栏菜单中不会显示 **Continue in project** 选项。在 Team 计划中，请改为对云端会话使用 [**Move to project**](#move-into-a-project)。在 Enterprise 计划中，请[自行将会话的工作引入项目](#bring-work-into-a-project-yourself)。
 
-如果您在云端会话的菜单中看到的是 **Move to project** 而不是 **Continue in project**，请参阅[将聊天或云端会话移入项目](#move-into-a-project)。
+要将会话的工作引入项目，请在该会话的侧边栏菜单或其 **Move** 子菜单中查找 **Continue in project** 或 **Move to project** 选项。如果您在云端会话中看到 **Move to project** 选项，请[将该会话移入项目](#move-into-a-project)。
 
-如果您自己启动的某个云端会话正在进行属于项目的工作，请打开其侧边栏菜单并选择 **Continue in project**，然后从子菜单中选择：
+如果您在自己启动的会话中看到 **Continue in project** 选项，请选择它，然后从其子菜单中选择：
 
 * 选择 **Continue as new project** 以从该会话创建新项目。项目会打开，Claude 读取会话并在项目对话中发布 **Setup recommendations** 供您确认。原始会话保留在您的会话列表中。如果它正处于某个轮次中间，它会继续运行，因此如果您不想两者同时工作，请自己停止它。
 * 选择您现有的某个项目，将会话的工作带入该项目。该项目会打开，并以您的名义发送一条消息，要求 Claude 读取会话并从中断的地方继续。原始会话保留在您的会话列表中，保持不变。
@@ -144,11 +144,11 @@ agent:
 您自己机器上的会话在通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#start-a-remote-control-session) 连接后，也会在 claude.ai/code 上获得相同的侧边栏菜单。对于在您账户的 [**Require trusted devices**](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices) 设置开启期间连接的会话，Claude 无法从项目中读取其会话记录。如果该设置处于关闭状态：
 
 1. 如果会话尚未连接，请在其中运行 `/remote-control`。如果它是在该设置开启时连接的，请先断开连接，然后重新连接。
-2. 在浏览器中，在 [claude.ai/code](https://claude.ai/code) 的侧边栏中找到该会话所在的行，打开其菜单，然后从同一子菜单中选择。
+2. 在浏览器中，在 [claude.ai/code](https://claude.ai/code) 的侧边栏中找到该会话所在的行，打开其菜单，然后从 **Continue in project** 子菜单中选择。
 
 #### 自行将会话的工作引入项目
 
-如果您在会话的侧边栏菜单中看不到 **Continue in project** 选项，请[从头开始一个项目](#start-a-new-project-from-scratch)或打开一个现有项目。然后，您可以在项目对话中描述该会话的工作；或者推送该会话的分支，将其仓库添加到项目中，并告诉 Claude 分支名称。
+如果您在会话中看不到 **Continue in project** 或 **Move to project** 选项，请[从头开始一个项目](#start-a-new-project-from-scratch)或打开一个现有项目。然后，您可以在项目对话中描述该会话的工作；或者推送该会话的分支，将其仓库添加到项目中，并告诉 Claude 分支名称。
 
 如果您看不到 **Move to project** 选项，并且符合以下任一情况，请对您自己机器上的会话执行同样的操作：
 
@@ -157,7 +157,9 @@ agent:
 
 ### 将聊天或云端会话移入项目
 
-您可以将 claude.ai 聊天或云端会话移入项目，它会在项目中作为线程继续进行。打开该聊天或会话的菜单，选择 **Move to project**，选择一个项目并确认。**Move to project** 正在 Pro、Max 和 Ultra 计划中逐步推出。
+您可以将 claude.ai 聊天或云端会话移入项目，它会在项目中作为线程继续进行。打开该聊天或会话的菜单，选择 **Move to project**，选择一个项目，并在系统要求时进行确认。如果您拥有 Projects，**Move to project** 可在 Pro、Max、Ultra 和 Team 计划中使用。它在 Enterprise 计划中不可用。
+
+如果您在云端会话的侧边栏菜单中看不到 **Move to project** 选项，请查看 **Move** 子菜单。要将该会话移入新项目，请选择 **Move to project**，输入项目名称，选择 **Create**，然后确认。
 
 #### 查找或删除已移动的聊天或会话
 
@@ -221,9 +223,9 @@ Claude 决定你在对话中发送的每条消息的去向：
 
 如果 Claude 路由的方式与你想要的不同，请说出来。[调整 Claude 如何运行项目](#tune-how-claude-runs-a-project)列出了你可以告诉它的事情，例如为后续工作重用现有线程或就地回答而不是启动线程。
 
-线程的完整结果保留在线程中，因此请打开线程来阅读它们。线程生成的文件也位于项目的[**上下文**选项卡](#see-what-needs-you-in-overview)中。
+线程的完整结果保留在线程中，因此请打开线程来阅读它们。线程生成的文件也位于项目的 [**Context** 选项卡](#see-what-needs-you-in-overview)中。
 
-有时 Claude 会在**建议的线程**列表中提议线程而不是启动它们。点击建议上的箭头来启动该线程。当列出多个时，列表下的按钮会启动所有这些线程。
+有时 Claude 会在 **Suggested threads** 列表中提议线程而不是启动它们。点击建议上的箭头来启动该线程。当列出多个时，列表下的按钮会启动所有这些线程。
 
 ### 审查线程的拉取请求
 
@@ -235,36 +237,36 @@ Claude 决定你在对话中发送的每条消息的去向：
 
 要更改线程何时打开拉取请求（例如仅在你要求时）或它们从哪个分支开始，请在任务中或在[项目说明](#write-project-instructions)中说明。
 
-### 在概览中查看需要你的内容
+### 在 Overview 中查看需要你处理的内容
 
-对话旁边的概览窗格跟踪项目的线程。首次打开新项目时，它已处于打开状态。关闭后若要重新打开，请点击项目右上角的侧边面板按钮。窗格关闭期间，当有线程在等待您时，该按钮会显示一个圆点。
+对话旁边的 Overview 窗格跟踪项目的线程。首次打开新项目时，它已处于打开状态。关闭后若要重新打开，请点击项目右上角的侧边面板按钮。窗格关闭期间，当有线程在等待您时，该按钮会显示一个圆点。
 
-在桌面应用中，默认情况下，当 Claude 在对话中发布消息、线程遇到错误或线程需要您的输入时，会显示通知。当您正在查看该项目时不会显示通知。要在每次线程完成一轮时也收到通知，或为某个项目关闭通知，请在项目的侧边栏菜单中选择**通知**。在浏览器中，请查看该侧边面板按钮上的圆点。
+在桌面应用中，默认情况下，当 Claude 在对话中发布消息、线程遇到错误或线程需要您的输入时，会显示通知。当您正在查看该项目时不会显示通知。要在每次线程完成一轮时也收到通知，或为某个项目关闭通知，请在项目的侧边栏菜单中选择 **Notifications**。在浏览器中，请查看该侧边面板按钮上的圆点。
 
-窗格的**线程**选项卡按状态对线程进行分组：
+窗格的 **Threads** 选项卡按状态对线程进行分组：
 
 | 组 | 其中的内容 |
 | :- | :- |
-| **准备审查** | 拉取请求打开并等待审查的线程 |
-| **等待你** | 需要你的回复或批准的线程，或已失败的线程 |
-| **工作中** | 仍在运行的线程 |
+| **Ready for review** | 拉取请求打开并等待审查的线程 |
+| **Waiting on you** | 需要你的回复或批准的线程，或已失败的线程 |
+| **Working** | 仍在运行的线程 |
 | **Landing** | Pull Request 已排队等待合并，或已获批准且启用了自动合并的线程 |
-| **空闲** | 已完成且不等待任何内容的线程 |
-| **已解决** | 标记为完成的线程：由你从线程的菜单标记，由 Claude 在你采取最后一步（例如合并其拉取请求）后标记，或在一周无活动后自动标记。你可以从同一菜单重新打开一个 |
+| **Idle** | 已完成且不等待任何内容的线程 |
+| **Resolved** | 标记为完成的线程：由你从线程的菜单标记，由 Claude 在你采取最后一步（例如合并其拉取请求）后标记，或在一周无活动后自动标记。你可以从同一菜单重新打开一个 |
 
 在窗格中打开项目的文件和定时任务：
 
-* **上下文**：您添加的文件和文件夹，以及线程生成的文件。点击**线程**旁边的**上下文**选项卡。
-* **定时任务**：Claude 从此项目设置的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)。从选项卡后面的 **+** 中选择它。
+* **Context**：您添加的文件和文件夹，以及线程生成的文件。点击 **Threads** 旁边的 **Context** 选项卡。
+* **Scheduled tasks**：Claude 从此项目设置的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)。从选项卡后面的 **+** 中选择它。
 
 ### 当你需要控制时打开线程
 
-点击对话中的线程或其在**线程**选项卡中的对应行，即可在概览窗格中打开该线程。在那里您可以：
+点击对话中的线程或其在 **Threads** 选项卡中的对应行，即可在 Overview 窗格中打开该线程。在那里您可以：
 
 * 阅读 Claude 的消息，并查看线程当前正在处理的内容。
 * 通过在线程自己的消息框中写入来引导任务。那里的消息直接进入该线程，而项目对话中的后续消息仅在 Claude 将后续消息与该线程匹配时才到达它。
 * 回答线程正在等待的权限提示。
-* 使用**停止**中断线程，该按钮在线程工作时会替换发送按钮。
+* 使用 **Stop** 中断线程，该按钮在线程工作时会替换发送按钮。
 
 ### 选择模型并让 Claude 管理上下文
 
@@ -304,7 +306,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 * 使用该机器上的文件、工具、MCP 服务器和 Claude Code 设置，包括其 hooks 和权限规则，而不是项目的云环境
 * 从项目的说明开始，但不加载其记忆文件
-* 仅在该计算机处于唤醒状态且远程控制打开时运行
+* 仅在该计算机处于唤醒状态且 Remote Control 打开时运行
 
 在 Team 和 Enterprise 计划中，[必须为组织启用 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)，并由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 启用它。
 
@@ -323,7 +325,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 对于不在 **Project settings > Environment** 中 **Folders Claude can use without asking** 范围内的文件夹，Claude 会回复一张 **Allow Claude to work in a folder on your computer** 卡片。如果卡片列出了多个文件夹，请选择其中一个。
 
-两个线程同时在同一文件夹中工作可能会覆盖彼此的更改。如果该文件夹是 git 仓库，您可以在文件夹的选项中启用 **Worktree**，改为给此线程提供其自己的 worktree。然后点击卡片上的**允许一次**。
+两个线程同时在同一文件夹中工作可能会覆盖彼此的更改。如果该文件夹是 git 仓库，您可以在文件夹的选项中启用 **Worktree**，改为给此线程提供其自己的 worktree。然后点击卡片上的 **Allow once**。
 
 线程在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中运行，因此 Claude 在该文件夹中运行命令和编辑文件而不每次都询问你。如果自动模式在该计算机的 Claude Code 中不可用或已关闭，线程在没有它的情况下运行，它引发的任何权限提示都会在线程中等待你的答案，如[解除等待批准的线程](#unblock-a-thread-waiting-on-approval)所述。
 
@@ -457,11 +459,11 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 使用 **Project settings > Advanced** 中的 **Pause** 按钮，以及项目侧边栏菜单中的 **Archive** 和 **Delete** 选项：
 
-* **暂停**：中断项目对话和每个正在运行的云端线程，并阻止新线程、定时任务运行和消息，直到您恢复项目。在同一位置或在取代项目消息框的横幅上点击**恢复**；之后当您向已暂停的线程发送消息时，该线程会继续运行。
-* **归档**：从侧边栏中隐藏项目并归档其云端线程，这会停止任何正在运行或正在监视 Pull Request 的线程。项目处于归档状态时，其中的定时任务不会运行。要恢复项目，请从项目页面打开它并点击**取消归档**，然后在项目对话中告诉 Claude 要继续哪些工作。
+* **Pause**：中断项目对话和每个正在运行的云端线程，并阻止新线程、定时任务运行和消息，直到您恢复项目。在同一位置或在取代项目消息框的横幅上点击 **Resume**；之后当您向已暂停的线程发送消息时，该线程会继续运行。
+* **Archive**：从侧边栏中隐藏项目并归档其云端线程，这会停止任何正在运行或正在监视 Pull Request 的线程。项目处于归档状态时，其中的定时任务不会运行。要恢复项目，请从项目页面打开它并点击 **Unarchive**，然后在项目对话中告诉 Claude 要继续哪些工作。
 * **Delete**：永久删除项目及其线程、其记忆和其文件，并关闭项目的定时任务。这无法撤销。线程推送到 GitHub 的分支和 Pull Request 不受影响。
 
-暂停或归档项目后，[在您计算机上运行的线程](#run-a-thread-on-your-own-computer)会继续运行。要停止该线程，请点击其标题栏中的笔记本电脑图标并选择**断开连接**。
+暂停或归档项目后，[在您计算机上运行的线程](#run-a-thread-on-your-own-computer)会继续运行。要停止该线程，请点击其标题栏中的笔记本电脑图标并选择 **Disconnect**。
 
 ## 为您的组织启用 Projects
 

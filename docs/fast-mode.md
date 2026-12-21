@@ -35,7 +35,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 * 使用 `/fast` 在 Claude Code CLI 中切换快速模式。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)在选定的模型支持快速模式时提供 **Toggle fast mode** 命令。在 Anthropic API 上，Claude Code 将该切换保存到您的 [`fastMode` 设置](#toggle-fast-mode)。
 * Anthropic 的快速模式定价（每 MTok 输入/输出）在 Fable 5.2 上为 \$16/\$80，在 Opus 5.5 上为 \$8/\$40，在 Opus 5 上为 \$10/\$50。
-* 可供订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户、Claude 控制台使用，并可[在满足条件时](#requirements)在 Google Cloud 上使用。Team 和 Enterprise 组织需要所有者先启用它，Console 组织需要先配置访问权限才能在 Opus 5 上使用它。[要求](#requirements)对这两者进行了说明。
+* 可供订阅套餐（Pro/Max/Ultra/Team/Enterprise）和 Claude Console 上的 Claude Code 用户使用，并可[在满足条件时](#requirements)在 Google Cloud 上使用。Team 和 Enterprise 组织需要 Owner 先启用它，Console 组织需要先配置访问权限才能在 Opus 5 上使用它。[要求](#requirements)对这两者进行了说明。
 * 对于订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户，快速模式仅通过使用额度提供，不包含在订阅速率限制中。
 
 ## 切换快速模式
@@ -110,7 +110,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 * **Pro、Max 和 Ultra**：您从使用额度中支付快速模式费用。转到 claude.ai 上的 [**Settings > Usage**](https://claude.ai/settings/usage)，其中 **Usage credits** 部分显示您本月在使用额度中花费了多少。该数字包括快速模式，但不单独列出。
 * **Team 和 Enterprise**：您的组织从其使用额度中支付您的快速模式使用费用。要查看您自己的使用额度支出，运行 [`/usage`](https://code.claude.com/docs/zh-CN/costs#check-your-usage-credits-spend)。有关您的组织在哪里看到该支出，请参阅 [Claude for Teams 和 Enterprise](https://code.claude.com/docs/zh-CN/costs.md#claude-for-teams-and-enterprise)。
-* **Claude Console**：您的组织使用其 API 使用的其余部分支付快速模式费用。在 Console [Usage](https://platform.claude.com/usage) 和 [Cost](https://platform.claude.com/cost) 页面上，在 **Group by** 菜单中选择 **Speed** 以将快速模式与标准速度使用分开。只有当选定的日期范围包括快速模式使用时，您才会看到该选项。
+* **Claude Console**：您的组织会将快速模式费用与其余 API 用量一并支付。在 Console [Usage](https://platform.claude.com/usage) 和 [Cost](https://platform.claude.com/cost) 页面上，在 **Group by** 菜单中选择 **Speed** 以将快速模式与标准速度使用分开。只有当选定的日期范围包括快速模式使用时，您才会看到该选项。
 
 ## 决定何时使用快速模式
 
@@ -155,7 +155,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 * **付费控制台组织**：Claude 控制台账户不使用使用额度，您的组织按令牌为快速模式付费，与其余 API 使用量一起。在控制台的免费 Evaluation 计划上，`/fast` 显示"Fast mode unavailable during evaluation. Please purchase credits."。要清除它，在您的[控制台计费设置](https://platform.claude.com/settings/billing)中购买额度。
 
   Fable 5.2 或 Opus 5.5 上的快速模式还取决于您的组织的[使用层级](https://platform.claude.com/docs/en/api/rate-limits)。
-* **团队和企业的所有者启用**：快速模式默认对团队和企业组织禁用。所有者必须明确[启用快速模式](#enable-fast-mode-for-your-organization)，用户才能访问它。
+* **Team 和 Enterprise 的 Owner 启用**：快速模式默认对 Team 和 Enterprise 组织禁用。Owner 必须明确[启用快速模式](#enable-fast-mode-for-your-organization)，用户才能访问它。
 
 > [!NOTE]
 >
@@ -171,7 +171,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 您启用快速模式的位置取决于您的组织使用的产品：
 
 * **控制台**（API 客户）：管理员在 [**Capabilities > Claude Code**](https://platform.claude.com/settings/claude-code) 中启用它
-* **Claude AI**（团队和企业）：所有者在[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)中启用它
+* **Claude AI**（Team 和 Enterprise）：Owner 在[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)中启用它
 
 使用 Claude Opus 5 的控制台组织还需要配置访问权限，如 [Claude API 上的快速模式](https://platform.claude.com/docs/en/build-with-claude/fast-mode)中所述。在您的组织获得该访问权限之前，Opus 5 上的快速模式请求会触发[快速模式速率限制](#handle-rate-limits)，并回退到标准速度。
 
@@ -253,7 +253,7 @@ export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 
 在 Anthropic API 上，默认情况下，用户在交互式会话中启用的快速模式会在支持的模型上跨会话保持。在 Fable 5.2 上，仅当用户[在使用 Fable 5.2 时启用了快速模式](#switch-models-while-fast-mode-is-on)时，它才会保持。
 
-要让每个会话都以快速模式关闭的状态开始，请在任何[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)中将 `fastModePerSessionOptIn` 设置为 `true`。之后，用户需要在每个会话中使用 `/fast` 启用它。[Team](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=fast_mode_teams#team-&-enterprise) 或 [Enterprise](https://anthropic.com/contact-sales?utm_source=claude_code\&utm_medium=docs\&utm_content=fast_mode_enterprise) 套餐上的所有者可以通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在组织范围内部署它。
+要让每个会话都以快速模式关闭的状态开始，请在任何[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)中将 `fastModePerSessionOptIn` 设置为 `true`。之后，用户需要在每个会话中使用 `/fast` 启用它。[Team](https://claude.com/pricing?utm_source=claude_code\&utm_medium=docs\&utm_content=fast_mode_teams#team-&-enterprise) 或 [Enterprise](https://anthropic.com/contact-sales?utm_source=claude_code\&utm_medium=docs\&utm_content=fast_mode_enterprise) 套餐上的 Owner 可以通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)在组织范围内部署它。
 
 ```json theme={null}
 {

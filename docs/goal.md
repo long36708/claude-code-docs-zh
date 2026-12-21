@@ -35,7 +35,7 @@ agent:
 
 `/goal` 和 Stop hook 都在每个回合后触发。`/goal` 是一个会话范围的快捷方式：你输入一个条件，它仅在当前会话中活跃。Stop hook 存在于你的设置文件中，适用于其范围内的每个会话，可以运行脚本进行确定性检查或运行提示进行模型评估的检查。
 
-[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)本身在单个回合内批准工具调用，但不会启动新的回合。Claude 在判断工作完成时停止。`/goal` 添加了一个单独的评估器，在每个回合后检查你的条件，因此完成由一个新鲜的模型而不是执行工作的模型决定。这两者是互补的：auto mode 消除了每个工具的提示，`/goal` 消除了每个回合的提示。
+[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)本身在单个回合内批准工具调用，但不会启动新的回合。Claude 在判断工作完成时停止。`/goal` 添加了一个单独的评估器，在每个回合后检查你的条件，因此完成由一个新鲜的模型而不是执行工作的模型决定。这两者是互补的：自动模式消除了每个工具的提示，`/goal` 消除了每个回合的提示。
 
 > [!TIP]
 >
@@ -133,7 +133,7 @@ claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --perm
 * **已满足**：Claude Code 清除目标并在记录中记录一个已实现的条目。
 * **不可能**：评估器判断该条件永远无法满足。Claude Code 清除目标并在记录中记录一个失败的条目以及原因。你不需要自己清除它。
 
-如果 Claude 持续回答评估器而没有取得进展（连续多个回合没有工具使用），Claude Code 会停止循环，打印警告，并将控制权返回给你，目标仍然设置。评估在你的下一个提示后恢复。[hooks 指南](https://code.claude.com/docs/zh-CN/hooks-guide.md#stop-hook-hits-the-block-cap)解释了底层机制。
+如果 Claude 连续多个轮次回答评估器而没有使用工具，Claude Code 会停止循环，并将控制权返回给您，目标仍然保持设置。评估在您的下一个提示词后恢复。[hooks 指南](https://code.claude.com/docs/zh-CN/hooks-guide.md#stop-hook-hits-the-block-cap)解释了底层机制。
 
 ### 当一个回合失败时
 

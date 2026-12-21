@@ -910,7 +910,7 @@ Agent hook 使用 `"ok"` / `"reason"` 响应格式，最多运行 50 个工具�
         "hooks": [
           {
             "type": "agent",
-            "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+            "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
             "timeout": 120
           }
         ]

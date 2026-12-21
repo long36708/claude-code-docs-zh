@@ -155,7 +155,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 ### 从 CLI 创建
 
-在任意会话中运行 `/schedule`，即可通过对话方式创建定时任务。您也可以直接传入描述，例如定期任务 `/schedule daily PR review at 9am` 或一次性任务 `/schedule clean up feature flag in one week`。Claude 会逐步收集与 Web 对话框相同的信息，然后将任务保存到您的账户。该命令也可以通过别名 `/routines` 使用。
+在 CLI 会话中运行 `/schedule`，即可通过对话方式创建定时任务。您也可以直接传入描述，例如定期任务 `/schedule daily PR review at 9am` 或一次性任务 `/schedule clean up feature flag in one week`。Claude 会逐步收集与 Web 对话框相同的信息，然后将任务保存到您的账户。该命令也可以通过别名 `/routines` 使用。
 
 成功启动时看起来像一次对话：Claude 会在保存前询问有关计划、仓库和提示词的后续问题。如果 Claude 反而回复说您需要进行身份验证，或者无法连接到您的远程 claude.ai 账户，则表示未创建定时任务；请参阅[故障排除](#troubleshooting)。
 
@@ -418,13 +418,13 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 在[自动模式](#permission-prompts-during-a-run)下的运行期间，一旦分类器允许发布，Claude 就会在不询问您的情况下发布 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md)。在某些情况下仍会先询问您，例如发布操作与[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)匹配时。在您[共享它](https://code.claude.com/docs/zh-CN/artifacts.md#share-an-artifact)之前，新的 Artifact 仅对您可见。下文的 [Accept edits 规则](#artifacts-in-accept-edits-mode)不适用于自动模式。
 
-如果定时任务的工作是保持某个页面处于最新状态，请为其提供一个您已经发布的 Artifact。
+要通过定时任务使某个页面保持最新，请为该任务提供一个您已经发布的 Artifact。如果某次运行未更新该 Artifact，请从任务的[详情页](#view-and-interact-with-runs)打开该运行，以回答权限提示或查看 Claude 无法更改的内容。
 
 #### Accept edits 模式下的 Artifact
 
-当定时任务的计划或 **Run now** 启动一次运行时，Claude 可以在不询问的情况下发布新的 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md)。在您[共享它](https://code.claude.com/docs/zh-CN/artifacts.md#share-an-artifact)之前，新的 Artifact 仅对您可见。如果发布操作为页面声明了运行时能力，例如[连接器调用](https://code.claude.com/docs/zh-CN/artifacts.md#pull-live-data-with-mcp-connectors)或[文件下载](https://code.claude.com/docs/zh-CN/artifacts.md#offer-a-file-download)，Claude 会先询问。
+当定时任务的计划或 **Run now** 启动一次运行时，Claude 可以在不询问的情况下发布新的 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md)。在您[共享它](https://code.claude.com/docs/zh-CN/artifacts.md#share-an-artifact)之前，新的 Artifact 仅对您可见。如果发布操作为页面声明了运行时能力，例如[连接器调用](https://code.claude.com/docs/zh-CN/artifacts.md#pull-live-data-with-mcp-connectors)或[文件下载](https://code.claude.com/docs/zh-CN/artifacts.md#offer-a-file-download)，Claude 要么会先询问，要么无法添加这些能力。
 
-在这些运行中，只有当以下所有条件都满足时，Claude 才会在不询问的情况下重新发布现有的 Artifact：
+在这些运行中，当以下所有条件均满足时，Claude 可以在不询问的情况下重新发布现有的 Artifact：
 
 * 您可以编辑该 Artifact，且它属于您自己的组织
 * 如果发布内容不止页面本身（例如附带支持文件），则您是该 Artifact 的所有者
@@ -434,7 +434,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 * 发布操作未为页面声明运行时能力
 * 现有页面不持有任何超出页面范围的授权，例如[连接器调用](https://code.claude.com/docs/zh-CN/artifacts.md#pull-live-data-with-mcp-connectors)
 
-在所有其他情况下，包括由 API 或 GitHub 触发器启动的运行，Claude 都会先询问。
+在其他情况下，包括由 API 或 GitHub 触发器启动的运行，Claude 要么会先询问，要么无法进行该更改。
 
 ### 环境和网络访问
 

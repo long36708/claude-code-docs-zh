@@ -25,7 +25,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | 工具 | 描述 |
 | :- | :- |
 | `Agent` | 生成一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，具有自己的上下文窗口来处理任务。启用 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 后，携带 `name` 的调用可以改为启动一个[队友](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)。请参阅 [Agent 工具行为](#agent-tool-behavior) |
-| `Artifact` | 将 HTML 文件作为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 发布到 claude.ai：一个私有的交互式页面。您可以通过公开链接共享它，或在 Team 和 Enterprise 计划上在您的组织内共享，其中公开共享需要所有者[启用它](https://code.claude.com/docs/zh-CN/artifacts.md#control-public-sharing)。需要 Pro、Max、Ultra、Team 或 Enterprise 计划和 `/login` 身份验证；请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability) |
+| `Artifact` | 将 HTML 文件作为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 发布到 claude.ai：一个私有的交互式页面。您可以通过公开链接共享它，或在 Team 和 Enterprise 计划上在您的组织内共享，其中公开共享需要 Owner [启用它](https://code.claude.com/docs/zh-CN/artifacts.md#control-public-sharing)。需要 Pro、Max、Ultra、Team 或 Enterprise 计划和 `/login` 身份验证；请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability) |
 | `AskUserQuestion` | 提出多选问题以收集要求或澄清歧义。问题默认保持打开状态，直到您回答。请参阅 [AskUserQuestion 工具行为](#askuserquestion-tool-behavior) |
 | `Bash` | 在您的环境中执行 shell 命令。请参阅 [Bash 工具行为](#bash-tool-behavior) |
 | `CodeHost` | 以您的名义发表评论、解决讨论串，或重新运行失败的 GitLab 或 Azure DevOps 检查。在 GitLab、Bitbucket 或 Azure DevOps 上的 [`/ship` 或 `/steward` 监视](https://code.claude.com/docs/zh-CN/ship-command#what-claude-does-during-a-watch)期间可用，[受限监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)除外。需要 Claude Code v2.1.348 或更高版本 |
@@ -154,7 +154,14 @@ Claude 使用 `AskUserQuestion` 在需要决策或澄清时向您提出多选题
 
 ## Bash 工具行为
 
-Bash 工具在单独的进程中运行每个命令。
+Bash 工具让 Claude 运行 shell 命令，例如构建、测试和 `git` 命令。各个命令不共享同一个 shell 进程，因此只有[部分状态会在命令之间保留](#what-persists-between-commands)。
+
+您可以更改命令的限制及其运行方式：
+
+* 如果命令超时或其输出被截断，请查看[超时和输出限制](#timeout-and-output-limits)
+* 对于长时间运行的进程（例如开发服务器），Claude 可以启动[后台命令](#background-commands)
+* 要限制命令可以使用的内存，请设置 [Linux 和 WSL 上的内存限制](#memory-limit-on-linux-and-wsl)
+* 如果您审计 Claude Code 启动的进程，请参阅它如何运行 [Windows 上的只读命令](#read-only-commands-on-windows)
 
 ### 命令之间保留的内容
 
@@ -216,7 +223,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 在使用 `-p` 标志且以文本形式（而不是使用 `--input-format stream-json`）传递提示词的运行中，两个默认值都是 10 分钟而不是 30 分钟。
 
-当后台命令达到其时间限制时，Claude Code 停止它并告诉 Claude 原因，Claude 可以使用更长的 `timeout` 重新启动命令，如果工作仍然需要的话。停止通知读作 `Background command "<description>" was stopped after reaching its background time limit`。
+当后台命令达到其时间限制时，Claude Code 停止它并告诉 Claude 原因，Claude 可以使用更长的 `timeout` 重新启动命令，如果工作仍然需要的话。停止通知内容为 `Background command "<description>" was stopped after reaching its background time limit`。
 
 #### 提高后台命令的时间限制
 
@@ -261,6 +268,10 @@ Claude Code 也可以将它启动的其他类型的进程计入同一限制。�
 * **未知名称**：Claude Code 忽略它不识别的名称
 * **变量未设置**：Claude Code 从 Anthropic 从服务器传递的配置中获取其他限制类型的集合，该集合可能随时间变化，因此当您需要不变的集合时设置变量
 * **权限门控 hook**：即使每种类型都受限，Claude Code 也会从上限中排除可以阻止或更改操作结果的 hook，以及任何此类 hook 调用的 MCP 服务器，因此内核杀死权限门控 hook 不能允许它阻止的操作
+
+### Windows 上的只读命令
+
+在 Windows 上，某些只读 Bash 命令（例如 `cat notes.txt | grep TODO`）可以在 Claude Code 内部运行，而无需启动它们所指定的程序。如果您的安全或审计工具需要这些命令在 [Git Bash](https://code.claude.com/docs/zh-CN/setup.md#set-up-on-windows) 中运行，请将 [`CLAUDE_CODE_DISABLE_IN_PROCESS_SHELL_READS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为 `1`。
 
 ## Edit 工具行为
 
@@ -321,7 +332,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 EnterWorktree 工具会创建一个隔离的 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 并切换到其中。如果提供了 `path`，它会切换到一个现有的 worktree，而不是创建新的 worktree。
 
-* **`path` 可以指定哪些 worktree**：首次进入时，目标可以是当前仓库的 worktree。在包含其他仓库的仓库中，目标也可以是嵌套在其中的仓库的 worktree。
+* **`path` 可以指定哪些 worktree**：首次进入时，目标可以是当前仓库的 worktree。在包含其他仓库的仓库中，目标也可以是嵌套在其中的仓库的 worktree。在 v2.1.352 或更高版本中，[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)可以拒绝嵌套仓库。
 * **位于 `.claude/worktrees/` 之外的路径**：在 Claude 进入该位置的 worktree 之前，Claude Code 会请求您的批准，因为会话的工作目录和写入权限会移至该位置。
 * **在 worktree 内部时**：在 worktree 会话中，只能使用 `path` 形式，且目标必须位于该会话所属仓库的 `.claude/worktrees/` 下。对于固定了工作目录的子代理（例如 [`isolation: worktree`](https://code.claude.com/docs/zh-CN/sub-agents#supported-frontmatter-fields)），同样如此。
 * **工具缺失时**：一旦启用 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories)，Claude Code 会移除 `EnterWorktree` 和 `ExitWorktree`，或拒绝对它们的调用。如需继续在 worktree 中工作，请参阅 [Claude 没有 `EnterWorktree` 工具](https://code.claude.com/docs/zh-CN/worktrees#claude-has-no-enterworktree-tool)。
@@ -763,7 +774,7 @@ WebSearch 权限规则不需要指定符。`allow` 或 `deny` 中的单独 `WebS
 
 > [!NOTE]
 >
-> WebSearch 在 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 和 Microsoft Foundry 上可用。在 Google Cloud 的 Agent Platform 上，它适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。Amazon Bedrock 不公开服务器端网络搜索工具。
+> WebSearch 在 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 和 Microsoft Foundry 上可用。在 Google Cloud 的 Agent Platform 上，它适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。WebSearch 在 Amazon Bedrock 上不可用。
 
 ### 会话搜索限制
 

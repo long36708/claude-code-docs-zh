@@ -66,7 +66,13 @@ curl -sS https://claude-gateway.internal.example.com/v1/organizations/spend_limi
 
 ## 执行如何工作
 
-当开发者超出任一上限时，其 `/v1/messages` 请求会失败，返回 `429`、`error.type: billing_error`，以及标头 `x-should-retry: false`。
+当开发者超出任一上限时，其 `/v1/messages` 请求会失败，并返回：
+
+* **状态**：`429`
+* **错误类型**：`billing_error`
+* **标头**：`x-should-retry: false`
+
+上限在 00:00 UTC 重置。每周上限在周一重置，每月上限在每月第一天重置。
 
 对于高于 `"0"` 的上限，消息会给出该上限重置的 UTC 日期。如果您设置了 [`admin.blocked_message`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin)，网关会将其附加在后面，如下例所示：
 
@@ -77,8 +83,6 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 对于 `"0"` 上限，由于重置不会解除该上限，消息中不包含日期。当开发者同时超过多个上限时，消息描述最后重置的上限。响应还包含一个 `retry-after` 标头，其中包含直到该上限期间结束的剩余秒数。
 
 在网关服务器上的 v2.1.319 之前，消息会指明期间和重置时间，例如 `spend limit reached (daily; resets 2026-08-08 00:00 UTC)`。在 v2.1.225 之前，消息是 `spend limit reached`，没有期间、重置时间或 `retry-after` 标头。
-
-上限在 UTC 日历边界重置：每天在 00:00 UTC、周一和每月的第一天。网关从不阻止 `/v1/messages/count_tokens`，因为令牌计数是免费的。
 
 ### 请求如何定价
 
@@ -93,7 +97,7 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 
 无论应用哪种费率，计量器然后将金额乘以 [`pricing.multiplier`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#pricing)，默认为 `1`。需要运行 Claude Code v2.1.227 或更高版本的网关服务器。
 
-当流在没有上游最终用量帧的情况下结束时，计量器会按约每个输出 token 四个字符，为已发送给客户端的文本计费一个下限估计值。
+当流式响应在没有上游最终 token 计数的情况下结束时，计量器会按约每个 token 四个字符估算输出。
 
 #### 长提示词费率
 

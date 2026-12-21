@@ -78,7 +78,7 @@ Claude Code 在以下情况下拒绝消息：
 接收会话根据其自己的 [入站控制](#control-inbound-messages) 检查每条到达的消息，检查以三种结果之一结束：
 
 * **已传递**：Claude Code 将消息传递给接收 Claude。
-* **已保留**：Claude Code 将消息搁置未传递。保留的消息仅在你批准它或稍后的模式或设置更改允许它时才到达 Claude。
+* **已保留**：Claude Code 将消息搁置，并在您批准它或稍后的权限模式或设置更改允许它时传递该消息。
 * **已拒绝**：Claude Code 丢弃消息而不传递它。
 
 消息传递后，会像您输入的提示词一样计入[使用量](https://code.claude.com/docs/zh-CN/costs.md)。接收方 Claude 可以使用 `SendMessage` 回复发送者，但[来自其他机器和云端会话的回复](#replies-from-other-machines-and-cloud-sessions)和[关闭跨会话消息](#turn-off-cross-session-messaging)中所述的情况除外。
@@ -127,7 +127,7 @@ Claude 自己找到消息的目标，所以你不需要在要求它发送之前�
 当此会话连接到 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时，Claude Code 从 `/list-agents` 输出中隐瞒你的本地会话的一些详细信息，而不改变 Claude 本身在寻找要向其发送消息的会话时看到的内容：
 
 * **工作目录**：它省略每个本地会话的工作目录。
-* **会话名称**：它省略任何它不能归属于某个人的会话名称，所以没有名称的行读作 `(unnamed session)`。
+* **会话名称**：它省略任何它不能归属于某个人的会话名称，所以没有名称的行显示为 `(unnamed session)`。
 * **第一行**：它省略包含此会话自己名称的行，除非你在此终端用 `--name` 或 `/rename` 和名称输入了该名称，自从你启动或最后恢复会话以来。
 
 当输出列出任何内容时，它以一条说明详细信息被隐瞒的注释结束。在会话自己的键盘上运行 `/rename` 后跟未使用的名称会给该会话一个出现在输出中的名称。

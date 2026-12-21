@@ -24,7 +24,7 @@ agent:
 
 要让云端会话从 GitHub 克隆代码并推送分支，请使用其中一种 [GitHub 连接方式](#github-authentication-options)连接 GitHub。如果您的仓库位于 GitLab、Bitbucket 或其他托管平台上，请参阅[平台限制](#limitations)了解哪些功能可用。
 
-你可以从以下任何界面启动云会话：
+你可以从以下任何使用入口启动云端会话：
 
 * **浏览器**：[claude.ai/code](https://claude.ai/code)，也称为网络上的 Claude Code
 * **移动设备**：[Claude 应用](https://code.claude.com/docs/zh-CN/mobile.md)中的 **Code** 标签页
@@ -53,7 +53,7 @@ agent:
 
 ## GitHub 身份验证选项
 
-云会话需要访问你的 GitHub 存储库来克隆代码和推送分支。你可以通过两种方式授予访问权限：
+云端会话需要访问你的 GitHub 仓库来克隆代码和推送分支。你可以通过两种方式授予访问权限：
 
 | 方法 | 如何连接 | 会话可以访问的存储库 | 最适合 |
 | :- | :- | :- | :- |
@@ -73,7 +73,7 @@ agent:
 >
 > 启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)的组织无法使用 `/web-setup` 或其他云端会话功能。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织也无法启动云端会话。
 >
-> 如果您的组织已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则无法使用 `/web-setup`。应用[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后，所有者可以启用云端会话，因此请询问所有者是否已应用该配置以及云端会话是否已启用。
+> 如果您的组织已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则无法使用 `/web-setup`。应用[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后，Owner 可以启用云端会话，因此请询问 Owner 是否已应用该配置以及云端会话是否已启用。
 
 ### 面向 Team 和 Enterprise 的快速设置
 
@@ -85,11 +85,11 @@ agent:
 * **GitHub App 提示**：浏览器入门引导会跳过 Claude GitHub App 安装提示
 * **第一个环境**：浏览器入门引导会为成员创建 [**Default** 环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，而不是显示环境表单
 
-[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)可以在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 处通过 **Quick setup** 开关启用该设置。
+[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可以在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 处通过 **Quick setup** 开关启用该设置。
 
 ## 在终端和云之间移动任务
 
-这些工作流需要 [Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 登录到同一个 claude.ai 账户。您可以从终端启动新的云会话，或将云会话拉入终端以继续本地工作。云会话即使在您关闭笔记本电脑后也会持续存在，您可以从任何地方（包括 Claude 移动应用）监控它们。
+这些工作流需要 [Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 登录到同一个 claude.ai 账户。您可以从终端启动新的云端会话，或将云端会话拉入终端以继续本地工作。云端会话即使在您关闭笔记本电脑后也会持续存在，您可以从任何地方（包括 Claude 移动应用）监控它们。
 
 > [!NOTE]
 >
@@ -99,13 +99,13 @@ agent:
 
 ### 从终端启动云端会话
 
-使用 `--cloud` 标志从命令行启动云会话：
+使用 `--cloud` 标志从命令行启动云端会话：
 
 ```bash theme={null}
 claude --cloud "Fix the authentication bug in src/auth/login.ts"
 ```
 
-这会在 claude.ai 上创建新的云会话。云 VM 会在您当前分支克隆您当前目录的 GitHub 远程，因此如果您有本地提交，请先推送。有关 Claude Code 上传本地仓库的情况，请参阅 [不通过 GitHub 发送本地仓库](#send-local-repositories-without-github)。如果终端打印 `Branch <name> is not on GitHub`，请参阅 [Branch is not on GitHub](#branch-is-not-on-github)。
+这会在 claude.ai 上创建新的云端会话。云 VM 会在您当前分支克隆您当前目录的 GitHub 远程，因此如果您有本地提交，请先推送。有关 Claude Code 上传本地仓库的情况，请参阅 [不通过 GitHub 发送本地仓库](#send-local-repositories-without-github)。如果终端打印 `Branch <name> is not on GitHub`，请参阅 [Branch is not on GitHub](#branch-is-not-on-github)。
 
 `--cloud` 一次只能与单个仓库配合使用。任务在云中运行，而您继续在本地工作。
 
@@ -129,7 +129,7 @@ claude --permission-mode plan
 claude --cloud "Execute the migration plan in docs/migration-plan.md"
 ```
 
-**并行运行任务**：每个 `--cloud` 命令创建自己的云会话，独立运行：
+**并行运行任务**：每个 `--cloud` 命令创建自己的云端会话，独立运行：
 
 ```bash theme={null}
 claude --cloud "Fix the flaky test in auth.spec.ts"
@@ -164,7 +164,7 @@ CCR_FORCE_BUNDLE=1 claude --cloud "Run the test suite and fix any failures"
 
 * 目录必须是具有至少一个提交的 git 存储库
 * 捆绑的存储库必须小于 100 MB。较大的存储库会回退到仅捆绑当前分支，然后回退到工作树的单个压缩快照，如果快照仍然太大则失败
-* 未跟踪的文件不包括在内；对您希望云会话看到的文件运行 `git add`
+* 未跟踪的文件不包括在内；对您希望云端会话看到的文件运行 `git add`
 * 在 macOS、Linux 和 WSL 上，当 Claude Code 无法遵循影响哪些属性规则适用于您的文件的 git 设置时，它会拒绝上传，例如在包含的配置文件中设置的 `core.attributesFile`。[拒绝消息](https://code.claude.com/docs/zh-CN/errors.md#the-repository-upload-cant-follow-a-git-setting) 命名该设置和修复
 * 从捆绑创建的会话只有在您的 [GitHub 连接](#github-authentication-options) 对该存储库具有推送访问权限时，才能推送回 GitHub 远程
 
@@ -213,7 +213,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 
 ### 在终端中继续云端会话
 
-使用以下任何方法将云会话拉入您的终端：
+使用以下任何方法将云端会话拉入您的终端：
 
 * **使用 `--teleport`**：从命令行运行 `claude --teleport` 以获得交互式会话选择器，或 `claude --teleport <session-id>` 以直接恢复特定会话。[`--resume`](https://code.claude.com/docs/zh-CN/sessions#resume-a-session) 从此机器的本地历史记录重新打开对话，不列出云端会话。
 * **使用 `/teleport`**：在现有 CLI 会话内，运行 `/teleport` 或 `/tp` 以打开相同的会话选择器，无需重启 Claude Code。
@@ -237,7 +237,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 | 干净的 git 状态 | 请先提交您的更改，或在 Teleport 提示时隐藏（stash）它们。 |
 | 正确的仓库 | 您必须从同一仓库的检出运行 `--teleport`，而不是 fork。如果您从不同仓库的检出运行它，Claude Code 会显示一个错误，指明会话的仓库和您的检出的仓库。如果 Claude Code 无法将您的远程解析为主机名，例如 SSH 主机别名如 `git@work:owner/repo.git`，它会要求您确认，并在远程的所有者和仓库名称与会话的仓库匹配时接受检出。 |
 | 分支可用 | 来自云端会话的分支必须已推送到远程。如果 `claude --teleport` 打印 `was not checked out`，请停止 Claude 仍在您的检出中运行的所有命令，然后在您自己的终端中运行它打印的 git 命令。 |
-| 相同账户 | 您必须使用云会话中使用的相同 claude.ai 账户进行身份验证。 |
+| 相同账户 | 您必须使用云端会话中使用的相同 claude.ai 账户进行身份验证。 |
 
 当 teleport 获取会话的分支时，获取操作永远不会在您的终端中等待输入。如果 git 或 ssh 需要询问密码、密钥口令或确认新的 SSH 主机，获取就会失败，此时只有当您的本地克隆已包含该分支时，检出才能成功。对于两种 SSH 情况，请将您的密钥加载到 `ssh-agent` 中，并先手动运行一次 `git fetch` 以记录该主机。
 
@@ -247,7 +247,7 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 * **您使用 API 密钥或 Console 账户登录**：在您的 shell 中运行 `claude auth login`，然后使用 claude.ai 登录
 * **错误指明了您的提供商**：云端会话无法通过第三方提供商使用。请参阅[错误表](#errors-when-sending-to-a-cloud-session)
-* **您通过组织登录 claude.ai**：请询问[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)是否已[启用云端会话](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy)
+* **您通过组织登录 claude.ai**：请询问 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 是否已[启用云端会话](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy)
 
 ## 处理会话
 
@@ -337,7 +337,7 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 
 对于[项目线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)之外的云端会话中的上下文管理：
 
-| 命令 | 在云会话中工作 | 注释 |
+| 命令 | 在云端会话中工作 | 注释 |
 | :- | :- | :- |
 | `/compact` | 是 | 总结对话以释放上下文。接受可选的焦点指令，如 `/compact keep the test output` |
 | `/context` | 是 | 显示当前在上下文窗口中的内容 |
@@ -415,7 +415,7 @@ Claude 可以监视拉取请求并自动响应 CI 失败和审查评论。
 根据 PR 来自何处以及你使用的设备，有几种方法可以打开自动修复：
 
 * **在云端会话中创建的 PR**：打开 claude.ai/code 处的会话，在 [**Changes** 卡片](#review-changes)中找到该拉取请求。打开拉取请求标题旁边的 **⋯** 菜单并启用 **Auto-fix**
-* **从终端**：在 PR 的分支上运行 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/commands)。Claude Code 使用 `gh` 检测打开的 PR，生成云会话，并一步启用自动修复
+* **从终端**：在 PR 的分支上运行 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/commands)。Claude Code 使用 `gh` 检测打开的 PR，生成云端会话，并一步启用自动修复
 * **从移动应用**：告诉 Claude 自动修复 PR，例如"watch this PR and fix any CI failures or review comments"
 * **任何现有 PR**：将 PR URL 粘贴到会话中并告诉 Claude 自动修复它
 
@@ -455,7 +455,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 如果新会话无法启动，显示 `Session creation failed` 或在配置时停滞，Claude Code 无法为会话分配 VM。
 
-* 检查 [status.claude.com](https://status.claude.com) 以了解云会话事件
+* 检查 [status.claude.com](https://status.claude.com) 以了解云端会话事件
 * 一分钟后重试，因为容量是按需配置的
 * 通过遵循[连接 GitHub 后没有存储库出现](https://code.claude.com/docs/zh-CN/web-quickstart.md#no-repositories-appear-after-connecting-github)来确认你的 GitHub 连接可以访问存储库
 
@@ -489,11 +489,11 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ### Remote Control 会话已过期或访问被拒绝
 
-`--teleport` 通过与云会话使用的相同 Remote Control 会话基础设施连接，所以身份验证和会话过期错误会显示 Remote Control 措辞。你可能会看到 `Remote Control session expired` 或 `Access denied`。连接令牌是短期的，并限定于你的账户。
+`--teleport` 通过与云端会话使用的相同 Remote Control 会话基础设施连接，所以身份验证和会话过期错误会显示 Remote Control 措辞。你可能会看到 `Remote Control session expired` 或 `Access denied`。连接令牌是短期的，并限定于你的账户。
 
 * 在本地运行 `/login` 以刷新你的凭证，然后重新连接
 * 确认你已登录到拥有会话的相同账户
-* 如果你看到 `Remote Control may not be available for this organization`，所有者尚未为你的组织启用云会话
+* 如果你看到 `Remote Control may not be available for this organization`，说明 Owner 尚未为你的组织启用云端会话
 
 ### 向云端会话发送消息时的错误
 
@@ -512,19 +512,20 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ### 环境已过期
 
-云会话在不活动一段时间后停止，会话的 VM 被回收。会话在等待你批准 [MCP 连接器](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)工具调用或登录到 MCP 服务器时计为不活动，它可以在该等待期间过期。
+在 Anthropic 托管的环境中，会话的 VM 会在一段时间不活动后[暂停](https://code.claude.com/docs/zh-CN/cloud-environments.md#time-limits)，之后可能会被回收。会话在等待您批准 [MCP 连接器](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)工具调用或登录 MCP 服务器时计为不活动状态。会话可能会在该等待期间过期。
 
-从 [claude.ai/code](https://claude.ai/code) 重新打开会话以预配新的 VM：
+如果 VM 已被回收，请从 [claude.ai/code](https://claude.ai/code) 重新打开该会话以预配新的 VM：
 
 * **会恢复**：您的对话历史，以及对仍在连接器上运行的 [MCP 任务](https://code.claude.com/docs/zh-CN/mcp.md#mcp-task-results-in-the-cloud)的跟踪
-* **不会恢复**：VM 被回收时仍在运行或待处理的其他后台工作，包括：
+* **不会恢复**：仍在运行或待处理的其他后台工作，以及仅存在于被回收 VM 上的文件，包括：
   * **Shell 命令**：Claude Code 会告知 Claude 哪些命令已停止。请让 Claude 重新运行您仍需要的命令。
   * **子代理**：Claude Code 会告知 Claude 哪些子代理已停止，以及其中哪些可以[恢复](https://code.claude.com/docs/zh-CN/sub-agents.md#resume-subagents)而无需从头开始。请让 Claude 继续它们的工作。
   * **会话范围的定时任务**：请让 Claude 重新[安排这些任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)，或重新运行您之前的 `/loop` 命令。
+  * **未推送的提交和文件编辑**：在离开一个[可以推送到仓库](#limitations)的会话之前，请让 Claude 提交并推送您想保留的工作。
 
 ## 限制
 
-在依赖云会话进行工作流之前，请考虑这些约束：
+在依赖云端会话进行工作流之前，请考虑这些约束：
 
 * **速率限制**：云端会话与您账户内所有其他 Claude 和 Claude Code 使用共享速率限制。并行运行多个任务会按比例消耗更多速率限制。
 * **时间限制**：Claude 运行的命令和 SessionStart hooks 有你可以更改的默认超时，设置脚本仅在大约五分钟内完成时才被缓存。请参阅[时间限制](https://code.claude.com/docs/zh-CN/cloud-environments.md#time-limits)
@@ -533,12 +534,12 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ## 相关资源
 
-* [云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：为云会话配置网络访问、环境变量和设置脚本
+* [云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：为云端会话配置网络访问、环境变量和设置脚本
 * [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md)：一个对话，Claude 在其中协调您的仓库上的并行云端会话并报告结果
 * [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md)：在云沙箱中运行深度多代理代码审查
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：按计划、通过 API 调用或响应 GitHub 事件自动化工作
 * [Hooks 配置](https://code.claude.com/docs/zh-CN/hooks.md)：在会话生命周期事件处运行脚本
 * [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md)：所有配置选项
 * [安全](https://code.claude.com/docs/zh-CN/security.md)：隔离保证和数据处理
-* [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)：Anthropic 从云会话保留的内容
+* [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)：Anthropic 从云端会话保留的内容
 * [Claude Tag](https://claude.com/docs/claude-tag/overview)：在 Slack 中由组织管理的 @Claude，运行在相同的云基础设施上

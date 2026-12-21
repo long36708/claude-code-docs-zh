@@ -20,7 +20,7 @@ agent:
 >
 > 如果您使用其他版本控制系统或桌面应用，请按照适用于您环境的说明操作：
 >
-> * **其他版本控制系统**：worktrees 需要 git 仓库；请[配置 hooks 来替换 git 逻辑](#non-git-version-control)
+> * **其他版本控制系统**：[配置 hooks 来替换 git 逻辑](#non-git-version-control)
 > * **桌面应用**：请参阅[在独立的 worktree 中运行会话](https://code.claude.com/docs/zh-CN/desktop.md#run-a-session-in-its-own-worktree)
 
 Worktrees 是运行 Claude 并行的几种方式之一。它们隔离文件编辑。[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内分割工作，[跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)让 Claude 在您的 worktrees 中的会话之间传递发现。请参阅[并行运行 Agent](https://code.claude.com/docs/zh-CN/agents.md) 来比较这些方法，或跳到[使用 worktrees 隔离子代理](#isolate-subagents-with-worktrees)以同时使用 worktrees 和子代理。
@@ -37,7 +37,7 @@ claude --worktree feature-auth
 
 在另一个终端中使用不同的名称再次运行该命令以启动第二个隔离会话。如果您省略名称，Claude 会生成一个名称，例如 `bright-running-fox`。
 
-交互式运行需要[工作区信任](https://code.claude.com/docs/zh-CN/security.md)：如果您之前没有在该目录中运行过 Claude，请在那里运行一次 `claude` 来接受信任对话框，否则 `--worktree` 会以错误退出并提示您这样做。使用 `-p` 的非交互式运行会跳过信任检查，因此 `claude -p --worktree` 会在没有信任检查的情况下进行。
+在尚未信任的目录中使用 `--worktree` 启动交互式会话之前，请先在该目录中运行一次 `claude` 并接受[信任对话框](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)。如果没有该信任，Claude Code 会以错误退出。对于 `claude -p --worktree`，您可以跳过此步骤，除非您同时传递了 `--restricted`。
 
 > [!TIP]
 >
@@ -115,7 +115,7 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 
 ### 会话记录位置
 
-当 Claude 进入或退出 Claude Code 使用 git 创建的 worktree 时，会话记录会随之移动。Claude Code 在会话的新工作目录下记录会话，与 [`/cd`](https://code.claude.com/docs/zh-CN/commands) 的方式相同，因此 `/desktop` 和 `--resume` 会在那里找到它。退出时以相同的方式将其移回。由 [`WorktreeCreate` hook](#non-git-version-control) 创建的 worktree 会在启动目录保留其会话记录。
+当 Claude 进入或退出 Claude Code 使用 git 创建的 worktree 时，会话记录会随之移动。Claude Code 在会话的新工作目录下记录会话，与 [`/cd`](https://code.claude.com/docs/zh-CN/commands) 的方式相同，因此 `/desktop` 和 `--resume` 会在那里找到它。退出时以相同的方式将其移回。
 
 ## Claude Code 如何强制隔离
 
@@ -191,10 +191,10 @@ Claude Code 的 worktree 创建默认值涵盖大多数会话：它在 `.claude/
 
 ### 选择基础分支
 
-新 worktrees 从仓库的默认分支分支。在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#worktree)中设置 `worktree.baseRef` 以改为从您的当前工作分支。该设置接受两个值：
+新 worktrees 从仓库的默认分支分支。在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#worktree)中设置 `worktree.baseRef` 以改为从您的本地 `HEAD` 分支。该设置接受两个值：
 
 * `"fresh"`（默认）：从存储库在远程上的默认分支分支，通常是 `main`，因此 worktree 从与远程匹配的干净树开始。
-* `"head"`：从您当前的本地 `HEAD` 分支，因此 worktree 携带您未推送的提交和功能分支状态。当隔离需要在进行中的工作上操作的子代理时使用此选项。在 worktree 内，`"head"` 解析为该 worktree 的 `HEAD`，而不是主检出的。
+* `"head"`：从您当前的本地 `HEAD` 分支，因此 worktree 携带您未推送的提交。在 worktree 内，`"head"` 解析为该 worktree 的 `HEAD`。
 
 您无法将 `worktree.baseRef` 设置为分支名称。要从特定的现有分支启动 worktree，请[直接使用 git 创建它](#manage-worktrees-manually)。
 
@@ -204,7 +204,7 @@ Claude Code 的 worktree 创建默认值涵盖大多数会话：它在 `.claude/
 * 该获取操作从不等待您终端中的输入。当 git 或 ssh 要求输入密码、密钥密码短语或确认新的 SSH 主机时，也会被视为获取失败。
 * 如果未配置远程，或 `origin/HEAD` 未在本地缓存且无法获取，worktree 会回退到您当前的本地 `HEAD`。
 
-此示例使每个新 worktree 从您的当前工作分支：
+此示例使新 worktree 从您的本地 `HEAD` 分支：
 
 ```json theme={null}
 {
@@ -276,7 +276,7 @@ Claude Code 会在原来的顶端重新打开现有 worktree，或将其重置�
 Worktree 获得自己的文件和分支，但它与主检出共享以下内容：
 
 * **仓库的 `.git` 目录**：worktree 中的 git 命令会写入主仓库共享的 `.git` 目录。启用[沙箱](https://code.claude.com/docs/zh-CN/sandbox-reference.md#filesystem-isolation)后，`git commit` 等命令可以在位于 worktree 根目录的会话中正常工作，而 `--worktree` 正是在该位置启动会话。默认情况下，[如果您在 worktree 的子目录中运行 `claude`，这些命令会因 `index.lock` 错误而失败](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting#git-index-lock)。
-* **插件**：从主检出在[项目作用域](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-where-a-plugin-is-enabled)安装的插件也会在同一仓库的 worktree 中加载。
+* **插件**：在 CLI 会话中，当 worktree 的 `.claude/settings.json` 文件启用了从主检出在[项目作用域](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-where-a-plugin-is-enabled)安装的插件时，这些插件也会在同一仓库的 worktree 中加载。
 * **权限批准**：在 worktree 会话中为某个 Bash 命令选择“Yes, and don't ask again”时，该规则会保存到主检出的 `.claude/settings.local.json` 中。该规则适用于主检出以及该仓库的所有其他 worktree，并且在 worktree 被删除后依然保留。
 
   在 Windows 以及 Claude Code [不使用仓库根目录](https://code.claude.com/docs/zh-CN/settings.md#where-claude-code-looks-for-each-file)的其他情况下，规则保留在该 worktree 中。请参阅[批准保存的位置](https://code.claude.com/docs/zh-CN/permissions.md#permission-system)。

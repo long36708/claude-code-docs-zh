@@ -12,7 +12,7 @@ agent:
 
 # 将自托管环境部署到生产环境
 
-> 在生产环境中运行自托管运行器：安全加固、网络出站流量控制、git 凭证、Kubernetes 和 Compose 配方以及故障排除。
+> 在生产环境中运行自托管运行器：安全加固、网络出站流量控制、git 凭据、Kubernetes 和 Compose 配方以及故障排除。
 
 > [!NOTE]
 >
@@ -22,7 +22,7 @@ agent:
 
 ## 加固您的部署
 
-自托管运行器代表所有可以向其环境分派会话的人在您的基础设施上执行任意的、模型指导的代码。这是您 Anthropic 组织的任何成员，以及任何可以在所有者路由到环境的范围内启动 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道会话的人。在将环境连接到生产系统之前，请逐项完成以下操作：
+自托管运行器代表所有可以向其环境分派会话的人在您的基础设施上执行任意的、模型指导的代码。这是您 Anthropic 组织的任何成员，以及任何可以在 Owner 路由到环境的范围内启动 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道会话的人。在将环境连接到生产系统之前，请逐项完成以下操作：
 
 * **临时的、按会话的容器**：在新容器或 VM 中运行每个运行器进程，该容器或 VM 在进程退出时被销毁，使用 `--capacity 1` 和默认的 `--drain-grace-sec 0`，以便每个容器恰好服务一个会话。在更高的容量或正的 drain grace 下，一个容器为来自同一[锁定所有者](https://code.claude.com/docs/zh-CN/self-hosted-environments#key-concepts)的多个会话服务；请参阅[运行器生命周期](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle)。不要在运行器重启之间重用文件系统，除了在刻意的[预热检出](#reuse-a-pre-warmed-checkout)设置中，并且永远不要跨所有者。
   * 当运行器停止会话时，它不会向在其 shell 命令退出后仍在运行的进程（例如已转为守护进程的服务）发送任何信号。销毁容器或 VM 会结束该进程。
@@ -32,9 +32,9 @@ agent:
   * **不使用 Anthropic 托管的 git 时**：如果您按照[在镜像中附带 git 配置](#ship-git-config-in-your-image)所述严格限定克隆凭据的范围，则该凭据可以保留在镜像中。
 * **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，并让这些运行器在与启动它们的编排器不同的主机上启动，这样密钥才会保留在编排器主机上。在固定机群上，将环境密钥文件视为可由每个会话读取，并在怀疑任何会话遭入侵后轮换密钥。
   * **怀疑遭入侵后，首先撤销可疑会话**：在停止其运行器或撤销密钥之前，在 **Activity** 选项卡上该会话的菜单中选择 **Revoke token**。此后任何运行器都无法恢复该会话。
-  * **然后替换密钥**：请[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在环境的 **Configuration** 选项卡中创建新密钥并撤销旧密钥，然后推出新密钥。Anthropic 会拒绝所有使用旧密钥的编排器和运行器，包括来自其[工作单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的按需运行器。您的运行器将退出，从而中断其会话。
+  * **然后替换密钥**：请 [Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 在环境的 **Configuration** 选项卡中创建新密钥并撤销旧密钥，然后推出新密钥。Anthropic 会拒绝所有使用旧密钥的编排器和运行器，包括来自其[工作单](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的按需运行器。您的运行器将退出，从而中断其会话。
 * **默认拒绝网络出站流量**：在每个环境上限制运行器和会话容器的出站流量在您自己的网络边界；[默认拒绝出站流量](#default-deny-egress)涵盖允许什么以及原因。
-* **最小权限主机 IAM**：附加到运行器主机的计算身份（例如实例配置文件或节点服务帐户）应仅授予运行器本身需要的内容。会话应通过您的包装脚本而不是继承主机的身份获取自己的凭证。
+* **最小权限主机 IAM**：附加到运行器主机的计算身份（例如实例配置文件或节点服务帐户）应仅授予运行器本身需要的内容。会话应通过您的包装脚本获取自己的凭据，而不是继承主机的凭据。
 * **阻止会话访问云元数据端点**：保持会话不访问主机身份需要阻止它们访问云元数据端点，子网级出站策略不会拦截链接本地元数据流量，因此在容器本身中阻止它：
 
   * IMDSv2，跳数限制为 1
@@ -45,8 +45,8 @@ agent:
 
   在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 之后，会话 JWT 交换需要一个[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 * **按运行器文件系统隔离**：每个运行器进程获得自己的工作目录，主机上的其他进程无法读取或写入。使 `--hooks-dir`、包装脚本和主机的 `~/.claude/` 对会话只读，无论是内置在镜像中还是以只读方式挂载。
-* **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果所有者[将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭证。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以从 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
-* **强制执行 repo-settings 保护**：使用 [`--confine-repo-settings`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 选择保护模式。默认的 `warn` 记录违规并仍然生成会话，`enforce` 拒绝会话，`off` 禁用扫描。运行器扫描每个存储库的提交设置以查找：
+* **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果 Owner [将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭据。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 可以从 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
+* **强制执行 repo-settings 保护**：使用 [`--confine-repo-settings`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 选择保护模式。默认的 `warn` 记录违规并仍然生成会话，`enforce` 拒绝会话，`off` 禁用扫描。运行器扫描每个存储库中已提交的设置以查找：
 
   * 解析后指向该会话自己的工作区之外的授予：`additionalDirectories` 条目、`permissions.allow` 中的 `Edit`、`Write` 或 `NotebookEdit` 规则，或 `sandbox.filesystem.allowWrite` 或 `allowRead` 条目
   * 非空的 `env` 块
@@ -139,10 +139,10 @@ agent:
 
 ## 配置 git
 
-运行器管理存储库检出但默认不配置 git 身份或凭证。您控制运行器的镜像和进程环境，因此您控制 git 配置。选择两种方法之一：
+运行器管理仓库检出但默认不配置 git 身份或凭据。您控制运行器的镜像和进程环境，因此您控制 git 配置。选择两种方法之一：
 
 * **让运行器配置 git**：使用 `--configure-git` 启动运行器，使其写入 Anthropic 托管会话使用的相同身份和提交签名配置
-* **在镜像中提供 git 配置**：自己设置身份和推送凭证，例如在您自己的机器人身份下提交
+* **在镜像中提供 git 配置**：自己设置身份和推送凭据，例如在您自己的机器人身份下提交
 
 对于 github.com 上的仓库，您还可以使用 [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 启动运行器，或设置 `CLAUDE_RUNNER_USE_GIT_PROXY=1`，以请求 Anthropic 为运行器的会话提供 git 服务。
 
@@ -157,11 +157,11 @@ agent:
 使用 `--configure-git` 启动运行器，或设置 `SELF_HOSTED_RUNNER_CONFIGURE_GIT=1`，使其在启动时写入全局 git 配置：
 
 * `user.name = Claude` 和 `user.email = noreply@anthropic.com`，与 Anthropic 托管会话匹配
-* SSH 格式提交和标签签名，通过运行器管理的垫片路由，使用会话自己的凭证通过 Anthropic 的签名服务签署每个提交。签名可在 GitHub 上针对 Anthropic 的已发布 SSH 签名密钥进行验证。
+* SSH 格式提交和标签签名，通过运行器管理的垫片路由，使用会话自己的凭据通过 Anthropic 的签名服务签署每个提交。签名可在 GitHub 上针对 Anthropic 的已发布 SSH 签名密钥进行验证。
 * `push.negotiate = true`，所以 git 在打包推送之前询问您的 git 主机它已经拥有哪些提交。需要 Claude Code v2.1.257 或更高版本。
 * `core.hooksPath` 指向运行器管理的钩子目录。其 `commit-msg` 和 `prepare-commit-msg` 钩子为每个提交添加会话创建者的 `Co-authored-by:` 尾注。该尾注根据 [`CCR_SESSION_ACCOUNT_EMAIL`](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#wrapper-scripts) 中的电子邮件构建，当该变量未设置时省略。如果您的镜像已设置 `core.hooksPath`，且运行器未使用 [Anthropic 管理的 git](#use-the-anthropic-git-proxy)，运行器会保留您的设置，跳过安装这些钩子，并打印 `[runner:git]` 警告。
 
-提交签名需要 git 2.34 或更高版本；运行器在启动时检查并在您的 git 较旧时以错误退出。此标志不配置推送凭证，您仍然在镜像中提供。
+提交签名需要 git 2.34 或更高版本；运行器在启动时检查并在您的 git 较旧时以错误退出。此标志不配置推送凭据，您仍然在镜像中提供。
 
 在 v2.1.280 或更高版本的运行器上，您从 `checkout` 或 `post-session` 生命周期钩子中进行的提交也会以会话身份签名，但不带 `Co-authored-by:` 尾注。[生命周期钩子内的 Git 配置](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#git-configuration-inside-lifecycle-hooks)介绍了运行器在这些钩子内固定的 git 设置。
 
@@ -180,13 +180,13 @@ RUN git config --system user.name "Claude" && \
 
 没有身份，`git commit` 失败并显示 `Please tell me who you are`，会话无法取得进展。您可以改用自己的机器人身份；运行器不会覆盖这些值。
 
-不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对，这需要 `--capacity 1`，因此没有凭据超过铸造它的会话；请参阅[加固部分](#harden-your-deployment)。
+不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对（这需要 `--capacity 1`），这样就不会有凭据比铸造它的会话存续更久；请参阅[加固部分](#harden-your-deployment)。
 
 > [!NOTE]
 >
 > 在自托管 Agent Proxy 之后，解码会话 JWT 需要一个[直接向 Anthropic 注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 
-如果您必须在镜像级别配置推送凭证，例如对于只读部署密钥，请尽可能紧密地限制它们：
+如果您必须在镜像级别配置推送凭据，例如对于只读部署密钥，请在您的 git 主机允许的前提下，尽可能严格地限定其权限范围：
 
 * SSH 部署密钥限制为一个存储库，带有 `url.<base>.insteadOf` 重写
 * 返回最小范围令牌的 `credential.helper`
@@ -199,9 +199,9 @@ RUN git config --system user.name "Claude" && \
 * 运行器设置 `GCM_INTERACTIVE=never`，所以 Git Credential Manager 不打开登录对话框。在 v2.1.229 之前，仓库准备可能会因 Git Credential Manager 提示而挂起。
 * 运行器清除 `core.askPass`，所以如果您使用 askpass 助手，改为通过 `GIT_ASKPASS` 环境变量设置它。
 
-如果您的 git 主机拒绝凭证，或您没有配置凭证，运行器重试几次然后失败存储库准备（当存储库是会话推送结果的存储库时）。对于会话仅从中读取的存储库，[故障排除](#troubleshooting)涵盖运行器何时改为跳过它。运行器不会将这些设置传递到会话的环境中。
+如果您的 git 主机拒绝凭据，或您没有配置凭据，运行器重试几次然后使仓库准备失败（当该仓库是会话推送结果的目标仓库时）。对于会话仅从中读取的仓库，[故障排除](#troubleshooting)涵盖运行器何时改为跳过它。运行器不会将这些设置传递到会话的环境中。
 
-保持您在 `GIT_SSH_COMMAND` 或 `GIT_ASKPASS` 中命名的任何程序，会话无法写入它，就像[加固清单](#harden-your-deployment)要求钩子目录和包装脚本的方式一样。该程序命令行上的任何密钥或文件也是如此。运行器自己的 git 在克隆或获取时运行该程序。
+请将您在 `GIT_SSH_COMMAND` 或 `GIT_ASKPASS` 中指定的任何程序放在会话无法写入的位置，就像[加固清单](#harden-your-deployment)对钩子目录和包装脚本的要求一样。该程序命令行上的任何密钥或文件也是如此。运行器自己的 git 在克隆或获取时运行该程序。
 
 如果检出目录由与运行器进程不同的 uid 拥有，git 拒绝对其进行操作；添加 `safe.directory`：
 
@@ -342,7 +342,7 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 对于将会话令牌传送到 Anthropic 管理的 git 的 git 连接，运行器应用这两个变量如下。[`command` 钩子](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command)以会话的环境开始，所以它获得 git 在会话内获得的内容：
 
-* **`GIT_SSL_CAINFO`**：git 检查 Anthropic 管理的 git 的内容取决于 git 运行的位置：
+* **`GIT_SSL_CAINFO`**：git 根据什么来检查 Anthropic 管理的 git，取决于 git 运行的位置：
   * **运行器自己的克隆和获取**：运行时不使用变量，并根据运行器写入的按会话证书文件检查 Anthropic 管理的 git。运行器根据运行器主机的系统 CA 包和您的文件中的证书构建该文件。
   * **会话内的 Git**：获得 `http.sslCAInfo` 配置，命名您的文件代替变量，加上 `http.<url>.sslCAInfo` 条目，根据按会话文件检查 Anthropic 管理的 git。
   * **`checkout` 和 `post-session` 钩子**：继承变量不变。
@@ -402,7 +402,7 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 * **Git 凭据和网络**：为运行器克隆的地址 `https://<host>/<owner>/<name>` [提供](#ship-git-config-in-your-image)[无需提示即可工作](#git-must-work-without-a-prompt)的凭据，并按照[网络要求](#network-requirements)所列，允许运行器访问您的 git 主机。对于仅接受 SSH 的 git 主机，请参阅 [`--git-ssh-rewrite`](#rewrite-git-urls-for-private-networks)。
 * **Git 代理**：如果该环境的运行器使用 Anthropic git 代理，请[将其关闭](#turn-the-anthropic-git-proxy-off)。
-* **仓库地址**：检查检出的 `origin` 远程。其主机必须是域名，例如 `git.example.com`，其路径必须采用 `<owner>/<name>` 形式。诸如 `group/subgroup/name` 的嵌套路径无法通过。
+* **仓库地址**：检查检出的 `origin` 远程。其主机必须是域名（例如 `git.example.com`）或指向域名的 SSH 别名，其路径必须采用 `<owner>/<name>` 形式。诸如 `group/subgroup/name` 的嵌套路径无法通过。SSH 别名需要 Claude Code v2.1.329 或更高版本。
 * **分支**：将您当前所在的分支推送到您的 git 主机，因为运行器会克隆该分支。
 
 在检出中，按照[从 CI 进行身份验证](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#authenticate-from-ci)中的说明登录 claude.ai 后，使用 [`--environment`](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing#run-the-test-loop) 和您环境的 `ccpool_...` ID 运行 `claude -p`：
@@ -1059,7 +1059,7 @@ claude self-hosted-runner doctor
 
   当获取失败时，运行器记录一条 `inference_token refresh failed` 行，说明何时重试，并在会话运行期间继续重试。
 
-  如果每个调用在会话大约 30 分钟后开始失败，包装脚本可能已断开会话的 stdin，因此令牌轮换无法到达它；请参阅 [保持 stdin 和文件描述符 3 附加](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)。
+  如果每个调用在会话大约 30 分钟后开始失败，包装脚本可能已断开会话的 stdin，因此令牌轮换无法到达它。要检查 stdin 是否被断开，请在运行器的日志中搜索包含 `NOT delivered` 或 `reports that its stdin has closed` 的 `WARNING:` 行。运行器上和会话中均需要 Claude Code v2.1.352 或更高版本。请参阅 [保持 stdin 和文件描述符 3 附加](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)。
 
   在 v2.1.274 之前，运行器在几次尝试后停止重试失败的获取，并等待下一个计划的获取。失败的轮次不会触发获取，因此每个轮次都会失败，显示 401，直到下一个计划的获取。
 * **会话显示 `The server has refused to renew this session's access to the model`**：会话的 [`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#wrapper-scripts) 已过期，并且运行器在请求新令牌时收到了 HTTP 400 响应。运行器会记录 `the server has refused to renew the inference_token`。该会话中的轮次会失败。只要会话的进程仍在运行，运行器就会持续请求新令牌：
@@ -1068,8 +1068,10 @@ claude self-hosted-runner doctor
   * **轮次持续失败**：进程最终会退出，会话会显示一条失败信息，例如 `The session process exited with code 1`
 
   要在不等待新令牌的情况下继续工作，请启动新会话。如果新会话也失败，请检查是否是您的某个代理或网关给出了 HTTP 400 响应。如果都不是，请提供第一个会话的 ID 并[联系您的 Anthropic 客户团队](#report-an-issue)。
-* **轮次在 claude.ai/code 中失败，显示 `This model needs a newer version of Claude Code`**：您的运行器用于启动会话的 Claude Code 版本低于该会话的模型所要求的版本，因此 API [拒绝了该请求](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model)。按照 [固定版本](#pin-the-version) 中的说明，将运行器升级到消息要求的版本或更高版本。在此之前，用户可以在会话中选择其他模型。
+* **在 claude.ai/code 中某个轮次失败并显示 `This model needs a newer version of Claude Code`**：您的运行器用于启动会话的 Claude Code 版本低于该会话的模型所要求的版本，因此 API [拒绝了该请求](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model)。请按照[固定版本](#pin-the-version)中的说明，将运行器升级到消息中要求的版本或更高版本。在此之前，开发人员可以在会话中选择其他模型。
 * **Pod 在耗尽中途被杀死**：将 `terminationGracePeriodSeconds` 提高到至少运行器在启动时记录的值。请参阅 [关闭时序](#shutdown-timing)。
+* **会话失败，显示 `Out of memory. The kernel killed`**：为运行器提供更多内存。请参阅 [为会话确定 CPU 和内存大小](#size-cpu-and-memory-for-sessions)。
+* **会话失败，显示 `No error output reached the runner`**：如果运行器的日志中针对该会话显示了 `child debug log preserved at`，请读取该行中路径所指向的文件。如果您使用包装脚本或 [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command)，请[保持其 stderr 附加](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)，以便下次会话失败时能看到错误输出。
 * **运行器记录一条以 `was paused or too slow` 结尾的 `[runner:log]` 行**：运行器仍在运行，无需重新启动。在该行中指明的 stdout 或 stderr 流被再次读取之前，运行器丢弃了该流中除最新 256 KiB 之外的所有行。如果您传递了 [`--log-file`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)，请在该文件中查找被丢弃的行。
 * **运行器记录 `Nobody can read this process's stdout anymore`**：读取运行器 stdout 的一方已不存在，因此运行器在其剩余运行期间不再向 stdout 写入，并继续运行。只要 stderr 仍处于打开状态，此行以及运行器之后的状态行（包括 `[runner:fatal]` 行）都会写入 stderr，因此请在 stderr 中读取它们。
 
@@ -1103,9 +1105,9 @@ claude self-hosted-runner doctor
 
 当您阅读启动失败时，这些也有帮助：
 
-* **根本没有行**：主机杀死的运行器不会打印任何内容。如果输出以没有 `[runner:fatal]` 行和没有 `error:` 行结束，请检查主机或您的编排器是否停止了该进程，例如因为超过了内存限制。
+* **根本没有行**：主机杀死的运行器这两种行都不会打印。如果输出以没有 `[runner:fatal]` 行和没有 `error:` 行结束，请检查主机或您的编排器是否停止了该进程，例如因为超过了内存限制。
 * **退出代码**：运行器不会为在每次启动时重复的错误预留退出代码。它对配置错误（例如不支持的标志组合）和可以自行清除的失败（例如 API 通过运行器自己的重试保持不可达）退出相同的代码。根据运行器退出的速度快慢来决定是否等待更长时间，并阅读运行器的输出以了解原因。
-* **看起来健康的环境**：某些启动步骤在运行器向您的环境注册后运行，例如 [`--configure-git`](#let-the-runner-configure-git) 和 Anthropic git 代理的凭证设置。如果其中一个步骤失败，环境可以在该进程退出后的几分钟内继续列出该运行器，并且 **Cloud environments** 页面可以读取 **Healthy**，而没有运行器拾取工作。如果会话在看起来健康的环境中保持排队，请检查您的监督程序是否在重新启动运行器。
+* **看起来健康的环境**：某些启动步骤在运行器向您的环境注册后运行，例如 [`--configure-git`](#let-the-runner-configure-git) 和 Anthropic git 代理的凭据设置。如果其中一个步骤失败，环境可以在该进程退出后的几分钟内继续列出该运行器，并且 **Cloud environments** 页面可能显示 **Healthy**，而没有运行器拾取工作。如果会话在看起来健康的环境中保持排队，请检查您的监督程序是否在重新启动运行器。
 
 #### 使用增长的等待时间重新启动
 

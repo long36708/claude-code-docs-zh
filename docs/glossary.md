@@ -79,7 +79,7 @@ Claude 根据您的更正和偏好为自己编写的笔记，通常按 git 仓�
 * **Claude Code v2.1.283 或更高版本**：自动模式是交互式终端和 VS Code 会话的[内置起始权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-session-starts-in)
 * **早期版本**：自动模式仅在 Pro、Max、Ultra 和 Team 计划上是内置起始权限模式
 
-了解更多：[使用 auto mode 消除提示](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)
+了解更多：[使用自动模式消除提示](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)
 
 ## B
 

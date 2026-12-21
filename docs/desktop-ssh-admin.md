@@ -184,13 +184,15 @@ Claude Code 及其启动的程序也可能写入其他位置，例如将临时�
 这些进程可能更早结束，例如：
 
 * **注销时**：在 Linux 远程机器上，如果 systemd-logind 的 `KillUserProcesses` 设置为 `yes` 且适用于该用户，则 SSH 连接关闭时该用户的进程会结束。要让任务在那里继续运行，请将该用户排除在外，例如使用 `KillExcludeUsers` 设置。
-* **经过您设定的时间后**：在 Linux 远程机器上，您可以[限制进程在无连接状态下运行的时长](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#limit-how-long-engines-run-with-no-connection)。链接的指南面向第三方提供商，但该限制同样适用于 Claude 账户。
+* **经过您设定的时间后**：在 Linux 远程机器上，您可以[限制进程在无连接状态下运行的时长](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects#limit-how-long-engines-run-with-no-connection)。链接的指南面向第三方提供商，但该限制同样适用于 Claude 账户。
 * **用户归档会话时**：会话的 Claude Code 进程在任务完成后仍会继续运行。要结束它，请让用户在 Desktop 连接到远程机器时[归档该会话](https://code.claude.com/docs/zh-CN/desktop.md#archive-a-session)。
-* **当您将该机器从您的 [`sshHostAllowlist`](#restrict-hosts-or-turn-ssh-sessions-off) 中移除时**：如果 Claude Desktop v3.6556.0 或更高版本在读取新列表时仍连接到该机器，它会尝试结束该用户在那里的会话。Desktop 可能需要半小时或更长时间才能读取到变更。要停止仍在继续运行的会话，请[结束机器上残留的所有进程](#remove-desktops-helper-and-claude-code-for-one-user)。
+* **当您将该机器从您的 [`sshHostAllowlist`](#restrict-hosts-or-turn-ssh-sessions-off) 中移除时**：如果 Claude Desktop v3.6556.0 或更高版本在读取新列表时仍连接到该机器，它会尝试结束该用户在那里的会话。Desktop 可能需要半小时或更长时间才能读取到变更。
+
+要停止仍在继续运行的会话，请[结束机器上残留的所有进程](#remove-desktops-helper-and-claude-code-for-one-user)。
 
 #### 为某个用户删除 Claude Desktop 安装的程序
 
-要为某个用户从 Linux 或 macOS 远程机器上删除 Claude Code 和 Desktop 的辅助程序（`server` 进程）：
+要为某个用户从 Linux 或 macOS 远程机器上删除 Claude Code 本身以及 Desktop 的辅助程序（`server` 进程），请按以下步骤操作：
 
 **1. 退出 Desktop**
 
@@ -200,15 +202,19 @@ Claude Code 及其启动的程序也可能写入其他位置，例如将临时�
 
 以该用户身份登录远程机器，然后运行 `pgrep -fl "$HOME/.claude/remote/"`。要在输出中找到每个 Claude Code 进程，在 macOS 上查找 `ccd-cli/` 下的路径，在 Linux 上查找类似 `2.1.321-3fb3e65` 的版本号。
 
-**3. 先结束 Claude Code，再结束辅助程序**
+**3. 先结束 Claude Code**
 
-使用每个 Claude Code 进程的 PID 运行 `kill`。重复运行 `pgrep` 命令，直到输出中不再显示 Claude Code 进程。然后使用每个 `server` 进程（即辅助程序）的 PID 运行 `kill`。如果您先结束 `server` 进程，Claude Code 正在运行的命令可能会继续运行。
+使用每个 Claude Code 进程的 PID 运行 `kill`，并重复运行 `pgrep` 命令，直到输出中不再显示 Claude Code 进程。如果您先结束 `server` 进程，Claude Code 正在运行的命令可能会继续运行。
 
-**4. 结束 Claude Code 留在后台的程序**
+**4. 结束辅助程序**
+
+使用每个 `server` 进程的 PID 运行 `kill`。
+
+**5. 结束 Claude Code 留在后台的程序**
 
 Claude Code 留在后台的程序不会出现在 `pgrep` 输出中。使用 `ps -u "$(id -un)" -f` 查找它们，并结束您确认由 Claude Code 启动的程序。
 
-**5. 删除已安装的文件**
+**6. 删除已安装的文件**
 
 删除 `~/.claude/remote/`。如需同时删除 `~/.claude/` 中 Claude Code 的数据，请参阅[删除配置文件](https://code.claude.com/docs/zh-CN/setup.md#remove-configuration-files)。
 
@@ -231,21 +237,26 @@ Claude Code 留在后台的程序不会出现在 `pgrep` 输出中。使用 `ps 
 要结束某位成员在您组织中的所有登录（包括远程机器上的登录），请执行以下操作之一：
 
 * **让成员退出登录**：在 claude.ai 的 [**Organization settings > Members**](https://claude.ai/admin-settings/members) 下，打开该成员所在行的菜单并选择 **Sign out everywhere**。其成员身份保持不变。
-* **移除成员**：要办理人员离职，请在 **Members** 页面上移除该成员。如果您的身份提供商通过 [SCIM](https://claude.com/resources/tutorials/claude-enterprise-administrator-guide) 管理成员身份，请改为在身份提供商中移除：删除或停用该成员，或将其从映射到角色的每个组中移出。其登录通常会在几分钟内结束。使用 SCIM 时，这几分钟从身份提供商发送变更后开始计算。
+* **移除成员**：要办理人员离职，请在 **Members** 页面上移除该成员
+* **通过 SCIM 移除成员**：如果您的身份提供商通过 [SCIM](https://claude.com/resources/tutorials/claude-enterprise-administrator-guide) 管理成员身份，请改为在身份提供商中移除。删除或停用该成员，或将其从映射到角色的每个组中移出。
 
-移除后，完成该成员的离职处理：
+被移除成员的登录通常会在几分钟内结束。使用 SCIM 时，这几分钟从身份提供商发送变更后开始计算。
 
-**1. 确认已移除**
+移除后，请在 **Members** 页面上确认该成员已不在列表中。如果其电子邮件地址之前在身份提供商中被更改过，也请查找之前的地址。
 
-在 **Members** 页面上确认该成员已不在列表中。如果其电子邮件地址之前在身份提供商中被更改过，也请查找之前的地址。
+要完成仍在列表中的成员的离职处理，请按以下步骤操作：
 
-**2. 让仍在列表中的成员退出登录**
+**1. 让该成员退出登录**
 
-如果该成员仍在列表中，请在其所在行的菜单中选择 **Sign out everywhere** 以结束其登录。然后在 **Members** 页面的 **Directory sync** 下选择 **Check for updates**，在对话框中选择 **Sync**，并在同步完成后再次查看。
+在其所在行的菜单中选择 **Sign out everywhere** 以结束其登录。
 
-**3. 联系支持团队**
+**2. 同步目录**
 
-如果同步后该成员仍在列表中，请[联系 Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+如果您使用 SCIM，请让一位 Owner 在 **Members** 页面的 **Directory sync** 下选择 **Check for updates**，然后在对话框中选择 **Sync**。
+
+**3. 再次查找该成员**
+
+在所有同步完成后，再次查看 **Members** 页面。如果该成员仍在列表中，请[联系 Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
 
 ### Claude Desktop 复制的插件、skill 和 MCP 服务器值
 
@@ -319,49 +330,44 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 >
 > 以下任何步骤都无法使 hook 防篡改。它在每位用户自己的登录下运行，因此用户可以绕过它，Claude 在被允许修改该用户文件的情况下也可以绕过它。如需用户无法解除的限制，请使用机器自身的账户和权限。
 
-#### 复制插件的 hook 和脚本
-
-从插件复制的 hook 需要将其脚本放在远程机器上，替换插件的[变量](https://code.claude.com/docs/zh-CN/plugins/components.md#environment-quoting-and-matching-mcp-tools)，并将所有密钥移至文件中：
+要将插件的 hook 复制到托管设置中并进行测试，请按以下步骤操作：
 
 **1. 复制脚本和 hook**
 
-将 hook 运行的脚本及其读取的文件从插件复制到远程机器上的某个文件夹。安装脚本调用的程序，例如 `python3` 或 `jq`。从插件的 `hooks/hooks.json` 文件中复制 hook。
+将 hook 运行的脚本及其读取的文件从插件复制到远程机器上的某个文件夹。从插件的 `hooks/hooks.json` 文件中复制 hook。
 
-**2. 替换脚本中的插件变量**
-
-在脚本中替换插件的[变量](https://code.claude.com/docs/zh-CN/plugins/components.md#environment-quoting-and-matching-mcp-tools)，因为设置中的 hook 无法获取这些变量：
-
-* **`CLAUDE_PLUGIN_ROOT`**：使用新文件夹的路径
-* **`CLAUDE_PLUGIN_DATA`**：使用每位用户主目录 `$HOME` 中的某个文件夹，并让脚本创建它。不要让 hook 的决策依赖于该文件夹中的文件，因为用户可以修改它们。
-* **`CLAUDE_PLUGIN_OPTION_<KEY>`**：使用该选项的值，除非它是密钥
-
-**3. 不要在脚本和复制的 hook 中放入密钥**
-
-不要将密钥（例如令牌）放入脚本和 hook 的命令中，因为机器的其他用户可以读取它们。让脚本从一个只有 hook 所适用的人员才能读取的文件中读取密钥。Claude 以这些人员的身份运行，因此它也能读取该文件：请使用您愿意交给这些人员和 Claude 的密钥。
-
-**4. 替换复制的 hook 中的插件变量**
-
-在您复制的 hook 中，移除每个包含 `${CLAUDE_PLUGIN_DATA}` 或值为密钥的选项的参数。让脚本基于 `$HOME` 构建数据文件夹的路径，并从文件中读取密钥。然后将 `${CLAUDE_PLUGIN_ROOT}` 替换为新文件夹的路径，并将剩余的每个 `${user_config.<key>}`（即 `CLAUDE_PLUGIN_OPTION_<KEY>` 在 hook 中的形式）替换为该选项的值。
-
-**5. 保护 hook 调用的程序**
-
-在脚本、脚本首行以及 hook 的命令中，使用位于用户文件夹之外的完整路径来指定每个程序。
-
-**6. 保护存放复制脚本的文件夹**
+**2. 设置脚本文件夹的权限**
 
 为 hook 所适用的每位用户授予读取该文件夹和运行脚本的权限。只允许管理员写入该文件夹、其内容或其上级文件夹。
 
-#### 将从插件复制的 hook 添加到托管设置
+**3. 安装程序并使用其完整路径**
 
-将[您从插件复制的 hook](#copy-a-plugins-hook-and-scripts) 添加到远程机器本身的托管设置中。不要在[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中定义该 hook，因为服务器托管设置也会应用于缺少其脚本的计算机。
+安装脚本调用的程序，例如 `python3` 或 `jq`。在脚本、脚本首行以及 hook 的命令中，使用位于用户文件夹之外的完整路径来指定每个程序。
 
-要添加 hook 并以该 hook 所适用的用户身份在 Claude Desktop 中进行测试，请按以下步骤操作：
+**4. 将密钥移至文件**
 
-**1. 检查托管设置的组合方式**
+将每个密钥（例如令牌）从脚本和 hook 中移出，因为机器的其他用户可以读取它们。让脚本从一个只有 hook 所适用的人员才能读取的文件中读取密钥。
+
+Claude 以这些人员的身份运行，因此它也能读取该文件：请使用您愿意交给这些人员和 Claude 的密钥。
+
+**5. 替换插件的路径和选项变量**
+
+在脚本和您复制的 hook 中替换插件的[变量](https://code.claude.com/docs/zh-CN/plugins/components.md#environment-quoting-and-matching-mcp-tools)，因为设置中的 hook 无法获取这些变量：
+
+* **`CLAUDE_PLUGIN_ROOT`**：使用新文件夹的路径
+* **`CLAUDE_PLUGIN_OPTION_<KEY>`，或 hook 中的 `${user_config.<key>}`**：使用该选项的值，除非它是密钥。对于值为密钥的选项，请从 hook 中移除每个包含它的参数，并让脚本从存放密钥的文件中读取它。
+
+**6. 替换插件的数据文件夹**
+
+在 hook 中，移除每个包含 `${CLAUDE_PLUGIN_DATA}` 的参数。让脚本在 `$HOME` 中创建一个文件夹，并用它代替该变量或该参数。不要让 hook 的决策依赖于该文件夹中的文件，因为用户可以修改它们。
+
+**7. 检查托管设置的组合方式**
 
 为 hook 选择托管设置文件或 Claude Code MDM 策略，并根据[在 SSH 会话中强制执行 hook](#enforce-hooks-in-ssh-sessions) 确认 Claude Code 会应用它。
 
-**2. 将 hook 添加到托管设置**
+不要在[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中定义该 hook，因为服务器托管设置也会应用于缺少其脚本的计算机。
+
+**8. 将 hook 添加到托管设置**
 
 将 hook 添加到机器上您选择的托管设置文件或策略中，并确保 hook 所适用的每个人都能读取该文件。
 
@@ -388,32 +394,19 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 
 如果机器已有托管设置，请只将 `hooks` 块合并到其中。
 
-**3. 让复制的脚本创建标记文件**
+**9. 在脚本的消息中添加测试词**
 
-为了区分新 hook 与插件的 hook，让复制的脚本在即将阻止或更改操作时，在 `$HOME` 中创建一个文件。
+为了区分新 hook 与插件的 hook，请在复制的脚本用于阻止操作的消息中添加一个词。
 
-**4. 测试 hook**
+**10. 测试 hook**
 
-选择一位 hook 所适用的用户，并确保远程机器上该用户的 `$HOME` 中尚不存在复制脚本的标记文件。然后以该用户身份在 Claude Desktop 中启动一个新的 SSH 会话。尝试一个 hook 应当阻止或更改的无害操作。
+以 hook 所适用的用户身份在 Claude Desktop 中启动一个新的 SSH 会话，并尝试一个 hook 应当阻止的无害操作。如果操作被阻止且消息中包含您添加的词，则测试通过。然后从脚本中移除该词。
 
-**5. 检查结果**
+如果测试失败，请重新检查变量、程序和文件夹的权限，或参阅 [Hook 未触发](https://code.claude.com/docs/zh-CN/hooks-guide.md#hook-not-firing)。
 
-如果您看到以下结果，则测试通过：
+**11. 在 hook 失败时阻止操作**
 
-* 操作已被阻止或更改
-* 标记文件位于远程机器上的 `$HOME` 中
-
-**6. 修复失败的测试**
-
-如果标记文件不存在，说明新 hook 没有阻止或更改该操作。请在[复制插件的 hook 和脚本](#copy-a-plugins-hook-and-scripts)中重新检查插件的变量、脚本调用的程序，以及脚本复制到的目标文件夹的权限。有关其他原因，请参阅 [Hook 未触发](https://code.claude.com/docs/zh-CN/hooks-guide.md#hook-not-firing)。
-
-**7. 恢复脚本并删除其标记文件**
-
-测试通过后，撤销对脚本的更改并删除该文件。
-
-**8. 在 hook 失败时阻止操作**
-
-然后在 `"command"` 旁边添加 `"onFailure": "block"`，并[测试该设置](https://code.claude.com/docs/zh-CN/hooks.md#block-the-action-when-a-hook-fails)。
+要在 hook 本身失败时阻止操作，请在 `"command"` 旁边添加 `"onFailure": "block"`，并[测试该设置](https://code.claude.com/docs/zh-CN/hooks.md#block-the-action-when-a-hook-fails)。
 
 如果您之后开始下发服务器托管设置或 Claude Code MDM 策略，请重新执行 **检查托管设置的组合方式** 步骤并再次测试 hook。
 
@@ -484,16 +477,18 @@ Claude Code 以及 Claude Desktop 默认随其一起安装的[辅助程序](#wha
 
 在侧边栏中，[归档](https://code.claude.com/docs/zh-CN/desktop.md#archive-a-session)其[详细信息面板](https://code.claude.com/docs/zh-CN/desktop.md#see-session-details)显示该机器主机的每个会话。让这些会话保持归档状态。
 
-**2. 替换或移除该机器的连接**
+**2. 替换该机器或移除其 sshHostCommands 条目**
 
 如果这是该 `sshHostCommands` 条目创建的最新机器，Desktop 会将其保留为该条目的 SSH 连接，因此请执行以下操作之一：
 
 * 创建另一台机器
 * 移除该 `sshHostCommands` 条目。如果该条目由管理员部署，请让该管理员将其移除。
 
+**3. 删除到该机器的剩余连接**
+
 在 Desktop 中删除到该机器的所有剩余 SSH 连接，或移除该连接的 [`sshConfigs`](https://code.claude.com/docs/zh-CN/settings-reference#sshconfigs) 条目。
 
-**3. 重启 Desktop**
+**4. 重启 Desktop**
 
 退出并重新打开 Desktop，这会关闭它与该机器的连接。
 
@@ -530,7 +525,7 @@ SSH 链接接受以下参数，其中只有 `ssh_host` 是必需的：
 
 | 参数 | 值 |
 | - | - |
-| `ssh_host` | `host` 或 `user@host`，写法与 **SSH host** 字段中相同。在面向多人的链接中，请省略用户名，以便每个人都以自己的账户登录。来自 `~/.ssh/config` 的别名仅对拥有该条目的人有效。 |
+| `ssh_host` | `host` 或 `user@host`，写法与 **SSH host** 字段中相同。在面向多个用户的链接中，请省略用户名，以便每个用户都以自己的账户登录。来自 `~/.ssh/config` 的别名仅对拥有该条目的用户有效。 |
 | `ssh_port` | 1 到 65535 之间的端口号 |
 | `ssh_folder` | 远程机器上的文件夹。以 `/` 或 `~/` 开头，或使用 `~`。 |
 | `q` | 用于输入框的 URL 编码文本 |
@@ -538,10 +533,11 @@ SSH 链接接受以下参数，其中只有 `ssh_host` 是必需的：
 任何人都可以编写链接，因此 Desktop 会限制链接的作用：
 
 * **确认**：Desktop 在选择连接之前会请求用户确认
-* **提示词**：Desktop 会填入提示词，替换用户尚未发送的任何文本，但不会发送提示词。开头的 `!` 和 `@` 文件引用在这里都是纯文本。开头的 `/` 仍可能使提示词成为命令，该命令只有在用户发送后才会运行。
+* **提示词**：Desktop 会填入提示词，替换用户尚未发送的任何文本，但不会发送提示词
+* **提示词中的特殊字符**：开头的 `!` 和 `@` 文件引用在这里都是纯文本。开头的 `/` 仍可能使提示词成为命令，该命令只有在用户发送后才会运行。
 * **SSH 主机允许列表**：链接不会绕过 [`sshHostAllowlist`](#restrict-which-ssh-hosts-users-can-connect-to) 键，Desktop 会在连接时检查该键
 
-请告知打开您链接的人员，在确认之前检查主机和文件夹，在发送之前检查提示词和所选环境。
+请告知打开您链接的用户，在确认之前检查主机和文件夹，在发送之前检查提示词和所选环境。
 
 ## 相关资源
 

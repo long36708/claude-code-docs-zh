@@ -252,7 +252,7 @@ echo Saved
 
 ## 密钥引用在何处有效
 
-密钥引用仅在某些字段和会话中有效，并且只有部分人员可以保存：
+密钥引用仅在某些字段和会话中有效，并且您需要特定权限才能保存引用：
 
 * **字段**：bearer 标头值、basic 密码、OAuth 2.0 客户端凭据的客户端密钥或私钥，或 OAuth 2.0 JWT bearer 私钥。引用也适用于 AWS SigV4 秘密访问密钥，以及 Google Cloud 服务账号密钥和随其保存的任何附加标头值。
 * **其他字段和其他类型的引用**：保存凭据时，Anthropic 会拒绝任何其他字段中的引用，以及任何其他类型的引用，例如 `file:<path>`。
@@ -485,7 +485,7 @@ Anthropic 的[对每个请求的检查](https://code.claude.com/docs/zh-CN/self-
 | :- | :- | :- |
 | `secrets` | Secrets Manager、Systems Manager API 和 KMS | Secret Manager、Parameter Manager 和 Cloud KMS |
 | `credentials` | STS、IAM，以及某些返回其他服务令牌的调用 | STS、IAM、API 密钥、`setIamPolicy` 调用，以及 Cloud Build 和 GKE 等服务 |
-| `compute` | EC2 和 EBS | 执行写入或读取 VM 串行控制台输出或屏幕截图的 Compute Engine 调用 |
+| `compute` | EC2 和 EBS | 执行写入的 Compute Engine 调用，以及读取 VM 串行控制台输出或屏幕截图的 Compute Engine 调用 |
 | `storage` | S3 复制和批量删除 | 部分 Cloud Storage 复制 |
 | `read-only` | 除了在存储桶或访问点自身主机上的 S3 `GetObject`、`HeadObject`、`HeadBucket`、`ListObjects`、`ListObjectsV2` 和 `GetBucketLocation` 之外的所有调用 | 除了 `GET` 和 `HEAD` 读取以及 BigQuery 查询和作业之外的所有调用 |
 

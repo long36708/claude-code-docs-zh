@@ -28,8 +28,8 @@ agent:
 
 claude.ai 端需要：
 
-* **Allow self-hosted environments** 由[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在[**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上启用；在启用之前，**New** 按钮不会出现。如果您不拥有该角色，拥有该角色的人可以创建环境并将其密钥交给您；本页面上的运行器和终端步骤不需要 claude.ai 角色，当步骤在管理 UI 中检查状态时，运行器自己的日志行会给您相同的信号。
-* 由所有者启用的 [GitHub 连接器](https://claude.ai/admin-settings/connectors)，以及每位开发人员自己的 [GitHub 连接](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)，以便他们在启动会话时可以选择 github.com 仓库。
+* **Allow self-hosted environments** 由 [Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 在[**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上启用；在启用之前，**New** 按钮不会出现。如果您不拥有该角色，拥有该角色的人可以创建环境并将其密钥交给您；本页面上的运行器和终端步骤不需要 claude.ai 角色，当步骤在管理 UI 中检查状态时，运行器自己的日志行会给您相同的信号。
+* 由 Owner 启用的 [GitHub 连接器](https://claude.ai/admin-settings/connectors)，以及每位开发人员自己的 [GitHub 连接](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)，以便他们在启动会话时可以选择 github.com 仓库。
 
 ### 主机和网络
 
@@ -58,13 +58,13 @@ claude self-hosted-runner --help
 
 ## 设置环境和运行器
 
-使用[引导式设置](#run-the-guided-setup)或[手动步骤](#set-up-manually)。引导式设置只需一条命令，它会启动一个交互式 Claude Code 会话，并引导您完成其余步骤。在无法进行交互式会话的主机上，请改用手动步骤。如果拥有所有者角色的人员已创建环境并将其密钥交给您，也请使用手动步骤，因为引导式设置需要以所有者身份登录。
+使用[引导式设置](#run-the-guided-setup)或[手动步骤](#set-up-manually)。引导式设置只需一条命令，它会启动一个交互式 Claude Code 会话，并引导您完成其余步骤。在无法进行交互式会话的主机上，请改用手动步骤。如果拥有 Owner 角色的人员已创建环境并将其密钥交给您，也请使用手动步骤，因为引导式设置需要以 Owner 身份登录。
 
 ### 运行引导式设置
 
 引导式设置会引导您在管理 UI 中创建环境、启动本地运行器、确认运行器已注册，并将速查表写入 `./runner-setup/CHEAT-SHEET.md`。运行之前，请确认您的登录状态和版本：
 
-* **登录**：在您已使用拥有所有者角色的帐户通过 `claude auth login` 登录的机器上运行它。如果仅使用 API 密钥或第三方模型提供商，会话虽然会启动，但其组织检查会失败。
+* **登录**：在您已使用拥有 Owner 角色的账户通过 `claude auth login` 登录的机器上运行它。如果仅使用 API 密钥或第三方模型提供商，会话虽然会启动，但其组织检查会失败。
 * **版本**：确认[版本检查](#software-on-the-runner-host)已通过。在 2.1.224 之前的版本上，此设置命令会启动一个 Claude 会话，并将这些词作为提示词，而不是启动引导式设置。
 
 要启动引导式设置，请在 shell 中运行设置子命令并按照提示进行操作：
@@ -77,13 +77,13 @@ claude self-hosted-runner setup
 
 ### 手动设置
 
-在 claude.ai 上创建环境，从主机上的终端启动运行器，然后返回 claude.ai 确认运行器出现并将会话路由到它。如果拥有所有者角色的人员已创建环境并将其密钥交给您，请从第 2 步开始。
+在 claude.ai 上创建环境，从主机上的终端启动运行器，然后返回 claude.ai 确认运行器出现并将会话路由到它。如果拥有 Owner 角色的人员已创建环境并将其密钥交给您，请从第 2 步开始。
 
 **1. 创建环境**
 
 转到管理设置中的[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)。在 **Self-hosted environments** 下，选择 **New**，命名环境，然后选择 **Create**。
 
-在向导的第二步，选择 **Copy environment key** 以复制环境密钥，管理 UI 将其标记为环境密钥。claude.ai 仅显示一次密钥，它在创建后 365 天过期。如果您丢失了密钥，请[替换密钥](#replace-the-environment-secret)。
+在向导的第二步，选择 **Copy environment key** 以复制环境密钥，管理 UI 将其标记为 environment key。claude.ai 仅显示一次密钥，它在创建后 365 天过期。如果您丢失了密钥，请[替换密钥](#replace-the-environment-secret)。
 
 **2. 启动运行器**
 
@@ -139,7 +139,7 @@ claude self-hosted-runner --environment-secret-file '/etc/claude/environment-sec
 如果您怀疑环境密钥已泄露、在您丢失该密钥后，或者需要轮换该密钥，请替换它：
 
 * **密钥可能已泄露**：请按照[部署页面中针对疑似泄露的步骤](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#after-a-suspected-compromise)操作。
-* **您丢失了密钥或计划轮换它**：请让[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)转到[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)，打开环境的 **Configuration** 选项卡，然后选择 **Issue new key**。将新密钥推出到您的运行器，然后让所有者在同一选项卡上撤销旧密钥。
+* **您丢失了密钥或计划轮换它**：请让 [Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 转到[**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)，打开环境的 **Configuration** 选项卡，然后选择 **Issue new key**。将新密钥推出到您的运行器，然后让 Owner 在同一选项卡上撤销旧密钥。
 
 旧密钥被撤销后，使用旧密钥启动的运行器会在其下一次经过身份验证的轮询时失败并退出，记录 `poll auth failed`。请使用新密钥再次启动它们，或让您的编排器重新启动它们。
 

@@ -321,7 +321,7 @@ Claude Code 将会话的文本记录写入 `/srv/tenant-a/projects/work/`，将�
 * **使用 1-64 个字母、数字、连字符或下划线**：不要使用 Windows 设备名称，例如 `con`。Claude Code 忽略任何其他值，并使用派生的名称。
 * **在启动 `claude` 的 shell 环境中设置它**：Claude Code 在启动时从该环境读取一次，因此设置文件中的 `env` 块无法设置它。
 
-一旦您命名了配置目录的项目目录，请继续使用该名称启动。如果您使用相同的 `CLAUDE_CONFIG_DIR` 但没有 `CLAUDE_CODE_PROJECT_DIR_NAME` 启动 Claude Code，它会再次读取和写入派生目录。存储在您的名称下的会话保留在磁盘上：在 [会话选择器](#use-the-session-picker) 中按 `Ctrl+A` 以列出该配置目录下每个项目目录中的会话（包括固定名称的那个项目目录），无论您如何启动，[`claude --resume <session-id>`](#resume-a-session) 都会找到存储在任一名称下的会话。
+每次使用该 `CLAUDE_CONFIG_DIR` 启动 Claude Code 时，请设置相同的 `CLAUDE_CODE_PROJECT_DIR_NAME` 值。如果省略它，Claude Code 会再次读取和写入使用派生名称的目录。要列出存储在您所选名称下的交互式会话，请在 [会话选择器](#use-the-session-picker) 中按 `Ctrl+A`。要恢复存储在任一名称下的会话，请运行 [`claude --resume <session-id>`](#resume-a-session)。
 
 ## 另请参阅
 

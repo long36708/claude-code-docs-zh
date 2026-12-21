@@ -172,7 +172,18 @@ Host devbox
 针对该方法进行相应更改，然后退出并重新打开 Claude Desktop：
 
 * **`SSH key exchange`，或 `no matching key exchange method`**：更新服务器上的 OpenSSH；如果文本中提到 `jump host`，则更新跳板主机上的 OpenSSH。如果其 `sshd_config` 中有 `KexAlgorithms` 行，请添加 Claude Desktop 接受的 `ecdh-sha2-nistp521`，然后重新加载 `sshd`。
-* **`SSH key type ssh-dss (DSA)`**：使用 `ssh-keygen -t ed25519` 创建一个 Ed25519 密钥，并将其公钥添加到服务器上的 `~/.ssh/authorized_keys` 中。将连接的 **SSH key (optional)** 字段设置为新私钥的路径，然后使用 `ssh-add -d` 加上 DSA 密钥的路径，从您的 SSH Agent 中删除该 DSA 密钥。
+* **`SSH key type ssh-dss (DSA)`**：您的 SSH Agent 使用 DSA 密钥登录。请添加一个新密钥，并将 DSA 密钥保留在原处（包括 SSH Agent 中的 DSA 密钥），因为 Agent 中可能存有您唯一的副本。在您 Windows 计算机上的 PowerShell 中：
+
+  1. 要创建密钥，请运行 `ssh-keygen -t ecdsa -b 384` 并接受默认文件名。如果它询问是否覆盖某个文件，请输入 `n`，并在后续步骤中使用您现有的 `id_ecdsa` 密钥。
+  2. 要将密钥加载到 SSH Agent 中，请运行 `ssh-add`。
+  3. 要将密钥添加到您使用 DSA 密钥访问的每台 Linux 或 macOS 服务器，请运行此命令。将 `<host>` 替换为连接的 **SSH host** 值。如果连接有 **SSH port** 值，请在主机之前添加 `-p <port>`。在 Windows 服务器上，请改为将 `id_ecdsa.pub` 中的行添加到该账户的 `authorized_keys` 文件中。
+
+     ```powershell theme={null}
+     cat ~/.ssh/id_ecdsa.pub | ssh -o PubkeyAcceptedKeyTypes=+ssh-dss <host> "(echo; cat) >> .ssh/authorized_keys"
+     ```
+  4. 要检查新密钥，请运行 `ssh <host>`；如果您在第 3 步中使用了 `-p <port>`，请加上相同的参数。如果您无需输入账户密码即可登录，则说明该密钥有效。
+
+  在 Claude Desktop 终止对 DSA 密钥的支持之前，该警告可能会一直存在。此后，它将使用新密钥。
 * **`no matching` 后跟 `host key type`、`cipher` 或 `MAC`**：请服务器的管理员更新其 SSH 服务器
 
 ### SSH 登录后远程设置失败
@@ -322,9 +333,17 @@ ssh -N -L 3000:localhost:3000 devbox
 * `The connection from <host> to the API failed`
 * `Claude Code on <host> couldn’t verify the API connection’s certificate`
 
-默认情况下，您在 `/etc/profile`、`~/.profile`、`~/.bash_profile`、`~/.zprofile` 或 `~/.zshrc` 中设置的代理和 CA 变量不会传递到 SSH 会话中的 Claude Code。在 `env` 下添加变量时，请保留 `settings.json` 中已有的所有键。对于 CA 证书文件，请使用 [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/zh-CN/network-config#custom-ca-certificates)。
+SSH 会话启动时可能不带有您在以下文件中设置的代理和 CA 变量：
 
-此示例设置了一个代理和一个 CA 文件：
+* `/etc/profile`
+* `~/.profile`
+* `~/.bash_profile`
+* `~/.zprofile`
+* `~/.zshrc`
+
+添加变量时，请保留 `settings.json` 中已有的所有键。
+
+此示例设置了一个代理和一个 [CA 证书文件](https://code.claude.com/docs/zh-CN/network-config.md#custom-ca-certificates)：
 
 ```json theme={null}
 {

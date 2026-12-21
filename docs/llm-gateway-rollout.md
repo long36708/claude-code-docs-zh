@@ -201,7 +201,7 @@ claude -p "Reply with one word: connected"
 
 某些环境需要单独的交付：
 
-* 桌面应用从其第三方推理配置读取网关路由，而不是从托管设置；通过 MDM 部署该文件以及托管设置，以便桌面会话也通过网关路由。请参阅[桌面第三方配置文档](https://claude.com/docs/third-party/claude-desktop/configuration)和[桌面网关文档](https://claude.com/docs/third-party/claude-desktop/gateway)
+* 桌面应用从其第三方推理配置读取网关路由；通过 MDM 将该文件与托管设置一起部署，以便桌面会话也通过网关路由。请参阅[桌面第三方配置文档](https://claude.com/docs/third-party/claude-desktop/configuration)和[桌面网关文档](https://claude.com/docs/third-party/claude-desktop/gateway)
 * CI 运行器需要在[运行器的环境](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#configure-each-surface)中设置 `ANTHROPIC_BASE_URL` 和凭证
 * 托管 Windows 机器上的 WSL 仅在 [`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 为 `true` 时读取 Windows 托管设置
 

@@ -16,7 +16,7 @@ agent:
 
 > [!NOTE]
 >
-> 云环境适用于[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，这些会话在 Pro、Max、Ultra 和 Team 计划上可用，以及具有[包含 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)的 Enterprise 用户。
+> 云环境适用于[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，这些会话在 Pro、Max、Ultra 和 Team 套餐上可用，也适用于拥有[包含 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)的 Enterprise 用户。
 
 每个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)都在云环境中运行。您可以配置环境以允许或拒绝[网络访问](#access-levels)、为会话[设置环境变量](#set-environment-variables)、存储[网络密钥](#add-network-secrets)，以及在 Claude 开始工作前运行[设置脚本](#setup-scripts)。
 
@@ -50,14 +50,14 @@ agent:
 
 只有 **Default** 可用时，每个会话都在其中运行。当您有多个环境时，会话会按界面选择一个：
 
-* 在 Desktop 应用、移动应用和 claude.ai/code 上，您自己启动的会话使用[选择器](#configure-your-environment)中显示的环境。当您尚未选择时，所有者设置的[组织默认值](#organization-shared-environments)会填入选择。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#project-settings-reference)中的线程则改用项目设置中设置的环境。
+* 在 Desktop 应用、移动应用和 claude.ai/code 上，您自己启动的会话使用[选择器](#configure-your-environment)中显示的环境。当您尚未选择时，Owner 设置的[组织默认值](#organization-shared-environments)会填入选择。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#project-settings-reference)中的线程则改用项目设置中设置的环境。
 * 从 CLI，Claude Code 使用您的 [`/remote-env` 选择](#select-an-environment-from-the-cli)，或在您的列表中有一个 Anthropic 托管环境时回退到该环境，否则回退到您列表中第一个不是桥接环境的环境。桥接环境是 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 注册的条目，用于代表您自己的机器而不是云环境。对于[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，在[分派会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop)时使用其 `ccpool_` ID 传递 `--environment <environment-id>` 会覆盖该调用的 `/remote-env` 选择和回退。Claude Code 拒绝传递给该标志的 Anthropic 托管 `env_` ID，因此请使用 `/remote-env` 来定位这些。该标志需要 Claude Code v2.1.224 或更高版本。
 
 当默认环境不够用时，请配置环境：当 Claude 需要访问[默认允许列表](#default-allowed-domains)之外的域、需要为其会话设置环境变量，或需要在开始工作前安装依赖项时。
 
 ## 配置您的环境
 
-在 [claude.ai/code](https://claude.ai/code) 上启动新会话的页面中，通过消息框下方的环境选择器添加、编辑和归档环境。要进入该页面，请完成[网页入门引导](https://code.claude.com/docs/zh-CN/web-quickstart.md)。对于桌面应用，请参阅[云端会话](https://code.claude.com/docs/zh-CN/desktop.md#cloud-sessions)。您创建的环境是您账户的个人环境；由所有者创建的[共享环境](#organization-shared-environments)会与它们一起出现在选择器中。查看[已安装的工具](#installed-tools)，了解无需任何配置即可使用的工具。
+在 [claude.ai/code](https://claude.ai/code) 上启动新会话的页面中，通过消息框下方的环境选择器添加、编辑和归档环境。要进入该页面，请完成[网页入门引导](https://code.claude.com/docs/zh-CN/web-quickstart.md)。对于桌面应用，请参阅[云端会话](https://code.claude.com/docs/zh-CN/desktop.md#cloud-sessions)。您创建的环境是您账户的个人环境；由 Owner 创建的[共享环境](#organization-shared-environments)会与它们一起出现在选择器中。查看[已安装的工具](#installed-tools)，了解无需任何配置即可使用的工具。
 
 选择器仅在您发送新会话的第一条消息之前显示。要编辑您自己正在运行的云端会话的环境，请打开顶部会话标题后的 **⋯** 菜单，然后选择 **Edit environment**。
 
@@ -125,24 +125,24 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 网络机密是您存储在云环境中的 API 密钥或令牌，使 Claude 可以调用该 API。密钥存储在会话的 VM 之外，每个请求离开 VM 后，Anthropic 的 Agent 代理会将密钥添加到发往您所列主机的请求中。
 
-网络机密适用于 Pro、Max、Ultra、Team 和 Enterprise 计划。要确认您是否可以自行添加，请参阅[要求](#requirements)。
+网络机密适用于 Pro、Max、Ultra、Team 和 Enterprise 套餐。要确认您是否可以自行添加，请参阅[要求](#requirements)。
 
 #### 要求
 
 以下要求决定您是否可以添加机密，以及添加后 Agent 代理是否可以使用它：
 
-* **Role**：在 Team 和 Enterprise 计划上，如果您在 claude.ai 组织中拥有管理员（Admin）或用户（User）角色，则以下限制适用：
+* **角色**：在 Team 和 Enterprise 套餐上，如果您在 claude.ai 组织中拥有管理员（Admin）或用户（User）角色，则以下限制适用：
   * **您自己的环境**：**Add secret** 按钮会打开一个[简化表单](#add-a-secret-without-the-role)
-  * **共享环境**：请让所有者添加机密。所有者从管理设置中[添加和删除其机密](#add-a-credential)
-* **Environment type**：Anthropic 托管的云环境。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)没有网络机密
-* **API reachability**：API 接受来自互联网的连接，因为请求从 Anthropic 的网络发出
-* **Encryption keys**：如果您的组织使用客户管理的加密密钥，则无法保存网络机密
+  * **共享环境**：请让 Owner 添加机密。Owner 从管理设置中[添加和删除其机密](#add-a-credential)
+* **环境类型**：Anthropic 托管的云环境。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)没有网络机密
+* **API 可达性**：API 接受来自互联网的连接，因为请求从 Anthropic 的网络发出
+* **加密密钥**：如果您的组织使用客户管理的加密密钥，则无法保存网络机密
 
 #### 添加机密
 
 机密需要逐个添加。要更改机密的主机，请将其删除后重新添加。
 
-要向[共享环境](#organization-shared-environments)添加机密，请从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面打开该环境进行编辑，选择其 **Network secrets** 行，然后从步骤 2 继续。如果您在 Team 或 Enterprise 计划上拥有[管理员（Admin）或用户（User）角色](#requirements)，请在您自己的环境中执行步骤 1，然后[填写简化表单](#add-a-secret-without-the-role)。
+要向[共享环境](#organization-shared-environments)添加机密，请从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面打开该环境进行编辑，选择其 **Network secrets** 行，然后从步骤 2 继续。如果您在 Team 或 Enterprise 套餐上拥有[管理员（Admin）或用户（User）角色](#requirements)，请在您自己的环境中执行步骤 1，然后[填写简化表单](#add-a-secret-without-the-role)。
 
 **1. 打开环境的网络机密**
 
@@ -155,7 +155,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 * **Allowed websites**：API 的主机，例如 `api.example.com`。前导 `*.` 匹配所有子域
 * **Custom headers**：用于携带密钥的请求头占一行。该行默认以 `Authorization` 作为 **Header name**，以 `Bearer` 作为 **Prefix**；将密钥本身粘贴为 **Value**。对于接受裸值的请求头（如 `X-Api-Key`），请更改名称并清除前缀
 
-对于以其他方式进行身份验证的 API，请选择不同的 **Secret type**。该列表与 [Claude Tag](https://claude.com/docs/claude-tag/overview)（适用于 Team 和 Enterprise 计划的 Slack 集成）为[连接](https://claude.com/docs/claude-tag/admins/add-connections)提供的列表相同。
+对于以其他方式进行身份验证的 API，请选择不同的 **Secret type**。该列表与 [Claude Tag](https://claude.com/docs/claude-tag/overview)（适用于 Team 和 Enterprise 套餐的 Slack 集成）为[连接](https://claude.com/docs/claude-tag/admins/add-connections)提供的列表相同。
 
 **3. 保存机密**
 
@@ -167,7 +167,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 #### 使用管理员（Admin）或用户（User）角色添加机密
 
-如果您在 Team 或 Enterprise 计划上拥有[管理员（Admin）或用户（User）角色](#requirements)，**Add secret** 表单只接受针对一个主机的一个机密。选择您环境的 [**Network secrets** 行](#add-a-credential)，然后选择 **Add secret**。填写以下字段，然后选择表单中的 **Add secret** 按钮：
+如果您在 Team 或 Enterprise 套餐上拥有[管理员（Admin）或用户（User）角色](#requirements)，**Add secret** 表单只接受针对一个主机的一个机密。选择您环境的 [**Network secrets** 行](#add-a-credential)，然后选择 **Add secret**。填写以下字段，然后选择表单中的 **Add secret** 按钮：
 
 * **Host**：获得该机密的唯一主机，例如 `api.example.com`。该表单不接受 `*.` 通配符
 * **Secret type**：对于在请求头中传输的密钥选择 **Token**，或选择 **Username and password**。对于令牌，请将密钥粘贴到 **Token** 字段中。对于 `Authorization` 以外的请求头（例如 `X-Api-Key`），请将 **Header** 更改为该请求头的名称
@@ -176,7 +176,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 当请求的主机与您在某个机密上列出的主机匹配时，Agent 代理会将该机密附加到请求中。即使环境的[网络访问级别](#access-levels)原本不允许访问这些主机，会话也可以访问它们，但[永远不会获得机密的主机](#requests-that-never-get-the-credential)除外。机密适用于该环境的会话，无论由谁启动。
 
-应用[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)后，所有者必须先允许该主机。
+应用[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)后，Owner 必须先允许该主机。
 
 > [!NOTE]
 >
@@ -206,30 +206,30 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 * **网络机密**：让使用该环境机密的正在运行的会话完成，因为归档可能会终止它们的访问。删除不再需要的机密，因为它们在归档后可能仍保持存储状态。
 * **CLI 默认值**：如果您已通过 `/remote-env` 保存了该环境，请再次运行该命令以选择另一个环境。归档后，在您完成此操作之前，CLI 云端会话会在[备用环境](#the-default-environment)中启动。
 
-要归档您创建的环境，请打开它进行编辑，然后选择 **Archive environment** 并确认。所有者从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面归档[共享环境](#organization-shared-environments)。归档后，已经在该环境中运行的会话会继续运行。
+要归档您创建的环境，请打开它进行编辑，然后选择 **Archive environment** 并确认。Owner 从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面归档[共享环境](#organization-shared-environments)。归档后，已经在该环境中运行的会话会继续运行。
 
-环境对话框和 **Cloud environments** 页面都没有删除 Anthropic 托管环境的选项。所有者可以从该页面删除[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
+环境对话框和 **Cloud environments** 页面都没有删除 Anthropic 托管环境的选项。Owner 可以从该页面删除[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
 
 ### 组织共享环境
 
-在 Team 和 Enterprise 计划上，所有者可以创建与组织每个成员共享的云环境。同一角色管理 **Cloud environments** 管理页面上的其他所有内容，包括[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)；管理员（Admin）角色无法打开该页面。可以打开该页面的完整角色列表与[管理服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)的角色列表相同。
+在 Team 和 Enterprise 套餐上，Owner 可以创建与组织每个成员共享的云环境。同一角色管理 **Cloud environments** 管理页面上的其他所有内容，包括[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)；管理员（Admin）角色无法打开该页面。可以打开该页面的完整角色列表与[管理服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)的角色列表相同。
 
-共享环境可以出现在每个成员的[环境选择器](#configure-your-environment)中，因此团队可以统一使用一套配置。在那里选择共享环境的设置图标，即可查看其配置摘要。该摘要对每个成员（包括所有者）都是只读的。
+共享环境可以出现在每个成员的[环境选择器](#configure-your-environment)中，因此团队可以统一使用一套配置。在那里选择共享环境的设置图标，即可查看其配置摘要。该摘要对每个成员（包括 Owner）都是只读的。
 
-所有者可以通过以下两种方式之一使环境对组织可用：
+Owner 可以通过以下两种方式之一使环境对组织可用：
 
-* **创建共享环境**：使用[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面，所有者也在该页面编辑和归档共享环境。每个共享环境都有一个名称、一个[网络访问级别](#access-levels)、`.env` 格式的[环境变量](#set-environment-variables)和一个[设置脚本](#setup-scripts)。
+* **创建共享环境**：使用[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面，Owner 也在该页面编辑和归档共享环境。每个共享环境都有一个名称、一个[网络访问级别](#access-levels)、`.env` 格式的[环境变量](#set-environment-variables)和一个[设置脚本](#setup-scripts)。
 * **共享个人环境**：在环境选择器中打开您自己的某个环境（**Default** 除外）进行编辑，然后从 **Who can use it** 行共享它。环境会保留其 ID，因此已经使用它的会话和定时任务不受影响，每个成员随后都可以看到它并在其中启动会话。
 
-所有者在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的[默认环境](#the-default-environment)。
+Owner 在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的[默认环境](#the-default-environment)。
 
 要让共享环境的会话使用 API 密钥，请在 **Cloud environments** 页面编辑该环境时添加[网络机密](#add-network-secrets)。请勿在其变量中包含机密信息，因为成员的会话会读取这些变量。
 
 ### 关闭个人环境
 
-要限制成员在云端会话中可以执行的操作（例如其会话可以访问哪些域），请在您的[共享环境](#organization-shared-environments)上设置这些限制，然后关闭个人环境。个人环境是属于某一个人的 Anthropic 托管环境，例如其 [**Default** 环境](#the-default-environment)。关闭个人环境需要 Team 或 Enterprise 计划以及[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
+要限制成员在云端会话中可以执行的操作（例如其会话可以访问哪些域），请在您的[共享环境](#organization-shared-environments)上设置这些限制，然后关闭个人环境。个人环境是属于某一个人的 Anthropic 托管环境，例如其 [**Default** 环境](#the-default-environment)。关闭个人环境需要 Team 或 Enterprise 套餐以及 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
 
-在个人环境处于关闭状态期间，新会话、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)的运行以及[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程都无法在个人环境中启动，包括所有者的个人环境。已经在个人环境中运行的会话可以继续运行，直到其进入[空闲](#time-limits)状态，之后将无法运行命令或访问其文件，因此请让所有人先推送他们的工作。
+在个人环境处于关闭状态期间，新会话、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)的运行以及[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)线程都无法在个人环境中启动，包括 Owner 的个人环境。已经在个人环境中运行的会话可以继续运行，直到其进入[空闲](#time-limits)状态，之后将无法运行命令或访问其文件，因此请让所有人先推送他们的工作。
 
 **1. 为成员设置环境**
 
@@ -249,11 +249,11 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 #### 如果您的组织关闭了个人环境
 
-如果您看到"Environments are managed by your organization"或"Your organization doesn't allow sessions in this environment"，可能是所有者关闭了个人环境。请为您的新会话、[定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)和[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-an-environment-for-threads)选择[共享](#organization-shared-environments)环境或[自托管](https://code.claude.com/docs/zh-CN/self-hosted-environments)环境。在 CLI 中，请使用 [`/remote-env`](#select-an-environment-from-the-cli)。您的个人环境仍保存在 [**Settings > Code**](https://claude.ai/settings/claude-code#cloud-environments) 中。
+如果您看到"Environments are managed by your organization"或"Your organization doesn't allow sessions in this environment"，可能是 Owner 关闭了个人环境。请为您的新会话、[定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)和[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-an-environment-for-threads)选择[共享](#organization-shared-environments)环境或[自托管](https://code.claude.com/docs/zh-CN/self-hosted-environments)环境。在 CLI 中，请使用 [`/remote-env`](#select-an-environment-from-the-cli)。您的个人环境仍保存在 [**Settings > Code**](https://claude.ai/settings/claude-code#cloud-environments) 中。
 
 ### 设置 Claude Tag 频道使用的环境
 
-在 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道中，Claude 以您组织的共享身份工作，而不是以任何成员的身份工作，因此频道会话仅使用组织级别的环境，即共享环境或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。要为频道提供未[预安装](#installed-tools)的工具链（例如 .NET），所有者可以从 **Cloud environments** 管理页面创建一个[共享环境](#organization-shared-environments)，并使用[设置脚本](#setup-scripts)安装该工具链。通过以下两种方式之一将频道指向某个环境：
+在 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道中，Claude 以您组织的共享身份工作，而不是以任何成员的身份工作，因此频道会话仅使用组织级别的环境，即共享环境或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。要为频道提供未[预安装](#installed-tools)的工具链（例如 .NET），Owner 可以从 **Cloud environments** 管理页面创建一个[共享环境](#organization-shared-environments)，并使用[设置脚本](#setup-scripts)安装该工具链。通过以下两种方式之一将频道指向某个环境：
 
 * 在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 将共享环境或自托管环境设置为组织的[默认环境](#the-default-environment)。
 * 在 Claude Tag 管理设置中[将某个环境固定到频道](https://claude.com/docs/claude-tag/admins/troubleshooting#channel-sessions-use-the-wrong-environment-or-can%E2%80%99t-find-one)。
@@ -288,6 +288,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 * 您在自己的环境中启用的 [MCP 连接器](#network-access)，通过 Anthropic 的服务器
 * 您在环境的[网络密钥](#add-network-secrets)上列出的主机，除了[永远不会获得该密钥的主机](#requests-that-never-get-the-credential)
   * 在应用了[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)的情况下，Owner 必须先允许该主机
+* 在统一 HIPAA 配置之外，您的组织在 [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag) 的 **Everywhere** 设置中允许的域，通过 [Agent 代理](#add-network-secrets)
 * Anthropic API，用于 Claude Code 自己的请求，即使在 **None** 下也是如此，如[安全性和隔离](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#security-and-isolation)下所述
 * Anthropic API，用于您的代码发出的调用，[被阻止的调用](#call-the-claude-api)除外
 
@@ -315,7 +316,7 @@ registry.example.com
 * **此环境中的会话打开另一个组织的公开 Artifact**：Claude Code 直接从主机获取这些 Artifact，因此将其添加到此列表。
 * **您正在配置本地 CLI 或自托管运行器**：在该允许列表中保留主机。请参阅[网络访问要求](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)和自托管[网络要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#network-requirements)。
 
-在[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)之外，每个环境都有自己的允许域列表；没有组织级别的允许列表可供管理员推送到每个成员的环境。[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)也不会将域添加到环境的网络允许列表。要为团队提供一个标准列表，Owner 可以创建一个具有 **Limited** 网络访问和该列表的[组织共享环境](#organization-shared-environments)。
+在[统一 HIPAA 配置](#network-access-with-the-unified-hipaa-configuration)之外，每个环境都有自己的允许域列表。没有任何[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)会将域添加到该列表。要为团队提供一个标准列表，Owner 可以创建一个具有 **Limited** 网络访问和该列表的[组织共享环境](#organization-shared-environments)。
 
 要阻止成员使用自己的列表，Owner 可以[关闭个人环境](#turn-off-personal-environments)。
 

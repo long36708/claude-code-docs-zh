@@ -16,7 +16,7 @@ agent:
 
 > [!NOTE]
 >
-> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以通过在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments** 来启用它们。本页面涵盖会话身份验证；有关设置，请参阅[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，有关机群部署方案，请参阅[部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)。
+> 自托管环境在 Team 和 Enterprise 套餐上处于公开测试阶段；[Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 可以通过在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments** 来启用它们。本页面介绍如何验证会话身份；有关设置，请参阅[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，有关机群部署方案，请参阅[部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)。
 
 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)让 Claude Code [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在您运营的基础设施上运行，而不是在 Anthropic 的基础设施上运行。由于会话在您的网络内运行，Claude 可以直接调用您的内部服务。这些服务需要一种方式来确认请求来自您环境中的 Claude Code 会话，并识别创建该会话的用户或服务身份。
 

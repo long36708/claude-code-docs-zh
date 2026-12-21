@@ -493,9 +493,7 @@ Claude Code 会列出孤立的依赖，并以 `(dry run — nothing removed)` �
 
 运行插件的 [eval 用例](https://code.claude.com/docs/zh-CN/plugin-evals.md)并报告评分结果。需要 Claude Code v2.1.269 或更高版本。
 
-每个用例由一个提示词加若干评分器组成。Claude Code 会在仅加载目标插件的隔离会话中多次运行它，默认还会在不加载该插件的情况下运行，以便报告显示两者的差异。
-
-有关用例格式、评分器、结果和 CI 用法，请参阅[使用 eval 测试插件](https://code.claude.com/docs/zh-CN/plugin-evals.md)。
+Claude Code 会在加载了目标插件的隔离会话中多次运行每个用例，默认还会在不加载该插件的情况下运行，以便报告显示两者的差异。有关用例格式、评分器、结果和 CI 用法，请参阅[使用 eval 测试插件](https://code.claude.com/docs/zh-CN/plugin-evals.md)。
 
 ```bash theme={null}
 claude plugin eval [target] [options]
@@ -640,6 +638,7 @@ claude plugin validate <path> [options]
 | :- | :- |
 | `--strict` | 将警告视为错误，因此运行时可容忍的未识别字段和缺失元数据会导致运行失败 |
 | `--json` | 以一个 JSON 对象输出验证报告，退出码相同。需要 Claude Code v2.1.259 或更高版本 |
+| `--profile directory` | 当[针对 Anthropic 目录的检查](#check-a-plugin-against-anthropics-directory)发现会导致提交被拒绝的问题时，使运行失败。需要 Claude Code v2.1.305 或更高版本 |
 
 在提交插件之前验证它：
 
@@ -682,6 +681,16 @@ Claude Code 不会跟随您指定的目录内的符号链接。其行为取决�
 
 如需自行选择检查类型，请将文件命名为 `plugin.json` 或 `marketplace.json`。Claude Code 会将 `.claude-plugin` 目录中的任何其他文件作为插件清单验证。
 
+#### 对照 Anthropic 目录检查插件
+
+在 `claude plugin validate` 的输出中，以 `Plugin directory checks for` 开头的部分会列出检查发现的问题，例如缺少 README。只有在您传入 `--profile directory` 时，这些发现才会改变[结论行](#output-and-exit-codes)和退出码。它们来自 [Anthropic 目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)对提交的插件所运行检查的一个子集。
+
+如需在出现会导致提交被拒绝的问题时使运行失败，请在 shell 中向命令添加 `--profile directory`：
+
+```bash theme={null}
+claude plugin validate ./my-plugin --profile directory
+```
+
 #### 输出和退出码
 
 Claude Code 会打印它验证的文件、所有错误和警告及其路径，以及一行结论。退出码与结论一致：
@@ -689,24 +698,29 @@ Claude Code 会打印它验证的文件、所有错误和警告及其路径，�
 | 退出码 | 结论行 | 含义 |
 | :- | :- | :- |
 | `0` | `Validation passed` 或 `Validation passed with warnings` | 清单可以加载。使用 `--strict` 时，也没有警告 |
-| `1` | `Validation failed` 或 `Validation failed (--strict treats warnings as errors)` | 存在错误，或在 `--strict` 下存在警告。无论是否使用 `--strict`，[建议](#advice-on-the-readme)都不计入 |
+| `1` | `Validation failed` | 存在错误 |
+| `1` | `Validation failed (--strict treats warnings as errors)` | 在 `--strict` 下存在警告 |
+| `1` | 以 `Validation failed (--profile directory` 开头的行 | [针对 Anthropic 目录的检查](#check-a-plugin-against-anthropics-directory)中出现失败，例如会导致提交被拒绝的问题 |
 | `2` | `Unexpected error during validation: <reason>` | 验证器本身失败，例如路径不可读 |
 
-使用 `--json` 时，Claude Code 会将报告以一个 JSON 对象写入 stdout，包含以下顶层字段：
+#### JSON 验证报告
+
+使用 `--json` 时，`claude plugin validate` 会将报告以一个 JSON 对象写入 stdout，包含以下顶层字段：
 
 * `success`：与退出码给出的结论相同
 * `strict`：本次运行是否将警告视为错误
 * `target`：Claude Code 验证的解析后路径
-* `manifest`：清单自身的结果，对于没有清单的运行为 `null`
-* `contents`：每个文件的结果，每项指出其 `file`，并带有 `errors`、`warnings` 和 `notes` 数组。没有错误、警告或备注的文件不会有条目，因此没有可报告内容时 `contents` 为空。对于[同时包含 `marketplace.json` 和 `plugin.json` 的目录](#validate-a-directory)，`manifest` 是 `marketplace.json` 的结果，`plugin.json` 的结果放在 `contents` 中
+* `directory`：[针对 Anthropic 目录的检查](#check-a-plugin-against-anthropics-directory)的结果；当没有可检查的插件且您未传入 `--profile directory` 时为 `null`。需要 Claude Code v2.1.305 或更高版本
+* `manifest`：清单自身的结果，对于没有清单的运行为 `null`。对于[同时包含市场文件和插件清单的目录](#validate-a-directory)，此字段为市场的结果，插件的结果放在 `contents` 中
+* `contents`：存在错误、警告或备注的文件的结果，每项指出其 `file`，并带有 `errors`、`warnings` 和 `notes` 数组
   * `gatingHooks`：每个可以拒绝操作的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) hook（例如 `tool.call` hook）是否有 [`.catch` 处理程序](https://code.claude.com/docs/zh-CN/plugins/mods/events#handle-a-hook-that-fails)。每项给出 `module`、`pattern`、`hook` 和 `hasCatch`。需要 Claude Code v2.1.290 或更高版本
   * `modules`：每个 hook 模块对应一项，带有 `hooks` 和 `uses` 等字段；当无法确定加载哪些代码时为 `null`。需要 Claude Code v2.1.326 或更高版本
   * `wasm`：每个 hook 模块编译的 WebAssembly。需要 Claude Code v2.1.326 或更高版本
 * `provides`：按类型列出的插件组件，当本次运行无法列出它们时为 `null`。需要 Claude Code v2.1.326 或更高版本
-* `advice`：本次运行的[建议](#advice-on-the-readme)，每个条目以 `file` 指出 README，并带有 `message` 和可粘贴的 `installLine`。没有建议时为空。需要 Claude Code v2.1.295 或更高版本
+* `advice`：本次运行的[建议](#advice-on-the-readme)。每个条目带有 `file`、`message` 和 `installLine` 字段，分别为 README、建议内容以及要粘贴的行。需要 Claude Code v2.1.295 或更高版本
 * `hosts`：`named` 主机，以及可能访问其他主机的 `unread` 插件部分。当本次运行无法列出它们时为 `null`。插件可能访问未列出的主机。需要 Claude Code v2.1.328 或更高版本
 
-以 `2` 退出时，命令不会向 stdout 写入任何内容。错误消息输出到 stderr。
+[以 `2` 退出](#output-and-exit-codes)时，命令不会向 stdout 写入任何内容。错误消息输出到 stderr。
 
 #### 关于 README 的建议
 
@@ -952,7 +966,7 @@ skill 计数涵盖插件提供的每个 skill，包括其 `commands/` 条目和�
 
 `/reload-plugins` 也在没有交互式终端的会话中运行，例如桌面应用、Agent SDK 和带有 `-p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)。需要 Claude Code v2.1.260 或更高版本。
 
-在这些会话中，该命令仅在你自己将其键入会话时运行，例如在 `-p` 提示或桌面应用的提示框中。当它以其他方式到达时，例如通过[远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)或从 Slack 中继的消息，该命令回复 `/reload-plugins isn't available over a remote connection in this session.` 并且不重新加载任何内容。
+在这些会话中，该命令仅在你自己将其键入会话时运行，例如在 `-p` 提示或桌面应用的提示框中。当它以其他方式到达时，例如通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 或从 Slack 中继的消息，该命令回复 `/reload-plugins isn't available over a remote connection in this session.` 并且不重新加载任何内容。
 
 这些会话中的重新加载不连接或断开插件 MCP 服务器。这些更改在你的下一个会话中生效。
 

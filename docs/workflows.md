@@ -201,7 +201,7 @@ Ultracode 是 Claude Code 的一项设置，可为会话启用自动工作流编
 * **hook**：从 [`PreToolUse`](https://code.claude.com/docs/zh-CN/hooks#pretooluse) hook 为该调用返回 `"allow"`。在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，仅凭 hook 的批准工作流不会启动，因此请改用权限规则或您的宿主程序的批准。
 * **您的宿主程序**：由 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，或在 Agent SDK 中由 [`canUseTool`](https://code.claude.com/docs/zh-CN/agent-sdk/permissions) 回调批准。
 
-在桌面应用中，批准卡片会显示工作流名称、阶段列表和 token 用量提醒，并提供 **Once**、**Always** 和 **Deny** 操作。进度视图显示在 Background tasks 侧边窗格中。
+在桌面应用中，您可以通过一张显示工作流名称的卡片批准运行。进度视图显示在 Background tasks 侧边窗格中。
 
 工作流生成的子代理使用您的[权限规则](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings)，Claude Code 会按照[子代理在哪种权限模式下运行](https://code.claude.com/docs/zh-CN/sub-agents.md#permission-modes)中的规则为其选择权限模式。为避免长时间运行中出现提示，请在开始前将 Agent 所需的工具添加到允许规则中。
 
@@ -235,13 +235,13 @@ Claude Code 在写入前会检查保存位置是否存在符号链接，如果�
 
 已保存的工作流可以通过 `args` 参数接收输入。脚本会将其作为名为 `args` 的全局变量读取。您可以借此在调用时提供研究问题、目标路径列表或配置对象，而无需为每次运行编辑脚本。
 
-以下提示词使用一组 issue 编号运行已保存的工作流：
+以下命令使用一个由 issue 编号组成的 JSON 数组运行已保存的工作流，因此脚本可以对 `args` 全局变量调用数组方法：
 
 ```text wrap theme={null}
-Run /triage-issues on issues 1024, 1025, and 1030
+/triage-issues [1024, 1025, 1030]
 ```
 
-Claude 会以结构化数据的形式传递该列表，因此脚本可以直接对 `args` 调用数组和对象方法。如果省略 `args`，该全局变量在脚本中为 `undefined`。
+如果省略 `args`，该全局变量在脚本中为 `undefined`。
 
 ## 工作流提示示例
 

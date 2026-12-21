@@ -292,7 +292,7 @@ Anthropic 的某些 skills，例如 `pdf` 和 `xlsx`，总是同步。对于其�
 
 要运行从 claude.ai 同步、且与另一个命令同名的 skill，请输入 `/` 后跟该 skill 的完整名称，例如对于 Anthropic 的 `pdf` skill，输入 `/anthropic-skills:pdf`。要找到完整名称，请在终端中打开 `/skills`，查看该 skill 标记为 `claude.ai sync` 的那一行。
 
-当另一个命令属于以下情况之一时，输入共享名称 `/<name>` 会运行该另一个命令，例如：
+如果您在终端中输入共享名称 `/<name>`，运行的将是以下这类命令，而不是同步 skill：
 
 * 内置命令或 [随附 skill](#bundled-skills)
 * 任何 [本地级别](#where-skills-live) 的 skill 或 `.claude/commands/` 中的文件
@@ -991,7 +991,7 @@ Claude Code 仅根据 skill 自己的名称和 Claude 调用中使用的名称�
 
 该报告涵盖你的会话中的技能，除了捆绑技能和企业技能。它标记列表中从未被调用的技能，并说明在哪里关闭它们。在它告诉你在哪里关闭的技能中，从具有最高上下文成本的技能开始。该报告还列出你最近未使用的插件。
 
-`/skill-doctor` 需要 Claude Code v2.1.252 或更高版本，在跳过[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话中不可用。如果你从你的手机或浏览器通过[远程控制](https://code.claude.com/docs/zh-CN/remote-control.md)运行 `/skill-doctor`，Claude Code 回复[`Skill usage reports are not available on this connection.`](https://code.claude.com/docs/zh-CN/errors#skill-usage-reports-are-not-available-on-this-connection)。在运行会话的机器上的终端中运行 `/skill-doctor`。
+`/skill-doctor` 需要 Claude Code v2.1.252 或更高版本，在跳过[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话中不可用。如果你从你的手机或浏览器通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 运行 `/skill-doctor`，Claude Code 回复[`Skill usage reports are not available on this connection.`](https://code.claude.com/docs/zh-CN/errors#skill-usage-reports-are-not-available-on-this-connection)。在运行会话的机器上的终端中运行 `/skill-doctor`。
 
 ## 评估和迭代技能
 

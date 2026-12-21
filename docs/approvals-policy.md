@@ -157,7 +157,7 @@ rules:
 | `pr/files_changed`、`pr/files_added`、`pr/files_removed` | `"pr/files_changed > 50"` | 整个 Pull Request 的计数 |
 | `pr/diff_lines` | `"pr/diff_lines <= 20"` | 整个 Pull Request 中更改的行数。一个二进制文件（例如图片）就可能使该计数超过您设置的任何数值 |
 | `rule/files_changed`、`rule/files_added`、`rule/files_removed` | `"rule/files_changed = pr/files_changed"` | 此规则的 `paths` 所匹配文件中的计数 |
-| `pr/authors` | `"ALL pr/authors = bot:dependabot"` | 编写或推送过提交的账户，以及打开该 Pull Request 的账户 |
+| `pr/authors` | `"ALL pr/authors = bot:dependabot"` | [已知作者](#whether-a-pull-request’s-author-counts)：编写或推送过提交的账户，以及打开该 Pull Request 的账户。关于来自云端会话的提交，请参阅[人员列表](#people-lists) |
 | `pr/opened_by` | `"pr/opened_by = acme/release"` | 打开该 Pull Request 的账户。当其他人向机器人的 Pull Request 推送后，基于 `pr/opened_by = bot:dependabot` 的覆盖将不再降低该规则的要求 |
 | `pr/approved_by` | `"ANY pr/approved_by = acme/security"` | 批准了当前 diff 且具有写入权限的账户，作者和 Claude 除外。仅当条件右侧的[人员列表](#people-lists)包含某个 bot 时，该 bot 才会被计入。也接受 `= empty` 和 `!= empty`，此时不带 `ANY` 或 `ALL` |
 | `pr/base` | `"pr/base = 'release/**'"` | 该 Pull Request 的目标分支 |
@@ -208,6 +208,12 @@ rules:
 
 如果某个集合的 `from` 列表包含 Claude（例如通过 `bots`、`everyone` 或 `bot:claude`），并且每个适用的 verdict 都规定为 `approves`，则 Approvals 可以将 Claude 计入该集合。这样，**Claude Approvals** 检查可能在没有人工审查的情况下通过。
 
+在针对 `pr/authors` 的[条件](#if)中，`bot:claude` 可以匹配 Claude 的应用。在 github.com 上，它还可以匹配由[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)创建并签名的提交。使用 `ALL` 时，该列表还必须包含 `pr/authors` 中的其他所有账户，例如打开该 Pull Request 的人员。这样，该条件也会匹配由这些账户在没有 Claude 参与的情况下编写的 Pull Request。
+
+> [!WARNING]
+>
+> 任何具有写入权限的人都可以让云端会话提交其所选择的代码，而该提交可以匹配 `bot:claude`。Approvals 无法判断某个提交是由谁的云端会话创建的。
+
 ### `override`
 
 当覆盖自身的 `if` 为真时，该覆盖会更改其所属规则的 verdict。Approvals 从上到下读取 `override` 列表，第一个为真的覆盖生效。
@@ -219,9 +225,10 @@ rules:
 | `reuse`、`findings` | 这三者中至少一个 | 替换规则的整个值 |
 | `purpose`、`use` | 否 | 与规则上的相同。此处 `use` 可以复制 `verdict` 和 `findings` |
 
-当覆盖的 `if` 读取分类器时，**Claude Approvals** 检查会等待该分类器的运行：
+当覆盖的 `if` 读取分类器时，**Claude Approvals** 检查通常会等待该分类器的运行：
 
 * **运行仍在进行中**：检查保持进行中状态。当已有审批已满足该规则仍可能选择的每个 verdict 时，检查可以提前完成，除非该分类器的 `tools` 列出了 [`reviewers`](https://code.claude.com/docs/zh-CN/approvals-classifiers#reviewers)。如果子目录中有策略文件，[请仅在 `advisory` 下列出此类分类器](#policy-files-in-subdirectories)
+* **您[重新运行了某个分类器](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#rerun-one-classifier)**：在新答案到达之前，其之前的答案可以计入
 * **运行结束但没有答案**：读取在该覆盖处停止，并应用规则自身的 `verdict`。因此，请将严格的 verdict 放在规则上。
 * **您希望捕获缺失的答案**：在读取答案的覆盖之上，放置一个基于 `= error` 或 `= incomplete` 的覆盖
 
@@ -365,9 +372,10 @@ Approvals 依次选出策略文件、规则，然后是裁决：
 在由具有写入权限的人打开的 Pull Request 上，作者无需审批即可在接纳他们的集合中填充一个席位。除了[来自 fork 或外部贡献者的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 之外，作者一人即可满足 `seats: 1`。`seats: 2` 可以是作者加上另一个人。
 
 * **谁持有作者席位**：在打开 Pull Request 时的提交上，是打开它的人。在之后的推送之后，通常是既编写又推送了最新提交的人。
-* **何时无人持有**：例如，在推送了一个由一人编写、另一人推送的提交之后。**Claude Approvals** 检查的摘要会给出原因；如果 Pull Request 是您打开的，您随后可以评论 [`@claude approve`](https://code.claude.com/docs/zh-CN/approvals-pull-requests#comment-commands-for-approvals)。
-* **排除作者**：写 `seats: [{ count: 1, from: [humans, "!pr/authors"] }]`。在由指定人员组成的集合中，指定的人数至少要比 `count` 多一个，否则作者自己的 Pull Request 可能会一直等待。在[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，任何审批都不会计入排除了 `pr/authors` 的集合。
-* **`"!pr/authors"` 的依据**：GitHub 认定为编写或推送了提交或打开了 Pull Request 的账户。它不读取 `Co-authored-by` 行，Agent 以另一个账户进行的提交也不会使某人成为作者。
+* **来自云端会话的后续推送**：在您打开的 Pull Request 上，除非该 Pull Request 更改了[受保护文件](#protected-files)，否则您可以保留作者席位。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)必须创建并签名最新提交，并使用您的 github.com 账户推送它。
+* **当没有人持有席位时**：例如，推送了一个由某人编写、由另一人推送的提交之后。**Claude Approvals** 检查的摘要会给出原因，如果您是该 Pull Request 的创建者，随后可以评论 [`@claude approve`](https://code.claude.com/docs/zh-CN/approvals-pull-requests#comment-commands-for-approvals)。
+* **排除作者**：写 `seats: [{ count: 1, from: [humans, "!pr/authors"] }]`。在由指定人员组成的集合中，指定的人数至少要比 `count` 多一个，否则作者自己的 Pull Request 可能会一直等待。
+* **`"!pr/authors"` 的依据**：已知作者，即 GitHub 认定为编写或推送了提交或打开了 Pull Request 的账户。它不读取 `Co-authored-by` 行，Agent 以另一个账户进行的提交也不会使某人成为作者。在[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，Approvals 可能无法识别是谁进行了推送。
 * **Bot**：bot 仅在接纳它的集合中、在由它打开且最新提交由它推送的 Pull Request 上填充该席位
 * **机器用户**：以 `claude` 之外的用户账户工作的 Agent 与人一样持有该席位，并且可以是[受保护文件](#protected-files)所需的那一个人。要将其排除，请使用 `"!"` 将其登录名从规则的集合中排除，如 `[humans, "!acme-ci"]`。对于受保护文件，请将该集合放在一条 `paths` 指定这些文件、并标记为 `nested: inherit` 的规则中。
 
@@ -537,9 +545,13 @@ rules:
 | 一个文件指定的自定义分类器 | 16 |
 | 一个文件请求的不同分类器运行 | 32 |
 
+## Pull Request 大小限制
+
+Approvals 可以评估包含数千个变更文件的 Pull Request，但此时[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)的结果可能为 [`incomplete`](https://code.claude.com/docs/zh-CN/approvals-classifiers#what-a-rule-sees-when-a-classifier-run-gives-no-answer)。要从分类器获得答案，请拆分该 Pull Request。
+
 在强制执行的策略下，对于更改的文件或提交过多的 Pull Request，GitHub 会将 **Claude Approvals** 检查列为 **Action required**：
 
-* **更改的文件**：2,000 个或更多。检查的标题显示 **Change too large to evaluate**。请拆分该 Pull Request。
+* **变更文件**：数量过多，Approvals 无法列出。该检查的标题显示为 **Change too large to evaluate**。请拆分该 Pull Request。
 * **提交**：超过 250 个，且某个集合使用 `"!pr/authors"` 排除了作者。标题显示 **Too many commits to tell who wrote it**。请让作者将其压缩为 250 个或更少的提交并强制推送。
 
 每个 Pull Request 适用的策略文件不得超过 64 个，总大小不得超过 1 MiB，计入的是其更改的文件所在目录及各级父目录中的策略文件，根策略文件除外。

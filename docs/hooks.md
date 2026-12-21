@@ -438,7 +438,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 
 处理程序在当前目录中使用 Claude Code 的环境运行。如果当前目录不再存在，例如另一个 shell 在会话中途删除的 worktree 或临时目录，Claude Code 从以下第一个仍然存在的目录运行命令 hook：会话启动的目录、项目根目录、您的主目录或系统临时目录。Claude Code 在 [调试日志](#debug-hooks) 中记录一个警告，命名回退目录。对于从桌面应用启动的 worktree 会话，请参阅 [worktree 与主检出共享的内容](https://code.claude.com/docs/zh-CN/worktrees.md#what-worktrees-share-with-the-main-checkout)。
 
-`$CLAUDE_CODE_REMOTE` 环境变量在远程 web 环境中为 `"true"`，在本地 CLI 中未设置。Claude Code v2.1.199 及更高版本在本地会话有活跃的远程控制连接时将 [`$CLAUDE_CODE_BRIDGE_SESSION_ID`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) 会话 ID。
+`$CLAUDE_CODE_REMOTE` 环境变量在远程 web 环境中为 `"true"`，在本地 CLI 中未设置。Claude Code v2.1.199 及更高版本在本地会话有活跃的 Remote Control 连接时将 [`$CLAUDE_CODE_BRIDGE_SESSION_ID`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话 ID。
 
 #### 通用字段
 
@@ -785,6 +785,8 @@ Hook 事件接收这些字段作为 JSON，除了每个 [hook 事件](#hook-even
 | `scratchpad_dir` | 会话的 [scratchpad 目录](https://code.claude.com/docs/zh-CN/claude-directory.md#session-scratchpad-directory)的路径，Claude 在其中保存临时工作文件。当会话没有 scratchpad 或 temp 目录不可用时不存在。需要 Claude Code v2.1.257 或更高版本 |
 | `permission_mode` | 当前[权限模式](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)：`"default"`、`"plan"`、`"acceptEdits"`、`"auto"`、`"dontAsk"` 或 `"bypassPermissions"`。标记为 **Manual** 的模式作为 `"default"` 到达，从不作为 `"manual"`，因此匹配 `"default"` 的脚本继续工作。并非所有事件都接收此字段。检查每个 [hook 事件](#hook-events)部分中的 JSON 示例 |
 | `effort` | 对象，其 `level` 为 hook 运行时的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)设置，包括 skill、子代理或 `ultrathink` 的级别：`"low"`、`"medium"`、`"high"`、`"xhigh"` 或 `"max"`。在支持 effort 的模型上，对于 `PreToolUse`、`PostToolUse`、`Stop`、`SubagentStop` 以及其他具有工具使用上下文的事件存在。如果模型不支持您的级别，`level` 为实际运行的级别。您更改的级别可能会在其[生效](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)之前就显示在此处。`$CLAUDE_EFFORT` 保存相同的级别。 |
+| `model` | 正在使用的模型的 ID，例如 `"claude-opus-4-8"` 或 `"claude-opus-4-6[1m]"`。在子代理内部时，为子代理的模型。在 Claude Code v2.1.345 或更高版本上，对于 `PreToolUse`、`PostToolUse`、`PermissionRequest`、`Stop` 和 `SubagentStop` 等事件存在。 |
+| `context_window` | 对象，其 `context_window_size` 字段为模型的上下文窗口大小（以 token 为单位），例如 `200000` 或 `1000000`。[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#context-window-and-auto-compaction)可能更小。在 Claude Code v2.1.345 或更高版本上，对于 `PreToolUse`、`PostToolUse`、`PermissionRequest`、`Stop` 和 `SubagentStop` 等事件存在。 |
 | `hook_event_name` | 触发的事件的名称 |
 
 `agent_id` 和 `agent_type` 告诉您的脚本 hook 是在哪个 Agent 中触发的，例如子代理、[进程内队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)，或您通过 `--agent` 选择的 Agent：
@@ -3120,7 +3122,7 @@ Claude Code 设有连续 8 次继续的上限：在 stop hook 连续八次让轮
 }
 ```
 
-当 Claude 返回与您的 JSON schema 匹配的[结构化输出](https://code.claude.com/docs/zh-CN/headless.md#get-structured-output)时，该轮次结束。您的 `Stop` hook 会运行，但无法让 Claude 继续工作。
+当 Claude 返回与您的 JSON schema 匹配的[结构化输出](https://code.claude.com/docs/zh-CN/headless.md#get-structured-output)时，您的 `Stop` hook 会运行。即使该 hook 进行阻止或返回 `additionalContext`，该轮次也可能结束。
 
 ### StopFailure
 
@@ -4397,7 +4399,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
         "hooks": [
           {
             "type": "agent",
-            "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+            "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
             "timeout": 120
           }
         ]

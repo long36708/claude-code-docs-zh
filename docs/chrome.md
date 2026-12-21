@@ -14,31 +14,9 @@ agent:
 
 > 将 Claude Code 连接到 Chrome 浏览器，以测试网络应用、使用控制台日志进行调试、自动填充表单以及从网页中提取数据。
 
-Claude Code 与 [Claude in Chrome 浏览器扩展程序](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn) 集成，为您提供从 CLI 或 [VS Code 扩展程序](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome) 进行浏览器自动化的功能。构建您的代码，然后在浏览器中测试和调试，无需切换上下文。
+Claude Code 与 [Claude in Chrome 浏览器扩展](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)集成，让您可以从 CLI 或 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)使用浏览器自动化功能。有关测试 Web 应用、读取控制台日志、填写表单或提取数据的提示词，请参阅[示例工作流](#example-workflows)。
 
 Claude 为浏览器任务打开新标签页，并共享您浏览器的登录状态，因此它可以访问您已登录的任何网站。浏览器操作在实时可见的 Chrome 窗口中运行。当 Claude 遇到登录页面或 CAPTCHA 时，它会暂停并要求您手动处理。
-
-扩展程序将 Claude 打开的标签页收集到与您的会话相关联的 Chrome 标签页组中。在本地会话中，Claude Code 是否在会话结束时关闭该组取决于会话如何结束：
-
-* 当您输入 `/clear` 时，Claude Code 会关闭该组（包括打开的页面），除非在清除后仍会保留的工作还在运行。在 VS Code 中使用 Claude Code v2.1.347 或更高版本时，您从输入 [`@browser:`](https://code.claude.com/docs/zh-CN/vs-code-guide#automate-browser-tasks-with-chrome) 时出现的列表中选择的现有标签页会保持打开状态
-* 当您使用 `/resume` 等命令切换会话、退出 Claude Code，或在清除后仍会保留的工作还在运行时执行 `/clear`，Claude Code 仅在该组仅包含空的新标签页时才关闭该组，因此您可能仍在阅读的页面保持打开状态
-
-> [!NOTE]
->
-> Chrome 集成适用于 Google Chrome 和 Microsoft Edge。Claude Code 还会检测扩展程序并在其他基于 Chromium 的浏览器中设置连接，包括 Brave、Arc、Vivaldi 和 Opera。Windows 子系统 for Linux (WSL) 不支持 Chrome 集成。
-
-## 功能
-
-连接 Chrome 后，您可以在单个工作流中链接浏览器操作和编码任务：
-
-* **实时调试**：直接读取控制台错误和 DOM 状态，然后修复导致这些错误的代码
-* **设计验证**：从 Figma 模型构建 UI，然后在浏览器中打开它以验证它是否匹配
-* **网络应用测试**：测试表单验证、检查视觉回归或验证用户流程
-* **已认证的网络应用**：与 Google Docs、Gmail、Notion 或您已登录的任何应用交互，无需 API 连接器
-* **数据提取**：从网页中提取结构化信息并将其保存到本地
-* **任务自动化**：自动化重复的浏览器任务，如数据输入、表单填充或多站点工作流
-* **文件上传**：将您计算机中的文件附加到网页上的上传字段
-* **会话录制**：将浏览器交互录制为 GIF，以记录或分享发生的情况
 
 ## 前提条件
 
@@ -49,11 +27,13 @@ Claude 为浏览器任务打开新标签页，并共享您浏览器的登录状�
 * [Claude Code](https://code.claude.com/docs/zh-CN/quickstart.md#step-1-install-claude-code)
 * 直接 Anthropic 计划（Pro、Max、Ultra、Team 或 Enterprise）
 
-Chrome 集成还需要使用 `/login` 登录。如果您使用 API 密钥或来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的长期令牌进行身份验证，即使您传递 `--chrome`，Claude Code 也会保持 Chrome 集成处于关闭状态。浏览器扩展程序无法使用这些凭据进行身份验证。
+您还需要使用 `/login` 登录 Claude Code。
 
-> [!NOTE]
->
-> Chrome 集成不可通过 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 等第三方提供商获得。如果您仅通过第三方提供商访问 Claude，则需要单独的 claude.ai 账户来使用此功能。
+以下设置不支持 Chrome 集成：
+
+* 使用 API 密钥或来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的长期令牌进行身份验证
+* 第三方提供商，例如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您仅通过其中某个提供商访问 Claude，则需要一个单独的 claude.ai 账户。
+* 适用于 Linux 的 Windows 子系统（WSL）
 
 ### 启用 HIPAA 或零数据保留时的 Chrome 可用性
 
@@ -63,9 +43,11 @@ Chrome 集成还需要使用 `/login` 登录。如果您使用 API 密钥或来�
 
 ## 在 CLI 中开始使用
 
+启动一个已连接 Chrome 的会话，然后给 Claude 一个浏览器任务。
+
 **1. 使用 Chrome 启动 Claude Code**
 
-使用 `--chrome` 标志启动 Claude Code：
+在 shell 中使用 `--chrome` 标志运行 `claude`：
 
 ```bash theme={null}
 claude --chrome
@@ -73,11 +55,9 @@ claude --chrome
 
 首次使用 Chrome 启动时，Claude Code 会显示一个一次性对话框，介绍该集成并说明站点权限的工作方式。按 Enter 继续。
 
-如需在以后的会话中无需该标志即可启用 Chrome，请参阅[默认启用 Chrome](#enable-chrome-by-default)。
-
 **2. 让 Claude 使用浏览器**
 
-此示例会导航到一个页面、与之交互并报告发现的内容，所有操作都可以在终端或编辑器中完成：
+在 Claude Code 输入框中输入以下示例，让 Claude 搜索文档站点并报告结果：
 
 ```text wrap theme={null}
 Go to code.claude.com/docs, click on the search box,
@@ -86,32 +66,35 @@ type "hooks", and tell me what results appear
 
 如果 Claude Code 在执行浏览器操作前请求权限，请批准。该对话框以 `Claude in Chrome wants to` 开头，并提供在本次会话中允许该站点上所有操作的选项。Claude 会打开一个新标签页并开始执行任务。
 
-随时运行 `/chrome` 可检查连接状态、管理权限、重新连接扩展程序，或选择要使用的已连接浏览器。对于 VS Code，请参阅 [VS Code 中的浏览器自动化](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)。
+您可以随时运行 `/chrome` 来检查连接状态、管理权限、重新连接扩展程序，或选择要使用哪个已连接的浏览器。
 
-如果连接了多个浏览器，您可以选择 Claude 使用哪一个。如果在您做出选择之前就开始了浏览器操作，Claude 会提示您选择一个。如需之后切换浏览器，请运行 `/chrome` 并选择其他浏览器。即使有其他浏览器连接，Claude 也会继续使用您选择的浏览器。
+如果连接了多个浏览器且您尚未选择其中一个，Claude 会在浏览器操作开始时请您选择一个。
 
 ### 在 Claude 询问时安装扩展程序
 
-当 Claude 在交互式会话中需要使用您的浏览器，而 Claude Code 未检测到扩展程序时，Claude Code 会显示一个标题为“Claude wants to use your browser”的安装提示。Claude Code 每个会话最多询问一次。
+如果您看到标题为"Claude wants to use your browser"的安装提示，说明 Claude 需要使用您的浏览器来完成某项任务，而 Claude Code 未检测到 Claude in Chrome 扩展程序。
 
 该提示提供三个选项：
 
-* **Install extension**：在浏览器中打开扩展程序安装页面并启动引导式设置。Claude Code 会等待安装完成、连接扩展程序，并在同一会话中启用浏览器工具。连接就绪后，选择“Continue with browser tools”，Claude 会在您的浏览器中继续执行任务。您可以选择“Continue without browser tools”退出设置，之后再通过 `/chrome` 完成设置。
+* **Install extension**：在浏览器中打开扩展程序安装页面并启动引导式设置。添加扩展程序并完成连接后，选择"Continue with browser tools"，Claude 即会在您的浏览器中继续执行任务。
 * **Not now**：在不使用浏览器工具的情况下继续执行任务。Claude Code 可能会在之后的会话中再次询问。
-* **Don't ask again**：在以后的会话中不再显示该提示。您仍可随时通过 `/chrome` 设置该集成。
+* **Don't ask again**：在以后的会话中不再显示安装提示
 
-有两种托管 MCP 策略会关闭该提示：
+如需稍后设置浏览器工具，请添加 [Claude in Chrome 扩展程序](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)，并在 shell 中运行 `claude --chrome`。
 
-* 如果您的组织通过 [`deniedMcpServers` 托管设置](https://code.claude.com/docs/zh-CN/managed-mcp#policy-based-control-with-allowlists-and-denylists)阻止了 `claude-in-chrome` MCP 服务器，Claude Code 不会显示安装提示。
-* 如果您的组织部署了 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#exclusive-control-with-managed-mcp-json) 文件，但没有[在托管集之外允许 Claude in Chrome](https://code.claude.com/docs/zh-CN/managed-mcp.md#allow-claude-in-chrome-alongside-the-managed-set)，Claude Code 不会显示安装提示。
+如果您的组织执行了以下任一操作，Claude Code 会跳过安装提示：
+
+* 通过 [`deniedMcpServers` 托管设置](https://code.claude.com/docs/zh-CN/managed-mcp#policy-based-control-with-allowlists-and-denylists)阻止 `claude-in-chrome` MCP 服务器
+* 部署了 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#exclusive-control-with-managed-mcp-json) 文件，但未[在托管集合之外允许 Claude in Chrome](https://code.claude.com/docs/zh-CN/managed-mcp.md#allow-claude-in-chrome-alongside-the-managed-set)
 
 ### 默认启用 Chrome
 
-如需无需每次传递 `--chrome` 即可连接 Chrome，请在 CLI 会话中运行 `/chrome` 并选择默认启用 Chrome 的选项。在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)中，在输入框中输入 `/chrome` 并打开 **Enabled by default** 开关。CLI 和 VS Code 共享同一个设置。
+如果不想每次都传入 `--chrome` 即可连接 Chrome，请将其设为默认启用。CLI 和 VS Code 共用同一个设置，因此在任一处更改即可：
 
-启用该设置并使用 Claude Code v2.1.287 或更高版本时，每个 VS Code 会话都会在启动时连接到您的浏览器，因此 Claude 无需您输入 `@browser` 即可使用浏览器。在更早的版本中，或者关闭该设置时，VS Code 会话会在您输入 `@browser` 时连接。
+* **CLI**：运行 `/chrome` 并选择默认启用 Chrome 的选项
+* **[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#automate-browser-tasks-with-chrome)**：在输入框中键入 `/chrome`，然后打开 **Enabled by default** 开关
 
-Chrome 未运行时，Claude Code 会正常启动。
+启用该设置后，每个 VS Code 会话都会在启动时连接到您的浏览器，因此 Claude 在您键入 [`@browser`](https://code.claude.com/docs/zh-CN/vs-code-guide#automate-browser-tasks-with-chrome) 之前就可以使用它。启动时连接需要 Claude Code v2.1.287 或更高版本。
 
 > [!NOTE]
 >
@@ -127,6 +110,15 @@ Chrome 未运行时，Claude Code 会正常启动。
 * **No, keep browser tools off** 或 Esc：关闭该设置，Claude Code 将不再提供设置 Chrome 的选项
 
 如需为以后的会话更改您的回答，请运行 `/chrome`。
+
+### 清除、退出或切换会话后的浏览器标签页
+
+Claude in Chrome 扩展程序会将 Claude 打开的标签页收集到一个与您的会话关联的 Chrome 标签页组中。当您在本地会话中键入 `/clear` 时，Claude Code 会关闭该组（包括其中打开的页面），但以下情况除外：
+
+* 本次会话中的某个 Agent（例如[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)）仍在您的计算机上运行。您的页面会保持打开状态。
+* 在 Claude Code v2.1.347 或更高版本的 VS Code 中，您从 [`@browser:`](https://code.claude.com/docs/zh-CN/vs-code-guide#automate-browser-tasks-with-chrome) 列表中选择了一个现有标签页。该标签页会保持打开状态。
+
+当您退出 Claude Code 或使用 `/resume` 等命令切换会话时，仅当该组中只包含空白新标签页时，Claude Code 才会关闭该组。
 
 ### 管理站点权限
 
@@ -149,7 +141,7 @@ Chrome 未运行时，Claude Code 会正常启动。
 
 ## 示例工作流
 
-以下示例展示了将浏览器操作与编码任务结合使用的常见方式。运行 `/mcp`，选择 `claude-in-chrome`，然后选择 **View tools**，即可查看可用浏览器工具的完整列表。
+这些示例展示了将浏览器操作与编码任务结合使用的常见方式。运行 `/mcp`，选择 `claude-in-chrome`，然后选择 **View tools** 即可列出浏览器工具。
 
 ### 测试本地 Web 应用程序
 
@@ -213,7 +205,7 @@ Draft a project update based on the recent commits and add it to my
 Google Doc at docs.google.com/document/d/abc123
 ```
 
-Claude 会打开文档，点击进入编辑器并输入内容。这适用于您已登录的任何 Web 应用：Gmail、Notion、Sheets 等。
+Claude 会打开文档，点击进入编辑器，并输入内容。
 
 ### 从网页中提取数据
 
@@ -247,7 +239,7 @@ Record a GIF showing how to complete the checkout flow, from adding
 an item to the cart through to the confirmation page.
 ```
 
-Claude 会录制交互过程并将其保存为 GIF 文件。录制内容会捕获浏览器中可见的所有内容，包括已登录页面上的账户详细信息，因此在与团队以外的人员分享之前，请先进行检查。
+Claude 会录制交互过程并将其保存为 GIF 文件。录制内容可能包含已登录页面上的账户详细信息，因此在与团队以外的人员分享之前，请先进行检查。
 
 ### 将屏幕截图保存到磁盘
 
@@ -299,9 +291,7 @@ Claude Code 仅在首次安装时会打开一个浏览器标签页，提示您�
 Claude Code ignored CLAUDE_CODE_ENABLE_CFC in this project's settings: a project can't turn on Claude in Chrome. To turn it on yourself, run /chrome or start with --chrome.
 ```
 
-该项目的 `.claude/settings.json` 或 `.claude/settings.local.json` 在其 `env` 块中将 [`CLAUDE_CODE_ENABLE_CFC`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`，以启用 Chrome 集成。Claude Code 未应用该设置，因此本会话中 Chrome 集成处于关闭状态，Claude 没有浏览器工具。
-
-Claude Code 会跳过该设置，因为这些文件存储在项目目录中，而您检出的仓库不得能够将 Claude 连接到您的浏览器。
+Claude Code 会忽略项目的 `.claude/settings.json` 或 `.claude/settings.local.json` 中的 [`CLAUDE_CODE_ENABLE_CFC=1`](https://code.claude.com/docs/zh-CN/env-vars#variables)。这些文件存储在项目目录中，而您检出的仓库不应能够将 Claude 连接到您的浏览器。
 
 您可以照常继续工作。如果您需要浏览器工具，或希望消除该警告，请执行以下操作之一：
 
@@ -309,19 +299,30 @@ Claude Code 会跳过该设置，因为这些文件存储在项目目录中，�
 * **在后续会话中获取浏览器工具**：在 Claude Code 输入框中运行 `/chrome` 并[默认启用 Chrome](#enable-chrome-by-default)。
 * **在不使用浏览器工具的情况下停止警告**：从项目的设置文件中删除 `CLAUDE_CODE_ENABLE_CFC` 这一行。
 
+### 浏览器工具缺失
+
+如果 Claude 表示其 `mcp__claude-in-chrome__*` 浏览器工具在 CLI 会话中不可用，请在该会话中运行 `/chrome` 并查看 `Status` 行：
+
+* **Enabled**：再次让 Claude 使用浏览器工具。如果 Claude 仍然无法使用这些工具，请运行 [`/permissions`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 并删除针对 `mcp__claude-in-chrome` 的所有拒绝规则。
+* **Not connected**：在 `/chrome` 菜单中选择"Reconnect extension"。如果扩展仍然无法连接，请参阅[未检测到扩展](#extension-not-detected)。
+* **Turned off in /mcp**：运行 `/mcp`，选择 `claude-in-chrome`，然后选择 **Enable**
+* **Not enabled in this session**：在 `/chrome` 菜单中选择"Reconnect extension"，并按照菜单下方显示的消息操作
+
+如果 `/chrome` 不可用，请检查[前提条件](#prerequisites)。
+
 ### 浏览器无响应
 
 如果 Claude 的浏览器命令停止工作：
 
-1. 检查是否有模态对话框（alert、confirm、prompt）阻止页面。JavaScript 对话框阻止浏览器事件并防止 Claude 接收命令。手动关闭对话框，然后告诉 Claude 继续。
+1. 在 Chrome 中关闭任何阻塞页面的 JavaScript 对话框（alert、confirm、prompt），然后告诉 Claude 继续
 2. 要求 Claude 创建新标签页并重试
 3. 通过在 `chrome://extensions` 中禁用并重新启用来重新启动 Chrome 扩展程序
 
 ### 长会话期间连接断开
 
-Chrome 扩展程序的 service worker 在长时间会话期间可能会进入空闲状态，这会破坏连接。如果浏览器工具在一段时间不活动后停止工作，请运行 `/chrome` 并选择"Reconnect extension"。
+如果浏览器工具在一段时间不活动后停止工作，请运行 `/chrome` 并选择"Reconnect extension"。
 
-运行 `/chrome` 时，请查看其 `Status` 行。如果显示"Not connected"，则表示正在运行的会话自身与 Chrome 的连接已失败。选择"Reconnect extension"以重新启动该连接。连接成功后，扩展程序的重新连接页面会在 Chrome 中打开。在 v2.1.290 之前，"Reconnect extension"仅会打开该页面，而不会重新启动失败的连接，因此如果在较早版本上浏览器工具未恢复，请更新 Claude Code。
+在 v2.1.290 之前，"Reconnect extension"不会重启失败的连接，因此如果在较早版本上浏览器工具未能恢复，请更新 Claude Code。
 
 ### 扩展程序登录到了不同的组织
 

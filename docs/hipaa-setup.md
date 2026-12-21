@@ -165,7 +165,7 @@ Claude Code 通过从 `api.anthropic.com` 获取您组织的策略来得知您�
 | 键 | 设置值 | Claude Code 强制执行的内容 |
 | :- | :- | :- |
 | [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) | `"claudeai"` | Claude Code 引导开发人员使用 claude.ai 登录，而不是 Claude Console |
-| [`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid) | 您的组织 ID，[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)可以从 [claude.ai 管理设置](https://claude.ai/admin-settings/organization)中复制 | 当 claude.ai 登录属于其他组织时，Claude Code 会在启动时退出 |
+| [`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid) | 您的组织 ID，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可以从 [claude.ai 管理设置](https://claude.ai/admin-settings/organization)中复制 | 当 claude.ai 登录属于其他组织时，Claude Code 会在启动时退出 |
 | [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) | `["anthropic"]` | Claude Code 拒绝在云提供商或网关上启动 |
 | [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) | 您的记录策略允许计算机保留会话数据的天数 | 每台计算机在相同天数后删除旧的会话数据 |
 
@@ -186,7 +186,7 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 即使部署了这些键，某些会话仍可能在没有 HIPAA 配置的情况下运行：
 
 * **Claude Console 登录和联合凭据**：`forceLoginOrgUUID` 仅检查 claude.ai 登录。[将登录限制为您的组织](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)列出了 Claude Code 对每种登录路径和凭据检查的内容。
-* **服务器托管设置**：如果您的组织还使用[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，请让所有者在其中添加相同的键。[Claude Code 如何合并托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说明了哪个来源生效。
+* **服务器托管设置**：如果您的组织还使用[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，请让 Owner 在其中添加相同的键。[Claude Code 如何组合托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说明了哪个来源生效。
 * **低于 v2.1.285 的版本**：这些版本会忽略 `allowedProviders`，因此仍可能在云提供商或网关上启动。要让 v2.1.163 至 v2.1.284 拒绝启动，您可以在与[示例键](#deploy-managed-settings)相同的托管设置中添加值为 `"2.1.285"` 的 [`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion)。v2.1.163 之前的版本既会忽略 `allowedProviders`，也会忽略 `requiredMinimumVersion`，因此请[更新这些计算机](#update-claude-code-and-claude-desktop)。
 
 要了解您的 BAA 是否涵盖在没有 HIPAA 配置的情况下运行的会话，请参阅 [Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731)。
@@ -227,18 +227,18 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 1. **账户或连接方式错误**：确认 `/status` 在 `Organization` 行显示您的组织，并且未显示 `API provider` 或 `Anthropic base URL` 行。[检查开发人员的登录和连接方式](#check-how-developers-sign-in-and-connect)列出了哪些登录和连接方式不符合配置条件。
 2. **策略获取被阻止**：在 `/status` 中查找 `Organization policy` 行，该行会给出原因。在会话之外，运行 `claude doctor` 并查看同一行，该行会说明 Claude Code 从何处加载了策略或策略未加载的原因。请通过您的代理允许 `api.anthropic.com`，然后重新启动 Claude Code。
-3. **配置尚未应用**：询问主要所有者是否已应用配置。
+3. **配置尚未应用**：询问 Primary Owner 是否已应用配置。
 
 ## HIPAA 配置下的云端会话和 Remote Control
 
-将统一 HIPAA 配置应用到您的组织后，所有者可以启用云端会话、云端定时任务和 Remote Control。
+将统一 HIPAA 配置应用到您的组织后，Owner 可以启用云端会话、云端定时任务和 Remote Control。
 
 ### 检查已应用的配置
 
 要了解统一配置是否已应用，请 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 打开 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls)，查看 **HIPAA configuration** 行下方的内容：
 
 * **带有勾选标记且没有按钮的 Unified HIPAA configuration 行**：表示已应用。
-* **标题以 HIPAA configuration 结尾且带有 Apply 按钮的行**：表示尚未应用。只有主要所有者可以应用该配置，且应用后无法撤销。如果该按钮对主要所有者显示为灰色，请让其将鼠标悬停在按钮上查看原因。
+* **标题以 HIPAA configuration 结尾且带有 Apply 按钮的行**：表示尚未应用。只有 Primary Owner 可以应用该配置，且应用后无法撤销。如果该按钮对 Primary Owner 显示为灰色，请让其将鼠标悬停在按钮上查看原因。
 * **仅显示 Apply HIPAA configuration 的按钮**：统一配置尚未应用，且点击该按钮并不会应用它。请联系您的 Anthropic 客户团队；如果您没有客户团队，请联系 [Anthropic 支持](https://support.claude.com)。
 * **以上情况都不是**：请向您的客户团队或 Anthropic 支持询问是否已应用。
 
@@ -252,7 +252,7 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 应用该配置还会更改 GitHub 和网络访问：
 
 * **GitHub**：[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中的内置 GitHub 集成会被关闭，因此开发人员无法连接 github.com 账户。云端会话和云端定时任务仍可使用开发人员在您应用配置之前连接的账户进行克隆和获取。如果 [Claude GitHub App](https://github.com/apps/claude) 有权访问您组织[关联的 GitHub 账户](https://code.claude.com/docs/zh-CN/admin-setup.md#connected-github-accounts)中的非公开仓库，它们还可以推送到这些仓库。
-* **网络出站**：除非所有者已接受网络出站的条款且该接受已有记录，否则网络出站会被关闭。如果网络出站保持启用，请查看 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中 **Allow network egress** 下的各行，因为个人环境中的会话会使用它们。
+* **网络出站**：除非 Owner 已接受网络出站的条款且该接受已有记录，否则网络出站会被关闭。如果网络出站保持启用，请查看 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中 **Allow network egress** 下的各行，因为个人环境中的会话会使用它们。
 
 在应用配置之前或刚刚应用之后启动的会话和定时运行不会被停止。它们可能会保留之前的网络访问权限。
 
@@ -313,17 +313,17 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 ### 开发人员在云端会话中会看到什么
 
-即使所有者启用了云端会话，以下限制仍然适用：
+即使 Owner 启用了云端会话，以下限制仍然适用：
 
 | 开发人员注意到的情况 | 原因 |
 | :- | :- |
 | 推送到 github.com 仓库被拒绝 | 该仓库是公开的，或者您的组织在 **Git providers** 下关联的 Claude GitHub App 安装均未涵盖该仓库 |
-| 云端会话无法访问某个域名 | 所有者设置云端会话可以访问哪些域名。请按确切名称[请求所有者允许该域名](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。云端会话会跳过通配符条目和内部名称，例如以 `.internal` 或 `.local` 结尾的名称 |
+| 云端会话无法访问某个域名 | Owner 设置云端会话可以访问哪些域名。请按确切名称[请求 Owner 允许该域名](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。云端会话会跳过通配符条目和内部名称，例如以 `.internal` 或 `.local` 结尾的名称 |
 | `claude --cloud` 拒绝上传本地仓库 | 上传本地仓库功能已关闭。要从 GitHub 启动会话，开发人员如果尚未[连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)，需要先进行连接，这需要 Owner [启用 GitHub](#decide-on-github-and-network-access)。然后在该仓库上安装 Claude GitHub App 并推送分支 |
 | `/web-setup` 不可用 | 快速设置已关闭。开发人员改为在浏览器中连接 GitHub |
 | WebFetch 工具不可用 | WebFetch 在云端会话中同样处于关闭状态 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 和[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)不可用 | 没有任何设置可以启用它们 |
-| 无法共享云端会话 | 会话共享处于关闭状态，直到所有者在 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) 中启用 **Share cloud sessions** |
+| 无法共享云端会话 | 会话共享处于关闭状态，直到 Owner 在 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) 中启用 **Share cloud sessions** |
 
 ## 开发人员在 Claude Code 中会看到什么
 

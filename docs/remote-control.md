@@ -204,7 +204,7 @@ Remote Control 会话处于活动状态后，您可以通过以下几种方式�
 * **使用 `/resume` 切换对话**：已连接的设备不会收到切换到的对话的标题或早期历史，但双向的新消息都会发往或来自终端中当前打开的对话。要再次从设备上处理原来的对话，请在终端中运行 `/resume` 并切换回该对话。
 * **使用 `/teleport` 拉取会话**：当您使用 `/teleport` 将[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#from-cloud-to-terminal)拉取到终端时，已连接的设备不会收到被拉取对话的早期历史。双向的新消息都会发往或来自被拉取的对话，该对话现在就是终端中打开的对话。
 * **来自您其他会话的消息**：借助[跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)，同一连接会在您位于不同机器上的各个会话之间传递消息。
-* **您的更改的 diff**：当会话的目录位于 git 仓库中时，已连接设备的 diff 面板会显示您的更改。在领先于仓库默认分支的分支上，该面板会显示自该分支从默认分支分出以来的更改，包括您未提交的编辑。在默认分支本身或不领先于默认分支的分支上，该面板仅显示您未提交的更改。
+* **您的更改的 diff**：当会话的目录位于 git 仓库中时，已连接设备的 diff 面板会显示您的更改。在从仓库默认分支分出且有领先于默认分支的提交的分支上，该面板会显示自分出以来的更改，包括您未提交的编辑。在默认分支本身或不领先于默认分支的分支上，该面板仅显示您未提交的更改。
 * **模型**：当您从已连接的设备选择[模型](https://code.claude.com/docs/zh-CN/model-config.md)时，Claude Code 会使用该模型运行会话。需要 Claude Code v2.1.238 或更高版本。从设备的模型控件中选择的模型仅适用于当前会话。当您从设备向交互式会话发送 `/model <name>` 时，Claude Code 还会设置新会话的默认模型。
 * **Effort 级别**：当您从已连接的设备使用 `/effort` 或设备的 effort 控件设置 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)时，Claude Code 会将其应用到您机器上的会话。如果您已使用 `CLAUDE_CODE_EFFORT_LEVEL` 固定了级别，会话将保持该级别。从 effort 控件中选择级别需要您机器上的 Claude Code 为 v2.1.234 或更高版本。
 * **连接失败后重新连接**：运行 `/remote-control` 即可重新连接。如果在此期间压缩重写了对话，或者您使用 `/resume` 切换了对话，Claude Code 会归档它一直在使用的服务器会话。您仍然可以在 claude.ai/code 的[已归档会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#find-an-archived-session)中找到该会话。
@@ -293,7 +293,7 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 > [!NOTE]
 >
-> 受信任的设备在 Pro、Max、Ultra、Team 和 Enterprise 套餐中可用，默认处于关闭状态。在 Team 和 Enterprise 套餐中，所有者为组织启用它。在 Pro、Max 和 Ultra 套餐中，您可以在设置中的 Cowork 或 Account 页面上自行启用 **Require trusted devices**。
+> 受信任的设备在 Pro、Max、Ultra、Team 和 Enterprise 套餐中可用，默认处于关闭状态。在 Team 和 Enterprise 套餐中，Owner 为组织启用它。在 Pro、Max 和 Ultra 套餐中，您可以在设置中的 Cowork 或 Account 页面上自行启用 **Require trusted devices**。
 
 受信任的设备要求您在从 claude.ai、Claude 移动应用或 Claude Desktop 查看或控制 Remote Control 会话之前拥有经过验证的设备。该要求适用于您组织的每个成员，或在 Pro、Max 或 Ultra 套餐上仅适用于您自己。
 
@@ -346,11 +346,11 @@ Owner 可以通过 **Require trusted devices** 开关，要求 Team 或 Enterpri
 
 如果成员无法登录，管理员可以在管理员控制台中使用 **Sign out everywhere** 为该成员撤销每个会话和已注册设备。之后成员重新注册他们仍然持有的设备。
 
-## 远程控制与云会话
+## Remote Control 与云会话
 
-远程控制和[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)都使用 claude.ai/code 界面。关键区别在于会话运行的位置：远程控制在您的机器上执行，因此您的本地 MCP 服务器、工具和项目配置保持可用。云会话在云基础设施上执行，默认由 Anthropic 管理。
+Remote Control 和[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)都使用 claude.ai/code 界面。关键区别在于会话运行的位置：Remote Control 在您的机器上执行，因此您的本地 MCP 服务器、工具和项目配置保持可用。云会话在云基础设施上执行，默认由 Anthropic 管理。
 
-当您在进行本地工作中途，想要从另一台设备继续工作时，使用远程控制。当您想要在没有任何本地设置的情况下启动任务、处理您没有克隆的仓库，或并行运行多个任务时，使用云会话。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)结合了两者：其线程在云中运行，当您在那里请求时，它使用远程控制来[在您的计算机上运行线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)。
+当您在进行本地工作中途，想要从另一台设备继续工作时，使用 Remote Control。当您想要在没有任何本地设置的情况下启动任务、处理您没有克隆的仓库，或并行运行多个任务时，使用云会话。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)结合了两者：其线程在云中运行，当您在那里请求时，它使用 Remote Control 来[在您的计算机上运行线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)。
 
 Claude Code 提供了多种方式在您不在终端时进行工作。它们在触发工作的方式、Claude 运行的位置以及所需的设置量方面有所不同。
 
@@ -359,11 +359,12 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用启动或驱动会话 | 您的机器（CLI、Desktop 或 VS Code） | 运行 [`claude remote-control` 或 `/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) | 从另一台设备控制进行中的工作 |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | 从聊天应用（如 Telegram 或 Discord）或您自己的服务器推送事件 | 您的机器（CLI） | [安装频道插件](https://code.claude.com/docs/zh-CN/channels.md#quickstart) 或 [构建您自己的](https://code.claude.com/docs/zh-CN/channels-reference.md) | 对外部事件（如 CI 失败或聊天消息）做出反应 |
 | [Self-hosted environments](https://code.claude.com/docs/zh-CN/self-hosted-environments) | 启动 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)并选择您组织的环境 | 您组织的基础设施 | [部署运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，在 Team 和 Enterprise 计划上 | 必须在您的网络内运行的云会话 |
+| [SSH sessions](https://code.claude.com/docs/zh-CN/desktop-ssh.md) | 从 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 中的 **Code** 选项卡启动会话并选择您的远程机器 | 您可以使用 `ssh` 登录的机器，例如开发机或云虚拟机 | [添加 SSH 连接](https://code.claude.com/docs/zh-CN/desktop-ssh.md#connect-to-a-remote-machine-and-start-a-session) | 在远程机器上编写代码，或在您合上笔记本电脑后[可以继续运行](https://code.claude.com/docs/zh-CN/desktop-ssh.md#leave-a-task-running)的任务 |
 | [Scheduled tasks](https://code.claude.com/docs/zh-CN/scheduled-tasks.md) | 设置计划 | [CLI](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)、[Desktop](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md) 或 [云](https://code.claude.com/docs/zh-CN/routines.md) | 选择频率 | 定期自动化，如每日审查 |
 
 ## 移动推送通知
 
-当远程控制处于活跃状态时，Claude 可以向您的手机发送推送通知。
+当 Remote Control 处于活跃状态时，Claude 可以向您的手机发送推送通知。
 
 当长时间运行的任务完成时，或当 Claude 需要您做出决定时，您可能会收到推送。您也可以在提示词中请求推送，例如 `notify me when the tests finish`。除了下面的两个开/关切换外，没有按事件配置。
 
@@ -387,7 +388,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 
 如果通知未送达：
 
-* 如果 `/config` 显示 **No mobile registered**（未注册移动设备），请在您的手机上打开 Claude 应用，以便它可以刷新其推送令牌。下次远程控制连接时，警告将清除。
+* 如果 `/config` 显示 **No mobile registered**（未注册移动设备），请在您的手机上打开 Claude 应用，以便它可以刷新其推送令牌。下次 Remote Control 连接时，警告将清除。
 * 在 iOS 上，焦点模式和通知摘要可能会抑制或延迟推送。检查设置 → 通知 → Claude。
 * 在 Android 上，激进的电池优化可能会延迟传递。在系统设置中将 Claude 应用从电池优化中豁免。
 
@@ -417,6 +418,9 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
   * `/advisor`，自 v2.1.260 起：将模型作为参数传递，例如 `/advisor opus`，或传递 `off` 以关闭 advisor。两种形式都仅应用于当前会话，不会更改您保存的默认值。不带参数时，它会以文本形式打印当前的 advisor，而不是打开选择器。
   * `/output-style`，自 v2.1.269 起：将样式名称作为参数传递，例如 `/output-style concise`，或不带参数运行以列出样式。在移动端和 Web 端，您只能列出和选择[内置样式](https://code.claude.com/docs/zh-CN/output-styles.md#built-in-output-styles)。要使用[自定义样式](https://code.claude.com/docs/zh-CN/output-styles.md#create-a-custom-output-style)，请在会话本身中选择它。
   * `/focus`，自 v2.1.281 起：将 `on` 或 `off` 作为参数传递，例如 `/focus on`，或不带参数运行以切换[专注视图](https://code.claude.com/docs/zh-CN/commands.md#all-commands)。两种形式都仅应用于当前会话，不会更改您保存的选择。
+  * `/plan` 和 `/subtask`，自 v2.1.345 起且需启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)：将任务作为参数传递，例如 `/plan fix the auth bug`。
+  * [`/autofix-pr`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#auto-fix-pull-requests)，自 v2.1.345 起且需启用功能标志获取：在应用询问时选择 **Start auto-fix**，然后在随之启动的云端会话中给出您的指令。
+  * [`/ultrareview`](https://code.claude.com/docs/zh-CN/ultrareview)，仅限移动应用，自 v2.1.345 起且需启用功能标志获取：在应用询问时选择 **Run ultrareview**。
 
 ## 从 shell 重新授权连接器
 
@@ -481,7 +485,7 @@ Claude Code 检查了您登录的账户的 Remote Control 可用性，检查结�
 
 运行 `claude doctor` 以查看哪个单独的资格检查失败。
 
-在 v2.1.239 之前，此消息读作"Remote Control is not yet enabled for your account"。
+在 v2.1.239 之前，此消息内容为"Remote Control is not yet enabled for your account"。
 
 ### "Couldn't verify Remote Control eligibility"
 
@@ -506,12 +510,12 @@ Claude Code 无法访问功能标志服务来检查是否为您的账户启用�
 
 * **错误提到 `disableRemoteControl`**：从您的设置文件中删除该键。如果它位于[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，请询问您的管理员。更改您的登录方式或组织切换开关都无济于事。
 * **您的 claude.ai 套餐是 Pro、Max 或 Ultra**：Claude Code 仍然以来自较早登录的 Team 或 Enterprise 组织身份登录，因此它检查该组织的 Remote Control 策略。运行 `/status` 以查看您的登录使用的套餐和组织。运行 `claude auth logout` 然后 `claude auth login` 以在您当前的套餐下重新登录。
-* **消息未说联系您的组织管理员**：应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)后，Remote Control 默认关闭，在应用统一的 HIPAA 配置后，所有者可以将其打开。在 v2.1.267 之前，此情况显示的是"Remote Control isn't available for your organization due to its compliance policy"。
+* **消息未说联系您的组织管理员**：应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)后，Remote Control 默认关闭，在应用统一的 HIPAA 配置后，Owner 可以将其打开。在 v2.1.267 之前，此情况显示的是"Remote Control isn't available for your organization due to its compliance policy"。
   * **检查方法**：运行 `/status` 并在 `Organization configuration` 行中查找 `HIPAA`
-  * **打开方法**：请所有者按照[HIPAA 配置下的云端会话和 Remote Control](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) 操作，然后重新启动 Claude Code
-* **Remote Control 对组织中的其他人有效，但对您无效**：如果您的 Enterprise 组织使用[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，则原因可能在于您的角色。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。请让所有者检查您的角色是否同时包含这两项权限，并在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加缺少的权限。
-* **所有者在[管理设置](https://claude.ai/admin-settings/claude-code)中看到 [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) 横幅**：Remote Control 不适用于您的组织，且所有者无法将其打开。
-* **否则，所有者尚未为您的组织启用它**：Remote Control 在 Team 和 Enterprise 套餐上默认关闭。所有者可以在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 通过打开 **Remote Control** 切换来启用它。此切换是服务器端组织设置。
+  * **打开方法**：请 Owner 按照[HIPAA 配置下的云端会话和 Remote Control](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) 操作，然后重新启动 Claude Code
+* **Remote Control 对组织中的其他人有效，但对您无效**：如果您的 Enterprise 组织使用[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，则原因可能在于您的角色。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。请让 Owner 检查您的角色是否同时包含这两项权限，并在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加缺少的权限。
+* **Owner 在[管理设置](https://claude.ai/admin-settings/claude-code)中看到 [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md) 横幅**：Remote Control 不适用于您的组织，且 Owner 无法将其打开。
+* **否则，Owner 尚未为您的组织启用它**：Remote Control 在 Team 和 Enterprise 套餐上默认关闭。Owner 可以在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 通过打开 **Remote Control** 切换来启用它。此切换是服务器端组织设置。
 
 在 v2.1.281 之前，当 Claude Code 未在此计算机上加载您的组织策略时，此消息也会出现，例如在离线启动后。更高版本将该状态报告为[`Couldn't verify your organization's policy for remote control`](#couldnt-verify-your-organizations-policy-for-remote-control)。
 

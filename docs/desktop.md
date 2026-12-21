@@ -282,9 +282,9 @@ Claude 读取您的评论并进行请求的更改，这些更改显示为您可�
 
 要让 Claude 修复失败的检查，或让 GitHub 合并 Pull Request，请打开 **Auto-fix** 或 **Merge when ready**。打开 Pull Request 后，它会连同其 CI 检查状态一起显示在[会话详情面板](#see-session-details)的 **Changes** 卡片中。打开其标题旁边的 **⋯** 菜单：
 
-* **Auto-fix**：在本地会话中，Claude 还会处理除您之外的其他人留下的新审查评论。评论作者必须是仓库所有者、组织成员、协作者或 GitHub App。
-* **Merge when ready**：为该 PR 启用 GitHub 的自动合并。在本地会话中，除非基础分支使用合并队列，否则 Desktop 会请求 squash 合并。
-  * **在 SSH 和 WSL 会话中**：**Merge when ready** 处于禁用状态，因此请在 GitHub 上为该 Pull Request 启用自动合并
+* **Auto-fix**：在本地、SSH 或 WSL 会话中，Claude 还会处理除您之外的其他人留下的新审查评论。评论作者必须拥有该仓库的推送权限，或者是 GitHub App。
+* **Merge when ready**：为该 PR 启用 GitHub 的自动合并。在本地、SSH 或 WSL 会话中，Desktop 会请求 squash 合并，除非仓库不允许 squash 合并或基础分支使用合并队列。
+  * **在 SSH 和 WSL 会话中**：对于 github.com 上将您的账户列为作者的 Pull Request，您可以打开 **Merge when ready**。对于任何其他 Pull Request，请在 GitHub 上启用自动合并。
   * **如果仓库不允许自动合并**：**Merge when ready** 无法打开，因此请先在您的 [GitHub 仓库设置](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository)中启用自动合并
 * **[早期布局](#check-which-layout-you-have)**：会话有 Pull Request 后，点击其状态栏上的 **CI**。
 
@@ -317,7 +317,15 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 会话详细信息面板是聊天旁的一组卡片，显示会话在何处运行、它更改了什么以及它正在运行什么。该面板在您启动会话后出现，前提是聊天区域足够宽。
 
-在本地会话中，如果面板的 **Environment** 卡片显示 **Instructions** 和 **Memory**，您可以查看和编辑该文件夹的 [`CLAUDE.md`](https://code.claude.com/docs/zh-CN/memory#claude-md-files) 和[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)。您需要 Pro、Max、Ultra、Team 或 Enterprise 套餐以及 Claude Desktop [v18.19841.0 或更高版本](#check-your-version)。点击 **Instructions** 或 **Memory**，或为已保存的本地环境打开 [**Edit environment**](#use-edit-or-remove-a-saved-environment)。如果 **Instructions** 为空，请点击 **Draft for me**，让 Claude 根据该文件夹中的文件建议指令。
+#### 查看或编辑指令和记忆
+
+在本地会话中，如果面板的 **Environment** 卡片显示 **Instructions** 和 **Memory**，您可以查看和编辑该文件夹的 [`CLAUDE.md`](https://code.claude.com/docs/zh-CN/memory#claude-md-files) 以及保存在您计算机上的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)：
+
+* **要求**：Pro、Max、Ultra、Team 或 Enterprise 套餐以及 Claude Desktop [v18.19841.0 或更高版本](#check-your-version)
+* **打开方式**：点击 **Instructions** 或 **Memory**，或为已保存的本地环境打开 [**Edit environment**](#use-edit-or-remove-a-saved-environment)
+* **从草稿开始**：如果 **Instructions** 为空，请点击 **Draft for me**，让 Claude 根据该文件夹中的文件建议指令
+
+在 SSH 或 WSL 会话中，如果 **Environment** 卡片显示 **Instructions** 和 **Memory**，您可以查看这两者。如果其中任一项为只读，请让 Claude 进行更改。
 
 #### 隐藏或显示会话详细信息面板
 
@@ -327,7 +335,7 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 ### 最小化窗格
 
-要让终端、浏览器、[iOS Simulator](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md) 或[侧边聊天](#ask-a-side-question-without-derailing-the-session)以较小尺寸保持在视野中，请点击窗格标题中的 **Minimize**。该按钮需要 Claude Desktop v4.0.0 或更高版本。使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，则需要 v5.11492.0 或更高版本，因此请[检查您的版本](#check-your-version)。浏览器窗格仅在本地会话中提供该按钮。
+要让终端、浏览器、[iOS Simulator](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md) 或[侧边聊天](#ask-a-side-question-without-derailing-the-session)以较小尺寸保持在视野中，请点击窗格标题中的 **Minimize**。该按钮需要 Claude Desktop v4.0.0 或更高版本。使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，则需要 v5.11492.0 或更高版本，因此请[检查您的版本](#check-your-version)。在云端会话中，浏览器窗格没有该按钮。
 
 最小化的窗格会出现在[会话详细信息面板](#see-session-details)中，或悬浮在聊天区域的一角：
 
@@ -354,7 +362,8 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 要自己编辑文件，请使用[文件窗格](#arrange-your-workspace)：
 
 * **本地会话**：您可以编辑会话工作目录中的文件，但 `.mcp.json` 和 `.claude/settings.json` 等部分文件为只读。要更改这些文件，请[在其他应用中打开](#open-files-in-other-apps)。
-* **云端、SSH 和 WSL 会话**：文件窗格为只读，因此请要求 Claude 进行编辑。
+* **Linux 机器上的 SSH 会话以及 WSL 会话**：您同样可以编辑大多数文本文件。需要 Claude Desktop v19.28495.1 或更高版本。
+* **如果文件窗格为只读**：请让 Claude 编辑该文件。只读的情况包括云端会话、macOS 或 Windows 机器上的 SSH 会话，以及使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)的 SSH 或 WSL 会话。
 
 #### 在文件窗格中保存编辑
 
@@ -566,12 +575,16 @@ Worktree 默认存储在 `<project-root>/.claude/worktrees/` 中。要改为将�
 >
 > 会话隔离需要 [Git](https://git-scm.com/downloads)。大多数 Mac 默认已包含 Git。在终端中运行 `git --version` 进行检查；如果输出了版本号，则说明 Git 已安装。如果遇到 Git 错误，请在 [Cowork](https://claude.com/product/cowork) 中请 Claude 帮助排查您的设置。
 
-### 向会话添加文件夹
+### 在会话中添加或移除文件夹
 
 您可以在会话启动前或运行期间添加文件夹：
 
-* **本地会话启动前**：在[创建已保存的环境](#create-a-saved-environment)或编辑已保存的环境时，在 **Folders** 下添加文件夹，然后[从该已保存的环境启动会话](#use-edit-or-remove-a-saved-environment)。
+* **本地或 SSH 会话启动前**：在[创建已保存的环境](#create-a-saved-environment)或编辑已保存的环境时，在 **Folders** 下添加文件夹，然后[从该已保存的环境启动会话](#use-edit-or-remove-a-saved-environment)。
 * **本地或 [SSH](#ssh-sessions) 会话运行期间**：点击输入框旁边的 **+** 并选择 **Add folder**。Claude 会直接在该文件夹中工作，不使用 [worktree](#run-a-session-in-its-own-worktree)。
+
+要在 Claude Desktop [v18.57950.1 或更高版本](#check-your-version)上从会话中移除已添加的文件夹，请在[会话详情面板](#see-session-details)的 **Environment** 卡片中右键点击其名称，然后选择 **Remove folder**。如果您无法移除某个文件夹（例如项目文件夹、拥有自己 worktree 的文件夹或云端会话的仓库），请在不包含该文件夹的情况下[启动新会话](#start-a-session)。
+
+Claude 仍然可以访问您已移除或未添加的文件夹，例如通过会话中的父文件夹、[`permissions.additionalDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-additionaldirectories) 设置，或 [Auto 或 Bypass permissions 模式](#choose-a-permission-mode)。
 
 ### 存档会话
 
@@ -592,7 +605,8 @@ Worktree 默认存储在 `<project-root>/.claude/worktrees/` 中。要改为将�
 
 您可以通过侧边栏会话列表中的图标对会话进行分组、排序和查找：
 
-* **当前布局**：将鼠标悬停在会话列表中的标题上以显示 **Group and sort** 图标，然后点击它。要查找已存档的会话，请选择菜单最后一行的 **View all**，然后打开 **Archived** 选项卡。如果您没有看到 **Archived** 选项卡，请打开 **Active** 菜单并选择 **Archived**。
+* **当前布局**：将鼠标悬停在会话列表中的标题上以显示 **Group and sort** 图标，然后点击它。
+  * 要查找已存档的会话，请选择 **View all**，然后打开 **Archived** 选项卡。如果您没有看到该选项卡，请打开 **Active** 菜单并选择 **Archived**。
 * **[早期布局](#check-which-layout-you-have)**：**Filter** 图标无需悬停即会显示。点击它可使用 **Group by** 或 **Sort by** 排列列表。要显示已存档的会话，请选择 **Status**，然后选择 **Archived**。
 
 要重命名会话，请打开该会话并点击标题栏中的会话标题。
@@ -865,7 +879,7 @@ Claude 自动检测你的开发服务器设置并将配置存储在启动会话�
 
 Localhost 地址直接打开，完全像默认端口地址一样。这包括 `localhost`、任何 `*.localhost` 子域、`127.0.0.1` 和 `::1`。出于安全考虑，localhost `url` 必须仅是你的服务器的源 — 没有路径或查询，端口必须与条目的端口匹配。要显示特定页面，在 preview 打开后要求 Claude 导航到那里。带有路径、查询或不匹配端口的 localhost `url` 被报告为配置错误，该错误命名 url 并显示修复。
 
-任何其他地址都需要经过与 Claude 在 preview 中打开新网站时相同的[网站批准](#browse-external-sites)。外部地址可以包含路径。选择**始终允许**以在将来跳过该网站的提示。限制 preview 中外部网站的组织策略仍然适用。
+任何其他地址都需要经过与 Claude 在 preview 中打开新网站时相同的[网站批准](#browse-external-sites)。外部地址可以包含路径。选择 **Always allow** 以在将来跳过该网站的提示。限制 preview 中外部网站的组织策略仍然适用。
 
 要预览你已经自己运行的服务器，设置 `url` 而不设置命令。Claude 将 preview 附加到你的运行服务器，而不是启动一个：
 
@@ -1161,7 +1175,7 @@ Team 或 Enterprise 套餐上的组织可以通过管理员控制台控制、托
 
 > [!NOTE]
 >
-> Cowork 的 OpenTelemetry 表单位于管理员控制台的[数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls)中的**监控**下，仅适用于 Cowork 会话。在此机器上的 Cowork 会话中，桌面应用将该收集器作为 `OTEL_*` 环境变量传递给 Claude Code，因此该表单生效，尽管该会话中的 Claude Code [从不获取管理员控制台设置](#managed-settings)。
+> Cowork 的 OpenTelemetry 表单位于管理员控制台的[数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls)中的 **Monitoring** 下，仅适用于 Cowork 会话。在此机器上的 Cowork 会话中，桌面应用将该收集器作为 `OTEL_*` 环境变量传递给 Claude Code，因此该表单生效，尽管该会话中的 Claude Code [从不获取管理员控制台设置](#managed-settings)。
 >
 > 要从 Code 选项卡会话导出遥测，请在 Claude Code 托管设置的 `env` 块中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量，如[监控的管理员配置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration)中所示。本地、云端和 SSH 会话各自[从不同来源读取托管设置](#managed-settings)。有关云端会话可以到达的主机，请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。有关 Code 选项卡会话报告的 `service.name`，请参阅[服务信息](https://code.claude.com/docs/zh-CN/monitoring-usage.md#service-information)。
 >
@@ -1617,7 +1631,7 @@ Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到�
 1. 重启应用。
 2. 检查更新，并在更新就绪后重启：
    * **macOS**：在菜单栏中选择 **Claude > Check for Updates…**
-   * **Windows**：按 **Alt** 键，然后在菜单中选择 **Help > Check for Updates…**；如果您是从 Microsoft Store 安装的应用，也可以通过 Microsoft Store 更新
+   * **Windows**：按 **Alt** 键，然后在菜单中选择 **Help > Check for Updates…**；或者，如果您是从 Microsoft Store 安装的应用，请通过 Microsoft Store 更新
    * **Linux**：[使用 apt 更新](https://code.claude.com/docs/zh-CN/desktop-linux.md#update)
 3. 在托管网络上，确认你的防火墙允许[网络访问要求](#network-access-requirements)中的 CDN 主机。
 4. 在 Windows 上，在 **Windows 日志 → 应用程序** 下的事件查看器中检查崩溃日志。

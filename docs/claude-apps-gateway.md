@@ -35,7 +35,7 @@ Claude apps gateway 是 Anthropic 自己的[网关](https://code.claude.com/docs
 * **凭据**：上游 API 密钥或云凭据仅存在于您的基础设施中。开发人员使用公司 SSO 进行身份验证并接收[短期的持有者令牌](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#session)。
 * **访问控制**：您的 IdP 组映射到模型允许列表、[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)策略和[上游](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)。网关在服务器端强制执行模型访问，并选择每个组的托管设置策略，CLI 在[托管设置层](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用该策略。
 * **遥测**：每个配置的目标接收[OpenTelemetry Protocol (OTLP) 指标](https://code.claude.com/docs/zh-CN/monitoring-usage.md)，默认包含 token 计数、模型和用户身份，日志和跟踪作为按目标的选择加入。
-* **上游路由**：客户端向网关发送 Anthropic Messages API，网关为每个上游进行转换，无论是 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Google Cloud 的 Agent Platform、Microsoft Foundry 还是 Anthropic API，并在它们之间进行故障转移。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
+* **上游路由**：客户端使用 Anthropic Messages API 与网关通信，网关为每个上游进行转换，并在它们之间进行故障转移。上游可以是 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud（Anthropic 托管）](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Anthropic API。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
 
 ![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
 
@@ -57,7 +57,7 @@ Claude apps gateway 是 Anthropic 自己的[网关](https://code.claude.com/docs
 
 ## 快速入门
 
-本快速入门演示最小路径：在您的 IdP 中注册 OAuth 客户端，编写 `gateway.yaml`，使用 Docker Compose 运行网关和 Postgres，并端到端验证登录。它使用 Amazon Bedrock 上游。如需使用 Claude Platform on AWS、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Anthropic API，请按照[配置参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstreams)中所示替换 `upstreams` 块。
+本快速入门演示最小路径：在您的 IdP 中注册 OAuth 客户端，编写 `gateway.yaml`，使用 Docker Compose 运行网关和 Postgres，并端到端验证登录。它使用 Amazon Bedrock 上游。如需使用其他上游，请按照[配置参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstreams)中所示替换 `upstreams` 块。
 
 > [!NOTE]
 >
@@ -404,7 +404,7 @@ Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，�
 * **Cowork 会话，以及 [`cli` 策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)下的 Code 标签页会话**：启用该选项。对于通过 SSH 运行的 Code 标签页会话，请在远程主机上启用。
 * **开发人员通过 `/login` 登录的会话**：每个会话都会从网关获取其策略，无需启用该选项。
 
-由 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置的机器群无法使用该选项：在这些机器群上，Claude Code 从不合并父设置，因为它仅从帮助程序的输出中读取托管设置。
+由 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置的机器群无法使用该选项：在这些机器群上，Claude Code 不会合并父设置。
 
 #### 启用该选项
 
@@ -580,7 +580,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
 | SAML、LDAP 和其他非 OIDC 身份验证 | 不支持 | 仅 OIDC。如果需要，使用 OIDC 桥前置 |
 | 多租户（多个 OIDC 发行者） | 不支持 | 每个网关一个发行者。运行单独的实例 |
 | Windows 服务器 | 不支持 | 在 Linux 上部署。仅本地开发的 macOS |
-| Helm 图表 | 不可用 | 网关作为标准无状态 Deployment 运行；请参阅[部署指南](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#kubernetes) |
+| Helm chart | 不可用 | 网关作为标准无状态 Deployment 运行；请参阅[部署指南](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#kubernetes) |
 | 管理员 UI | 仅支出限制 | 在[连接到网关](#connect-claude-desktop)的 Claude Desktop 4.23118.0 或更高版本中，[`admin.admin_groups`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin) 的成员可以管理支出限制。其他配置是 YAML 文件；重新部署以更改它 |
 
 ## 后续步骤

@@ -142,11 +142,11 @@ claude plugin validate ./my-plugin
 | `license` | String | SPDX 标识符，如 `MIT` 或 `Apache-2.0` |
 | `keywords` | 字符串数组 | 发现标签 |
 | [`metadata`](#metadata) | Object | 用于您自己数据的自由形式对象。Claude Code 不读取它 |
-| [`icon`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的图标。Claude Code 不读取它 |
-| [`documentationUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的文档链接。Claude Code 不读取它 |
-| [`supportUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的支持链接。Claude Code 不读取它 |
-| [`privacyPolicyUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的隐私政策链接。Claude Code 不读取它 |
-| [`termsOfServiceUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的服务条款链接。Claude Code 不读取它 |
+| [`icon`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的图标 |
+| [`documentationUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的文档链接 |
+| [`supportUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的支持链接 |
+| [`privacyPolicyUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的隐私政策链接 |
+| [`termsOfServiceUrl`](#directory-listing-fields) | String | 插件在 Anthropic 目录中的列表所用的服务条款链接 |
 | [`defaultEnabled`](#defaultenabled) | Boolean | 当用户未设置时 plugin 一开始是否处于启用状态。默认为 `true` |
 | `engines` | Object | 插件适用的 Claude Code 版本，以 `claude-code` 键下的 [semver 范围](https://github.com/npm/node-semver#ranges)表示，例如 `"engines": { "claude-code": ">=2.1.400" }`。需要 Claude Code v2.1.323 或更高版本。若要让插件在 v2.0.15 至 v2.1.75 上正常工作，请省略 `engines`。这些版本在 manifest 包含该字段时会以 `Unrecognized key` 错误拒绝该 manifest |
 | [`dependencies`](#dependencies) | 由字符串或对象组成的数组 | 必须为此 plugin 启用的 plugin |
@@ -184,7 +184,7 @@ Claude Code 在其下命名空间每个组件，因此 plugin `deploy-tools` 中
 | 将 `official` 放在 `claude` 或 `anthropic` 旁边，例如 `official-claude-tools` | 错误 |
 | 在其他任何地方有 `claude`、`anthropic` 或 `anthropics` 作为整个单词，例如 `mcp-for-claude` | 警告 |
 
-错误读作 `Plugin name "<name>" is reserved: it passes as one of Anthropic's own`，警告读作 `Plugin name "<name>" reads as one of Anthropic's own`。`claude plugin init` 和 `claude plugin tag` 拒绝引发错误的名称。Claude Code 仍然安装和加载其名称被拒绝的插件。
+错误信息为 `Plugin name "<name>" is reserved: it passes as one of Anthropic's own`，警告信息为 `Plugin name "<name>" reads as one of Anthropic's own`。`claude plugin init` 和 `claude plugin tag` 拒绝引发错误的名称。Claude Code 仍然安装和加载其名称被拒绝的插件。
 
 ### `displayName`
 

@@ -16,7 +16,7 @@ agent:
 
 > [!NOTE]
 >
-> Artifacts 在 Pro、Max、Ultra、Team 和 Enterprise 计划中可用，需要使用 [`/login`](https://code.claude.com/docs/zh-CN/setup#authenticate) 登录的会话。有关完整的要求集，请参阅 [可用性](#availability)。
+> Artifacts 在 Pro、Max、Ultra、Team 和 Enterprise 套餐中可用，需要使用 [`/login`](https://code.claude.com/docs/zh-CN/setup#authenticate) 登录的会话。有关完整的要求集，请参阅 [可用性](#availability)。
 
 [Artifact](https://claude.com/features/artifacts) 是一个实时交互式网页，Claude Code 从您的会话发布到 claude.ai 上的私密 URL。您在浏览器中打开它，随着会话的继续，它会实时更新。当您希望其他人也看到它时，可以从页面标题中共享它。
 
@@ -35,9 +35,7 @@ agent:
 
 有关与这些相匹配的提示，请参阅[您可以构建的内容](#what-you-can-build)，有关连接器支持的板的提示，请参阅[使用 MCP 连接器拉取实时数据](#pull-live-data-with-mcp-connectors)。
 
-### artifact 不是什么
-
-artifact 是工作的捕获：一个自包含的页面，没有后端，因此无法提供多个路由。对于具有后端的托管内部工具，请改为在您自己的基础设施上部署它。有关完整的限制集，请参阅[页面约束](#page-constraints)。
+对于需要后端的内部工具，请在您自己的基础设施上部署，而不是发布 artifact。有关 artifact 页面可以加载的内容，请参阅[页面约束](#page-constraints)。
 
 ## 创建 Artifact
 
@@ -66,7 +64,7 @@ Claude 会为 Artifact 选择标题，以及与页面内容相匹配的浏览器
 
 ### Claude Code 何时会在发布前询问
 
-根据您的权限模式，Claude 根据您输入的提示词发布的新 Artifact 可以直接通过，无需权限提示。
+根据您的权限模式，Claude 根据您输入的提示词发布的新 Artifact 可以直接通过，无需权限提示。对于云端定时任务，请参阅[运行何时会无需询问即发布 Artifact](https://code.claude.com/docs/zh-CN/routines.md#when-a-run-publishes-an-artifact-without-asking)。
 
 在 `bypassPermissions` 模式之外，在以下这类情况下，发布需要您的批准，或在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下需要分类器的审查：
 
@@ -128,15 +126,18 @@ Claude Code从您的claude.ai账户读取列表，因此当Artifact的链接已�
 
 ## 分享 Artifact
 
-新创建的 Artifact 只有您能看到。要分享它，请在浏览器中打开该 Artifact，并使用页面标题中的**分享**控件。
+新创建的 Artifact 只有您能看到。要分享它，请在浏览器中打开该 Artifact，并使用页面标题中的 **Share** 控件。
 
-您组织中的查看者可以看到谁发布了该页面：在组织内共享的Artifact上，您的名字在标题菜单中；在公开Artifact上，对于组织内已登录的查看者，您的名字在页面标题中。打开公开链接但未登录的查看者，或来自组织外的查看者，会看到标签`Content is user-generated and unverified.`而不是您的名字。
+部分查看者可以看到谁发布了该 Artifact：
 
-你可以与谁分享取决于你的计划：
+* **您组织中已登录的查看者**：在组织内共享的 Artifact 上，他们会在标题菜单中看到您的名字；在公开 Artifact 上，他们会在页面标题中看到您的名字
+* **公开链接的其他查看者**：如果您已将该 Artifact 添加到您的 [Claude 个人资料](https://support.claude.com/en/articles/18519800)中，他们会看到您的用户名。否则，他们会看到 `Content is user-generated and unverified.`，而不是您的名字
 
-* **在你的组织内**：在Team和Enterprise计划上，向组织中的特定人员或所有人授予访问权限。查看者以组织成员身份登录claude.ai以查看该页面。
-* **有权访问共享文件夹的人员**：在 Team 和 Enterprise 计划上，将该 Artifact 移动到您拥有或担任编辑者的文件夹中。请从 [Artifacts 页面](https://claude.ai/artifacts)进行移动，如果您可以使用 claude.ai 聊天，即可使用该页面。之后，有权访问该文件夹的每个人都可以打开它，并且该文件夹的所有者和编辑者可以更改它。
-* **公开**：分享一个链接，互联网上的任何人都可以打开，无需claude.ai登录。在Team和Enterprise计划上，公开分享处于关闭状态，直到所有者[为组织启用它](#control-public-sharing)。
+你可以与谁分享取决于你的套餐：
+
+* **在你的组织内**：在 Team 和 Enterprise 套餐上，向组织中的特定人员或所有人授予访问权限。查看者以组织成员身份登录claude.ai以查看该页面。
+* **有权访问共享文件夹的人员**：在 Team 和 Enterprise 套餐上，将该 Artifact 移动到您拥有或担任编辑者的文件夹中。请从 [Artifacts 页面](https://claude.ai/artifacts)进行移动，如果您可以使用 claude.ai 聊天，即可使用该页面。之后，有权访问该文件夹的每个人都可以打开它，并且该文件夹的所有者和编辑者可以更改它。
+* **公开**：分享一个链接，互联网上的任何人都可以打开，无需登录 claude.ai。在 Team 和 Enterprise 套餐上，公开分享处于关闭状态，直到 Owner [为组织启用它](#control-public-sharing)。
 
 ### 链接到特定视图
 
@@ -150,7 +151,7 @@ Give me a link to each tab of the deploy failures dashboard.
 
 ### 让某人与你一起编辑
 
-在 Team 和 Enterprise 计划上，您可以让某人成为 Artifact 的编辑者。在其[分享对话框](#share-an-artifact)中，添加一个人并选择**编辑者**作为其角色。
+在 Team 和 Enterprise 套餐上，您可以让某人成为 Artifact 的编辑者。在其[分享对话框](#share-an-artifact)中，添加一个人并选择 **Editor** 作为其角色。
 
 编辑者发布新版本的方式与你[从另一个会话更新artifact](#update-an-artifact)的方式相同：他们向Claude提供artifact的URL，或从[`/artifacts`](#find-an-artifact-again)附加它，Claude会拉取当前内容并用他们的更改重新发布。打开该页面的每个人都会实时看到每个更新。
 
@@ -218,7 +219,7 @@ Read the comments on https://claude.ai/code/artifact/5fbea6f3-... and make the c
 
 ## 使用 MCP 连接器拉取实时数据
 
-Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)，因此页面显示的是当前数据，而不是构建它的会话中的快照。来自 Artifact 的连接器调用在 Pro、Max、Ultra、Team 和 Enterprise 计划上可用，需要 Claude Code v2.1.209 或更高版本。在早期版本上，Claude 会发布该页面，其中包含会话在构建时收集的任何数据。
+Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)，因此页面显示的是当前数据，而不是构建它的会话中的快照。来自 Artifact 的连接器调用在 Pro、Max、Ultra、Team 和 Enterprise 套餐上可用，需要 Claude Code v2.1.209 或更高版本。在早期版本上，Claude 会发布该页面，其中包含会话在构建时收集的任何数据。
 
 要创建一个由连接器支持的页面，请在提示中命名连接器和您想要的数据：
 
@@ -240,7 +241,7 @@ Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.cl
 
 当您计划共享一个由连接器支持的页面时，请要求 Claude 在每个实时部分中包含一条后备消息，该消息命名它需要的连接器。缺少连接的查看者随后会看到要连接的内容，而不是空部分。
 
-您可以在您的组织内或公开[共享一个由连接器支持的页面](#share-an-artifact)，如您的计划和组织设置所允许的那样。连接器调用不会为未登录 claude.ai 的查看者或来自您组织外部的查看者运行。该查看者看到的页面没有其实时部分。
+您可以在您的组织内或公开[共享一个由连接器支持的页面](#share-an-artifact)，如您的套餐和组织设置所允许的那样。对于在未登录 claude.ai 的情况下或从您组织外部打开公开链接的查看者，连接器调用不会运行。该查看者看到的页面没有其实时部分。
 
 > [!WARNING]
 >
@@ -252,12 +253,12 @@ Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.cl
 
 * **查看者未连接连接器**：他们可以在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 添加它，然后重新加载页面。
 * **查看者拒绝了权限请求**：拒绝在该页面加载的其余部分持续。重新加载页面会再次显示权限请求。
-* **为组织关闭了连接器调用**：所有者控制管理设置中的[**启用 artifact 连接器**切换](#control-connector-calls-from-artifacts)。
+* **为组织关闭了连接器调用**：Owner 控制管理设置中的 [**Enable artifact connectors** 开关](#control-connector-calls-from-artifacts)。
 * **页面调用连接器不公开的工具名称**：受影响的部分对所有人（包括您）保持为空。当页面命名网关风格连接器后面的单个工具，而该连接器仅公开其自己的几个工具时，可能会发生这种情况。要求 Claude 修复页面调用的工具名称并再次发布它。
 
 ## 提供文件下载
 
-Artifact 可以向用户提供页面生成的文件，例如表格的 CSV 导出或图表的 PNG。用户可以通过按钮或其他控件保存文件，这些控件使用 claude.ai 为 Artifact 提供的下载功能。
+Artifact 可以向[查看者](#share-an-artifact)提供页面生成的文件，例如表格的 CSV 导出或图表的 PNG。查看者可以通过按钮或其他控件保存文件，这些控件使用 claude.ai 为 Artifact 提供的下载功能。
 
 claude.ai 上的 Artifact 查看器会阻止页面本身启动的任何下载，包括指向 `data:` 或 `blob:` URL 的链接。如果页面具有以这种方式构建的下载按钮，请要求 Claude 使用下载功能重新构建它们。
 
@@ -273,7 +274,7 @@ Claude 会在发布过程中声明下载功能。
 
 ## 您可以构建的内容
 
-Artifact 是单个 HTML 页面，因此您可以用 HTML、CSS 和内联 JavaScript 表达的任何内容都在范围内。下面的模式最常出现。
+Artifact 是一个网页，因此您可以用 HTML、CSS 和内联 JavaScript 表达的任何内容都在范围内。下面的模式最常出现。
 
 ### 逐步讲解更改
 
@@ -340,8 +341,8 @@ Claude 将您的设计系统视为比其自己的选择更高的优先级，您�
 要在 Claude Code 中使用模板，您需要：
 
 * 一个 [Artifact 可用](#availability)的会话
-* 在 Team 和 Enterprise 计划上，您的组织已启用该模板。如果未启用，请让所有者在 claude.ai 的 [**组织设置 > Artifacts**](https://claude.ai/admin-settings/artifacts) 下[启用该模板](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_6e06d8f1a8)。
-* 在使用自定义角色的 Enterprise 计划上，一个[包含该模板](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488)的角色
+* 在 Team 和 Enterprise 套餐上，您的组织已启用该模板。如果未启用，请让 Owner 在 claude.ai 的 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts) 下[启用该模板](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_6e06d8f1a8)。
+* 在使用自定义角色的 Enterprise 套餐上，一个[包含该模板](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488)的角色
 * 对于 Docs 和 Sheets 模板，需要 [Claude Docs 连接器](#write-a-document-with-claude-docs)，Claude 使用它来编写这两者的内容。如果您[关闭了该连接器](https://code.claude.com/docs/zh-CN/mcp.md#disable-claude-ai-connectors)，请先重新启用它。
 * 如果您通过 [`/design` 命令](#draft-a-design-canvas)启动 Design 模板，需要 Claude Code v2.1.265 或更高版本
 
@@ -379,7 +380,7 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 
 * **在代码中更改设计系统**：同步后 Artifact 的页面为只读，因此请编辑代码并再次运行 `/design-sync`。
 * **提交 `.design-sync/artifact.json`**：Claude 会在此文件中记录 Artifact 的链接，这样您和您的团队成员在之后的同步中会更新同一个 Artifact。
-* **允许团队成员同步**：在 Team 和 Enterprise 计划中，将他们设为该 Artifact 的[编辑者](#let-someone-edit-with-you)，以便他们的同步可以发布到该 Artifact。
+* **允许团队成员同步**：在 Team 和 Enterprise 套餐中，将他们设为该 Artifact 的[编辑者](#let-someone-edit-with-you)，以便他们的同步可以发布到该 Artifact。
 
 ### 同步到从独立版 Claude Design 迁移而来的设计系统
 
@@ -421,8 +422,8 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | :- | :- |
 | 版本 | Claude Code v2.1.334 或更高版本，或 v2.1.329 或更高版本且已开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching) |
 | 遥测或功能标志已关闭 | 在 v2.1.334 或更高版本上，您可以保留 `DISABLE_TELEMETRY`、`DO_NOT_TRACK` 或 `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` 的设置，因此如果您的版本较早，请进行更新。若要在设置了其中任一项的情况下发布，还需将 `ANTHROPIC_BASE_URL` 保持未设置或指向 `api.anthropic.com`。 |
-| 会话 | 一个本地会话，且您的计划和登录方式下[可以使用 Artifact](#availability)。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)和 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control) 会话无法同步到 Artifact。 |
-| Team 或 Enterprise 上的首个 Artifact | 已在 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts) 下启用 **Design systems**；如果您的组织使用自定义角色，还需具备 [**Design systems** 能力](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488)。该设置在 Enterprise 计划中默认关闭。以上任一项均可请 Owner 处理。 |
+| 会话 | 一个本地会话，且您的套餐和登录方式下[可以使用 Artifact](#availability)。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)和 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control) 会话无法同步到 Artifact。 |
+| Team 或 Enterprise 上的首个 Artifact | 已在 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts) 下启用 **Design systems**；如果您的组织使用自定义角色，还需具备 [**Design systems** 能力](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488)。该设置在 Enterprise 套餐中默认关闭。以上任一项均可请 Owner 处理。 |
 | 已有 Artifact | 您是该 Artifact 的所有者或[编辑者](#let-someone-edit-with-you)，且该 Artifact 没有[公开链接](#share-an-artifact)。所有者可以将您设为编辑者或移除公开链接。 |
 | 大小 | 最多 4,080 个已发布文件，总大小不超过 256 MiB。每个组件最多按两个文件计算，另加[从独立版迁移](#move-a-design-system-from-standalone-claude-design)后首次同步时迁移过来的文件。为满足限制，请告诉 Claude 要排除哪些组件，并提交 `.design-sync/config.json` 的更改。在 v2.1.334 之前，同步可能在约 1,000 个文件时停止，因此请更新 Claude Code。 |
 
@@ -433,8 +434,7 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | 约束 | 效果 |
 | :- | :- |
 | 外部字体和脚本 | 页面可以从 Google Fonts 加载字体。它可以从[六个公共 CDN 主机](https://code.claude.com/docs/zh-CN/network-config.md#third-party-hosts-for-artifact-fonts-and-libraries)加载脚本：cdnjs、Tailwind、jQuery、unpkg、Plotly，以及 jsDelivr 上的选定路径，例如 `/npm/`。 |
-| 其他外部请求 | CSP 阻止所有其他第三方脚本。来自您服务器的图像，或对您 API 的 `fetch`、XHR 或 WebSocket 调用都会失败。因此，Claude 从允许的 CDN 之一加载页面需要的任何库，内联所有其他 CSS 和 JavaScript，并将图像嵌入为数据 URI。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
-| 无后端 | Artifact 是一个静态页面。它无法自行对查看者进行身份验证。 |
+| 其他外部请求 | CSP 阻止页面从其他主机加载脚本。来自您服务器的图像，或对您 API 的 `fetch`、XHR 或 WebSocket 调用都会失败。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
 | 下载 | 为了让用户保存页面生成的文件，Claude 会声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
 | 源文件类型 | Claude 从以 UTF-8 保存的 HTML 文件发布页面。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
 | 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅 [Not published: that file is on a network share](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
@@ -452,7 +452,7 @@ Artifacts 需要以下所有条件。当不满足其中一个时，Claude 写入
 
 | 要求 | 可用时间 |
 | :- | :- |
-| 计划 | Pro、Max、Ultra、Team 或 Enterprise。在 Pro、Max 和 Ultra 计划上，artifacts 仅对您私有，直到您共享它们，不适用任何管理员管理。在 Team 和 Enterprise 计划上，artifacts 默认启用，Owner 可以在 claude.ai 管理设置中 [为组织关闭它们](#manage-artifacts-for-your-organization)。 |
+| 套餐 | Pro、Max、Ultra、Team 或 Enterprise。在 Pro、Max 和 Ultra 套餐上，Artifact 仅对您私有，直到您共享它们，不适用任何管理员管理。在 Team 和 Enterprise 套餐上，Artifact 默认启用，Owner 可以在 claude.ai 管理设置中 [为组织关闭它们](#manage-artifacts-for-your-organization)。 |
 | 身份验证 | 会话由 claude.ai 账户支持：在 CLI 或桌面应用中使用 `/login` 登录。Claude Tag 会话无需登录步骤。使用 API 密钥、[网关令牌](https://code.claude.com/docs/zh-CN/llm-gateway) 或云提供商凭据的会话无法发布。 |
 | 模型提供商 | Anthropic API。在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上不可用。 |
 | 组织策略 | 客户管理的加密密钥 (CMEK)、HIPAA 和 [零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md) 未为组织启用。 |
@@ -487,11 +487,11 @@ Artifacts 需要以下所有条件。当不满足其中一个时，Claude 写入
 
 ## 管理组织的 Artifact
 
-Team 和 Enterprise 计划的所有者可以在 [claude.ai 管理设置](https://claude.ai/admin-settings/artifacts)中管理 Artifact。Artifact 内容存储在 Anthropic 运营的基础设施上，仅对发布该 Artifact 的组织中经过身份验证的成员以及这些成员与之共享的人员可见，除非该 Artifact 已被[公开共享](#control-public-sharing)。
+Team 和 Enterprise 套餐的 Owner 可以在 [claude.ai 管理设置](https://claude.ai/admin-settings/artifacts)中管理 Artifact。Artifact 内容存储在 Anthropic 运营的基础设施上，仅对发布该 Artifact 的组织中经过身份验证的成员以及这些成员与之共享的人员可见，除非该 Artifact 已被[公开共享](#control-public-sharing)。
 
 ### 启用或禁用 Artifact
 
-要为整个组织启用或禁用 Artifact，请前往 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts)，然后使用 **Artifacts** 开关。在具有基于角色的访问控制的 Enterprise 计划中，您还可以将 Artifact 限定到特定角色：前往 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles)，编辑某个角色，然后设置 **Artifacts** 权限。
+要为整个组织启用或禁用 Artifact，请前往 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts)，然后使用 **Artifacts** 开关。在具有基于角色的访问控制的 Enterprise 套餐中，您还可以将 Artifact 限定到特定角色：前往 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles)，编辑某个角色，然后设置 **Artifacts** 权限。
 
 ### 控制来自 Artifact 的连接器调用
 
@@ -499,15 +499,15 @@ Team 和 Enterprise 计划的所有者可以在 [claude.ai 管理设置](https:/
 
 ### 控制公开共享
 
-在 Team 和 Enterprise 计划中，公开共享默认处于关闭状态。要允许成员将 Artifact 发布到任何人无需登录即可查看的公开链接，请前往 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts)，然后打开 **Artifacts** 开关下方的 **External sharing**。重新关闭该选项会阻止通过现有公开链接进行访问，但不会更改各个 Artifact 的受众；如果您重新启用该选项，访问将恢复。
+在 Team 和 Enterprise 套餐中，公开共享默认处于关闭状态。要允许成员将 Artifact 发布到任何人无需登录即可查看的公开链接，请前往 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts)，然后打开 **Artifacts** 开关下方的 **External sharing**。重新关闭该选项会阻止通过现有公开链接进行访问，但不会更改各个 Artifact 的受众；如果您重新启用该选项，访问将恢复。
 
-### 在 Enterprise 计划中设置保留策略
+### 在 Enterprise 套餐中设置保留策略
 
 要设置 Artifact 在被自动删除之前的保留时长，请前往 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls)。您可以分别为仍仅对作者私有的 Artifact 和已被共享的 Artifact 设置不同的保留期限。
 
 ### 使用 Compliance API 审计 Artifact 活动
 
-在 Enterprise 计划中，查询 Compliance API 的 [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed)，即可查看谁发布、共享或删除了 Artifact。要查找可用于筛选的活动类型，请在 [Activity Feed 参考](https://platform.claude.com/docs/en/api/compliance/activities/list)中展开 `activity_types`，并查找名称中包含 `artifact` 的类型。
+在 Enterprise 套餐中，查询 Compliance API 的 [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed)，即可查看谁发布、共享或删除了 Artifact。要查找可用于筛选的活动类型，请在 [Activity Feed 参考](https://platform.claude.com/docs/en/api/compliance/activities/list)中展开 `activity_types`，并查找名称中包含 `artifact` 的类型。
 
 ### 将查看器域名加入允许列表
 

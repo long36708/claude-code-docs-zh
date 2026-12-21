@@ -114,7 +114,7 @@ agent:
 | **A classifier definition is not valid**，或策略文件引用了该分类器时的 **This change breaks a policy file** | 在此 Pull Request 中修复定义。拒绝消息位于 **Policy files in this change** 下 |
 | **A classifier's definition cannot be used** | 在默认分支上修复定义。更改该定义的 Pull Request 会显示其被拒绝的原因 |
 | **Cannot evaluate: classifier outside advisory** | 当子目录中有策略文件时，某些自定义分类器[只能放在 `advisory` 下](https://code.claude.com/docs/zh-CN/approvals-policy#policy-files-in-subdirectories)。请将该分类器移到那里 |
-| **repo/change\_risk reached its run limit**（显示您的分类器名称），或 **A classifier reached its run limit** | 向 diff 推送一项更改。或者评论 `@claude approvals rerun` 再运行一次，这可能会丢弃所有分类器的结果，包括已通过的结果 |
+| **repo/change\_risk reached its run limit**（显示您的分类器名称），或 **A classifier reached its run limit** | 向 diff 推送一项更改，或评论 `@claude approvals rerun` 重试。重新运行可能会丢弃所有分类器的结果，包括已通过的结果 |
 
 ## 相关资源
 

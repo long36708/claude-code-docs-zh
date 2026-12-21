@@ -378,7 +378,7 @@ claude self-hosted-runner orchestrator \
    * **退出 1，或在 `--hook-timeout` 结束时仍在运行**：可重试失败。会话退避并被重新提供。连续 10 次请求失败后，会话会像退出 2 或更高时一样被阻止。
    * **退出 2 或更高**：不可重试失败。会话被阻止再次生成，直到用户向其发送新消息，或 [Owner](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments) 在环境的 **Activity** 标签中对其选择 **Retry**。
 
-   会话退避期间，它在 **Activity** 标签中显示为 **Queued**，且没有生成错误，因此请在编排器的日志中查看 hook 的输出。会话被阻止后，会显示为 **Failed**。展开该会话即可查看生成错误，该错误取自 hook 的 stderr 的最后 512 个字符。请将可操作的错误写入 stderr，并且不要写入任何密钥。在 shell hook 中，请[保持暂时性失败可重试](#keep-transient-failures-retryable-in-a-shell-hook)。
+   会话退避期间，它在 **Activity** 标签中显示为 **Queued**。会话被阻止后，会显示为 **Failed**。无论处于哪种状态，展开该会话即可查看生成错误，该错误取自 hook 的 stderr 的最后 512 个字符。请将可操作的错误写入 stderr，并且不要写入任何密钥。在 shell hook 中，请[保持暂时性失败可重试](#keep-transient-failures-retryable-in-a-shell-hook)。
 
    预热请求没有可失败的会话：编排器仅在本地记录非零退出，服务器在 `--expected-spawn-seconds` 租约到期后重新请求生成。
 4. **将 `--expected-spawn-seconds` 设置为至少您从生成请求到运行器注册的 p99 时间。** 从编排器收到生成请求时开始计算，并包括在您的平台上等待容量的时间以及启动时间。此值是服务器端租约，工作单也随之过期，因此工作负载耗时更长的运行器无法注册。所有编排器副本必须使用相同的值。
@@ -663,7 +663,7 @@ env | grep -E 'CLAUDE_CODE_USE_(BEDROCK|VERTEX)'
 
 * **来自 claude.ai 的策略**：[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)不会传递到这些会话。Owner 在 Claude Code 管理设置中设定的组织策略也不会传递到这些会话，因此 Claude Code 不会在会话中强制执行这些策略。请将您依赖的规则放入 runner 镜像的[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)中。
 * **账户 skill 和插件**：这些会话不会下载用户的 claude.ai 账户中已启用的 skill 或插件。请参阅[每个会话的配置是如何组装的](#how-each-session’s-config-is-assembled)。
-* **文件**：用户在 claude.ai 或移动端、桌面端应用中附加到会话的文件不会传递到会话，Claude 也无法通过 [`SendUserFile` 工具](https://code.claude.com/docs/zh-CN/tools-reference)回传文件。请改为将输入文件放在仓库中或 runner 上。
+* **文件**：开发人员在 claude.ai 或移动端、桌面端应用中附加到会话的文件不会传递到会话，Claude 也无法通过 [`SendUserFile` 工具](https://code.claude.com/docs/zh-CN/tools-reference)回传文件。请改为将输入文件放在仓库中或 runner 上。
 * **模型选择**：Anthropic 的控制平面会发送每个会话的模型；当会话启动时未指定模型，Claude Code 会使用该提供商的默认模型。您无法通过 runner 环境中的 `ANTHROPIC_MODEL` 或 `ANTHROPIC_DEFAULT_MODEL` 选择模型，但可以固定别名解析到的模型：
   * **`ANTHROPIC_MODEL` 和 `ANTHROPIC_DEFAULT_MODEL`**：runner 会从其传递给会话的环境中移除这两个变量，尽管提供商页面的示例设置了 `ANTHROPIC_MODEL`。
   * **各模型系列的固定变量**：[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#4-pin-model-versions) 和 [Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#5-pin-model-versions) 的"固定模型版本"中的变量确实会传递到会话。它们决定的是 `opus` 等别名解析为哪个模型，而不是完整模型 ID 解析为哪个模型。

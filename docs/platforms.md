@@ -18,7 +18,7 @@ Claude Code 在任何地方运行相同的底层引擎，但每个界面都针�
 
 ## 在哪里运行 Claude Code
 
-根据您喜欢的工作方式和项目所在位置选择平台。
+根据您喜欢的工作方式和项目所在位置选择平台。如果您的代码位于远程计算机上，请在该计算机上运行 CLI，或从 Desktop 启动 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)。
 
 | 平台 | 最适合 | 您获得的功能 |
 | :- | :- | :- |
@@ -56,6 +56,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用启动或驱动会话 | 您的机器（CLI、Desktop 或 VS Code） | 运行 [`claude remote-control` 或 `/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) | 从另一台设备控制进行中的工作 |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | 从聊天应用（如 Telegram 或 Discord）或您自己的服务器推送事件 | 您的机器（CLI） | [安装频道插件](https://code.claude.com/docs/zh-CN/channels.md#quickstart) 或 [构建您自己的](https://code.claude.com/docs/zh-CN/channels-reference.md) | 对外部事件（如 CI 失败或聊天消息）做出反应 |
 | [Self-hosted environments](https://code.claude.com/docs/zh-CN/self-hosted-environments) | 启动 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)并选择您组织的环境 | 您组织的基础设施 | [部署运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，在 Team 和 Enterprise 计划上 | 必须在您的网络内运行的云会话 |
+| [SSH sessions](https://code.claude.com/docs/zh-CN/desktop-ssh.md) | 从 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 中的 **Code** 选项卡启动会话并选择您的远程机器 | 您可以使用 `ssh` 登录的机器，例如开发机或云虚拟机 | [添加 SSH 连接](https://code.claude.com/docs/zh-CN/desktop-ssh.md#connect-to-a-remote-machine-and-start-a-session) | 在远程机器上编写代码，或在您合上笔记本电脑后[可以继续运行](https://code.claude.com/docs/zh-CN/desktop-ssh.md#leave-a-task-running)的任务 |
 | [Scheduled tasks](https://code.claude.com/docs/zh-CN/scheduled-tasks.md) | 设置计划 | [CLI](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)、[Desktop](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md) 或 [云](https://code.claude.com/docs/zh-CN/routines.md) | 选择频率 | 定期自动化，如每日审查 |
 
 如果您不确定从哪里开始，[安装 CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 并在项目目录中运行它。如果您不想使用终端，[Desktop](https://code.claude.com/docs/zh-CN/desktop-quickstart.md) 为您提供相同的引擎和图形界面。
@@ -84,5 +85,6 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 ### 远程访问
 
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：从您的手机或浏览器驱动运行中的会话
+* [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)：从桌面应用在远程计算机上运行 Claude Code
 * [频道](https://code.claude.com/docs/zh-CN/channels.md)：将来自聊天应用或您自己的服务器的事件推送到会话中
 * [调度选项](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#compare-scheduling-options)：按定期计划运行提示词

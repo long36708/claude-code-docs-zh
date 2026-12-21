@@ -14,9 +14,9 @@ agent:
 
 > 在分析仪表板中查看 Claude Code 使用指标、跟踪采用情况并衡量工程速度。
 
-Claude Code 提供分析仪表板，帮助组织了解开发者使用模式、跟踪贡献指标，并衡量 Claude Code 对工程速度的影响。访问您计划的仪表板：
+Claude Code 提供分析仪表板，帮助组织了解开发者使用模式、跟踪贡献指标，并衡量 Claude Code 对工程速度的影响。访问您套餐的仪表板：
 
-| 计划 | 仪表板 URL | 包含内容 | 了解更多 |
+| 套餐 | 仪表板 URL | 包含内容 | 了解更多 |
 | - | - | - | - |
 | Claude for Teams / Enterprise | [claude.ai/analytics/claude-code](https://claude.ai/analytics/claude-code) | 使用指标、带 GitHub 集成的贡献指标、排行榜、数据导出 | [详情](#access-analytics-for-team-and-enterprise) |
 | API (Claude Console) | [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | 使用指标、支出跟踪、团队洞察 | [详情](#access-analytics-for-api-customers) |
@@ -25,7 +25,7 @@ Code Review 有其独立的仪表板。有关审查活动和支出，请参阅[�
 
 ## 访问 Team 和 Enterprise 分析
 
-导航到 [claude.ai/analytics/claude-code](https://claude.ai/analytics/claude-code)。管理员和所有者可以查看仪表板。
+导航到 [claude.ai/analytics/claude-code](https://claude.ai/analytics/claude-code)。管理员和 Owner 可以查看仪表板。
 
 Team 和 Enterprise 仪表板包括：
 
@@ -40,11 +40,11 @@ Team 和 Enterprise 仪表板包括：
 
 > [!NOTE]
 >
-> 贡献指标处于公开测试版，可用于 Claude for Teams 和 Claude for Enterprise 计划。这些指标仅涵盖您 claude.ai 组织内的用户。通过 Claude Console API 或第三方集成的使用不包括在内。
+> 贡献指标处于公开测试版，可用于 Claude for Teams 和 Claude for Enterprise 套餐。这些指标仅涵盖您 claude.ai 组织内的用户。通过 Claude Console API 或第三方集成的使用不包括在内。
 
 使用和采用数据可用于所有 Claude for Teams 和 Claude for Enterprise 账户。贡献指标需要额外设置来连接您的 GitHub 组织。
 
-您需要所有者角色来配置分析设置。GitHub 管理员必须安装 GitHub 应用。
+您需要 Owner 角色来配置分析设置。GitHub 管理员必须安装 GitHub 应用。
 
 > [!WARNING]
 >
@@ -56,7 +56,7 @@ GitHub 管理员在您组织的 GitHub 账户上安装 Claude GitHub 应用，�
 
 **2. 启用 Claude Code 分析**
 
-Claude 所有者导航到 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 并启用 Claude Code 分析功能。
+Claude Owner 导航到 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 并启用 Claude Code 分析功能。
 
 **3. 启用 GitHub 分析**
 
@@ -78,10 +78,10 @@ Claude 所有者导航到 [claude.ai/admin-settings/claude-code](https://claude.
 
 仪表板显示这些摘要指标：
 
-* **带 Claude Code 的 PR**：包含至少一行使用 Claude Code 编写的代码的已合并拉取请求。一张卡片显示数量，另一张显示其占所有已合并 PR 的比例
-* **带 Claude Code 的代码行**：所有已合并 PR 中使用 Claude Code 协助编写的代码行（LOC）总数。仅计算"有效行"：规范化后超过 3 个字符的行。
-* **建议接受率**：用户接受 Claude Code 代码编辑建议的次数百分比，包括 Edit、Write 和 NotebookEdit 工具使用
-* **接受的代码行**：Claude Code 的 Edit 和 Write 工具在已接受的编辑中添加或删除的代码行总数。这不包括被拒绝的建议，且之后删除的行不会减少该总数。
+* **PRs with Claude Code**：包含至少一行使用 Claude Code 编写的代码的已合并拉取请求。一张卡片显示数量，另一张显示其占所有已合并 PR 的比例
+* **LOC with Claude Code**：所有已合并 PR 中使用 Claude Code 协助编写的代码行（LOC）总数。仅计算"有效行"：规范化后超过 3 个字符的行。
+* **Suggestion accept rate**：用户接受 Claude Code 代码编辑建议的次数百分比，包括 Edit、Write 和 NotebookEdit 工具使用
+* **Lines of code accepted**：Claude Code 的 Edit 和 Write 工具在已接受的编辑中添加或删除的代码行总数。这不包括被拒绝的建议，且之后删除的行不会减少该总数。
 
 ### 探索图表
 
@@ -89,24 +89,24 @@ Claude 所有者导航到 [claude.ai/admin-settings/claude-code](https://claude.
 
 #### 衡量每个用户的 PR
 
-**每个用户的 PR 总数**是每天合并的 PR 数量除以日活跃用户。
+**Total PRs per user** 是每天合并的 PR 数量除以日活跃用户。
 
 使用此功能了解随着 Claude Code 采用增加，个人生产力如何变化。
 
 #### 查看拉取请求分解
 
-**带 Claude Code 的 PR** 图表将每天带 Claude Code 的已合并 PR 与**所有 PR** 进行比较。
+**PRs with Claude Code** 图表将每天带 Claude Code 的已合并 PR 与 **All PRs** 进行比较。
 
-切换到**代码行**视图以按代码行而不是 PR 计数查看相同的分解。
+切换到 **Lines of code** 视图以按代码行而不是 PR 计数查看相同的分解。
 
 #### 查找顶级贡献者
 
 排行榜显示按贡献量排名的前 10 个用户。在以下之间切换：
 
-* **拉取请求**：显示每个用户的带 Claude Code 的 PR 与所有 PR
-* **代码行**：显示每个用户的带 Claude Code 的行与所有行
+* **Pull requests**：显示每个用户的带 Claude Code 的 PR 与所有 PR
+* **Lines of code**：显示每个用户的带 Claude Code 的行与所有行
 
-单击**导出所有用户**以将所有用户的完整贡献数据下载为 CSV 文件。导出包括所有用户，而不仅仅是显示的前 10 个。
+单击 **Export all users** 以将所有用户的完整贡献数据下载为 CSV 文件。导出包括所有用户，而不仅仅是显示的前 10 个。
 
 ### PR 归属
 
@@ -151,7 +151,7 @@ PR 合并日期前 21 天到后 2 天的会话被考虑用于归属匹配。
 
 #### 监控采用
 
-跟踪**用户**和**会话**图表以识别：
+跟踪 **Users** 和 **Sessions** 图表以识别：
 
 * 可以分享最佳实践的活跃用户
 * 整个组织的整体采用趋势
@@ -175,11 +175,11 @@ PR 合并日期前 21 天到后 2 天的会话被考虑用于归属匹配。
 
 #### 以编程方式访问数据
 
-在 Enterprise 计划上，[Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) 为您的组织返回每个用户的参与度、使用情况和成本报告，涵盖 Claude 的所有表面，包括 Claude Code。主要所有者在 [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) 处使用 `read:analytics` 范围创建密钥。该 API 在 Teams 计划上不可用。
+在 Enterprise 套餐上，[Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) 为您的组织返回每个用户的参与度、使用情况和成本报告，涵盖 Claude 的所有使用入口，包括 Claude Code。Primary Owner 在 [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) 处创建具有 `read:analytics` 作用域的密钥。该 API 在 Teams 套餐上不可用。
 
 ## 访问 API 客户的分析
 
-使用 Claude Console 的 API 客户可以在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) 访问分析。开发者、计费、管理员、所有者和主要所有者角色可以打开仪表板。要以编程方式拉取每日每用户指标，请使用 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) 和管理员 API 密钥。
+使用 Claude Console 的 API 客户可以在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) 访问分析。开发者、计费、管理员、Owner 和 Primary Owner 角色可以打开仪表板。要以编程方式拉取每日每用户指标，请使用 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) 和 Admin API 密钥。
 
 > [!NOTE]
 >
@@ -187,18 +187,18 @@ PR 合并日期前 21 天到后 2 天的会话被考虑用于归属匹配。
 
 Console 仪表板显示：
 
-* **接受的代码行**：Claude Code 的 Edit 和 Write 工具在已接受的编辑中添加或删除的代码行总数。这不包括被拒绝的建议，之后删除的代码行也不会减少总数。
-* **建议接受率**：用户接受代码编辑工具使用的次数百分比，包括 Edit、Write 和 NotebookEdit 工具。
-* **活跃用户**和**会话**：活跃用户和 Claude Code 会话的每日计数。
-* **支出**：每日 API 成本（美元）。
+* **Lines of code accepted**：Claude Code 的 Edit 和 Write 工具在已接受的编辑中添加或删除的代码行总数。这不包括被拒绝的建议，之后删除的代码行也不会减少总数。
+* **Suggestion accept rate**：用户接受代码编辑工具使用的次数百分比，包括 Edit、Write 和 NotebookEdit 工具。
+* **Active users** 和 **Sessions**：活跃用户和 Claude Code 会话的每日计数。
+* **Spend**：每日 API 成本（美元）。
 
 ### 查看团队洞察
 
 团队洞察表显示您在仪表板顶部所选日期范围内的以下每用户列，默认为最近 30 天：
 
-* **成员**：在该范围内有 Claude Code 使用记录的用户和 API 密钥。API 密钥用户按密钥名称显示，OAuth 用户按电子邮件地址显示。
-* **支出**：每个用户的 API 成本总计。
-* **接受的代码行**：每个用户通过 Edit 和 Write 工具在已接受的编辑中添加或删除的代码行总数。
+* **Members**：在该范围内有 Claude Code 使用记录的用户和 API 密钥。API 密钥用户按密钥名称显示，OAuth 用户按电子邮件地址显示。
+* **Spend**：每个用户的 API 成本总计。
+* **Lines accepted**：每个用户通过 Edit 和 Write 工具在已接受的编辑中添加或删除的代码行总数。
 
 > [!NOTE]
 >

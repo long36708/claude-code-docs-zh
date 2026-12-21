@@ -60,7 +60,7 @@ agent:
 | [`autoMode.classifyAllShell`](#automode-classifyallshell) | 将每条 shell 命令都交给[自动模式分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#what-the-classifier-blocks-by-default)处理，即使是与某条窄范围允许规则匹配的命令 | 权限设置 | User or managed |
 | [`autoScrollEnabled`](#autoscrollenabled) | 在全屏渲染中[跟随新输出](https://code.claude.com/docs/zh-CN/fullscreen.md#auto-follow)滚动到底部 | 界面与终端 | Any file |
 | [`autoUpdatesChannel`](#autoupdateschannel) | 跟随 stable [发布渠道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)而非 latest | 更新与版本控制 | Any file |
-| [`availableModels`](#availablemodels) | [限制用户可以选择的模型](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection) | 模型与回复 | Any file |
+| [`availableModels`](#availablemodels) | [限制用户可选择的模型](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection) | 模型与回复 | Any file |
 | [`availableModelsMatch`](#availablemodelsmatch) | 使每个 `availableModels` 模型 ID 条目[仅允许其指定的版本](https://code.claude.com/docs/zh-CN/model-config.md#block-specific-models-or-versions) | 模型与回复 | Managed |
 | [`awaySummaryEnabled`](#awaysummaryenabled) | 关闭返回终端时显示的[会话回顾](https://code.claude.com/docs/zh-CN/interactive-mode.md#session-recap) | 远程、桌面与通知 | Any file |
 | [`awsAuthRefresh`](#awsauthrefresh) | 使用您自己的命令刷新 `.aws` 中已过期的 [Bedrock 凭据](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#advanced-credential-configuration) | 身份验证与提供商 | Any file |
@@ -102,7 +102,7 @@ agent:
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | 拒绝项目 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 中的特定服务器 | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | 在[桌面](https://code.claude.com/docs/zh-CN/desktop.md)版 iOS Simulator 面板中阻止 Claude 的工具 | 工具 | Managed |
 | [`disableRemoteControl`](#disableremotecontrol) | 关闭 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 远程、桌面与通知 | Any file |
-| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | 关闭用户在[桌面](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)应用的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本 | 远程、桌面与通知 | Managed |
+| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | 关闭开发人员在[桌面](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)应用的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本 | 远程、桌面与通知 | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | 拒绝用于旁加载[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)的 CLI 标志 | 企业与托管设置 | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | 阻止 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和自定义命令运行内联 shell | 插件与 skill | Any file |
 | [`disableWindowsBashCommandSplit`](#disablewindowsbashcommandsplit) | 在 Windows 上，阻止 Claude Code 将较长的 [Bash 命令](https://code.claude.com/docs/zh-CN/tools-reference.md#bash-tool-behavior)拆分为多个参数 | 企业与托管设置 | Managed |
@@ -122,7 +122,7 @@ agent:
 | [`extraKnownMarketplaces`](#extraknownmarketplaces) | 为仓库或组织注册[市场](https://code.claude.com/docs/zh-CN/plugins/overview.md) | 插件与 skill | Any file |
 | [`fallbackModel`](#fallbackmodel) | 指定主模型过载时使用的[备用模型](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains) | 模型与回复 | Any file |
 | [`fastMode`](#fastmode) | 在可用的会话中开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) | 模型与回复 | Any file |
-| [`fastModePerSessionOptIn`](#fastmodepersessionoptin) | 要求用户在每个会话中手动开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) | 模型与回复 | Any file |
+| [`fastModePerSessionOptIn`](#fastmodepersessionoptin) | 要求开发者在每个会话中手动开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) | 模型与回复 | Any file |
 | [`feedbackDrafts`](#feedbackdrafts) | 已于 2026 年 12 月 7 日移除，[Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)也一并移除 | 隐私与遥测 | User or managed |
 | [`feedbackSurveyRate`](#feedbacksurveyrate) | 更改[会话质量调查](https://code.claude.com/docs/zh-CN/data-usage.md#session-quality-surveys)的出现频率 | 隐私与遥测 | Any file |
 | [`fileCheckpointingEnabled`](#filecheckpointingenabled) | 关闭或开启 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing) 所恢复的文件快照 | 记忆与上下文 | Any file |
@@ -335,7 +335,7 @@ advisor 已弃用，并将自 2027 年 1 月起关闭。选择 Claude 调用服�
 
 ### `availableModels`
 
-限制用户可以为主会话、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、[skill](https://code.claude.com/docs/zh-CN/skills.md) 和 [advisor](https://code.claude.com/docs/zh-CN/advisor.md) 选择哪些模型。托管列表会约束 `/model`、`--model` 以及开发者自己文件中的 `model` 键；列表之外的模型无法被选择。在默认的前缀匹配下，此项本身不会影响 Default 选项；如需影响，请将其与 [`enforceAvailableModels`](#enforceavailablemodels) 配合使用。
+限制用户可以为主会话、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、[skill](https://code.claude.com/docs/zh-CN/skills.md) 和 [advisor](https://code.claude.com/docs/zh-CN/advisor.md) 选择哪些模型。托管列表会约束 `/model`、`--model` 以及开发者自己文件中的 `model` 键。在默认的前缀匹配下，Default 选项仍可能解析为列表之外的模型。如需同时限制 Default 选项，请参阅 [`enforceAvailableModels`](#enforceavailablemodels)。
 
 * **作用域**：[`Any file`](#scopes)。在托管设置中部署此项可对整个组织强制执行。
 * **类型**：模型别名或 ID 的数组
@@ -424,7 +424,7 @@ advisor 已弃用，并将自 2027 年 1 月起关闭。选择 Claude 调用服�
 
 ### `enforceAvailableModels`
 
-`/model` 选择器有一个 **Default** 选项，[`default` 模型设置](https://code.claude.com/docs/zh-CN/model-config#default-model-setting)描述了它解析到的模型。[`availableModels`](#availablemodels) 允许列表会限制您可以指定的模型，但在默认的[前缀匹配](#availablemodelsmatch)下，它不会重新映射您账户类型的默认模型，因此 **Default** 仍可能解析到列表之外的模型。此键弥补了这一漏洞。需要 Claude Code v2.1.175 或更高版本。
+`/model` 选择器有一个 **Default** 选项，[`default` 模型设置](https://code.claude.com/docs/zh-CN/model-config#default-model-setting)描述了它解析到的模型。[`availableModels`](#availablemodels) 允许列表会限制您可以指定的模型，但在默认的[前缀匹配](#availablemodelsmatch)下，**Default** 仍可能解析到列表之外的模型。若要同样限制 **Default**，请将此键设置为 `true`。
 
 当您的组织部署了任何托管设置时，Claude Code 只从托管来源读取此键，并忽略您其他文件中的此键。
 
@@ -445,11 +445,11 @@ advisor 已弃用，并将自 2027 年 1 月起关闭。选择 Claude 调用服�
 }
 ```
 
-当 `availableModels` 未设置或为空时，此键不起作用。请参阅[为 Default 模型强制执行允许列表](https://code.claude.com/docs/zh-CN/model-config.md#enforce-the-allowlist-for-the-default-model)。需要 Claude Code v2.1.175 或更高版本。
+当 `availableModels` 未设置或为空时，此键不起作用。请参阅[为 Default 模型强制执行允许列表](https://code.claude.com/docs/zh-CN/model-config.md#enforce-the-allowlist-for-the-default-model)。对于 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话，请改为参阅[在策略允许的模型上启动会话](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#start-sessions-on-a-model-the-policy-allows)。需要 Claude Code v2.1.175 或更高版本。
 
 ### `fallbackModel`
 
-指定当主模型过载或不可用时 Claude Code 按顺序尝试的备用模型。Claude Code 会在当前轮次的剩余部分切换到下一个可用的备用模型，并显示通知。
+指定当主模型过载或不可用时 Claude Code 按顺序尝试的备用模型。Claude Code 会在当前轮次的剩余部分切换到下一个可用的备用模型。
 
 一次切换意味着备用模型上会有一个轮次的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)是冷的；您的下一条消息会再次先尝试主模型。
 
@@ -937,7 +937,7 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 控制 Claude 无需询问即可使用哪些工具、哪些工具需要提示、哪些工具被阻止。还可设置新会话的默认[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。下面的每个 `permissions.*` 键都嵌套在此对象下。
 
 * **作用域**：[`Any file`](#scopes)
-* **类型**：包含 `allow`、`ask`、`deny`、`additionalDirectories`、`blockReadsOutsideWorkingDirectories`、`blockWritesOutsideWorkingDirectories`、`defaultMode`、`denyInsteadOfPrompting`、`disableBypassPermissionsMode` 和 `disableAutoMode` 的对象
+* **类型**：包含 `allow`、`ask`、`deny`、`additionalDirectories`、`blockReadsOutsideWorkingDirectories`、`blockWritesOutsideWorkingDirectories`、`defaultMode`、`denyInsteadOfPrompting`、`disableBypassPermissionsMode` 和 `disableAutoMode` 等键的对象
 * **默认值**：未设置
 
 此示例无需询问即批准 `npm run` 命令，在 `git push` 之前进行提示，阻止读取 `.env`，并以 `acceptEdits` 启动会话：
@@ -2324,7 +2324,7 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 * **作用域**：[`User or managed`](#scopes)，以及 `--settings`。仓库无法启用或关闭它。
 * **类型**：布尔值
   * `true`：Claude Code 拒绝沙箱化命令访问允许列表之外的主机
-  * `false`：Claude Code 会[根据权限模式](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)允许、提示或拒绝允许列表之外的主机，除非另一个受信任的设置文件将其设为 `true`
+  * `false`：Claude Code 会[根据权限模式](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)允许、询问您或拒绝允许列表之外的主机，除非 [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) 等设置先行拒绝该主机
 * **默认值**：`false`
 
 ```json settings.json theme={null}
@@ -2638,7 +2638,7 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
   * `true`：Claude Code 为 Claude 编辑的文件创建快照，以便 `/rewind` 可以恢复它们
-  * `false`：Claude Code 不为文件创建快照，因此 `/rewind` 无法恢复它们
+  * `false`：在交互式终端会话中，Claude Code 不为文件创建快照，因此 `/rewind` 无法恢复它们
 * **默认值**：`true`
 * **单会话覆盖**：[`CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING`](https://code.claude.com/docs/zh-CN/env-vars) 可为单个会话关闭检查点功能；两者中任意一个将其关闭后，另一个都无法重新将其开启
 
@@ -2649,6 +2649,18 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 ```
 
 在 `-p` 运行或 Agent SDK 会话中，Claude Code 会忽略此键，除非您组织的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)将其设置为 `false`，此时检查点功能保持关闭。该例外情况需要 Claude Code v2.1.331 或更高版本。如果没有该 `false` 设置，请使用 SDK 的 `enableFileCheckpointing` 选项开启检查点功能，或在单纯的 `-p` 运行中使用 `CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING=true` 开启。请参阅 [Agent SDK 中的文件检查点功能](https://code.claude.com/docs/zh-CN/agent-sdk/file-checkpointing.md)。
+
+要在 VS Code 扩展的聊天面板或桌面应用的 Code 选项卡中停止快照，请使用 `CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING` 代替此键。该变量也会在终端中停止快照。
+
+在运行会话的机器上，将该变量添加到用户设置的 [`env`](#env) 块中：
+
+```json ~/.claude/settings.json theme={null}
+{
+  "env": {
+    "CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING": "1"
+  }
+}
+```
 
 ### `idleCompaction`
 
@@ -4697,9 +4709,9 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 ### `desktopMcpServersListScope`
 
-选择桌面应用在哪些场景中根据您的托管 [`allowedMcpServers`](#allowedmcpservers) 和 [`deniedMcpServers`](#deniedmcpservers) 列表检查[用户添加到桌面应用的 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#local-servers-in-claude-desktop)。需要 Claude Desktop v6.28899.2 或更高版本。
+选择桌面应用在哪些位置根据您的托管 [`allowedMcpServers`](#allowedmcpservers) 和 [`deniedMcpServers`](#deniedmcpservers) 列表检查[用户添加到其中的 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#local-servers-in-claude-desktop)。需要 Claude Desktop v6.28899.2 或更高版本。
 
-* **作用域**：[`Managed`](#scopes)。在保存这些列表的每个来源中以相同的值设置此项（[Claude apps 网关策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#what-goes-in-cli)除外），且不要在其他任何地方设置
+* **作用域**：[`Managed`](#scopes)。在包含这些列表的每个来源中以相同的值设置此项（[Claude apps 网关策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#what-goes-in-cli)除外），且不要在其他任何地方设置
 * **类型**：字符串
   * `"code"`：在本地 Code 标签页会话中应用两个列表
   * `"all"`：在本地 Code 标签页会话中应用两个列表。在 Chat 和 Cowork 中也会应用于 `claude_desktop_config.json` 中的服务器，但不应用于桌面扩展。在 Claude Desktop v7.37095.0 或更高版本中，也会应用于 SSH 会话
@@ -4775,7 +4787,7 @@ Anthropic 不会扫描这些 skill。它们可能包含导致 Claude 执行意�
 }
 ```
 
-当您在批准对话框中拒绝某个服务器时，Claude Code 会将此键写入 `.claude/settings.local.json`。`claude mcp get <name>` 会将被拒绝的服务器显示为 `✘ Rejected (see disabledMcpjsonServers in settings)`。拒绝优先于 [`enabledMcpjsonServers`](#enabledmcpjsonservers) 和 [`enableAllProjectMcpServers`](#enableallprojectmcpservers)。
+当您在批准对话框中拒绝某个服务器时，Claude Code 会将此键写入 `.claude/settings.local.json`，并且该服务器的[状态](https://code.claude.com/docs/zh-CN/mcp.md#server-status)会显示为已拒绝。拒绝优先于 [`enabledMcpjsonServers`](#enabledmcpjsonservers) 和 [`enableAllProjectMcpServers`](#enableallprojectmcpservers)。
 
 ### `enableAllProjectMcpServers`
 
@@ -5516,7 +5528,7 @@ Claude Code 会缓存该值，并在以下情况下重新运行命令：
 
 ### `awsCredentialExport`
 
-运行您自己的命令，以 JSON 形式打印 AWS 凭据，使 Claude Code 能够使用不在 `.aws` 目录中的凭据调用 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)。Claude Code 接受 `aws sts` 的输出格式和扁平的 `aws configure export-credentials` 格式，并将凭据限定于其自身的 Bedrock 客户端，因此 Claude 运行的 shell 命令仍然看到您的环境凭据。
+运行您自己的命令，以 JSON 形式打印 AWS 凭据，使 Claude Code 能够使用不在 `.aws` 目录中的凭据调用 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)。Claude Code 接受 `aws sts` 的输出格式和扁平的 `aws configure export-credentials` 格式，并将凭据限定于其自身的 Bedrock 客户端。Claude 运行的 shell 命令仍然可以看到您的环境凭据。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：字符串，一条 shell 命令行
@@ -5591,7 +5603,7 @@ Claude Code 会缓存这些标头，并在以下情况下为请求重新运行�
   * `"claudeai"`：claude.ai 登录
   * `"console"`：Claude Console 登录。有关 Claude Desktop 自身的登录，请参阅[将登录限制为 Claude Console](https://code.claude.com/docs/zh-CN/desktop.md#restrict-sign-in-to-claude-console)。
   * `"gateway"`：Claude Code 将用户引导至 cloud gateway，而不是第一方登录
-* **默认值**：未设置，因此用户自行选择登录方式
+* **默认值**：未设置，因此开发者自行选择登录方式
 
 ```json settings.json theme={null}
 {
@@ -5611,7 +5623,7 @@ Claude Code 会缓存这些标头，并在以下情况下为请求重新运行�
 
 * **作用域**：[`User or managed`](#scopes)。从机器上的托管来源读取：`managed-settings.json`、macOS plist 或 Windows HKLM 注册表，或策略辅助程序。在没有上述任何来源的机器上，Claude Code v2.1.295 或更高版本还会从[用户设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-gateway-url-in-user-settings)中读取。Claude Code 会忽略 HKCU 和服务器托管设置中的此项。
 * **类型**：字符串，包含协议的完整 URL
-* **默认值**：未设置，因此 Cloud gateway 界面会显示错误，提示用户联系其 IT 管理员
+* **默认值**：未设置，因此 Cloud gateway 界面会显示错误，提示开发者联系其 IT 管理员
 
 ```json managed-settings.json theme={null}
 {
@@ -5740,7 +5752,7 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 
 ## 更新与版本控制
 
-选择更新渠道，并且对于组织而言，可以固定成员能够运行的版本。请参阅[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)。
+选择更新渠道。如果您为组织管理 Claude Code，还可以固定开发人员能够运行的版本。请参阅[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)。
 
 ### `autoUpdatesChannel`
 
@@ -5992,9 +6004,9 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 }
 ```
 
-按 Project 统计的使用情况是[自行报告的](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags#h_b16fc7dd98)：用户可以自行选择 Project，Anthropic 不会检查他们的工作是否属于该 Project。如果 Claude Code 发送的 Project 是某人无法在 claude.ai 中打开的，则其使用情况可能会在没有 Project 的情况下报告。
+按 Project 统计的使用情况是[自行报告的](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags#h_b16fc7dd98)：开发者可以自行选择 Project，Anthropic 不会检查他们的工作是否属于该 Project。如果 Claude Code 发送的 Project 是某人无法在 claude.ai 中打开的，则其使用情况可能会在没有 Project 的情况下报告。
 
-若要阻止用户通过其设置文件或 `--settings` 选择其他 Project，请在托管设置中设置 `attributionProject`。他们仍然可以在启动 Claude Code 之前设置 [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 来选择 Project。
+若要阻止开发者通过其设置文件或 `--settings` 选择其他 Project，请在托管设置中设置 `attributionProject`。他们仍然可以在启动 Claude Code 之前设置 [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 来选择 Project。
 
 ### `cleanupPeriodDays`
 
@@ -6349,9 +6361,12 @@ Claude Code 会将无效的 `policyHelper` 值报告为[已丢弃的条目](http
 }
 ```
 
-一旦某个管理员来源启用了该策略链，仅当 HKCU 也将此键设置为 `true` 时，HKCU 策略才会在 WSL 上加入该链。HKCU 中的这一设置本身并不会启用该策略链。仅包含此键（设置为 `true` 或 `false`）的 Windows 来源不算作策略来源，因此较低优先级的来源仍会提供策略。此键对原生 Windows 没有影响。
+一旦某个管理员来源启用了该策略链，仅当 HKCU 也将此键设置为 `true` 时，HKCU 策略才会在 WSL 上加入该链。仅包含此键（设置为 `true` 或 `false`）的 Windows 来源不算作策略来源，因此较低优先级的来源仍会提供策略。此键对原生 Windows 没有影响。
 
-Claude Code 可读取带引号或不带引号的 `true` 和 `false`，并将 `null` 视为移除此键。包含任何其他值的管理员控制 Windows 来源会被视为[存在的管理员文档](https://code.claude.com/docs/zh-CN/managed-settings.md#present-admin-documents)，且策略链处于启用状态：此时 `/etc/claude-code` 和 HKCU 均不生效，并且会有一条启动警告指出此键。存在但无法读取的 HKLM 值或 Windows 文件夹中的文件，无论策略链是否启用，也都会阻止 `/etc/claude-code` 生效。需要 Claude Code v2.1.282 或更高版本。
+Claude Code 会读取带引号或不带引号的 `true` 和 `false`，并将 `null` 视为移除该键。需要 Claude Code v2.1.282 或更高版本。在这些版本中，Claude Code 在以下情况下也会跳过 `/etc/claude-code`：
+
+* **由管理员控制的 Windows 来源将此键设置为 `true`、`false` 或 `null` 以外的值**：该来源算作启用了策略链的[现存管理员文档](https://code.claude.com/docs/zh-CN/managed-settings.md#present-admin-documents)。Claude Code 也会跳过 HKCU，并且启动警告会指出该键。
+* **`C:\Program Files\ClaudeCode\` 下存在托管设置文件但无法读取，或者 HKLM 值过大而无法读取**：无论策略链是否启用，都会跳过。
 
 ## 全局配置设置
 

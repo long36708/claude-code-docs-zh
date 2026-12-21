@@ -59,7 +59,7 @@ agent:
 
 运行 `/mcp` 可查看您的服务器及其连接状态。服务器即使定义正确，也可能因以下几个常见原因而无法提供工具：
 
-* `.mcp.json` 中项目作用域的服务器需要一次性批准。如果您关闭了该提示，服务器将保持禁用状态。要再次看到该提示，请运行 `claude mcp reset-project-choices` 并重启 Claude Code。
+* 在交互式终端会话中，`.mcp.json` 中项目作用域的服务器可能需要一次性批准。如果 `/mcp` 显示该服务器正在等待批准，请重启 Claude Code 并在出现提示时批准该服务器。如果您在出现提示时拒绝了该服务器，请运行 `claude mcp reset-project-choices`，然后重启 Claude Code 并批准它。
 * 启动失败的服务器在 `/mcp` 中会显示为失败。`command` 或 `args` 中的相对文件路径是常见原因，因为它们是相对于您启动 Claude Code 的目录解析的，而不是相对于 `.mcp.json` 所在的位置。
 * 显示为已连接但工具数量为零的服务器已成功启动，但没有返回工具列表。请从 `/mcp` 中选择 **Reconnect**。如果数量仍为零，请运行 `claude --debug=mcp`，并在 `~/.claude/debug/<session-id>.txt` 的调试日志中查看该服务器的 stderr 输出。
 
@@ -178,7 +178,7 @@ agent:
 | 清理逻辑在会话结束时永远不运行 | 没有配置 `SessionEnd` hook | 在 `settings.json` 中添加 `SessionEnd` hook。请参阅[hook 事件列表](https://code.claude.com/docs/zh-CN/hooks.md#hook-events)。 |
 | `.mcp.json` 中的 MCP 服务器永远不加载 | 文件在 `.claude/` 下，或其服务器位于顶级 `servers` 键下，如 VS Code 的 `mcp.json` 中那样，而不是 `mcpServers` | 项目 MCP 配置在存储库根目录下作为 `.mcp.json`，而不是在 `.claude/` 内，服务器位于 `mcpServers` 键下。请参阅[MCP 配置](https://code.claude.com/docs/zh-CN/mcp.md)。 |
 | 在 `settings.json` 中的 `mcpServers` 下添加的 MCP 服务器永远不出现 | `settings.json` 不读取 `mcpServers` 键 | 在存储库根目录的 `.mcp.json` 中定义项目服务器，或运行 `claude mcp add --scope user` 来添加用户范围的服务器。请参阅[MCP 配置](https://code.claude.com/docs/zh-CN/mcp.md)。 |
-| 添加的项目 MCP 服务器没有出现 | 一次性批准提示被关闭 | 项目范围的服务器需要批准。运行 `claude mcp reset-project-choices`，重启 Claude Code，然后批准该服务器。 |
+| 已添加项目 MCP 服务器，但其工具没有出现 | 您尚未批准该服务器，或在被询问时拒绝了它 | 批准该服务器。请参阅[检查 MCP 服务器](#check-mcp-servers)。 |
 | MCP 服务器从某些目录启动失败 | `command` 或 `args` 使用相对文件路径 | 对本地脚本使用绝对路径。你的 `PATH` 上的可执行文件如 `npx` 或 `uvx` 可以按原样工作。 |
 | MCP 服务器启动时没有预期的环境变量 | 服务器的配置条目没有设置它们，它们不在 Claude Code 传递给 stdio 服务器的环境中：它自己的环境，减去[它从子进程中剥离的变量](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration) | 在服务器的 `.mcp.json` 条目内设置每个服务器的 `env`，这不依赖于启动环境或工作区信任。 |
 | `Bash(rm *)` 拒绝规则不阻止 `/bin/rm` 或 `find -delete` | Bash 规则匹配字面命令字符串，而不是底层可执行文件；请参阅[Bash 规则不匹配的内容](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits) | 使用[PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks-guide.md)。 |

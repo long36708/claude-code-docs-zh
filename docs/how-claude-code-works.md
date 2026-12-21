@@ -84,12 +84,13 @@ Claude 根据您的提示和沿途学到的内容选择使用哪些工具。当�
 
 ### 执行环境
 
-Claude Code 在三个环境中运行，每个环境对代码执行位置有不同的权衡。
+Claude Code 可以在以下环境中运行，每个环境对代码执行位置有不同的权衡。
 
 | 环境 | 代码运行位置 | 用例 |
 | - | - | - |
 | **本地** | 您的机器 | 默认。完全访问您的文件、工具和环境 |
 | **云** | Anthropic 管理的虚拟机，或[您的组织运营的自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments) | 卸载任务、处理您本地没有的仓库 |
+| **SSH** | 您可以通过 SSH 登录的远程机器，例如开发机或您自己的虚拟机 | 在[SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)中，从桌面应用处理该机器上的代码 |
 | **Remote Control** | 您的机器，从浏览器控制 | 使用网络 UI 同时保持执行和文件本地 |
 
 ### 界面

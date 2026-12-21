@@ -78,7 +78,7 @@ claude
 }
 ```
 
-在 Claude Desktop 应用中，Code 标签页会话从 [到达每种 Desktop 会话的源](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings) 读取这些托管设置。管理员控制台的 [数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls) 中**监控**下的 Cowork OpenTelemetry 表单仅适用于 Cowork 会话，因此终端 CLI 和 Code 标签页都不会导出到您在那里设置的收集器。
+在 Claude Desktop 应用中，Code 标签页会话从 [到达每种 Desktop 会话的源](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings) 读取这些托管设置。管理员控制台的 [数据和隐私设置](https://claude.ai/admin-settings/data-privacy-controls) 中 **Monitoring** 下的 Cowork OpenTelemetry 表单仅适用于 Cowork 会话，因此终端 CLI 和 Code 标签页都不会导出到您在那里设置的收集器。
 
 Claude Code 忽略存储库的 `.claude/settings.json` 和 `.claude/settings.local.json` 中的 [OpenTelemetry 导出器变量](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)，因此存储库无法使用它们来打开遥测、选择其去向或捕获内容。在托管设置中设置它们，或让每个开发者在其 shell 或 `~/.claude/settings.json` 中设置它们。存储库仍然可以通过将其导出器选择器（如 `OTEL_LOGS_EXPORTER`）设置为 `none` 来关闭信号，除非托管设置、`--settings` 文件或启动 Claude Code 的环境设置了该变量。
 
@@ -734,7 +734,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 #### 会话计数器
 
-在每个会话开始时递增。如需统计人数，请参阅[用量监控](#usage-monitoring)。
+在每个会话开始时递增。如需统计活跃用户数，请参阅[用量监控](#usage-monitoring)。
 
 **属性**：
 
@@ -1620,7 +1620,12 @@ Claude Code 已停止发送 `claude_code.safety_event`：
   * `"gateway_rejected"`：[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)对托管设置加载返回了 HTTP 403
   * `"version_below_minimum"`：此版本的 Claude Code 低于 [`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion) 或高于 [`requiredMaximumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredmaximumversion)
   * `"_OTHER"`：没有专用值的原因，例如网关设置加载因其他原因失败
-* `managed_settings.sources`：提供至少一个[策略键](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的所有托管来源，按优先级从高到低排列，包括在 `first-wins` 下其键不生效的来源。值为：`"remote"`；MDM 或操作系统级策略为 `"plist"` 或 `"hklm"`；托管设置文件和 drop-in 文件为 `"file"`；[嵌入宿主](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)提供设置时为 `"parent"`；当 Claude Code [读取](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources) [Windows HKCU 注册表值](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)时为 `"hkcu"`。仅携带控制键的来源或 Claude Code 无法读取的来源不会列出。以字符串数组形式发出，没有托管来源提供策略键时为空
+* `managed_settings.sources`：至少提供一个[策略键](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的每个托管来源，按优先级从高到低排列，包括在 `first-wins` 下其键不生效的来源。仅包含控制键的来源，或 Claude Code 无法读取的来源，不会列出。以字符串数组形式发出，没有托管来源提供策略键时为空。取值如下：
+  * `"remote"`：服务器托管或网关提供的设置
+  * `"plist"` 或 `"hklm"`：MDM 或操作系统级策略
+  * `"file"`：托管设置文件和附加文件（drop-in）
+  * `"parent"`：[嵌入宿主](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)提供的设置
+  * `"hkcu"`：[Windows HKCU 注册表值](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)，当 Claude Code [选择它](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)时
 * `managed_settings.source_behavior`：Claude Code 读取到的 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 值，即 `"first-wins"` 或 `"merge"`。没有来源设置该键时为 `"first-wins"`
 * `managed_settings.helper.state`：所选 MDM 或文件来源配置的策略辅助程序的状态：
   * `"ok"`：辅助程序的输出用作托管设置

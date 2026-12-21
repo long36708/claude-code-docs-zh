@@ -137,7 +137,7 @@ Claude Code 的系统提示未发布。要给 Claude 常设指令，使用 [`CLA
 
 ### 编辑设置文件
 
-在您的编辑器中打开您想要的作用域的设置文件并添加或更改键。设置文件是严格的 JSON：`//` 注释或尾部逗号是语法错误，Claude Code 在下次启动时将文件报告为[设置错误](#fix-a-broken-settings-file)。例如，要让 Claude Code 在不询问的情况下运行您的 lint 和测试命令并阻止它读取 `.env` 文件，将此添加到 `~/.claude/settings.json`：
+在您的编辑器中打开您想要的作用域的设置文件并添加或更改键。设置文件是严格的 JSON：`//` 注释或尾部逗号是语法错误，Claude Code 在下次启动时将文件报告为 [Settings Error](#fix-a-broken-settings-file)。例如，要让 Claude Code 在不询问的情况下运行您的 lint 和测试命令并阻止它读取 `.env` 文件，将此添加到 `~/.claude/settings.json`：
 
 ```json ~/.claude/settings.json theme={null}
 {
@@ -196,7 +196,7 @@ Claude Code 仅在会话启动时读取某些键一次，因此对其中一个�
 
 ### 确认已加载的内容
 
-在 Claude Code 内运行 `/status` 以查看哪些设置来源处于活跃状态。**状态**选项卡包含一个 `Setting sources` 行，列出正在使用的来源，如 `User settings` 或 `Project local settings`，并跳过空文件。您通过 `--settings` 标志传递的设置显示为 `Command line arguments`。
+在 Claude Code 内运行 `/status` 以查看哪些设置来源处于活跃状态。**Status** 选项卡包含一个 `Setting sources` 行，列出正在使用的来源，如 `User settings` 或 `Project local settings`，并跳过空文件。您通过 `--settings` 标志传递的设置显示为 `Command line arguments`。
 
 当[托管设置](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)生效时，托管设置条目在括号中显示它们如何到达您的机器。
 
@@ -206,8 +206,8 @@ Claude Code 仅在会话启动时读取某些键一次，因此对其中一个�
 
 Claude Code 会在交互式会话启动时报告损坏的 JSON 和某些无效值：
 
-* **设置错误**：用户、项目或本地文件有无效的 JSON 或架构拒绝的值。在交互式会话启动时，Claude Code 显示一个对话框，让您在 Claude 的帮助下修复文件、退出，或在不加载这些损坏设置的情况下继续。
-* **设置警告**：仅单个条目失败，如格式错误的权限规则或未知的 hook 事件名称。Claude Code 跳过这些值并保持文件的其余部分生效。
+* **Settings Error**：用户、项目或本地文件有无效的 JSON 或 schema 拒绝的值。在交互式会话启动时，Claude Code 显示一个对话框，让您在 Claude 的帮助下修复文件、退出，或在不加载这些损坏设置的情况下继续。
+* **Settings Warning**：仅单个条目失败，如格式错误的权限规则或未知的 hook 事件名称。Claude Code 跳过这些值并保持文件的其余部分生效。
 * **托管设置**：Claude Code 继续强制执行文件的其余部分。[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)说明它删除什么以及哪些键回退到更严格的值，直到您修复它们。对于不是有效 JSON 的托管设置文档，请参阅 [Managed settings document could not be parsed](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。
 * **配置错误**：[`~/.claude.json`](https://code.claude.com/docs/zh-CN/claude-directory#ce-claude-json) 无法解析。`claude -p` 运行会退出。请参阅 [Configuration error in \~/.claude.json](https://code.claude.com/docs/zh-CN/errors.md#configuration-error-in-claude-json) 以恢复较早的副本。Claude Code 将损坏的文件复制到 `~/.claude/backups/.claude.json.corrupted.<timestamp>`，并在交互式会话中询问是退出并修复它，还是重置为默认配置。当文件为空且没有可恢复的备份时，Claude Code 以默认设置启动。
 
@@ -313,7 +313,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 有两种情况会导致 `.claude/settings.json` 中的键无法对所有克隆该仓库的人生效：
 
-* **Claude Code 会忽略仓库文件中的该键。** 在[设置索引](https://code.claude.com/docs/zh-CN/settings-reference.md#settings-index)的 Scope 列中查找 `User, local, or managed`、`User or managed`、`User`、`Managed` 或 `Global config`。这些键从不通过共享文件生效，但仓库文件仍可关闭其中的少数几个。每个此类条目都会在其 Scope 行中注明这一点。`Global config` 键仅在 `~/.claude.json` 中生效。
+* **Claude Code 会忽略仓库文件中的该键。** 在[设置索引](https://code.claude.com/docs/zh-CN/settings-reference.md#settings-index)的 Scope 列中查找 `User, local, or managed`、`User or managed`、`User`、`Managed` 或 `Global config`。这些键从不通过共享文件生效，但仓库文件仍可关闭其中的少数几个。每个此类条目都会在其“作用域”行中注明这一点。`Global config` 键仅在 `~/.claude.json` 中生效。
 
   在 `env` 键中，遥测导出变量同样从不通过共享文件生效，少数关闭值除外；请参阅[Claude Code 在 `env` 中忽略的变量](https://code.claude.com/docs/zh-CN/settings-reference#variables-claude-code-ignores-in-env)。
 * **该键需要等待信任。** `permissions.allow` 规则、`permissions.additionalDirectories`、`extraKnownMarketplaces` 以及大多数 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值仅在每位队友[信任该文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)之后才会生效。在此之前，他们仍会看到权限提示，也不会从该文件声明的市场获取插件。`deny` 和 `ask` 规则会立即生效。

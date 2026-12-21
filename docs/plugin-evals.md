@@ -41,21 +41,23 @@ agent:
 
 ## eval 运行如何工作
 
-一个 eval 套件位于插件内名为 `evals/` 的目录中，布局如[编写和完善用例](#write-and-refine-cases)所示。每个用例都是其自己的子目录，包含一个[提示](#set-run-limits-and-tools-in-prompt-md)和一个或多个[评分器](#grade-the-result)。提示是使用你的插件的人可能输入的内容，例如其中一个技能应该处理的请求。
+一个 eval 套件位于插件内名为 `evals/` 的目录中，布局如[编写和完善用例](#write-and-refine-cases)所示。每个用例都是其自己的子目录，包含一个[提示词](#set-run-limits-and-tools-in-prompt-md)和一个或多个[评分器](#grade-the-result)。提示词是使用您的插件的人可能输入的内容，例如其中某个 skill 应该处理的请求。
 
 ### 运行中发生的情况
 
-对于每次用例运行，Claude Code 启动一个新的、[隔离的](#how-runs-are-isolated)[非交互式会话](https://code.claude.com/docs/zh-CN/headless.md)，仅加载你的插件，发送提示，并让 Claude 工作直到完成或达到用例的轮次或时间限制。然后每个评分器检查最终回复、完整记录或 Claude 创建的文件，并通过或失败。
+对于用例的每次运行，Claude Code 会启动一个加载了您的插件的全新[隔离](#how-runs-are-isolated)[非交互式会话](https://code.claude.com/docs/zh-CN/headless.md)。它发送提示词，并让 Claude 工作，直到 Claude 完成或达到用例的轮次或时间限制。然后每个评分器检查最终回复、会话记录或 Claude 创建的文件，并判定通过或失败。
 
 ### 用例如何评分
 
-一次非确定性代理的运行告诉你很少，所以每个用例默认运行三次。运行的分数是其通过的评分器的比例，如果你设置了权重则加权，用例的分数是其运行的平均值。当用例的分数达到 [`--threshold`](#command-options)（默认为 1.0）时，用例通过。在模型调用中，一个套件大约进行 cases × runs 个代理运行，加上[无插件基线](#the-no-plugin-baseline)的相同数量，再加上每个 `llm` 或 `baseline` 评分器每次运行三个短评判调用。
+非确定性 Agent 的单次运行能说明的问题很少，因此每个用例默认运行三次。一次运行的分数是其通过的评分器所占的比例（如果您设置了权重则加权），用例的分数是其各次运行的平均值。当用例的分数达到 [`--threshold`](#command-options)（默认为 `1.0`）时，用例通过。
+
+在模型调用方面，一个套件大约进行 cases × runs 次加载插件的 Agent 运行，再加上[无插件基线](#the-no-plugin-baseline)的相同数量，另外每个 `llm` 或 `baseline` 评分器每次运行还有三次简短的评判调用。
 
 ### 无插件基线
 
-仅凭高分不能告诉你插件是否有帮助，因为 Claude 可能在没有插件的情况下也能做得很好。为了区分两者，一个用例的运行会重复进行，不加载任何插件，你会得到两个分数，`WITH` 和 `W/OUT`。它们的差异 `Δ` 是插件贡献的内容。如果一个用例在有插件和没有插件的情况下都得分 1.0，那么插件不是使其通过的原因。
+仅凭高分并不能说明插件有帮助，因为 Claude 在没有插件的情况下可能也能做得一样好。为了区分两者，一个用例的运行会在不加载插件的情况下重复进行，从而产生两个分数，`WITH` 和 `W/OUT`。它们的差值 `Δ` 就是插件的贡献。如果一个用例在有插件和没有插件的情况下都得分 1.0，那么使其通过的并不是插件。
 
-这两组运行称为 with-arm 和 without-arm；[与无插件基线比较](#compare-against-a-no-plugin-baseline)涵盖了哪些用例仅运行 with-arm 以及评分器如何在两个 arm 之间评分。
+这两组运行分别称为 with-arm 和 without-arm；[对照无插件基线评分](#compare-against-a-no-plugin-baseline)介绍了哪些用例仅运行 with-arm，以及评分器如何在两个 arm 之间评分。
 
 ## 创建您的第一个 eval 套件
 
@@ -230,7 +232,7 @@ Claude 会完全按照您编写的内容接收正文。其中的 `@path` 提及�
 
 ### 针对无插件基线评分
 
-当插件处于测试中时，用例通常在两个 arm 中运行。with-arm 是其加载插件的运行，without-arm 是相同数量的不加载任何插件的运行。摘要和报告显示两个分数和 `Δ`，即 with-arm 分数减去 without-arm 分数。
+当插件处于测试中时，用例通常在两个 arm 中运行。with-arm 是其加载插件的运行，without-arm 是相同数量的不加载该插件的运行。摘要和报告显示两个分数和 `Δ`，即 with-arm 分数减去 without-arm 分数。
 
 在以下情况下，用例仅运行 with-arm，所以它没有 `W/OUT` 分数或 `Δ`：
 
@@ -495,7 +497,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 | 字段 | 含义 |
 | :- | :- |
-| `partial`, `partialReason` | `true` 带有 `cost_ceiling`、`interrupted` 或 `auth_failed` 当套件未完成时。将部分结果排除在趋势图表之外 |
+| `partial`, `partialReason` | 套件未完成时为 `true`，并带有 `cost_ceiling`、`interrupted` 或 `auth_failed`。请将部分结果排除在趋势图表之外 |
 | `aggregates.overallScore` | 套件中的平均用例分数 |
 | `aggregates.casesPassed`, `aggregates.casesTotal` | 在 `--threshold` 处或以上的用例，以及总数 |
 | `aggregates.meanDelta` | 用例中的平均 `Δ`，在两个 arm 模式下 |
@@ -539,7 +541,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 ### 运行如何被隔离
 
-每次运行都会获得一个临时主目录、工作目录和 Claude Code 配置，被测试的 Agent 在其中作为 `claude -p` 子进程运行，且仅加载您的插件。编写案例时，请注意以下影响：
+每次运行都会获得一个临时主目录、工作目录和 Claude Code 配置，被测试的 Agent 在其中作为 `claude -p` 子进程运行，并加载您的插件。编写案例时，请注意以下影响：
 
 * **不会加载个人和项目级 Claude Code 配置文件。** 案例所依赖的任何 skill、Agent、hook 或 MCP 服务器都应包含在被测试的插件中，因为 [`scaffold_script`](#add-setup-or-history-with-case-yaml) 只能提供文件和 git 状态。
   * **个人**：您的用户设置文件、hook、`CLAUDE.md` 文件、MCP 服务器、其他已安装的插件、记忆和 skill 都不存在。
@@ -765,7 +767,7 @@ eval 目录下不存在 `<case>/prompt.md` 或 `<case>/case.yaml`，或你的 `-
 
 默认 `--threshold` 是 1.0，所以当任何案例的评分低于完美时，命令以 1 退出。设置与您要求的评分相匹配的阈值。
 
-### "a plugin's permission hook approved calls" or "tried to allow calls"
+### "a plugin's permission hook approved calls" 或 "tried to allow calls"
 
 如果您看到一条消息，指出某个插件的权限 hook 批准了调用或尝试允许调用，则该 hook 是一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)。该 mod 对运行自身的权限检查未允许的工具调用返回了 `allow`。要阻止该 mod 允许这些调用，请修复其 [`tool.check`](https://code.claude.com/docs/zh-CN/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked) 处理程序，然后再次运行套件。
 
@@ -809,4 +811,4 @@ eval 目录下不存在 `<case>/prompt.md` 或 `<case>/case.yaml`，或你的 `-
 * [技能](https://code.claude.com/docs/zh-CN/skills.md)：技能的描述如何决定 Claude 何时调用它，这是检查技能是否触发的用例测量的内容
 * [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)：当你授予 Bash 给运行时应用的操作系统级沙箱
 * [发布插件](https://code.claude.com/docs/zh-CN/plugins/publish.md)：一旦其套件通过，发布插件
-* [测量插件成本和使用情况](https://code.claude.com/docs/zh-CN/plugins/measure.md)：插件添加到每个会话上下文的内容以及人们是否仍在使用它
+* [测量插件成本和使用情况](https://code.claude.com/docs/zh-CN/plugins/measure.md)：插件添加到每个会话上下文的内容，以及其使用情况显示在何处

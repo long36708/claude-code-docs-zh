@@ -94,7 +94,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ## 通过组织设置分发
 
-在 Team 或 Enterprise 计划上，您也可以通过[**组织设置**中的 **Marketplaces** 选项卡或页面](https://claude.ai/admin-settings/skills?tab=marketplaces)分发市场。组织同步通过您的组织在 claude.ai 上的 GitHub 或 GitLab 连接读取仓库，因此不涉及您的用户的 git 凭据。
+在 Team 或 Enterprise 计划上，您也可以通过 [**Organization settings** 中的 **Marketplaces** 选项卡或页面](https://claude.ai/admin-settings/skills?tab=marketplaces)分发市场。组织同步通过您的组织在 claude.ai 上的 GitHub 或 GitLab 连接读取仓库，因此不涉及您的用户的 git 凭据。
 
 组织同步对仓库的要求比 `/plugin marketplace add` 更严格：
 
@@ -168,7 +168,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 | 管理员 | 使用托管设置中的 `extraKnownMarketplaces` 和 `enabledPlugins` 为每个人注册 marketplace 并打开其插件，并在那里设置 `autoUpdate` | [要求一个 marketplace 及其插件](https://code.claude.com/docs/zh-CN/plugins/org.md#require-a-marketplace-and-its-plugins) 和 [设置更新策略](https://code.claude.com/docs/zh-CN/plugins/org.md#set-update-policy) |
 | 每个人 | 需要对私有 git 仓库的读取访问权限，凭证已经存储在他们的机器上。没有管理员，他们也运行添加和安装命令 | [添加私有市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-private-marketplace) |
 
-对于没有 git 主机账户的人，这些部分各介绍一种触达他们的方式：
+对于没有 git 主机账户的用户，以下各部分分别介绍一种触达他们的方式：
 
 * **不需要 git 账户的条目源**：[为没有 git 主机账户的用户提供服务](#serve-users-who-have-no-git-host-account)
 * **预填充的插件目录**：[为容器和 CI 播种](https://code.claude.com/docs/zh-CN/plugins/org.md#seed-containers-and-ci)，也为没有 git 主机账户的用户提供服务

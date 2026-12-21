@@ -66,7 +66,7 @@ Agent Proxy 为会话请求添加的凭据来自其机密文件、其自身的�
 
 会话只能在 bundle 适用的范围内使用该 bundle。要选择 bundle 的适用范围，请在 [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag) 中 **Claude's access** 下的 **Bundles** 选项卡里打开该 bundle，然后使用 **Where it applies** 下的开关：
 
-* **Slack、某个工作区或某个频道**：该 bundle 可用于那里的 Claude Tag 会话。请参阅 [bundle 的适用范围](https://claude.com/docs/claude-tag/admins/attach-to-scope#choose-where-a-bundle-applies)。默认情况下，用户无需 Claude 账户即可让 Claude 使用该 bundle。要限制谁可以在 Slack 中使用 Claude，请参阅[限制谁可以使用 Claude](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)。
+* **Slack、某个工作区或某个频道**：该 bundle 可用于那里的 Claude Tag 会话。请参阅 [bundle 的适用范围](https://claude.com/docs/claude-tag/admins/attach-to-scope#choose-where-a-bundle-applies)。默认情况下，那里的 Slack 用户无需 Claude 账户即可让 Claude 使用该 bundle。要限制谁可以在 Slack 中使用 Claude，请参阅[限制谁可以使用 Claude](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)。
 * **Everywhere**：该 bundle 还可用于其他云端会话，例如在 claude.ai/code 启动的会话。它也可用于 Anthropic 托管环境中的云端会话。
 * **PR Steward**：只有当 [PR Steward 的开关打开](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#give-pr-steward-credentials-from-a-claude-tag-bundle)时，PR Steward 才能获得 bundle 的凭据。
 

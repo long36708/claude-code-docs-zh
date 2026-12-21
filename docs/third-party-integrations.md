@@ -138,7 +138,7 @@ Contact sales
 
 * [Claude for Teams 或 Enterprise](https://code.claude.com/docs/zh-CN/authentication.md#claude-for-teams-or-enterprise)
 * [Anthropic Console](https://code.claude.com/docs/zh-CN/authentication.md#claude-console-authentication)
-* [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，一个自托管网关，在 Amazon Bedrock、Claude Platform on AWS、Google Cloud's Agent Platform、Microsoft Foundry 或 Anthropic API 前面添加 IdP 登录
+* [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，一个自托管网关，在您的云提供商或 Anthropic API 前面添加 IdP 登录
 * [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)
 * [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)
 * [Google Cloud 上的 Claude 模型（由 Anthropic 管理）](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md)
@@ -184,7 +184,7 @@ Contact sales
 
 > [!NOTE]
 >
-> 当 Desktop 已登录 claude.ai 时，用户机器上的 Cowork 会话计为 [`"anthropic"`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders)。如果您在 MDM 策略或托管设置文件中未将其列入此列表，该会话将被拒绝。如果将其列入，直接发送到 Anthropic 的会话也会通过此列表。
+> 当 Desktop 已登录 claude.ai 时，[直接在用户机器上运行](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的 Cowork 会话计为 [`"anthropic"`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders)。如果您在 MDM 策略或托管设置文件的 `allowedProviders` 中省略 `"anthropic"`，该会话将被拒绝。如果包含它，该列表也会允许直接发送到 Anthropic 的会话。
 
 ### 利用 MCP 进行集成
 

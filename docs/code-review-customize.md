@@ -14,9 +14,9 @@ agent:
 
 > 使用 REVIEW.md 和 CLAUDE.md 调整 Code Review 在您的 Pull Request 上标记的内容：重新校准严重程度、跳过路径、添加检查项，并查看适用的是哪个副本。
 
-您可以通过向仓库提交指令来更改 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 在该仓库上标记的内容。借此可以减少吹毛求疵类评论的数量、停止对生成文件发表评论，或添加团队关注的规则。请将这些指令放在以下两个文件之一中：
+您可以通过向仓库提交指令来更改 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 在仓库中标记的内容。通过这种方式，您可以减少琐碎问题的数量、停止对生成文件发表评论，或添加团队关注的规则。请将指令放在以下文件之一中：
 
-* **`CLAUDE.md`**：Claude Code 在执行每项任务（包括审查）时都会读取的[项目指令](https://code.claude.com/docs/zh-CN/memory.md)。Code Review 将其作为项目上下文读取，并标记违反这些指令的更改。
+* **`CLAUDE.md`**：Claude Code 在执行每项任务（包括审查）时都会读取的[项目指令](https://code.claude.com/docs/zh-CN/memory.md)。Code Review 也会读取 [`AGENTS.md` 文件](#use-claude-md-for-project-wide-rules)。
 * **`REVIEW.md`**：仅用于审查的指令。使用它来说明您的团队希望标记哪些内容、以何种严重程度标记，以及要跳过哪些内容。
 
 在仓库根目录添加 `REVIEW.md` 并将其合并。然后[保护您的默认分支](#which-branch-review-md-is-read-from)。
@@ -25,11 +25,11 @@ agent:
 >
 > 如需更改审查的详尽程度或运行时机，请让 Owner 更改[审查级别](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)或 [**Review runs** 设置](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)。
 
-## 使用 CLAUDE.md 设置项目范围的规则
+## 使用 CLAUDE.md 或 AGENTS.md 设置项目范围的规则
 
-请将项目范围的规则放在仓库的 `CLAUDE.md` 文件中，Code Review 会将这些文件作为项目上下文读取。当某项更改明显违反其中某条规则时，Code Review 可以按照与问题相符的[严重程度级别](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)将其标记出来。
+请将项目范围的规则放在仓库的 `CLAUDE.md` 或 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/memory#agents-md) 文件中。当某项更改明显违反其中某条规则时，Code Review 可以按照与问题相符的[严重程度级别](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)将其标记出来。
 
-审查会读取仓库根目录下的 `CLAUDE.md`，以及每个已更改文件的各级父目录中的 `CLAUDE.md` 文件。当 Pull Request 更改了某个子目录路径下的文件时，会读取该子目录中的 `CLAUDE.md`。
+审查会读取仓库根目录下的 `CLAUDE.md`，以及每个已更改文件的各级父目录中的 `CLAUDE.md` 文件。您可以在相同的目录中放置 `AGENTS.md`，无论该目录中是否有 `CLAUDE.md`。
 
 ## 使用 REVIEW\.md 设置仅用于审查的规则
 
@@ -171,8 +171,6 @@ Treat any change under `migrations/` as Important.
 
 #### 编写能被 Code Review 包含的 Skill 行
 
-请使用不含空格的文件夹名称。路径中含有空格的行会作为纯文本保留在 `REVIEW.md` 中，且检查运行不会将其报告为被跳过的包含项。
-
 要让 Code Review 从 `@` 行包含 skill，请遵循以下规则：
 
 * **路径**：从仓库根目录以 `.claude/skills/<folder>/SKILL.md` 的形式写出路径，skill 的文件夹须直接位于 `skills/` 下。与根目录下的文件名不同，此形式的路径如果不匹配任何文件，会被跳过并计数。
@@ -180,6 +178,7 @@ Treat any change under `migrations/` as Important.
 * **文件**：将 `SKILL.md` 作为常规文本文件提交。如果该文件或其路径中的某个文件夹是符号链接，请用副本替换该链接。
 * **大小**：使 `SKILL.md` 不超过 30,000 字节（包括 frontmatter）
 * **数量**：最多编写八个 skill 行。如果重复某一行，该行会再次计入这八行。
+* **文件夹名称**：使用不含空格的名称。路径中含有空格的行会作为纯文本保留在 `REVIEW.md` 中，且检查运行不会将其报告为被跳过的包含项。
 * **`REVIEW.md` 中的块**：不要将 `@` 行放在代码围栏内。关闭其上方的每个 HTML 注释以及每个 `<pre>`、`<script>`、`<style>` 或 `<textarea>` 块。
 
 当 Code Review 因违反文件、大小、数量或块规则而跳过某个 skill 行时，检查运行中[关于被跳过包含行的消息](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#the-check-run-mentions-review-md)会将其计入。仅当审查从受保护分支应用 `REVIEW.md` 时，才会显示该消息。
@@ -215,7 +214,7 @@ The review reads:  Run ˋps ¦ grep apiˋ and ask @ alice.
 
 Code Review 从 Pull Request 的基础分支或默认分支读取 `REVIEW.md`，从不从 Pull Request 自身的更改中读取。如需更改审查行为，请先合并对 `REVIEW.md` 的更改。
 
-请将 `REVIEW.md` 保留在默认分支上，并保护该分支。当审查读取受保护默认分支上的副本时（即下表第一行的情况），它会遵循根文件中的以下指令：
+请将 `REVIEW.md` 保留在默认分支上，并保护该分支。当审查读取受保护默认分支上的副本时，它会遵循根文件中的以下指令：
 
 * 降低某项发现的严重程度
 * 排除路径、文件或问题类别

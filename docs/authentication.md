@@ -36,7 +36,7 @@ Claude Code 支持多种身份验证方法，具体取决于您的设置。个�
 * **Claude Console**：使用您的 [Console 凭据](#claude-console-authentication)登录。您可以在[创建 API 密钥](#sign-in-without-an-api-key)或不创建 API 密钥的情况下登录。
 * **云提供商**：如果您使用 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)，请在运行 `claude` 之前设置所需的环境变量。您也可以在登录提示处选择 **3rd-party platform**，这会启动 Bedrock 和 Agent Platform 的交互式设置向导。
 * **Cloud gateway**：如果您的组织运行自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，请通过 `/login` 或[从 VS Code](https://code.claude.com/docs/zh-CN/vs-code.md#sign-in-to-a-claude-apps-gateway) 使用企业 SSO 登录。
-* **Enterprise Admin Console**：如果所有者已为您组织的提供商或网关[开启此登录方式](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#turn-on-sign-in-from-claude-code)，请在 shell 中运行 `claude auth login`，然后在浏览器中选择您的组织。要进行确认，请在终端中查找 `Signed in to the organization`。有关所需的 Claude Code 版本，请参阅[开始之前](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#before-you-start)。
+* **Enterprise Admin Console**：如果 Owner 已为您组织的提供商或网关[开启此登录方式](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#turn-on-sign-in-from-claude-code)，请在 shell 中运行 `claude auth login`，然后在浏览器中选择您的组织。要进行确认，请在终端中查找 `Signed in to the organization`。有关所需的 Claude Code 版本，请参阅[开始之前](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#before-you-start)。
 
 管理员可以指定开发人员使用的登录方式，并要求 claude.ai 登录必须属于特定组织；请参阅[将登录限制为您的组织](#restrict-login-to-your-organization)。
 
@@ -159,7 +159,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 关闭之前，请为受其影响的开发人员做好准备：
 
 * **使用 Console 登录 Claude Code 的开发人员**：在 Security 页面上，确认 **Allow creating new API keys** 设置已开启。为每位开发人员分配[可以创建 API 密钥的角色](#claude-console-authentication)。开发人员需要同时满足这两项，才能继续登录您的 Console 组织。
-* **使用其他应用的人员**：关闭无需 API 密钥的登录还会阻止 [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) 以及使用 Console 账户登录 Claude Desktop。请让他们[在 `ant` 中使用 API 密钥](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key)，并[使用 API 密钥设置 Claude Desktop](https://claude.com/docs/third-party/claude-desktop/claude-api)。
+* **使用其他应用的人员**：他们将无法使用 [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication)，也无法使用 Console 账户登录 Claude Desktop。请让他们[在 `ant` 中使用 API 密钥](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key)，并[使用 API 密钥设置 Claude Desktop](https://claude.com/docs/third-party/claude-desktop/claude-api)。
 
 关闭之后：
 

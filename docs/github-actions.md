@@ -393,7 +393,7 @@ jobs:
 | - | - | - |
 | `prompt` | Claude 的说明，作为纯文本或 [skill](https://code.claude.com/docs/zh-CN/skills.md) 调用。省略时，Claude 改为响应[触发短语](#interactive-and-automation-modes) | 否 |
 | `claude_args` | 传递给 Claude Code 的 CLI 参数 | 否 |
-| `anthropic_api_key` | Claude API 密钥 | 对于 Claude API，除非您使用 `claude_code_oauth_token` 或[工作负载身份联合](#set-up-for-an-organization)。不用于 Bedrock、Agent Platform 或 Foundry |
+| `anthropic_api_key` | Claude API 密钥 | 对于 Claude API，除非您使用 `claude_code_oauth_token` 或[工作负载身份联合](#set-up-for-an-organization)。不用于 Bedrock、Agent Platform 或 Foundry。对于 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#github-actions)，请在步骤的 `env` 块中设置凭据 |
 | `claude_code_oauth_token` | 用于使用 Claude 订阅进行身份验证的 OAuth 令牌，使用 `claude setup-token` 生成 | 否 |
 | `github_token` | 用于 GitHub 操作的令牌。省略时，Claude Code GitHub Action 作为 Claude GitHub App 进行身份验证 | 否 |
 | `plugin_marketplaces` | 插件市场 Git URL 的换行符分隔列表 | 否 |

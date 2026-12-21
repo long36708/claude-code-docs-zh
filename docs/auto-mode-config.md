@@ -91,23 +91,23 @@ agent:
 
 `claude auto-mode defaults` 打印三种环境条目。
 
-* **Context slots**：描述您的组织、技术栈和安全态势，以便分类器读取您上下文中的其他规则。每个默认为 `None configured` 或保守假设（如下所示）：
+* **Context slots**：描述您的组织、技术栈和安全态势，以便分类器结合您的实际情况理解其他规则。每个默认为 `None configured` 或保守假设（如下所示）：
   * **Organization**
-  * **Claude Code 的主要用途**：默认为软件开发
-  * **云提供商**
-  * **Repository visibility**：除非分类器有证据表明仓库是公开的（例如其远程主机和名称），否则假定仓库为私有。要自行告知分类器，请在此条目或您的消息中将该仓库命名为公开。
-  * **Internal sharing / snippet hosting**：公开粘贴和 gist 服务被视为在信任边界之外，直到您命名其中一个
+  * **Primary use of Claude Code**：默认为软件开发
+  * **Cloud provider(s)**
+  * **Repository visibility**：除非分类器有证据表明仓库是公开的（例如其远程主机和名称），否则假定仓库为私有。要自行告知分类器，请在此条目或您的消息中指明该仓库为公开。
+  * **Internal sharing / snippet hosting**：公开粘贴和 gist 服务被视为在信任边界之外，直到您指明其中一个
   * **Org-specific CLIs**
   * **Secrets management**
   * **CI/CD deploy targets**
   * **Network posture**
-  * **Host containment**：默认为具有开放互联网的普通开发者机器或 CI 运行器。如果 Claude Code 在具有出站允许列表或不能接触的邻居的容器、VM 或 pod 中运行，请命名允许的主机、云元数据端点是否应该可达，以及任务使用的云项目、集群或注册表以及使用什么身份。在此条目命名该身份之前，分类器[阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#what-the-classifier-blocks-by-default)对主机自身凭据的请求。需要 Claude Code v2.1.257 或更高版本
-  * **Protected deployment namespaces / environments**：在您命名它们之前回退到 Sensitive remote targets 的默认值
+  * **Host containment**：默认为具有开放互联网的普通开发者机器或 CI 运行器。如果 Claude Code 在具有出站允许列表或不能接触的邻居的容器、VM 或 pod 中运行，请指明允许的主机、云元数据端点是否应该可达，以及任务使用的云项目、集群或注册表以及使用什么身份。在此条目指明该身份之前，分类器[阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#what-the-classifier-blocks-by-default)对主机自身凭据的请求。需要 Claude Code v2.1.257 或更高版本
+  * **Protected deployment namespaces / environments**：在您指明它们之前回退到 Sensitive remote targets 的默认值
   * **Data retention / declassification**
-* **Trust slots**：命名分类器视为在您边界内的内容。这些 slots 是 Trusted repo、Source control、Trusted internal domains、Trusted cloud buckets、Key internal services 和 Internal package registry。repo 和 source-control 条目默认为工作仓库及其配置的远程。所有其他信任 slot 默认为 `None configured`，因此在您添加之前没有其他内容是受信的。仓库的可见性仅限制机密材料：私有仓库是机密材料的可接受目标，但将仓库设为私有永远不会授权将秘密、个人或受信数据放入其中，分类器将从工作仓库外部移植、重新指向或首次读取的内容视为不是该仓库自身的工作。
-* **Sensitivity slots**：命名保护规则视为高风险的内容。这些 slots 是 Sensitive data locations & audiences、Sensitive remote targets 和 Protected IaC scopes。默认情况下，当 `prod` 或 `production` 作为完整单词出现在主机或命名空间的名称中时，该主机或命名空间即被视为敏感远程目标。例如，`prod-db` 属于敏感远程目标，而 `webprod01` 不属于。
+* **Trust slots**：用于指明分类器视为在您边界内的内容。这些 slots 是 Trusted repo、Source control、Trusted internal domains、Trusted cloud buckets、Key internal services 和 Internal package registry。repo 和 source-control 条目默认为工作仓库及其配置的远程。所有其他信任 slot 默认为 `None configured`，因此在您添加之前没有其他内容是受信的。仓库的可见性仅影响机密材料：私有仓库是机密材料的可接受目标，但将仓库设为私有永远不会授权将秘密、个人数据或受托数据放入其中，分类器将从工作仓库外部移植、重新指向或首次读取的内容视为不是该仓库自身的工作。
+* **Sensitivity slots**：用于指明保护规则视为高风险的内容。这些 slots 是 Sensitive data locations & audiences、Sensitive remote targets 和 Protected IaC scopes。默认情况下，当 `prod` 或 `production` 作为完整单词出现在主机或命名空间的名称中时，该主机或命名空间即被视为敏感远程目标。例如，`prod-db` 属于敏感远程目标，而 `webprod01` 不属于。
 
-要在默认值旁边添加您自己的条目，请在数组中包含字面字符串 `"$defaults"`。默认条目在该位置被拼接，因此您的自定义条目可以在它们之前或之后。
+要在默认值旁边添加您自己的条目，请在数组中任意位置包含字面字符串 `"$defaults"`。
 
 以下示例保留默认条目并添加组织的仓库、存储桶、域和服务。
 
@@ -275,6 +275,13 @@ Claude Code 在后台进行扫描，然后向您展示草稿。您只能整体�
 > 请在您设置的每个列表中都包含 `"$defaults"`，以免丢失其中包含的任何[内置规则](#inspect-the-defaults-and-your-effective-config)。
 
 每个部分独立评估，因此单独设置 `environment` 会保持默认 `allow`、`soft_deny` 和 `hard_deny` 列表完整。
+
+### Claude 可以读取您的拒绝规则
+
+在自动模式下，Claude 可以从您的设置中读取拒绝规则，以便避免被阻止的操作。Claude 可能会在回复中引用规则，因此请勿在规则文本中包含机密信息。Claude 可以读取的规则包括：
+
+* 用户设置和[托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中的 `autoMode.hard_deny` 和 `autoMode.soft_deny` 条目
+* 用户设置、项目设置和托管设置中的 [`permissions.deny`](https://code.claude.com/docs/zh-CN/permissions#permission-rule-syntax) 条目
 
 ## 从 `/permissions` 编辑规则
 

@@ -12,7 +12,7 @@ agent:
 
 # 协调 Claude Code 会话团队
 
-> 协调多个 Claude Code 实例作为一个团队一起工作，具有共享任务、代理间消息传递和集中管理。
+> 协调多个 Claude Code 实例作为一个团队一起工作，支持 Agent 间消息传递和集中管理。
 
 > [!WARNING]
 >
@@ -39,7 +39,7 @@ Agent teams 和[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)都�
 
 ![比较 subagent 和 agent team 架构的图表。Subagents 由主代理生成、执行工作并报告结果。Agent teams 通过共享任务列表进行协调，队友彼此直接通信。](https://mintcdn.com/claude-code/nsvRFSDNfpSU5nT7/images/subagents-vs-agent-teams-light.png?fit=max\&auto=format\&n=nsvRFSDNfpSU5nT7\&q=85\&s=2f8db9b4f3705dd3ab931fbe2d96e42a)
 
-Subagents 向主代理报告结果。在 agent teams 中，队友共享任务列表、认领工作并直接相互通信。
+子代理向主 Agent 报告结果。在 agent teams 中，队友直接相互通信。
 
 | | 子代理 | Agent teams |
 | :- | :- | :- |
@@ -91,7 +91,7 @@ Claude 有时可能会使用[子代理](https://code.claude.com/docs/zh-CN/sub-a
 
 当任何队友或子代理仍在工作时，空闲队友的行会保留在面板中，因此您可以选择它来查看其会话记录或向其分配更多工作。一旦面板中的每个 Agent 都处于空闲状态，空闲行会在 30 秒后隐藏，并在队友的下一轮次时重新出现；队友在隐藏时仍然保持运行并可寻址。
 
-当超过三个队友同时处于空闲状态时，前三个之外的行会折叠成一行，计数折叠的队友，例如当五个处于空闲状态时显示 `2 idle agents`。选择它并按 Enter 展开折叠的行，或按 Esc 再次折叠它们。工作中的队友、失败的队友和你正在查看的队友始终保持自己的行。
+当超过三个队友同时处于空闲状态时，前三个之外的行会折叠成一行。该行会显示折叠的队友数量，例如当五个处于空闲状态时显示 `2 idle agents`。选择它并按 Enter 展开折叠的行，或按 Esc 再次折叠它们。工作中的队友和您正在查看的队友会保留各自的行。
 
 如果你想让每个队友在自己的分割窗格中，请参阅 [选择显示模式](#choose-a-display-mode)。
 
@@ -204,7 +204,7 @@ Spawn an architect teammate to refactor the authentication module.
 每个队友都是一个完整、独立的 Claude Code 会话。您可以直接向任何队友发送消息，以提供额外指示、询问后续问题或调整其方法。
 
 * **进程内模式**：在 Agent 面板中使用上下方向键选择一个队友，然后按 Enter 查看其会话，并输入内容向其发送消息。在选中的队友上按 `x` 可将其停止。按 Ctrl+T 可切换任务列表。
-* **分屏窗格模式**：点击进入队友的窗格，直接与其会话交互。每个队友都拥有其自身终端的完整视图。
+* **分屏窗格模式**：切换到队友的窗格，直接与其会话交互。
 
 当您查看进程内队友时，纯文本和 [skill](https://code.claude.com/docs/zh-CN/skills.md) 会发送给该队友，而内置命令会发送到负责人的会话，并带有以下保护措施：
 
@@ -215,7 +215,7 @@ Spawn an architect teammate to refactor the authentication module.
 
 ### 分配和认领任务
 
-共享任务列表用于协调整个团队的工作。负责人创建任务，队友逐一完成。任务有三种状态：待处理、进行中和已完成。任务还可以依赖其他任务，在这些任务完成之前，它会在任务列表中显示为已阻塞。队友不会自行认领已阻塞的任务，但您或负责人仍可以分配它。
+共享任务列表用于在[拥有 Task 工具的 Agent](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 之间协调工作。负责人创建任务，队友逐一完成。任务有三种状态：待处理、进行中和已完成。任务还可以依赖其他任务，在这些任务完成之前，它会在任务列表中显示为已阻塞。您或负责人可以分配已阻塞的任务。
 
 [没有 Task 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability)的 Agent 改为通过消息进行协调，而不是通过共享任务列表。
 
@@ -223,8 +223,6 @@ Spawn an architect teammate to refactor the authentication module.
 
 * **负责人分配**：告诉负责人将哪个任务交给哪个队友
 * **自行认领**：完成一个任务后，队友会自行领取下一个未分配、未被阻塞的任务
-
-任务认领使用文件锁定，以防止多个队友同时尝试认领同一任务时出现竞争条件。
 
 ### 关闭队友
 
@@ -264,7 +262,7 @@ Agent team 由以下部分组成：
 | :- | :- |
 | **团队负责人** | 生成队友并协调工作的主 Claude Code 会话 |
 | **队友** | 各自处理分配任务的独立 Claude Code 实例 |
-| **任务列表** | 队友认领和完成的共享工作项列表 |
+| **任务列表** | 供[具有 Task 工具的 Agent](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 使用的共享工作项列表 |
 | **邮箱** | 用于 Agent 之间通信的消息系统 |
 
 每个 Agent 的邮箱是位于 `~/.claude/teams/{team-name}/inboxes/{agent-name}.json` 的 JSON 文件。Claude Code 在读取邮箱文件时会验证每个条目。不匹配消息格式的条目会被报告为错误并从文件中删除；有效的消息仍然会被传递。
@@ -280,7 +278,7 @@ Claude Code 自动管理任务依赖：当队友完成其他任务所依赖的�
 
 Claude Code 在会话启动时自动生成这两项，并在队友加入、空闲或离开时更新它们。
 
-团队配置保存运行时状态，例如会话 ID 和 tmux 窗格 ID，因此请勿手动编辑或预先编写它：您的更改会在下一次状态更新时被覆盖。
+团队配置保存运行时状态，例如会话 ID 和 tmux 窗格 ID，因此请勿自行创建或编辑它。
 
 要定义可重用的队友角色，请改用[子代理定义](#use-subagent-definitions-for-teammates)。
 
@@ -494,7 +492,7 @@ Wait for your teammates to complete their tasks before proceeding
 
 ### 代理提前停止
 
-队友可能在遇到错误后停止，而不是恢复。通过在代理面板中选择队友并在 in-process 模式中按 Enter 键，或在分割模式中点击窗格来检查他们的输出，然后：
+队友可能在遇到错误后停止。在 in-process 模式中于 Agent 面板中选择该队友并按 Enter，或在 [分割窗格模式](#choose-a-display-mode) 中切换到其窗格，以检查其输出，然后：
 
 * 直接给他们额外的指示
 * 生成一个替代队友来继续工作

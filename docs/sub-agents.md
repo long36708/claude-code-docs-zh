@@ -82,7 +82,7 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 > | :- | :- | :- |
 > | claude | 没有自己的；当 Claude 将其生成为 subagent 时遵循[模型顺序](#choose-a-model) | 当任务不适合更专业的代理时。一个具有所有[可用于 subagents 的工具](#available-tools)的通用代理。也是调度的[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)的默认代理；[它启动的权限模式](https://code.claude.com/docs/zh-CN/agent-view.md#permission-mode-model-and-effort)取决于会话的启动方式 |
 > | statusline-setup | Sonnet | 当您运行 `/statusline` 来配置您的状态行时 |
-> | claude-code-guide | Haiku | 当您提出关于 Claude Code 功能的问题时 |
+> | claude-code-guide | Haiku。如果[默认 Haiku](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases) 在您的云提供商账户或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)中不可用，并且您尚未[固定一个模型](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)，该 Agent 可以切换模型。此时它可以使用 [`CLAUDE_CODE_SUBAGENT_MODEL`](#choose-a-model) 变量的值，否则使用您对话的模型 | 当您提出关于 Claude Code 功能的问题时 |
 > | web-fetch | Haiku，或[无法使用 Haiku 时](https://code.claude.com/docs/zh-CN/tools-reference.md#which-model-the-web-fetch-subagent-runs-on)使用启动它的对话的模型 | 当 Claude 在[使用此子代理的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#web-fetch-subagent)中读取网页时 |
 
 内置子代理在交互式会话中默认被注册。您可以通过拒绝规则或环境变量来限制它们：
@@ -704,8 +704,8 @@ the review preferences and corrections you're given.
 ##### 持久记忆提示
 
 * `project` 是推荐的默认作用域。它使子代理的知识可以通过版本控制共享。
-* 让子代理在开始工作前查阅其记忆："Review this PR, and check your memory for patterns you've seen before."
-* 让子代理在完成任务后更新其记忆："Now that you're done, save what you learned to your memory."
+* [@ 提及该子代理](#invoke-subagents-explicitly)，并让它在开始工作前查阅其记忆：`@agent-code-reviewer Review this PR, and check your memory for patterns you've seen before.`
+* 在启动任务的提示词中，让子代理更新其记忆：`@agent-code-reviewer Review this PR, then save what you learned to your memory.`
 * 直接在子代理的 markdown 文件中加入记忆指令，使其主动维护自己的知识库：
 
   ```markdown theme={null}
@@ -1122,18 +1122,18 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 ### 并发子代理限制
 
-默认情况下，一个会话中至少可以同时运行 20 个子代理。达到限制时，使用 Agent 工具再生成一个会失败并返回 `Concurrent subagent limit reached`，且该错误会告知 Claude 不要重试。当运行数量降到限制以下时，即可再次成功生成。
+Claude Code 会限制 Claude 在一个会话中可以同时运行的子代理数量。从 v2.1.349 起，您机器上的默认值取决于其内存：
 
-要更改该限制，请将 [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为任意正整数。需要 Claude Code v2.1.217 或更高版本。启用了 [ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 的会话不受此限制约束。
+* **大于 4 GB**：64 个子代理
+* **4 GB 或更少**：32 个子代理
 
-该限制只阻止 Claude 使用 Agent 工具生成的子代理，但其他运行也会占用相同的槽位：
+如果您看到 `Concurrent subagent limit reached`，Claude 可以在正在运行的子代理完成后启动更多子代理。要更改该限制，请将 [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为一个正整数。
 
-* 您通过 [`/subtask`](#fork-the-current-conversation) 启动的会话内 fork 在运行时会占用一个槽位，且永远不会被该限制阻止。
-* [恢复](#resume-subagents)已完成的子代理会占用一个新槽位，且不检查限制，因此恢复操作可能使运行数量超过限制。
+某些运行的处理方式有所不同：
 
-其他功能运行的 Agent，例如[工作流](https://code.claude.com/docs/zh-CN/workflows.md) Agent 和 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友，则遵循各自的限制。
-
-Claude 在一个会话中可以生成的子代理总数没有限制。
+* **[`/subtask`](#fork-the-current-conversation) fork 和[恢复的子代理](#resume-subagents)**：计入该限制，但不会被其阻止
+* **[Ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 会话**：不受该限制约束
+* **[工作流](https://code.claude.com/docs/zh-CN/workflows.md) Agent 和 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友**：不计入该限制
 
 ### 管理子代理上下文
 

@@ -14,6 +14,13 @@ agent:
 
 > 配置 Claude Code 使用的模型、工作量级别、扩展上下文和自动压缩窗口
 
+Claude Code 会使用[您设置的模型](#setting-your-model)运行您的会话；如果您尚未设置模型，则使用[您账户的默认模型](#default-model-setting)。会话也可能在其他模型上运行，例如：
+
+* **您所在的组织管控模型**：管理员可以[阻止模型](#restrict-model-selection)，或[设置覆盖您已保存模型的默认模型](#organization-default-model)
+* **您的模型不可用，或安全分类器标记了某个请求**：Claude Code 可以切换到[备用模型](#fallback-models)
+
+在会话中，运行 `/status` 查看当前使用的模型，运行 `/model` 更改模型。
+
 ## 可用模型
 
 对于 Claude Code 中的 `model` 设置，您可以配置以下任一项：
@@ -57,6 +64,7 @@ agent:
 | Amazon Bedrock | Opus 5.5 | Sonnet 4.5 | Haiku 4.5 |
 | 仅 [Mantle](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint) | Opus 5.5 | Sonnet 5 | Haiku 4.5 |
 | Google Cloud 的 Agent Platform、Microsoft Foundry | Opus 5.5 | Sonnet 5.5 | Haiku 4.5 |
+| [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [由网关设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#which-opus-and-sonnet-versions-developers-get) | [由网关设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#which-opus-and-sonnet-versions-developers-get) | 如果网关提供 Haiku 4.5，则为 Haiku 4.5 |
 
 除非您设置 `ANTHROPIC_DEFAULT_FABLE_MODEL`，否则 `fable` 别名在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话中解析到 Fable 5，在其他所有情况下解析到 Fable 5.2。
 
@@ -86,7 +94,7 @@ Your default is now Sonnet 5.5, as 4.6 left the model list
 
 ### 使用 Fable
 
-[Claude Fable 模型](https://platform.claude.com/docs/en/about-claude/models/overview)是 Claude Code 中最强大的模型，适合一次无法完成的大型任务。它们能够维持长时间的自主会话，在行动前进行调查，并比较小的模型更频繁地验证其工作。
+[Claude Fable 模型](https://platform.claude.com/docs/en/about-claude/models/overview)是 Claude Code 中最强大的模型，适合一次无法完成的大型任务。要让 Fable 持续朝着某个结果工作，请[设置一个目标](https://code.claude.com/docs/zh-CN/goal.md)。有关提示词技巧，请参阅 [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)。
 
 任何 Fable 模型都不是任何套餐或提供商上的账户类型默认值。请显式选择一个：
 
@@ -101,13 +109,6 @@ Your default is now Sonnet 5.5, as 4.6 left the model list
 迁移后，除非您已为 Fable 5.2 [设置了级别](#adjust-effort-level)，否则会话会以 Fable 5.2 的默认 effort 启动。Console 账户、第三方提供商以及项目、本地或托管设置会保留 `claude-fable-5-1`。
 
 被 Fable 模型的安全分类器标记的请求（最常见于网络安全和生物学领域）会触发[自动模型回退](#automatic-model-fallback)。
-
-要充分利用 Fable：
-
-* **描述结果，而不是步骤**：告诉它您想要的结果，让它规划路径。要让它持续朝着该结果工作，请[设置一个目标](https://code.claude.com/docs/zh-CN/goal.md)。
-* **交给它模糊的问题**：根本原因调查、故障调试和架构决策正是额外调查和验证发挥作用的地方。
-* **省去验证提醒**：它无需太多提示就会验证自己的工作，因此通常不必提醒它测试或检查。
-* **交给它更大的任务**：把您通常会拆分成几部分的工作交给它。它能够维持长时间的会话而不失去思路。
 
 > [!NOTE]
 >
@@ -282,6 +283,17 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 * **Claude Code 无法保存您的选择。** `/model` 会将 `model` 写入 `~/.claude/settings.json`。如果您无法写入该文件（例如因为另一个工具生成了该文件，或将其链接到只读副本），您所选的模型仅在当前会话中有效，下次启动时会读取旧值。请在生成该文件的工具中设置 `model`，或使该文件可写。参阅 [您在 Claude Code 中所做的更改在新会话中丢失](https://code.claude.com/docs/zh-CN/settings.md#a-change-you-made-in-claude-code-is-lost-in-new-sessions)。
 * **您恢复了一个会话。** 使用 `claude --resume` 或 `--continue` 恢复的会话通常会[保持其原先使用的模型](#which-model-a-resumed-session-uses)，而不是当前的默认值。
 
+#### 选择模型后 Claude Code 切换回原模型
+
+如果您看到类似以下的 `Switched back to` 消息，说明您的云提供商或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)拒绝了 Claude Code 针对您所选模型发出的测试请求：
+
+```text theme={null}
+Switched back to Opus 4.8 because Opus 5.5 is not available to you on Amazon Bedrock
+API error: 403 ...
+```
+
+要使用您所选的模型，请解决消息末尾的错误，然后重新选择该模型，或使用您的提供商为其提供的 ID 运行 `/model`。有关访问和权限，请参阅 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 的设置指南。
+
 ## 限制模型选择
 
 管理员可以在[托管或策略设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中使用 `availableModels` 来限制用户可以选择的模型。每个条目匹配以下之一：
@@ -302,7 +314,7 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 * **别名解析**：环境变量 `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` 和 `ANTHROPIC_DEFAULT_FABLE_MODEL` 无法将允许的别名重定向到列表外的模型
 * **快速模式**：当启用快速模式会切换到列表外的模型时，`/fast` 会拒绝启用快速模式，并显示消息“is not in your organization's allowed models”
 * **子代理和队友模型**：[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model) frontmatter 中的 `model` 字段、Agent 工具的 `model` 参数、[agent team](https://code.claude.com/docs/zh-CN/agent-teams.md#specify-teammates-and-models) 队友模型、`CLAUDE_CODE_SUBAGENT_MODEL`，以及在 v2.1.197 及更早版本中，`/agents` 向导中的模型选择器&#x20;
-* **skill 和命令模型**：[skill 和命令](https://code.claude.com/docs/zh-CN/skills.md)中的 `model` frontmatter
+* **skill 和命令模型**：[skill 和命令](https://code.claude.com/docs/zh-CN/skills.md)中的 `model` frontmatter。要阻止 skill 或命令在您的列表所排除的[默认模型](#default-model-behavior)上运行，还需设置 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model)
 * **顾问模型**：配置的 [`advisorModel`](https://code.claude.com/docs/zh-CN/advisor) 设置和 `--advisor` 标志
 * **后台 Agent 模型**：在 [Dispatch 选择器](https://code.claude.com/docs/zh-CN/agent-view.md)中选择的模型
 
@@ -320,7 +332,7 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
   在交互式会话中，当 Claude Code 替换顶层子代理的模型时，它会警告您。它不报告队友的回退。
 
   在上面的最新允许版本替换操作的地方，被阻止的系列别名遵循它。在 v2.1.222 之前，别名在每个提供商上像任何其他被阻止的值一样回退
-* **skill 或命令覆盖**：Claude Code 忽略覆盖，包括被阻止的系列别名，skill 或命令在会话模型上运行。[在子代理中运行](https://code.claude.com/docs/zh-CN/skills.md#run-skills-in-a-subagent)的 skill 或命令遵循上面的子代理行为
+* **skill 或命令覆盖**：Claude Code 忽略仍被阻止的覆盖，skill 或命令在会话模型上运行。[在子代理中运行](https://code.claude.com/docs/zh-CN/skills.md#run-skills-in-a-subagent)的 skill 或命令改为遵循上面的子代理行为
 * **`advisorModel` 设置**：顾问对会话禁用
 * **`--advisor` 标志**：Claude Code 在启动时以错误退出。在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，它改为在没有顾问的情况下启动会话，而不是退出
 * **`CLAUDE_CODE_AUTO_MODE_MODEL`**：Claude Code 忽略该变量，并像您未设置它一样为其[自动模式分类器请求](https://code.claude.com/docs/zh-CN/permission-modes.md#default-classifier-model)选择模型
@@ -367,14 +379,18 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 
 #### 当允许列表限制 Cowork 时
 
-在 Team 计划上，claude.ai 会将您的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中非空的 `availableModels` 列表应用于 Cowork。在 Enterprise 计划上，您无法使用该列表来限制成员的 Cowork 会话或他们在[新的统一 Claude 体验](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)中的对话。claude.ai 已于 2026 年 11 月 30 日停止将该列表应用于它们。Cowork 之外的 Claude Code 仍然遵循该列表。
+您的计划决定了您的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中的 `availableModels` 列表是否会限制 Cowork：
 
-要在 Enterprise 计划上将某个模型排除在 Cowork 和这些对话之外，请在 [**Organization settings > Models**](https://claude.ai/admin-settings/models) 中禁用它，这会设置[组织模型限制](#organization-model-restrictions)。您可能还会在那里看到一个针对统一 Chat 和 Cowork 中 **Auto** 选项的设置。如果您启用它，获得该选项的成员仍可以在 Chat 和 Cowork 中使用已禁用的[其涵盖的模型](https://support.claude.com/en/articles/18415222)。
+* **Team 计划**：claude.ai 会将非空列表应用于 Cowork。
+* **Enterprise 计划**：claude.ai 已于 2026 年 11 月 30 日停止将该列表应用于 Cowork 会话以及[新的统一 Claude 体验](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)中的对话。Cowork 之外的 Claude Code 仍然遵循该列表。
+
+要在 Enterprise 计划上将某个模型排除在 Cowork 和统一对话之外，请在 [**Organization settings > Models**](https://claude.ai/admin-settings/models) 中禁用它。这会设置[组织模型限制](#organization-model-restrictions)。
 
 Models 页面有以下限制：
 
 * 它没有针对 Haiku 模型或尚未全面推出的模型的开关。
 * 您无法在那里仅针对某一个产品禁用模型。
+* 如果您看到针对 [**Auto** 选项](https://support.claude.com/en/articles/18415222)的设置并启用它，获得 Auto 的成员仍可以在 Chat 和 Cowork 中使用其涵盖的已禁用模型。
 
 在 Team 计划上，成员会在 Cowork 的选择器和远程运行的会话中遇到 `availableModels` 列表：
 
@@ -385,13 +401,13 @@ Models 页面有以下限制：
 
 ### 默认模型行为
 
-使用默认前缀匹配，`availableModels` 本身将默认选项留在帐户的系统[运行时默认](#default-model-setting)上，直到您也设置 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model)。如果该默认值是您打算限制的模型，也设置 `enforceAvailableModels`，或[阻止该模型](#block-specific-models-or-versions)。
+在默认的前缀匹配下，如果仅设置 `availableModels`，在您同时设置 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model) 之前，Default 选项可能仍停留在系统为该账户提供的[运行时默认值](#default-model-setting)上。如果该默认值是您打算限制的模型，请同时设置 `enforceAvailableModels`，或[阻止该模型](#block-specific-models-or-versions)。
 
 使用 `availableModels: []`，命名的模型选择被阻止，`enforceAvailableModels` 无效。
 
 ### 为默认模型强制执行允许列表
 
-在托管设置中将 `enforceAvailableModels: true` 与非空 `availableModels` 一起设置，以将允许列表扩展到默认选项。这需要 Claude Code v2.1.175 或更高版本。
+在托管设置中将 `enforceAvailableModels: true` 与非空 `availableModels` 一起设置，以将允许列表扩展到默认选项。这需要 Claude Code v2.1.175 或更高版本。对于 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话，请改为按照[在策略允许的模型上启动会话](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#start-sessions-on-a-model-the-policy-allows)操作。
 
 ```json theme={null}
 {
@@ -487,7 +503,7 @@ Claude Console 没有模型限制控制。没有 Claude Enterprise 计划的组�
 
 限制适用于组织范围或按角色：
 
-* 如果您在组织级别禁用某个模型，每个成员都会失去它，但在 [**Auto** 的设置](#when-the-allowlist-limits-cowork)涵盖该模型的 Chat 和 Cowork 中除外。
+* 如果您在组织级别禁用某个模型，成员会失去对它的访问权限。在 Chat 和 Cowork 中，[**Auto** 的设置](#when-the-allowlist-limits-cowork)可以覆盖这一点。
 * 角色级别访问向不同的自定义角色授予不同的模型，持有多个角色的成员可以使用其任何角色授予的模型。
 * Haiku 模型始终可用，无法禁用，因此每个成员至少保留一个可用模型。
 * 访问更改在约一分钟内对新请求生效；`/model` 选择器在下次会话启动时反映它。
@@ -540,7 +556,9 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 
 工作量限制与[组织模型限制](#organization-model-restrictions)一起交付，并到达相同的会话。
 
-## 特殊模型行为
+## Claude Code 如何为 `default` 和 `opusplan` 选择模型
+
+使用 `default` 别名时，Claude Code 会根据您的账户和提供商选择模型。使用 `opusplan` 别名时，它可以在您进入或退出[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)时切换模型。
 
 ### `default` 模型设置
 
@@ -548,6 +566,7 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 
 * **Pro、Max、Ultra、Team、Enterprise 和 Anthropic API**：默认为 Opus 5.5
 * **Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Amazon Bedrock 和 Google Cloud's Agent Platform**：默认为 Opus 5.5
+* **[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)**：默认为[网关所设置的 Opus 或 Sonnet 版本](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#which-opus-and-sonnet-versions-developers-get)
 * **Microsoft Foundry**：默认为 Sonnet 5.5
 * **在没有已保存登录的机器（例如 CI runner）上使用来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的令牌**：默认为 Sonnet 5.5
 
@@ -574,15 +593,23 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 
 当 [`availableModels`](#restrict-model-selection) 排除最新的 Opus 但允许较旧版本时，例如 `["sonnet", "claude-opus-4-6"]`，`opusplan` 使用最新的允许的 Opus 进行规划，仅当每个 Opus 都被排除时才保持在 Sonnet 上。在计划模式中通常会升级到 Sonnet 的 Haiku 会话同样使用最新的允许的 Sonnet，仅当每个 Sonnet 都被排除时才保持在 Haiku 上。在 v2.1.205 之前，当升级系列的最新版本被排除时，计划模式会保持在会话的模型上，即使允许列表允许较旧的版本。
 
-较旧的允许版本的替换适用于 Anthropic API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。在 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry 和 Mantle 上，其部署使用提供商特定的模型 ID，当升级模型被排除时，计划模式会保持在会话的模型上。
+改用较旧的允许版本这一替换行为适用于 Anthropic API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 和 Mantle 上，其部署使用提供商特定的模型 ID，当升级模型被排除时，计划模式会保持在会话的模型上。
+
+## 备用模型
+
+当[您的模型不可用](#fallback-model-chains)或[安全分类器标记了请求](#automatic-model-fallback)时，Claude Code 可以将请求转移到另一个模型。
 
 ### 备用模型链
 
 当主模型过载、不可用或返回另一个不可重试的服务器错误时，Claude Code 可以切换到备用模型，而不是使请求失败。当[某个模型对您的账户不可用](#when-a-model-is-not-available-to-your-account)时，Claude Code 也可以切换。
 
-身份验证、速率限制、请求大小和传输错误，以及[您组织的策略检查拒绝](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)，不会触发切换。如果 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)以其自己的措辞返回 `400` 或 `402` 错误，Claude Code 仍可以切换模型。
+如果 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)以其自身的 400、401、402 或 403 错误拒绝请求，Claude Code 也可以转到备用模型。以下错误会让您保留在当前模型上：
 
-配置一个或多个备用模型，Claude Code 会按顺序尝试它们，在切换时显示通知。切换仅持续当前轮次，因此您的下一条消息会首先再次尝试主模型。Claude Code 在删除重复项后将链限制为三个模型，并忽略额外条目。
+* 速率限制错误和传输错误
+* 来自 Anthropic API 的身份验证错误和请求大小错误
+* [被您组织的策略检查拒绝](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)
+
+配置一个或多个备用模型后，Claude Code 会按顺序尝试它们。在交互式会话中，Claude Code 切换模型时您会看到一条通知。Claude Code 仅在当前轮次中使用备用模型，因此您的下一条消息会再次首先尝试主模型。去除重复项后，Claude Code 将模型链上限设为三个模型，并忽略多余的条目。
 
 使用 `--fallback-model` 标志为一个会话设置链，该标志接受逗号分隔的列表：
 
@@ -700,11 +727,15 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 #### 安全研究和生物学工作负载
 
-进攻性安全或生物学中的工作负载，包括渗透测试、Capture the Flag (CTF) 练习和生物学相邻代码库，经常触发回退，通常在第一个请求上。这是这些域的预期路由，不是账户标记。如果您的组织需要 Fable 级别的能力来完成这项工作，请向您的 Anthropic 账户团队询问受信任的访问计划。
+进攻性安全或生物学领域的工作负载（包括渗透测试、夺旗赛 (CTF) 练习以及与生物学相关的代码库）经常触发回退，且通常在第一个请求时就会触发。如果被标记的请求阻碍了正当工作，请参阅 [Cyber Verification Program](https://support.claude.com/en/articles/14604842-cyber-verification-program) 和 [Life Sciences Verification Program](https://www.anthropic.com/news/life-sciences-verification-program)，或咨询您的 Anthropic 客户团队。
+
+## Effort 与思考
+
+要控制 Claude 在响应前进行多少推理，请[调整 effort 级别](#adjust-effort-level)或更改[扩展思考](#extended-thinking)设置。
 
 ### 调整 effort 级别
 
-[Effort 级别](https://platform.claude.com/docs/en/build-with-claude/effort)控制自适应推理，让模型根据任务复杂性决定是否以及在每一步上思考多少。较低的 effort 对于直接的任务更快且更便宜，而较高的 effort 为复杂问题提供更深入的推理。
+[Effort 级别](https://platform.claude.com/docs/en/build-with-claude/effort)控制自适应推理，它让模型根据任务复杂度决定在每个步骤中是否思考以及思考多少。
 
 可用的 effort 级别取决于模型。此处未列出的模型不支持 effort：
 
@@ -783,9 +814,8 @@ Ultracode 在以下情况下不可用：
 | `high` | 验证重要或边界情况可能的工作，例如修复现有代码库中的错误。effort 表中其他模型上的默认值 |
 | `xhigh` | 更高 token 支出的更深推理。Opus 4.7 上的默认值 |
 | `max` | 您想让 Claude 自己完成的难题，例如发现安全漏洞。`max` 可能显示收益递减，容易过度思考，所以在广泛采用前测试 |
-| `ultracode` | 一个 Claude Code 设置而不是级别：为每个实质性任务规划[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)，在任何 effort 级别 |
 
-在 Opus 5.5 和 Fable 5.1 的测试中，Claude 在更高级别测试了更多边界情况，在回答前验证了更多工作。它也自己做了更多选择。在较低级别，Claude 更快地返回起点，适合您审查每个结果并指导下一步的工作。要查看在每个级别运行的相同任务，请阅读博客上的[Using Claude Code: Spending your effort](https://claude.dev/blog/spending-your-effort/)。
+要查看相同任务在各个级别下的运行情况，请阅读博客文章 [Using Claude Code: Spending your effort](https://claude.dev/blog/spending-your-effort/)。
 
 Effort 规模按模型校准，因此相同的级别名称在模型间不代表相同的基础值。
 
@@ -831,7 +861,7 @@ skill 的 `effort` 在其运行所在的轮次结束前一直适用；使用 `co
 
 #### 检查您设置的 effort 级别
 
-选择支持的模型时，effort 滑块会出现在 `/model` 中。会话标题中显示的级别（例如"with low effort"）来自您的 effort 设置或模型的默认值。当您更改级别时，页脚也会简要显示该级别，不过 Claude 可能[仍在以旧级别工作](#when-a-new-effort-level-starts)。
+会话标题中的级别（例如"with low effort"）来自您的 effort 设置或模型的默认值。当您更改级别时，页脚也会短暂显示该级别，不过 Claude 可能[仍在以旧级别工作](#when-a-new-effort-level-starts)。
 
 #### 新 effort 级别何时生效
 
@@ -861,7 +891,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=auto
 
 #### 自适应推理和固定思考预算
 
-自适应推理使思考在每一步上可选，因此 Claude 可以更快地响应常规提示词，并为受益于它的步骤保留更深入的思考。如果您想要 Claude 比当前级别产生的更频繁或更少地思考，您可以直接在您的提示词或 `CLAUDE.md` 中说出来；模型在其 effort 设置内响应该指导。
+自适应推理使每个步骤的思考都成为可选项，因此 Claude 可以更快地响应常规提示词，并将更深入的思考留给能从中受益的步骤。要在提示词或 `CLAUDE.md` 文件中要求更多或更少的思考，请参阅 [Steering how often Claude thinks](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost#tuning-thinking-behavior)。
 
 Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 和 Opus 4.7 及更高版本始终使用自适应推理。固定思考预算模式和 `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` 不适用于它们。
 
@@ -888,9 +918,9 @@ Claude Code 默认折叠思考输出。按 `Ctrl+O` 切换详细模式并将推�
 * **Anthropic API**：您可以在 `claude-opus-5`、`claude-sonnet-5` 和 `claude-haiku-4-5` 等模型上关闭思考。`sonnet` 等[别名](#model-aliases)选择的是无法关闭思考的模型，因此请按其 ID [设置模型](#setting-your-model)。
 * **[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)**：在 Amazon Bedrock 和 Microsoft Foundry 等提供商上，具有[自适应推理](#adaptive-reasoning-and-fixed-thinking-budgets)的模型在关闭思考后仍可能思考。请[降低 effort 级别](#set-the-effort-level)以减少思考。
 
-### 扩展上下文
+## 扩展上下文
 
-具有大型代码库的长会话可以使用 [100 万 token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)。Fable 模型、Sonnet 5 及更高版本、Haiku 5.5、Opus 4.6 及更高版本和 Sonnet 4.6 支持它。
+对于涉及大型代码库的长时间会话，您可以在[支持该功能的模型](https://platform.claude.com/docs/en/models/overview#all-models)上使用 100 万 token 的上下文窗口。
 
 Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 和 Opus 4.7 及更高版本默认运行 1M 窗口，无需 `[1m]` 后缀。这包括 Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry 上的会话，以及 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话。要改为以 200K 窗口运行它们，请参阅[关闭 1M 上下文](#turn-off-1m-context)。
 
@@ -904,9 +934,9 @@ Opus 4.6 和 Sonnet 4.6 仅通过其 `[1m]` 变体达到 1M，对该变体的访
 
 Claude Code 仅在直接连接到 Anthropic API 时检查这些套餐要求。如果您将 `ANTHROPIC_BASE_URL` 指向 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)，且您保存的 claude.ai 登录仍为活跃凭据，Claude Code 不检查您套餐的使用额度。`/model` 中的 `[1m]` 选项保持可用，网关决定请求是否成功。在 v2.1.229 之前，当 Claude Code 无法确认账户上的使用额度时，它在该配置中拒绝 `/model sonnet[1m]`。
 
-在 Anthropic API 上，1M 上下文窗口使用标准模型定价，超过 200K 的 token 没有溢价，但 Haiku 5.5 除外，它[在提示词超过 100K token 时费用更高](#haiku-5-5-context-window-and-pricing)。对于扩展上下文包含在您的订阅中的套餐，使用仍由您的订阅覆盖。对于通过使用额度访问扩展上下文的套餐，token 计费到使用额度。
+对于扩展上下文已包含在订阅中的套餐，使用量仍由您的订阅覆盖。对于通过使用额度访问扩展上下文的套餐，token 将从使用额度中计费。有关 Anthropic API 上长提示词的费用，请参阅[长上下文定价](https://platform.claude.com/docs/en/about-claude/pricing#long-context-pricing)。
 
-#### 为 Opus 4.6 或 Sonnet 4.6 选择 1M 上下文
+### 为 Opus 4.6 或 Sonnet 4.6 选择 1M 上下文
 
 对于 [Pro、Max 和 Ultra 套餐](#sonnet-4-6-model-list)上的 Sonnet 4.6，请使用 `claude --model 'claude-sonnet-4-6[1m]'` 启动会话。
 
@@ -921,22 +951,22 @@ Claude Code 仅在直接连接到 Anthropic API 时检查这些套餐要求。�
 /model opus[1m]
 ```
 
-#### LLM 网关后面的上下文窗口
+### LLM 网关后的上下文窗口
 
-如果您将 `ANTHROPIC_BASE_URL` 设置为 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)或另一个代理，Claude Code 给每个它识别的模型与该模型在 Anthropic API 上具有的相同上下文窗口。Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 和 Opus 4.7 及更高版本获得 1M 窗口，无需 `[1m]` 变体。仅通过其 `[1m]` 变体达到 1M 的模型（如 Opus 4.6）在没有它的情况下运行在 200K。
+如果您将 `ANTHROPIC_BASE_URL` 设置为 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)或其他代理，Claude Code 会为其识别的每个模型提供与该模型在 Anthropic API 上相同的上下文窗口。[默认使用 1M 窗口运行的模型](#extended-context)无需 `[1m]` 变体即可获得 1M 窗口。只能通过其 `[1m]` 变体达到 1M 的模型（例如 Opus 4.6）在不使用该变体时以 200K 运行。
 
 Claude Code 无法检测网关或其后面的服务器强制的更低限制。如果您的网关拒绝超过 200K token 的请求，请在启动 Claude Code 的环境中设置 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`](https://code.claude.com/docs/zh-CN/env-vars)，以便所有模型上的会话都[在该边界处压缩](#set-the-auto-compact-window)。
 
-#### 关闭 1M 上下文
+### 关闭 1M 上下文
 
-要将会话保持在 200K 窗口，请在您的 shell 或[设置文件](https://code.claude.com/docs/zh-CN/env-vars.md#set-environment-variables)中设置 `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`。Claude Code 从模型选择器中删除 `[1m]` 模型变体。在默认运行 1M 窗口的模型上，例如 Fable 模型、Sonnet 5 及更高版本和 Opus 4.7 及更高版本，它也将模型视为具有 200K 上下文窗口：
+要将会话保持在 200K 窗口，请在您的 shell 或[设置文件](https://code.claude.com/docs/zh-CN/env-vars.md#set-environment-variables)中设置 `CLAUDE_CODE_DISABLE_1M_CONTEXT=1`。Claude Code 会从模型选择器中移除 `[1m]` 模型变体，同时将[默认使用 1M 窗口运行的模型](#extended-context)视为具有 200K 上下文窗口：
 
 * 启用自动压缩时，会话在 200K 边界处通过[自动压缩](#set-the-auto-compact-window)进行压缩。将自动压缩窗口设置在 200K 以上不会解除该限制，因为 Claude Code 将该窗口限制为模型的上下文窗口。
 * 禁用自动压缩时，会话在 200K 边界处停止，出现[上下文限制错误](https://code.claude.com/docs/zh-CN/errors.md#prompt-is-too-long)，而不是压缩。
 
-#### Haiku 5.5 上下文窗口和定价
+### Haiku 5.5 上下文窗口和定价
 
-在 Anthropic API 上，Haiku 5.5 在每个套餐上都运行 1M 上下文窗口，没有 `[1m]` 后缀可选择。其模型 ID 为 `claude-haiku-5-5`。要使用它，请在会话中运行 `/model claude-haiku-5-5`，或在 shell 中使用 `claude --model claude-haiku-5-5` 启动 Claude Code。
+在 Anthropic API 上，Haiku 5.5 在所有套餐中均以 1M 上下文窗口运行。
 
 当 Haiku 5.5 请求的提示词超过 100K token 时，每 token 的费用更高。两种费率请参阅 [Anthropic 定价](https://platform.claude.com/docs/en/about-claude/pricing)。默认情况下，Haiku 5.5 会话会在[接近 400K token 时](#compaction-near-400k-on-a-1m-model)压缩，或[在某些情况下更晚压缩](#sessions-that-run-past-400k-on-auto)。要更早压缩，请为该模型[设置更小的自动压缩窗口](#set-the-auto-compact-window)。
 
@@ -1121,8 +1151,6 @@ export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="Custom deployment routed throu
 
 Claude Code 在内置条目之后列出自定义条目，您追加的任何 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 行都在其后面。
 
-Claude Code 跳过对 `ANTHROPIC_CUSTOM_MODEL_OPTION` 中设置的模型 ID 的验证，因此您可以使用您的 API 端点接受的任何字符串。
-
 当设置 [`availableModels`](#restrict-model-selection) 时，也要在允许列表中包含自定义模型 ID。否则 Claude Code 会从选择器中过滤自定义条目，并拒绝对其进行 `--model` 选择，就像任何其他被排除的模型一样。
 
 嵌入了系列名称的自定义 ID（例如 `my-gateway/claude-opus-5-5`），计为该系列的特定条目并禁用其通配符，因此还要列出您打算保持可选择的版本。请参阅 [合并行为](#merge-behavior)。
@@ -1143,9 +1171,9 @@ Claude Code 跳过对 `ANTHROPIC_CUSTOM_MODEL_OPTION` 中设置的模型 ID 的�
 
 注意：`ANTHROPIC_SMALL_FAST_MODEL` 已弃用，改为使用 `ANTHROPIC_DEFAULT_HAIKU_MODEL`。
 
-### 为第三方部署固定模型
+## 为第三方部署固定模型
 
-在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 上推出 Claude Code 之前，请固定模型版本。
+在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 上推出 Claude Code 之前，请先固定模型版本。固定版本后，您可以控制用户何时迁移到新模型。
 
 不固定模型，Claude Code 会使用模型别名（如 `fable`、`opus`、`sonnet` 和 `haiku`），这些别名会解析为每个提供商的内置默认模型 ID。该默认值可能滞后于最新的 Anthropic 版本，并且它指向的模型可能尚未在用户账户中启用。当默认值不可用时：
 
@@ -1156,13 +1184,11 @@ Claude Code 跳过对 `ANTHROPIC_CUSTOM_MODEL_OPTION` 中设置的模型 ID 的�
 
 > [!WARNING]
 >
-> 在初始设置中将模型环境变量设置为特定版本 ID。固定让您控制用户何时迁移到新模型。
->
-> 如果您使用 [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5)、[Microsoft Foundry、Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations)，请停止使用 Sonnet 4.5。该模型已在这些平台上退役，因此请更新您的配置：
+> 如果您使用 [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5)、[Microsoft Foundry、Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations)，请停止使用 Sonnet 4.5。该模型已在这些平台上停用，因此请更新您的配置：
 >
 > * **在任何 Claude Code 版本上**：在您的配置中凡是指定 Sonnet 4.5 的地方（如 `ANTHROPIC_DEFAULT_SONNET_MODEL` 或 `ANTHROPIC_MODEL` 环境变量、`--model` 标志或 `availableModels` 允许列表），都将其替换。
 > * **在 v2.1.332 之前的 Claude Code 上，在 Agent Platform 或 Microsoft Foundry 上**：`sonnet` 别名解析为 Sonnet 4.5，Microsoft Foundry 上的默认模型也是如此。请将 `ANTHROPIC_DEFAULT_SONNET_MODEL` 环境变量设置为较新的模型（如 `claude-sonnet-5`），在 Microsoft Foundry 上则设置为较新模型的部署名称。同时设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 环境变量，否则 Agent Platform 上的默认模型可能会变成您设置的 Sonnet 模型。
->   * 如果强制执行的 `availableModels` 列表包含 `sonnet` 但不包含 Opus，请在该列表中用较新模型的 ID 替换它。
+>   * 如果强制执行的 `availableModels` 列表包含 `sonnet` 但不包含 Opus，请在该列表中用较新模型的 ID 替换该别名。
 >
 > 在这些平台上，对 Sonnet 4.5 的请求会失败，包括后台任务。
 
@@ -1176,33 +1202,68 @@ Claude Code 跳过对 `ANTHROPIC_CUSTOM_MODEL_OPTION` 中设置的模型 ID 的�
 
 对 `ANTHROPIC_DEFAULT_FABLE_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL` 和 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 应用相同的模式。有关所有提供商的当前和旧版模型 ID，请参阅[模型概览](https://platform.claude.com/docs/en/about-claude/models/overview)。要将用户升级到新模型版本，请更新这些环境变量并重新部署。
 
-默认情况下，在以下情况中，Claude Code 会将固定 ID 视为具有 [1M 上下文窗口](#extended-context)，无需 `[1m]` 后缀：
+### 已固定的模型 ID 的上下文窗口
 
-* **Claude Code 匹配到具有原生 1M 窗口的模型（如 Opus 4.8 或 Sonnet 5）的 ID**：当 ID 包含该模型的 Anthropic API ID（例如 `us.anthropic.claude-opus-4-8` 包含 `claude-opus-4-8`），或 [`modelOverrides`](#override-model-ids-per-version) 条目将该模型映射到该 ID 时，即视为匹配
-* **Claude Code 无法与模型匹配的 ID**：如果该 ID 背后的模型接受的上下文更少，请[设置实际窗口](#correct-the-window-for-a-gateway-or-custom-model-id)。在 v2.1.323 之前，Claude Code 默认假定为 200K，因此在这些版本上，如果模型接受 1M，请在 ID 后附加 `[1m]`。
+已固定的模型 ID 的[上下文窗口](#extended-context)取决于 Claude Code 将该 ID 匹配到哪个模型。例如，当 ID 包含模型的 Anthropic API ID（`us.anthropic.claude-opus-4-8` 就是这种情况），或者某个 [`modelOverrides`](#override-model-ids-per-version) 条目将该模型映射到该 ID 时，即视为匹配。
 
-对于通过其 `[1m]` 变体达到 1M 的模型（如 Opus 4.6 或 Sonnet 4.6），请在 `ANTHROPIC_DEFAULT_OPUS_MODEL` 或 `ANTHROPIC_DEFAULT_SONNET_MODEL` 中的模型 ID 后附加 `[1m]` 以启用扩展上下文：
+以下是各类 ID 的默认窗口：
+
+* **匹配到原生支持 1M 窗口的模型（例如 Opus 4.8 或 Sonnet 5）的 ID**：1M
+* **匹配到其他模型的 ID**：200K。对于 Opus 4.6 或 Sonnet 4.6，在 ID 后追加 `[1m]` 即可获得 1M。
+* **Claude Code 无法匹配到任何模型的 ID**：1M。如果该 ID 背后的模型支持的窗口更小，请[设置真实窗口](#correct-the-window-for-a-gateway-or-custom-model-id)。在 v2.1.323 之前，Claude Code 默认假定为 200K，因此在这些版本上，如果模型支持 1M，请在 ID 后追加 `[1m]`。
+
+以下示例以 1M 上下文窗口固定 Opus 4.6：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-6[1m]'
 ```
 
-使用 `[1m]` 后缀时，固定的别名会以 1M 上下文窗口运行。
+以下规则适用于 `[1m]` 后缀：
 
 * Claude Code 在将模型 ID 发送到您的提供商之前会删除该后缀。
 * 仅当底层模型[支持 1M 上下文](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)时才附加 `[1m]`。
-* 该后缀按变量读取，而不是按模型读取。在 Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry 上，一个变量中没有 `[1m]` 的 Opus 4.6 或 Sonnet 4.6 ID 使用 200K 上下文，即使另一个变量使用相同的模型和后缀。
+* 要在 Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 上获得 1M 窗口，请在每个指定 Opus 4.6 或 Sonnet 4.6 的变量中添加该后缀。
 
-当您设置 `ANTHROPIC_DEFAULT_*_MODEL` 变量时，`/model` 选择器会显示该模型的一行来替代该家族的内置行，包括任何 1M 上下文行。要在不向该变量添加后缀的情况下到达 1M 窗口，您的用户运行 `/model opus[1m]`，Claude Code 会将后缀应用于该变量命名的模型。`/model sonnet[1m]` 的工作方式相同。
+如果不想在 `ANTHROPIC_DEFAULT_OPUS_MODEL` 中添加后缀也能使用 1M 窗口，用户可以运行 `/model opus[1m]`，Claude Code 会将该后缀应用到该变量指定的模型上。`/model sonnet[1m]` 的工作方式相同。
 
-> [!NOTE]
->
-> [`availableModels`](#restrict-model-selection) 过滤与模型别名（如 `opus`）、版本前缀（如 `claude-opus-4-8`）或完整提供商形式的模型 ID 匹配。提供商特定的前缀（如 `us.anthropic.`）不会被删除，因此要允许特定模型，请通过 [`modelOverrides`](#override-model-ids-per-version) 映射它，或列出其完整提供商形式 ID：
->
-> * **Google Cloud's Agent Platform**：当 Claude Code 请求的 ID 带有 `@` 日期（如 `claude-sonnet-4-5@20250929`）时，请在允许列表条目中包含该日期。单独的 `claude-sonnet-4-5` 在任一 [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) 设置下都不会匹配该 ID。
-> * **固定模型**：列出您在该模型的 `ANTHROPIC_DEFAULT_*_MODEL` 变量中设置的值
->
-> 任何 `[1m]` 后缀在匹配前都会从允许列表条目和请求的模型中删除。
+### 将提供商模型 ID 添加到 `availableModels` 允许列表
+
+[`availableModels`](#restrict-model-selection) 过滤会匹配模型别名（如 `opus`）、版本前缀（如 `claude-opus-4-8`）或完整的提供商形式模型 ID。`us.anthropic.` 等提供商特定前缀不会被去除，因此要允许某个特定模型，请通过 [`modelOverrides`](#override-model-ids-per-version) 映射它，或列出其完整的提供商形式 ID：
+
+* **Google Cloud's Agent Platform**：当 Claude Code 请求的 ID 带有 `@` 日期（如 `claude-sonnet-4-5@20250929`）时，请在允许列表条目中包含该日期。单独的 `claude-sonnet-4-5` 在任一 [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) 设置下都不会匹配该 ID。
+* **固定模型**：列出您在该模型的 `ANTHROPIC_DEFAULT_*_MODEL` 变量中设置的值
+
+在匹配之前，允许列表条目和所请求模型中的任何 `[1m]` 后缀都会被去除。
+
+#### 隐藏固定模型的较旧版本
+
+在 Amazon Bedrock 和 Google Cloud's Agent Platform 上，`/model` 选择器可能会列出比您通过 `ANTHROPIC_DEFAULT_*_MODEL` 变量固定的版本更旧的版本。例如，如果您在 Amazon Bedrock 上固定了 `us.anthropic.claude-opus-4-8`，使用 Claude Code v2.1.345 或更高版本的用户还可以选择 **Opus 4.7** 或 **Opus 4.6 (1M context)**。这些较旧版本可能包括您尚未在提供商处启用的版本。
+
+默认情况下，选择器会隐藏固定模型每个较新版本对应的行，除非会话正在使用该版本或在该版本上启动。要同时隐藏较旧版本，请将 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 键添加到您的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，并将其 `replaceBuiltInOptions` 字段设置为 `true`。然后在 `options` 字段中列出要显示的行：
+
+* **固定模型**：使用[别名](#model-aliases)，例如 `opus`
+* **其他模型**：使用提供商的模型 ID
+* **回退**：为了让支持[自动模型回退](#automatic-model-fallback)的模型保持该功能正常工作，请添加它所需版本在您提供商处的 ID。例如，如果您尚未固定 Opus，请添加 Opus 4.8 和 Opus 5；如果您尚未固定 Sonnet，请添加 Sonnet 5。
+
+以下示例在固定了 Fable、Opus、Sonnet 和 Haiku 的部署中隐藏较旧版本：
+
+```json theme={null}
+{
+  "modelPicker": {
+    "replaceBuiltInOptions": true,
+    "options": [
+      { "model": "fable" },
+      { "model": "opus" },
+      { "model": "sonnet" },
+      { "model": "haiku" }
+    ]
+  }
+}
+```
+
+要确认更改，请在新会话中运行 `/model`。选择器会显示 **Default** 行、您列表中的行（例如 **opus**），以及会话正在使用的任何其他模型。
+
+用户仍然可以通过 ID 选择被隐藏的模型，例如使用 `--model` 标志。要阻止某个模型，请参阅[限制模型选择](#restrict-model-selection)。
 
 ### 自定义固定模型显示和功能
 
@@ -1273,25 +1334,15 @@ export ANTHROPIC_DEFAULT_OPUS_MODEL_SUPPORTED_CAPABILITIES='effort,xhigh_effort,
 
 覆盖替换了支持 `/model` 选择器中每个条目的内置模型 ID。在 Amazon Bedrock 上，`modelOverrides` 条目优先于 Claude Code 在启动时自动发现的任何推理配置文件。Claude Code 将已经是提供商原生的值（如 Amazon Bedrock 推理配置文件 ARN 或 Microsoft Foundry 部署名称）按原样传递给提供商。
 
-当您通过 `--model`、`ANTHROPIC_MODEL` 环境变量或 `ANTHROPIC_DEFAULT_*_MODEL` 环境变量直接传递 Anthropic 模型 ID 时，覆盖也适用。在 Amazon Bedrock、Google Cloud's Agent Platform 和 [Mantle](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint) 上，没有 `modelOverrides` 条目的 Anthropic 模型 ID 解析为与该版本的 `/model` 选择器行相同的提供商特定 ID（当提供商支持该版本时）。Mantle 支持版本的子集。对于该子集之外的 Anthropic 模型 ID，Claude Code 将原始 ID 发送到 Mantle 而不进行映射，除非 `modelOverrides` 条目覆盖它。在 v2.1.200 之前，`--model` 和环境变量值直接到达提供商，不经过覆盖映射。
+#### 将 `modelOverrides` 与 `--model` 和 `availableModels` 一起使用
+
+当您直接通过 `--model`、`ANTHROPIC_MODEL` 环境变量或 `ANTHROPIC_DEFAULT_*_MODEL` 环境变量传递 Anthropic 模型 ID 时，覆盖同样适用。在 v2.1.200 之前，`--model` 和环境变量的值会原样发送给提供商，而不经过覆盖映射。
+
+在 Amazon Bedrock、Google Cloud's Agent Platform 和 [Mantle](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint) 上，没有 `modelOverrides` 条目的 Anthropic 模型 ID 会在提供商支持该模型版本时解析为提供商特定 ID。Mantle 仅支持部分版本。对于不在该范围内的 Anthropic 模型 ID，Claude Code 会将原始 ID 直接发送给 Mantle 而不进行映射，除非有 `modelOverrides` 条目涵盖它。
 
 `modelOverrides` 与 `availableModels` 一起工作。允许列表针对 Anthropic 模型 ID 进行评估，而不是覆盖值，因此 `availableModels` 中的条目（如 `"opus"`）即使在 Opus 版本映射到 ARN 时也会继续匹配。当在托管设置中设置 `enforceAvailableModels` 时，强制执行的默认值仅通过来自[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的 `modelOverrides` 解析。管理员的映射（如固定到推理配置文件 ARN 的版本）在强制执行的默认值中得到遵守。来自用户或项目设置的覆盖不会影响它。
 
 当 `availableModels` 在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置时，仅来自托管设置的 `modelOverrides` 适用于通过 `--model` 或上述环境变量直接传递的 Anthropic 模型 ID。Claude Code 忽略用户或项目设置中针对这些 ID 的覆盖，并且永远不会通过任何设置源的 `modelOverrides` 解析托管列表排除的 ID。此托管源限制需要 Claude Code v2.1.200 或更高版本。有关如何处理被阻止的 ID，请参阅[限制模型选择](#restrict-model-selection)。
-
-### 提示缓存配置
-
-Claude Code 自动使用[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)来优化性能并降低成本。您可以全局禁用提示缓存或针对特定模型层级禁用：
-
-| 环境变量 | 描述 |
-| - | - |
-| `DISABLE_PROMPT_CACHING` | 设置为 `1` 以禁用所有模型的提示缓存。优先于按模型设置 |
-| `DISABLE_PROMPT_CACHING_HAIKU` | 设置为 `1` 以禁用[默认 Haiku 模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#disable-prompt-caching)的提示缓存 |
-| `DISABLE_PROMPT_CACHING_SONNET` | 设置为 `1` 以禁用[默认 Sonnet 模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#disable-prompt-caching)的提示缓存 |
-| `DISABLE_PROMPT_CACHING_OPUS` | 设置为 `1` 以禁用[默认 Opus 模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#disable-prompt-caching)的提示缓存 |
-| `DISABLE_PROMPT_CACHING_FABLE` | 设置为 `1` 以仅禁用 Fable 模型的提示缓存 |
-
-要为主对话和子代理分别选择缓存 TTL，请参阅[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。有关什么会触发缓存未命中，请参阅 [Claude Code 如何使用提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)。
 
 ## 版本历史
 
@@ -1299,6 +1350,7 @@ Claude Code 自动使用[提示缓存](https://code.claude.com/docs/zh-CN/prompt
 
 | 版本 | 更改 |
 | :- | :- |
+| v2.1.352 | 在 Claude apps 网关会话中，`opus` 和 `sonnet` 解析为[由网关设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#which-opus-and-sonnet-versions-developers-get)的版本 |
 | v2.1.332 | `sonnet` 在 Google Cloud 的 Agent Platform 和 Microsoft Foundry 上解析为 Sonnet 5.5，在仅使用 Mantle 的会话中解析为 Sonnet 5。在 Foundry 上，`opus` 和 `default` 分别解析为 Opus 5.5 和 Sonnet 5.5 |
 | v2.1.321 | `fable` 解析为 Fable 5.2，Claude 应用网关会话中除外 |
 | v2.1.321 | `best` 解析为与 `opus` 相同的模型。在可使用 Fable 的情况下，更早版本使用 `fable` 所解析的模型 |

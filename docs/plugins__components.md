@@ -313,7 +313,7 @@ You are a security reviewer. Read the changed files and report injection, authen
 * **支持的字段**：`name`、`description`、`model`、`effort`、`maxTurns`、`autoCompactWindow`、`tools`、`disallowedTools`、`skills`、`memory`、`background`、`omitClaudeMd`、`isolation`、`color` 和 `experimental` 的 `cacheTtl` 键。唯一有效的 `isolation` 值是 `"worktree"`。参见 [支持的 frontmatter 字段](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields) 了解每个字段的作用
 * **忽略的字段**：`permissionMode`、`hooks`、`mcpServers` 和 `initialPrompt`。代理文件不能自己添加 hooks 或 MCP 服务器，所以改为添加为插件 [hooks](#hooks) 和 [MCP 服务器](#mcp-servers)
 * **长度超过 256 个字符的 `name`**：Claude Code 会忽略它，并以文件名命名该 Agent，与该字段缺失时的处理方式相同
-* **无法解析的 Frontmatter**：Agent 仍然可以加载，每个字段都被忽略。它以文件名命名，其描述读作 `Agent from my-plugin plugin`。在您的 shell 中运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-validate) 来找到这些文件
+* **无法解析的 Frontmatter**：Agent 仍然可以加载，每个字段都被忽略。它以文件名命名，其描述显示为 `Agent from my-plugin plugin`。在您的 shell 中运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-validate) 来找到这些文件
 
 对于每个字段的作用和优先级规则，参见[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)。
 

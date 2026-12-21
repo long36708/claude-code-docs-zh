@@ -62,6 +62,7 @@ agent:
 | `running scripts is disabled on this system` 或 `PSSecurityException` | [允许 npm shims 运行](#running-scripts-is-disabled-on-this-system) |
 | `Error: claude native binary not installed` | [完成 npm 安装](#native-binary-not-found-after-npm-install) |
 | `npm skipped the install script` | [修复 npm 12 安装](#fix-an-npm-12-install) |
+| npm 安装或更新期间出现 `Native package "<name>" not found in full` | 再次运行安装。如果磁盘已满，请先释放空间 |
 | 更新或重新安装期间 `npm error code ENOTEMPTY` | [删除剩余的包目录](#npm-enotempty-during-update-or-reinstall) |
 | 在 Windows 上更新后 `'claude' is not recognized` | [从其备份恢复 `claude.exe`](#claude-exe-missing-after-an-update-on-windows) |
 | 在 Windows 上，安装命令打印脚本文本，但没有任何内容安装 | [运行完整的安装命令](#wrong-install-command-on-windows) |
@@ -1214,8 +1215,8 @@ npm install -g @anthropic-ai/claude-code@latest
 
 要获得访问权限：
 
-1. 请您的 Claude 组织的所有者将授予 Claude Code 访问权限的自定义角色分配给您的某个组，或将您的角色从"Custom"更改为标准角色（如"User"）。所有者在组织的[角色设置](https://claude.ai/admin-settings/roles)中管理角色。
-2. 所有者进行更改后，运行 `claude` 并再次登录。
+1. 请您的 Claude 组织的 Owner 将授予 Claude Code 访问权限的自定义角色分配给您的某个组，或将您的角色从"Custom"更改为标准角色（如"User"）。Owner 在组织的[角色设置](https://claude.ai/admin-settings/roles)中管理角色。
+2. Owner 进行更改后，运行 `claude` 并再次登录。
 
 ### 有活跃订阅时出现 This organization has been disabled
 

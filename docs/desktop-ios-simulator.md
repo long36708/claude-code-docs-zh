@@ -20,7 +20,7 @@ agent:
 
 iOS Simulator 窗格在 Claude Code Desktop 中的对话旁边显示你的应用在 Apple 的 iOS Simulator 中运行。当 Claude 在模拟器中构建、安装、启动或检查你的应用时，该窗格会自动打开并实时流式传输设备屏幕。使用它来观看 Claude 运行和测试你的应用，或者在 Claude 继续工作时自己点击浏览应用。
 
-模拟器窗格直接驱动模拟器，因此它不需要[计算机使用](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)，也不会接管你的屏幕或隐藏其他窗口。从 CLI 中，Claude 通过[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md#test-a-simulator-flow)访问 iOS Simulator，它以与你使用鼠标相同的方式控制屏幕上的模拟器。
+在桌面应用中，Claude 直接控制模拟器，因此您不需要[计算机使用](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)，并且可以继续使用您的屏幕。从 CLI 中，Claude 则改为通过[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md#test-a-simulator-flow)访问 iOS Simulator。
 
 ## 要求
 

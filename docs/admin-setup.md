@@ -42,9 +42,9 @@ Claude Code 通过多个 API 提供商之一连接到 Claude。您的选择会�
 | Google Cloud's Agent Platform | 您希望继承现有的 GCP 合规控制和计费 |
 | Microsoft Foundry | 您希望继承现有的 Azure 合规控制和计费 |
 
-某些 Claude Code 功能需要 claude.ai 账户。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)、[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和 [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md) 不能仅通过 Console API 密钥或云提供商凭据使用。如果您通过 Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 部署，请计划开发人员是否还需要 Claude for Teams 或 Enterprise 座位。每个功能页面都列出了其套餐要求。
+[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)、[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和 [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md) 需要 [Claude 订阅](https://code.claude.com/docs/zh-CN/feature-availability.md#features-that-require-a-claude-subscription)。如果您通过 Claude Console、Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 部署，请计划开发人员是否还需要 Claude for Teams 或 Enterprise 座位。
 
-有关涵盖身份验证、区域和功能奇偶性的完整提供商比较，请参阅 [企业部署概览](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。每个提供商的身份验证设置在 [身份验证](https://code.claude.com/docs/zh-CN/authentication.md) 中。
+要比较各提供商的计费、区域和身份验证，请参阅 [企业部署概览](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。每个提供商的身份验证设置在 [身份验证](https://code.claude.com/docs/zh-CN/authentication.md) 中。
 
 [网络配置](https://code.claude.com/docs/zh-CN/network-config.md) 中的代理和防火墙要求适用于所有提供商。如果您想要在多个提供商前面有单个端点或集中式请求日志记录，请参阅 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。
 
@@ -59,7 +59,7 @@ Claude Code 通过多个 API 提供商之一连接到 Claude。您的选择会�
 | 基于文件的托管 | macOS: `/Library/Application Support/ClaudeCode/managed-settings.json` Linux 和 WSL: `/etc/claude-code/managed-settings.json` Windows: `C:\Program Files\ClaudeCode\managed-settings.json` | 中 | 全部 |
 | Windows 用户注册表 | `HKCU\SOFTWARE\Policies\ClaudeCode` | 最低 | 仅 Windows |
 
-Claude Code 在启动时获取 server-managed 设置，并在会话期间每小时刷新一次，无需部署端点基础设施。通过 claude.ai 管理控制台传递需要 Claude for Teams 或 Enterprise 计划。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的部署可以通过运行 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 获得相同的远程传递，或改用基于文件或操作系统级别的机制之一。
+Claude Code 在启动时获取服务器管理的设置，并在会话期间每小时刷新一次，无需部署端点基础设施。通过 claude.ai 管理控制台传递需要 Claude for Teams 或 Enterprise 套餐。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的部署可以通过运行 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 获得相同的远程传递，或改用基于文件或操作系统级别的机制之一。
 
 如果您在 claude.ai 的 [**Organization settings > Desktop 3P**](https://claude.ai/admin-settings/desktop-deployment) 下设置了提供商或网关，请参阅 Enterprise Admin Console 指南中的[哪些设置优先](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。
 
@@ -121,7 +121,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | [必需版本范围](https://code.claude.com/docs/zh-CN/settings-reference.md#requiredminimumversion) | 当运行的版本超出组织批准的范围时完全拒绝启动。比仅阻止降级的 `minimumVersion` 更严格 | `requiredMinimumVersion`、`requiredMaximumVersion` |
 | [选择退出遥测](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services) | 在每台设备上关闭发送给 Anthropic 的使用指标、错误报告和调查 | 在 `env` 中将 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 设置为 `1`；链接的章节列出了各类别对应的变量 |
 
-如果您的成员通过 claude.ai 或 Anthropic API 登录，并且您使用的是 Claude Enterprise 计划，您还可以在组织的管理设置中管理模型，无需部署任何内容：
+如果您的成员通过 claude.ai 或 Anthropic API 登录，并且您使用的是 Claude Enterprise 套餐，您还可以在组织的管理设置中管理模型，无需部署任何内容：
 
 * [组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)：禁用单个模型。在服务器端强制执行。
 * [组织默认模型](https://code.claude.com/docs/zh-CN/model-config.md#organization-default-model)：设置新会话启动时使用的模型。成员仍可切换模型。若要将其恢复为您的默认模型，请打开该章节中描述的覆盖选项。若要限制他们可以选择的模型，请使用[组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)。
@@ -131,10 +131,10 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在 claude.ai 上有自己的管理入口：
 
-* **云环境页面**：所有者创建[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)，为成员的云端会话设置[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)、环境变量和设置脚本。所有者还可以在该页面[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#turn-off-personal-environments)。
-* **默认环境**：所有者在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的默认环境。
+* **Cloud environments 页面**：Owner 创建[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)，为成员的云端会话设置[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)、环境变量和设置脚本。Owner 还可以在该页面[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#turn-off-personal-environments)。
+* **默认环境**：Owner 在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的默认环境。
 * **Git 提供商页面**：有关关联到您组织的 GitHub 账户，请参阅[已连接的 GitHub 账户](#connected-github-accounts)。
-* **Projects 页面**：所有者为组织[打开或关闭 Projects](https://code.claude.com/docs/zh-CN/claude-projects.md#turn-projects-on-for-your-organization)。
+* **Projects 页面**：Owner 为组织[打开或关闭 Projects](https://code.claude.com/docs/zh-CN/claude-projects.md#turn-projects-on-for-your-organization)。
 
 权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。Bash 沙箱隔离可以限制这些命令能够访问哪些主机，但它[并非安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
@@ -142,32 +142,33 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 ### 已连接的 GitHub 账户
 
-在 Team 和 Enterprise 计划中，[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 的 GitHub 部分列出了通过 [Claude GitHub App](https://github.com/apps/claude) 关联到您 Claude 组织的 GitHub 组织和个人账户。Claude Code、[Claude Tag](https://claude.com/docs/claude-tag/admins/configure-github) 和 Claude Security 共享该列表。打开此页面需要您在 Claude 组织中拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)。内置的 Admin 角色无法打开此页面。
+在 Team 和 Enterprise 套餐中，[**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 的 GitHub 部分显示了哪些 GitHub 组织通过 [Claude GitHub App](https://github.com/apps/claude) 关联到您的 Claude 组织。Claude Code、[Claude Tag](https://claude.com/docs/claude-tag/admins/configure-github) 和 Claude Security 共享这些关联。打开此页面需要您在 Claude 组织中拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)。
 
-默认情况下，可以通过 Git 提供商页面关联账户，也可以通过将 GitHub 连接到 Claude 来关联账户：
+在 Enterprise 套餐中，用于关联和取消关联的 [Compliance API](https://platform.claude.com/docs/en/api/compliance/activities/list) 活动类型为 `github_app_installation_linked` 和 `github_app_installation_unlinked`。
 
-* **Owner 连接**：Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)在该部分点击 **Connect**，或在已连接账户后点击 **Add organization**，然后在 GitHub 组织上安装 Claude GitHub App。若要以这种方式关联组织，他们还必须是该 GitHub 组织的所有者。
-* **成员连接**：当成员将其 GitHub 账户连接到 Claude 时（例如在[设置云端会话](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)时），Claude 会关联该成员所拥有且已安装 Claude GitHub App 的 GitHub 账户。这可能包括其个人账户以及其拥有的 GitHub 组织。
+#### 关联 GitHub 账户
 
-标记为 **Not linked** 的行可能来自您自己的 GitHub 登录。它是您在 GitHub 上可以看到且已安装 Claude GitHub App 的账户。
+默认情况下，可以通过 [Git 提供商页面](https://claude.ai/admin-settings/source-control)关联账户，也可以通过将 GitHub 连接到 Claude 来关联账户：
 
-若要以 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 身份取消关联某个账户，请打开该账户的菜单并选择 **Unlink from this workspace**。Claude GitHub App 仍会保留在 GitHub 上。除非您[限制可以关联哪些账户](#limit-which-github-accounts-can-be-linked)，否则下次该账户的任一所有者将 GitHub 连接到 Claude 时，该账户会再次被关联。若要防止其再次被关联，请在 GitHub 上从该账户卸载 Claude GitHub App。
+* **Owner 连接**：Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)在 GitHub 部分点击 **Connect** 或 **Add organization** 按钮，然后在其拥有的 GitHub 组织上安装 Claude GitHub App。
+* **成员连接**：当成员[使用 GitHub 登录](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)时，Claude 可以关联该成员所拥有且已安装 Claude GitHub App 的 GitHub 账户。这可能包括其个人账户和 GitHub 组织。
 
-> [!NOTE]
->
-> 若要阻止与未经您批准的账户建立新的关联，或在不卸载该应用的情况下保持某个账户处于未关联状态，请[限制可以关联哪些账户](#limit-which-github-accounts-can-be-linked)。
+#### 解除与 GitHub 账户的关联
 
-在 Enterprise 计划中，用于关联和取消关联的 [Compliance API](https://platform.claude.com/docs/en/api/compliance/activities/list) 活动类型为 `github_app_installation_linked` 和 `github_app_installation_unlinked`。
+拥有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)时，您可以解除与 GitHub 组织或个人账户的关联：
+
+* **GitHub 组织**：在 [Git 提供商页面](https://claude.ai/admin-settings/source-control)上，打开该组织所在行的菜单并选择 **Unlink from this workspace** 选项。Claude GitHub App 仍会保留在 GitHub 上。若要防止该组织再次被关联，请[限制可以关联哪些账户](#limit-which-github-accounts-can-be-linked)，或在 GitHub 上从该组织卸载该应用。
+* **个人账户**：若要解除关联，请让该账户的所有者在 GitHub 上从该账户卸载 Claude GitHub App。如果您[限制可以关联哪些账户](#limit-which-github-accounts-can-be-linked)，则可以在 Git 提供商页面上看到已关联的个人账户，并自行取消关联。
 
 #### 限制可以关联哪些 GitHub 账户
 
-若要限制哪些 github.com 组织和个人账户可以关联到您的 Claude 组织，请允许您批准的账户，并打开 **Only allowed accounts can be linked**。例如，如果您只允许 `example-corp`，那么成员和所有者都无法关联成员的个人账户。已关联的账户即使未被允许，也会继续正常工作，直到您取消关联为止。
+若要限制哪些 github.com 组织和个人账户可以关联到您的 Claude 组织，请允许您批准的账户，并打开 **Only allowed accounts can be linked**。例如，如果您只允许 `example-corp`，那么成员和 Owner 都无法关联成员的个人账户。已关联的账户即使未被允许，也会继续正常工作，直到您取消关联为止。
 
 账户关联后，Claude 可以以 Claude GitHub App 的身份对其仓库执行操作，用于 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 和 Claude Tag 等功能。该设置打开时，成员仍可将 GitHub 连接到 Claude。成员自己的云端会话使用[每个成员的 GitHub 访问权限](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#github-authentication-options)，因此不要依赖此设置来限制这些会话可以访问哪些仓库。
 
 **1. 允许组织**
 
-在 Team 或 Enterprise 计划中，[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)可以进行此设置。在浏览器中打开 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 的 GitHub 部分，然后点击 **Choose organizations**。在表格中选择您批准的组织，然后点击 **Allow**。请包括已关联的组织，因为它们不会被自动允许。
+在 Team 或 Enterprise 套餐中，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可以进行此设置。在浏览器中打开 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 的 GitHub 部分，然后点击 **Choose organizations**。在表格中选择您批准的组织，然后点击 **Allow**。请包括已关联的组织，因为它们不会被自动允许。
 
 **2. 按名称允许其他账户**
 
@@ -187,13 +188,13 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 **5. 关联已允许的账户**
 
-如果某个已允许的账户显示 **Not linked**，请让在 GitHub 上拥有该账户的人员通过[所有者连接或成员连接](#connected-github-accounts)进行关联。对于成员连接，请让对方先在该账户上[安装 Claude GitHub App](https://github.com/apps/claude/installations/new)。
+如果某个已允许的账户显示 **Not linked**，请让在 GitHub 上拥有该账户的人员通过 [Owner 连接或成员连接](#connected-github-accounts)进行关联。对于成员连接，请让对方先在该账户上[安装 Claude GitHub App](https://github.com/apps/claude/installations/new)。
 
 若要将某个账户从允许列表中移除并保留其关联，请在 **Allowed** 下选择该账户并点击 **Disallow**。如果您取消关联某个已允许的账户，它也会从允许列表中移除。
 
 ## 设置使用情况可见性
 
-根据您需要报告的内容选择监控。仪表板、API 和支出控制在 Claude for Teams 或 Enterprise 计划与 Claude Console 组织之间有所不同。
+根据您需要报告的内容选择监控。仪表板、API 和支出控制在 Claude for Teams 或 Enterprise 套餐与 Claude Console 组织之间有所不同。
 
 下表显示了每项监控功能为您提供的内容及其可用范围：
 
@@ -208,7 +209,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 ## 审查数据处理
 
-在 Team、Enterprise、Claude API 和云提供商计划上，Anthropic 不会在您的代码或提示上训练模型。您的 API 提供商决定保留和合规性态势。
+在 Team、Enterprise、Claude API 和云提供商套餐上，Anthropic 不会使用您的代码或提示词训练模型。您的 API 提供商决定保留和合规性态势。
 
 | 主题 | 需要了解的内容 | 从何处开始 |
 | :- | :- | :- |

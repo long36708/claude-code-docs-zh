@@ -295,7 +295,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 }
 ```
 
-要查看效果，请让 Claude 做一个会破坏类型的更改：它不会就此结束，而是收到编译器错误并继续工作，直到 `tsc` 通过。如果该 hook [连续阻止了八次停止](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)且期间没有任何工具调用，Claude Code 会覆盖下一次阻止并结束该轮次。要提高上限，请设置 [`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/zh-CN/env-vars)。
+要查看效果，请在代码中引入一个类型错误，然后向 Claude 提一个问题。Claude 不会就此结束，而是收到编译器错误并继续工作，直到 `tsc` 通过。如果该 hook [连续阻止了八次停止](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)且期间没有任何工具调用，Claude Code 会覆盖下一次阻止并结束该轮次。要提高上限，请设置 [`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/zh-CN/env-vars)。
 
 ## 强制执行不允许例外的规则
 

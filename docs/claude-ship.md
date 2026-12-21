@@ -44,7 +44,7 @@ Claude Ship 是一组 Agent，可帮助您团队的 GitHub Pull Request 做好�
 
 ### PR Steward 推送修复
 
-[PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 处理失败的检查、合并冲突，以及来自人员和 Code Review 等审查机器人的审查评论。它会推送包含其修复的提交。
+[PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 处理失败的检查、合并冲突，以及来自人工审查者和 Code Review 等审查机器人的审查评论。它会推送包含其修复的提交。
 
 Steward 的设计是不批准也不合并 Pull Request。请使用分支保护，要求在任何内容合并之前获得您所需的审批。请参阅[审批和合并的限制](https://code.claude.com/docs/zh-CN/pr-steward-security.md#limits-on-approvals-and-merges)。
 

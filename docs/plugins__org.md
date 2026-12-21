@@ -39,7 +39,7 @@ agent:
 
 托管设置通过以下三种交付机制之一到达机器：
 
-* **服务器托管设置**：在[**组织设置 > Claude Code > 托管设置**](https://claude.ai/admin-settings/claude-code)处将插件键设置为 JSON。需要在您的 Claude 组织中具有[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
+* **服务器托管设置**：在 [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) 处以 JSON 形式设置插件键。需要在您的 Claude 组织中具有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
 * **MDM 策略**：在 macOS 上，交付一个 plist，其顶级键是设置键。在 Windows 上，将整个 JSON 文档作为字符串存储在注册表值中。plist 域和注册表项在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中。
 * **托管设置文件**：在平台的系统路径处放置 `managed-settings.json`。您也可以将文件添加到其旁边的 `managed-settings.d/` 放入目录。每个平台的文件路径在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中，放入合并规则在[跨团队拆分基于文件的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#split-a-file-based-policy-across-teams)中。
 
@@ -172,7 +172,9 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 两个列表在任何下载之前和会话开始时应用：
 
 * **在下载之前**：当用户添加市场以及在每次安装、更新、刷新和自动更新时应用列表。
-* **在会话开始时**：列表再次应用于已安装的插件，因此已安装的插件其市场源不再匹配不加载。`/plugin` 将其列为 `Marketplace "<name>" is not in the allowed marketplace list` 或 `Marketplace "<name>" is blocked by enterprise policy`。
+* **在会话开始时**：Claude Code 再次检查已安装的市场插件。当某个列表阻止其中一个插件加载时，`/plugin` 会显示错误，例如以下之一：
+  * `Marketplace "<name>" is not in the allowed marketplace list`
+  * `Marketplace "<name>" is blocked by enterprise policy`
 
 两个列表的执行位置取决于您在哪里设置它们：
 
@@ -420,7 +422,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么
 * **限制允许市场内的条目**：允许列表匹配市场源。要从允许的市场阻止一个插件，在托管 `enabledPlugins` 中将其设置为 `false`。
 * **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅命名您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
 * **通过允许列表门控 `--plugin-dir`**：允许列表不覆盖 `--plugin-dir`。`disableSideloadFlags` 覆盖。
-* **通过这些键执行 claude.ai 插件切换**：您无法从[**组织设置**中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)设置这些键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
+* **通过这些键执行 claude.ai 插件切换**：您无法从 [**Organization settings** 中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)设置这些键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
 
 ## 策略故障排除
 
