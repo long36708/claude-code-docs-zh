@@ -121,7 +121,7 @@ Never edit a migration after it has merged. Add a new migration instead.
 | 方法 | 文件位置 | 加载时间 | 使用场景 |
 | :- | :- | :- | :- |
 | 按目录 `CLAUDE.md` | 在目录内，与其代码一起 | 从该目录启动时在启动时加载，或按需加载 | 目录所有者维护自己的约定；指令与代码一起版本化 |
-| `.claude/rules/` 中的路径范围规则 | 存储库根目录的中央 `.claude/` | 当 Claude 处理与规则的 `paths:` glob 匹配的文件时 | 你想要一个地方的所有约定，或相同的规则适用于许多分散的路径 |
+| `.claude/rules/` 中的路径范围规则 | 仓库根目录的中央 `.claude/` | [按需](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)，例如当 Claude 对与规则的 `paths:` glob 匹配的文件使用 Read、Write 或 Edit 工具时 | 您希望将所有约定集中在一个地方，或相同的规则适用于许多分散的路径 |
 
 有关也涵盖 skills 的比较，请参阅[比较相似功能](https://code.claude.com/docs/zh-CN/features-overview.md#compare-similar-features)。
 

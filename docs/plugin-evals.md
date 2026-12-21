@@ -349,22 +349,27 @@ mock 文件的正文和 frontmatter 接受这些选项：
 
 ### 授予工具
 
-运行永远不会停下来请求权限。需要授予但您没有授予的内置工具，例如 `Bash`、`Write`、`Edit`、`WebFetch` 和 `WebSearch`，会从会话中移除，所以 Claude 根本无法调用它们。
+要让用例使用 `Bash`、`Write`、`Edit`、`WebFetch` 或 `WebSearch`，请使用 `--allow-tools` 授予它们，该授予适用于运行中的每个用例。
 
-运行会预先批准用例在 `allowed_tools` 中列出的只读工具，范围为 `Read`、`Glob`、`Grep`、`Skill`、`Agent`、`TodoWrite` 以及任务工具 `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` 和 `TaskStop`。
-
-要让用例使用 `Bash`、`Write`、`Edit`、`WebFetch` 或 `WebSearch`，请使用 `--allow-tools` 授予它们，该授予适用于运行中的每个用例：
+此示例授予 `Write`、`Edit` 以及以 `npm test` 开头的 shell 命令：
 
 ```bash theme={null}
 claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
 ```
 
-当用例请求您没有授予的工具时，进度输出会将其列为 `not granted`。
+运行不会停下来请求权限。如果某个内置工具需要您未给予的授予，Claude Code 会将其从会话中移除。当用例请求您没有授予的工具时，进度输出会将其列为 `not granted`。
 
-Claude 无需授予即可调用[模拟](#mock-mcp-servers)的 MCP 工具。要让 Claude 调用真实服务器，请同时执行以下两项操作：
+Claude Code 无需授予即可预先批准以下工具：
+
+* 用例在其 `allowed_tools` 字段中列出的只读工具，范围为 `Read`、`Glob`、`Grep`、`Skill`、`Agent`、`TodoWrite` 以及任务工具 `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` 和 `TaskStop`
+* [模拟](#mock-mcp-servers)的 MCP 工具
+
+要让 Claude 调用插件的真实 MCP 服务器，请同时执行以下两项操作：
 
 * 传递 `--allow-real-servers` 以启动没有模拟文件的服务器，或传递 `--mocks off` 以启动所有服务器。
 * 按名称授予其工具，格式为 `mcp__plugin_<plugin>_<server>__<tool>`，例如 `--allow-tools "mcp__plugin_my-plugin_github__*"`。
+
+插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 可以[允许超出授予范围的调用](#plugin-hook-approvals)，除非 Claude Code 的[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止了该调用。
 
 #### 预先批准从其他路径读取
 
@@ -484,7 +489,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 ### JSON 结果
 
-`aggregate-result.json` 和 `--json` 输出是一个版本化文档，带有 `schemaVersion: 1` 供 CI 脚本解析。字段名称是 camelCase，新字段在不重命名现有字段的情况下添加，所以编写你的脚本以忽略它不识别的字段。
+要从 CI 脚本检查结果，请解析 `aggregate-result.json` 或 `--json` 输出。两者是同一份文档，带有 `schemaVersion: 1`。更高版本的 Claude Code 可能会添加字段，因此请编写脚本以忽略它不识别的字段。
 
 这些是门控脚本通常读取的字段。文档还包含套件配置、每个评分器定义和每次运行的评分器结果及解释和证据：
 
@@ -497,8 +502,9 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 | `cases[].name` | 用例名称 |
 | `cases[].aggregates.score` | 用例的平均 with-arm 运行分数 |
 | `cases[].aggregates.delta` | With-arm 分数减去 without-arm 分数。当用例只运行了一个 arm 或 arm 不可比较时省略 |
-| `cases[].arms.with[].error` | `null`，或运行异常结束的原因，例如 `timed out after 300s`。其中部分运行仍会根据其生成的内容进行评分，因此非空错误并不意味着分数为 0。[因 API 错误而结束](#runs-ended-on-an-api-error)的运行不经评分直接记为 0 分 |
+| `cases[].arms.with[].error` | `null`，或运行异常结束的原因，例如 `timed out after 300s`。其中部分运行仍会根据其生成的内容进行评分。[因 API 错误而结束](#runs-ended-on-an-api-error)的运行不经评分直接记为 0 分 |
 | `cases[].arms.with[].aborted` | 当 [mock](#mock-mcp-servers) 通过 `expect:`、`abort_when` 或 [agent-mock 调用预算](#mock-call-budget-exceeded)停止运行时出现，带有 `server`、`tool` 和 `reason`。运行分数为 0，`error` 保持 `null` |
+| `cases[].arms.with[].pluginHookApprovals` | 需要 Claude Code v2.1.327 或更高版本。当运行记录了插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) [在运行自身的权限检查之外](#plugin-hook-approvals)允许的调用时出现。`approved` 字段为其中每个已运行的调用列出工具名称，`refused` 字段为运行记录为已拒绝的每个调用列出工具名称 |
 | `cases[].arms.with[].skippedPaidGraders` | `true` 当成本上限跳过此运行的评判评分器时，所以其分数不可比较 |
 | `costUsd`, `durationSeconds`, `claudeVersion` | 列表价格的估计成本，包括评判调用、挂钟秒数和运行套件的 Claude Code 版本 |
 
@@ -510,16 +516,26 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 ### 信任插件目录
 
-第一次针对某个目录运行 `claude plugin eval` 时，Claude Code 会在从中加载任何内容之前询问 `Trust this plugin directory?`，除非您已经在交互式 `claude` 会话中接受过该目录的信任提示。在 git 仓库内，回答“是”会信任整个仓库，对交互式会话同样生效。当 stdin 或 stdout 不是终端时，或在使用 `--json` 时，运行无法询问，会被拒绝并以退出代码 1 退出；传递 `--trust-plugin` 可由您自行声明信任，仅限用于您愿意在自己机器上运行的插件。通过名称而不是路径指定的目标，即已安装的插件或 skills 目录插件，会跳过该提示。
+当您针对尚未信任的目录运行 `claude plugin eval` 时，Claude Code 会在从中加载任何内容之前询问 `Trust this plugin directory?`。如果您在 git 仓库内回答“是”，则会信任整个仓库，对交互式会话同样生效。
+
+在以下情况下，Claude Code 会跳过信任提示：
+
+* 您已经信任过该目录，无论是在此提示中还是在交互式 `claude` 会话中
+* 您将已安装插件或 skills 目录插件的名称作为[目标](#choose-what-to-evaluate)传递
+* 您传递了 `--trust-plugin`，该标志仅限用于您愿意在自己机器上运行的插件
+
+否则，当 stdin 或 stdout 不是终端时，或在使用 `--json` 时，Claude Code 无法询问，命令会以退出代码 1 退出。
+
+如果插件的任何部分由他人编写，或您启动了其[真实 MCP 服务器](#mock-mcp-servers)，请将其分数仅视为参考。hook 和服务器在 Agent 的沙箱之外运行，可能会修改评分器读取的文件。
+
+### 选择启用 scaffold 脚本和额外工具
 
 插件和套件的某些部分仅在您为该次运行传递相应标志时才会运行：
 
 * 案例的 [`scaffold_script`](#add-setup-or-history-with-case-yaml)，需使用 `--scaffold`
 * [超出只读集合的工具](#grant-tools)，需使用 `--allow-tools`
 
-案例的 `allowed_tools` 和 skill 自身的 `allowed-tools` frontmatter 都无法扩展其中任何一项。
-
-如果插件的任何部分由他人编写，或您启动了其[真实 MCP 服务器](#mock-mcp-servers)，请将其分数仅视为参考。hook 和服务器在 Agent 的沙箱之外运行，可能会修改评分器读取的文件。
+案例的 `allowed_tools` 字段和 skill 自身的 `allowed-tools` frontmatter 都无法扩展其中任何一项。插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍然可以[允许超出授权范围的调用](#grant-tools)，除非 Claude Code 的[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止该调用。
 
 ### 运行如何被隔离
 
@@ -748,6 +764,10 @@ eval 目录下不存在 `<case>/prompt.md` 或 `<case>/case.yaml`，或你的 `-
 当每个案例的评分都达到或高于 `--threshold`，而命令仍然以 1 退出时，stderr 上会有一行指明原因，即使在 `--json` 下也是如此。例如，某个案例文件加载失败，或运行[因 API 错误而结束](#runs-ended-on-an-api-error)。有关其他原因，请参阅[退出码](#run-evals-in-ci)。
 
 默认 `--threshold` 是 1.0，所以当任何案例的评分低于完美时，命令以 1 退出。设置与您要求的评分相匹配的阈值。
+
+### "a plugin's permission hook approved calls" or "tried to allow calls"
+
+如果您看到一条消息，指出某个插件的权限 hook 批准了调用或尝试允许调用，则该 hook 是一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)。该 mod 对运行自身的权限检查未允许的工具调用返回了 `allow`。要阻止该 mod 允许这些调用，请修复其 [`tool.check`](https://code.claude.com/docs/zh-CN/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked) 处理程序，然后再次运行套件。
 
 ### `--json output path must end in .json`
 

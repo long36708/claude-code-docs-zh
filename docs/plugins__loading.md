@@ -401,15 +401,21 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 #### 哪些市场和插件自动更新
 
-市场是否自动更新遵循以下各项中第一个已设置的项：
+为判断市场是否自动更新，Claude Code 使用以下各项中第一个适用的项：
 
 1. **其 `extraKnownMarketplaces` 条目中的 `autoUpdate`** 在设置文件中
 2. **其 `known_marketplaces.json` 条目中的 `autoUpdate`**，由 `/plugin` **Marketplaces** 下的自动更新开关写入。当您的用户、项目或本地设置也在 `extraKnownMarketplaces` 下声明该市场时，该开关也会将 `autoUpdate` 写入那里
 3. **默认值**：对于 Anthropic 的官方市场（如 `claude-plugins-official`）打开，对于 `knowledge-work-plugins` 和 `first-party-plugins` 关闭，对于[从 claude.ai 添加的市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)打开，对于大多数其他市场关闭
 
-如果您设置 `DISABLE_UPDATES=1`、`DISABLE_AUTOUPDATER=1` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`，整个自动更新流程都会关闭，自动更新开关也会被隐藏，除非您也设置 `FORCE_AUTOUPDATE_PLUGINS=1`。[环境变量参考](https://code.claude.com/docs/zh-CN/env-vars.md)涵盖每个变量的更广泛影响。
+如果您设置[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) `DISABLE_UPDATES=1`、`DISABLE_AUTOUPDATER=1` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`，所有市场的自动更新都会关闭，自动更新开关也会被隐藏，除非您也设置 `FORCE_AUTOUPDATE_PLUGINS=1`。
 
-自动更新也跳过其市场条目声明 `headersHelper` 的插件。[拒绝命令而不是询问的安装和更新](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#installs-and-updates-that-refuse-the-command-instead-of-asking)解释何时这样的插件出现在 `/plugin` **Errors** 选项卡中以及如何从那里更新它。
+自动更新也跳过其市场条目声明 `headersHelper` 命令的插件。请参阅[`/plugin` **Errors** 选项卡何时列出此类插件](https://code.claude.com/docs/zh-CN/plugins/host-marketplace#installs-and-updates-that-refuse-the-command-instead-of-asking)。
+
+> [!NOTE]
+>
+> 如果您安装的插件在桌面应用中停留在旧版本，请[从终端更新它](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#a-plugin-doesnt-update-in-the-desktop-app)。
+
+#### 正在运行的会话中的更新
 
 当复制的插件在会话中期更新时，hook 命令、监视器、MCP 服务器和 LSP 服务器继续使用以前版本的路径。运行 `/reload-plugins` 以将 hooks、MCP 服务器和 LSP 服务器切换到新路径。监视器需要会话重启。
 

@@ -229,6 +229,8 @@ paths:
 
 当 Claude 对匹配的文件使用 Read、Write 或 Edit 工具时，限定路径的规则会被加载。当 Claude 使用[算作读取](https://code.claude.com/docs/zh-CN/tools-reference.md#edit-tool-behavior)的 Bash 命令（例如对单个文件执行 `cat` 或 `head`）查看匹配的文件时，该规则也会加载。
 
+如果 Claude 使用 `sed -i` 等 shell 命令更改匹配的文件，则限定路径的规则不会加载。要让 Claude 在进行这些更改时也获得该规则的指令，请将这些指令放入[在会话开始时加载](#set-up-rules)的规则中。
+
 每个模式都相对于规则的基准目录：
 
 * **项目规则**：包含该规则所在 `.claude` 文件夹的目录

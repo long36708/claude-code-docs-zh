@@ -308,19 +308,12 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 ### 为 Team 或 Enterprise 组织启用受信任的设备
 
-所有者从 claude.ai 组织设置启用该设置。
+Owner 可以通过 **Require trusted devices** 开关，要求 Team 或 Enterprise 组织的每个成员使用受信任的设备。在启用之前，请告知成员这会如何影响他们的 Remote Control 会话：
 
-**1. 转到 Capabilities 页面**
+* **新会话**：成员需要使用[已注册的浏览器、手机或桌面应用](#what-members-see)，才能连接到在开关启用后启动的会话。
+* **正在运行的会话**：在此之前已经运行的会话不会受到完全保护，并且可能会与 Remote Control 断开连接。看到 `Trusted devices now required` 消息的成员需要[启动新的 Remote Control 会话](#trusted-devices-now-required)。
 
-转到 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。
-
-**2. 打开 Require trusted devices**
-
-该设置适用于组织的每个成员以及在您启用它后启动的 Remote Control 会话。在切换打开之前已经运行的会话不会被追溯保护。不提供按团队或按项目的范围。
-
-**3. 告诉成员期望什么**
-
-成员第一次使用某个浏览器、手机或桌面应用查看或控制新的 Remote Control 会话时，可能会被提示注册该设备。提前告知他们可以避免混淆。
+告知成员后，转到 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 并打开 **Require trusted devices** 开关。
 
 ### 成员看到什么
 

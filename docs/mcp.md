@@ -500,7 +500,7 @@ MCP 事件需要 Claude Code v2.1.345 或更高版本。要订阅事件，请使
 
 向 Claude 询问它可以订阅哪些 MCP 事件。然后指定其中一个，例如 `Subscribe to build.finished for the main branch`，并批准权限提示。如果 Claude 没有用于事件的工具，请检查本节开头的要求。如果您满足这些要求，还需将 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` 设置为 `0` 以保持 Code Mode 关闭，然后启动新会话。
 
-要停止订阅，请让 Claude 停止它，或运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)，选择该订阅，然后按 `x`。退出 Claude Code 或运行 `/clear` 也会结束订阅。如果订阅时 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 处于开启状态，订阅最多在 30 分钟后结束。
+要停止订阅，请让 Claude 停止它，或运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)，选择该订阅，然后按 `x`。退出 Claude Code 或运行 `/clear` 也会结束订阅。如果 Claude 在未收到您任何消息的情况下已作出 20 次回复，它将停止响应事件。要恢复，请发送一条消息。
 
 ### MCP 工具调用的时间限制
 

@@ -84,7 +84,7 @@ Claude Code 的上下文窗口包含 Claude 在您的会话中了解的所有内
 
 如果您在压缩后看到 `Referenced file` 标签和某个文件的名称，则 Claude 只有该文件的路径。
 
-路径范围的规则和嵌套的 CLAUDE.md 文件在 Claude 读取、写入或编辑其触发文件时加载到消息历史中，因此压缩会将它们与其他所有内容一起总结。如果规则必须在压缩过程中保持不变，请删除 `paths:` frontmatter 或将其移动到项目根目录 CLAUDE.md。
+[路径范围的规则](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)和嵌套的 CLAUDE.md 文件会按需加载到对话历史中，因此压缩可能会将它们与其他所有内容一起总结掉。要在压缩后保留某条规则，请将其放在项目根目录的 `.claude/rules/` 中且不带 `paths:` frontmatter，或将其移动到项目根目录 CLAUDE.md。
 
 skill 主体在压缩后会重新添加，但大型 skill 会被截断以适应每个 skill 的上限，一旦超过总预算，最旧的已调用 skill 就会被删除。截断保留文件的开头，因此请将最重要的指令放在 `SKILL.md` 的顶部附近。
 

@@ -60,7 +60,7 @@ agent:
 
 **`.claude/rules/`**
 
-**When it loads**: 没有 `paths:` frontmatter 的规则在会话开始时加载。带有 `paths:` 的规则在 Claude 读取、写入或编辑匹配的文件时加载
+**When it loads**: 没有 `paths:` frontmatter 的规则在会话开始时加载。带有 `paths:` 的规则会针对匹配的文件[按需](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)加载
 
 按主题拆分为多个文件的项目指令。与 CLAUDE.md 一样，规则是 Claude Code 不会强制执行的指导。如需强制执行的行为，请使用 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 或[权限](https://code.claude.com/docs/zh-CN/permissions.md)。
 
@@ -162,7 +162,7 @@ agent:
 
 **`~/.claude/rules/`**
 
-**When it loads**: 没有 `paths:` frontmatter 的规则在会话开始时加载。带有 `paths:` 的规则在 Claude 读取、写入或编辑匹配的文件时加载
+**When it loads**: 没有 `paths:` frontmatter 的规则在会话开始时加载。带有 `paths:` 的规则会针对匹配的文件[按需](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)加载
 
 格式与项目 [`.claude/rules/`](#ce-rules) 相同，应用于这台机器上的每个项目。用于您希望在所有工作中遵循的约定，例如个人代码风格或提交信息格式。
 

@@ -114,6 +114,7 @@ agent:
 | `--min-idle <n>` | `0` | 通过主动生成待命运行器来保持至少 N 个空闲会话槽。`0` 禁用预热。与运行器的 `--exit-if-unused-min` 配对，以便多余的待命运行器自行退出。 |
 | `--no-agent-proxy-session-tokens` | 关闭 | 让您的 hook 启动的运行器[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)。您的 hook 以 `SELF_HOSTED_RUNNER_NO_AGENT_PROXY_SESSION_TOKENS` 的形式接收此设置，并且必须在其启动的每个运行器上设置它。 |
 | `--shutdown-drain-sec <n>` | `0` | 收到 `SIGTERM` 时，停止轮询生成请求，并给正在运行的 `spawn-runner` hook 和任何尚未得到响应的轮询最多这么多秒来完成，之后停止剩余的部分。设为 `0` 时，立即停止正在运行的 hook。最大值为 `3600`，编排器在启动时强制执行此限制。要选择合适的值，请参阅[确定 `--shutdown-drain-sec` 和编排器的停止超时时间](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#size-shutdown-drain-sec-and-the-supervisors-stop-timeout-for-the-orchestrator)。需要 Claude Code v2.1.299 或更高版本。 |
+| `--health-host 127.0.0.1` | 所有网络接口 | 仅在 `127.0.0.1` 上提供 [`/healthz`](#health-endpoint) 和 `/metrics`，使通过网络连接的客户端无法连接。如果设为其他任何值，编排器会在启动时退出。设置此标志之前，请参阅[仅在环回地址上提供编排器健康端点](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#serve-orchestrator-health-endpoints-on-loopback-only)。需要 Claude Code v2.1.334 或更高版本。 |
 | `--debug-dir <path>` | 未设置 | 将每个生成请求的调试文件写入磁盘。仅用于调试；请勿在生产环境中设置。 |
 
 ### SCM 连接器标志

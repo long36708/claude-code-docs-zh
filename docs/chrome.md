@@ -139,7 +139,7 @@ Chrome 未运行时，Claude Code 会正常启动。
 在以下权限模式中，Claude Code 在执行浏览器操作前的询问方式如下：
 
 * **Manual 和 Accept edits 模式**：在因启用了 [Enabled by default](#enable-chrome-by-default) 而在启动时连接到浏览器的会话中，Claude Code 在对[您尚未允许的站点](#manage-site-permissions)执行大多数浏览器操作前会询问您。
-* **[Auto](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 和 [Bypass permissions](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) 模式**：Claude Code 在执行大多数浏览器操作前不会询问。在 Bypass permissions 模式下，当您的会话无法使用自动模式时（例如使用不支持自动模式的模型时），Claude Code 仍可能询问。
+* **[Auto](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 和 [Bypass permissions](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode) 模式**：Claude Code 可以在不询问您的情况下执行大多数浏览器操作。
 
 ### 计划模式下的浏览器工具
 

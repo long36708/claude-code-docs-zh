@@ -2241,6 +2241,40 @@ a hook changed this call's input after auto mode reviewed it
 4. 调用方进程使用相同的权限宿主运行 `claude -p --resume <session-id>`。同一个工具调用再次触发 `PreToolUse`。
 5. hook 返回 `permissionDecision: "allow"`，并在 `updatedInput` 中附带答案。工具执行，Claude 继续工作。
 
+当您的 hook 是 [Agent SDK 回调 hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) 时，若要恢复被推迟的工具调用，请使用会话 ID 调用 `query()`，且不传入新的提示词。需要 TypeScript SDK v0.3.339 或更高版本，或 Python SDK v0.2.191 或更高版本。
+
+此示例使用您第一次传入的相同 hook 和 [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)来恢复会话：
+
+```python Python theme={null}
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+
+async def no_prompt():
+    return
+    yield  # 使此函数成为异步生成器
+
+
+async def resume_deferred_call(session_id, hooks, can_use_tool):
+    options = ClaudeAgentOptions(
+        resume=session_id, hooks=hooks, can_use_tool=can_use_tool
+    )
+    async for message in query(prompt=no_prompt(), options=options):
+        print(message)
+```
+
+```typescript TypeScript theme={null}
+import { query } from "@anthropic-ai/claude-agent-sdk";
+
+async function* noPrompt() {}
+
+for await (const message of query({
+  prompt: noPrompt(),
+  options: { resume: sessionId, hooks, canUseTool }
+})) {
+  console.log(message);
+}
+```
+
 `deferred_tool_use` 字段携带工具的 `id`、`name` 和 `input`：
 
 ```json theme={null}

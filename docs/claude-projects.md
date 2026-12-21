@@ -150,7 +150,7 @@ agent:
 
 如果您在会话的侧边栏菜单中看不到 **Continue in project** 选项，请[从头开始一个项目](#start-a-new-project-from-scratch)或打开一个现有项目。然后，您可以在项目对话中描述该会话的工作；或者推送该会话的分支，将其仓库添加到项目中，并告诉 Claude 分支名称。
 
-在以下情况下，对您自己机器上的会话也执行同样的操作：
+如果您看不到 **Move to project** 选项，并且符合以下任一情况，请对您自己机器上的会话执行同样的操作：
 
 * 您账户的 [**Require trusted devices**](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices) 设置处于开启状态。
 * 您不使用 Remote Control。
@@ -166,9 +166,19 @@ agent:
 * **聊天**：线程包含该聊天的消息和文件。您可以在聊天列表的 **Archived** 下找到原始聊天，在那里可以删除它，但无法取消归档。
 * **云端会话**：线程包含该会话的消息，但不包含其附件。您可以在[已归档的会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#find-an-archived-session)中找到原始会话，在那里可以删除它或取消归档。
 
-如果您删除项目，或在线程菜单中选择 **Delete thread**，已归档的原始内容通常也会被删除。如果它仍在您的归档中，请在那里将其删除。如果您只删除原始内容，线程及其文件仍会保留在项目中。
+如果您删除项目，或在线程菜单中选择 **Delete thread**，已归档的聊天或云端会话通常也会被删除。如果它仍在您的归档中，请在那里将其删除。如果您只删除原始内容，线程及其文件仍会保留在项目中。
 
 如果您删除线程，项目对话和其他线程会保留 Claude 已经从中读取的内容。
+
+#### 从桌面应用移动本地会话
+
+要将本地会话作为线程移入项目，请使用桌面应用中该会话的菜单。如果该会话有 worktree，请先参阅[在会话归档时保留未提交的更改](https://code.claude.com/docs/zh-CN/desktop.md#keep-uncommitted-changes-when-a-session-is-archived)。然后打开菜单，如果您在菜单中或 **Move** 子菜单中看到 **Move to project** 选项，请选择它。
+
+移动本地会话时，应用会复制其中的一部分并归档原始会话：
+
+* **会移动的内容**：您的消息（包括您粘贴的任何内容）、Claude 的回复，以及会话标题、文件夹路径、远程主机和工具名称等详细信息。您附加的文件也可以移动，但会话文件夹中的代码文件和文本文件除外。当您打开菜单以及移动会话时，应用还会将仓库的地址和任何远程主机名发送给 Anthropic。
+* **不会移动的内容**：工具输出以及该文件夹中的代码文件和文本文件。要带上您的代码，请在移动会话之前[推送分支并添加仓库](#bring-work-into-a-project-yourself)。移动后，告诉 Claude 分支名称。
+* **原始会话**：应用会将其归档，但如果其中部分内容无法移动，则可能使其保持打开状态。删除线程或项目不会删除它。
 
 ### 设置 GitHub 访问
 
@@ -557,7 +567,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 * **云端会话**：每个线程都是一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，除非您让 Claude 在您的机器上运行它。无论哪种方式，都由 Claude 而不是您来启动和跟踪它。您还可以[将您自己启动的云端会话的工作引入项目](#start-from-an-existing-cloud-session)。
 * **定时任务**：当您在项目中请求定时工作时，Claude 会创建一个[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)，它作为该项目中的线程运行，并显示在项目的 **Scheduled tasks** 视图中。您在项目之外创建的定时任务会继续独立运行。
 * **Remote Control**：[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 将 claude.ai 连接到在您机器上运行的 Claude Code 会话。项目[使用它在您的计算机上运行线程](#run-a-thread-on-your-own-computer)。
-* **本地会话和 Agent 视图**：您自己在终端、IDE 或桌面应用的本地环境中启动的会话不属于您的项目，但您可以[将其工作带入某个项目](#start-from-an-existing-cloud-session)。[Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)是用于并排跟踪多个本地会话的屏幕，您仍然需要自己启动每个会话并为其分配任务。
+* **本地会话和 Agent 视图**：您自己在终端或 IDE 中启动的会话不属于您的项目，但您可以[将其工作带入某个项目](#start-from-an-existing-cloud-session)。[Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)是用于并排跟踪多个本地会话的屏幕，您仍然需要自己启动每个会话并为其分配任务。
 * **Worktrees**：一个 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 为每个本地会话提供其自己的仓库工作副本。云线程不需要它们：每个线程将其仓库克隆到其自己的云沙箱中，并在其自己的分支上工作。
 * **Agent teams**：一个 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 是一个终端会话，它为单个任务启动队友会话。
 * **Subagents**：一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)在一个会话内运行，在其自己的上下文窗口中执行一个辅助任务，并向该会话返回摘要。项目的线程是 Claude 启动的整个会话，向项目对话报告，一个线程仍然可以为其自己的辅助任务使用 subagents。
@@ -572,7 +582,6 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 * 使用 Claude 账户时，Projects 可在 claude.ai/code、桌面应用和 Claude 移动应用中使用。它们在终端 CLI、VS Code 扩展或 JetBrains 插件中不可用。
 * 项目线程是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的您自己机器上的会话。[安全](https://code.claude.com/docs/zh-CN/security.md)和[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)介绍了云端会话如何隔离以及会保留哪些内容，[连接与安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security)介绍了您机器上的线程如何连接以及会存储哪些内容。
-* 您无法将自己在本机上启动的会话添加到项目中，但可以[将其工作带入项目](#start-from-an-existing-cloud-session)。
 * 云线程的沙箱在轮之间暂停，并在线程继续时恢复。如果沙箱无法恢复，线程从新克隆继续，因此未提交的更改可能会丢失。在长任务上，要求 Claude 提交和推送进行中的工作。
 * 一个项目归属于一个用户。您无法与其他用户共享项目。
 * 一个线程属于一个项目。您不能将线程移动或复制到另一个项目，或将其移出以独立存在。要将工作带入项目，请为聊天或云端会话选择 [**Move to project**](#move-into-a-project)，或者在会话菜单显示的是 [**Continue in project**](#start-from-an-existing-cloud-session) 时选择该选项。您不能将两个项目合并为一个。

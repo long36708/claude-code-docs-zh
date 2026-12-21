@@ -39,6 +39,7 @@ agent:
 | `CRYPT_E_NO_REVOCATION_CHECK` 或 `CRYPT_E_REVOCATION_OFFLINE` | [绕过被阻止的吊销检查](#tls-or-ssl-connection-errors) |
 | `Failed to fetch version` 或无法访问下载服务器 | [检查网络和代理设置](#check-network-connectivity)，如果是证书错误，请[配置企业 CA 证书](#tls-or-ssl-connection-errors) |
 | `The connection dropped while downloading the update` 或 `Download timed out: exceeded the total deadline` | [再次运行更新或设置您的代理](#the-connection-dropped-while-downloading-the-update) |
+| `Failed to get latest version`、`Failed to get manifest` 或 `Failed to download binary` | [找出该消息背后的错误并修复它](#windows-install-script-download-errors) |
 | `Release verification failed for Claude Code` | [再次运行 `claude update` 或 `claude install`](#release-verification-failed) |
 | 会话页脚中以红色显示 `Auto-update failed · Run claude doctor` | [从您的 shell 运行 `claude update`](#auto-update-failed) |
 | `claude update` 或 `claude install` 报告 `did not return a version` | 要查看下载服务器返回的内容，请运行 `curl -s https://downloads.claude.ai/claude-code-releases/latest`。在 PowerShell 中，请输入 `curl.exe` 而不是 `curl`。如果输出不是版本号，请在您的网络过滤器或代理中允许 `downloads.claude.ai` 通过。然后重试更新或安装 |
@@ -124,6 +125,10 @@ agent:
 > ```
 
 > [tab] Windows PowerShell
+>
+> 在 Windows PowerShell 5.1（Windows 附带的版本）中，请确保您的代理也已在 Windows 的**设置 > 网络和 Internet > 代理**页面上设置。安装脚本会通过该代理进行下载。
+>
+> 然后在新的 PowerShell 窗口中运行以下命令：
 >
 > ```powershell theme={null}
 > $env:HTTP_PROXY = 'http://proxy.example.com:8080'
@@ -222,7 +227,7 @@ agent:
 >
 > ```powershell theme={null}
 > $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
-> [Environment]::SetEnvironmentVariable('PATH', "$currentPath;$env:USERPROFILE\.local\bin", 'User')
+> [Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\.local\bin" -replace ';+', ';').TrimStart(';'), 'User')
 > ```
 >
 > 重启您的终端以使更改生效。
@@ -632,6 +637,19 @@ brew list --cask | grep claude-code
 ### `Failed to fetch version from downloads.claude.ai`
 
 消息末尾给出了原因。如果是证书错误，例如 `unable to verify the first certificate`，请参阅 [TLS 或 SSL 连接错误](#tls-or-ssl-connection-errors)。对于任何其他原因，请参阅[检查网络连接](#check-network-connectivity)。
+
+### `Failed to get latest version`、`Failed to get manifest` 或 `Failed to download binary`
+
+这些消息表示 Windows 安装脚本在从 `downloads.claude.ai` 获取版本号、清单或二进制文件时停止。在 PowerShell 中，具体错误位于消息的第一个冒号之后；在 CMD 中，具体错误位于消息上方打印的 `curl` 行中。
+
+如果原因是文件被锁定、TLS 错误或您的网络，请先修复该原因，然后再次运行安装命令：
+
+* **`The process cannot access the file`**：[清除 Claude Code 下载文件夹](#the-process-cannot-access-the-file-during-windows-install)
+* **TLS 或证书错误，例如 `SSL/TLS secure channel` 或 `schannel`**：按照 [TLS 或 SSL 连接错误](#tls-or-ssl-connection-errors)操作
+* **`Failed to get latest version` 附带的任何其他错误**：运行[检查网络连接](#check-network-connectivity)中的检查，并修复其显示的任何问题
+* **`Failed to get manifest` 或 `Failed to download binary` 附带的任何其他错误**：再次运行安装命令
+
+如果同一具体错误再次出现，请[报告问题](#still-stuck)。
 
 ### The connection dropped while downloading the update
 

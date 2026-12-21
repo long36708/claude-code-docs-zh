@@ -1170,7 +1170,7 @@ API Error: Usage credits required for 1M context · run /usage-credits to turn t
 
 以下步骤适用于您明确选择 `[1m]` 模型的情况。
 
-* 运行 `/model` 并选择不带 `[1m]` 后缀的变体以回退到标准上下文窗口
+* 运行 `/model` 并选择不带 `[1m]` 后缀的模型以清除该错误
 * 在消息提到 `/usage-credits` 的地方，运行它以在 Pro、Max 和 Ultra 上为 1M 变体启用按量计费，或在 Team 和 Enterprise 上向您的管理员请求使用额度。启用使用额度后，重启 Claude Code 或启动新会话，按消息所说的进行。在此之前，会话保持在标准上下文限制。
 * 如果在 `/model` 后错误仍然存在，1M 模型 ID 可能在其他地方设置。有关要按优先级检查的配置位置，请参阅 [设置您的模型](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。
 * 要从模型选择器中完全删除 1M 变体，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/env-vars)

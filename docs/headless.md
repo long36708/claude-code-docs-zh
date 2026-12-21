@@ -102,7 +102,26 @@ bare 模式还会限制会话运行期间发生的事情：
 * **stdout 已关闭**：如果您的程序传递 `--input-format stream-json` 标志，并同时关闭 stdin 和 stdout，后台命令和 Monitor 监视可能会停止，并在 stderr 上输出 `Nothing reads the output any more`。要让它们完成，请持续读取 stdout，直到运行退出。
 * **预算上限**：如果您设置了 [`--max-budget-usd`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 上限且运行达到该上限，Claude Code 会停止剩余的后台工作，而不是继续等待。
 
-当后台工作启动新的轮次时，使用默认的 `text` 输出时运行会打印每一轮的结果，使用 `json` 输出时则打印最后一轮的结果。在 v2.1.295 之前，使用 `text` 输出时运行也只打印最后一轮的结果。
+#### 在后台工作启动新轮次时读取回答
+
+当后台工作启动新的轮次时，`json` 输出中的 `result` 字段仅包含最后一轮的文本。在 Claude Code v2.1.353 或更高版本中，`earlier_results` 数组以字符串形式列出 Claude 在之前各轮中的回答，按从旧到新的顺序排列。仅当 Claude 在之前的轮次中作出过回答时，Claude Code 才会包含该数组。
+
+此命令使用 [jq](https://jqlang.org/) 先打印之前的回答，再打印最后一轮的文本：
+
+```bash theme={null}
+claude -p "Run the test suite in the background and report the result" \
+  --allowedTools "Bash" \
+  --output-format json \
+  | jq -r '.earlier_results[]?, .result'
+```
+
+使用默认的 `text` 输出时，Claude Code 会打印每一轮的结果。在 v2.1.295 之前，它只打印最后一轮的结果。
+
+#### 检查 `claude -p` 是否已停止等待子代理
+
+如果 `claude -p` 运行以代码 0 退出，但其回答缺少某个后台子代理的工作成果，请检查 stderr 中是否有以 `Background tasks still running` 开头的行。该行表示 Claude Code 已达到 [等待后台工作的 10 分钟上限](#background-tasks-at-exit)，并停止了该行所列出的工作。
+
+要让运行等待更长时间，请提高 [`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量的值，例如使用 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=1800000 claude -p "<prompt>"` 将其设为 30 分钟。
 
 #### 为子代理的长时间命令提供更多时间
 
@@ -191,6 +210,8 @@ claude -p "Summarize this project" --output-format json
 ```
 
 为避免将错误当作 Claude 的回答，请在使用 `result` 字段之前检查 `is_error` 字段。如果登录失败或速率限制等 [API 错误](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result) 导致运行结束，`is_error` 为 `true`。`subtype` 字段仍为 `"success"`。
+
+当 [后台工作](#background-tasks-at-exit) 开始另一轮次时，`result` 字段可能包含简短的后续内容。在 Claude Code v2.1.353 或更高版本中，请在 [`earlier_results`](#read-answers-when-background-work-starts-another-turn) 数组中查找 Claude 较早的回答。
 
 要获得符合特定 schema 的输出，请使用 `--output-format json` 与 `--json-schema` 和 [JSON Schema](https://json-schema.org/) 定义。响应包括关于请求的元数据（会话 ID、使用情况等），结构化输出在 `structured_output` 字段中。
 

@@ -667,7 +667,7 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 
 `/plugin` 中的安装摘要以 `Run /reload-plugins to apply.` 结尾，而不是 `Plugin is now active.`。同时可能会出现 `Plugins changed. Run /reload-plugins to activate.` 通知。
 
-您不需要键入命令。面板关闭，Claude Code 为您运行 `/reload-plugins`，或将其排队直到流式传输的响应完成。
+`/plugin` 面板关闭，Claude Code 为您运行 `/reload-plugins`，或将其排队直到正在流式输出的响应完成。
 
 阅读该重新加载打印的内容：
 
@@ -677,6 +677,17 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 在 v2.1.268 之前，在安装期间未激活的安装保持待处理状态，直到您自己运行 `/reload-plugins`。
 
 在 v2.1.246 之前，该摘要中的技能计数仅包括插件的 `commands/` 条目，因此重新加载可以加载插件的 `SKILL.md` 技能并仍然报告 `0 skills`。
+
+### 插件在桌面应用中未更新
+
+如果您安装的插件在桌面应用中停留在旧版本，请从终端更新它：
+
+1. 在会话的文件夹中打开终端。对于 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)，请在 SSH 主机上打开该终端，并在您的计算机上再打开一个，因为插件可能位于其中任意一处。
+2. 在每个终端中，如果该机器没有 `claude` 命令，请[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。运行 `claude plugin list` 查找插件的名称。
+3. 在列表显示该插件的每个终端中运行 `claude plugin update <plugin>`
+4. 在桌面应用中启动新会话以加载新版本
+
+对于[本地会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中的自动更新，请查看[哪些市场和插件会自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#which-marketplaces-and-plugins-auto-update)。设置错误会阻止这些会话中的自动更新，因此请在会话文件夹中的终端里运行 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config) 来找到它们。更改自动更新或设置后，退出并重新打开桌面应用。
 
 ### `The packages it lists are not installed` 或 `were not installed, because ...`
 

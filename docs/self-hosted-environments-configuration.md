@@ -563,6 +563,25 @@ claude self-hosted-runner orchestrator \
 * **如果您的 hook 将其工作负载提交到平台后即退出**：将编排器作为该单元的主进程运行，并设置 `KillMode=mixed`，这样只会向该进程发送 `SIGTERM`。
 * **如果您的 hook 在编排器自身的单元中以进程形式启动运行器**：`KillMode=mixed` 不会向这些运行器发送 `SIGTERM`。相反，systemd 稍后会向它们发送 `SIGKILL`，因此它们会在未排空其会话、也未运行其 `post-session` hook 的情况下退出。
 
+### 仅在环回接口上提供编排器健康检查端点
+
+要仅在 `127.0.0.1` 上提供编排器的 [`/healthz`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#health-endpoint) 和 [`/metrics`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#prometheus-metrics) 端点，请使用 [`--health-host 127.0.0.1`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 标志启动它。这两个端点无需凭据即可应答，且默认情况下编排器会在每个网络接口上提供它们。如果您设置了该标志，与编排器共享环回接口的进程（例如其 pod 中的另一个容器）仍可读取它们。
+
+通过网络连接到健康检查端口的客户端将停止工作，因此在设置该标志之前请逐一检查这些客户端，首先从 Prometheus 和您的 Kubernetes 探针开始：
+
+* **Prometheus**：如果 Prometheus 从其他 pod 或主机抓取编排器，请不要设置该标志，并使用您自己的网络控制措施限制对健康检查端口的访问。
+* **Kubernetes 探针**：将针对健康检查端口的 `httpGet` 和 `tcpSocket` 探针替换为请求 `127.0.0.1` 的 `exec` 探针。Kubernetes 会重启存活探针失败的容器。
+
+以下 `exec` 存活探针在编排器的容器中运行 `curl`，以请求端口 `8080`（`--health-port` 的默认值）上的 `/healthz`，因此您的镜像中需要包含 `curl`：
+
+```yaml theme={null}
+livenessProbe:
+  exec:
+    command: ["curl", "-fsS", "--noproxy", "*", "127.0.0.1:8080/healthz"]
+```
+
+请保留 `--noproxy "*"` 选项，以便 `curl` 忽略 `http_proxy` 等代理变量。
+
 ## 将模型请求发送到 Bedrock 或 Agent Platform
 
 如果您的组织需要模型请求通过其自己的 AWS 或 Google Cloud 账户，请为 runner 配置 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 或 [Google Cloud 的 Agent Platform（前身为 Vertex AI）](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)。之后，该 runner 启动的会话会使用您的云凭据在您的云账户中调用模型。
