@@ -66,7 +66,7 @@ If Claude responds that it can't publish, or writes a local HTML file without a 
 
 ### When Claude Code asks before publishing
 
-Depending on your permission mode, a new artifact that Claude publishes in response to a prompt you type can go through without a permission prompt.
+Depending on your permission mode, a new artifact that Claude publishes in response to a prompt you type can go through without a permission prompt. For a cloud scheduled task, see [When a run publishes an artifact without asking](https://code.claude.com/docs/en/routines.md#when-a-run-publishes-an-artifact-without-asking).
 
 Outside `bypassPermissions` mode, the publish needs your approval in cases such as these, or the classifier's review in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode):
 
@@ -257,7 +257,7 @@ When a connector-backed page renders but its live sections stay empty for a view
 
 ## Offer a file download
 
-An artifact can offer people a file the page generates, such as a CSV export of a table or a PNG of a chart. They save it through a button or other control that uses the downloads capability claude.ai gives artifacts.
+An artifact can offer [viewers](#share-an-artifact) a file that the page generates, such as a CSV export of a table or a PNG of a chart. They save it through a button or other control that uses the downloads capability that claude.ai gives artifacts.
 
 The artifact viewer on claude.ai blocks any download the page starts itself, including links to `data:` or `blob:` URLs. If a page has download buttons built that way, ask Claude to rebuild them with the downloads capability.
 

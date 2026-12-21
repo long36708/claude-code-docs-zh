@@ -276,6 +276,13 @@ The following example keeps the defaults in all four lists and adds organization
 
 Each section is evaluated independently, so setting `environment` alone leaves the default `allow`, `soft_deny`, and `hard_deny` lists intact.
 
+### Claude can read your deny rules
+
+In auto mode, Claude can read deny rules from your settings so that it can avoid blocked actions. Claude can quote a rule in its replies, so keep secrets out of rule text. The rules that Claude can read include:
+
+* `autoMode.hard_deny` and `autoMode.soft_deny` entries in user and [managed settings](https://code.claude.com/docs/en/server-managed-settings.md)
+* [`permissions.deny`](https://code.claude.com/docs/en/permissions#permission-rule-syntax) entries in user, project, and managed settings
+
 ## Edit rules from `/permissions`
 
 To view and edit classifier rules and `environment` entries without opening a settings file, run [`/permissions`](https://code.claude.com/docs/en/permissions#manage-permissions) in the CLI and select the **Auto mode** tab. The tab requires Claude Code v2.1.246 or later, and it appears only when [auto mode is available](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) to your session.
