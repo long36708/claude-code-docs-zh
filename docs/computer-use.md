@@ -187,7 +187,7 @@ Open the iOS Simulator, launch the app, tap through the onboarding
 screens, and tell me if any screen takes more than a second to load.
 ```
 
-Claude controls the simulator the same way you would with a mouse. This flow applies to the CLI; in the Desktop app, the same request opens the [iOS Simulator pane](https://code.claude.com/docs/en/desktop-ios-simulator.md) instead of screen control.
+If you send this prompt in the Desktop app, Claude opens the [iOS Simulator pane](https://code.claude.com/docs/en/desktop-ios-simulator.md).
 
 ## Differences from the Desktop app
 

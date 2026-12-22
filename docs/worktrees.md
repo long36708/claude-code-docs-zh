@@ -20,7 +20,7 @@ A [git worktree](https://git-scm.com/docs/git-worktree) is a separate working di
 >
 > If you use another version control system or the desktop app, follow the instructions for your setup:
 >
-> * **Other version control systems**: worktrees require a git repository; [configure hooks to replace the git logic](#non-git-version-control)
+> * **Other version control systems**: [configure hooks to replace the git logic](#non-git-version-control)
 > * **Desktop app**: see [Run a session in its own worktree](https://code.claude.com/docs/en/desktop.md#run-a-session-in-its-own-worktree)
 
 Worktrees are one of several ways to run Claude in parallel. They isolate file edits. [Subagents](https://code.claude.com/docs/en/sub-agents.md) split work up inside one session, and [cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging.md) lets Claude pass findings between the sessions in your worktrees. See [Run agents in parallel](https://code.claude.com/docs/en/agents.md) to compare the approaches, or skip ahead to [Isolate subagents with worktrees](#isolate-subagents-with-worktrees) to use worktrees and subagents together.
@@ -37,7 +37,7 @@ claude --worktree feature-auth
 
 Run the command again with a different name in another terminal to start a second isolated session. If you omit the name, Claude generates one such as `bright-running-fox`.
 
-Interactive runs require [workspace trust](https://code.claude.com/docs/en/security.md): if you haven't run Claude in the directory before, run `claude` once there to accept the trust dialog, or `--worktree` exits with an error prompting you to. Non-interactive runs with `-p` skip the trust check, so `claude -p --worktree` proceeds without it.
+Before you start an interactive session with `--worktree` in a directory you haven't trusted, run `claude` there once and accept the [trust dialog](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust). Without that trust, Claude Code exits with an error. You can skip this step for `claude -p --worktree`, unless you also pass `--restricted`.
 
 > [!TIP]
 >
