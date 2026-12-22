@@ -461,7 +461,7 @@ Claude Code 会将您的命令写入 stdout 的纯文本添加到 Claude 的上�
 
 当该 hook 批准时，Claude Code 会退出计划模式，并恢复您进入计划模式之前处于活动状态的权限模式。会话记录会在原本出现对话框的位置显示“Allowed by PermissionRequest hook”。hook 路径始终保留当前对话：它无法像对话框那样清除上下文并开始一个全新的实现会话。
 
-若要改为设置特定的权限模式，您的 hook 输出可以包含一个带有 `setMode` 条目的 `updatedPermissions` 数组。`mode` 值可以是任何权限模式，例如 `default`、`acceptEdits` 或 `bypassPermissions`，而 `destination: "session"` 会使其仅对当前会话生效。
+若要改为设置特定的权限模式，请在 hook 输出的 `updatedPermissions` 数组中返回一个 [`setMode` 条目](https://code.claude.com/docs/zh-CN/hooks#when-a-setmode-entry-is-ignored)。在该条目上设置 `destination: "session"`，即可应用该模式而不将其保存到设置文件中。
 
 > [!NOTE]
 >
@@ -469,7 +469,7 @@ Claude Code 会将您的命令写入 stdout 的纯文本添加到 Claude 的上�
 >
 > Claude Code 永远不会将其保存为 `defaultMode`。
 
-若要将会话切换到 `acceptEdits`，请将该 hook 中的 `command` 行替换为以下内容：
+若要将终端会话切换到 `acceptEdits`，请将该 hook 中的 `command` 行替换为以下内容：
 
 ```json theme={null}
 "command": "jq -c '{hookSpecificOutput: {hookEventName: \"PermissionRequest\", decision: {behavior: \"allow\", updatedInput: .tool_input, updatedPermissions: [{type: \"setMode\", mode: \"acceptEdits\", destination: \"session\"}]}}}'"

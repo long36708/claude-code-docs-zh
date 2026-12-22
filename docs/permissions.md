@@ -831,7 +831,7 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 对于需要集中控制的组织，管理员部署托管设置，其优先级高于用户和项目设置。开发者仍然可以[更改部分值或向其中追加内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。服务器托管设置是一种客户端控制：[安全注意事项](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)列出了会话不应用这些设置的一些情况。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
 
-其中一个键[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
+管理员可以设置仅限托管设置使用的 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 键，以限制开发者设置中的哪些权限规则生效。
 
 `disableBypassPermissionsMode`通常放在托管设置中以强制执行组织策略，但它可以从任何作用域工作。用户可以在自己的设置中设置它以将自己锁定在绕过模式之外。
 

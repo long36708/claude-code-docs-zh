@@ -390,13 +390,21 @@ export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 
 ### 数据流
 
+下表显示了每种数据的去向：
+
 | 数据 | 路径 | 由网关发送给 Anthropic |
 | - | - | - |
-| 推理（提示、完成） | CLI → 网关 → 您的上游 | 仅当 Anthropic API 是配置的上游时 |
+| 推理（提示词、补全） | CLI → 网关 → 您的上游 | 取决于您的上游，详见此表之后的说明 |
 | 遥测（OTLP 指标，加上 [选择加入日志和跟踪](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#telemetry)） | CLI → 网关 → 您的收集器 | 从不 |
 | 身份（电子邮件、组、sub） | IdP → 网关 → CLI；CLI 在 OTLP 导出上标记它。如果您打开 [`forward_user_identity`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#per-user-identity-headers-for-a-proxy-you-run)，网关也会将开发者的电子邮件和 IdP 主体作为标头发送到您的代理 | 从不 |
 | 托管设置 | 您的网关 YAML → CLI | 从不 |
 | 审计日志 | 网关 stderr → 您的聚合器 | 从不 |
+
+若要确认模型请求（包括提示词）是否会到达 Anthropic，请检查您配置了哪些 [上游](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstreams)。
+
+* Anthropic 会处理发送到 Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed) 和 Microsoft Foundry 的请求。
+* 在 Google Cloud 的 Agent Platform 上，[部分 Claude 模型](https://support.claude.com/en/articles/18466110-compare-cloud-providers) 还要求您启用与 Anthropic 共享提示词和响应。
+* 在 Agent Platform 和 Amazon Bedrock 上，Covered Models（例如 Claude Fable 和 Mythos 模型）默认要求 [至少 30 天的数据保留](https://support.claude.com/en/articles/15425695-covered-models)。
 
 ### 威胁模型摘要
 
@@ -436,8 +444,10 @@ SSRF 防护覆盖网关对您的 IdP、您的 OTLP 收集器和 `provider: anthr
 
 ### 合规性态势
 
-* **数据驻留**：网关自己的数据平面除非 Anthropic API 是配置的上游，否则不向 Anthropic 发送任何内容；当它是时，您现有的数据处理协议适用于推理路径。遥测、审计、身份和设置仅去往您配置的目的地。
-* **主机进程流量**：主机进程是 Claude Code CLI。`claude gateway` 在与 Amazon Bedrock 和 Google Cloud 的 Agent Platform 部署相同的第三方规则下运行，不向 Anthropic 发送任何内容。在 v2.1.227 之前，主机进程发送启动遥测，例如产品版本和平台，在容器环境中设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 关闭。这些版本也在启动时发送一个 `HEAD` 请求，没有正文或凭证，到 `https://api.anthropic.com` 上的 `/api/hello`，或在环境设置时的 `ANTHROPIC_BASE_URL` 上，除非环境也设置了代理变量（如 `HTTPS_PROXY`）或 mTLS 客户端证书。它们忽略了响应，因此在出口防火墙处阻止该请求不影响网关。
+* **数据驻留**：[数据流](#data-flow) 显示了每种数据的去向。当 Anthropic API 是配置的上游时，您现有的数据处理协议适用于推理路径。
+* **主机进程流量**：主机进程是 Claude Code CLI。`claude gateway` 在与 Amazon Bedrock 和 Google Cloud 的 Agent Platform 部署相同的第三方规则下运行，不向 Anthropic 发送遥测。在 v2.1.227 之前，主机进程会发送：
+  * **启动遥测**，例如产品版本和平台。在容器环境中设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 可将其关闭。
+  * **启动时的一个 `HEAD` 请求**，不带正文或凭据，发送到 `https://api.anthropic.com` 上的 `/api/hello`，或在环境设置了 `ANTHROPIC_BASE_URL` 时发送到该地址上的 `/api/hello`。当环境设置了代理变量（如 `HTTPS_PROXY`）或 mTLS 客户端证书时，主机进程会跳过此请求。它会忽略响应，因此在出口防火墙处阻止该请求不会影响网关。
 * **客户端分析**：CLI 在登录到网关时禁用自己的使用分析和错误报告。在第一次登录之前，CLI 仍然向 Anthropic 发送启动事件，包括在托管设置强制网关登录的机器上。要保持这些关闭，在强制网关登录的相同 [客户端托管设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#client-side-managed-settings) 中传递 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/managed-settings#turn-telemetry-off-for-your-organization)。
 * **错误报告**：每当 CLI 的模型请求去往 Anthropic 的第一方 API 以外的任何端点（如 Amazon Bedrock 或自定义 `ANTHROPIC_BASE_URL`）时，CLI 关闭错误报告。
 * **客户端机器**：开发者的 CLI 仍然向 Anthropic 发送 WebFetch 主机名检查和版本检查，除非设置了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 和 `skipWebFetchPreflight: true`。[插件市场请求](#plugin-marketplace-requests) 有各自的关闭开关。请参阅 [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)。
@@ -504,6 +514,7 @@ Claude Code 直接从每位开发者的机器获取插件市场，而不是通�
 | 启动退出：`store.postgres_url in <path> is not a URL the gateway can read`，或在 v2.1.290 之前仅显示 `Invalid URL` 或 `URI error` | 无法解析该 URL，例如因为它列出了多个主机，或其密码包含未编码的 `/`、`?`、`#` 或 `%` | 仅指定[一个主机](#postgres)，并将密码移到 [`store.password`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#store) 中 |
 | 启动退出：`requires the native binary` | 在 Node 下运行而不是本地二进制 | 使用[独立安装方法](https://code.claude.com/docs/zh-CN/setup.md)之一安装 Claude Code |
 | 启动退出，在 `config.load` 后显示 OIDC 发现错误 | `oidc.issuer` 无法访问，或 TLS 链不受信任 | 检查发行者是否可从 pod 访问并提供 `/.well-known/openid-configuration`。为私有 PKI 设置 `ca_cert_pem`。如果 pod 仅通过前向代理到达 IdP，设置 [`oidc.use_proxy: true`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#idp-requests-through-a-forward-proxy)；在 v2.1.227 之前的版本上，改为给 pod 一条到 IdP 每个端点的直接路由。如果 pod 也无法解析 IdP 的主机名，或代理拒绝 `CONNECT` 到 IP 地址，请参阅[仅代理出口](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#proxy-only-egress)，这需要 v2.1.277 或更高版本。 |
+| 将网关升级到 v2.1.354 或更高版本后，网关在启动时退出，并显示以下错误之一： `Client network socket disconnected before secure TLS connection was established` `outgoing request timed out after 3500ms` `SSLV3_ALERT_ILLEGAL_PARAMETER` | 网关使用 P-384 密钥交换代替 X25519 建立 TLS 连接，而某个服务器或代理关闭或忽略了这些连接 | 要恢复使用 X25519，请将 `CLAUDE_GATEWAY_KEY_EXCHANGES=X25519MLKEM768:X25519:P-256:P-384:MLKEM1024` 添加到网关的[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)中 |
 | 启动退出，显示 Postgres 权限错误 | 数据库角色在其 schema 上缺少 DDL 权限 | 授予角色对网关 schema 的 `CREATE` 权限。如果错误为 `must be owner of table`，还需将该角色设为[网关各表](#postgres)的所有者。 |
 | 日志：来自 PostgreSQL 的 `remaining connection slots are reserved` 或 `sorry, too many clients already`。它出现在正在运行的副本的 `postgres connection closed` 警告中，或新副本的启动日志中。 | 副本请求的连接数超过了数据库为网关剩余的连接数，PostgreSQL 拒绝了多出的连接 | 按照[调整连接池大小](#size-the-connection-pool)中的说明使总数符合限制 |
 | 日志：`could not connect to Postgres at boot, attempt 1 of 3`，且原因不是 `remaining connection slots are reserved` | 网关启动时数据库尚无法访问，例如在网络仍在启动的冷实例上 | 如果网关随后完成启动，无需采取任何措施。如果它以 `could not connect to Postgres` 退出，检查 `store.postgres_url`（包括它是否只指定了一个主机）以及到数据库的网络路径。如果尝试超时而不是被拒绝，提高 [`store.connect_timeout_seconds`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#store) 以给每个尝试更长的时间。 |
@@ -542,6 +553,7 @@ Claude Code 直接从每位开发者的机器获取插件市场，而不是通�
 | - | - | - |
 | 每个 Amazon Bedrock 请求都返回 502；日志显示 `Could not load credentials from any providers` | 在 EC2 上，IMDSv2 的默认跳数限制为 1，阻止了来自容器内的实例元数据请求 | 使用 `aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2` 提高跳数限制，或在启动模板中设置它。更改适用于实例上的每个容器，因此在可用的地方优先使用 ECS 任务角色，或在专用网关实例上应用该更改。 |
 | 日志：一条包含 `upstream <name>: Google issued an access token that expires in <N>s` 的警告，出现在 Google 凭据文件类型为 `external_account` 的上游上 | 请求会一直成功，直到该访问令牌过期；之后除非 `credential_source` 指向的令牌已提前续订，否则请求会失败。 | 如果由某个进程将该令牌写入文件，请让它在旧令牌过期前五分钟以上写入新令牌 |
+| 将网关升级到 v2.1.354 或更高版本后，请求失败或挂起。日志显示 `all upstreams failed`，例如出现在以下错误之一之后： `ECONNRESET: The socket connection was closed unexpectedly` `EPROTO: The TLS handshake failed` | 网关使用 P-384 密钥交换代替 X25519 建立 TLS 连接，而某个上游或代理关闭或忽略了这些连接 | 要恢复使用 X25519，请将 `CLAUDE_GATEWAY_KEY_EXCHANGES=X25519MLKEM768:X25519:P-256:P-384:MLKEM1024` 添加到网关的[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)中 |
 | 在峰值负载下，响应开始缓慢或似乎挂起，或在上游健康时失败，显示 502 `all upstreams failed` | 副本打开的请求比它一次发送到上游的请求多，所以额外的请求在网关内等待。日志显示包含 `client requests are open` 的警告。 | 添加副本，或提高每个副本上的限制。请参阅[并发上游请求](#concurrent-upstream-requests)。 |
 | 在 `provider: anthropic` 以外的上游上，包含较长思考停顿的轮次失败。网关前面的代理记录了一个或两个请求，每个保持打开约 12.5 分钟，随后是一连串 `504` 错误 | Claude Code 结束了一个已传送首个响应事件、此后仅携带 keepalive ping 的流 | 为您的开发者提高 `CLAUDE_STREAM_IDLE_TIMEOUT_MS`。请参阅[长时间思考导致代理超时](#long-thinking-ends-in-proxy-timeouts)。 |
 | 在 `provider: anthropic` 上，包含较长思考停顿的轮次失败。代理记录了一个或两个请求，每个保持打开约 20 分钟，随后是 `502` 或 `504` 错误 | Claude Code 结束了一个已传送首个响应事件、此后仅携带 keepalive ping 的流。它以非流式方式重新发送了该请求。每个回复所需的时间都超过了网关的 `timeouts.upstream_ttfb_ms` 等待时间或代理的超时时间。 | 为您的开发者提高 `CLAUDE_STREAM_IDLE_TIMEOUT_MS`。请参阅[Anthropic API 上游上的长时间思考](#long-thinking-on-an-anthropic-api-upstream)。 |

@@ -24,7 +24,9 @@ agent:
 
 **1. 编写 managed-settings.json**
 
-编写一个 `managed-settings.json`，其中包含您决定要强制执行的键，采用与 `settings.json` 相同的 JSON 形状。[决定要强制执行什么](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-what-to-enforce)表列出了每个控制后面的键，[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)中的每个条目都说明了托管源是否可以设置它。此文件阻止两个文件读取，关闭绕过模式，并使 Claude Code 忽略来自用户、项目和本地文件以及 `--allowedTools` 的权限规则：
+编写一个 `managed-settings.json` 文件，其中包含您决定要强制执行的键，采用与 `settings.json` 相同的 JSON 形状。[决定要强制执行什么](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-what-to-enforce)表列出了每个控制后面的键，[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)中的每个条目都说明了托管源是否可以设置它。
+
+此文件添加了两条 [`Read` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#read-and-edit)，并关闭 `bypassPermissions` 模式。它还限制了来自用户、项目和本地文件以及 `--allowedTools` 的哪些[权限规则](https://code.claude.com/docs/zh-CN/settings-reference.md#allowmanagedpermissionrulesonly)会生效：
 
 ```json managed-settings.json theme={null}
 {
@@ -276,7 +278,9 @@ Claude Code 也对父提供的值本身应用这些检查：
 
 #### 当仅应用托管规则时保持 Cowork 文件夹访问
 
-Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 在 Claude Code 上运行其会话，并通过它在启动会话时提供的允许规则授予每个会话对其工作文件夹（如用户连接的文件夹）的访问权限。当您的托管策略设置 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 时，Claude Code 仅保留托管策略中的允许规则：它删除主机作为父设置、`--allowedTools` 或设置文件中提供的允许规则，因此对这些文件夹的写入失去其预先批准。在要求编辑前提示的 Cowork 会话中，Cowork 无法显示提示，Claude 将每次写入报告为被阻止，因为路径解析为受保护的位置或连接文件夹外的路径。
+Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 会话在 Claude Code 上运行，并使用 Cowork 为其工作文件夹（如用户连接的文件夹）提供的允许规则。
+
+如果您设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)，这些文件夹中的文件编辑将失去其预先批准。在编辑前进行询问的 Cowork 会话中，Cowork 无法显示权限提示。随后 Claude 会将每次写入报告为被阻止，并给出受保护的位置或连接文件夹之外的路径作为原因。
 
 要恢复写入，请为这些文件夹添加允许规则到 Claude Code [选择](#precedence-within-the-managed-tier) 的托管源在这些机器上：在 MDM 管理的设备群上，那是 MDM 策略而不是单独的托管设置文件。此示例使用文件形式，MDM 策略采用相同的键。它保持 `allowManagedPermissionRulesOnly` 设置并允许在每个用户主目录中的 `CoworkProjects` 文件夹下编辑；用您的用户连接的文件夹替换路径：
 
@@ -316,6 +320,9 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 * **仓库的 API 密钥**：使用仓库设置中的 Console 组织 API 密钥运行 Claude Code 的开发人员 [可能会失去服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。
 * **其他工具**：托管设置仅绑定 Claude Code。从另一个工具调用 API 的开发人员不在它们下。
 * **允许规则和允许列表**：开发人员可以向 `permissions.allow` 和 `allowedMcpServers` 等列表 [添加条目](https://code.claude.com/docs/zh-CN/settings.md#lists-merge-instead-of-overriding)，因此在列表有对应的 [`allowManaged*Only` 键](#managed-only-settings) 时请部署该键。使用 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 时，还需将您依赖的拒绝规则和询问规则也移入托管设置。
+* **扩大沙箱范围的允许规则**：如果您设置了 `allowManagedPermissionRulesOnly`，开发人员仍然可以添加以下允许规则：
+  * **`WebFetch(domain:...)` 规则**：要阻止它们，请将 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly) 设置为 `true`
+  * **`Edit` 规则**：您无法禁止开发人员用户设置或 `--settings` 文件中的此类规则
 
 ## 检查策略是否生效
 
@@ -435,7 +442,7 @@ Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribu
 
 Claude Code 仅从托管源读取以下键；将它们放在用户或项目设置文件中无效。
 
-大多数是锁：锁管理的值，例如权限规则或 `sandbox.network.allowedDomains`，是任何级别都可以设置的普通键，锁告诉 Claude Code 仅尊重托管值。
+某些仅托管键会锁定另一个键。例如，任何级别都可以设置 `sandbox.network.allowedDomains`，而 `sandbox.network.allowManagedDomainsOnly` 会使沙箱仅尊重托管值。
 
 表涵盖权限、插件和交付控制。对于此处未列出的任何键，[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings)索引的 Scope 列说明它是否仅托管。
 
@@ -444,8 +451,8 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 | [`allowAllClaudeAiMcps`](https://code.claude.com/docs/zh-CN/settings-reference#allowallclaudeaimcps) | 加载 Claude Code 自己获取的 claude.ai 连接器，与部署的 `managed-mcp.json` 一起，而不是抑制它们 |
 | [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#allowedchannelplugins) | 可以推送消息的频道插件的允许列表。设置时替换默认 Anthropic 允许列表。需要 `channelsEnabled: true`。请参阅[限制哪些频道插件可以运行](https://code.claude.com/docs/zh-CN/channels.md#restrict-which-channel-plugins-can-run) |
 | [`allowManagedHooksOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedhooksonly) | 当 `true` 时，限制哪些 hooks 运行；请参阅[在 `allowManagedHooksOnly` 下运行什么](https://code.claude.com/docs/zh-CN/settings-reference#what-runs-under-allowmanagedhooksonly)以获取完整效果列表 |
-| [`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) | 当 `true` 时，仅尊重来自托管设置的 `allowedMcpServers`。`deniedMcpServers` 仍然从所有源合并。请参阅[从每个管理源读取的键](#keys-read-from-every-admin-source)以了解哪些托管源可以设置它，以及[托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md) |
-| [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) | 使托管设置成为权限规则的唯一设置源。条目列出它忽略的每个源 |
+| [`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) | 当 `true` 时，仅尊重来自托管设置的 `allowedMcpServers`。请参阅[从每个管理源读取的键](#keys-read-from-every-admin-source)以了解哪些托管源可以设置它，以及[托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md) |
+| [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) | 限制来自开发者设置的哪些权限规则生效 |
 | [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) | 市场源的阻止列表。被阻止的源在下载前被检查，因此它们永远不会接触文件系统。请参阅[托管市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
 | [`channelsEnabled`](https://code.claude.com/docs/zh-CN/settings-reference#channelsenabled) | 允许组织的[通道](https://code.claude.com/docs/zh-CN/channels.md)。请参阅[企业控制](https://code.claude.com/docs/zh-CN/channels.md#enterprise-controls)以获取每个计划上的默认值 |
 | [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) | 当 `true` 时，完全阻止[`command` 插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)，因此市场声明的命令永远不会运行。也阻止市场[`headersHelper` 命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace#authenticate-archive-downloads)，除了托管设置本身声明的市场。未设置时，遵循 `allowManagedHooksOnly`。需要 Claude Code v2.1.229 或更高版本，对 `headersHelper` 的阻止需要 v2.1.238 或更高版本 |
@@ -459,7 +466,7 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 | [`pluginTrustMessage`](https://code.claude.com/docs/zh-CN/settings-reference#plugintrustmessage) | 附加到插件信任警告的自定义消息 |
 | [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) | 在启动时计算托管设置的可执行文件；请参阅[使用策略助手计算托管设置](https://code.claude.com/docs/zh-CN/settings-reference.md#policyhelper) |
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) | 当 `true` 时，仅尊重来自托管设置的 `filesystem.allowRead` 路径。`denyRead` 仍然从所有源合并 |
-| [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly) | 仅尊重托管 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则；阻止其他域而不提示 |
+| [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly) | 在沙箱的网络允许列表中仅尊重托管的允许条目，例如 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则；自动为沙箱化命令阻止其他域 |
 | [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) | 控制用户可以添加以及可以从中安装插件的插件市场源。请参阅[托管市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) | 阻止来自用户和项目源的 skills、agents、hooks 和 MCP 服务器；`true` 锁定所有四个，数组指定哪些 |
 | [`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) | 当在 HKLM 注册表或 `C:\Program Files\ClaudeCode` 下的文件中设置时，让 WSL 读取 Windows 策略链，仅当[没有 Windows 管理文档存在](#present-admin-documents)时读取 `/etc/claude-code`；条目给出顺序 |

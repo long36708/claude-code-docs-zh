@@ -260,7 +260,7 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 > [!NOTE]
 >
-> `allowManagedMcpServersOnly` 与 `allowManagedPermissionRulesOnly` 分开，后者锁定[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)。设置该标志不会强制执行 MCP 允许列表。
+> 设置用于管控[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)的 `allowManagedPermissionRulesOnly` 键不会强制执行 MCP 允许列表。
 
 ### 按 URL、命令或名称匹配服务器
 

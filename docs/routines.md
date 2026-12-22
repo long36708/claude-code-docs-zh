@@ -408,11 +408,15 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 在以下等情况下，运行仍会停止并等待回答：
 
 * **即使在自动模式下也会提示的操作**：例如，与[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)匹配的操作。请参阅[自动模式如何评估操作](https://code.claude.com/docs/zh-CN/permission-modes.md#how-auto-mode-evaluates-actions)
-* **重复阻止**：一次阻止不会结束运行。一旦阻止次数达到自动模式的[重复阻止阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#repeated-block-thresholds)，运行的会话中就会出现权限提示，并一直等待直到有人回答
+* **重复阻止**：一旦阻止次数达到自动模式的[重复阻止阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#repeated-block-thresholds)，运行的会话中就会出现权限提示，并一直等待直到有人回答
 
 如果自动模式不可用，例如您的组织已将其关闭或任务的模型不支持它，运行将保持其启动时的权限模式。要回答等待中的提示，请从任务的[详情页](#view-and-interact-with-runs)打开该运行。
 
-在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)中，运行可以继续某个线程，而不是启动新会话。该运行会保持线程当时所处的权限模式。该线程在创建时会以自动模式开始，除非自动模式不可用。要回答在该线程中等待的提示，请参阅[解除等待批准的线程的阻塞](https://code.claude.com/docs/zh-CN/claude-projects.md#unblock-a-thread-waiting-on-approval)。
+> [!NOTE]
+>
+> 如果您的组织[将某个连接器工具设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools)，定时任务可能会在不使用该工具的情况下运行，而不是等待您的批准。如果任务需要该工具，请让 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 移除 `ask` 限制。
+
+在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)中，运行可以继续某个线程，而不是启动新会话。该运行会保持线程当时所处的权限模式。要回答在该线程中等待的权限提示，请参阅[解除等待批准的线程的阻塞](https://code.claude.com/docs/zh-CN/claude-projects.md#unblock-a-thread-waiting-on-approval)。
 
 ### 运行在未询问的情况下发布 Artifact 的情形
 

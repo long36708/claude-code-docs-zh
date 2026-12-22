@@ -53,7 +53,7 @@ Claude Code 支持两种集中配置方法。服务器管理的设置从 Anthrop
 
 将您的配置添加为 JSON。支持 [`settings.json` 中可用的所有设置](https://code.claude.com/docs/zh-CN/settings-reference#all-settings)，除了限制于操作系统级别策略传递的设置外；有关该简短列表，请参阅[当前限制](#current-limitations)。这包括 [hooks](https://code.claude.com/docs/zh-CN/hooks.md)、[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) 和[仅限托管的设置](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)，如 `allowManagedPermissionRulesOnly`。
 
-此示例强制执行权限拒绝列表，防止用户绕过权限，并将权限规则限制为在托管设置中定义的规则。`Bash(curl *)` 规则匹配 `curl` [如 Claude 编写的那样](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)，而不是 `/usr/bin/curl` 或 `sh -c 'curl …'`；对于不依赖于命令文本的网络强制，添加一个[带有 `allowManagedDomainsOnly` 的 `sandbox` 块](https://code.claude.com/docs/zh-CN/sandboxing#configure-the-sandbox-for-your-organization)。
+此示例强制执行权限拒绝列表，关闭 `bypassPermissions` 模式，并限制开发者设置中的哪些[权限规则](https://code.claude.com/docs/zh-CN/settings-reference.md#allowmanagedpermissionrulesonly)适用：
 
 ```json theme={null}
 {
@@ -69,6 +69,8 @@ Claude Code 支持两种集中配置方法。服务器管理的设置从 Anthrop
   "allowManagedPermissionRulesOnly": true
 }
 ```
+
+第一条拒绝规则匹配[按 Claude 编写方式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)书写的 `curl`，但不会匹配 `sh -c 'curl …'`。对于不依赖于命令文本的网络强制，请添加一个[带有 `allowManagedDomainsOnly` 的沙箱块](https://code.claude.com/docs/zh-CN/sandbox-admin-config)。
 
 Hooks 使用与 `settings.json` 中相同的格式。
 

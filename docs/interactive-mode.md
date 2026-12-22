@@ -46,8 +46,9 @@ agent:
 | `Ctrl+Enter` 或 `Ctrl+X Ctrl+S` | 立即发送排队的消息 | 发送您的[排队的消息](#queue-messages-while-claude-works)和您的草稿与它们一起立即发出。[Claude Code 何时发送您排队的内容](#when-claude-code-sends-what-you-queued)涵盖了 Claude 正在处理的轮次会发生什么。在[shell 模式](#shell-mode-with-prefix)中，该键仅排队您的命令。在不报告扩展键的终端中，`Ctrl+Enter` 作为普通 `Enter` 到达；`Ctrl+X Ctrl+S` 在任何终端中都有效。需要 Claude Code v2.1.275 或更高版本 |
 | `Shift+Tab` 或在 Node 或 Bun 运行时不启用 VT 输入模式时在 Windows 上使用 `Alt+M` | 循环权限模式 | 依次循环切换 `default`（在模式指示器中标记为 Manual）和 `acceptEdits`，然后在可用时切换到 `plan`、`bypassPermissions` 和 `auto`。请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。在文件权限提示中，同一按键会关闭已打开的[评论字段](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)。在没有打开字段时，如果提示提供了在本次会话剩余时间内允许该操作的选项，该按键会选择此选项。在计划批准提示中，该按键会批准计划 |
 | `Option+P`（macOS）或 `Alt+P`（Windows/Linux） | 切换模型 | 在不清除提示的情况下切换模型 |
-| `Option+T`（macOS）或 `Alt+T`（Windows/Linux） | 切换扩展思考 | 启用或禁用扩展思考模式。对 Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 模型无效，它们始终使用扩展思考。在 macOS 上无需配置 Option 为 Meta 即可工作 |
+| `Option+T`（macOS）或 `Alt+T`（Windows/Linux） | 切换扩展思考 | 启用或禁用扩展思考模式。对于 [Opus 5.5 等模型](https://code.claude.com/docs/zh-CN/model-config.md#where-you-cant-turn-thinking-off)，思考始终保持开启。在 macOS 上无需配置 Option 为 Meta 即可工作 |
 | `Option+O`（macOS）或 `Alt+O`（Windows/Linux） | 切换快速模式 | 启用或禁用[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) |
+| `Shift+Up` / `Shift+Down`，或先按 `Ctrl+X` 再按 `=` / `-` | 更改 effort 级别 | 将当前会话切换到更高或更低的下一个 effort 级别。请参阅[快捷键要求](https://code.claude.com/docs/zh-CN/model-config.md#change-the-effort-level-with-keyboard-shortcuts) |
 
 ### 文本编辑
 

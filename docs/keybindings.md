@@ -124,6 +124,8 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `chat:killAgents` | Ctrl+X Ctrl+K | 停止此会话中所有正在运行的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)，并在此会话剩余时间内关闭 [Artifact 自动回复](https://code.claude.com/docs/zh-CN/artifacts.md#let-claude-reply-to-comments-on-its-own)。在 3 秒内按两次快捷键以确认。在后台子代理的权限提示打开时也可以按下此快捷键 |
 | `chat:cycleMode` | Shift+Tab\* | 循环切换权限模式 |
 | `chat:modelPicker` | Meta+P | 打开模型选择器 |
+| `chat:increaseEffort` | Shift+Up, Ctrl+X =, Ctrl+X Ctrl+= | 将当前会话切换到下一个更高的 effort 级别。请参阅[快捷键要求](https://code.claude.com/docs/zh-CN/model-config.md#change-the-effort-level-with-keyboard-shortcuts) |
+| `chat:decreaseEffort` | Shift+Down, Ctrl+X -, Ctrl+X Ctrl+-, Ctrl+X Ctrl+\_ | 将当前会话切换到下一个更低的 effort 级别。请参阅[快捷键要求](https://code.claude.com/docs/zh-CN/model-config.md#change-the-effort-level-with-keyboard-shortcuts) |
 | `chat:fastMode` | Meta+O | 切换快速模式 |
 | `chat:thinkingToggle` | Meta+T | 切换扩展思考 |
 | `chat:workflowKeywordToggle` | Meta+W | 在当前提示词中忽略或恢复 [`ultracode` 关键字](https://code.claude.com/docs/zh-CN/workflows#dismiss-or-turn-off-the-keyword) |

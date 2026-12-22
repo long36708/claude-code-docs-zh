@@ -28,10 +28,10 @@ agent:
 
 **1. 选择发行版**
 
-在 Code 选项卡中启动新会话，然后选择您已安装的某个 WSL 2 发行版。它们的位置取决于输入框在屏幕上的位置：
+在 Code 选项卡中启动新会话，然后选择您已安装的某个 WSL 2 发行版：
 
-* **位于窗口中间**：打开 **Runs on** 菜单（输入框下方的第二个控件），然后打开 **Other machines** 子菜单
-* **位于其他任何位置**：打开输入框下方（在[早期布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)中则位于输入框上方）的[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，然后在 **WSL** 下查找
+* **输入框位于窗口中间时**：打开 **Runs on** 菜单（输入框下方的第二个控件），然后打开 **Other machines** 子菜单。如果 **Runs on** 菜单被隐藏，请打开文件夹菜单（第一个控件），然后在 **Environments > Other machines** 下查找。
+* **输入框位于其他任何位置时**：打开输入框下方（在[早期布局](https://code.claude.com/docs/zh-CN/desktop.md#check-which-layout-you-have)中则位于输入框上方）的[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，然后在 **WSL** 下查找
 
 **2. 选择文件夹**
 

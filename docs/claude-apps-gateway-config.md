@@ -692,7 +692,7 @@ upstreams:
 | `auth.aws_access_key_id` / `auth.aws_secret_access_key` | 否 | 显式 SigV4 凭据。在没有另一个的情况下设置一个在启动时失败。`auth.aws_session_token` 在它们旁边被接受。 |
 | `base_url` | 否 | 覆盖派生的端点 |
 
-因为平台解析第一方模型 ID，内置目录路由到它而不带 [`models:`](#models) 块。当您策划 `models:` 列表时，使用第一方 ID 作为 `anthropicAws:` 条目的值。
+因为平台解析第一方模型 ID，大多数内置模型无需 [`models:`](#models) 块即可路由到它。要提供 [Opus 5.6 或 Sonnet 5.6](#offer-a-later-opus-or-sonnet)，请添加该块。在每个条目的 `upstream_model` 映射中，将 `anthropicAws` 键设置为第一方 ID。
 
 #### Claude Models on Google Cloud（Anthropic managed）
 
@@ -1112,18 +1112,40 @@ models:
 
 `upstream_model` 下的每个键必须与已配置上游的 `name` 匹配，该名称默认为提供商名称。不匹配任何上游的键会导致启动失败，因此请省略您不使用的提供商对应的行。
 
-要在 `auto_include_builtin_models: false` 的情况下让开发者使用 `fable` 别名，请在 `models` 中添加一个 `claude-fable-5` 条目。对于登录到网关的开发者，[`fable` 别名](https://code.claude.com/docs/zh-CN/model-config#fable-alias-resolution)解析为该 ID。没有该条目时，他们的消息会失败，错误以 `API Error: 400 model claude-fable-5 is not in the operator's model allowlist` 开头。
+要在 `auto_include_builtin_models: false` 的情况下让开发者使用 `fable` 别名，请在模型列表中添加一个 `claude-fable-5` 条目。对于登录到网关的开发者，[别名](https://code.claude.com/docs/zh-CN/model-config.md#fable-alias-resolution)解析为该 ID。如果列表中没有 Fable 5 条目，他们的消息会失败，错误以 `API Error: 400 model claude-fable-5 is not in the operator's model allowlist` 开头。
+
+#### 提供 Opus 5.6 或 Sonnet 5.6
+
+要提供 Opus 5.6 或 Sonnet 5.6，请按照以下步骤操作，即使 `auto_include_builtin_models` 设置已开启也是如此：
+
+1. 在网关服务器上运行 Claude Code v2.1.354 或更高版本。
+2. 在 `models` 块中按内置 ID 列出该模型，并将其放在任何较旧的 Opus 或 Sonnet 条目之前。
+3. 如果[上游自身的列表](#multiple-upstreams)或[策略的](#managed) `availableModels` 列表排除了该模型，请将该模型添加到相应列表中。
+
+以下 `gateway.yaml` 示例将 Opus 5.6 列在较旧的 Opus 之前，并将两者映射到各自的 Amazon Bedrock ID：
+
+```yaml theme={null}
+models:
+  - id: claude-opus-5-6
+    upstream_model:
+      bedrock: us.anthropic.claude-opus-5-6
+  - id: claude-opus-4-8
+    upstream_model:
+      bedrock: us.anthropic.claude-opus-4-8
+```
+
+在您列出该模型之前，对它的请求会失败并返回 400 错误，错误提示该模型 `is not in the operator's model allowlist`。
 
 #### 网关会话的默认模型
 
 通过 `/login` 登录到网关的开发者从 Opus 开始，与 [Claude Enterprise](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting) 计划相同。从 Claude Code v2.1.352 起，默认模型是网关提供的最新 Opus，`sonnet` 别名使用最新的 Sonnet。在 v2.1.352 之前，开发者从 Opus 4.7 开始。
 
-在开发者更新 Claude Code 之前，请检查您的策略和提供商账户是否允许使用最新的 Opus 和 Sonnet，或者[固定其他版本](#pin-opus-and-sonnet-versions-for-gateway-sessions)。否则，请求可能会失败。
+在开发者更新 Claude Code 之前，请检查您的策略和提供商账户是否允许使用网关提供的最新 Opus 和 Sonnet，或者[固定其他版本](#pin-opus-and-sonnet-versions-for-gateway-sessions)。否则，请求可能会失败。
 
 网关提供的模型可能会改变默认模型：
 
 * **您在 `models` 块中列出了 Opus**：开发者会获得您按内置 ID 列出的最新版本，从 Opus 4.7 起适用。请将较新的版本列在前面，否则 Claude Code 可能会跳过它们。同样的规则也适用于 Sonnet，从 Sonnet 4.6 起适用。
-* **您未列出任何 Opus**：在开启 [`auto_include_builtin_models`](#models) 设置的情况下，开发者可以随着您升级网关而使用更新的版本。
+* **您未列出任何 Opus**：在开启 [`auto_include_builtin_models`](#models) 设置的情况下，开发者可以随着您升级网关而使用更新的版本。如需提供 Opus 5.6 或 Sonnet 5.6，请[列出该模型](#offer-a-later-opus-or-sonnet)。
 * **网关不提供任何 Opus**：开发者从 Sonnet 开始。
 
 [默认模型](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)、[策略](#start-sessions-on-a-model-the-policy-allows)或上游的 [`models` 列表](#multiple-upstreams)也可能改变开发者获得的模型。
@@ -1356,7 +1378,7 @@ managed:
             - "Read(./.env)"
             - "Read(./secrets/**)"
           disableBypassPermissionsMode: disable   # 阻止 --dangerously-skip-permissions
-        allowManagedPermissionRulesOnly: true     # 忽略用户/项目权限规则
+        allowManagedPermissionRulesOnly: true     # 限制哪些用户/项目权限规则生效
 
         # 推送到 CLI 进程中的环境。DISABLE_UPDATES 会阻止
         # 后台更新和手动更新；DISABLE_AUTOUPDATER 仅阻止
@@ -1379,7 +1401,7 @@ managed:
 | [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels)、[`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) | 网关 + CLI | [阻止特定模型或版本](https://code.claude.com/docs/zh-CN/model-config.md#block-specific-models-or-versions)，即使 `availableModels` 原本会允许它们。被阻止的模型会在 `/v1/messages` 以 `400` 被拒绝，并且不会出现在 `/v1/models` 中。网关自身的检查要求网关服务器上的 Claude Code 为 v2.1.299 或更高版本。CLI 的检查要求客户端为 v2.1.283 或更高版本，更早的客户端会忽略这两个键。 |
 | `permissions.allow` / `.deny` | CLI | 工具和命令规则。请参阅[权限](https://code.claude.com/docs/zh-CN/permissions.md)和 [Bash 规则不匹配的情况](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)。 |
 | `permissions.disableBypassPermissionsMode` | CLI | 设置为 `disable` 可阻止 [`bypassPermissions`](https://code.claude.com/docs/zh-CN/permission-modes#skip-all-checks-with-bypasspermissions-mode)（跳过权限提示的模式）以及 `--dangerously-skip-permissions` 标志 |
-| `allowManagedPermissionRulesOnly` | CLI | 为 `true` 时，托管设置成为权限规则的唯一设置来源。[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 条目列出了 Claude Code 随后会忽略的每个来源。 |
+| `allowManagedPermissionRulesOnly` | CLI | 设置为 `true` 可限制开发者设置中的哪些[权限规则](https://code.claude.com/docs/zh-CN/settings-reference.md#allowmanagedpermissionrulesonly)生效。 |
 | `env` | CLI | 合并到 CLI 进程中的环境变量。用于遥测、自动更新和模型名称覆盖。 |
 | `hooks` | CLI | 组织范围的 [hook](https://code.claude.com/docs/zh-CN/hooks.md) |
 | `managedMcpServers` | CLI | [提供给每位匹配开发者](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)的远程 MCP 服务器，与开发者自行添加的服务器并存，仅限 `http` 和 `sse`。请参阅[策略中的 MCP 服务器](#mcp-servers-in-a-policy)。要求网关服务器和客户端上的 Claude Code 为 v2.1.259 或更高版本。更早的客户端会忽略该键。 |
@@ -1630,7 +1652,7 @@ managed:
 
 要让网关拒绝 Claude Code 以外的大多数程序，请在 `policies` 旁边设置 `require_loaded_settings: true`。随后，对于缺少某个标头的模型请求，网关会返回 `403`；该标头由 Claude Code 在加载您的托管设置后发送。此功能要求至少有一个包含 Claude Code 设置的策略，并且每个网关副本上都运行 Claude Code v2.1.340 或更高版本。
 
-复制该标头的程序可以通过。网关仅检查与包含 Claude Code 设置的策略相匹配的开发者。
+复制该标头的程序可以通过。网关只检查与包含 Claude Code 设置的策略相匹配的开发者。如果您添加策略以检查更多开发者，请将您所需的拒绝规则、hook 及其他设置从开发者的 [MDM 或 `managed-settings.json` 策略](https://code.claude.com/docs/zh-CN/managed-settings#where-each-mechanism-stores-the-policy)复制到该策略中。当网关下发设置时，Claude Code 默认会[忽略这些来源中的大多数键](#precedence-with-other-managed-sources)。
 
 为避免干扰开发者的工作，请在启用该设置之前按顺序完成以下步骤：
 
@@ -1638,18 +1660,6 @@ managed:
 2. 让开发者将 Claude Desktop 更新到 v18.57950.0 或更高版本，并[从此网关提供其配置](#claude-desktop-overlay)。
 3. 在每个包含 Claude Code 设置的策略中，将 `CLAUDE_CODE_GATEWAY_HINT_HEADERS: "1"` 添加到 `env`。然后等待一小时，以便已打开的会话加载它。使用 v2.1.340 之前版本 Claude Code 的开发者会看到批准此变量的提示，如果他们拒绝，Claude Code 会退出。
 4. 告知开发者 `claude plugin eval` 将停止工作。
-
-完成这些步骤后，以下示例会为所有开发者启用该设置：
-
-```yaml theme={null}
-managed:
-  require_loaded_settings: true
-  policies:
-    - match: {}
-      cli:
-        env:
-          CLAUDE_CODE_GATEWAY_HINT_HEADERS: "1"
-```
 
 #### 与其他托管来源的优先级
 
@@ -1764,7 +1774,7 @@ CLI 中的遥测默认处于关闭状态。当您同时设置 `telemetry.forward
 * **`code` 策略下的 Code 选项卡会话**：在满足[`code` 设置生效的条件](#apply-code-settings-in-the-code-tab)后，在策略的 `env` 块中
 * **`cli` 策略下的 Code 选项卡会话**：在运行该会话的机器上客户端托管设置的 `env` 块中。通过 SSH 时，那是远程主机。
 
-如果您将该变量添加到机器的托管设置中，还需在该机器上优先级最高的来源中设置 [`parentSettingsBehavior: "merge"`](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-opt-in)。否则，Cowork 会话和 `cli` 策略下的 Code 选项卡会话在运行时将不带有 Claude Desktop 作为父级设置传递给它们的出站允许列表和其他策略。
+如果您将该变量添加到机器的托管设置中，还需在该机器上优先级最高的来源中设置 [`parentSettingsBehavior: "merge"`](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-opt-in)。否则，`cli` 策略下的 Code 选项卡会话将失去[出站允许列表](#claude-desktop-overlay)，并且这些会话和 Cowork 会话都将失去 Claude Desktop 作为[父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)传递的其他策略。
 
 #### 添加自己的标签
 

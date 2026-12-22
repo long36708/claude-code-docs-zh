@@ -41,7 +41,7 @@ API 通过将每个请求的开始部分（称为前缀）与最近处理的内�
 有两个设置不在层表中出现，但仍然影响缓存的内容：
 
 * **模型**：每个模型都有自己的缓存。切换模型会重新计算整个请求，即使内容相同。请参阅下面的[切换模型](#switching-models)。
-* **effort 级别**：在大多数模型上，每个 effort 级别都有自己的缓存，因此在会话中途更改 effort 级别会重新计算整个请求。使用 API 密钥或 Claude 订阅时，在 Fable 5.1 及更高版本、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 上，缓存默认保持完整。请参阅下面的[更改 effort 级别](#changing-effort-level)。
+* **effort 级别**：在大多数模型上，每个 effort 级别都有自己的缓存，因此在会话中途更改 effort 会重新计算整个请求。有关能保持缓存的模型，请参阅[更改 effort 级别](#changing-effort-level)。
 
 > [!TIP]
 >
@@ -90,9 +90,10 @@ Claude Code 还会在对话中途附加系统上下文，例如文件更改通�
 
 您也可以通过 [PreModelSwitch hook](https://code.claude.com/docs/zh-CN/hooks.md#premodelswitch-decision-control) 要求此确认或跳过它。
 
-[`opusplan` 模型设置](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting)在计划模式下解析为 Opus，在执行期间解析为 Sonnet，因此每次切换计划模式都是一次模型切换并启动新的缓存。
+以下功能也会切换模型，因此下一个请求会启动新的缓存：
 
-Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)也是一次模型切换。当安全分类器将某个请求标记为属于具有备用模型的类别，且 Claude Code 在该模型上重新运行请求时，会话会在该模型上继续。
+* **[`opusplan`](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting)**：每次您切换计划模式时，在 Opus 和 Sonnet 之间切换
+* **[自动模型回退](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)**：在某个请求被标记后，将您的会话转移到备用模型
 
 #### 设置模型的 skill 和命令
 
@@ -102,7 +103,13 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https
 
 在大多数模型上，在会话中途更改 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)意味着下一个请求会读取整个对话历史记录而没有缓存命中。当缓存仍然温暖时，Claude Code 会要求您先确认更改。
 
-在 Fable 5.1 及更高版本、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 上使用 API 密钥或 Claude 订阅时，更改 effort 会保持缓存。Claude Code 会在不询问的情况下[应用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上，或者当您设置了 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 或您的组织具有 HIPAA 配置时，其行为与大多数模型相同。
+#### 更改 effort 时保留已缓存上下文的模型
+
+在 Fable 5.1 及更高版本、Opus 5.5 及更高版本、Sonnet 5.5 及更高版本以及 Haiku 5.5 上，您的设置方式决定了更改 effort 是否会保留缓存：
+
+* **API 密钥或 Claude 订阅**：默认情况下，缓存保持完整，Claude Code 会在不询问的情况下[应用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)
+* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)**：保留缓存需要 Claude Code v2.1.347 或更高版本
+* **您设置了 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities)，或您的组织具有 HIPAA 配置**：下一个请求没有缓存命中
 
 ### 启用快速模式
 
@@ -376,11 +383,21 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 
 `DISABLE_PROMPT_CACHING_HAIKU` 适用于默认 Haiku 模型，即 `haiku` 别名解析到的模型。它在该模型运行的任何地方禁用缓存，包括当它是您的主模型时的主对话。覆盖主对话需要 Claude Code v2.1.283 或更高版本。
 
-您固定为主模型的不同 Haiku 版本保持缓存；设置 `DISABLE_PROMPT_CACHING` 以禁用其缓存。
+Sonnet 和 Opus 变量仅覆盖该模型的[默认版本](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)。例如，如果您的默认 Sonnet 是 Sonnet 5.6，`DISABLE_PROMPT_CACHING_SONNET` 会让 Sonnet 5 保持缓存启用。要关闭其他版本的缓存，请设置 `DISABLE_PROMPT_CACHING`。
 
-`DISABLE_PROMPT_CACHING_SONNET` 和 `DISABLE_PROMPT_CACHING_OPUS` 分别适用于 `sonnet` 或 `opus` 别名解析到的模型。如果您将任何其他 Sonnet 或 Opus 模型 ID 设置为主模型，该模型保持缓存。例如，`claude-sonnet-5` 上的会话保持缓存，而 `sonnet` 解析到 `claude-sonnet-5-5`。要禁用该模型的缓存，请设置 `DISABLE_PROMPT_CACHING`。
+### 为组织设置缓存策略
 
-要在整个组织中设置缓存策略，请将这些或[TTL 变量](#cache-lifetime)中的任何一个放在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 `env` 块中。对于正常使用，保持缓存启用。
+要为您的组织关闭缓存，请在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置 `DISABLE_PROMPT_CACHING`：
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "DISABLE_PROMPT_CACHING": "1"
+  }
+}
+```
+
+如果要改为设置[主对话缓存的持续时间](#choose-the-ttl-yourself)，请在托管设置的 `env` 块中设置 `CLAUDE_CODE_PROMPT_CACHE_TTL`。
 
 ## 相关资源
 

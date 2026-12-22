@@ -35,6 +35,7 @@ Ultrareview 需要使用 claude.ai 账户进行身份验证，因为它作为云
 * **Team 和 Enterprise 套餐**：您需要 Claude Code v2.1.321 或更高版本、[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)的访问权限，并且您的组织需要[开启使用额度](#pricing-and-free-runs)。在较早的版本上，`/code-review ultra` 会改为在您的会话中运行本地审查。
 * **Amazon Bedrock、Google Cloud's Agent Platform 和 Microsoft Foundry**：ultrareview 不可用，`/code-review ultra` 会改为在您的会话中运行本地审查
 * **合规设置**：如果您的组织已启用 Zero Data Retention、已对 Claude Code 和 Cowork 应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，或使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK），则无法运行 ultrareview
+* **自托管环境**：当您的组织开启了 [**Allow self-hosted environments** 设置](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)时，Claude Code 会拒绝启动 ultrareview
 
 您还需要启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。当您设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 等环境变量时，Claude Code 会跳过该获取。
 

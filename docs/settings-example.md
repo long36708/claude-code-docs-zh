@@ -242,8 +242,9 @@ agent:
 
 * `forceLoginMethod` 和 `forceLoginOrgUUID` 固定登录方法和组织
 * `availableModels` 和 `enforceAvailableModels` 限制会话可以使用的模型
-* `permissions.deny` 拒绝两个文件读取和 `curl` 命令 [如 Claude 编写的那样](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)，`disableBypassPermissionsMode` 删除绕过权限模式
-* [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 和 [`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) 使托管权限和 MCP 允许列表成为唯一适用的列表
+* `permissions.deny` 列出两条[文件读取规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)，并拒绝 [Claude 编写的形式的](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits) `curl` 命令
+* `disableBypassPermissionsMode` 删除绕过权限模式
+* [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 键限制开发者设置中的哪些权限规则适用，[`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) 使托管的 MCP 允许列表成为唯一适用的允许列表
 * `allowedMcpServers` 通过 URL 固定 MCP 服务器
 * `strictKnownMarketplaces` 允许一个插件市场
 * `sandbox` 在沙箱中运行命令，使用固定的网络允许列表，并且禁止在沙箱外重试。其 `failIfUnavailable` 键会[在沙箱无法运行的环境中阻止 Claude Code 启动](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)，但 Anthropic 托管的环境除外
@@ -336,7 +337,7 @@ agent:
 >     // 从每个会话中删除绕过权限模式
 >     "disableBypassPermissionsMode": "disable"
 >   },
->   // 忽略来自用户、项目和本地设置的权限规则
+>   // 限制来自用户、项目和本地设置的哪些权限规则适用
 >   "allowManagedPermissionRulesOnly": true,
 >   // 仅 GitHub MCP 服务器，通过 URL 而不是名称匹配，因为用户可以
 >   // 将任何服务器命名为 "github"。不匹配的用户添加的服务器不会加载，包括

@@ -110,9 +110,10 @@ Claude Code 按照担任顾问角色的能力对模型进行排名，顾问的�
 | Sonnet 4.6 | Fable、Opus、Sonnet、Haiku 5.5 |
 | Opus 4.6 | Fable、Opus、Sonnet 5 或更高版本、Haiku 5.5 |
 | Sonnet 5 或 Haiku 5.5 | Fable、Opus 4.7 或更高版本、Sonnet 5 或更高版本、Haiku 5.5 |
-| Opus 4.7 或 Opus 4.8 | Fable、Opus 4.7 或更高版本、Sonnet 5.5 |
-| Sonnet 5.5 | Fable、Opus 5 或更高版本、Sonnet 5.5 |
-| Opus 5 或 Opus 5.5 | Fable、Opus 5 或更高版本 |
+| Opus 4.7 或 Opus 4.8 | Fable、Opus 4.7 或更高版本、Sonnet 5.5 或更高版本 |
+| Sonnet 5.5 | Fable、Opus 5 或更高版本、Sonnet 5.5 或更高版本 |
+| Sonnet 5.6 | Fable、Opus 5 或更高版本、Sonnet 5.6 |
+| Opus 5 或更高版本 | Fable、Opus 5 或更高版本 |
 | Fable 5 | Fable 5.2、Fable 5.1 或 Fable 5 |
 | Fable 5.1 | Fable 5.2 或 Fable 5.1 |
 | Fable 5.2 | Fable 5.2 |

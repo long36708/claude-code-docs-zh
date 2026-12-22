@@ -46,7 +46,7 @@ SSH 会话在远程机器（例如开发机或云虚拟机）上运行 Claude Co
 
 **1. 打开 Add SSH connection 对话框**
 
-在 Desktop 的 **Code** 标签页中，打开[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，其工具提示显示为 **Runs on** 或 **Environment**。
+在 Desktop 的 **Code** 标签页中，打开[环境选择器](https://code.claude.com/docs/zh-CN/desktop.md#start-a-session)，其工具提示显示为 **Runs on** 或 **Environment**。如果选择器处于隐藏状态，请打开文件夹菜单（即输入框下方的第一个控件），然后打开 **Environments** 子菜单。
 
 选择 **Add SSH connection**。如果您没有看到它，请先打开 **Other machines** 子菜单。
 

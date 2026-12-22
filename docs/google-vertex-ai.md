@@ -94,6 +94,17 @@ gcloud services enable aiplatform.googleapis.com
 3. 请求访问所需的 Claude 模型（例如，Claude Sonnet 4.6）
 4. 等待批准（可能需要 24-48 小时）
 
+#### Agent Platform 上的数据共享
+
+默认 Opus 模型 Claude Opus 5.6 是一个[受覆盖模型](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。除非 Anthropic 或 Google 已确认您的项目可以在零数据保留的情况下使用它，否则您必须与 Anthropic 共享其提示词和响应。共享的提示词和响应将保留至少 30 天。
+
+如果您的项目未获确认，在您启用数据共享之前，Agent Platform 会拒绝对此模型的请求，并返回一个 403 错误，提示其 `requires data sharing`。
+
+您可以通过以下方式解决该错误：
+
+* **切换到 Claude Opus 5.5**：如果您需要零数据保留，请将[您的模型设置](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)为 `claude-opus-5-5`。在您的 Google Cloud 或 Anthropic 客户团队确认您的项目可以在零数据保留的情况下使用 Claude Opus 5.6 之前，请保持此设置。
+* **启用数据共享**：从 [Anthropic 在 Google Cloud 上的 Claude 模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude)中打开 Claude Opus 5.6 页面，并针对您使用的每个位置执行其中的数据共享步骤。
+
 ### 3. 配置 GCP 凭证
 
 Claude Code 使用标准的 [Google Cloud 身份验证](https://cloud.google.com/docs/authentication)。
@@ -145,7 +156,7 @@ export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 
 如果区域值的形状不像区域或位置名称，例如包含斜杠、点或空格的值，Claude Code 会将其视为未设置。此时每个变量回退到不同的源：
 
-* `VERTEX_REGION_CLAUDE_*`：回退到 `CLOUD_ML_REGION`
+* `VERTEX_REGION_CLAUDE_*`：回退到其[参考行](https://code.claude.com/docs/zh-CN/env-vars.md#variables)中指定的变量（如果有），然后回退到 `CLOUD_ML_REGION`
 * `CLOUD_ML_REGION`：回退到 `us-east5`
 
 [提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)会自动启用。要禁用它，请设置 `DISABLE_PROMPT_CACHING=1`。要请求 1 小时的缓存 TTL 而不是 5 分钟的默认值，请设置 `ENABLE_PROMPT_CACHING_1H=1`；具有 1 小时 TTL 的缓存写入按更高费率计费。要为您的主对话和 Claude Code 在其外部进行的请求设置不同的 TTL，请[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
@@ -163,9 +174,9 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 >
 > 在部署到多个用户时固定特定的模型版本。如果不固定，模型别名（如 `sonnet` 和 `opus`）会解析为 Claude Code 的 Google Cloud 的 Agent Platform 内置默认值，该默认值可能滞后于最新版本，并且可能尚未在您的项目中启用。Claude Code 在启动时当默认值不可用时会[回退](#startup-model-checks)到之前的版本或更低级别的模型，但固定让您可以控制用户何时迁移到新模型。
 
-将这些环境变量设置为特定的 Google Cloud 的 Agent Platform 模型 ID。
+要固定模型版本，请将 `ANTHROPIC_DEFAULT_*_MODEL` 环境变量设置为特定的 Agent Platform 模型 ID。
 
-如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 5.5。如果没有 `ANTHROPIC_DEFAULT_HAIKU_MODEL`，`haiku` 别名会解析为 Haiku 4.5。要使用 Haiku 5.5，请在 v2.1.293 或更高版本上从您的 shell 运行 `claude --model claude-haiku-5-5`。
+有关每个别名在 Google Cloud 的 Agent Platform 上的默认版本，请参阅[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)。要使用 Haiku 5.5，请在 v2.1.293 或更高版本上从您的 shell 运行 `claude --model claude-haiku-5-5`。
 
 此示例将每个别名固定到特定版本：
 
@@ -183,10 +194,8 @@ Claude Code 在未设置固定变量时使用这些默认模型：
 
 | 模型类型 | 默认值 |
 | :- | :- |
-| 主模型 | `claude-opus-5-5` |
-| 小型/快速模型 | `claude-sonnet-5-5` |
-
-在 v2.1.280 之前，Google Cloud 的 Agent Platform 上的主模型默认为 Opus 5，`opus` 别名从 v2.1.219 起解析为 Opus 5。
+| 主模型 | `claude-opus-5-6` |
+| 小型/快速模型 | `claude-sonnet-5-6` |
 
 在 v2.1.332 之前，Google Cloud 的 Agent Platform 上的 `sonnet` 别名和小型/快速模型为 Sonnet 4.5。
 
@@ -212,26 +221,27 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 ## 启动模型检查
 
-当 Claude Code 启动并配置了 Google Cloud 的 Agent Platform 时，它会验证它打算使用的模型在您的项目中是否可访问。
+启动时，Claude Code 会检查您的项目能否使用它打算运行的模型。结果取决于您是否[固定了模型版本](#5-pin-model-versions)：
 
-您可能固定了一个比当前 Claude Code 默认值更旧的模型版本。如果您的项目可以调用较新版本，Claude Code 会提示您更新固定：
+* **您固定了较旧的模型版本**：如果您的项目可以调用较新版本，Claude Code 会提示您更新固定。如果您接受，Claude Code 会将新的模型 ID 写入您的[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)并重启。
+* **您没有固定，且默认模型不可用**：Claude Code 会显示通知，并在该会话中使用较早的模型版本；如果没有可用的 Opus 版本，则使用 Sonnet 模型。要不再显示该通知，请启用通知中指明的模型，或固定该模型的某个版本。
+* **您没有固定，且您没有默认模型的配额**：在您提高配额或[固定模型版本](#5-pin-model-versions)之前，请求可能会失败。
 
-* **如果您接受**：Claude Code 会将新的模型 ID 写入您的[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)并重启
-* **如果您拒绝**：Claude Code 会记住您的选择，直到下一次默认版本更改
+Claude Code 不会提示您更新以下固定：
 
-对于[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 `env` 块中的固定，Claude Code 不会运行检查，也不会显示提示。如果针对此固定仍然出现更新提示，请将 Claude Code 更新到 v2.1.314 或更高版本。在 v2.1.314 之前，您接受后托管固定仍然有效，因此下次启动时提示会再次出现。
-
-如果您没有固定模型，并且当前默认值在您的项目中不可用，Claude Code 会在当前会话中回退并显示通知。它首先尝试默认模型的早期版本，当默认值是 Opus 模型且没有可用的 Opus 版本时，会回退到默认 Sonnet 模型。回退不会被持久化。在 [Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) 中启用较新的模型或[固定一个版本](#5-pin-model-versions)以使选择永久化。
+* [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 `env` 块中的固定
+* 在 v2.1.354 或更高版本上，项目设置、本地设置或通过 `--settings` 传入的设置的 `env` 块中的固定
+* 在 v2.1.354 或更高版本上，其 [`VERTEX_REGION_CLAUDE_*` 变量](#4-configure-claude-code)指定的区域既不是 `global`，也不是您的默认区域或较新版本所在区域的固定
 
 ### 在特定模型上启动会话
 
-当您在特定的 Sonnet 或 Opus 版本上启动会话时，例如使用 `--model`、`ANTHROPIC_MODEL` 或 [`model` 设置](https://code.claude.com/docs/zh-CN/settings-reference#model)，该版本充当会话的固定默认值，用于匹配的 `sonnet` 或 `opus` 别名。Claude Code 跳过对您的模型替换的内置默认值的可用性检查，并在您配置的模型上启动，没有回退通知。
+如果您在特定的 Sonnet 或 Opus 版本上[启动会话](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)，例如使用 `--model`，Claude Code 会在该会话中将匹配的别名固定到该版本。它还会跳过对您的模型所替换的默认值的启动检查。您已经固定的别名会保留其版本。
 
 当您在模型别名（如 `opus`）或 Claude Code 不识别的模型 ID 上启动会话时，该值不充当固定值。
 
 ### 记住的模型拒绝
 
-当启动模型检查发现您的项目无法调用的模型时，Claude Code 可以在这台机器上记住该拒绝长达一天。距离上次检查已过十分钟后，Claude Code 会在启动时再次检查当前默认模型的记住拒绝。这样，管理员重新启用的默认值就会恢复。要关闭此记忆，请设置 [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/zh-CN/env-vars)。
+当启动模型检查发现您的项目无法调用的模型时，Claude Code 可以在这台机器上记住该拒绝长达一天。如果管理员重新启用了当前默认模型，请在距上次检查至少十分钟后启动 Claude Code，以再次使用该模型。要让 Claude Code 不再记住拒绝，请设置 [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/zh-CN/env-vars)。
 
 ### 当您的组织强制执行模型允许列表时
 

@@ -243,9 +243,9 @@ SDK 匹配器遵循与[设置文件中的匹配器](https://code.claude.com/docs
 
 每个 hook 回调接收三个参数：
 
-* **输入数据：** 一个包含事件详细信息的类型化对象。每个 hook 类型都有自己的输入形状。例如，`PreToolUseHookInput` 包括 `tool_name` 和 `tool_input`，而 `NotificationHookInput` 包括 `message`。请参阅 [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#hookinput) 和 [Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#hookinput) SDK 参考中的完整类型定义。
+* **输入数据：** 一个包含事件详细信息的类型化对象，例如 `PreToolUse` hook 的工具名称和输入。请参阅 [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#hookinput) 和 [Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#hookinput) SDK 参考中的类型定义。
   * 所有 hook 输入共享 `session_id`、`cwd` 和 `hook_event_name`。
-  * 当 hook 在子代理内触发时，`agent_id` 和 `agent_type` 被填充。在 TypeScript 中，这些在基础 hook 输入上，对所有 hook 类型都可用。在 Python 中，它们是 `PreToolUse`、`PostToolUse`、`PostToolUseFailure` 和 `PermissionRequest` 上的可选字段，以及 `SubagentStart` 和 `SubagentStop` 上的必需字段。
+  * 工具调用上的 hook 在子代理内触发时，还会接收 `agent_id` 和 `agent_type`。
 * **工具使用 ID**（`str | None` / `string | undefined`）：关联同一工具调用的 `PreToolUse` 和 `PostToolUse` 事件。
 * **上下文：** 在 TypeScript 中，包含用于取消的 `signal` 属性（`AbortSignal`）。在 Python 中，此参数保留供将来使用。
 
@@ -395,9 +395,11 @@ const redirectToSandbox: HookCallback = async (input, toolUseID, { signal }) => 
 
 > [!NOTE]
 >
-> 将 `updatedInput` 与 `permissionDecision: 'allow'` 配对以自动批准修改的输入，或使用 `permissionDecision: 'ask'` 将其显示给用户。如果省略 `permissionDecision`，修改的输入仍然适用并流经正常的权限评估。使用 `'defer'` 时，`updatedInput` 会被忽略。始终返回新对象而不是改变原始 `tool_input`。
+> 要将修改后的输入显示给用户，请将 `updatedInput` 与 `permissionDecision: 'ask'` 配对。如果省略 `permissionDecision`，修改的输入仍然适用并流经正常的权限评估。
+>
+> 要在输入包含 `planFilePath` 字段的 `ExitPlanMode` 调用中更改计划，请[写入该文件](https://code.claude.com/docs/zh-CN/hooks.md#exitplanmode)。
 
-要确认重定向，请将前缀设置为您可以写入的路径，例如 `./sandbox` 或 `/tmp/sandbox`（macOS 不允许创建根级 `/sandbox` 目录），然后要求代理写入文件：Write 工具在消息流中的结果会显示带有您的沙箱前缀的路径，而不是 Claude 请求的路径。
+要确认重定向，请将 `/sandbox` 前缀替换为您可以写入的路径，例如 `/tmp/sandbox`。然后要求 Agent 写入文件。Write 工具在消息流中的结果会显示带有您的沙箱前缀的路径。
 
 ### 添加上下文并阻止工具
 
@@ -451,7 +453,7 @@ const blockEtcWrites: HookCallback = async (input, toolUseID, { signal }) => {
 
 ### 自动批准特定工具
 
-默认情况下，Agent 可能在使用某些工具前请求权限。此示例通过返回 `permissionDecision: 'allow'` 自动批准只读文件系统工具（Read、Glob、Grep），让它们无需用户确认即可运行（从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取的操作除外），同时让所有其他工具受到正常权限检查：
+此示例返回 `permissionDecision: 'allow'`，让 Read、Glob 和 Grep 工具无需用户确认即可运行（从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取的操作除外）。其他工具仍受正常权限检查：
 
 ```python Python theme={null}
 async def auto_approve_read_only(input_data, tool_use_id, context):
@@ -491,7 +493,7 @@ const autoApproveReadOnly: HookCallback = async (input, toolUseID, { signal }) =
 
 ### 注册多个 hooks
 
-当事件触发时，匹配的 hook 并行运行。对于权限决策，以最严格的结果为准。任一 hook 返回的 `deny` 都会阻止工具调用。由于完成顺序是不确定的，请编写每个 hook 以独立行动，而不是依赖另一个 hook 已先运行。
+当事件触发时，匹配的 hook 并行运行，并且可能以任意顺序完成，因此请编写每个 hook 以独立行动。对于权限决策，以[最严格的结果](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-decision-control)为准。
 
 下面的示例注册三个独立检查，每个检查都[省略了匹配器](https://code.claude.com/docs/zh-CN/hooks.md#matcher-patterns)。其中的 hook 名称，例如 Python 中的 `audit_logger` 或 TypeScript 中的 `auditLogger`，代表您定义的回调：
 
@@ -803,11 +805,11 @@ for await (const message of query({
 
 ### Hook 未触发
 
+如果您的回调未运行，请检查事件名称、匹配器和轮次限制：
+
 * 验证 hook 事件名称正确且区分大小写（`PreToolUse`，而不是 `preToolUse`）
-* 检查您的匹配器模式是否与工具名称完全匹配
-* 确保 hook 在 `options.hooks` 中的正确事件类型下
-* 对于支持匹配器的非工具 hook，如 `Notification` 和 `SubagentStop`，匹配器匹配不同的字段，而 `Stop` 完全忽略匹配器（请参阅[匹配器模式](https://code.claude.com/docs/zh-CN/hooks.md#matcher-patterns)）
-* 当 Agent 达到 [`max_turns`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 限制时，hook 可能不会触发
+* 根据[事件所过滤的值](https://code.claude.com/docs/zh-CN/hooks.md#matcher-patterns)检查您的匹配器，例如 `PreToolUse` 的工具名称或 `SubagentStop` 的 Agent 类型
+* 检查 Agent 是否达到了 [`max_turns`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 限制，因为此时 hook 可能不会触发
 
 ### 匹配器未按预期过滤
 
@@ -849,8 +851,9 @@ Claude Code 运行每个回调时都有超时限制，您可以在其 `HookMatch
 
 ### 工具意外被阻止
 
-* 检查所有 `PreToolUse` hook 是否返回 `permissionDecision: 'deny'`
-* 向您的 hook 添加日志记录以查看它们返回的 `permissionDecisionReason`
+如果某个工具调用被阻止而您不知道原因，请检查您的 hook 返回的内容和匹配的内容：
+
+* 记录每个 `PreToolUse` hook 返回的权限决定和原因，并查找 `'deny'`
 * 验证匹配器模式不会太宽泛：空匹配器匹配所有工具
 * 如果工具结果显示某个 hook `returned updatedInput that failed schema validation` 或 `returned updatedInput that the tool refused`，请修复该 hook 的 `updatedInput`。请包含未更改的 `tool_input` 字段，如[修改工具输入](#modify-tool-input)中所示，因为 `updatedInput` 会替换整个输入。
 

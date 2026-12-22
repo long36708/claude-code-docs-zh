@@ -39,9 +39,7 @@ Claude apps gateway 是 Anthropic 自己的[网关](https://code.claude.com/docs
 
 ![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
 
-> [!NOTE]
->
-> 网关自己的数据平面不会向 Anthropic 基础设施发送任何内容，除非 Anthropic API 是配置的上游。您控制遥测、审计日志、托管设置和开发人员的 IdP 身份的去向，网关不会将它们中的任何一个发送给 Anthropic。对于其余流量，CLI 进程可以发送什么以及如何关闭它，请参阅[合规态势](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#compliance-posture)。
+要了解哪些数据会到达 Anthropic，请参阅[数据流](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#data-flow)。
 
 ### 其他网关实现
 
@@ -123,14 +121,13 @@ upstreams:
     auth: {} # 空：AWS 默认凭据链
 # （IRSA、EC2/ECS 任务角色、环境变量、~/.aws）
 
-# 模型会自动按上游转换。内置目录
-# 将 claude-opus-4-8 映射到 us.anthropic.claude-opus-4-8 等，
-# 对于每个 Bedrock 支持的 Claude 模型。设置为 false 并添加 `models:` 列表以
-# 仅公开特定模型。
+# 模型会自动按上游转换。例如，内置目录
+# 将 claude-opus-4-8 映射到 us.anthropic.claude-opus-4-8。
+# 设置为 false 并添加 `models:` 列表以仅公开特定模型。
 auto_include_builtin_models: true
 ```
 
-网关通过 `${ENV_VAR}` 扩展读取机密，因此您可以将此文件保存在版本控制中。对于预配置吞吐量 ARN 或非美国地区，请添加 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 块。
+网关通过 `${ENV_VAR}` 扩展读取机密，因此您可以将此文件保存在版本控制中。对于预配置吞吐量 ARN、非美国地区或 [Opus 5.6 和 Sonnet 5.6](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#offer-a-later-opus-or-sonnet)，请添加 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 块。
 
 > [!NOTE]
 >
@@ -395,7 +392,12 @@ Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，�
 
 #### 哪些机器需要启用该选项
 
-仅运行 Claude Desktop 的机器需要启用。Claude Desktop 会自行将模型列表和已禁用工具列表应用于嵌入式会话，但出站允许列表只能以父设置的形式到达这些会话，形式为 `WebFetch` 域规则和沙箱网络规则。如果不启用该选项，这些会话将在没有出站限制的情况下运行，而且不会有任何警告。网关仍会拒绝针对策略未授予的模型的推理请求。
+仅运行 Claude Desktop 的机器需要启用 `parentSettingsBehavior: "merge"` 选项。[`cli` 策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)下的 Code 标签页会话只能以[父设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)的形式获取[出站允许列表](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-desktop-overlay)，具体有两种形式：
+
+* `WebFetch` 域规则，允许列出的主机，但不阻止其他主机
+* 沙箱网络规则，在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)运行的环境中限制 shell 命令
+
+当 Claude Code 忽略父设置时，`cli` 策略下的 Code 标签页会话会失去这两类规则。Claude Desktop 仍会将模型列表和已禁用工具列表应用于嵌入式会话。网关仍会拒绝针对策略未授予的模型的推理请求。
 
 插件市场允许列表也只能以父设置的形式到达嵌入式会话。当您在 Claude Desktop 的托管配置中关闭用户添加的插件市场时，Claude Desktop 2.16120.0 或更高版本会隐藏您的组织未配置的市场，并拒绝从这些市场安装。为阻止嵌入式会话加载已从这些市场安装的插件，它会以父设置的形式向这些会话发送 `strictKnownMarketplaces` 列表。如果不启用该选项，Claude Code 会忽略该列表，这些插件会继续加载。
 
@@ -478,7 +480,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 
 默认情况下，hook 锁定以及 `allowManagedPermissionRulesOnly` 对开发人员自身规则的作用需要由胜出来源设置；在 [Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)中所述的 `managedSourcesBehavior` 合并选项下，Claude Code 会对每个锁定应用任何来源所设置的最严格值。在 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 机器群上，Claude Code 仅从帮助程序的输出中读取锁定。
 
-每个锁定都会让 Claude Code 忽略开发人员自己针对该设置的条目，因此请在锁定旁边包含您组织的允许列表：
+请在锁定旁边包含您组织的允许列表：
 
 * **网络域**：使用空的托管域列表进行锁定会阻止所有沙箱化的出站流量。
 * **MCP 服务器**：只有当某个托管来源或父进程提供的设置包含 `allowedMcpServers` 列表时，该锁定才会阻止服务器。

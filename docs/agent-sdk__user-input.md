@@ -16,17 +16,11 @@ agent:
 
 在处理任务时，Claude 有时需要与用户进行沟通。它可能需要在删除文件前获得许可，或需要询问为新项目使用哪个数据库。您的应用程序需要向用户显示这些请求，以便 Claude 可以继续使用他们的输入。
 
-Claude 在两种情况下请求用户输入：当它需要**使用工具的权限**（如删除文件或运行命令）时，以及当它有**澄清问题**（通过 `AskUserQuestion` 工具）时。两者都会触发您的 `canUseTool` 回调，该回调会暂停执行，直到您返回响应。这与普通对话轮次不同，在普通对话轮次中 Claude 完成后等待您的下一条消息。
-
-对于澄清问题，Claude 生成问题和选项。您的角色是向用户呈现这些问题，并返回他们的选择。您不能向此流程添加自己的问题；如果您需要自己询问用户某些内容，请在应用程序逻辑中单独进行。
-
-回调可以无限期地保持待处理状态。执行保持暂停状态，直到您的回调返回。如果用户可能需要比您的进程能够合理保持运行的时间更长的时间来响应，请注册一个 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks)，它返回 [`defer` 决定](https://code.claude.com/docs/zh-CN/hooks#defer-a-tool-call-for-later)，而不是在回调中等待，以便进程可以退出并稍后从持久化会话恢复。
-
-本指南向您展示如何检测每种类型的请求并做出适当的响应。
-
 ## 检测 Claude 何时需要输入
 
-在您的查询选项中传递 `canUseTool` 回调。每当 Claude 需要用户输入时，回调就会触发，接收工具名称和输入作为参数：
+若要接收 Claude 的批准请求和问题，请在您的查询选项中传递 `canUseTool` 回调。
+
+此示例注册了一个回调，其参数包括工具名称和输入：
 
 ```python Python theme={null}
 from claude_agent_sdk import ClaudeAgentOptions
@@ -52,10 +46,11 @@ const handleToolRequest: CanUseTool = async (toolName, input, options) => {
 const options = { canUseTool: handleToolRequest };
 ```
 
-回调在两种情况下触发：
+若要区分不同的请求，请检查回调接收到的工具名称，例如：
 
-1. **工具需要批准**：Claude 发起了一个尚未被[权限流程](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)批准或拒绝的调用。检查 `tool_name` 以获取工具（例如 `"Bash"`、`"Write"`）。
-2. **Claude 提出问题**：Claude 调用 `AskUserQuestion` 工具。检查 `tool_name == "AskUserQuestion"` 是否成立，以便对其进行不同的处理。如果指定了 `tools` 数组，则需要包含 `AskUserQuestion` 才能使其生效。有关更多信息，请参阅[处理澄清问题](#handle-clarifying-questions)。
+* **`"Bash"` 或 `"Write"` 等工具**：Claude 发起了一个尚未被[权限流程](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)批准或拒绝的调用。请参阅[处理工具批准请求](#handle-tool-approval-requests)。
+* **`"AskUserQuestion"`**：Claude 正在向用户提问。请参阅[处理澄清问题](#handle-clarifying-questions)。
+* **`"SandboxNetworkAccess"`**：某个[沙箱中的命令](https://code.claude.com/docs/zh-CN/sandboxing.md)需要网络访问。若要查看它需要访问哪个主机，请从输入参数中读取 `host` 字段。
 
 > [!WARNING]
 >
@@ -63,7 +58,9 @@ const options = { canUseTool: handleToolRequest };
 >
 > 若要检查不经过您的回调就运行的调用（例如在您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)中读取文件），请使用 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks)，它可以允许、拒绝或修改这些调用。
 
-您还可以使用 [`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks#available-hooks) 在 Claude 等待批准时发送外部通知（Slack、电子邮件、推送）。
+需要批准或回答的工具调用会一直等待，直到您的回调返回。如果用户的响应时间可能超过您的进程合理保持运行的时长，请改为注册一个返回 [`defer` 决策](https://code.claude.com/docs/zh-CN/hooks#defer-a-tool-call-for-later)的 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks)。当轮次以 `tool_deferred` 停止原因结束后，进程可以退出，并在稍后从持久化的会话中恢复。
+
+若要在工具调用等待批准时发送外部通知，请使用 [`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks#available-hooks)。
 
 ## 处理工具批准请求
 
@@ -409,10 +406,6 @@ for await (const message of query({
 
 当 Claude 需要在具有多个有效方法的任务上获得更多指导时，它会调用 `AskUserQuestion` 工具。这会触发您的 `canUseTool` 回调，其中 `toolName` 设置为 `AskUserQuestion`。输入包含 Claude 的问题作为多选选项，您向用户显示这些问题并返回他们的选择。
 
-> [!TIP]
->
-> 澄清问题在 [`plan` 模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions#plan-mode-plan)中特别常见，其中 Claude 探索代码库并在提出计划前提出问题。这使 plan 模式非常适合交互式工作流，您希望 Claude 在进行更改前收集需求。
-
 以下步骤显示如何处理澄清问题：
 
 **1. 传递 canUseTool 回调**
@@ -504,7 +497,7 @@ canUseTool: async (toolName, input) => {
 
 **4. 从用户收集答案**
 
-向用户呈现问题并收集他们的选择。您如何执行此操作取决于您的应用程序：终端提示、Web 表单、移动对话框等。
+向用户呈现问题并收集他们的选择。
 
 **5. 将答案返回给 Claude**
 
@@ -644,9 +637,7 @@ Claude 的预定义选项并不总是涵盖用户想要的内容。要让用户�
 
 ### 完整示例
 
-当 Claude 需要用户输入来继续时，它会提出澄清问题。例如，当被要求帮助为移动应用程序决定技术栈时，Claude 可能会询问跨平台与原生、后端偏好或目标平台。这些问题帮助 Claude 做出与用户偏好相匹配的决定，而不是猜测。
-
-此示例在终端应用程序中处理这些问题。以下是每个步骤发生的情况：
+此示例通过以下步骤在终端应用程序中处理 Claude 的澄清问题：
 
 1. **路由请求**：`canUseTool` 回调检查工具名称是否为 `"AskUserQuestion"` 并路由到专用处理程序
 2. **显示问题**：处理程序循环遍历 `questions` 数组并打印每个问题及编号选项
@@ -814,6 +805,7 @@ main();
 
 * **子代理**：`AskUserQuestion` 目前在通过 Agent 工具生成的子代理中不可用
 * **问题限制**：每个 `AskUserQuestion` 调用支持 1-4 个问题，每个 2-4 个选项
+* **您自己的问题**：问题和选项由 Claude 生成。如需自行向用户提问，请在应用程序逻辑中发起提问
 
 ## 获取用户输入的其他方式
 
@@ -827,8 +819,6 @@ main();
 * **提供额外上下文**：添加 Claude 需要的信息而无需等待它提出问题
 * **构建聊天界面**：让用户在长时间运行的操作期间发送后续消息
 
-流输入非常适合对话式 UI，用户在整个执行过程中与代理交互，而不仅仅在批准检查点。
-
 ### 自定义工具
 
 当您需要以下情况时，使用[自定义工具](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools.md)：
@@ -836,8 +826,6 @@ main();
 * **收集结构化输入**：构建超越 `AskUserQuestion` 多选格式的表单、向导或多步工作流
 * **集成外部批准系统**：连接到现有的票务、工作流或批准平台
 * **实现特定领域的交互**：创建针对您的应用程序需求定制的工具，如代码审查界面或部署清单
-
-自定义工具让您完全控制交互，但需要比使用内置 `canUseTool` 回调更多的实现工作。
 
 ## 相关资源
 

@@ -171,7 +171,7 @@ Host devbox
 
 针对该方法进行相应更改，然后退出并重新打开 Claude Desktop：
 
-* **`SSH key exchange`，或 `no matching key exchange method`**：更新服务器上的 OpenSSH；如果文本中提到 `jump host`，则更新跳板主机上的 OpenSSH。如果其 `sshd_config` 中有 `KexAlgorithms` 行，请添加 Claude Desktop 接受的 `ecdh-sha2-nistp521`，然后重新加载 `sshd`。
+* **`SSH key exchange`，或 `no matching key exchange method`**：更新服务器上的 OpenSSH；如果文本中提到 `jump host`，则更新跳板主机上的 OpenSSH。检查该机器的 `sshd_config` 以及 `/etc/ssh/sshd_config.d/` 中的文件。在每个列表不以 `-` 开头的 `KexAlgorithms` 行中，添加 Claude Desktop 接受的 `ecdh-sha2-nistp521`。如果您编辑了其中任何一行，请重新加载 `sshd`。
 * **`SSH key type ssh-dss (DSA)`**：您的 SSH Agent 使用 DSA 密钥登录。请添加一个新密钥，并将 DSA 密钥保留在原处（包括 SSH Agent 中的 DSA 密钥），因为 Agent 中可能存有您唯一的副本。在您 Windows 计算机上的 PowerShell 中：
 
   1. 要创建密钥，请运行 `ssh-keygen -t ecdsa -b 384` 并接受默认文件名。如果它询问是否覆盖某个文件，请输入 `n`，并在后续步骤中使用您现有的 `id_ecdsa` 密钥。

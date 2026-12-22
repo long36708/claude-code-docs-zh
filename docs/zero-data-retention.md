@@ -82,7 +82,11 @@ ZDR 不适用于以下内容，即使对于启用了 ZDR 的组织也是如此�
 
 Claude Fable 5.2、Fable 5.1 和 Fable 5 是[覆盖模型](https://support.claude.com/en/articles/15425695-covered-models)，[默认需要数据保留](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，ZDR 组织或工作区是否可以使用它们由覆盖模型政策而非 Claude Code 管理。如果您的组织无法使用它们，这些模型要么在 `/model` 选择器中不存在，要么显示为禁用，服务器无论客户端配置如何都会拒绝对其的请求。
 
-其他模型在 ZDR 下仍然可用。Fable 模型不是默认模型，`best` 别名解析为 Opus。
+Claude Opus 5.6 是大多数计划的[默认模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)，它同样是覆盖模型。它需要数据保留，除非 Anthropic 确认您的组织有资格在 ZDR 下将其用于您自己的内部用途，并且您接受了任何必需的条款。要查看您的资格，请联系您的 Anthropic 客户团队，或参阅[特定模型的数据保留要求](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。其他模型在 ZDR 下仍然可用。
+
+#### 切换到 ZDR 下可用的模型
+
+如果您看到 `In order to access this model, your organization or workspace must have data retention enabled.`，请运行 `/model claude-opus-5-5` 切换到 Opus 5.5。如果该消息再次出现，请在[您设置模型的位置](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)更改模型。要为您的组织选择 Opus 版本，请参阅[控制用户运行的模型](https://code.claude.com/docs/zh-CN/model-config.md#control-the-model-users-run-on)。
 
 ## 政策违规的数据保留
 

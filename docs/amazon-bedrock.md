@@ -241,10 +241,12 @@ export ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION=us-west-2
 > [!WARNING]
 >
 > 在部署到多个用户时固定特定模型版本。不固定的话，模型别名（如 `sonnet` 和 `opus`）会解析为 Claude Code 对 Amazon Bedrock 的内置默认值，这可能滞后于最新版本，并且可能在您的账户中尚不可用。Claude Code 在启动时当默认值不可用时会[回退](#startup-model-checks)到较早或较低级别的模型，但固定让您可以控制用户何时迁移到新模型。
+>
+> Claude Opus 5.6 有数据保留要求。部署之前，请阅读 [Amazon Bedrock 上的数据保留](#data-retention-on-amazon-bedrock)。
 
-将这些环境变量设置为特定的 Amazon Bedrock 模型 ID。
+要固定模型版本，请将 `ANTHROPIC_DEFAULT_*_MODEL` 环境变量设置为特定的 Amazon Bedrock 模型 ID。
 
-没有 `ANTHROPIC_DEFAULT_OPUS_MODEL` 时，Amazon Bedrock 上的 `opus` 别名解析为 Opus 5.5。没有 `ANTHROPIC_DEFAULT_SONNET_MODEL` 时，`sonnet` 别名解析为 Sonnet 4.5，在仅使用 [Mantle](#use-the-mantle-endpoint) 的会话中则解析为 Sonnet 5。没有 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 时，`haiku` 别名解析为 Haiku 4.5。要在 v2.1.293 或更高版本中通过 Invoke API 使用 Haiku 5.5，请传递其 [Anthropic 模型 ID](#map-each-model-version-to-an-inference-profile)：`claude --model claude-haiku-5-5`。
+有关每个别名在 Amazon Bedrock 上的默认版本，请参阅[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)。要在 v2.1.293 或更高版本中通过 Invoke API 使用 Haiku 5.5，请传递其 [Anthropic 模型 ID](#map-each-model-version-to-an-inference-profile)：`claude --model claude-haiku-5-5`。
 
 此示例将每个别名固定到特定版本：
 
@@ -261,7 +263,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='us.anthropic.claude-haiku-4-5-20251001-v1:
 | 您设置 | `opus` 别名解析为 |
 | :- | :- |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL='us.anthropic.claude-opus-4-8'` | `us.anthropic.claude-opus-4-8`，您固定的确切 ID |
-| `ANTHROPIC_BEDROCK_REGION_PREFIX=eu` | `eu.anthropic.claude-opus-5-5`，具有您首选前缀的内置默认值 |
+| `ANTHROPIC_BEDROCK_REGION_PREFIX=global` | `global.anthropic.claude-opus-5-6`，具有您首选前缀的内置默认值 |
 
 有关当前和旧版模型 ID，请参阅[模型概览](https://platform.claude.com/docs/en/about-claude/models/overview)。有关完整的固定环境变量列表，请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)。
 
@@ -271,10 +273,10 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='us.anthropic.claude-haiku-4-5-20251001-v1:
 
 | 模型类型 | 默认模型 |
 | :- | :- |
-| 主要模型 | Opus 5.5，例如 `us-*` 区域中的 `us.anthropic.claude-opus-5-5` |
-| 小型/快速模型 | Invoke API 上为 Sonnet 4.5，例如 `us-*` 区域中的 `us.anthropic.claude-sonnet-4-5-20250929-v1:0` |
+| 主要模型 | Opus 5.6，例如在 Invoke API 上 `us-*` 区域中的 `us.anthropic.claude-opus-5-6` |
+| 小型/快速模型 | Invoke API 上为 Sonnet 5.6，例如 `us-*` 区域中的 `us.anthropic.claude-sonnet-5-6` |
 
-在 v2.1.280 之前，Amazon Bedrock 上的主要模型默认为 Opus 5，`opus` 别名从 v2.1.219 起解析为 Opus 5。
+在 Invoke API 上，您所在的区域可能会使您停留在较旧的模型版本上。请参阅[当默认模型会在您的区域之外运行时](#when-a-default-model-would-run-outside-your-region)。
 
 后台任务（如会话标题生成）使用小型/快速模型，通常是 Haiku 级别的模型。在 Invoke API 上，Claude Code 为后台任务使用默认 Sonnet 模型，因为 Haiku 可能不会在每个账户或区域中启用。在仅使用 [Mantle](#use-the-mantle-endpoint) 的会话中，后台任务使用主要模型。两个选择改变哪个模型执行它们：
 
@@ -283,7 +285,10 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='us.anthropic.claude-haiku-4-5-20251001-v1:
 
 > [!WARNING]
 >
-> Opus 模型的每 token 价格高于 Sonnet 模型，因此如果您不固定主要模型，将按 Opus 费率计费。要将 Sonnet 4.5 用作主要模型，请将 `ANTHROPIC_MODEL` 设置为其完整模型 ID。在 Invoke API 上，使用 `ANTHROPIC_DEFAULT_SONNET_MODEL` 引导默认值且不设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 的部署保留其引导的 Sonnet 模型作为默认值，除非启用了 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)。
+> Opus 模型的每 token 价格高于 Sonnet 模型，因此如果您不固定主要模型，将按 Opus 费率计费。要将 Sonnet 用作主要模型，请执行以下任一操作：
+>
+> * 将 `ANTHROPIC_MODEL` 设置为完整的 Sonnet 模型 ID。
+> * 在 Invoke API 上，设置 `ANTHROPIC_DEFAULT_SONNET_MODEL` 并保持 `ANTHROPIC_DEFAULT_OPUS_MODEL` 未设置。这仅在[针对 Default 模型的允许列表强制执行](https://code.claude.com/docs/zh-CN/model-config.md#enforce-the-allowlist-for-the-default-model)处于关闭状态时有效。
 
 要进一步自定义模型，请使用以下方法之一：
 
@@ -308,6 +313,17 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
 >
 > 提示缓存可能不在所有 Amazon Bedrock 区域中可用。如果缓存令牌计数保持为零，请检查 Amazon Bedrock 文档中的[支持的模型、区域和限制](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html#prompt-caching-models)。
 
+#### Amazon Bedrock 上的数据保留
+
+Claude Opus 5.6 是您的 AWS 区域提供该模型时的[默认 Opus 模型](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)，属于 [Covered Model](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。除非 Anthropic 或 AWS 已确认您的账户可以在零数据保留的情况下使用该模型，否则它仅在会保留提示词和响应的[数据保留模式](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)下运行：
+
+* 如果您的账户已启用数据保留（例如为了使用 Claude Fable），那么一旦 Claude Code 开始使用此模型，您的提示词和响应就会被保留。
+* 如果数据保留处于关闭状态，且您的账户未获确认可使用零数据保留，Amazon Bedrock 会拒绝对此模型的请求。
+
+要在数据保留模式下使用该模型，请在您使用的每个 AWS 区域中[启用 `aws_review` 模式](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)。在此模式下，AWS 可以审查您的提示词和响应。对于 AWS GovCloud (US)，请改为参阅[谁可以在该区域使用此模型](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)。
+
+如果您需要零数据保留，请继续使用 Claude Opus 5.5，直到您的 AWS 或 Anthropic 客户团队确认您的账户。要为您的用户固定该模型，请在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 变量设置为 `us.anthropic.claude-opus-5-5` 之类的 ID。在 [Mantle](#select-a-mantle-model) 上，请省略 `us.` 前缀。
+
 #### 将每个模型版本映射到推理配置文件
 
 `ANTHROPIC_DEFAULT_*_MODEL` 环境变量为每个模型系列配置一个推理配置文件。如果您的组织需要在 `/model` 选择器中公开同一系列的多个版本，每个版本路由到其自己的应用程序推理配置文件 ARN，请改为在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)中使用 `modelOverrides` 设置。
@@ -331,22 +347,36 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
 
 ## 启动模型检查
 
-当 Claude Code 配置了 Amazon Bedrock 时，它会验证其打算使用的模型在您的账户中是否可访问。
+启动时，Claude Code 会检查您的账户能否使用它计划运行的模型。结果取决于您是否[固定了模型版本](#4-pin-model-versions)：
 
-您可能已固定了比 Claude Code 当前默认版本更旧的模型版本。如果您的账户可以调用较新版本，Claude Code 会提示您更新该固定版本。接受会将新的模型 ID 写入您的[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)并重启 Claude Code。拒绝会被记住，直到下一次默认版本更改。
+* **您固定了较旧的模型版本**：如果您的账户可以在与您的固定版本相同的[前缀](#cross-region-inference-profile-prefixes)（例如 `eu.`）下调用较新版本，Claude Code 会提示您更新该固定版本。如果您接受，Claude Code 会将新的模型 ID 写入您的[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)并重启。
+* **您未固定版本，且默认模型不可用**：Claude Code 会显示通知，并在该会话中使用较早的模型版本；如果没有可用的 Opus 版本，则使用 Sonnet 模型。要停止显示该通知，请启用通知中指明的模型，或固定该模型的某个版本。
+* **您未固定版本，且您没有默认模型的配额**：在您提高配额或[固定模型版本](#4-pin-model-versions)之前，请求可能会失败。
 
 Claude Code 不会检查以下固定版本，也不会针对它们进行提示：
 
 * [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)的 `env` 块中的固定版本
+* 在 v2.1.354 或更高版本中，项目设置、本地设置或通过 `--settings` 传入的设置的 `env` 块中的固定版本
 * 指向[应用推理配置文件 ARN](#map-each-model-version-to-an-inference-profile) 的固定版本，因为这些由您的管理员管理
 
-如果针对托管设置中的固定版本仍出现更新提示，请将 Claude Code 更新到 v2.1.314 或更高版本。在 v2.1.314 之前，接受后托管的固定版本仍然有效，因此下次启动时该提示会再次出现。
+### 当默认模型将在您的区域之外运行时
 
-如果您未固定模型且当前默认模型在您的账户中不可用，Claude Code 会为当前会话进行回退并显示通知。它首先尝试默认模型的早期版本，当默认模型是 Opus 模型且没有可用的 Opus 版本时，会回退到默认 Sonnet 模型。回退不会被保留。在您的 Amazon Bedrock 账户中启用较新的模型或[固定一个版本](#4-pin-model-versions)以使选择永久生效。
+在 Invoke API 上，Claude Code 可以在区域[前缀](#cross-region-inference-profile-prefixes)下保留较旧的模型版本：
+
+* **使用 EU 或亚太前缀时**：在您的账户于区域前缀下列出 5.6 版本之前，Opus 5.5 和 Sonnet 4.5 各自仍为默认模型。
+* **如果您看到 `<model> would run outside your AWS region`**：该会话将使用较旧的版本。
+
+请求仍可能发送到 `global.` 推理配置文件，例如：
+
+* 您或您的设置通过 Anthropic 模型 ID 选择了更高的模型版本
+* 您的账户仅在 `global.` 下列出 Opus 5.5 和 5.6，或 Sonnet 4.5 和 5.6
+* [启动检查](#startup-model-checks)超时，且您的前缀不是 EU 或亚太前缀
+
+要在终端会话中控制前缀，请[固定模型 ID](#4-pin-model-versions)。
 
 ### 在特定模型上启动会话
 
-当您在特定 Sonnet 或 Opus 版本上启动会话时，例如使用 `--model`、`ANTHROPIC_MODEL` 或[`model` 设置](https://code.claude.com/docs/zh-CN/settings-reference#model)，该版本将作为会话针对匹配的 `sonnet` 或 `opus` 别名的固定默认版本。Claude Code 会跳过对您的模型替换的内置默认版本的可用性检查，并在您配置的模型上启动，不显示回退通知。
+如果您在特定 Sonnet 或 Opus 版本上[启动会话](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)，例如使用 `--model`，Claude Code 会在该会话中将匹配的别名固定到该版本。它还会跳过对您的模型所替换的默认版本的启动检查。您已固定的别名会保留其版本。
 
 在以下对象上启动会话时，它们不充当固定版本：
 
@@ -355,7 +385,7 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 
 ### 记住的模型拒绝
 
-当启动模型检查发现您的账户无法调用的模型时，Claude Code 可以在这台机器上记住该拒绝长达一天。距离上次检查已过十分钟后，Claude Code 会在启动时再次检查当前默认模型的记住拒绝。这样，您的管理员重新启用的默认模型就会恢复。要关闭此记忆功能，请设置 [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/zh-CN/env-vars)。
+当启动模型检查发现您的账户无法调用的模型时，Claude Code 可以在这台机器上记住该拒绝长达一天。如果您的管理员重新启用了当前默认模型，请在距离上次检查至少十分钟后启动 Claude Code，以再次使用该模型。要阻止 Claude Code 记住拒绝，请设置 [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](https://code.claude.com/docs/zh-CN/env-vars)。
 
 ### 当您的组织强制执行模型允许列表时
 
@@ -410,7 +440,7 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 ```bash theme={null}
 export ANTHROPIC_BEDROCK_REGION_PREFIX=global
 # 在 us-* 区域中，主模型现在解析为
-# global.anthropic.claude-opus-5-5 而不是 us.anthropic.claude-opus-5-5
+# global.anthropic.claude-opus-5-6 而不是 us.anthropic.claude-opus-5-6
 ```
 
 首选前缀是一个偏好，而不是保证，无论它来自您的区域还是来自变量。Claude Code 如何应用它取决于它是否可以检查您账户中的配置文件可用性：

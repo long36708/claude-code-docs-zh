@@ -32,7 +32,11 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 
 **3. 打开 Code 选项卡**
 
-在应用程序的导航中点击 **Code** 以访问您的会话，或在您的手机上打开 [claude.ai/code/new](https://claude.ai/code/new) 以在应用程序中启动新的 Code 会话。如果您看不到 Code 选项卡，您的计划或组织可能不包括这些功能；请参阅[按订阅计划的可用性](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。
+在应用程序的导航中点击 **Code** 以访问您的会话，或在您的手机上打开 [claude.ai/code/new](https://claude.ai/code/new) 以在应用程序中启动新的 Code 会话。如果选项卡仅显示图标，Code 是内含 `< >` 的方框图标。
+
+如果您看不到 Code 选项卡，您的套餐或组织可能不包括这些功能；请参阅[按订阅套餐的可用性](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。
+
+如果您看到 **Not available in this app** 或 **Not available in a mobile browser**，请询问 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 您的组织是否[限制了对 Claude 移动应用程序的访问](https://support.claude.com/en/articles/18704443-restrict-access-to-claude-mobile-apps)。
 
 ## 从您的手机工作
 
@@ -44,15 +48,15 @@ Claude [iOS](https://apps.apple.com/us/app/claude-by-anthropic/id6473753684) 和
 | [项目](https://code.claude.com/docs/zh-CN/claude-projects.md) | Claude 协调平行工作线程并报告回复的对话 | 您有一系列相关工作而不是一个任务，并且想要查看哪些线程已完成或需要您。 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 在您的计算机上运行的 Claude Code 会话 | 工作需要您的本地文件系统、工具或 MCP 服务器。 |
 
-如果您的计算机将关闭，请使用云端会话或项目，它们在云端运行，并在您的笔记本电脑合上后继续运行。Remote Control 需要您的机器保持开启并运行 Claude Code 或桌面应用程序。如果您的机器在 Remote Control 会话期间进入睡眠状态，Claude Code 会在机器重新上线时重新连接。
+如果您的计算机将关闭，请使用云端会话或项目。Remote Control 需要您的机器保持开启并运行 Claude Code 或桌面应用程序。
 
 有关更多选项，请参阅[当您远离终端时工作](https://code.claude.com/docs/zh-CN/platforms.md#work-when-you-are-away-from-your-terminal)。
 
 ### 启动和监控云会话
 
-云端会话在云基础设施上运行任务，默认由 Anthropic 托管，因此会话在您放下手机后继续进行。[连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github) 后，从 Code 选项卡中选择一个仓库和分支，然后描述任务并提交。您在笔记本电脑上启动的云端会话可以随时在手机上审查，而您从手机启动的会话会在您回到办公桌时等着您。
+要在[已连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github) 的情况下启动云端会话，请从 Code 选项卡中选择一个仓库和分支，然后描述任务并提交。
 
-在应用程序中打开会话以检查进度、回答 Claude 的问题或将其引导到新的方向。您也可以告诉 Claude [监视拉取请求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests)并在 CI 失败或审查评论到达时修复它们。要连接 GitHub 并设置您的环境，请按照[云快速入门](https://code.claude.com/docs/zh-CN/web-quickstart.md)进行操作，并查看[在云中使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 了解云会话可以执行的所有操作。
+在应用程序中打开会话以检查进度、回答 Claude 的问题或将其引导到新的方向。您也可以告诉 Claude [监视拉取请求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests)并在 CI 失败或审查评论到达时修复它们。如果您在空的消息框中看到麦克风旁边的语音按钮，点击它即可开始[语音通话](https://code.claude.com/docs/zh-CN/desktop.md#talk-to-claude-in-a-voice-call)。
 
 ### 使用 Remote Control 继续本地会话
 

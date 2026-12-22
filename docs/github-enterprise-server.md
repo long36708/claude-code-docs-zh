@@ -84,7 +84,7 @@ Owner 只需将您的 GHES 实例连接到 Claude Code 一次。您需要在 Cla
 
 ### 更新现有应用
 
-GitHub 仅在创建应用时应用清单，因此从早期版本的清单创建的应用会保留创建时的权限和事件。如果您的应用缺少上述任何权限或事件，请在您的 GHES 实例上的应用设置中添加它们。GitHub 随后会要求每个安装的所有者批准新权限，在他们批准之前，安装将保留其旧权限。
+如果您的 GitHub App 缺少任何[权限或事件](#github-app-permissions)，请在您的 GHES 实例上的应用设置中添加它们。GitHub 随后会要求每个安装的所有者批准新权限，在他们批准之前，安装将保留其旧权限。
 
 ### 手动设置
 
@@ -94,9 +94,9 @@ Claude 会在您保存连接时生成应用的 webhook URL。点击 **Add config
 
 ### 网络要求
 
-对于 Anthropic 托管的会话，您的 GHES 实例必须可从 Anthropic 基础设施访问，以便 Claude 可以克隆仓库和发布审查评论。如果您的 GHES 实例位于防火墙后面，请将 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)加入允许列表。默认情况下，[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)中的会话则从您的网络内部克隆。
+对于 Anthropic 托管的会话，您的 GHES 实例必须可从 Anthropic 基础设施访问，以便 Claude 可以克隆仓库和发布审查评论。如果您的 GHES 实例位于防火墙后面，请将 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)加入允许列表。
 
-托管的会话前流程（例如仓库选择器）会在会话启动前在 Anthropic 一侧运行，因此对于自托管会话，也请保持您的 GHES 实例可从 Anthropic 基础设施访问。
+默认情况下，[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)中的会话则从您的网络内部克隆。托管的会话前流程（例如仓库选择器）会在会话启动前在 Anthropic 一侧运行，因此对于自托管会话，也请保持您的 GHES 实例可从 Anthropic 基础设施访问。
 
 ## 开发人员工作流
 
@@ -129,13 +129,17 @@ claude --cloud "Add retry logic to the payment webhook handler"
 | :- | :- | :- |
 | Claude Code CLI 和桌面应用 | Claude Code 使用机器现有的 git 凭据克隆市场仓库 | 从其机器对您的 GHES 主机的 Git 访问权限 |
 | 托管设置（`extraKnownMarketplaces`） | Claude Code 注册条目并使用机器现有的 git 凭据克隆仓库 | 从其机器对您的 GHES 主机的 Git 访问权限 |
-| claude.ai 组织插件设置 | Owner 选择 GHES 实例作为源；Anthropic 的后端使用来自 [管理员设置](#admin-setup) 的 GitHub App 获取并同步仓库 | 添加后每个用户无需任何操作。添加它的 Owner 需要连接自己的 GitHub Enterprise 账户作为访问检查，并且 GitHub App 必须安装在市场仓库上 |
-| claude.ai 用户设置 | Anthropic 的后端使用提交用户的 GitHub Enterprise 连接获取仓库 | 连接到 Claude 的自己的 GitHub Enterprise 账户 |
+| claude.ai 组织插件设置 | Anthropic 的后端使用来自 [管理员设置](#admin-setup) 的 GitHub App 获取并同步仓库 | 添加后每个用户无需任何操作 |
+| claude.ai 用户设置 | Anthropic 的后端使用提交用户的 GitHub Enterprise 连接获取仓库 | [连接到 Claude](#marketplace-add-on-claude-ai-fails-with-a-github-access-error) 的自己的 GitHub Enterprise 账户 |
 | 云端会话 | 云端会话在会话沙箱内克隆市场。沙箱只有在会话的仓库位于同一实例上时才能访问您的 GHES 实例，其 git 凭据的范围限于会话的仓库 | 对于 GHES 托管的市场不可靠：与会话仓库不同的主机无法访问，即使是同一实例的安装也可能失败。改用 CLI、托管设置或 claude.ai |
 
-> [!WARNING]
->
-> 当从用户设置添加市场时，claude.ai 上的 GitHub Enterprise 连接是按用户的。[管理员设置](#admin-setup) 将您的 GHES 实例连接到您的组织，但它不连接单个用户账户：每个从自己的设置添加 GHES 市场的用户必须首先连接自己的 GitHub Enterprise 账户，一个用户的连接（包括 Owner 的）不会覆盖任何其他人。由 Owner 在组织插件设置中添加的市场不会对用户施加此要求，因为持续的获取使用组织的 GitHub App。添加市场的 Owner 仍然需要在添加时连接自己的 GitHub Enterprise 账户。
+要在 claude.ai 组织插件设置中添加 GHES 市场，您需要满足以下条件：
+
+* 您的 Claude 组织中的 Owner 角色，或 **Libraries** 权限为 **Can manage** 的 Claude Enterprise [自定义角色](https://support.claude.com/en/articles/13930452-manage-custom-roles-on-enterprise-plans)
+* 您自己的 GitHub Enterprise 账户已 [连接到 Claude](#marketplace-add-on-claude-ai-fails-with-a-github-access-error)，并具有市场仓库的读取权限
+* 市场仓库上已安装 [GitHub App](#admin-setup)
+
+添加市场时，选择您的 GHES 实例作为源。
 
 ### 添加 GHES 市场
 
@@ -202,11 +206,16 @@ Claude Code 使用每台机器现有的 git 凭据克隆仓库。如果机器缺
 
 ## 故障排除
 
+以下修复方法涵盖 GHES 上的克隆失败、市场添加失败、连接失败和会话启动失败。
+
 ### 云端会话无法克隆仓库
 
-如果 `claude --cloud` 因克隆错误而失败，请验证 Owner 已完成您的 GHES 实例的设置，并且 GitHub App 已安装在您正在处理的仓库上。与连接该实例的 Owner 确认在 Claude 设置中注册的主机名与您的 git 远程中的主机名匹配。
+如果云端会话因"Authentication failed while accessing the repository"而停止，您可能尚未连接自己的 GitHub Enterprise 账户。请从 [claude.ai/code](https://claude.ai/code) 上的仓库选择器进行连接，然后启动新会话。
 
-如果会话因"Authentication failed while accessing the repository"而停止，您可能尚未连接自己的 GitHub Enterprise 账户。请从 [claude.ai/code](https://claude.ai/code) 上的仓库选择器进行连接，然后启动新会话。
+如果 `claude --cloud` 因克隆错误而失败，请让您的 Claude 组织的 Owner 确认以下事项：
+
+* [管理员设置](#admin-setup)已完成，并且其 GitHub App 已安装在您正在处理的仓库上
+* [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control#github-enterprise) 中的主机名与您的 git 远程中的主机名匹配
 
 ### 市场添加因策略错误而失败
 
@@ -227,14 +236,16 @@ Claude Code 使用每台机器现有的 git 凭据克隆仓库。如果机器缺
 
 ### GHES 实例无法访问
 
-如果审查或 Anthropic 托管的云端会话超时，您的 GHES 实例可能无法从 Anthropic 基础设施访问。确认您的防火墙允许来自 Anthropic 的 [出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses) 的入站连接。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments) 中的会话从您的网络内部访问 GHES，因此当其中一个无法克隆时，请改为检查运行器自己的网络路径。对于仓库选择器和其他托管的会话前流程，请参阅 [网络要求](#network-requirements)。
+如果审查或 Anthropic 托管的云端会话超时，请确认您的防火墙允许来自 Anthropic 的 [出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses) 的入站连接到您的 GHES 实例。
+
+如果 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments) 中的会话无法克隆，请检查其运行器能否访问您的 GHES 实例。对于仓库选择器和其他托管的会话前流程，请参阅 [网络要求](#network-requirements)。
 
 ### 连接测试通过但第二项测试失败
 
-第二项测试以 Anthropic 托管的云端会话的方式连接到您的 GHES 实例。应检查防火墙还是重试，取决于显示的消息：
+测试 GHES 连接时，您可能会看到以下关于第二项测试的消息之一，第二项测试以 Anthropic 托管的云端会话的方式进行连接：
 
-* **`Connection test passed, but a second test failed.`**：如果您的实例位于防火墙之后，请允许 Anthropic 的所有 [出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)，因为即使防火墙阻止了其中部分地址，连接测试也可能通过。您也可以在几分钟后重试。
-* **`Connection test passed, but a second test could not run.`**：请在几分钟后重试。
+* **`Connection test passed, but a second test failed.`**：如果您的实例位于防火墙之后，请允许 Anthropic 的所有 [出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)，因为第二项测试使用的地址可能与第一项测试不同
+* **`Connection test passed, but a second test could not run.`**：请在几分钟后重试
 
 要再次测试，请在 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control#github-enterprise) 中打开该连接的 **More options** 菜单，然后选择 **Test connection**。
 

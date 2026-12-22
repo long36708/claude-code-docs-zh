@@ -76,7 +76,7 @@ Claude Code 会推送一个包含工作流文件的分支，这些文件已配�
 
 如需在设置中途停止，请在 Claude Code 中按 Esc。Claude Code 会完成正在写入仓库的更改，且不会开始新的更改。结束消息会列出仓库中已经发生的操作，例如已推送的分支或已保存的密钥。
 
-如果您选择了审查工作流，Claude 会将每次审查直接发布在 Pull Request 上：对发现的每个问题发布行内评论，若未发现问题则发布一条摘要评论。Claude 会跳过某些 Pull Request，例如草稿。[审查工作流示例](#run-a-skill)使用相同的 skill 并列出了这些情况。在 v2.1.229 之前，Claude 仅将审查结果写入工作流运行日志。
+如果您选择了审查工作流，Claude 会将每次审查发布在 Pull Request 上。Claude 会[跳过某些 Pull Request](#run-a-skill)，例如草稿。
 
 如需更新在 v2.1.229 之前创建的审查工作流文件，请添加：
 
@@ -185,7 +185,7 @@ Claude Code 会推送一个包含工作流文件的分支，这些文件已配�
 Claude Code GitHub Action 从您的工作流配置中检测如何运行：
 
 * **交互模式**：当工作流不提供 `prompt` 输入时，Claude 等待触发短语 `@claude`（默认），在 issue 或拉取请求评论、拉取请求审查或新打开的 issue 的正文或标题中，然后响应该请求。进度和结果显示为触发 issue 或 PR 上的评论。
-* **自动化模式**：当工作流提供 `prompt` 输入时，Claude 运行而不等待提及，仅受[谁可以触发运行](#who-can-trigger-runs)的检查约束。默认情况下，结果显示在工作流运行日志中而不是评论中。Claude 可以在提示指导它并且它有可以发布的工具时发布到 issue 或拉取请求，如[代码审查示例](#run-a-skill)中所示。
+* **自动化模式**：当工作流提供 `prompt` 输入时，Claude 运行而不等待提及，仅受[谁可以触发运行](#who-can-trigger-runs)的检查约束。Claude 可以在提示指导它并且它有可以发布的工具时发布到 issue 或拉取请求，如[代码审查示例](#run-a-skill)中所示。
 
 ### 谁可以触发运行
 
@@ -284,7 +284,7 @@ jobs:
 
 此工作流中的两行控制审查的去向：
 
-* **`--comment`**：Claude 在拉取请求上发布其审查，作为它发现的每个问题的内联评论或在它没有发现任何问题时作为一个摘要评论。没有它，Claude 不发布任何内容，您在工作流运行日志中读取发现。
+* **`--comment`**：保留此标志，以便在拉取请求上获得审查，形式为 Claude 发现的每个问题各一条内联评论，或在它没有发现任何问题时的一条摘要评论。
 * **`claude_args`**：即使 skill 自己的 `allowed-tools` frontmatter 命名相同的工具，也要保留此行，因为 Claude Code GitHub Action 仅在 `claude_args` 中的 `--allowedTools` 命名它时才启动发布内联评论的 MCP 服务器。
 
 Claude 跳过草稿和已关闭的拉取请求、它判断不需要审查的拉取请求（例如自动化或琐碎的拉取请求）以及已经有来自 Claude 的评论的拉取请求。
@@ -293,7 +293,7 @@ Claude 跳过草稿和已关闭的拉取请求、它判断不需要审查的拉�
 
 要按 cron 计划运行 Claude Code GitHub Action，请添加 `schedule` 触发器和 `prompt` 输入。GitHub 仅从默认分支运行计划工作流，并且在公共仓库中，在 60 天没有仓库活动后禁用计划。
 
-此工作流在每天 09:00 UTC 在工作流运行日志中生成报告。其 `claude_args` 行[传递 CLI 参数](#pass-cli-arguments)，选择模型并允许两个 GitHub MCP 工具。Claude 通过这些工具使用 GitHub API 读取提交和 issue，因此您可以省略 checkout 步骤：
+此工作流在每天 09:00 UTC 生成报告。如果您信任编写 Claude 所读取的提交和 issue 的所有人，请在 `with:` 下添加 `display_report: "true"`，以便在运行摘要中查看报告。任何能够查看该运行的人都可以阅读该报告。
 
 ```yaml theme={null}
 name: Daily Report
@@ -316,6 +316,8 @@ jobs:
             --model claude-opus-5-5
             --allowedTools "mcp__github__list_commits,mcp__github__list_issues"
 ```
+
+该工作流的 `claude_args` 行[传递 CLI 参数](#pass-cli-arguments)，选择模型并允许两个 GitHub MCP 工具。Claude 通过这些工具使用 GitHub API 读取提交和 issue，因此您可以省略 checkout 步骤。
 
 ## 最佳实践
 
@@ -393,7 +395,7 @@ jobs:
 | - | - | - |
 | `prompt` | Claude 的说明，作为纯文本或 [skill](https://code.claude.com/docs/zh-CN/skills.md) 调用。省略时，Claude 改为响应[触发短语](#interactive-and-automation-modes) | 否 |
 | `claude_args` | 传递给 Claude Code 的 CLI 参数 | 否 |
-| `anthropic_api_key` | Claude API 密钥 | 对于 Claude API，除非您使用 `claude_code_oauth_token` 或[工作负载身份联合](#set-up-for-an-organization)。不用于 Bedrock、Agent Platform 或 Foundry。对于 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#github-actions)，请在步骤的 `env` 块中设置凭据 |
+| `anthropic_api_key` | Claude API 密钥 | 用于 Claude API，除非您使用 `claude_code_oauth_token` 或[工作负载身份联合](#set-up-for-an-organization)。Bedrock、Agent Platform 或 Foundry 不需要此项。对于 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#github-actions)，请在该步骤的 `env` 块中设置凭据 |
 | `claude_code_oauth_token` | 用于使用 Claude 订阅进行身份验证的 OAuth 令牌，使用 `claude setup-token` 生成 | 否 |
 | `github_token` | 用于 GitHub 操作的令牌。省略时，Claude Code GitHub Action 作为 Claude GitHub App 进行身份验证 | 否 |
 | `plugin_marketplaces` | 插件市场 Git URL 的换行符分隔列表 | 否 |
@@ -417,7 +419,7 @@ claude_args: "--max-turns 5 --model claude-sonnet-5 --mcp-config /path/to/config
 常见参数：
 
 * `--max-turns`：限制对话轮数
-* `--model`：要使用的模型，例如 `claude-sonnet-5`。没有此参数，Claude Code GitHub Action 使用 Claude Code [默认模型](https://code.claude.com/docs/zh-CN/model-config.md)
+* `--model`：要使用的模型，例如 `claude-sonnet-5`。没有此参数时，Claude Code 使用适用于您的账户类型以及该 action 所安装版本的[默认模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)。该版本可能比最新发布版本更旧
 * `--mcp-config`：[MCP 配置](https://code.claude.com/docs/zh-CN/mcp.md)的路径
 * `--allowedTools`：要预先批准的工具的逗号分隔列表。`--allowed-tools` 别名也可以使用
 * `--debug`：启用调试输出

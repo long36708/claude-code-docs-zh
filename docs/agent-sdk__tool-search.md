@@ -58,7 +58,7 @@ agent:
 | `auto:N` | 与`auto`相同，但具有自定义百分比。`auto:5`在这些定义达到上下文窗口的5%时激活。较低的值更早激活。 |
 | `false` | 工具搜索关闭。所有工具定义在每个轮次上都加载到上下文中。 |
 
-设置[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/env-vars)会保持工具搜索关闭。您无法通过自己设置`ENABLE_TOOL_SEARCH`来覆盖它。在Claude Code v2.1.227或更高版本上，您的组织可以通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)在设置了此变量的情况下保持工具搜索启用。在[获得HIPAA配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)的会话中，工具搜索处于关闭状态，`ENABLE_TOOL_SEARCH`和托管设置都无法将其重新启用。[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)涵盖了覆盖应用的位置以及变量删除的内容。
+设置[`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/env-vars)会保持工具搜索关闭。您无法通过自己设置`ENABLE_TOOL_SEARCH`来覆盖它。在Claude Code v2.1.227或更高版本上，您的组织可以通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)在设置了此变量的情况下保持工具搜索启用，具体取决于您的登录和连接方式。[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)涵盖了覆盖应用的位置以及变量删除的内容。
 
 工具搜索适用于所有已注册的工具，无论它们来自远程MCP 服务器还是[自定义SDK MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools.md)。当您使用`auto`时，SDK会计算工具搜索可以延迟的每个定义，针对一个组合阈值：来自任何服务器的未标记为[`alwaysLoad`](https://code.claude.com/docs/zh-CN/mcp#exempt-a-server-from-deferral)的每个MCP工具，加上按需加载的内置工具。SDK会预先加载核心内置工具（如Bash、Read和Edit），不会将其计入阈值。您的某个插件中的[mod](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#tools)也可以延迟某个工具或预先加载它，这会改变该计数。
 
@@ -73,15 +73,15 @@ try {
     options: {
       mcpServers: {
         "enterprise-tools": {
-          // Connect to a remote MCP server
+          // 连接到远程 MCP 服务器
           type: "http",
           url: "https://tools.example.com/mcp"
         }
       },
-      allowedTools: ["mcp__enterprise-tools__*"], // Wildcard pre-approves all tools from this server
+      allowedTools: ["mcp__enterprise-tools__*"], // 通配符预先批准此服务器的所有工具
       env: {
-        ...process.env, // env replaces the subprocess environment, so keep inherited variables
-        ENABLE_TOOL_SEARCH: "auto:5" // Activate tool search when deferrable definitions reach 5% of context
+        ...process.env, // env 会替换子进程环境，因此保留继承的变量
+        ENABLE_TOOL_SEARCH: "auto:5" // 当可延迟的定义达到上下文的 5% 时激活工具搜索
       }
     }
   })) {
@@ -90,7 +90,7 @@ try {
     }
   }
 } catch (error) {
-  // A single-shot query() throws after yielding an error result
+  // 单次 query() 在产生错误结果后会抛出异常
   console.log(`Session ended with an error: ${error}`);
 }
 ```
@@ -110,9 +110,9 @@ async def main():
         },
         allowed_tools=[
             "mcp__enterprise-tools__*"
-        ],  # Wildcard pre-approves all tools from this server
+        ],  # 通配符预先批准此服务器的所有工具
         env={
-            "ENABLE_TOOL_SEARCH": "auto:5"  # Activate tool search when deferrable definitions reach 5% of context
+            "ENABLE_TOOL_SEARCH": "auto:5"  # 当可延迟的定义达到上下文的 5% 时激活工具搜索
         },
     )
 
@@ -124,7 +124,7 @@ async def main():
             if isinstance(message, ResultMessage) and message.subtype == "success":
                 print(message.result)
     except Exception as error:
-        # A single-shot query() raises after yielding an error result
+        # 单次 query() 在产生错误结果后会引发异常
         print(f"Session ended with an error: {error}")
 
 

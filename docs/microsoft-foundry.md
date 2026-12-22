@@ -130,7 +130,7 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 >
 > 当您的资源没有该默认值对应的部署时，Claude Code 会切换到较旧的模型，或者请求失败。发生切换时会显示一条以 `Switched to <fallback> because <model> is not available` 开头的消息。创建 Azure 部署时，请选择特定的模型版本而不是"自动更新到最新版本"。
 
-如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Microsoft Foundry 上的 `opus` 别名会解析为 Opus 5.5。在 v2.1.332 之前，它解析为 Opus 4.6。
+有关 Microsoft Foundry 上每个别名的默认版本，请参阅[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)。
 
 对于您[部署](#1-provision-microsoft-foundry-resource)的每个模型，将对应的变量（例如 Opus 模型对应 `ANTHROPIC_DEFAULT_OPUS_MODEL`）设置为部署名称。
 
@@ -205,6 +205,10 @@ Claude Code 从环境中读取 `CLAUDE_CODE_USE_FOUNDRY` 和其他 Microsoft Fou
 如果请求在第一个提示上反复出现连接错误而失败：
 
 * 检查 `ANTHROPIC_FOUNDRY_RESOURCE` 是否设置为您的实际资源名称，而不是占位符。Claude Code 从此值构建端点 URL，因此不正确的名称会指向不存在的主机。
+
+如果 API 以 `The requested model is not available from any serving location permitted for this request` 拒绝请求：
+
+* 在[您设置模型的位置](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)或[固定模型版本的位置](#4-pin-model-versions)，切换到较早模型版本的部署。
 
 ## 其他资源
 

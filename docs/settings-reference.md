@@ -36,7 +36,7 @@ agent:
 | [`allowedProviders`](#allowedproviders) | 限制一台机器可以使用的 [API 提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md) | 身份验证与提供商 | Managed |
 | [`allowManagedHooksOnly`](#allowmanagedhooksonly) | 仅运行您的组织部署的 [hook](https://code.claude.com/docs/zh-CN/hooks.md) | hook 与自动化 | Managed |
 | [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) | 使托管的 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 允许列表成为唯一生效的允许列表 | MCP | Managed |
-| [`allowManagedPermissionRulesOnly`](#allowmanagedpermissionrulesonly) | 使[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)成为[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)的唯一设置来源 | 权限设置 | Managed |
+| [`allowManagedPermissionRulesOnly`](#allowmanagedpermissionrulesonly) | 限制开发者设置中的哪些[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)生效 | 权限设置 | Managed |
 | [`allowMobileSimulatorToolsOutsideSandbox`](#allowmobilesimulatortoolsoutsidesandbox) | 在托管设置要求使用沙箱的情况下，允许 Claude 使用[桌面](https://code.claude.com/docs/zh-CN/desktop.md)版 iOS Simulator 面板 | 工具 | Managed |
 | [`allowNestedModelAccessUnderForceLogin`](#allownestedmodelaccessunderforcelogin) | 在限制登录的自托管 runner 主机上允许使用 [`--nested-model-access`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) | 身份验证与提供商 | Managed |
 | [`alwaysThinkingEnabled`](#alwaysthinkingenabled) | 为所有会话关闭[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking) | 模型与回复 | Any file |
@@ -215,6 +215,7 @@ agent:
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | 仅接受来自[托管设置](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#keep-developers-from-widening-the-policy)的 `allowRead` 条目 | 沙箱设置 | Managed |
 | [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | 在 [`denyRead`](#sandbox-filesystem-denyread) 阻止的区域或默认隐藏的区域内重新开放读取 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.allowWrite`](#sandbox-filesystem-allowwrite) | 添加[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令可以写入的路径 | 沙箱设置 | Any file |
+| [`sandbox.filesystem.ask`](#sandbox-filesystem-ask) | 列出需要在[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令使用前获得批准的路径 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) | 阻止[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令读取特定路径 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.denyWrite`](#sandbox-filesystem-denywrite) | 阻止[沙箱中](https://code.claude.com/docs/zh-CN/sandboxing.md)的命令写入特定路径 | 沙箱设置 | Any file |
 | [`sandbox.filesystem.disabled`](#sandbox-filesystem-disabled) | 关闭文件系统隔离，同时保留网络隔离 | 沙箱设置 | User or managed |
@@ -432,7 +433,7 @@ advisor 已弃用，并将自 2027 年 1 月起关闭。选择 Claude 调用服�
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：Boolean
-  * `true`：当 **Default** 会解析到 `availableModels` 之外的模型时，Claude Code 会将其解析为列表中第一个可用的模型
+  * `true`：非空的 `availableModels` 列表[同样适用于 **Default**](https://code.claude.com/docs/zh-CN/model-config.md#enforce-the-allowlist-for-the-default-model)
   * `false`：此键不改变 **Default** 的解析方式
 * **默认值**：`false`
 
@@ -842,7 +843,9 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 
 ### `allowManagedPermissionRulesOnly`
 
-使托管设置成为权限规则的唯一设置来源。此后 Claude Code 会忽略用户、项目、本地以及 `--settings` 文件中的 `allow`、`ask` 和 `deny` 规则，忽略 `--allowedTools`，在权限提示中隐藏"始终允许"选项，并停止保存新规则。
+限制来自用户、项目、本地和 `--settings` 文件以及 `--allowedTools` 的权限规则中哪些生效。此键涵盖 allow、ask 和 deny 规则，因此请将您依赖的规则移至托管设置中。
+
+启用沙箱后，开发者在这些文件中的 `Edit` 和 `WebFetch(domain:...)` allow 规则仍可能扩大 shell 命令可写入和可连接的范围。有关可锁定的设置，请参阅[限制开发者可更改哪些沙箱设置](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#keep-developers-from-widening-the-policy)。
 
 当[来自嵌入宿主的父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)生效时，Claude Code 会将其视为托管层级的一部分。它会丢弃这些设置中的 `allow` 规则和 `additionalDirectories`，并保留其 `deny` 和 `ask` 规则，但模式以 `!` 开头的 `Read` 和 `Edit` 规则除外。无论您是否设置此键，宿主都无法通过 `!` 规则从托管规则中划出例外路径。
 
@@ -866,7 +869,7 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：Boolean
-  * `true`：托管设置成为权限规则的唯一设置来源
+  * `true`：Claude Code 会限制来自用户、项目、本地以及 `--settings` 文件的哪些权限规则适用
   * `false`：除托管规则外，Claude Code 还会应用来自用户、项目、本地以及 `--settings` 文件的权限规则
 * **默认值**：未设置，因此除托管规则外，Claude Code 还会应用来自用户、项目和本地设置以及 `--settings` 的权限规则
 
@@ -1030,7 +1033,7 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 
 列出 Claude Code 阻止的工具使用。将其用于存放 API 密钥、机密或环境值的文件：Claude Code 会从文件发现和搜索结果中排除匹配的文件，拒绝对其进行读取，并在匹配路径上阻止 [Edit 和 Write 工具](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
 
-Read 和 Edit 拒绝规则适用于 Claude 的内置文件工具以及[部分 Bash 命令](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover)，例如 `cat .env`。这些规则并不能完全阻止访问。例如，它们不适用于自行打开文件的脚本，也不适用于不指明文件名即可读取文件的命令（例如 `grep -r pattern .`）。如需操作系统级别的强制执行，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+Read 和 Edit 拒绝规则适用于 Claude 的内置文件工具以及[部分 Bash 命令](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover)，例如 `cat .env`。除非沙箱阻止，其他命令仍可访问匹配的文件。这些命令包括自行打开文件的脚本，以及不指明文件名即可读取文件的命令（例如 `grep -r pattern .`）。如需操作系统级别的强制执行，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：权限规则字符串数组
@@ -1475,10 +1478,10 @@ no approval surface in this session; permission request denied automatically
 * 您通过 `--add-dir`、`/add-dir` 或 `permissions.additionalDirectories` 添加的目录
 * `/tmp/claude` 和 `~/.npm/_logs`
 
-使用四个路径列表放宽或收窄该访问权限，或使用 `disabled` 关闭文件系统层。
+使用 **Type** 下的路径数组放宽或收窄该访问权限，或使用 `disabled` 键关闭文件系统隔离。
 
 * **作用域**：[`Any file`](#scopes)
-* **类型**：包含 `allowWrite`、`denyWrite`、`denyRead` 和 `allowRead` 数组，以及 `allowManagedReadPathsOnly` 和 `disabled` 布尔值的对象
+* **类型**：包含 `allowWrite`、`denyWrite`、`denyRead`、`allowRead` 和 `ask` 数组，以及 `allowManagedReadPathsOnly` 和 `disabled` 布尔值的对象
 * **默认值**：未设置，因此适用默认的读取和写入限制
 
 以下示例允许沙箱化命令写入构建目录和您的 kubeconfig，并隐藏您的 PostgreSQL 密码文件：
@@ -1506,7 +1509,7 @@ Claude Code 会在会话加载的各个设置文件之间合并这些列表，�
 
 #### 沙箱路径前缀
 
-`allowWrite`、`denyWrite`、`denyRead`、`allowRead` 和 [`credentials.files`](#sandbox-credentials-files) 中的路径按其前缀解析：
+`sandbox.filesystem` 列表和 [`credentials.files`](#sandbox-credentials-files) 中的路径按其前缀解析：
 
 | 前缀 | 含义 | 示例 |
 | :- | :- | :- |
@@ -1520,12 +1523,12 @@ Claude Code 会在会话加载的各个设置文件之间合并这些列表，�
 
 ##### 通配符在沙箱路径中的适用位置
 
-通配符 `*`、`?` 和 `**` 在 macOS 上适用于全部四个 `sandbox.filesystem` 路径列表，在 Linux 和 WSL2 上则适用的位置较少：
+通配符 `*`、`?` 和 `**` 在 macOS 上适用于以下路径列表，在 Linux 和 WSL2 上则适用的位置较少：
 
 | `sandbox.filesystem` 列表 | 在 Linux 和 WSL2 上有效的写法 | 在 Linux 和 WSL2 上无效的示例 | 替代写法 |
 | :- | :- | :- | :- |
-| `denyRead`、`allowRead` | 末尾的 `/**` 有效，因此 `~/build/**` 与 `~/build` 覆盖同一目录。其他任何通配符只有出现在条目[完整路径](#sandbox-path-prefixes)的第一个目录名之后才有效。 | `denyRead` 中的 `/**/*.pem` 不覆盖任何内容，因此不会阻止任何读取 | `/srv/**/*.pem`，每个顶层目录各写一个条目 |
-| `allowWrite`、`denyWrite` | 只有末尾的 `/**` 有效，因此 `~/build/**` 与 `~/build` 覆盖同一目录 | `./src/*` 只覆盖 `src` 中本身名为 `*` 的文件或目录，若不存在则不覆盖任何内容 | `./src`，它覆盖 `src` 下的所有内容，或者每个路径各写一个条目 |
+| `denyRead`、`allowRead`，以及用于读取的 [`ask`](#sandbox-filesystem-ask) | 末尾的 `/**` 有效，因此 `~/build/**` 与 `~/build` 覆盖同一目录。其他任何通配符只有出现在条目[完整路径](#sandbox-path-prefixes)的第一个目录名之后才有效。 | `denyRead` 中的 `/**/*.pem` 不覆盖任何内容，因此不会阻止任何读取 | `/srv/**/*.pem`，每个顶层目录各写一个条目 |
+| `allowWrite`、`denyWrite`，以及用于写入的 `ask` | 只有末尾的 `/**` 有效，因此 `~/build/**` 与 `~/build` 覆盖同一目录 | `./src/*` 只覆盖 `src` 中本身名为 `*` 的文件或目录，若不存在则不覆盖任何内容 | `./src`，它覆盖 `src` 下的所有内容，或者每个路径各写一个条目 |
 
 在 `~/keys/*.pem` 中，通配符位于第一个目录名之后；对于主目录为 `/home/alice` 的情况，第一个目录名是 `home`：
 
@@ -1619,7 +1622,7 @@ Claude Code 会跨会话加载的每个设置作用域合并条目。
 }
 ```
 
-Claude Code 会跨会话加载的每个设置作用域合并条目。当 [`filesystem.disabled`](#sandbox-filesystem-disabled) 为 `true` 时，Claude Code 不会强制执行这些条目。
+Claude Code 会跨会话加载的每个设置作用域合并条目。当 [`filesystem.disabled`](#sandbox-filesystem-disabled) 为 `true` 时，Claude Code 不会强制执行这些条目。在 Linux 和 WSL2 上，如果您的工作目录以及您授予写入权限的路径与所列路径相同或位于其内部，它们仍保持可读。
 
 ### `sandbox.filesystem.allowRead`
 
@@ -1646,7 +1649,48 @@ Claude Code 会跨会话加载的每个设置作用域合并条目。当 [`files
 
 Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户设置中解析为 `~/.claude`。Claude Code 会在会话加载的各个设置文件之间合并条目，除非设置了 [`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly)；当 [`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) 设置启用时，会排除来自仓库设置的条目。
 
-如果托管设置或 `--settings` 包含[某些键](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)或读取拒绝（例如 `denyRead` 条目），Claude Code 还可能排除仓库的 `allowRead` 条目。
+在以下情况下，Claude Code 也可能会排除仓库的 `allowRead` 条目：
+
+* 托管设置或 `--settings` 包含[某些键](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)或读取拒绝规则，例如 `denyRead` 条目。
+* 您的用户设置中的 [`ask`](#sandbox-filesystem-ask) 条目阻止了读取。此时 Claude Code 会排除部分条目，例如位于被阻止路径处或其内部的条目。
+
+### `sandbox.filesystem.ask`
+
+列出您希望在沙箱命令使用之前进行批准的路径。如果被阻止命令的错误信息中指出了该路径，您会在 Claude 完成响应后看到权限提示。需要 Claude Code v2.1.354 或更高版本。
+
+* **作用域**：[`Any file`](#scopes)
+* **类型**：路径字符串数组（使用[沙箱路径前缀](#sandbox-path-prefixes)），或包含 `path` 字段及以下可选字段的对象：
+  * `access`：设为 `"write"` 时仅阻止写入
+  * `reason`：在权限提示中显示的文本，在项目设置和本地设置中会被忽略
+  * `yesLasts`：设为 `"session"` 时移除将您的批准保存到后续会话的选项
+* **默认值**：未设置
+
+以下适用于您的用户设置的示例会阻止对 `~/Notes` 的访问以及对 `~/Reports` 的写入访问，直到您批准每个路径：
+
+```json settings.json theme={null}
+{
+  "sandbox": {
+    "filesystem": {
+      "ask": [
+        "~/Notes",
+        { "path": "~/Reports", "access": "write", "yesLasts": "session" }
+      ]
+    }
+  }
+}
+```
+
+您的批准在当前会话中有效。如果权限提示提供了 **always** 选项，选择它即可保存一条允许规则，您可以在 [`/permissions`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 中删除该规则。您的批准所允许的内容取决于该条目所在的位置：
+
+* **用户设置、托管设置或 `--settings`**：读取，以及与 [`allowWrite`](#sandbox-filesystem-allowwrite) 相同的写入
+* **项目设置或本地设置**：在没有该条目的情况下命令本应具有的访问权限
+
+在以下情况下，对所列路径的访问不取决于您的批准：
+
+* **不被阻止**：包括 Claude 的[文件工具](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)、[在沙箱外运行的命令](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，以及位于该路径或其内部的已生效 [`allowRead`](#sandbox-filesystem-allowread) 条目所允许的读取
+* **在 Linux 和 WSL2 上可读取**：会话的起始文件夹或添加的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)，前提是它位于该路径或其内部
+* **批准后仍被阻止**：被 [`denyRead`](#sandbox-filesystem-denyread) 和 [`denyWrite`](#sandbox-filesystem-denywrite) 条目或 `Read` 和 `Edit` 拒绝规则阻止的访问
+* **被阻止且不显示权限提示**：包括 `claude -p` 运行，以及来自 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 或[父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)的条目
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
@@ -1704,7 +1748,13 @@ Claude Code 在项目设置中将 `.` 条目解析为项目根目录，在用户
 }
 ```
 
-关闭该层后，Claude Code 不会强制执行 `denyRead` 条目、`credentials.files` 的 `deny` 条目、回退为 `deny` 的 `mask` 条目，以及[默认隐藏的位置](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)列表。`credentials.envVars` 条目和已应用的 `mask` 条目仍然有效。
+关闭文件系统隔离后，Claude Code 不会强制执行以下限制：
+
+* `denyRead`、`denyWrite` 和 [`ask`](#sandbox-filesystem-ask) 条目
+* `credentials.files` 中的拒绝条目，包括已回退为拒绝的 `mask` 条目
+* [默认隐藏的位置](https://code.claude.com/docs/zh-CN/sandbox-reference.md#credentials-hidden-by-default)列表
+
+`credentials.envVars` 条目和已生效的 `mask` 条目仍然有效。
 
 ### `sandbox.ignoreViolations`
 
@@ -2341,11 +2391,13 @@ IPv6 字面量请用方括号括起来，可带可选端口：`"[::1]"` 允许�
 
 ### `sandbox.network.allowManagedDomainsOnly`
 
-将网络允许列表锁定为托管设置所定义的内容。此时 Claude Code 仅遵循来自托管设置的 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则，忽略来自用户、项目、本地和 `--settings` 设置的域名，并自动阻止未允许的域名而不是提示。
+将网络允许列表锁定为托管设置所定义的内容。此时沙箱仅遵循托管设置中的允许条目，例如 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则，并自动阻止未允许的域名。
+
+默认情况下，`WebFetch` 工具不读取此键，因此其自身的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#webfetch)仍然适用。
 
 * **作用域**：[`Managed`](#scopes)
 * **类型**：布尔值
-  * `true`：Claude Code 仅遵循来自托管设置的 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则，并阻止未允许的域名而不是提示
+  * `true`：沙箱仅遵循托管的允许条目，并自动阻止未允许的域名
   * `false`：来自其他设置文件的域名可以合并到允许列表中
 * **默认值**：`false`
 

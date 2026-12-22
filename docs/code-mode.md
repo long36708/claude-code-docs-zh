@@ -60,7 +60,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 * **版本**：Claude Code v2.1.323 或更高版本，任一[发布频道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)均可。旧版本会在不启用 Code Mode 的情况下启动，可能附带也可能不附带原因 `it isn't open to your account yet`
 * **账户或提供商**：Claude 订阅、Console 账户，或 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 等[云提供商](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-model-provider)。使用云提供商时，需要 v2.1.331 或更高版本。无法通过[网关](https://code.claude.com/docs/zh-CN/gateways.md)或在 Claude for Government 中使用 Code Mode。如果您通过 [Enterprise Admin Console 登录](https://code.claude.com/docs/zh-CN/authentication.md#log-in-to-claude-code)访问云提供商，则需要使用 Agent Platform，或未使用 [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint)的 Amazon Bedrock
 * **组织**：您的组织未使用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)
-* **模型**：Claude Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 5.2。如果您通过部署名称或应用程序推理配置文件选择模型，请向管理该名称的人员确认它是否指向上述模型之一
+* **模型**：Claude Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 或更新的模型。如果您通过部署名称或应用程序推理配置文件选择模型，请向管理该名称的人员确认它是否指向上述模型之一
 * **使用入口**：终端中的交互式 `claude` 会话。Code Mode 不适用于 VS Code 面板、Desktop 应用或云端会话
 * **Agent teams**：要在开启 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 的情况下使用 Code Mode，需要 v2.1.326 或更高版本。在默认的[进程内显示模式](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)下，队友以 Code Mode 运行；在分屏窗格中，队友则在不启用 Code Mode 的情况下启动
 * **Mods**：要在使用 hook 工具调用的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 时使用 Code Mode，需要 v2.1.327 或更高版本。如果您使用的是 `stable` 频道，且更新未达到该版本，请[切换到 `latest`](https://code.claude.com/docs/zh-CN/setup#configure-release-channel)

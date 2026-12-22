@@ -49,35 +49,35 @@ from claude_agent_sdk import (
 
 
 async def main():
-    # Step 1: Enable checkpointing
+    # 步骤 1：启用检查点功能
     options = ClaudeAgentOptions(
         enable_file_checkpointing=True,
-        permission_mode="acceptEdits",  # Auto-accept file edits without prompting
+        permission_mode="acceptEdits",  # 自动接受文件编辑，无需询问
         extra_args={
             "replay-user-messages": None
-        },  # Required to receive checkpoint UUIDs in the response stream
+        },  # 在响应流中接收检查点 UUID 所必需
     )
 
     checkpoint_id = None
     session_id = None
 
-    # Run the query and capture checkpoint UUID and session ID
+    # 运行查询并捕获检查点 UUID 和会话 ID
     async with ClaudeSDKClient(options) as client:
         await client.query("Refactor the authentication module")
 
-        # Step 2: Capture checkpoint UUID from the first user message
+        # 步骤 2：从第一条用户消息中捕获检查点 UUID
         async for message in client.receive_response():
             if isinstance(message, UserMessage) and message.uuid and not checkpoint_id:
                 checkpoint_id = message.uuid
             if isinstance(message, ResultMessage) and not session_id:
                 session_id = message.session_id
 
-    # Step 3: Later, rewind by resuming the session with an empty prompt
+    # 步骤 3：稍后，通过使用空提示词恢复会话来回滚
     if checkpoint_id and session_id:
         async with ClaudeSDKClient(
             ClaudeAgentOptions(enable_file_checkpointing=True, resume=session_id)
         ) as client:
-            await client.query("")  # Empty prompt to open the connection
+            await client.query("")  # 使用空提示词打开连接
             async for message in client.receive_response():
                 await client.rewind_files(checkpoint_id)
                 break
@@ -91,11 +91,11 @@ asyncio.run(main())
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
 async function main() {
-  // Step 1: Enable checkpointing
+  // 步骤 1：启用检查点功能
   const opts = {
     enableFileCheckpointing: true,
-    permissionMode: "acceptEdits" as const, // Auto-accept file edits without prompting
-    extraArgs: { "replay-user-messages": null } // Required to receive checkpoint UUIDs in the response stream
+    permissionMode: "acceptEdits" as const, // 自动接受文件编辑，无需询问
+    extraArgs: { "replay-user-messages": null } // 在响应流中接收检查点 UUID 所必需
   };
 
   const response = query({
@@ -106,7 +106,7 @@ async function main() {
   let checkpointId: string | undefined;
   let sessionId: string | undefined;
 
-  // Step 2: Capture checkpoint UUID from the first user message
+  // 步骤 2：从第一条用户消息中捕获检查点 UUID
   try {
     for await (const message of response) {
       if (message.type === "user" && message.uuid && !checkpointId) {
@@ -117,17 +117,17 @@ async function main() {
       }
     }
   } catch (error) {
-    // A single-shot query() throws after yielding an error result. If the
-    // failure was an error result, sessionId and checkpointId were already
-    // captured by the loop above; connection or process failures yield no
-    // result message.
+    // 单次调用的 query() 在产出错误结果后会抛出异常。如果
+    // 失败是错误结果，则 sessionId 和 checkpointId 已经
+    // 由上面的循环捕获；连接或进程失败不会产出
+    // 结果消息。
     console.error(`Session ended with an error: ${error}`);
   }
 
-  // Step 3: Later, rewind by resuming the session with an empty prompt
+  // 步骤 3：稍后，通过使用空提示词恢复会话来回滚
   if (checkpointId && sessionId) {
     const rewindQuery = query({
-      prompt: "", // Empty prompt to open the connection
+      prompt: "", // 使用空提示词打开连接
       options: { ...opts, resume: sessionId }
     });
 
@@ -155,7 +155,7 @@ main();
 
 **2. 捕获checkpoint UUID和会话ID**
 
-设置`replay-user-messages`选项后，每个开启一个轮次的提示词所对应的用户消息都有一个 UUID，用作检查点。携带工具结果的用户消息也有 UUID，但它不是检查点。
+设置`replay-user-messages`选项后，您的应用为开启一个轮次而发送的每个[重放提示词](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#sdkusermessagereplay)都有一个 UUID，用作检查点。携带工具结果的用户消息也有 UUID，但它不是检查点。
 
 对于大多数用例，捕获第一个用户消息UUID（`message.uuid`）；回滚到它会将已跟踪文件恢复到原始状态。要存储多个checkpoint并回滚到中间状态，请参阅[多个恢复点](#multiple-restore-points)。
 

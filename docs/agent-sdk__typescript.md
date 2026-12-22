@@ -65,6 +65,7 @@ for await (const message of query({
 * 与根入口相同的 `query()`、`startup()`、`tool()`、`createSdkMcpServer()`、`resolveSettings()` 和 `matchDeniedModels()` 函数
 * alpha 版 [`prewarm()`](#prewarm) 函数，需要 Agent SDK v0.3.314 或更高版本
 * [`getSessionInfo()`](#getsessioninfo) 函数，需要 Agent SDK v0.3.326 或更高版本
+* [用于会话分叉、Remote Control 和使用统计的 alpha 版函数](#alpha-fork-remote-control-and-usage-functions)，需要 Agent SDK v0.3.354 或更高版本
 * 重命名、标记、归档和删除会话的函数
 * `AbortError` 类、运行时常量和每种类型
 
@@ -546,6 +547,17 @@ function matchDeniedModels(
   deniedModels: readonly string[] | undefined
 ): Promise<{ denied: boolean[]; warnings: string[] }>;
 ```
+
+### 用于会话分叉、Remote Control 和使用统计的 alpha 函数
+
+以下 alpha 函数需要 Agent SDK v0.3.354 或更高版本：
+
+| 函数 | 描述 |
+| :- | :- |
+| `copyTranscriptForFork()` | 将会话的会话记录复制到应用程序传入的可写流中，用于[分叉](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md#fork-to-explore-alternatives)。使用它代替 [`forkSession()`](#forksession) 可保留每条消息的 UUID |
+| `copySubagentsForFork()` | 将子代理会话记录从会话复制到其分叉 |
+| `loadRemoteControlHost()` | 返回用于从应用程序通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 提供本地文件夹的函数 |
+| `readUsageStats()` | 按照 [`/stats`](https://code.claude.com/docs/zh-CN/commands) 命令的方式，从本地会话记录中统计会话、消息和 token 数量 |
 
 ## 类型
 
@@ -1529,6 +1541,8 @@ type McpStdioServerConfig = {
   command: string;
   args?: string[];
   env?: Record<string, string>;
+  timeout?: number;
+  alwaysLoad?: boolean;
 };
 ```
 
@@ -1539,6 +1553,8 @@ type McpSSEServerConfig = {
   type: "sse";
   url: string;
   headers?: Record<string, string>;
+  timeout?: number;
+  alwaysLoad?: boolean;
 };
 ```
 
@@ -1549,6 +1565,8 @@ type McpHttpServerConfig = {
   type: "http";
   url: string;
   headers?: Record<string, string>;
+  timeout?: number;
+  alwaysLoad?: boolean;
 };
 ```
 
@@ -1897,7 +1915,10 @@ type SDKUserMessageReplay = {
 };
 ```
 
-要在流上接收用户轮次的重放，请将 [`extraArgs` 选项](#options)设置为 `{ "replay-user-messages": null }`。这些重放包括您应用自身的消息，以及 [`origin`](#sdkmessageorigin) kind 为 `peer` 或 `channel` 的轮次。
+要在流上接收用户轮次的重放，请将 [`extraArgs` 选项](#options)设置为 `{ "replay-user-messages": null }`。重放包括以下轮次：
+
+* 您的应用发送的、未设置 `isSynthetic: true` 的消息
+* [`origin`](#sdkmessageorigin) kind 为 `peer` 或 `channel` 的轮次
 
 ### `SDKResultMessage`
 
@@ -2606,7 +2627,7 @@ type SDKMessageOrigin =
 | - | - |
 | `human` | 来自最终用户的直接输入。如果您的应用程序将用户输入的内容作为用户消息转发，请将其 `origin` 设置为 `{ kind: "human" }`。如果没有该 `origin`，Claude 仍会将该消息视为用户的消息，但要求人工输入提示词的检查（例如 [`ultracode` 工作流关键字](https://code.claude.com/docs/zh-CN/workflows#ask-for-a-workflow-in-your-prompt)）不会接受该消息。 |
 | `channel` | 在[频道](https://code.claude.com/docs/zh-CN/channels.md)上到达的消息。`server` 是源 MCP 服务器名称。 |
-| `peer` | 来自另一个 Claude Code Agent 的消息：进程内的[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)或[子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，或[跨会话对等方](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)（即您的另一个 Claude Code 会话）。在您的各会话之间中继此类消息的[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-across-sessions)会使用 [`fromMode`](#peer-origin-fields) 声明此类型。若要从您自己的应用程序中继另一个 Agent 的输出，请改为设置 `isSynthetic` 和 `client_composed`。有关各字段的语义和信任模型，请参阅[对等方来源字段](#peer-origin-fields)。 |
+| `peer` | 来自另一个 Claude Code Agent 的消息：进程内的[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)或[子代理](https://code.claude.com/docs/zh-CN/agent-sdk/subagents.md)，或[跨会话对等方](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)（即您的另一个 Claude Code 会话）。在您的各会话之间中继此类消息的[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#work-across-sessions)会声明此类型。若要从您自己的应用程序中继另一个 Agent 的输出，请改为设置 `isSynthetic` 和 `client_composed`。有关各字段的语义和信任模型，请参阅[对等方来源字段](#peer-origin-fields)。 |
 | `task-notification` | 为没有新鲜用户提示词的传递注入的合成轮，例如完成的后台任务；请参阅 [`SDKTaskNotificationMessage`](#sdktasknotificationmessage) 了解该分支。您的应用程序[声明为定时运行](#declare-a-scheduled-run)的提示词也携带此类型。可选的 `subkind` 标记引发通知的原因。请参阅[任务通知子类型](#task-notification-subkinds)。 |
 | `coordinator` | 来自 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 中的团队协调员的消息。 |
 | `auto-continuation` | 当会话在没有新鲜用户输入的情况下继续时注入的合成轮，例如触发后续提示词的命令结果。 |
@@ -2911,6 +2932,10 @@ type SessionStartHookInput = BaseHookInput & {
   agent_type?: string;
   model?: string;
   session_title?: string;
+  seconds_since_last_response?: number;
+  context_tokens?: number;
+  prompt_cache_likely_expired?: boolean;
+  estimated_cache_write_usd?: number;
 };
 ```
 
@@ -3967,15 +3992,22 @@ type CronListInput = {};
 
 ```typescript theme={null}
 type ScheduleWakeupInput = {
-  delaySeconds?: number;
-  reason?: string;
-  prompt?: string;
+  delaySeconds?: number; // 除非 stop 为 true，否则为必需
+  reason?: string; // 除非 stop 为 true，否则为必需
+  prompt?: string; // 除非 stop 为 true，否则为必需
   noop?: boolean;
   stop?: boolean;
 };
 ```
 
-安排一次性唤醒，在延迟后触发给定的提示词。此工具支持自定步调的 `/loop` 命令。运行时将 `delaySeconds` 限制在 60 到 3600 秒之间。除非 `stop` 为 true，否则 `delaySeconds`、`reason`、`prompt` 和 `noop` 字段是必需的。`noop: true` 报告没有任何更改的唤醒。设置 `stop: true` 取消待处理的唤醒并结束自定步调的 `/loop`。`stop` 字段需要 Claude Code v2.1.202 或更高版本。请参阅[工具参考中的 ScheduleWakeup 行](https://code.claude.com/docs/zh-CN/tools-reference.md)。
+安排一次性唤醒，在延迟后触发给定的提示词。此工具支持自定步调的 `/loop` 命令。运行时将 `delaySeconds` 限制在 60 到 3600 秒之间。
+
+以下 Boolean 字段为 `true` 时的作用如下：
+
+* `noop`：报告没有任何更改的唤醒。
+* `stop`：取消待处理的唤醒并结束任何自定步调的 `/loop`。需要 Claude Code v2.1.202 或更高版本。
+
+请参阅[工具参考中的 ScheduleWakeup 行](https://code.claude.com/docs/zh-CN/tools-reference.md)。
 
 ### RemoteTrigger
 
@@ -4041,6 +4073,7 @@ type ReportFindingsInput = {
     failure_scenario: string;
     short_summary?: string;
     category?: string;
+    severity?: "important" | "pre_existing" | "nit";
     verdict?: "CONFIRMED" | "PLAUSIBLE";
     outcome?: "fixed" | "skipped" | "no_change_needed";
   }>;
@@ -4054,9 +4087,10 @@ type ReportFindingsInput = {
 每个发现包含这些字段：
 
 * `file`：发现所在的仓库相对路径。可选的 `line` 是它锚定到的 1 索引行。
-* `summary`：缺陷的单句陈述。`failure_scenario` 描述导致错误输出或崩溃的具体输入和状态。
+* `summary`：缺陷的陈述。`failure_scenario` 描述导致错误输出或崩溃的具体输入和状态。
 * `short_summary`：可选的最多 60 个字符的压缩标签，用于紧凑显示。需要 Claude Code v2.1.212 或更高版本。
 * `category`：可选的发现类型的短 kebab-case slug，例如 `correctness` 或 `test-coverage`。需要 Claude Code v2.1.199 或更高版本。
+* `severity`：可选的发现评级。需要 Claude Code v2.1.328 或更高版本。
 * `verdict`：在运行过验证步骤时设置；在仅内联审查中不存在。
 * `outcome`：仅在应用修复后重新报告时设置。
 
@@ -4578,6 +4612,7 @@ type GlobOutput = {
   numFiles: number;
   filenames: string[];
   truncated: boolean;
+  stoppedByMessage?: boolean; // 当发送给 Claude 的消息停止了搜索时为 true，因此结果可能不完整；需要 Claude Code v2.1.354 或更高版本
   totalMatches?: number;
   countIsComplete?: boolean;
 };
@@ -4604,12 +4639,18 @@ type GrepOutput = {
   appliedLimit?: number;
   appliedOffset?: number;
   timedOut?: boolean;
+  stoppedByMessage?: boolean;
 };
 ```
 
 返回搜索结果。形状因 `mode` 而异：文件列表、带匹配的内容或每个文件中匹配的行数。当 `multiline` 输入为 `true` 且模式可以匹配换行符时，`count` 模式计算的是匹配数。在 `count` 模式下，`numFiles` 和 `numMatches` 是完整结果集上的总计。在 v2.1.208 之前，截断列出条目的 `head_limit` 或 `offset` 也会截断这些总计。
 
-`totalFiles` 需要 Claude Code v2.1.208 或更高版本，并在 `files_with_matches` 模式下报告 `head_limit` 和 `offset` 分页前的总结果数。`totalLines` 需要 Claude Code v2.1.210 或更高版本，并在 `content` 模式下报告分页前的总行数。`timedOut` 需要 Claude Code v2.1.317 或更高版本，当搜索超时时为 `true`，因此结果可能不完整。
+输出还可以包含以下字段：
+
+* `totalFiles`：在 `files_with_matches` 模式下，分页前的结果总数。需要 Claude Code v2.1.208 或更高版本。
+* `totalLines`：在 `content` 模式下，分页前的总行数。需要 Claude Code v2.1.210 或更高版本。
+* `timedOut`：为 `true` 时，表示搜索提前停止，因此结果可能不完整。需要 Claude Code v2.1.317 或更高版本。
+* `stoppedByMessage`：当发送给 Claude 的消息停止了搜索时为 `true`。需要 Claude Code v2.1.354 或更高版本。
 
 ### TaskStop
 
@@ -4959,6 +5000,7 @@ type CronCreateOutput = {
 ```typescript theme={null}
 type CronDeleteOutput = {
   id: string;
+  endedLoopWakeup?: true; // 当被删除的作业是唤醒作业（例如由 ScheduleWakeup 设置的作业）时存在；需要 Claude Code v2.1.321 或更高版本
 };
 ```
 
@@ -4996,11 +5038,18 @@ type ScheduleWakeupOutput = {
   clampedDelaySeconds: number;
   wasClamped: boolean;
   stopped?: boolean;
+  outsideLoop?: boolean;
   cancelledWakeups?: number;
 };
 ```
 
-返回唤醒将触发的时间作为纪元毫秒时间戳、实际使用的延迟以及请求的延迟是否被限制。`stopped` 字段在调用以 `stop: true` 结束循环时为 `true`。它需要 Claude Code v2.1.202 或更高版本。`cancelledWakeups` 字段计算 `stop: true` 调用取消了多少待处理唤醒。值为 0 表示没有待处理，重复 `/loop` cron 不会被 `stop: true` 取消。它需要 Claude Code v2.1.206 或更高版本。
+返回唤醒的计划时间（以毫秒为单位的 epoch 时间戳）、所使用的延迟，以及请求的延迟是否被截断。
+
+输出还可以包含以下字段：
+
+* `stopped`：当调用使用 `stop: true` 取消待处理的唤醒而不是安排新的唤醒时为 true。需要 Claude Code v2.1.202 或更高版本。
+* `outsideLoop`：为 true 时，表示该调用设置或取消了一个不属于 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval) 的唤醒。需要 Claude Code v2.1.354 或更高版本。
+* `cancelledWakeups`：`stop: true` 调用所取消的待处理唤醒数量。值为 0 表示没有待处理的唤醒，且循环执行的 `/loop` cron 不会被 `stop: true` 取消。需要 Claude Code v2.1.206 或更高版本。
 
 ### RemoteTrigger
 
@@ -5047,13 +5096,14 @@ type ReportFindingsOutput = {
     failure_scenario: string;
     short_summary?: string;
     category?: string;
+    severity?: "important" | "pre_existing" | "nit";
     verdict?: "CONFIRMED" | "PLAUSIBLE";
     outcome?: "fixed" | "skipped" | "no_change_needed";
   }>;
 };
 ```
 
-返回报告的发现数、Claude 传入的 `level` 值以及为结果正文回显的发现。需要 Claude Code v2.1.196 或更高版本。回显的 `short_summary` 字段需要 Claude Code v2.1.212 或更高版本。
+返回报告的发现数、Claude 传入的 `level` 值以及为结果正文回显的发现。需要 Claude Code v2.1.196 或更高版本。
 
 ### Artifact
 
@@ -5168,6 +5218,7 @@ type ReadMcpResourceDirOutput = {
     name: string;
     mimeType?: string;
   }>;
+  leftOut?: number; // 大型列表省略的子项数量；需要 Claude Code v2.1.339 或更高版本
   error?: string;
 };
 ```
@@ -5329,9 +5380,10 @@ Agent SDK v0.3.234 及更高版本在该类型中列出这四个值。该类型�
 type SdkBeta = "context-1m-2025-08-07";
 ```
 
-> [!WARNING]
->
-> 在 Claude API 上，`context-1m-2025-08-07` beta 已针对 Claude Sonnet 4.5 和 Claude Sonnet 4 停用。如果您仍在这两个模型中的任一个上传递它，超出标准 200K token 上下文窗口的请求将返回错误，因此请将其从 `betas` 中移除。要以 1M token 上下文窗口运行会话，请将 `model` 设置为[默认以 1M 窗口运行](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)的模型，例如 `claude-sonnet-5-5` 或 `claude-opus-5-5`。对于只能通过其 `[1m]` 变体达到 1M 的模型，请在模型 ID 后附加该后缀，例如 `claude-opus-4-6[1m]`。
+要运行具有 [1M token 上下文窗口](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)的会话，请将 `model` 选项设置为以下之一：
+
+* 默认具有该窗口的模型，例如 `claude-opus-5-5`。其会话默认会[在接近 400K token 时压缩](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)
+* 具有 `[1m]` 变体的模型的该变体，例如 `claude-opus-4-6[1m]`
 
 ### `SlashCommand`
 
@@ -5370,7 +5422,7 @@ type ModelInfo = {
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
 | `value` | `string` | 在 API 调用中传递的模型标识符 |
-| `resolvedModel` | `string \| undefined` | 此条目的 `value` 解析到的模型 ID，例如 `sonnet` 别名条目对应 `claude-sonnet-5-5`。需要 Claude Code v2.1.197 或更高版本。 |
+| `resolvedModel` | `string \| undefined` | 此条目的 `value` 解析到的模型 ID，例如 `haiku` 别名条目对应 `claude-haiku-5-5`。需要 Claude Code v2.1.197 或更高版本。 |
 | `displayName` | `string` | 人类可读的显示名称 |
 | `description` | `string` | 模型能力的描述 |
 | `supportsEffort` | `boolean \| undefined` | 此模型是否支持 effort 级别 |
@@ -5502,6 +5554,7 @@ type AccountInfo = {
   subscriptionType?: string;
   tokenSource?: string;
   apiKeySource?: string;
+  apiProvider?: string; // API 后端，例如 "firstParty" 或 "bedrock"
 };
 ```
 
@@ -5759,6 +5812,8 @@ type SDKStatusMessage = {
   subtype: "status";
   status: "compacting" | null;
   permissionMode?: PermissionMode;
+  compact_result?: "success" | "failed";
+  compact_error?: string;
   uuid: UUID;
   session_id: string;
 };

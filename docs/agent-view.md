@@ -602,10 +602,7 @@ Claude 在以下情况下跳过 worktree：
 
 * **提交并推送**：Claude 无需询问即可提交，并在仓库有远程时推送分支。
 * **草稿 Pull Request**：Claude 会在任务需要时打开一个，该行上会显示 [`#N` 标签](#pull-request-status)。
-* **绝不**：推送到 `main` 或 `master`、强制推送以及合并。
 * **您的 git 指令优先**：如果任务、`CLAUDE.md` 或 [记忆](https://code.claude.com/docs/zh-CN/memory.md) 表明由您自己处理提交或推送，Claude 会将 git 操作留给您。
-
-编辑并非由其自身隔离的检出的会话，在提交或切换分支前仍会询问。这适用于隔离设置为 `"none"`、worktree 移动失败，或会话在已存在的 worktree 内启动的情况。
 
 无论任务是什么，Claude 都会以一份报告结束作业，说明它做了什么以及工作成果在哪里：路径、分支、Pull Request 或答案本身。
 
@@ -793,7 +790,12 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
 
 ### 将会话列为 JSON
 
-`claude agents --json` 将活跃会话打印为 JSON 数组并退出：每个活跃会话，加上仍在工作或被阻止的后台会话，即使其进程已退出。添加 `--all` 以也包括已完成的后台会话，添加 `--cwd <path>` 以将列表限制为在该目录下启动的会话。
+`claude agents --json` 将以下会话打印为 JSON 数组并退出：
+
+* 具有运行中进程的会话。如果您在多台机器或容器之间共享 `~/.claude`，运行中的会话[可能会缺失](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)。
+* 处于 `working` 或 `blocked` 状态且没有运行中进程的后台会话。
+
+添加 `--all` 以也包括已完成的后台会话，添加 `--cwd <path>` 以将列表限制为在该目录下启动的会话。
 
 每个条目描述一个会话：
 
@@ -927,7 +929,7 @@ Claude 会看到此通知并自行回复。如果阅读 Claude 的回复后您�
 
 以下消息表示此机器上的另一个 Claude Code 进程已打开该已停止会话的保存对话，因此 Agent 视图和 `claude attach` 不会打开该会话：
 
-* `Can't open — this session is running in another terminal`：另一个进程已打开该对话，例如一次 `claude -p` 运行，或您在其中恢复该对话的终端。请在该终端中继续，或退出该进程或等待其完成，然后再次打开该会话。
+* `Can't open — this session is running in`：另一个进程已打开该对话，例如一次 `claude -p` 运行，或您在其中恢复该对话的终端。请在该对话正在运行的位置继续该对话。否则，请退出该进程或等待其完成，然后再次打开该会话。
 * `This conversation is already open in another running Claude session`：另一个后台会话已打开该对话。请使用该会话，或停止它，然后再次打开此会话。
 
 Claude Code 保存您在被拒绝的尝试中输入的回复（以 `!` 或 `/` 开头的回复除外），并在会话下次启动时发送它。

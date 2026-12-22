@@ -180,11 +180,11 @@ RUN git config --system user.name "Claude" && \
 
 没有身份，`git commit` 失败并显示 `Please tell me who you are`，会话无法取得进展。您可以改用自己的机器人身份；运行器不会覆盖这些值。
 
-不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对（这需要 `--capacity 1`），这样就不会有凭据比铸造它的会话存续更久；请参阅[加固部分](#harden-your-deployment)。
+不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，让您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)使用会话 JWT 向您自己的令牌服务换取一个[基于会话创建者](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#provision-credentials-scoped-to-the-session-creator)的短期、最小范围的令牌。将其与[临时的按会话容器](#harden-your-deployment)配对，这需要 `--capacity 1`。
 
 > [!NOTE]
 >
-> 在自托管 Agent Proxy 之后，解码会话 JWT 需要一个[直接向 Anthropic 注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
+> 在自托管 Agent Proxy 之后，会话 JWT 交换需要一个[直接向 Anthropic 注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 
 如果您必须在镜像级别配置推送凭据，例如对于只读部署密钥，请在您的 git 主机允许的前提下，尽可能严格地限定其权限范围：
 
@@ -767,8 +767,12 @@ secrets:
 重用路径的保证和不保证的内容：
 
 * **克隆深度**：构建克隆时不要使用 `--depth`，是否使用 `--single-branch` 均可。当运行器获取到带有 `origin` 远程的克隆中时，永远不会传递 `--depth`，即使您设置了 [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#environment-variable-only-settings) 也是如此。使用完整克隆时，每个会话只下载克隆所缺少的提交。使用浅层克隆时，如果会话所在的分支是在克隆最旧的提交之前分叉的，该会话会下载该分支的完整历史。
-* **跟踪的更改重置，未跟踪的文件保留**：在 `--capacity 1` 时，每个会话从硬重置开始，该重置会清除前一个会话的跟踪修改。当运行器保留该克隆时，来自锁定所有者早期会话的未跟踪文件会保留在树中。
-* **按会话目录也会保留**：在检出旁边，运行器在 `<base-dir>/_sessions/` 下为其运行的每个会话创建按会话条目。会话的 Claude 配置目录保存对话记录的本地副本。在其旁边是会话的上传文件，当会话有任何文件时。会话目录也在那里：它保存会话运行时的任何按会话工作树和 `checkout` hook 检出，以及 Claude 在其中写入的任何其他内容。
+* **未跟踪的文件会保留**：在 `--capacity 1` 时，当运行器保留该克隆时，来自锁定所有者早期会话的未跟踪文件在重置后仍会保留在其中。
+* **按会话目录也会保留**：在检出旁边，运行器会为每个会话在 `<base-dir>/_sessions/` 下创建如下条目：
+
+  * 会话的 Claude 配置目录，其中包含对话会话记录的本地副本
+  * 会话的上传文件（如果有）
+  * 会话目录，其中包含 Claude 在其中写入的任何内容，以及任何遗留的 worktree 或 `checkout` hook 检出
 
   默认情况下，运行器在会话结束时将这些保留在原地，因此在持久化的磁盘上它们会累积。每个会话都以运行器自己的用户身份运行，因此该磁盘服务的任何后续会话都可以读取它们。如果保持持久的 `--base-dir`，请为该增长调整卷的大小。同样适用于在同一文件系统上重启运行器的任何设置，包括 [Docker Compose 配方](#docker-compose)。
 * **使用 `--remove-session-state` 时，按会话目录不会保留**：使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，以便在会话结束时删除每个会话的按会话目录。删除是尽力而为的：当运行器在清理运行前被杀死时，目录保留。规范克隆和会话在主机上其他地方写入的文件，例如临时目录，无论如何都会保留。
@@ -777,7 +781,7 @@ secrets:
 * **位于自托管 Agent Proxy 之后时，接收另一个会话的运行器会重新克隆**：这适用于未使用 `--use-anthropic-git-proxy`、处于 `--capacity 1` 且 `--drain-grace-sec` 高于其默认值 `0` 的情况。当下一个会话启动时，运行器会删除 `--base-dir` 中的 HTTPS 克隆，包括未跟踪的文件以及您提供的克隆。然后它会通过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 重新克隆。
   * 让会话在结束前推送其工作。
   * 要保留您的克隆，请将其移到 `--base-dir` 之外，并将其路径传递给运行器的 [`--repository-folder` 标志](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)。
-* **长克隆不需要解决方法**：运行器使用 120 秒无进度监视器和 30 分钟硬上限来限制每个 git 操作，而不是平面超时，因此保持报告进度的缓慢冷克隆会完成。
+* **长克隆会超时**：如果克隆或获取操作耗时超过 30 分钟，会话将无法启动。
 
 ### 确认运行器使用您的克隆
 
@@ -803,7 +807,7 @@ secrets:
 
 选择您的会话运行哪个版本以及何时更改：
 
-* **在固定版本之前**：针对您的会话使用的每个模型，检查[模型需要的 Claude Code 版本](https://code.claude.com/docs/zh-CN/model-config.md#available-models)。如果某个模型需要比您的会话所运行版本更新的版本，服务器会以 [Claude Code does not support this model](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model) 拒绝对该模型的请求。
+* **在固定版本之前**：检查该版本是否支持您的会话使用的每个模型，例如 [5.6 模型需要 v2.1.354 或更高版本](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)。如果某个模型需要更新的版本，服务器会以 [Claude Code does not support this model](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model) 拒绝对该模型的请求，该错误会指明所需的最低版本。
 * **将机群保持在一个版本上**：使用固定版本构建镜像，或在裸主机上[安装特定版本](https://code.claude.com/docs/zh-CN/setup.md#install-a-specific-version)并[禁用自动更新](https://code.claude.com/docs/zh-CN/setup.md#disable-auto-updates)
 * **升级固定机群**：阅读您当前版本与要安装版本之间的[更新日志](https://code.claude.com/docs/en/changelog.md)条目，然后安装较新版本或重建镜像，并重启运行器
 * **升级按需运行器**：阅读您当前版本与要安装版本之间的[更新日志](https://code.claude.com/docs/en/changelog.md)条目，然后更改您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 启动的镜像。每个新运行器都会获得新版本。已经在运行的运行器（包括由 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 启动的备用运行器）会保持其版本，直到退出。不要重启它，因为它的工作指令是一次性的。

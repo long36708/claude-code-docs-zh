@@ -166,9 +166,15 @@ agent:
 新线程从一份副本开始，原始内容会被归档：
 
 * **聊天**：线程包含该聊天的消息和文件。您可以在聊天列表的 **Archived** 下找到原始聊天，在那里可以删除它，但无法取消归档。
-* **云端会话**：线程包含该会话的消息，但不包含其附件。您可以在[已归档的会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#find-an-archived-session)中找到原始会话，在那里可以删除它或取消归档。
+* **云端会话**：线程包含该会话的消息和您附加的文件，但不包含 Claude 创建的文件。您可以在[已归档的会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#find-an-archived-session)中找到原始会话，在那里可以删除它或取消归档。
 
-如果您删除项目，或在线程菜单中选择 **Delete thread**，已归档的聊天或云端会话通常也会被删除。如果它仍在您的归档中，请在那里将其删除。如果您只删除原始内容，线程及其文件仍会保留在项目中。
+> [!WARNING]
+>
+> 已归档的原始内容会被自动删除，最早在移动后 14 天删除，而线程会保留在项目中。某些原始内容不会被自动删除，包括您在移动对话框中首次看到 14 天通知之前移动的任何内容。
+>
+> 您无法阻止聊天的 14 天删除。要保留云端会话，请在移动后 14 天内取消归档原始会话。
+
+如果您删除项目，或在线程菜单中选择 **Delete**，已归档的聊天或云端会话通常也会被删除。如果它仍在您的归档中，请在那里将其删除。如果您只删除原始内容，线程及其文件仍会保留在项目中。
 
 如果您删除线程，项目对话和其他线程会保留 Claude 已经从中读取的内容。
 
@@ -300,9 +306,9 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 ### 在你自己的计算机上运行线程
 
-有些任务需要只有您的计算机才有的东西，例如本地数据库、设备模拟器或位于您 VPN 后面的 API。对于这类任务，请让 Claude 在您的计算机上而不是在云端运行其线程。该线程是您计算机上某个文件夹中的 Claude Code 会话，通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接。
+有些任务需要只有您的计算机才有的东西，例如本地数据库、设备模拟器或位于您 VPN 后面的 API。对于这类任务，请让 Claude 在您的计算机上运行其线程。当 Claude 将其作为 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话启动时，该线程就是您计算机上某个文件夹中的 Claude Code 会话。
 
-与云端线程相比，在您计算机上运行的线程：
+与云端线程相比，通过 Remote Control 运行的线程：
 
 * 使用该机器上的文件、工具、MCP 服务器和 Claude Code 设置，包括其 hooks 和权限规则，而不是项目的云环境
 * 从项目的说明开始，但不加载其记忆文件
@@ -335,6 +341,28 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 * **要让线程重新运行**：请参阅 [Lost contact with your folder](#lost-contact-with-your-folder)
 * **要防止计算机自动进入睡眠**：在桌面应用中，在 **Settings > Code** 或 **Settings > Claude Code** 中将 **Keep computer awake for Claude Code** 下拉菜单设置为 **While Remote Control is on**
+
+### 向另一个项目发送消息
+
+一个项目中的 Claude 可以向您另一个项目中的 Claude 发送消息，以传达决定、提出问题或移交工作。项目之间的消息功能适用于 Pro、Max 和 Ultra 计划。
+
+在项目对话中，说明要发送的内容并指明接收消息的项目。例如：
+
+* "告诉我的 Payments API 项目，v2 端点已上线"
+* "问问我的 Docs site 项目，哪些页面仍然提到旧端点"
+* "把这个堆栈跟踪发送给我的 Mobile app 项目，并请求修复"
+
+首次向某个项目发送消息时，Claude 会向您显示该消息，并在发送前征求您的同意：
+
+* **Allow once**：发送这条消息
+* **Always allow**：发送这条消息，并允许这两个项目从此以后互相发送消息。
+* **Deny**：不发送该消息
+
+如果另一个项目中的 Claude 回复，回复会显示在您发送消息的那个对话中。
+
+#### 停止项目之间的消息
+
+在 claude.ai/code 或桌面应用中，打开 **Project settings > General** 并关闭 **Let this project and other projects message each other**。这也会清除该项目的 **Always allow** 选择。
 
 ## 给项目提供常规上下文
 
@@ -452,6 +480,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |
 | Memory | Memory | 项目的[记忆文件](#give-a-project-standing-context) |
 | Continue threads automatically when usage limits reset | General | [因用量限制而停止](#usage-limit-reached)的线程或项目对话是否在限制重置时自行继续。默认开启。 |
+| Let this project and other projects message each other | General | 此项目是否可以[向您的其他项目发送消息](#message-another-project)并接收来自它们的消息。默认开启。 |
 | Restart Claude | Advanced | 当 [Claude 在那里停止响应](#claude-hasnt-responded)时重启项目对话 |
 | Pause | Advanced | 暂停项目；请参阅[暂停、存档或删除项目](#pause-archive-or-delete-a-project) |
 

@@ -1438,9 +1438,10 @@ SdkBeta = Literal["context-1m-2025-08-07"]
 
 与 `ClaudeAgentOptions` 中的 `betas` 字段一起使用以启用测试功能。
 
-> [!WARNING]
->
-> 在 Claude API 上，`context-1m-2025-08-07` 测试版已针对 Claude Sonnet 4.5 和 Claude Sonnet 4 停用。如果您在使用其中任一模型时仍传递它，超过标准 200K token 上下文窗口的请求会返回错误，因此请将其从 `betas` 中移除。要运行具有 1M token 上下文窗口的会话，请将 `model` 设置为[默认以 1M 窗口运行](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)的模型，例如 `claude-sonnet-5-5` 或 `claude-opus-5-5`。对于仅通过其 `[1m]` 变体才能达到 1M 的模型，请在模型 ID 后追加该后缀，例如 `claude-opus-4-6[1m]`。
+要运行具有 [1M token 上下文窗口](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)的会话，请将 `model` 字段设置为以下之一：
+
+* 默认具有该窗口的模型，例如 `claude-opus-5-5`。其会话默认会[在接近 400K token 时压缩](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)
+* 具有 `[1m]` 变体的模型的该变体，例如 `claude-opus-4-6[1m]`
 
 ### `McpSdkServerConfig`
 
@@ -3044,6 +3045,7 @@ Claude Code 根据子代理的最后一次 API 请求（而非整个运行过程
     "truncated": bool,  # 结果是否因 100 个文件的限制而被截断
     "totalMatches": int | None,  # 可选；截断前匹配文件的总数；当 countIsComplete 为 False 时为下限值
     "countIsComplete": bool | None,  # 可选；totalMatches 是否精确
+    "stoppedByMessage": bool | None,  # 当发送给 Claude 的消息停止了搜索时为 True；需要 Claude Code v2.1.354 或更高版本
 }
 ```
 
@@ -3089,7 +3091,8 @@ Claude Code 根据子代理的最后一次 API 请求（而非整个运行过程
     "totalLines": int | None,  # 可选；应用 head_limit 和 offset 之前的总数，在 content 模式下
     "appliedLimit": int | None,  # 当 head_limit 截断了结果时存在
     "appliedOffset": int | None,  # 当应用了 offset 时存在
-    "timedOut": bool | None,  # 当搜索超时时为 True，因此结果可能不完整
+    "timedOut": bool | None,  # 为 True 时，搜索提前停止，因此结果可能不完整
+    "stoppedByMessage": bool | None,  # 当发送给 Claude 的消息停止了搜索时为 True；需要 Claude Code v2.1.354 或更高版本
 }
 ```
 

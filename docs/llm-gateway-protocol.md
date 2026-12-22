@@ -117,11 +117,11 @@ Claude Code 会在每个流式推理响应到达时逐个事件地读取它，�
 
 | 行为 | Amazon Bedrock 或 Agent Platform 格式 | Anthropic Messages 格式 | Claude apps gateway 登录 |
 | :- | :- | :- | :- |
-| 默认情况下请求中的模型 ID | 提供商的形式，例如 Amazon Bedrock 上的 `us.anthropic.claude-opus-4-8` | Anthropic ID，例如 `claude-opus-4-8` | Anthropic ID |
+| 默认情况下请求中的模型 ID | 提供商的形式，例如 Amazon Bedrock 上的 `us.anthropic.claude-opus-4-8` | Anthropic ID，例如 `claude-opus-4-8` | Anthropic ID；对于网关仅以提供商 ID 列出的模型，则为该提供商的 ID。在 v2.1.354 之前为 Anthropic ID |
 | 发送的 `anthropic-beta` 值 | Amazon Bedrock 和 Agent Platform 接受的子集 | [功能传递](#feature-pass-through)下描述的完整集合，除非开发者设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](#disable-pre-release-capabilities) | Amazon Bedrock 和 Agent Platform 接受的子集 |
 | Claude Code 无法识别的模型 ID（例如网关别名）的请求字段 | 使用固定预算的思考而不是自适应推理，以及没有努力或上下文管理字段。Claude Code 仍会发送[对话中途的系统消息](#feature-pass-through) | 当前 Claude 模型在 Claude API 上接受的所有内容，包括自适应推理、努力和上下文管理，Amazon Bedrock 或 Agent Platform 上游可能会拒绝 | 与 Amazon Bedrock 或 Agent Platform 格式相同 |
 | 开发者选择加入时的一小时 [提示缓存 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself) | 通过 `cache_control` 中的 `ttl` 字段请求，没有 beta 值 | 通过 `ttl` 字段加上 `anthropic-beta` 中的 `extended-cache-ttl` 值请求，您必须转发 | 通过 `ttl` 字段请求，没有 beta 值。请参阅[一小时提示缓存](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#one-hour-prompt-cache) |
-| 后台任务（例如会话标题）的模型，除非 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 固定一个 | 默认 Sonnet 模型，或选择主模型后的主模型，如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#4-pin-model-versions) 和 [Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#5-pin-model-versions) 页面所述 | 主模型，或当 `ANTHROPIC_API_KEY` 或 `apiKeyHelper` 提供 Anthropic Console 密钥且 `ANTHROPIC_AUTH_TOKEN` 未设置时的默认 Haiku 模型 | 默认 Haiku 模型；当 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 列表省略默认 Haiku 模型或 [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) 列出它时，则为主模型。在 v2.1.295 之前为主模型 |
+| 后台任务（例如会话标题）的模型，除非 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 固定一个 | 默认 Sonnet 模型，或选择主模型后的主模型，如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#4-pin-model-versions) 和 [Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#5-pin-model-versions) 页面所述 | 主模型，或当 `ANTHROPIC_API_KEY` 或 `apiKeyHelper` 提供 Anthropic Console 密钥且 `ANTHROPIC_AUTH_TOKEN` 未设置时的默认 Haiku 模型 | 如果网关提供 Haiku 4.5 且 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 和 [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) 设置允许，则为 Haiku 4.5；否则为网关提供且这些设置允许的最新 Haiku。如果没有这样的 Haiku，则为主模型。从 v2.1.295 到 v2.1.353，为 Haiku 4.5，否则为主模型 |
 
 有关每个连接支持的功能以及它默认发送给 Anthropic 的遥测，请参阅 [功能可用性](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-model-provider) 和 [按 API 提供商的默认行为](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider)。
 
@@ -339,7 +339,7 @@ Claude Code 可能会在通过网关发送的请求中，向 `metadata.user_id` 
 * beta 工具 schema 字段，例如 `strict` 和 `defer_loading`。标准的 `name`、`description`、`input_schema` 和 `cache_control` 工具字段会保留
 * 结构化输出 `output_config.format` 字段。需要 Claude Code v2.1.287 或更高版本
 * `output_config.task_budget` 字段
-* [MCP 工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)，因此每个 MCP 工具都会预先加载，除非您的组织通过托管设置保持其开启
+* [MCP 工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#scale-with-mcp-tool-search)，因此每个 MCP 工具都会预先加载，但[工具搜索保持开启](https://code.claude.com/docs/zh-CN/mcp.md#configure-tool-search)的情况除外
 
 该变量不会删除所有 `anthropic-beta` 值。它保留的内容包括：
 

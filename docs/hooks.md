@@ -80,7 +80,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 
 > [tab] macOS/Linux
 >
-> `matcher` 缩小到 Bash 工具调用和 [Monitor 命令](#match-monitor-commands)，`if` 条件进一步缩小到匹配 `rm *` 的 Bash 子命令：
+> 匹配器缩小到 Bash 工具调用和 [Monitor 命令](#match-monitor-commands)，`if` 条件进一步缩小到匹配 `rm *` 的 Bash 子命令：
 >
 > ```json theme={null}
 > {
@@ -102,7 +102,9 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 > }
 > ```
 >
-> 该脚本从 stdin 读取 JSON 输入，提取命令，如果包含 `rm -rf`，则返回 `permissionDecision` 为 `"deny"`。将其保存到项目中的 `.claude/hooks/block-rm.sh`，并使用 `chmod +x .claude/hooks/block-rm.sh` 使其可执行，以便 Claude Code 可以运行它：
+> 如果命令包含 `rm -rf`，此脚本会拒绝该调用。
+>
+> 将其保存到项目中的 `.claude/hooks/block-rm.sh`：
 >
 > ```bash theme={null}
 > #!/bin/bash
@@ -128,11 +130,22 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 > fi
 > ```
 >
-> 此脚本与本页面上解析 JSON 输入的其他 Bash 示例一样，使用 `jq`，因此在尝试它们之前，请安装 `jq` 并确保它在您的 `PATH` 上。
+> 在项目目录的 shell 中，将脚本设为可执行，以便 Claude Code 可以运行它：
+>
+> ```bash theme={null}
+> chmod +x .claude/hooks/block-rm.sh
+> ```
+>
+> 此脚本与本页面上解析 JSON 输入的其他 Bash 示例都使用 `jq`，因此在尝试它们之前，请安装 `jq` 并确保它在您的 `PATH` 上。
 
 > [tab] Windows (PowerShell)
 >
-> 匹配器 `Bash|PowerShell` 涵盖 [PowerShell 工具](#powershell)以及 Bash。单个 `if` 规则只指定一个工具，因此每个工具都有自己的处理程序：第一个缩小到匹配 `rm *` 的 Bash 子命令，第二个缩小到匹配 `Remove-Item *` 的 PowerShell 命令。两者都通过 `powershell.exe` 运行相同的脚本：
+> 匹配器 `Bash|PowerShell` 涵盖 [PowerShell 工具](#powershell)以及 Bash。单个 `if` 规则只指定一个工具，因此每个工具都有自己的处理程序：
+>
+> * **Bash**：缩小到匹配 `rm *` 的子命令
+> * **PowerShell**：缩小到匹配 `Remove-Item *` 的命令
+>
+> 两个处理程序都通过 `powershell.exe` 运行相同的脚本：
 >
 > ```json theme={null}
 > {
@@ -174,7 +187,12 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >
 > `-NoProfile` 标志跳过加载您的 PowerShell 配置文件，以便 hook 快速启动，`-ExecutionPolicy Bypass` 让 PowerShell 运行本地脚本文件。
 >
-> 该脚本从 stdin 读取 JSON 输入，提取命令，如果包含 `rm -rf` 或 `Remove-Item` 后跟 `-Recurse`，则返回 `permissionDecision` 为 `"deny"`。将其保存到项目中的 `.claude/hooks/block-rm.ps1`：
+> 如果命令包含以下任一模式，该脚本将拒绝此调用：
+>
+> * `rm -rf`
+> * `Remove-Item` 后跟 `-Recurse`
+>
+> 将此脚本保存到项目中的 `.claude/hooks/block-rm.ps1`：
 >
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
@@ -300,11 +318,22 @@ Hook 条目在设置级别之间合并而不是相互替换：用户、项目和
 
 `matcher` 字段过滤何时触发 hooks。匹配器的评估方式取决于它包含的字符：
 
-| 匹配器值 | 评估为 | 示例 |
-| :- | :- | :- |
-| `"*"`、`""` 或省略 | 匹配所有 | 在事件的每次出现时触发 |
-| 仅字母、数字、`_`、`-`、空格、`,` 和 `\|` | 精确字符串或由 `\|` 或 `,` 分隔的精确字符串列表，可选周围空格 | `Bash` 匹配 Bash 工具，在 `PreToolUse` 和 `PermissionRequest` 上还匹配 [Monitor 命令](#match-monitor-commands)；`Edit\|Write` 和 `Edit, Write` 各自精确匹配任一工具；`code-reviewer` 仅匹配该 Agent 类型 |
-| 包含任何其他字符 | JavaScript 正则表达式，未锚定 | `^Notebook` 匹配任何名称以 `Notebook` 开头的工具；`mcp__memory__.*` 匹配来自 `memory` 服务器的每个工具 |
+| 匹配器值 | 评估为 |
+| :- | :- |
+| `"*"`、`""` 或省略 | 匹配所有，因此 hook 在事件的每次出现时触发 |
+| 仅字母、数字、`_`、`-`、空格、`,` 和 `\|` | 精确字符串或由 `\|` 或 `,` 分隔的精确字符串列表，可选周围空格 |
+| 包含任何其他字符 | JavaScript 正则表达式，未锚定 |
+
+以下示例匹配器使用精确字符串：
+
+* `Bash` 匹配 Bash 工具，在 PreToolUse 和 PermissionRequest 上还匹配 [Monitor 命令](#match-monitor-commands)
+* `Edit|Write` 和 `Edit, Write` 各自精确匹配任一工具
+* `code-reviewer` 仅匹配该 Agent 类型
+
+以下示例匹配器是正则表达式：
+
+* `^Notebook` 匹配任何名称以 `Notebook` 开头的工具
+* `mcp__memory__.*` 匹配来自 `memory` 服务器的每个工具
 
 正则表达式路径上的匹配器使用 JavaScript 的 `RegExp.prototype.test` 进行测试，该测试在值中任何位置的匹配时成功。`Edit.*` 同时匹配 `Edit` 和 `NotebookEdit`；当需要整个字符串匹配时，用 `^` 和 `$` 包装模式，如 `^Edit$`。
 
@@ -368,7 +397,7 @@ Hook 条目在设置级别之间合并而不是相互替换：用户、项目和
 
 #### 匹配 MCP 工具
 
-[MCP](https://code.claude.com/docs/zh-CN/mcp.md) 服务器工具在工具事件中显示为常规工具（`PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PermissionRequest`、`PermissionDenied`），因此您可以像匹配任何其他工具名称一样匹配它们。
+[MCP](https://code.claude.com/docs/zh-CN/mcp.md) 服务器工具在 `PreToolUse` 等工具事件中显示为常规工具，因此您可以像匹配任何其他工具名称一样匹配它们。
 
 MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 
@@ -419,8 +448,14 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 
 为 Monitor 命令运行的 hook 可以拒绝该命令，或让 Claude Code 就此询问您。要允许或重写该命令，请将 `Bash` 匹配器换成包含 Monitor 的匹配器：
 
-* **包含 Monitor 的匹配器**：使用 `Bash|Monitor` 或 `.*` 等匹配器，或不设置匹配器时，hook 会获得 Monitor 调用本身的输入，且 `allow` 和 `updatedInput` 生效。在 [`if`](#common-fields) 中指定 Monitor，如 `Monitor(tail *)`，它按照 [`Bash(tail *)` 所遵循的规则](#bash-if-matching) 进行匹配。如果其 `if` 指定的是 Bash，hook 仍会获得 Monitor 调用的输入，但 `allow` 和 `updatedInput` 无效
-* **`Bash` 匹配器**：hook 获得的是 Bash 调用。在 `if` 中指定 Bash，如 `Bash(tail *)`。如果其 `if` 指定的是 Monitor，hook 不会运行
+| 匹配器 | [`if`](#common-fields) 中指定的工具 | hook 收到的内容 | `allow` 和 `updatedInput` |
+| :- | :- | :- | :- |
+| 包含 Monitor（例如 `Bash\|Monitor` 或 `.*`），或省略 | Monitor（如 `Monitor(tail *)`），或无 `if` 字段 | Monitor 调用自身的输入 | 生效 |
+| 包含 Monitor，或省略 | Bash | Monitor 调用自身的输入 | 无效 |
+| 不含 Monitor 的 `Bash` 匹配器 | Bash（如 `Bash(tail *)`），或无 `if` 字段 | 一个 Bash 调用 | 无效 |
+| 不含 Monitor 的 `Bash` 匹配器 | Monitor | hook 不运行 | 不适用 |
+
+`Monitor(tail *)` 条件遵循 [Bash 命令匹配](#bash-if-matching)规则。
 
 ### Hook 处理程序字段
 
@@ -575,7 +610,7 @@ Claude Code 将 hook 的 [JSON 输入](#hook-input-and-output) 作为 POST 请�
 | `input` | 否 | 传递给工具的参数。字符串值支持来自 hook 的 [JSON 输入](#hook-input-and-output) 的 `${path}` 替换，如 `"${tool_input.file_path}"` |
 | `onFailure` | 否 | `"continue"` 或 `"block"`。请参阅 [在 hook 失败时阻止操作](#block-the-action-when-a-hook-fails) |
 
-此示例在每个 `Write` 或 `Edit` 后在 `my_server` MCP 服务器上调用 `security_scan` 工具，传递编辑文件的路径：
+此示例在每次 Write 或 Edit 工具调用后在 `my_server` MCP 服务器上调用 `security_scan` 工具，传递编辑文件的路径：
 
 ```json theme={null}
 {
@@ -654,7 +689,7 @@ MCP tool "security_scan" on server "my_server" answered without its text, which 
 
 > [tab] 项目脚本
 >
-> 此示例使用 `${CLAUDE_PROJECT_DIR}` 在任何 `Write` 或 `Edit` 工具调用后从项目的 `.claude/hooks/` 目录运行样式检查器：
+> 此示例使用 `${CLAUDE_PROJECT_DIR}` 在任何 Write 或 Edit 工具调用后从项目的 `.claude/hooks/` 目录运行样式检查器：
 >
 > ```json theme={null}
 > {
@@ -750,9 +785,7 @@ Subagents 在其 YAML frontmatter 中使用相同的格式。
 
 ### `/hooks` 菜单
 
-在终端会话中键入 `/hooks` 来打开已配置 hook 的只读浏览器。列表为每个 hook 标注其来源，如用户设置、项目设置、本地设置、插件或当前会话。
-
-选择一个 hook 可查看其运行内容的完整文本以及其定义位置，如其设置文件的路径或其插件的名称。
+在终端会话中输入 `/hooks` 可打开一个只读浏览器，用于查看已配置的 hook。选择一个 hook 可查看其运行内容的完整文本以及其定义位置，如其设置文件的路径或其插件的名称。
 
 要浏览所有 hook 事件，包括未配置任何 hook 的事件，请选择列表末尾的 `All events`。
 
@@ -796,7 +829,7 @@ Hook 事件接收这些字段作为 JSON，除了每个 [hook 事件](#hook-even
 | `agent_id` | hook 触发所在的子代理或进程内队友的唯一标识符。 |
 | `agent_type` | Agent 名称（例如，`"Explore"` 或 `"security-reviewer"`）。当会话使用 `--agent` 或 hook 在子代理内触发时存在。对于子代理，子代理的类型优先于会话的 `--agent` 值。请参阅 [SubagentStart](#subagentstart) 了解自定义和插件子代理报告的值以及如何针对限定于插件的名称编写匹配器。 |
 
-[`SessionStart`](#sessionstart-input) hook 还可以接收 `model` 字段。[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch) hook 改为接收 `from_model` 和 `to_model`，因此使用 PostModelSwitch hook 来跟踪模型在会话期间的变化。
+[SessionStart](#sessionstart-input) hook 还可以接收 `model` 字段。[PreModelSwitch](#premodelswitch) 和 [PostModelSwitch](#postmodelswitch) hook 改为接收 `from_model` 和 `to_model`，因此使用 PostModelSwitch hook 来跟踪模型在会话期间的变化。
 
 例如，Bash 命令的 `PreToolUse` hook 在 stdin 上接收以下内容：
 
@@ -866,7 +899,7 @@ hook 打印到 stdout 的内容可能会改变结果。例如，当 `PreToolUse`
 
 如果您在 `<hook name> hook failed` 通知下方看到解析或验证消息，请据此修正您的输出。对于非[异步](#how-async-hooks-execute)的 hook，只有当您打印一个 JSON 对象（单行或多行均可）且其周围除空白字符外没有任何其他内容时，您的 stdout 才会被视为 [JSON 输出](#json-output)。Claude Code 会将任何其他 stdout 视为纯文本或解析失败：
 
-* **不以 `{` 开头的输出，或以 `{` 开头但不以 `}` 结尾的输出**：纯文本。根据此规则，JSON 数组和带引号的 JSON 字符串都是纯文本。
+* **未以 `{` 和 `}` 包裹的输出**：纯文本。根据此规则，JSON 数组和带引号的 JSON 字符串都是纯文本。
 * **两行或更多行，每行本身都可解析为 JSON，且第一行以 `{` 开头、最后一行以 `}` 结尾**：如果没有任何一行是设置了字段的 JSON 输出对象，则为纯文本。如果有一行是，则输出为解析失败，因此请只在 stdout 上打印该对象，不要打印其他内容。
 * **其他任何以 `{` 开头并以 `}` 结尾但不是有效 JSON 的内容**：解析失败。
 
@@ -908,7 +941,7 @@ fi
 exit 0  # 无决策：适用正常权限流程
 ```
 
-将此脚本注册为 `Bash` 上的 `PreToolUse` hook 后，以 `rm` 开头的命令会被阻止，Claude 会收到 hook 的 stderr 作为工具的错误，前缀为事件名称、工具名称和 hook 的命令：
+当 Bash 上的 PreToolUse hook 运行此脚本并阻止 `rm` 时，Claude 会收到脚本的 stderr 作为该工具的错误，位于事件名称、工具名称和 hook 命令之后：
 
 ```text theme={null}
 PreToolUse:Bash hook error: [${CLAUDE_PROJECT_DIR}/.claude/hooks/no-rm.sh]: Blocked: rm commands are not allowed
@@ -918,7 +951,7 @@ PreToolUse:Bash hook error: [${CLAUDE_PROJECT_DIR}/.claude/hooks/no-rm.sh]: Bloc
 
 如果您看到 `PreToolUse:<tool> hook failed` 通知，且其下方带有 hook 的 stderr，则说明您的 hook 没有停止该调用。
 
-例如，`Bash` 上的 `PreToolUse` hook 向 stderr 打印 `something broke` 并以代码 1 退出时，会在 `PreToolUse:Bash hook failed` 通知下方留下这一行：
+例如，如果 Bash 工具上的 PreToolUse hook 向 stderr 打印 `something broke` 并以代码 1 退出，您会在 `PreToolUse:Bash hook failed` 通知下方看到这一行：
 
 ```text theme={null}
 something broke
@@ -942,13 +975,19 @@ something broke
 
 #### 超时
 
-默认情况下，`command`、`http` 或 `mcp_tool` hook 可以运行 600 秒，`prompt` hook 可以运行 30 秒，`agent` hook 可以运行 60 秒。要更改 hook 的时限，请设置其 [`timeout`](#common-fields) 字段。以下事件有各自的默认值：
+要更改 hook 可运行的时长，请设置其 [`timeout`](#common-fields) 字段。默认值取决于 hook 类型：
+
+* **命令、HTTP 和 MCP 工具 hook**：600 秒
+* **提示词 hook**：30 秒
+* **Agent hook**：60 秒
+
+以下事件有各自的默认值：
 
 * [`UserPromptSubmit`](#userpromptsubmit)、[`Interrupt`](#interrupt)、[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch)：30 秒
 * [`MessageDisplay`](#messagedisplay)：10 秒
 * [`SessionEnd`](#sessionend-input)：hook 共享 1.5 秒的预算
 
-当 `command`、`http` 或 `mcp_tool` hook 达到其超时时间时，Claude Code 会取消它并丢弃其输出，除非它是使用 [`async: true`](#run-hooks-in-the-background) 在后台运行的命令 hook。在大多数事件上，超时的 hook 不会做出决策。在 [`PreModelSwitch`](#premodelswitch) 上，因超时被取消的 hook 会阻止模型切换。
+当命令、HTTP 或 MCP 工具 hook 超时时，Claude Code 会取消它并丢弃其输出，除非它是使用 [`async: true`](#run-hooks-in-the-background) 在后台运行的命令 hook。在大多数事件上，超时的 hook 不会做出决策。在 [PreModelSwitch](#premodelswitch) 上，因超时被取消的 hook 会阻止模型切换。
 
 在 `PreToolUse` 上，超时的 `command`、`http` 或 `mcp_tool` hook 不阻止工具调用，但[失败时会阻止操作的 hook](#block-the-action-when-a-hook-fails) 除外。调用通过正常[权限流程](https://code.claude.com/docs/zh-CN/permissions.md)继续，因此不要指望停滞的 hook 充当关卡。要在 hook 超时时阻止调用，请设置 [`onFailure: "block"`](#block-the-action-when-a-hook-fails)。超过其超时时间的 [Agent SDK 回调 hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) 会[阻止工具调用](#pretooluse)。
 
@@ -1068,8 +1107,14 @@ blocking because Git Bash wasn't found, so only exit code 0 or 2 counts as this 
 出现此错误的 hook 在 PowerShell 中运行，而 PowerShell 会打印仅由带引号字符串组成的 `command`（例如 `"command": "\"C:\\Tools\\guard.exe\""`），而不是运行它。
 
 * **要打印文本（如 JSON）**：设置 `"shell": "powershell"`，hook 会以 0 退出
-* **要运行 `.ps1`、`.cmd` 或 `.bat` 文件，或路径中包含变量的 `.exe`**：设置 `"shell": "powershell"`，并在带引号的路径前加上 `&`。保持 `$HOME` 原样，并按照 [`check.ps1` 示例](#reference-scripts-by-path-in-powershell-hooks)书写 `$env:CLAUDE_PROJECT_DIR` 的方式书写环境变量
-* **要运行路径中不含 `$` 的单个 `.exe`**：从 `command` 中删除内层引号，然后应用[针对运行单个 `.exe` 的 hook 的修复方法](#failed-hooks-on-windows-without-git-bash)，如果程序不接受参数，则写入 `"args": []`
+* **要运行 `.ps1`、`.cmd` 或 `.bat` 文件，或路径中包含变量的 `.exe`**：
+  * 设置 `"shell": "powershell"`
+  * 在带引号的路径前加上 `&` 运算符
+  * 按照 [PowerShell 路径示例](#reference-scripts-by-path-in-powershell-hooks)的方式，以 `$env:CLAUDE_PROJECT_DIR` 的形式书写环境变量
+  * 保持 `$HOME` 原样
+* **要运行路径中不含 `$` 的单个 `.exe`**：
+  1. 从 `command` 字段中删除内层引号
+  2. 应用[针对运行单个 `.exe` 的 hook 的修复方法](#failed-hooks-on-windows-without-git-bash)。如果程序不接受参数，则写入 `"args": []`。
 * **要运行为 Bash 编写的脚本**：应用[针对为 Bash 编写的 hook 的修复方法](#failed-hooks-on-windows-without-git-bash)
 
 #### 每个事件的退出码 2 行为
@@ -1205,8 +1250,27 @@ jq -nc --arg seq "$seq" '{terminalSequence: $seq}'
 
 当 Claude Code 在 tmux 或 GNU screen 中运行时，OSC 序列需要满足以下条件才能到达您的终端应用程序：
 
-* **tmux 3.3 或更高版本**：将 `set -g allow-passthrough on` 添加到 `~/.tmux.conf`，然后在 shell 中运行 `tmux source-file ~/.tmux.conf`。该选项适用于这些窗格中的每个程序，而不仅仅是 Claude Code。使用 `on` 时，只有 tmux 正在显示的窗格才能发送这些序列。要让您已附加的会话中的其他窗格也能发送，请在 tmux 3.4 或更高版本上使用 `all` 代替 `on`。
 * **GNU screen**：在 screen 中保持 Claude Code 的窗口处于显示状态，因为来自后台窗口的序列不会到达您的终端应用程序
+* **tmux 3.3 或更高版本**：启用 `allow-passthrough` 选项
+
+要选择哪些窗格可以发送序列，请将该 tmux 选项设置为以下值之一：
+
+* **`on`**：仅限 tmux 正在显示的窗格
+* **`all`**：还包括您已连接的会话中的其他窗格。需要 tmux 3.4 或更高版本。
+
+该选项适用于这些窗格中的每个程序。
+
+要使用 `on`，请将以下行添加到 `~/.tmux.conf`：
+
+```text theme={null}
+set -g allow-passthrough on
+```
+
+然后从 shell 重新加载该文件：
+
+```bash theme={null}
+tmux source-file ~/.tmux.conf
+```
 
 #### 为 Claude 添加上下文
 
@@ -1233,7 +1297,7 @@ jq -nc --arg seq "$seq" '{terminalSequence: $seq}'
 
 当多个 hook 为同一事件返回 `additionalContext` 时，Claude 会接收所有值。
 
-如果您的字符串包含 `<system-reminder>` 或 `</system-reminder>` 标签，Claude 收到的字符串中该标签的 `<` 会被替换为 `&lt;`。
+如果您的字符串包含系统提醒的开始或结束标签，Claude 收到的将是转义后的标签，例如 `<system-reminder>` 会变为 `&lt;system-reminder>`。
 
 使用 `additionalContext` 提供 Claude 应了解的有关您环境当前状态或刚刚运行的操作的信息：
 
@@ -1354,7 +1418,7 @@ Claude Code 在会话记录中保存注入的文本。对于 `PostToolUse` 或 `
 
 | 字段 | 说明 |
 | :- | :- |
-| `source` | 会话的启动方式：新会话为 `"startup"`，恢复的会话为 `"resume"`，`/clear` 之后为 `"clear"`，压缩之后为 `"compact"`，从现有会话派生的新会话为 `"fork"` |
+| `source` | 会话的启动方式，取值与[匹配器](#sessionstart)相同：`"startup"`、`"resume"`、`"clear"`、`"compact"` 或 `"fork"` |
 | `model` | 当前活动模型的标识符。该字段可能被省略，例如在 `/clear` 之后或通过对话恢复还原会话时，因此请在读取之前检查该字段是否存在 |
 | `agent_type` | Agent 名称，当您使用 `claude --agent <name>` 启动 Claude Code 时出现 |
 | `session_title` | 会话的自定义标题，设置了自定义标题时出现，例如通过 `--name`、`/rename`、hook 的 `sessionTitle` 输出或 Agent SDK 的 `renameSession()` 设置。输出 `sessionTitle` 的 hook 可以先检查此字段，以避免覆盖现有的自定义标题 |
@@ -1772,7 +1836,13 @@ hook 可能恰好在您中断的同时阻止该提示词。此时提示词保持
 
 当您在终端中输入 skill 名称时，`Not run in /<name>` 行会报告被阻止的命令。`Ran anyway in /<name>` 行会报告在其 hook 失败或超时后仍然运行的命令。
 
-要给出阻止原因，请在以 2 退出时将其写入 stderr。在 JSON 中，请将其放在 `permissionDecisionReason` 中，或放在顶层 `decision` 旁边的 `reason` 中。在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接期间，hook 仍会阻止，但您和 Claude 都看不到原因。请在[调试日志](#debug-hooks)中查找。
+您可以通过以下方式给出阻止原因：
+
+* **以 2 退出**：将原因写入 stderr
+* **`permissionDecision`**：设置 `permissionDecisionReason` 字段
+* **顶层 `decision`**：设置 `reason` 字段
+
+在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接期间，hook 仍会阻止，但您和 Claude 都看不到原因。请在[调试日志](#debug-hooks)中查找。
 
 ### MessageDisplay
 
@@ -1891,6 +1961,8 @@ MessageDisplay hook 没有决策控制。它们无法阻止消息，也无法更
 > 将此脚本保存到项目中的 `.claude/hooks/plain-display.ps1`：
 >
 > ```powershell theme={null}
+> # Read and write UTF-8 so non-ASCII text stays intact
+> [Console]::InputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 > $batch = [Console]::In.ReadToEnd() | ConvertFrom-Json
 > $text = $batch.delta -replace '\*\*', '' -replace '`', ''
 > @{
@@ -2114,21 +2186,27 @@ Windows 上的 `Write` 调用传入的内容如下：
 | 字段 | 类型 | 示例 | 说明 |
 | :- | :- | :- | :- |
 | `questions` | array | `[{"question": "Which framework?", "header": "Framework", "options": [{"label": "React", "description": "Component library"}, {"label": "Vue", "description": "Progressive framework"}], "multiSelect": false}]` | 要呈现的问题，每个问题包含 `question` 字符串、简短的 `header`、`options` 数组以及可选的 `multiSelect` 标志 |
-| `answers` | object | `{"Which framework?": "React"}` | 可选。将问题文本映射到所选选项的标签。多选答案以逗号连接标签。Claude 不会设置此字段；请通过 `updatedInput` 提供它以编程方式回答 |
+| `answers` | object | `{"Which framework?": "React"}` | 可选。将问题文本映射到所选选项的标签。多选答案以逗号连接标签。如需通过您的 hook 回答，请[在 `updatedInput` 中返回此字段](#allow-with-updatedinput) |
 
 ##### ExitPlanMode
 
-呈现一个计划，并在 Claude 离开[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)之前请求用户批准。Claude 在调用该工具之前会将计划写入磁盘上的文件，因此模型给出的原始 `tool_input` 通常为空。Claude Code 会在将输入传递给 hook 之前注入计划内容和文件路径。
+呈现一个计划，并在 Claude 离开[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)之前请求用户批准。Claude 会先将计划写入文件，您的 hook 会接收该文件的内容和路径。
 
 | 字段 | 类型 | 示例 | 说明 |
 | :- | :- | :- | :- |
-| `plan` | string | `"## Refactor auth\n1. Extract..."` | Markdown 格式的计划内容。从磁盘上的计划文件注入 |
-| `planFilePath` | string | `"/Users/.../plans/refactor-auth.md"` | 计划文件的路径。由系统注入 |
+| `plan` | string | `"## Refactor auth\n1. Extract..."` | Markdown 格式的计划内容 |
+| `planFilePath` | string | `"/Users/.../plans/refactor-auth.md"` | 计划文件的路径 |
 | `allowedPrompts` | array | `[{"tool": "Bash", "prompt": "run tests"}]` | 已弃用。Claude Code 接受该字段但会忽略它 |
 
-在 `PostToolUse` 中，`tool_response` 是一个对象，包含存放已批准计划的 `plan` 和 `filePath` 字段，以及内部状态标志。请读取 `tool_response.plan` 获取计划内容，而不要从磁盘重新读取文件。
+您可以通过以下方式在 hook 中处理计划：
 
-当 [`/plan` 打开侧边栏](https://code.claude.com/docs/zh-CN/permission-modes#plan-in-a-sidebar)时，Claude 会在不调用 `ExitPlanMode` 的情况下执行计划。如果在会话启动时，设置文件或插件的 `hooks/hooks.json` 中某个 hook 的 [`matcher`](#matcher-patterns) 字段包含 `ExitPlanMode`，`/plan` 会改为进入计划模式。如果您通过其他方式审查计划，例如 skill 的 hook、`*` 匹配器或针对 `ExitPlanMode` 的权限规则，请关闭侧边栏。
+* **更改计划**：在 `PreToolUse` hook 中，将您的更改写入 `planFilePath` 所指向的文件。如果您的 hook 的 `tool_input` 包含该字段，Claude Code 会在您的 hook 运行后重新读取该文件，并忽略您的 `updatedInput` 中的计划内容和路径。
+* **跳过批准提示**：在 `PreToolUse` hook 中，[允许该调用](#allow-with-updatedinput)，并将 `updatedInput` 设置为您收到的工具输入。
+* **在工具运行后读取计划**：使用 `PostToolUse` hook。内容位于 `tool_response.plan` 中，路径位于 `tool_response.filePath` 中。
+
+当 [`/plan` 打开侧边栏](https://code.claude.com/docs/zh-CN/permission-modes#plan-in-a-sidebar)时，Claude 会执行计划而不调用 `ExitPlanMode`。如果在会话启动时，设置文件或插件的 `hooks/hooks.json` 中有 hook 在其[匹配器](#matcher-patterns)中指定了该工具，`/plan` 会改为进入计划模式。
+
+如果您通过其他方式审查计划，例如 skill 的 hook、`*` 匹配器或针对 `ExitPlanMode` 的权限规则，请[关闭侧边栏](https://code.claude.com/docs/zh-CN/permission-modes.md#plan-in-a-sidebar)。
 
 #### PreToolUse 决策控制
 
@@ -2140,7 +2218,7 @@ Windows 上的 `Write` 调用传入的内容如下：
 | :- | :- |
 | `permissionDecision` | `"allow"` 会跳过权限提示，但[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)和[从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)除外。对于[Agent SDK 应用标记为 `always_ask` 的工具](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools)的调用，它也不会跳过批准，除非[权限模式批准了该调用](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#permission-modes-that-can-approve-an-always_ask-call)。`AskUserQuestion` 和 `ExitPlanMode` 需要[将 `updatedInput` 与 `"allow"` 配合使用](#allow-with-updatedinput)。对于计划模式，请参阅[计划模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-plan-mode)。`"deny"` 会阻止工具调用。`"ask"` 会提示用户确认。`"defer"` 会结束当前轮次，以便稍后恢复该工具，并且需要使用 `-p` 标志的[非交互模式](#defer-a-tool-call-for-later)。无论 hook 返回什么，[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)仍会被评估 |
 | `permissionDecisionReason` | 对于 `"ask"`，可以在权限提示中向用户显示。当 Claude Code 在无人能回应该提示的 `-p` 运行中[拒绝该调用](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)时，Claude 会改为在工具结果中读取该原因。对于 `"deny"`，向 Claude 显示。对于 `"allow"` 和 `"defer"`，仅写入[调试日志](#debug-hooks) |
-| `updatedInput` | 在执行前修改工具的输入参数。它会替换整个输入对象，因此请将未更改的字段与修改后的字段一起包含。Claude Code 会根据您的 hook 返回的输入（而不是 Claude 发送的输入）来评估权限规则以及 Bash 命令的[自动转入后台资格](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)。与 `"allow"` 结合可自动批准，与 `"ask"` 结合可向用户显示修改后的输入。对于 `"defer"`，此字段会被忽略。没有 `permissionDecision` 时，[自动模式可能会拒绝更改后的调用](#pretooluse-updatedinput-in-auto-mode) |
+| `updatedInput` | 在执行前修改工具的输入参数，[`ExitPlanMode` 有相应限制](#exitplanmode)。它会替换整个输入对象，因此请将未更改的字段与修改后的字段一起包含。Claude Code 会根据您的 hook 返回的输入来评估权限规则。与 `"allow"` 结合可自动批准，与 `"ask"` 结合可向用户显示修改后的输入。对于 `"defer"`，此字段会被忽略。没有 `permissionDecision` 时，[自动模式可能会拒绝更改后的调用](#pretooluse-updatedinput-in-auto-mode) |
 | `additionalContext` | 与工具结果一起添加到 Claude 上下文中的字符串。请参阅[为 Claude 添加上下文](#add-context-for-claude) |
 
 当多个 PreToolUse hook 返回不同的决策时，优先级为 `deny` > `defer` > `ask` > `allow`。
@@ -2165,7 +2243,15 @@ Windows 上的 `Write` 调用传入的内容如下：
 
 > [!NOTE]
 >
-> PreToolUse 以前使用顶层 `decision` 和 `reason` 字段，但这些字段对此事件已弃用。请改用 `hookSpecificOutput.permissionDecision` 和 `hookSpecificOutput.permissionDecisionReason`。已弃用的值 `"approve"` 和 `"block"` 分别映射到 `"allow"` 和 `"deny"`。PostToolUse 和 Stop 等其他事件继续使用顶层 `decision` 和 `reason` 作为其当前格式。
+> 对于 PreToolUse，顶层的 `decision` 和 `reason` 字段已弃用。
+>
+> 请在 `hookSpecificOutput` 中使用以下替代项：
+>
+> | 已弃用 | 替代项 |
+> | :- | :- |
+> | `decision: "approve"` | `permissionDecision: "allow"` |
+> | `decision: "block"` | `permissionDecision: "deny"` |
+> | `reason` | `permissionDecisionReason` |
 
 #### 自动模式下的 PreToolUse `updatedInput`
 
@@ -2175,12 +2261,12 @@ Windows 上的 `Write` 调用传入的内容如下：
 a hook changed this call's input after auto mode reviewed it
 ```
 
-出现包含此文本的拒绝后，Claude 可以再次发出已更改的调用，以便服务器对其进行审查。如果 Claude 在下一次响应中完全重复已更改的输入，您的 hook 仍会运行：
+在收到包含此文本的拒绝后，Claude 可以再次发出已更改的调用，以便服务器对其进行审查。您可以保持 hook 不变，除非 [Claude 在回复中告诉您自动模式无法检查该调用](https://code.claude.com/docs/zh-CN/errors.md#hook-changed-input-after-review)。
+
+如果 Claude 在下一次回复中完全重复已更改的输入，您的 hook 仍会运行：
 
 * 它可以拒绝该调用，或将其发送到权限提示
 * 它返回的任何 `updatedInput` 都会被丢弃，因此实际运行的是服务器审查过的内容
-
-除非 [Claude 在回复中告诉您自动模式无法检查该调用](https://code.claude.com/docs/zh-CN/errors.md#hook-changed-input-after-review)，否则您无需为此拒绝更改 hook。
 
 在显示此文本的会话中，设置中或插件 hooks 文件中的 [`command` hook](#command-hook-fields) 可以更改 Bash、PowerShell、Monitor、Edit、Write 和 NotebookEdit 调用，而不会触发此拒绝。但此拒绝仍可能出现，例如当任何 hook 更改了同一 Claude 响应中较早的调用，或某个 Bash 命令请求在沙箱外运行时。
 
@@ -2197,15 +2283,15 @@ a hook changed this call's input after auto mode reviewed it
 
 `AskUserQuestion` 和 `ExitPlanMode` 需要用户交互。在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下，只有当运行具有可接收提示的[权限宿主](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)（例如 Agent SDK 的 `canUseTool` 回调）时，Claude Code 才会提供这两个工具。
 
-`PreToolUse` hook 执行以下操作时即可满足该要求：
+若要代替用户作答，请编写一个执行以下操作的 `PreToolUse` hook：
 
 1. 从 stdin 读取工具的输入
 2. 通过您自己的 UI 收集答案
 3. 返回 `permissionDecision: "allow"`，并附带包含答案的 `updatedInput`，使工具无需提示即可运行
 
-对于这些工具，仅返回 `"allow"` 是不够的。
+要回答 [`AskUserQuestion`](#askuserquestion)，请返回原始问题，并添加一个 `answers` 对象，将每个问题的文本映射到所选答案。
 
-对于 `AskUserQuestion`，请原样回传原始的 `questions` 数组，并添加一个 [`answers`](#askuserquestion) 对象，将每个问题的文本映射到所选答案。以下输出以 `React` 回答了一个问题：
+以下输出以 `React` 回答了一个问题：
 
 ```json theme={null}
 {
@@ -2227,7 +2313,7 @@ a hook changed this call's input after auto mode reviewed it
 }
 ```
 
-如果 MCP 工具被其服务器标记了 [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool)，则规则更严格：无论是否带有 `updatedInput`，hook 都无法通过 `"allow"` 跳过其批准提示，因为 Claude Code 无法确认 hook 已完成该工具所需的交互。
+如果 MCP 服务器使用 [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 标记了某个工具，那么无论是否带有 `updatedInput`，允许该调用的 hook 都无法跳过该工具的批准提示。
 
 #### 推迟工具调用
 
@@ -2327,7 +2413,7 @@ for await (const message of query({
 在 Claude Code 即将向您请求使用工具的权限时运行。对于到达 `--permission-prompt-tool` 或 Agent SDK 的 [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/permissions)的调用，hook 会与您的宿主同时运行，以先做出决定的一方为准。
 使用 [PermissionRequest 决策控制](#permissionrequest-decision-control)代表用户允许或拒绝。
 
-在非 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)下、既没有 `--permission-prompt-tool` 也没有 `canUseTool` 回调的 `-p` 运行中，没有人能回应提示。在这种情况下，原本会向您发出提示的调用会被拒绝，除非有其他机制批准它，例如 PermissionRequest hook。
+在非 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)下、没有[权限宿主](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)的 `-p` 运行中，没有人能回应权限提示。在这种情况下，原本会向您发出提示的调用会被拒绝，除非有其他机制批准它，例如 PermissionRequest hook。
 
 当您需要在 Claude 请求使用工具权限的那一刻获得信号时，请使用此事件。Claude Code 只会在提示等待约六秒后才运行 `permission_prompt` 类型的 [Notification](#notification) hook。
 
@@ -2398,24 +2484,32 @@ PreToolUse hook 会在每次工具调用之前运行，无论该调用是否需�
 
 #### 权限更新条目
 
-`updatedPermissions` 输出字段和 [`permission_suggestions` 输入字段](#permissionrequest-input)使用相同的条目对象数组。每个条目都有一个决定其其他字段的 `type`，以及一个控制更改写入位置的 `destination`。
+要在 hook 允许请求时更改权限规则、权限模式或工作目录，请在 `updatedPermissions` 字段中返回一个条目数组。[`permission_suggestions` 输入字段](#permissionrequest-input)使用相同的条目，因此您的 hook 可以原样返回其中一个条目。
+
+条目的 `type` 字段决定了其其他字段：
 
 | `type` | 字段 | 效果 |
 | :- | :- | :- |
-| `addRules` | `rules`、`behavior`、`destination` | 添加权限规则。`rules` 是 `{toolName, ruleContent?}` 对象的数组。省略 `ruleContent` 即匹配整个工具。`behavior` 为 `"allow"`、`"deny"` 或 `"ask"` |
+| `addRules` | `rules`、`behavior`、`destination` | 添加权限规则。`behavior` 为 `"allow"`、`"deny"` 或 `"ask"` |
 | `replaceRules` | `rules`、`behavior`、`destination` | 用提供的 `rules` 替换 `destination` 中指定 `behavior` 的所有规则 |
 | `removeRules` | `rules`、`behavior`、`destination` | 移除指定 `behavior` 的匹配规则 |
 | `setMode` | `mode`、`destination` | 更改权限模式。有效模式为 `default`、`auto`、`acceptEdits`、`dontAsk`、`bypassPermissions`、`plan`，以及作为 `default` 别名的 `manual` |
 | `addDirectories` | `directories`、`destination` | 添加工作目录。`directories` 是路径字符串数组 |
 | `removeDirectories` | `directories`、`destination` | 移除工作目录 |
 
-在 `rules` 中，对于写作 `Tool(specifier)` 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)，`toolName` 是工具名称，`ruleContent` 是说明符：
+##### 将权限规则写为对象
+
+在条目的 `rules` 数组中，将每条[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)写为一个对象。
+
+将工具名称放在 `toolName` 中，将任何说明符放在 `ruleContent` 中：
 
 * `Bash(npm test)`：`{ "toolName": "Bash", "ruleContent": "npm test" }`
 * `Bash` 或 `Bash(*)`：`{ "toolName": "Bash" }`，因为两者都匹配整个工具
-* `mcp__github__get_issue`：`{ "toolName": "mcp__github__get_issue" }`
+* `mcp__github__get_issue`：`{ "toolName": "mcp__github__get_issue" }`，因为 [MCP 工具](https://code.claude.com/docs/zh-CN/permissions.md#mcp)的允许规则只有在省略 `ruleContent` 时才会匹配
 
-对于 [MCP 工具](https://code.claude.com/docs/zh-CN/permissions.md#mcp)的允许规则，请省略 `ruleContent`。如果添加了它，该规则将不匹配任何调用。
+##### `setMode` 条目何时被忽略
+
+在 [Claude Desktop v5.1231.0](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version) 或更高版本中，Claude Code 会在本地会话以及连接到 macOS 或 Linux 的 SSH 会话中忽略 hook 的 `setMode` 条目。在您的 hook 批准后，请[选择 Desktop 列出的权限模式](https://code.claude.com/docs/zh-CN/desktop.md#choose-a-permission-mode)。
 
 > [!NOTE]
 >
@@ -2423,16 +2517,16 @@ PreToolUse hook 会在每次工具调用之前运行，无论该调用是否需�
 >
 > 无论 `destination` 为何，`bypassPermissions` 都不会被持久化为 `defaultMode`。
 
-每个条目上的 `destination` 字段决定更改是仅保留在内存中，还是持久化到设置文件。
+##### 选择权限更新的保存位置
+
+在每个条目上设置 `destination` 字段，以选择 Claude Code 是否将更改保存到设置文件：
 
 | `destination` | 写入位置 |
 | :- | :- |
-| `session` | 仅在内存中，会话结束时丢弃 |
+| `session` | 不写入任何设置文件 |
 | `localSettings` | `.claude/settings.local.json` |
 | `projectSettings` | `.claude/settings.json` |
 | `userSettings` | `~/.claude/settings.json` |
-
-hook 可以将收到的某个 `permission_suggestions` 原样作为自己的 `updatedPermissions` 输出回传。
 
 ### PostToolUse
 
@@ -2442,14 +2536,17 @@ hook 可以将收到的某个 `permission_suggestions` 原样作为自己的 `up
 
 当工具名称不是合适的过滤条件时，请进行更宽泛的匹配：
 
-* 要在任何工具成功完成后运行 hook，请省略 `matcher` 或将其设置为 `"*"`。然后您的 hook 可以自行发现发生了哪些更改，例如运行 `git status --porcelain`，它还会列出 `git diff` 遗漏的未跟踪文件。对于失败的工具调用，请在 [PostToolUseFailure](#posttoolusefailure) 下添加相同的 hook。
+* 要在任何工具成功完成后运行 hook，请省略 `matcher` 或将其设置为 `"*"`。然后您的 hook 可以找出发生了哪些更改，例如运行 `git status --porcelain`。
+* 要覆盖失败的工具调用，请在 [PostToolUseFailure](#posttoolusefailure) 下添加相同的 hook。
 * 要在特定文件在磁盘上发生更改时运行 hook（无论是谁写入的），请使用 [FileChanged](#filechanged)。当 `Bash` 命令或 Claude Code 之外的进程重写同一文件时，Claude Code 不会运行匹配 `Edit|Write` 的 `PostToolUse` hook。
 
 #### 中断后的 PostToolUse
 
 如果在工具调用期间您发送消息或中断后，`PostToolUse` hook 提前停止，请检查您按下的是 `Ctrl+Enter`、`Enter` 还是 `Esc`：
 
-* **`Ctrl+Enter`**：如果在工具运行时按下它[结束了轮次](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)且工具完成，您的 `PostToolUse` hook 会针对其结果运行，并有 10 秒时间完成。对于这些 hook，如果您在消息之前排队了 `!` 命令，或者后台任务已被禁用（例如通过 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars#variables)），该按键的作用等同于 `Esc`。
+* **`Ctrl+Enter`**：如果在工具运行时按下它[结束了轮次](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)且工具完成，您的 PostToolUse hook 会针对其结果运行，并有 10 秒时间完成。对于这些 hook，该按键在某些情况下的作用等同于 `Esc`，例如：
+  * 您在消息之前排队了 `!` 命令
+  * 后台任务已被禁用，例如通过 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars#variables)
 * **`Enter`**：使用 `Enter` 排队的消息不会中断该轮次，因此 hook 保持其通常的 `timeout`。
 * **`Esc`**：您会立即取消 hook，因此当 hook 必须运行时，请使用 `Enter` 或 `Ctrl+Enter` 发送消息。
 
@@ -3158,7 +3255,7 @@ StopFailure hook 没有决策控制。
 
 需要 Claude Code v2.1.335 或更高版本。
 
-`.claude/settings.json` 中的以下条目使用 [`jq`](https://jqlang.org/) 记录 [`source`](#interrupt-input) 为 `user` 的中断：
+`.claude/settings.json` 中的以下条目使用 [jq](https://jqlang.org/) 记录 [source](#interrupt-input) 为 `user` 的中断：
 
 ```json theme={null}
 {
@@ -3187,7 +3284,7 @@ StopFailure hook 没有决策控制。
 | :- | :- | :- |
 | `source` | `user` | 由人停止轮次，或请求未说明发送者，例如 Agent SDK 的 `interrupt()` 调用 |
 | `source` | `session` | 另一个会话中的 Claude 停止了轮次 |
-| `source` | `system` | 由 hook、插件、权限检查或服务停止轮次，例如将 `interrupt` 设置为 `true` 的 [`PermissionRequest` hook](#permissionrequest-decision-control) |
+| `source` | `system` | 由 hook、插件、权限检查或服务停止轮次，例如将 `interrupt` 设置为 `true` 的 [PermissionRequest hook](#permissionrequest-decision-control) |
 | `reason` | `stop` | 在 Claude 工作期间收到 `Esc`、`Ctrl+C` 或停止请求 |
 | `reason` | `permission_denied` | 拒绝操作结束了轮次，包括在权限提示处按 `Esc` |
 | `reason` | `rewind` | 您回退到更早的消息，或在 Claude 拒绝后编辑您的提示词 |
@@ -3707,7 +3804,7 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 
 > [tab] macOS/Linux
 >
-> 该命令使用 `jq` 读取 `to_model`，如果 `jq` 无法读取输入，则阻止切换：
+> 该命令使用 `jq` 读取 `to_model` 字段，如果无法读取输入，则阻止切换：
 >
 > ```json theme={null}
 > {
@@ -3785,12 +3882,24 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 | `from_model` | string | 切换前的模型 ID |
 | `to_model` | string | 切换后的模型 ID。匹配器与此模型的规范名称进行比较 |
 | `requested_model` | string 或 `null` | 请求中指定的模型：别名（例如 `opus`）、完整模型 ID，或在请求的是默认模型时为 `null` |
-| `source` | string | 请求的来源：`"command"` 表示 `/model <name>`、`/config` 中的 Model 设置或启用快速模式；`"picker"` 表示模型选择器；`"sdk"` 表示来自 Agent SDK 宿主或 Remote Control 的 `set_model` 请求，或 `apply_flag_settings` 请求中的模型更改 |
+| `source` | string | 请求的来源 |
 | `context_tokens` | number | 下一个请求作为其提示词重新发送的 token 数：主对话中最后一次响应的输入、缓存读取、缓存创建和输出 token 的总和。在第一次响应之前为 `0` |
 | `prompt_cache_warm` | boolean | 当前模型的提示缓存是否可能仍然是热的，即切换会使其失效 |
 | `cache_ttl` | string | 此次切换时主对话的[提示缓存生存期](https://code.claude.com/docs/zh-CN/prompt-caching.md#cache-lifetime)：`"5m"` 或 `"1h"` |
-| `estimated_cache_write_usd` | number | 按 `cache_ttl` 费率将 `context_tokens` 写入 `to_model` 提示缓存的估算成本（美元），不包括下一次响应。服务器可能不需要重新缓存整个上下文，因此请将其视为估算值 |
-| `pricing` | string | Claude Code 为 `estimated_cache_write_usd` 定价的方式：`"configured"` 表示在您的组织配置了自己的费率时按该费率计算，`"catalog"` 表示按标价计算，`"default"` 表示 `to_model` 没有已知价格，Claude Code 采用了默认费率 |
+| `estimated_cache_write_usd` | number | 按 `cache_ttl` 费率将 `context_tokens` 写入新模型提示缓存的估算成本（美元），不包括下一次响应。服务器可能不需要重新缓存整个上下文，因此请将其视为估算值 |
+| `pricing` | string | `estimated_cache_write_usd` 所使用的费率 |
+
+`source` 字段为以下值之一：
+
+* **`"command"`**：诸如 `/model <name>` 命令、`/config` 中的 Model 设置或开启快速模式之类的请求
+* **`"picker"`**：模型选择器
+* **`"sdk"`**：来自 Agent SDK 宿主或 Remote Control 的 `set_model` 请求，或 `apply_flag_settings` 请求中的模型更改
+
+`pricing` 字段为以下值之一：
+
+* **`"configured"`**：您的组织自己的费率（当组织已配置时）
+* **`"catalog"`**：标价
+* **`"default"`**：假定的默认费率（当新模型没有已知价格时）
 
 此示例显示在运行 Sonnet 5 的会话中执行 `/model opus` 时的输入：
 
@@ -4197,7 +4306,7 @@ ElicitationResult hook 可以放行用户的响应、更改其值或阻止它。
 }
 ```
 
-您的 `content` 会替换用户的整个 `content` 对象，因此请包含您未更改的字段。请同时返回 `action`，因为 Claude Code 会忽略没有 `action` 的 `hookSpecificOutput`。
+您的 `content` 对象会替换用户的所有值，因此请包含您未更改的字段。请同时返回 `action` 字段，因为 Claude Code 会忽略没有该字段的 `hookSpecificOutput` 对象。
 
 当用户拒绝或取消时，ElicitationResult hook 也会运行，并且您的 `action` 会替换用户的 action。在返回 `accept` 之前，请检查输入的 `action` 是否为 `accept`，否则您的 hook 会将被拒绝的请求变成被接受的请求。此脚本在用户接受时进行相同的更改，保留其他字段，否则不打印任何内容：
 
@@ -4269,7 +4378,10 @@ fi
 * `WorktreeCreate`
 * `WorktreeRemove`
 
-`Setup` 仅支持 `command` hooks。`SessionStart` 仅支持 `command` 和 `mcp_tool` hooks，[MCP tool hook 字段](#mcp-tool-hook-fields)描述了其 `mcp_tool` hooks 何时运行。
+`Setup` 和 `SessionStart` 支持的 hook 类型较少：
+
+* **`Setup`**：仅支持 `command` hook
+* **`SessionStart`**：仅支持 `command` 和 `mcp_tool` hook。[MCP 工具 hook 字段](#mcp-tool-hook-fields)介绍了其 MCP 工具 hook 的运行时机。
 
 ### 基于提示的 hooks 如何工作
 
@@ -4281,7 +4393,7 @@ fi
 
 ### 提示 hook 配置
 
-将 `type` 设置为 `"prompt"` 并提供 `prompt` 字符串而不是 `command`。使用 `$ARGUMENTS` 占位符将 hook 的 JSON 输入数据注入到您的提示文本中。
+要配置提示词 hook，请将 `type` 字段设置为 `"prompt"`。
 
 在提示词 hook 或 [Agent hook](#agent-based-hooks) 中，您可以将 `prompt` 写成关于阻止或允许什么的规则，例如"阻止任何读取 `.env` 文件的 Bash 命令"，也可以写成必须成立的条件，例如"所有单元测试都通过"。
 
@@ -4385,7 +4497,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### Agent hook 配置
 
-将 `type` 设置为 `"agent"` 并提供 `prompt` 字符串，使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符。配置字段与[提示词 hook](#prompt-hook-configuration) 相同，不同之处在于 Agent hook 有自己的[默认超时时间](#timeouts)，并且没有 `continueOnBlock` 字段。
+要配置 Agent hook，请将 `type` 字段设置为 `"agent"`。在提示词文本中，使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符。这些字段与[提示词 hook](#prompt-hook-configuration) 的字段相同，不同之处在于 Agent hook 有自己的[默认超时时间](#timeouts)，并且没有 `continueOnBlock` 字段。
 
 响应 schema 为 `{ "ok": false, "reason": "..." }` 表示阻止该操作，否则为 `{ "ok": true }`。在 `ok: false` 时，Claude Code 处理 Agent hook 的方式与处理同一事件上[具有 `continueOnBlock: true` 的提示词 hook](#response-schema) 的方式相同。
 
@@ -4591,7 +4703,7 @@ Claude Code 在运行来自设置文件的任何 hook 之前会检查工作区�
 
 Hook 执行详细信息被写入调试日志文件。使用 `claude --debug-file <path>` 启动 Claude Code 以将日志写入已知位置，或运行 `claude --debug` 并在 `~/.claude/debug/<session-id>.txt` 读取日志。`--debug` 标志不打印到终端。
 
-例如，在 `Write` 上的 `PostToolUse` hook，其命令打印 `hook-ran` 会产生如下条目：
+例如，在 Write 工具上的 PostToolUse hook，其命令打印 `hook-ran`，会产生如下所示的条目：
 
 ```text theme={null}
 2026-07-19T02:03:24.382Z [DEBUG] Hook output does not start with {, treating as plain text

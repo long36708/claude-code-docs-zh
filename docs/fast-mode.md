@@ -20,48 +20,42 @@ agent:
 
 快速模式是受支持模型的高速配置，使模型速度提高最多 2.5 倍，但每个 token 的成本更高。当您需要速度进行交互式工作（如快速迭代或实时调试）时，使用 `/fast` 将其打开，当成本比延迟更重要时，将其关闭。
 
-快速模式使用相同的模型，但采用不同的 API 配置，优先考虑速度而不是成本效率，因此质量和功能保持不变。在 Anthropic API 上，快速模式在 Fable 5.2、Opus 5.5 和 Opus 5 上受支持。有关 Google Cloud 上的模型，请参阅 [Agent Platform](#use-fast-mode-on-agent-platform) 和 [Google Cloud 上的 Claude 模型（由 Anthropic 管理）](#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)部分。
+在 Anthropic API 上，快速模式在 Fable 5.2、Opus 5.5 和 Opus 5 上受支持。它尚未对 [Opus 5.6](#opus-5-6-and-fast-mode) 全面开放。在订阅套餐上，快速模式仅从使用额度（usage credits）中扣费。请参阅[要求](#requirements)和[定价](#understand-the-cost-tradeoff)。
 
 > [!WARNING]
 >
 > Opus 4.8 的快速模式已于 2026 年 10 月 30 日弃用，并于 2026 年 11 月 30 日移除。如果您仍在使用 Opus 4.8 且开启了快速模式，API 将拒绝您的请求。请切换到 Opus 5.5，或在会话中关闭快速模式：
 >
-> * **保留快速模式**：使用 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 切换到 [Opus 5.5](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)，这需要 Claude Code v2.1.280 或更高版本。切换后快速模式保持开启。如果新会话仍以 Opus 4.8 启动，请参阅[新会话启动时使用的模型与您选择的不同](https://code.claude.com/docs/zh-CN/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)。
+> * **保留快速模式**：运行 [`/model claude-opus-5-5`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 切换到 Opus 5.5，这需要 Claude Code v2.1.280 或更高版本。如果新会话仍以 Opus 4.8 启动，请参阅[新会话启动时使用的模型与您选择的不同](https://code.claude.com/docs/zh-CN/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)。
 > * **以标准速度继续使用 Opus 4.8**：运行 [`/fast off`](https://code.claude.com/docs/zh-CN/commands)
-
-Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 4.7 的快速模式已于 2026 年 6 月 25 日弃用，并于 2026 年 7 月 24 日移除。
-
-需要了解的内容：
-
-* 使用 `/fast` 在 Claude Code CLI 中切换快速模式。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)在选定的模型支持快速模式时提供 **Toggle fast mode** 命令。在 Anthropic API 上，Claude Code 将该切换保存到您的 [`fastMode` 设置](#toggle-fast-mode)。
-* Anthropic 的快速模式定价（每 MTok 输入/输出）在 Fable 5.2 上为 \$16/\$80，在 Opus 5.5 上为 \$8/\$40，在 Opus 5 上为 \$10/\$50。
-* 可供订阅套餐（Pro/Max/Ultra/Team/Enterprise）和 Claude Console 上的 Claude Code 用户使用，并可[在满足条件时](#requirements)在 Google Cloud 上使用。Team 和 Enterprise 组织需要 Owner 先启用它，Console 组织需要先配置访问权限才能在 Opus 5 上使用它。[要求](#requirements)对这两者进行了说明。
-* 对于订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户，快速模式仅通过使用额度提供，不包含在订阅速率限制中。
 
 ## 切换快速模式
 
 在 Google Cloud 上，`/fast` 和 `fastMode` 设置的工作方式有所不同，因此请改为参阅 [Agent Platform](#use-fast-mode-on-agent-platform) 或 [Claude Models on Google Cloud (Anthropic managed)](#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) 对应的章节。
 
-在 CLI 中，可以通过以下任一方式切换快速模式：
+可以通过以下任一方式切换快速模式：
 
 * 运行 `/fast`，按 Space 切换开启或关闭，然后按 Enter 确认
-* 在支持快速模式的模型上，在[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)中设置 `"fastMode": true`。如果您在除 [Opus 4.8](#switch-models-while-fast-mode-is-on) 之外的不受支持的模型上设置此项，您将继续使用该模型，且快速模式保持关闭。在 Fable 5.2 上，仅设置此项不会生效，直到您在使用 Fable 5.2 时运行 `/fast`。
+* 在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)中，使用 **Toggle fast mode** 命令
+* 在支持快速模式的模型上，在[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)中设置 `"fastMode": true`。在 Fable 5.2 上，仅设置此项不会生效，直到您在使用 Fable 5.2 时运行 `/fast`。
 
 默认情况下，在 Anthropic API 上，在受支持的模型上于交互式会话中开启的快速模式会跨会话保留。在 Fable 5.2 上，仅当您[在使用 Fable 5.2 时开启](#switch-models-while-fast-mode-is-on)快速模式，它才会保留。您可以将快速模式配置为每个会话重置。有关详细信息，请参阅[要求按会话选择启用](#require-per-session-opt-in)。
 
-在[云端会话](#use-fast-mode-in-cloud-sessions)之外，在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下，`/fast` 仅在其 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 值中包含快速模式的会话中有效，例如 `claude -p --settings '{"fastMode": true}'`；此时切换仅适用于该会话，不会保存为您的默认设置。`-p` 形式需要 Claude Code v2.1.205 或更高版本。在非交互模式的其他情况下，该命令会报告快速模式不可用。
+要在[云端会话](#use-fast-mode-in-cloud-sessions)之外的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下使用 `/fast`，请在启动会话时于其 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 值中包含快速模式。如果您随后切换快速模式，更改仅影响该会话。
+
+以下示例在快速模式下使用 Opus 5.5 运行一个提示词：
+
+```bash theme={null}
+claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMode": true}'
+```
 
 为获得最佳成本效益，请在会话开始时启用快速模式，而不是在对话中途切换。有关详细信息，请参阅[了解成本权衡](#understand-the-cost-tradeoff)。
 
 使用 `/fast` 启用快速模式时：
 
-* 在 Anthropic API 上，如果您当前的模型不支持快速模式且不是 [Opus 4.8](#switch-models-while-fast-mode-is-on)，Claude Code 会切换到 Opus
-* 在 Fable 5.2 上使用快速模式需要 Claude Code v2.1.321 或更高版本
+* 在 Anthropic API 上，如果您使用的是大多数不支持快速模式的模型，Claude Code 默认会将您切换到 Opus 5.5
 * 您将看到一条确认消息："Fast mode ON"
 * 快速模式处于活动状态时，提示词旁边会出现一个小的 `↯` 图标
-* 随时再次运行 `/fast` 可检查快速模式是开启还是关闭
-
-在 Anthropic API 上，在 Claude Code v2.1.280 及更高版本中，Opus 5.5 是快速模式的默认模型。在 v2.1.280 之前，从 v2.1.219 起快速模式默认使用 Opus 5。
 
 当您再次使用 `/fast` 禁用快速模式时，您仍将使用当前模型。要切换到其他模型，请使用 `/model`。
 
@@ -73,12 +67,20 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 快速模式会跟随您的模型切换：
 
-* **切换离开**：当您切换到除 Opus 4.8 之外的不受支持的模型（例如 Opus 4.7）时，Claude Code 会关闭快速模式。
-* **切换回来**：当您保存的偏好为开启时，切换回受支持的 Opus 模型会再次开启快速模式。如果使用[按会话选择启用](#require-per-session-opt-in)，请改为运行 `/fast`。
+* **切换离开**：当您切换到大多数不受支持的模型（例如 Opus 4.7）时，快速模式会关闭。
+* **切换回来**：如果快速模式已关闭，当您保存的偏好为开启时，它会在受支持的 Opus 模型上再次开启。如果使用[按会话选择启用](#require-per-session-opt-in)，请改为运行 `/fast`。
 * **在 Anthropic API 上切换到 Opus 4.8**：快速模式开启时，请求会失败。快速模式会在切换后保持开启，或者在您保存的偏好为开启且未设置[按会话选择启用](#require-per-session-opt-in)时再次开启。要以标准速度使用 Opus 4.8，请运行 `/fast off`。
 * **切换到 Fable 5.2**：除非您在使用 Fable 5.2 时开启了快速模式，否则快速模式会关闭。要开启快速模式，请在 Fable 5.2 上运行 `/fast`。除非您设置了[按会话选择启用](#require-per-session-opt-in)，否则在 Anthropic API 上此选择会跨会话保留，直到您关闭快速模式或在其他模型上开启快速模式。
 
-每当模型切换开启或关闭快速模式时，Claude Code 都会显示 `Fast mode ON` 或 `Fast mode OFF` 确认消息，并且在快速模式开启时会出现 `↯` 图标。无论您是使用 `/model`、使用 [`/config model=<model>`](https://code.claude.com/docs/zh-CN/settings) 还是从通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的设备进行切换，都是如此。
+### Opus 5.6 与快速模式
+
+在 Anthropic API 上（包括订阅套餐），Opus 5.6 尚未正式全面提供快速模式。开启快速模式后，Claude Code 会尽可能使用 Opus 5.5：
+
+* **新会话**：终端、VS Code 和 Agent SDK 会话会以快速模式定价在 Opus 5.5 上启动，直到您选择 Opus 5.6。当您账户的[默认模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)或您保存的 `opus` 别名会让您在 Opus 5.6 上启动时，此规则适用。
+* **如果您选择 Opus 5.6**：即使 `/fast` 显示 **ON**，它也会以标准速度运行。要返回快速模式，请运行 `/model claude-opus-5-5`。
+* **[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)**：这些会话不会切换到 Opus 5.5，因此 Opus 5.6 以标准速度运行。
+
+在出现[被标记的请求](https://code.claude.com/docs/zh-CN/model-config.md#automatic-model-fallback)之后，Claude Code 可能会将您的会话从 Opus 5.6 移至支持快速模式的模型，例如 Opus 5。如果快速模式已开启，之后的轮次可能会按快速模式定价计费。
 
 ### 在云端会话中使用快速模式
 
@@ -95,6 +97,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 | 模型 | 输入 (MTok) | 输出 (MTok) |
 | - | - | - |
 | Fable 5.2 | \$16 | \$80 |
+| Opus 5.6（在 [Google Cloud 上的 Claude 模型（Anthropic 托管）](#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)上） | \$8 | \$40 |
 | Opus 5.5 | \$8 | \$40 |
 | Opus 5 | \$10 | \$50 |
 
@@ -179,34 +182,45 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 ### 在 Agent Platform 上使用快速模式
 
-在 [Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 上，您可以为 Fable 5.2 启用快速模式，方法是在交互式会话中使用 `/fast`，或在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中使用启动标志。需要 Claude Code v2.1.322 或更高版本。
+在 [Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 上，您可以为 Opus 5.6 和 Fable 5.2 启用快速模式。Fable 5.2 需要 Claude Code v2.1.322 或更高版本，Opus 5.6 需要 v2.1.354 或更高版本。在 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 标签页中，Opus 5.6 在此提供商上以标准速度运行。
 
-快速模式要求 Fable 5.2 的[区域](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#region-configuration)为 `global`、`us` 或 `eu`。在其他区域中，`/fast` 会显示 `Fast mode needs Vertex region global, us or eu`，而 `claude -p` 以标准速度运行。请在启动 Claude Code 之前在 shell 中设置区域，例如设置为 `global`：
+要使用快速模式，请在 global [区域](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#region-configuration)或 US 或 EU 多区域中运行 Opus 5.6 或 Fable 5.2。在其他区域中，`/fast` 会显示 `Fast mode needs Vertex region global, us or eu`，而非交互式会话以标准速度运行。
+
+请在启动 Claude Code 之前在 shell 中设置区域，例如将两个模型都设置为 `global`：
 
 ```bash theme={null}
+export VERTEX_REGION_CLAUDE_5_6_OPUS=global
 export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 ```
 
 然后启用快速模式：
 
-* **在交互式会话中**：运行 `/fast`。它会将您从 Opus 模型或 Agent Platform 上其他不支持快速模式的模型切换到 Fable 5.2。快速模式不会保存为您的默认设置。
-* **在非交互模式中**：将 Fable 5.2 作为 [`--model`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 传入，并在 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中传入快速模式，例如 `claude -p "Summarize this project" --model claude-fable-5-2 --settings '{"fastMode": true}'`
+* **在交互式会话中**：在每个会话中运行 `/fast`。在终端中，请先在 `/model` 中选择 Opus 5.6 或 Fable 5.2。如果当前使用的是 Agent Platform 上不支持快速模式的模型，`/fast` 会将您切换到这两个模型之一。
+* **在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中**：将 Opus 5.6 或 Fable 5.2 作为 [`--model`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 传入，并在 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中传入快速模式，例如：
+
+  ```bash theme={null}
+  claude -p "Summarize this project" --model claude-fable-5-2 --settings '{"fastMode": true}'
+  ```
 
 在 Agent Platform 上，用户、项目、本地或托管设置中的 `"fastMode": true` 不起作用。
 
 如果 Agent Platform 拒绝快速模式，Claude Code 会回退到标准速度。此时交互式会话会显示以下终端消息之一：
 
-* `Using standard speed on Fable 5.2 · fast mode wasn't available`：运行 `/fast on` 以再次尝试快速模式
+* `Using standard speed on <model> · fast mode wasn't available`：运行 `/fast on` 以再次尝试快速模式
 * `Fast mode paused: your cloud provider refused a fast request · trying again in 30m`：Agent Platform 对快速模式请求返回了 403 或 404 错误。要更早重试，请运行 `/fast on`。需要 Claude Code v2.1.323 或更高版本。
 
 ### 在 Claude Models on Google Cloud (Anthropic managed) 上使用快速模式
 
-在 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 上，您可以为 Opus 5.5 和 Fable 5.2 启用快速模式。需要 Claude Code v2.1.352 或更高版本。有关费率，请参阅[快速模式定价](https://platform.claude.com/docs/en/about-claude/pricing#fast-mode-pricing)。在此提供商上，快速模式在 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 标签页中不可用。
+在 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 上，您可以为 Opus 5.5 及更高版本以及 Fable 5.2 启用快速模式。需要 Claude Code v2.1.352 或更高版本。对于 Opus 5.6，请使用 v2.1.354 或更高版本。有关费率，请参阅[快速模式定价](https://platform.claude.com/docs/en/about-claude/pricing#fast-mode-pricing)。在此提供商上，快速模式在 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 标签页中不可用。
 
 您可以通过以下方式启用快速模式：
 
 * **在交互式会话中**：在每个会话中运行 `/fast`。它会将您从此提供商上不支持快速模式的模型切换到 Opus 5.5。
-* **在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中**：将 Opus 5.5 或 Fable 5.2 作为 [`--model`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 传入，并在 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中传入快速模式，例如 `claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMode": true}'`
+* **在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中**：将 Opus 5.5 或更高版本，或 Fable 5.2，作为 [`--model`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 传入，并在 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中传入快速模式，例如：
+
+  ```bash theme={null}
+  claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMode": true}'
+  ```
 
 在此提供商上，当 `"fastMode": true` 保存在您的用户、项目、本地或托管设置中时，Claude Code 会忽略它。
 

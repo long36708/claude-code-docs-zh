@@ -165,9 +165,12 @@ Shell 导出仅适用于该终端会话和从它启动的程序。从 dock 或�
 
 ### 与现有登录的冲突
 
-您的请求使用网关凭据变量，而不是保存的 claude.ai 登录。使用 `ANTHROPIC_AUTH_TOKEN` 时，该变量立即优先。使用 `ANTHROPIC_API_KEY` 时，在交互模式下会提示您一次以批准该密钥，之后它才会接管。
+如果您还登录了 claude.ai，请为 CLI 或 [VS Code 扩展](#vs-code-extension)设置网关变量，然后针对您使用的变量完成切换：
 
-运行 `/status` 以确认哪个凭据源处于活动状态。如果启动显示指出两个源的身份验证冲突警告，请参阅[故障排除表](#troubleshoot-gateway-errors)的第一行，了解要删除哪一个。要清除保存的登录，以便仅保留网关凭据，请运行 `/logout`。
+* **`ANTHROPIC_API_KEY`**：在发送消息之前，[在 shell 中设置它和基础 URL](#set-as-shell-environment-variables)，[运行 `claude`](https://code.claude.com/docs/zh-CN/setup)，并在[系统询问时](#troubleshoot-gateway-errors)批准该密钥。在此之前，交互式会话和扩展会使用您的登录。
+* **`ANTHROPIC_AUTH_TOKEN`**：无需其他操作。它会立即取代您的登录。
+
+运行 `/status` 以确认哪个凭据源处于活动状态。如果启动时显示指出两个源的身份验证冲突警告，请按照警告中针对您要使用的凭据列出的步骤操作。要清除保存的登录，请运行 `/logout`。这也会清除 API 密钥的批准，因此之后请再次批准该密钥。
 
 ## 配置每个使用入口
 
@@ -519,7 +522,7 @@ AWS auth skipped
 
 | 错误 | 原因 | 修复 |
 | :- | :- | :- |
-| 启动警告指出两个凭据源并以 `auth may not work as expected` 结尾。较旧的版本显示 `Auth conflict: Both a token (SOURCE) and an API key (SOURCE) are set` 代替。 | 网关凭据和保存的登录都处于活动状态 | 取消设置变量以使用保存的登录，或运行 `/logout` 以使用网关凭据 |
+| 启动警告指出两个凭据源并以 `auth may not work as expected` 结尾。较旧的版本显示 `Auth conflict: Both a token (SOURCE) and an API key (SOURCE) are set` 代替。 | 设置了两个凭据源 | 按照警告中针对您要使用的凭据列出的步骤操作 |
 | `401` 错误指出令牌无效或无法识别 | 凭据不是网关颁发的，或它处于网关不读取的标头中 | 确认变量与[凭据表](#set-the-credential-variable)中的凭据类型匹配，如果凭据被撤销，请在网关处重新生成密钥 |
 | `Your apiKeyHelper script is failing`，或在非交互模式下 stderr 上的 `apiKeyHelper failed:` | [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 设置中的命令未生成可用的密钥，因此请求携带占位符密钥 | 直接运行该命令以查看失败原因，如果报告会话过期，请向您的凭据提供商重新进行身份验证；请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md#your-apikeyhelper-script-is-failing) |
 | 当没有任何东西在地址处应答时 `Connection refused — a firewall or proxy may be blocking it (ConnectionRefused)`，或当主机名无法解析时 `Can't reach the API server — check your internet or DNS (ENOTFOUND)`，通常在 Claude Code [使用退避重试](https://code.claude.com/docs/zh-CN/errors.md#automatic-retries)时的静默暂停之后。括号中的代码会变化；[Unable to connect to API](https://code.claude.com/docs/zh-CN/errors.md#unable-to-connect-to-api) 涵盖代码拼写和较早的措辞 | 没有任何东西在基础 URL 处应答：地址错误，或 VPN 或防火墙阻止了网关的路径 | 运行上面的 [curl 测试](#verify-the-connection)，它会立即因相同原因失败，并与您的网关团队确认 URL 和网络路径 |

@@ -282,6 +282,15 @@ Desktop 还会将 [`claude_desktop_config.json`](https://code.claude.com/docs/zh
 
 如果 SSH 服务器的日志中显示有在登录之前就关闭的连接，这些连接可能是 Desktop 对 SSH 端口进行的测试。Desktop 会打开一个到该端口的连接，然后在不发送任何内容的情况下将其关闭。
 
+### 记录会话读取或写入了哪些文件
+
+要记录会话读取或写入了哪些文件，请在远程机器本身上审计文件访问，例如在 Linux 上使用 `auditd`。SSH 服务器的 SFTP 日志会遗漏未经过服务器 SFTP 服务的文件，例如：
+
+* Claude Code 直接在机器上读取和编辑的文件
+* Claude Desktop 读取、保存和传输的部分文件
+
+在服务器 SFTP 服务之外进行的文件访问会绕过 `Subsystem sftp` 选项，例如用于只读访问的 `-R`。
+
 ### Windows 远程机器
 
 在 Windows 远程机器上，请使用 Microsoft 的 OpenSSH Server。SSH 服务器启动的 shell 可以是 `cmd.exe`、Windows PowerShell 5.1 或 Git Bash。

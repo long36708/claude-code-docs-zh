@@ -107,7 +107,7 @@ Claude Code 从 AWS 区域计算基础 URL 为 `https://aws-external-anthropic.{
 
 Claude Platform on AWS 使用与直接 Claude API 相同的模型 ID。
 
-默认别名 `fable`、`opus`、`sonnet` 和 `haiku` 解析为 Claude Code 为 Claude Platform on AWS 内置的默认值，这些值可能滞后于最新版本。如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，`opus` 别名解析为 Opus 5.5。在 v2.1.280 之前，它从 v2.1.219 开始解析为 Opus 5。
+诸如 `opus` 之类的模型别名解析为 Claude Code 为 Claude Platform on AWS 内置的默认值，这些值可能滞后于最新版本。有关每个别名的默认版本，请参阅[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)。
 
 如果您将 Claude Code 部署到团队，请显式固定模型 ID，以便新版本不会一次性移动所有人：
 

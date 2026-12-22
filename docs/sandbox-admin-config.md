@@ -139,6 +139,7 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 
 * `excludedCommands`
 * [`filesystem.allowWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowwrite)
+* [`filesystem.ask`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-ask)
 * [`network.allowUnixSockets`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowunixsockets)
 * [`network.allowMachLookup`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmachlookup)
 * [`ignoreViolations`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-ignoreviolations)

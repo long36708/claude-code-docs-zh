@@ -333,7 +333,7 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 
 * **`/model`、`/effort`、`/color` 和 `/rename`**：将值作为参数传递，例如 `/model sonnet`，而不是打开终端选择器或滑块。参数形式遵循每个命令的[可用性说明](https://code.claude.com/docs/zh-CN/commands.md#all-commands)。
 * **`/fast`**：当快速模式在[你的账户上可用](https://code.claude.com/docs/zh-CN/fast-mode.md#requirements)时，为会话切换[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-in-cloud-sessions)。需要会话环境中的 Claude Code v2.1.271 或更高版本。
-* **`/config`**：在浏览器中访问 claude.ai/code 时，此命令会打开 **Settings > Code**，而不是设置某个值。要更改云端会话的设置，请在环境中设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)的线程之外且仅包含一个仓库的会话中，请改为将该键提交到该仓库的 `.claude/settings.json` 中。[云端会话中的设置](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions)列出了每个会话读取的内容。
+* **`/config`**：在浏览器中访问 claude.ai/code 时，此命令会打开 **Settings > Code**。要更改云端会话的设置，请在环境中设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在[读取仓库 `.claude/settings.json` 的会话](https://code.claude.com/docs/zh-CN/settings#settings-in-cloud-sessions)中，您也可以改为将该键提交到该文件中。
 
 对于[项目线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)之外的云端会话中的上下文管理：
 
@@ -364,7 +364,9 @@ Claude 可以使用 Agent 工具生成[子代理](https://code.claude.com/docs/z
 
 #### 关闭插件建议
 
-要阻止 Claude 建议插件，请使用[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)拒绝 `SearchPlugins` 和 `SuggestPluginInstall` 工具。在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)之外且仅包含一个仓库的会话中，请将这些规则提交到该仓库的 `.claude/settings.json`，并在 `permissions.deny` 下列出这两个工具名称：
+要阻止 Claude 建议插件，请使用[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)拒绝 `SearchPlugins` 和 `SuggestPluginInstall` 工具。
+
+在[读取仓库 `.claude/settings.json` 的会话](https://code.claude.com/docs/zh-CN/settings#settings-in-cloud-sessions)中，请将这些规则提交到该文件，并在 `permissions.deny` 下列出这两个工具名称：
 
 ```json theme={null}
 {
@@ -438,6 +440,26 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 > [!WARNING]
 >
 > 如果你的存储库使用注释触发的自动化，例如 Atlantis、Terraform Cloud 或在 `issue_comment` 事件上运行的自定义 GitHub Actions，请注意 Claude 可以代表你回复，这可能会触发这些工作流。在启用自动修复之前审查你的存储库的自动化，并考虑为可能部署基础设施或运行特权操作的 PR 注释的存储库禁用自动修复。
+
+## 使用 `/big-bets` 寻找高价值工作
+
+要找出最能为您带来收益或节省成本的工作，请在 Claude Code 提示符处或在[新的云端会话](https://claude.ai/code?q=/big-bets)中运行 `/big-bets`。无论您处于哪种权限模式，该命令都会以[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)启动云端会话，因此您必须能够使用自动模式。
+
+`/big-bets` 目前在[部分套餐](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)中处于公测阶段。它正在逐步推出，首先面向 Max、Ultra 和 Team，因此请检查您的 `/` 菜单中是否列出了该命令。在采用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#what-developers-see-in-cloud-sessions)的组织中无法使用该命令。
+
+要聚焦搜索范围，请添加一个领域或想法：
+
+```text theme={null}
+/big-bets 削减我们的云服务账单
+```
+
+打开的对话框会告知您此次运行是否会上传您的仓库。确认运行后，Claude 会在云端会话中工作约一小时，并将结果发布为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md)。Claude 可能会使用您的[连接器](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)。Enterprise [保留策略](https://code.claude.com/docs/zh-CN/artifacts.md#set-a-retention-policy)可能会删除该 Artifact。该策略[通常不适用](https://support.claude.com/en/articles/10440198-custom-data-retention-controls-for-enterprise-plans)于云端会话。
+
+在 Team 和 Enterprise 中可使用 `/big-bets` 的情况下，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可通过 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中的 **Big bets** 开关启用或关闭该功能。在 Enterprise 中，该开关默认处于关闭状态。如果您的访问权限由[自定义角色](https://support.claude.com/en/articles/13930452)管理，您还需要拥有具备 **Big bets** 权限的角色。
+
+> [!NOTE]
+>
+> 当您的组织启用了 [**Allow self-hosted environments** 设置](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)时，需要上传仓库的运行会停止并显示 `Your organization doesn’t allow this upload`。为避免上传，请将仓库推送到 github.com 并在该仓库上安装 [Claude GitHub App](#github-authentication-options)。
 
 ## 安全和隔离
 

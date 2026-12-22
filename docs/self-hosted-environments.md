@@ -22,7 +22,7 @@ agent:
 
 在自托管环境中，这些相同的会话在您的网络内执行。除了[可用性和限制](#availability-and-limitations)中的差异以及部署页面的[已知问题](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#known-issues-and-limitations)之外，开发者体验完全相同。
 
-* 如果您的团队不使用云端会话，这里没有什么需要配置的：终端或 IDE 中的会话始终在开发者自己的机器上运行
+* 如果您的团队仅在开发者自己的机器上运行 Claude Code，这里没有什么需要配置的
 * 如需在自己的常开机器上运行 Claude Code 并从其他设备驱动它，请使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)，它也可在 Pro、Max 和 Ultra 套餐上使用
 * 当您准备好设置时，直接转到[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)；如需先审查安全态势，请从[部署到生产](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)开始
 
@@ -60,6 +60,7 @@ agent:
   * **GitHub Enterprise Server**：请参阅其[网络要求](https://code.claude.com/docs/zh-CN/github-enterprise-server.md#network-requirements)。
   * **其他 git 主机**：请参阅[使用 `--environment` 启动会话的要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy#start-a-session-on-a-repository-outside-github)。
 * **计费**：自托管环境中的会话消耗您的组织的 Claude Code 使用情况，与 Anthropic 托管环境中的会话相同。
+* **Ultrareview**：当 **Allow self-hosted environments** 设置处于开启状态时，Claude Code 拒绝启动 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md#requirements)。
 
 ## 为什么选择自托管
 

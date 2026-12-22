@@ -55,7 +55,7 @@ agent:
 
 设置目标会立即启动一个回合，条件本身作为指令。你不需要发送单独的提示。当目标活跃时，`◎ /goal active` 指示器显示目标已运行多长时间。
 
-目标不会改变你的权限模式。要让目标回合无人值守地运行，请在[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)中运行 `/goal`。在[手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中，Claude 在进行工具调用前仍会询问，这些工具调用是你的设置不允许的，例如上面的测试命令。
+目标不会更改您的权限模式。要让目标轮次无人值守地运行，请在[自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)下运行 `/goal`。在 [Manual 模式](https://code.claude.com/docs/zh-CN/permission-modes.md)下，对于您的设置尚未允许的工具调用（例如上面的测试命令），Claude 仍会在执行前询问。
 
 当目标活跃时，记录显示评估器返回的每个判决，你可以按 Ctrl+O 查看其背后的原因。状态视图也显示最近的原因，所以你可以看到 Claude 接下来要朝着什么工作。
 
@@ -71,7 +71,7 @@ agent:
 
 条件最多可以是 4,000 个字符。
 
-要限制目标运行的时间，在条件中包含一个回合或时间子句，例如 `or stop after 20 turns`。Claude 每个回合都会针对该子句报告进度，评估器从对话中判断它。
+要限制目标运行的时间，请在条件中包含一个轮次或时间子句，例如 `or stop after 20 turns`。
 
 ### 检查状态
 
@@ -91,7 +91,7 @@ agent:
 
 回合计数和最近的原因在第一次评估运行后出现。
 
-如果没有活跃的目标，但此前在本会话中实现了一个目标，状态显示已实现的条件及其持续时间、回合计数和令牌支出。
+如果当前没有活跃的目标，但此前在本会话中有一个目标已实现或[因其自身的停止规则而结束](#when-a-goal-ends-at-a-limit-in-its-condition)，终端中的状态会显示该目标的条件。您还会看到它是如何结束的，以及其持续时间、轮次计数和输出 token 数。
 
 ### 清除目标
 
@@ -130,10 +130,14 @@ claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --perm
 `/goal` 是会话范围的[基于提示词的 Stop hook](https://code.claude.com/docs/zh-CN/hooks.md#prompt-based-hooks)的包装器。每次 Claude 完成一个轮次时，Claude Code 会将条件和到目前为止的对话发送到您配置的[小型快速模型](https://code.claude.com/docs/zh-CN/model-config.md)。该模型返回三个判决之一，每个都带有简短的原因：
 
 * **尚未满足**：Claude 继续工作，并将原因作为下一个回合的指导。
-* **已满足**：Claude Code 清除目标并在记录中记录一个已实现的条目。
+* **已满足**：Claude Code 清除目标，并在会话记录中记录目标已实现，或记录目标[因其条件中的限制而结束](#when-a-goal-ends-at-a-limit-in-its-condition)。
 * **不可能**：评估器判断该条件永远无法满足。Claude Code 清除目标并在记录中记录一个失败的条目以及原因。你不需要自己清除它。
 
 如果 Claude 连续多个轮次回答评估器而没有使用工具，Claude Code 会停止循环，并将控制权返回给您，目标仍然保持设置。评估在您的下一个提示词后恢复。[hooks 指南](https://code.claude.com/docs/zh-CN/hooks-guide.md#stop-hook-hits-the-block-cap)解释了底层机制。
+
+### 当目标因其条件中的限制而结束时
+
+如果您在终端中看到 `Goal ended by its own stop rule`，说明目标达到了其[条件](#write-an-effective-condition)中的某个限制或退出条件，例如 `or stop after 20 turns`。工作可能尚未完成，因此请阅读该消息下方的原因，了解还剩下哪些内容。要让 Claude 继续，请使用新的限制[再次设置目标](#set-a-goal)。
 
 ### 当一个回合失败时
 

@@ -211,8 +211,6 @@ Spawn an architect teammate to refactor the authentication module.
 * `/compact`、`/clear` 和 `/rewind` 作用于负责人的对话，因此在此视图中运行其中任何一个之前，Claude Code 会要求您确认。
 * `/model` 和 `/fast` 设置的是负责人的模型和快速模式，而不是队友的，因此它们不会在此视图中运行。系统会显示通知告知原因。
 
-队友的模型和快速模式在其生成时即已固定。
-
 ### 分配和认领任务
 
 共享任务列表用于在[拥有 Task 工具的 Agent](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 之间协调工作。负责人创建任务，队友逐一完成。任务有三种状态：待处理、进行中和已完成。任务还可以依赖其他任务，在这些任务完成之前，它会在任务列表中显示为已阻塞。您或负责人可以分配已阻塞的任务。

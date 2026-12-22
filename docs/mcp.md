@@ -1631,6 +1631,8 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 * **工具设置为 `ask`**：Claude 每次调用该工具时，Claude Code 都会提示，原因为 `Your organization requires approval for this tool`。即使在 `acceptEdits`、`auto` 和 `bypassPermissions` [权限模式](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)中，该提示也会出现。在终端中，您无法保存您的选择。匹配的[允许规则](https://code.claude.com/docs/zh-CN/permissions.md)不会跳过该提示。在 `dontAsk` 模式中，或在没有任何方式回应提示的 `-p` 运行中，Claude Code 会改为拒绝该调用。
 * **工具设置为 `blocked`**：Claude Code 在 Claude 看到该工具之前将其过滤掉，因此它不会出现在 Claude 的工具列表中。在 Claude Code 自行获取连接器的会话中，`/mcp` 工具列表仍然显示该工具，并标记为 `turned off by your organization`。
 
+如果某个工具设置为 `ask`，[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#permission-prompts-during-a-run)可能会在不使用该工具的情况下运行，而不是等待批准。
+
 桌面应用和 claude.ai 聊天应用相同的 `blocked` 设置，因此 Claude 也无法在那里使用被阻止的工具，您无法从桌面应用的会话中扣留工具，同时在聊天中保持其可用。桌面应用跳过其所有工具都被阻止的 connector。
 
 ### 向连接器发送文件
@@ -2210,7 +2212,11 @@ Anthropic 在 `api.anthropic.com` 托管的部分 MCP 服务器，其描述和�
 
 工具搜索默认启用：MCP 工具被延迟并按需发现。
 
-设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/env-vars) 保持工具搜索关闭。您无法通过自己设置 `ENABLE_TOOL_SEARCH` 来覆盖它。在 Claude Code v2.1.227 或更高版本上，您的组织可以通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)在设置此变量的情况下保持工具搜索开启。在[获得 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)的会话中，工具搜索处于关闭状态，`ENABLE_TOOL_SEARCH` 和托管设置都无法将其重新开启。[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities) 涵盖了覆盖应用的位置以及变量剥离的内容。
+在[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)的 Code 标签页之外，设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/env-vars) 会保持工具搜索关闭。您无法通过自己设置 `ENABLE_TOOL_SEARCH` 来覆盖它。在 Claude Code v2.1.227 或更高版本上，您的组织可以通过[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)在设置此变量的情况下保持工具搜索开启，具体取决于您的登录和连接方式。[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities) 涵盖了覆盖应用的位置以及变量剥离的内容。
+
+> [!NOTE]
+>
+> `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` 变量在[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)的 Code 标签页中有一个例外。如果您自己设置了该变量，并使用 Claude 账户登录应用，工具搜索可能仍保持开启。要在那里关闭工具搜索，还需将 `ENABLE_TOOL_SEARCH` [设置](https://code.claude.com/docs/zh-CN/desktop.md#set-environment-variables-for-local-sessions)为 `false`。
 
 Claude Code 在 Claude Opus 4、Claude Sonnet 4、Claude Haiku 4.5 及更高版本的模型上使用工具搜索；在 Google Cloud 的 Agent Platform 上，则在 Opus 4.5、Sonnet 4.5、Haiku 4.5 及更高版本的模型上使用。在更早的模型上，Claude Code 预先加载所有 MCP 工具，且 `ENABLE_TOOL_SEARCH=true` 不会覆盖此行为。
 

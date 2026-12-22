@@ -54,7 +54,8 @@ Claude Code 打印的第一行确认该模式：`[Screen Reader Mode: on via fla
 | [`axScreenReader`](https://code.claude.com/docs/zh-CN/settings-reference#axscreenreader) | 设置 | 当为 `true` 时，每个会话的屏幕阅读器模式。 |
 | [`CLAUDE_AX_STARTUP_QUIET_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables) | 环境变量 | Claude Code 在确认行之后等待多长时间才能在屏幕阅读器模式下绘制第一个提示。需要 Claude Code v2.1.217 或更高版本。 |
 | [`CLAUDE_AX_PREPARK_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables) | 环境变量 | 设置后，Claude Code 在屏幕阅读器模式下写入新行或更改的行之前，将终端光标停留在当前行行首的毫秒数。需要 Claude Code v2.1.233 或更高版本。 |
-| [`CLAUDE_CODE_ACCESSIBILITY`](https://code.claude.com/docs/zh-CN/env-vars#variables) | 环境变量 | 当您将其设置为 `1` 时，终端光标对屏幕放大镜（如 macOS Zoom）保持可见。光标跟随输入插入符号，在 Claude Code v2.1.218 或更高版本上，跟随菜单和面板（如 `/config` 和 `/plugin`）中的突出显示行。 |
+| [`CLAUDE_AX_ANNOUNCEMENT_HOLD_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables) | 环境变量 | 在屏幕阅读器模式下批准计划后屏幕停止更新的毫秒数，以便屏幕阅读器能够播报新的权限模式。需要 Claude Code v2.1.288 或更高版本。 |
+| [`CLAUDE_CODE_ACCESSIBILITY`](https://code.claude.com/docs/zh-CN/env-vars#variables) | 环境变量 | 当您将其设置为 `1` 时，终端光标对屏幕放大镜（如 macOS Zoom）保持可见。光标跟随输入插入符号，以及菜单和面板（如 `/config` 和 `/plugin`）中的突出显示行。 |
 | [`prefersReducedMotion`](https://code.claude.com/docs/zh-CN/settings-reference#prefersreducedmotion) | 设置 | 当为 `true` 时，减少或没有旋转器、闪烁和其他动画。 |
 | [`theme`](https://code.claude.com/docs/zh-CN/settings-reference#theme) | 设置 | 界面颜色，包括色盲友好的 `dark-daltonized` 和 `light-daltonized` 主题。您也可以使用 [`/theme`](https://code.claude.com/docs/zh-CN/commands#all-commands) 选择一个。 |
 | [`preferredNotifChannel`](https://code.claude.com/docs/zh-CN/settings-reference#preferrednotifchannel) | 设置 | 当值为 `"terminal_bell"` 时，在屏幕阅读器模式外，当 Claude 等待您时发出终端铃声。 |

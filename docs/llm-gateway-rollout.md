@@ -195,6 +195,10 @@ claude -p "Reply with one word: connected"
 
 将表中的条件变量添加到相同的 `env` 块。
 
+> [!NOTE]
+>
+> 如果您的组织还使用服务器托管设置，它们可能会[优先于托管设置文件](https://code.claude.com/docs/zh-CN/server-managed-settings.md#settings-precedence)。此时该文件的 `apiKeyHelper` 和 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/server-managed-settings#per-key-exceptions-across-managed-sources) 可能不再生效。如果 Claude Code 拒绝来自已保存 claude.ai 登录的开发者的提示词，请参阅[当机器的 `apiKeyHelper` 未生效时](https://code.claude.com/docs/zh-CN/server-managed-settings#machine-apikeyhelper-not-in-effect)。
+
 不要在托管设置中与网关凭证一起包括 `forceLoginMethod`、`forceLoginOrgUUID` 或 `forceLoginGatewayUrl`。`forceLoginMethod` 或 `forceLoginOrgUUID`，具有任何值，在启动时阻止 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 和 `apiKeyHelper`，开发者无法继续。他们看到 `This machine's managed settings require a first-party login`，或当文件将 `forceLoginMethod` 设置为 `"gateway"` 或设置 `forceLoginGatewayUrl` 时看到 [`Administrator policy requires a Cloud gateway sign-in`](https://code.claude.com/docs/zh-CN/errors#administrator-policy-requires-a-cloud-gateway-sign-in)。
 
 对于凭证，在托管设置文件中分发一个 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/llm-gateway-connect#rotate-credentials-with-apikeyhelper) 命令，如上所示；该命令作为本地开发者对您的秘密存储进行身份验证，因此每台机器都接收自己的密钥。或者，通过您现有的秘密流程向每个开发者交付他们的密钥，并让他们自己设置 `ANTHROPIC_AUTH_TOKEN`。
@@ -213,20 +217,27 @@ claude -p "Reply with one word: connected"
 
 **1. 在您的身份提供商中注册 Claude Code**
 
-将 Claude Code 注册为原生客户端或公共客户端，并复制客户端 ID。将该应用程序分配给可以使用您的网关的用户或组。在您[限制该应用程序](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users)之前，Microsoft Entra ID 允许您租户中的所有人登录。
+将 Claude Code 注册为原生客户端或公共客户端，并复制客户端 ID。如果您已经为 Claude Desktop 注册了客户端，请为 Claude Code 另外注册一个，以便您可以分别关闭每个应用的登录。
 
-**2. 添加重定向地址**
+**2. 选择谁可以登录**
+
+将该应用程序分配给可以使用您的网关的用户或组。在您[限制该应用程序](https://learn.microsoft.com/entra/identity-platform/howto-restrict-your-app-to-a-set-of-users)之前，Microsoft Entra ID 允许您租户中的所有人登录。
+
+**3. 添加重定向地址**
 
 添加您的身份提供商在开发者登录后将其送回的地址：
 
 * **Microsoft Entra ID**：在 **Mobile and desktop applications** 下，添加 `http://127.0.0.1/gateway-sign-in/callback`。如果门户拒绝该地址，请在应用清单中将其添加为公共客户端的重定向 URI
 * **Okta，或其他要求确切端口的提供商**：选择一个端口，例如 `53180`，然后添加 `http://127.0.0.1:53180/gateway-sign-in/callback`
 
-**3. 让您的网关检查每个令牌**
+**4. 让您的网关检查每个令牌**
 
-将您的网关配置为仅在令牌的受众（即 `aud` 声明）为您的客户端 ID 时才接受您的身份提供商的令牌。如果没有这项检查，网关也会接受您的身份提供商为其他应用程序颁发的令牌。
+让您的网关检查来自您的身份提供商的每个令牌的签名、颁发者、过期时间和受众（即 `aud` 声明）。为了排除为其他应用程序颁发的令牌，请仅接受以下受众：
 
-**4. 编写登录设置**
+* **ID 令牌**：Claude Code 的客户端 ID；如果网关同时为两者提供服务，也可以是 Claude Desktop 的客户端 ID
+* **访问令牌**（如果您在**选择要发送的令牌**下改用访问令牌）：分配给您的网关的受众
+
+**5. 编写登录设置**
 
 要将 Claude Code 指向您的网关和身份提供商，请设置网关的地址和 [`inferenceIdpOidc`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc)，如以下示例所示：
 
@@ -245,18 +256,18 @@ claude -p "Reply with one word: connected"
 
 对于 Microsoft Entra ID，请省略 `redirectPort`，并将 `issuer` 设置为 `https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0`。
 
-**5. 选择要发送的令牌**
+**6. 选择要发送的令牌**
 
 Claude Code 在 `Authorization: Bearer` 标头中向网关发送 ID 令牌。如果您的网关需要访问令牌，请将 [`bearerTokenType` 和 `scopes`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc) 添加到 `inferenceIdpOidc`，并让网关检查其自身的受众。
 
-**6. 部署登录设置**
+**7. 部署登录设置**
 
 要启用登录，请在一个[托管设置文件或设备范围的 MDM 策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)中部署这些设置。以下情况决定选择哪一个：
 
 * **如果您已经有针对 Claude Code 的设备范围 MDM 策略**：将设置添加到其中，因为此时 Claude Code 仅从那里读取 `inferenceIdpOidc`
 * **如果您使用[策略助手](https://code.claude.com/docs/zh-CN/settings-reference.md#policyhelper)**：将设置添加到指定该助手的 MDM 策略或托管设置文件中
 
-**7. 告诉开发者如何登录**
+**8. 告诉开发者如何登录**
 
 在每台计算机上，开发者按如下方式登录：
 

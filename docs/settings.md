@@ -321,7 +321,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 #### 权限规则的组合方式与您的预期不同
 
 * **您在权限提示中选择了"Yes, and don't ask again"，但对同一工具仍会收到提示。** 该选择会将一条 `allow` 规则保存到您的本地文件中，而本地文件中的 `allow` 规则的优先级并不高于项目或托管文件中的 `ask` 规则；[权限规则如何组合](https://code.claude.com/docs/zh-CN/permissions.md#settings-precedence)解释了其中的顺序。在 VS Code 扩展中，批准卡片允许您选择目标文件，包括项目的共享文件，这会为所有人更改该规则；在 CLI 中，Claude Code 只会写入您的本地文件。
-* **您组织的允许规则仍会与您的规则一起生效。** 这是预期行为：Claude Code 会跨作用域合并 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow)，除非您的组织设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)。
+* **您组织的允许规则仍会与您的规则一起生效。** 这是预期行为：Claude Code 会跨作用域合并 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow)。如果您的组织设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)，该键会限制您自己的规则中哪些可以生效。
 
 ### 托管设置优先级的例外情况
 
@@ -353,11 +353,11 @@ Settings precedence, highest first: managed settings, command line, project loca
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，基于您的仓库的全新克隆。这会改变哪些设置能够作用于它：
 
 * **项目中的云端线程**：在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)中的云端线程里，无论该项目包含多少个仓库，仓库 `.claude/settings.json` 中的权限规则、hook 和 `env` 均不适用。[线程从您的仓库中获取哪些内容](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)列出了可改用的方式。
-* **共享项目设置**（`.claude/settings.json`）：在项目线程之外只有一个仓库的会话中会被读取，因为该文件是克隆的一部分，且会话在其中启动。将设置提交到该文件中，即可在这些会话中应用。
+* **共享项目设置**（`.claude/settings.json`）：如果会话以一个仓库启动且此后未添加其他仓库，则会读取该文件。将设置提交到该文件中，即可在这些会话中应用。某些会话（例如项目的线程）[加载的文件内容较少](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
 * **包含多个仓库的共享项目设置**：在 Anthropic 托管的环境中，包含多个仓库的会话会在各克隆的上层目录启动，并且只从每个仓库的 `.claude/settings.json` 中读取 `enabledPlugins` 和 `extraKnownMarketplaces` 这两个键，而不会读取权限规则、hook、`env` 或其他键。仓库所声明的市场仍然[不会在云端会话中添加](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。对于自托管环境，请参阅[应用哪个仓库的设置](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)。
 * **用户和项目本地设置**（`~/.claude/settings.json` 和 `.claude/settings.local.json`）：您的这些副本不会在云环境中被读取。两者都保留在您的机器上，且本地文件不在克隆中。
 * **托管设置**：您设备上的 `managed-settings.json` 文件或 MDM 配置文件不会到达云会话。您组织的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)会；[表面覆盖](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)列出哪些云会话接收它们。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)也读取其运行器镜像中的托管设置文件。[Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说该文件何时适用。
-* **`/config`**：在浏览器中的 claude.ai/code 上，它会打开 **Settings > Code**，而不是更改某个值。要为云端会话更改设置，请在环境上设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在项目线程之外只有一个仓库的会话中，您也可以改为将该键提交到该仓库的 `.claude/settings.json`。
+* **`/config`**：在浏览器中的 claude.ai/code 上，它会打开 **Settings > Code**。要为云端会话更改设置，请在环境上设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在会读取您仓库的 `.claude/settings.json` 的会话中，您也可以改为将该键提交到该文件。
 
 [从您的设置中携带什么](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)列出其余的：`CLAUDE.md`、skills、MCP 服务器、plugins 和凭证。
 

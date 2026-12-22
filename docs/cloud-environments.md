@@ -105,7 +105,7 @@ LOG_LEVEL=debug
 DATABASE_URL=postgres://localhost:5432/myapp
 ```
 
-会话会将环境的值读入普通环境变量中，Claude 运行的命令可以读取这些变量，但以下情况除外：
+会话会将环境中的值读入普通环境变量，供 Claude 运行的命令读取，但存在如下例外：
 
 * **`OTEL_*` 变量**：Claude Code 保留这些变量用于其自己的[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
 * **模型提供商凭据**：Anthropic 托管的环境不会将 `ANTHROPIC_API_KEY` 等变量提供给命令
@@ -253,7 +253,9 @@ Owner 在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-setting
 
 ### 设置 Claude Tag 频道使用的环境
 
-在 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道中，Claude 以您组织的共享身份工作，而不是以任何成员的身份工作，因此频道会话仅使用组织级别的环境，即共享环境或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。要为频道提供未[预安装](#installed-tools)的工具链（例如 .NET），Owner 可以从 **Cloud environments** 管理页面创建一个[共享环境](#organization-shared-environments)，并使用[设置脚本](#setup-scripts)安装该工具链。通过以下两种方式之一将频道指向某个环境：
+要为 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道提供未[预安装](#installed-tools)的工具链，Owner 可以创建一个[共享环境](#organization-shared-environments)，并使用其[设置脚本](#setup-scripts)安装该工具链。
+
+通过以下两种方式之一将频道指向某个环境：
 
 * 在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 将共享环境或自托管环境设置为组织的[默认环境](#the-default-environment)。
 * 在 Claude Tag 管理设置中[将某个环境固定到频道](https://claude.com/docs/claude-tag/admins/troubleshooting#channel-sessions-use-the-wrong-environment-or-can%E2%80%99t-find-one)。
@@ -456,9 +458,9 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 | | 在云端会话中可用 | 原因 |
 | :- | :- | :- |
 | 您的仓库的 `CLAUDE.md` | 是 | 克隆的一部分 |
-| 您的仓库的 `.claude/settings.json` hook，以及 `deny` 和 `ask` 权限规则 | 是，在仅包含一个仓库的会话中 | 克隆的一部分。对于具有多个仓库的会话，请参阅[它读取哪些设置](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions) |
+| 您的仓库的 `.claude/settings.json` hook，以及 `deny` 和 `ask` 权限规则 | 是，前提是会话启动时只有一个仓库且此后未添加任何仓库，但 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话和[加载内容更少的会话](#what-carries-over-from-your-setup)除外 | 克隆的一部分。对于具有多个仓库的会话，请参阅[它读取哪些设置](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions) |
 | 您的仓库的 `.claude/settings.json` `allow` 规则和 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-additionaldirectories) | 否，在 Anthropic 托管的环境中 | 这些需要[工作区信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，而会话启动时不具备该信任 |
-| 您的仓库的 `.mcp.json` MCP 服务器 | 是，在仅包含一个仓库的会话中 | 克隆的一部分，从会话的工作目录中找到。对于自托管环境，请参阅[哪个仓库的设置适用](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
+| 您的仓库的 `.mcp.json` MCP 服务器 | 是，前提是会话启动时只有一个仓库且此后未添加任何仓库，但 Claude Tag 会话和[加载内容更少的会话](#what-carries-over-from-your-setup)除外 | 克隆的一部分，从会话的工作目录中找到。对于自托管环境，请参阅[哪个仓库的设置适用](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
 | 您的仓库的 `.claude/rules/` | 是 | 克隆的一部分 |
 | 您的仓库的 `.claude/skills/`、`.claude/agents/`、`.claude/commands/` | 是 | 克隆的一部分 |
 | 在您的仓库的 `.claude/settings.json` 中声明的市场 | 否，在 Anthropic 托管的环境中 | 会话不会添加仓库在 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 下列出的市场。对于自托管环境，请参阅[哪个仓库的设置适用](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
@@ -466,7 +468,7 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 | 您的用户 `~/.claude/CLAUDE.md` | 否 | 位于您的机器上，不在仓库中。请参阅[添加个人偏好而无需提交到仓库](#add-personal-preferences-without-committing-to-the-repo) |
 | 您的用户 `~/.claude/skills/`、`~/.claude/agents/`、`~/.claude/commands/` | 否 | 位于您的机器上，不在仓库中。请改为将它们提交到仓库的 `.claude/` 目录。云端会话会自动加载[您在 claude.ai 上启用的 skill](https://code.claude.com/docs/zh-CN/skills.md#skills-in-cowork-and-cloud-sessions) |
 | 仅在您的用户设置中启用的插件 | 否 | 用户作用域的 `enabledPlugins` 位于您机器上的 `~/.claude/settings.json`。要使用此类插件，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的**云端会话**标签页 |
-| 您使用 `claude mcp add` 在默认本地作用域或用户作用域添加的 MCP 服务器 | 否 | 在这些作用域下，该命令会写入您机器上的 `~/.claude.json`。请从仓库根目录运行 `claude mcp add --scope project` 以写入仓库的 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope)，并提交该文件。仅包含一个仓库的会话会加载它 |
+| 您使用 `claude mcp add` 在默认本地作用域或用户作用域添加的 MCP 服务器 | 否 | 在这些作用域下，该命令会写入您机器上的 `~/.claude.json`。请从仓库根目录运行 `claude mcp add --scope project` 以写入仓库的 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope)，并提交该文件 |
 | 您的仓库的 `.claude/settings.json` `env` 块中的代理和 TLS 变量，例如 `NODE_EXTRA_CA_CERTS` 和 [mTLS 客户端证书变量](https://code.claude.com/docs/zh-CN/network-config.md#mtls-authentication) | 否，在 Anthropic 托管的环境中 | 托管环境管理会话的 API 连接，因此 Claude Code 忽略这些键 |
 | Claude 调用的服务的 API 密钥和令牌 | 在 Anthropic 托管的环境中，作为[网络密钥](#add-network-secrets) | 您在环境中添加一次密钥，Agent 代理会将其附加到发往您列出的主机的请求。Agent 代理[无法附加](#requests-that-never-get-the-credential)的密钥保留在环境变量中 |
 | 交互式身份验证，例如 AWS SSO | 否 | 不支持。SSO 需要基于浏览器的登录，无法在云端会话中执行 |
@@ -672,9 +674,9 @@ fi
 | **它们何时运行** | 在 Claude Code 启动之前，当存在[缓存环境](#environment-caching)时跳过 | 在 Claude Code 启动后，在每个会话（包括已恢复的会话）上 |
 | **它们在哪里运行** | 仅限云会话 | 本地和云会话 |
 
-如果您在用户级 `~/.claude/settings.json` 中有 SessionStart hooks，不要期望它们在云端生效。用户级设置保留在您的机器上。哪些其他 hooks 会运行取决于会话运行的位置：
+用户级 `~/.claude/settings.json` 中的 SessionStart hook 会保留在您的机器上。以下 hook 会在各个环境中运行：
 
-* **Anthropic 托管环境**：Claude Code 运行来自您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 hook，并且在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)线程之外，还运行来自仓库的 hook。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话不会接收服务器管理的设置，因此来自服务器管理的设置的 hook 不会在那里运行。
+* **Anthropic 托管环境**：Claude Code 运行来自您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 hook。某些会话不会接收这些设置，例如 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话。关于仓库的 hook，请参阅[您的设置中会保留的内容](#what-carries-over-from-your-setup)。
 * **[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval)**：Claude Code 还运行运行程序主机的 `~/.claude/` 中的运行程序操作员播种的 hooks，以及运行程序镜像的托管设置文件中的 hooks，当该文件是 [Claude Code 应用的托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)之一时。
 
 ### 使用 SessionStart hook 安装依赖项

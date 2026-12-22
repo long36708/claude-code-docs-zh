@@ -322,7 +322,7 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 | `claude --cloud` 拒绝上传本地仓库 | 上传本地仓库功能已关闭。要从 GitHub 启动会话，开发人员如果尚未[连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)，需要先进行连接，这需要 Owner [启用 GitHub](#decide-on-github-and-network-access)。然后在该仓库上安装 Claude GitHub App 并推送分支 |
 | `/web-setup` 不可用 | 快速设置已关闭。开发人员改为在浏览器中连接 GitHub |
 | WebFetch 工具不可用 | WebFetch 在云端会话中同样处于关闭状态 |
-| [Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 和[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)不可用 | 没有任何设置可以启用它们 |
+| [`/big-bets`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets)、[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 和[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)不可用 | 没有任何设置可以启用它们 |
 | 无法共享云端会话 | 会话共享处于关闭状态，直到 Owner 在 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) 中启用 **Share cloud sessions** |
 
 ## 开发人员在 Claude Code 中会看到什么
@@ -335,7 +335,6 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 | `--cloud`、`/teleport` 和 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 被拒绝 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)和 Remote Control 已关闭。应用[统一 HIPAA 配置](#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后，Owner 可以启用它们 |
 | `/feedback` 和 `/bug` 不可用 | 反馈提交已关闭 |
 | Claude 无法发布 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) | Artifact 发布已关闭 |
-| MCP 工具会预先加载到上下文中 | [MCP 工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#configure-tool-search)已关闭。`ENABLE_TOOL_SEARCH` 和托管设置都无法重新打开它 |
 | 读取 `ANTHROPIC_API_KEY` 的 MCP 服务器或 hook 无法再进行身份验证 | Claude Code 会从其启动的进程中[移除 Anthropic 凭据](#anthropic-credentials-in-commands-hooks-and-mcp-servers) |
 | 通过 `/login` 切换到其他组织后限制仍然存在 | HIPAA 状态会一直持续到 Claude Code 重新启动 |
 

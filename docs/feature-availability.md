@@ -109,7 +109,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
       <td>✗</td>
       <td>✗</td>
       <td>✓（[有条件](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)）</td>
-      <td>✓（[Fable 5.2，有条件](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)）</td>
+      <td>✓（[有条件](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)）</td>
       <td>✗</td>
     </tr>
 
@@ -301,7 +301,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 > **部分支持：**
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider)。需要 Claude Desktop v19.9903.0 或更高版本
-> * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Claude Code v2.1.352 或更高版本中的 Opus 5.5 和 Fable 5.2
+> * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed)：Opus 5.5 及更高版本，以及 Fable 5.2
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)：可申请。请联系您的 Anthropic 客户代表
 >
@@ -317,7 +317,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > * [Desktop](https://code.claude.com/docs/zh-CN/desktop.md)：通过 [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview)
 > * [网络搜索](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)：Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型
-> * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)：`global`、`us` 和 `eu` 区域中的 Fable 5.2；如果 Agent Platform 拒绝快速模式，则使用标准速度
+> * [快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform)：global 区域以及 US 和 EU 多区域中的 Opus 5.6 和 Fable 5.2；如果 Agent Platform 拒绝快速模式，则使用标准速度
 > * [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：Opus 4.6 和 Sonnet 4.6 需要 Claude Code v2.1.328 或更高版本，Haiku 5.5 需要 v2.1.293 或更高版本
 > * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：仅在此机器上的您的会话之间 <sup>[5](#fn5)</sup>
 > * [Zero Data Retention](https://code.claude.com/docs/zh-CN/zero-data-retention.md)：受您的 Google Cloud 协议约束
@@ -357,8 +357,9 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | :- | :- | :- | :- | :- | :- |
 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`/big-bets`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium 座位](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | 由 Owner 启用 <sup>[6](#fn6)</sup> |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | 由 Owner 启用 | 由 Owner 启用 |
-| 语音通话（[Desktop 和 claude.ai/code](https://code.claude.com/docs/zh-CN/desktop.md#talk-to-claude-in-a-voice-call)） | ✓ | ✓ | ✓ | ✓ | ✗ |
+| [Desktop、claude.ai/code](https://code.claude.com/docs/zh-CN/desktop.md#talk-to-claude-in-a-voice-call) 和[移动端云端会话](https://code.claude.com/docs/zh-CN/mobile.md#start-and-monitor-cloud-sessions)中的语音通话 | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [频道](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |
 | [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) | ✓ | ✓ | ✓ | ✗ | ✗ |

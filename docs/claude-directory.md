@@ -345,6 +345,8 @@ Claude Code 删除下面路径中的文件，一旦它们的存在时间超过 [
 `sessions/` 中的会话文件、自动记忆以及 Claude Desktop 和 Cowork 会话记录各自遵循自己的保留规则：
 
 * **`sessions/`**：包含每个正在运行的会话的若干小文件，其中一个用于检测并发会话和崩溃。Claude Code 在每个会话退出时删除其文件，并可在之后的会话启动时清理崩溃遗留物。
+
+  Claude Code 无法通过这些文件判断另一台机器上或另一个容器中的会话是否正在运行。如果您在多台机器或多个容器之间共享 `~/.claude`，正在运行的会话可能不会出现在 [`claude agents --json`](https://code.claude.com/docs/zh-CN/agent-view#list-sessions-as-json) 中。
 * **`seed-admin/`**：Claude Code 在为 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 或[云端会话上传](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github)打包您的仓库时创建的临时 git 目录。当上传结束时（如果上传被中断，则在之后的某个会话中），Claude Code 会删除该上传的目录，并保留 `seed-admin/` 本身。
 * **自动记忆**：扫描不删除项目[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)目录中的记忆文件，`projects/<project>/memory/`。Claude Code 仅在整个保留期内该目录为空时才删除该目录。在 v2.1.228 之前，扫描将记忆目录内的文件夹视为会话数据，可能删除其下的旧文件。
 * **Claude Desktop 和 Cowork 会话记录**：Claude Code 保留您在 Claude Desktop 或 Cowork 中启动或最近继续的会话的会话记录，无论其已存在多久。要给这些会话记录设置保留期限，请设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays)。需要 Claude Code v2.1.248 或更高版本；早期版本在 `cleanupPeriodDays` 后删除它们。

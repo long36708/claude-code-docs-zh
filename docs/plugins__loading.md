@@ -413,7 +413,7 @@ Claude Code 在以下情况下跳过 `name@marketplace` 安装之前的刷新：
 
 > [!NOTE]
 >
-> 如果您安装的插件在桌面应用中停留在旧版本，请[从终端更新它](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#a-plugin-doesnt-update-in-the-desktop-app)。
+> 如果您从市场安装的插件在桌面应用中停留在旧版本，请参阅[插件在桌面应用中不更新](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#a-plugin-doesnt-update-in-the-desktop-app)。
 
 #### 正在运行的会话中的更新
 

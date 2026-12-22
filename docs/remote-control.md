@@ -180,7 +180,7 @@ Remote Control 会话处于活动状态后，您可以通过以下几种方式�
 
 * 在任意浏览器中**打开 Claude Code 显示的 URL**，即可进入 [claude.ai/code](https://claude.ai/code)。
 * **扫描 URL 旁显示的二维码**，在 Claude 应用中打开它。使用 `claude remote-control` 时，按空格键可切换二维码显示。
-* **打开 [claude.ai/code](https://claude.ai/code) 或 Claude 应用**，在会话列表中按名称找到该会话。在 Claude 移动应用中，点击导航中的 **Code** 进入会话列表。Remote Control 会话在线时会显示带有绿色状态点的电脑图标。
+* **打开 [claude.ai/code](https://claude.ai/code) 或 Claude 应用**，在会话列表中按名称找到该会话。在 Claude 移动应用中，打开 [Code 标签页](https://code.claude.com/docs/zh-CN/mobile.md#get-the-app)即可进入会话列表。
 
 连接后，设备会显示该会话已在后台运行的所有子代理和工作流。从设备上停止其中一个，Claude Code 就会在您的机器上停止该任务。
 
@@ -469,7 +469,10 @@ claude mcp login "claude.ai Slack" --no-browser
 * 已登出，来自 `claude remote-control`：`You must be logged in to use Remote Control. Remote Control is only available with claude.ai subscriptions.`
 * 已登入，但正在使用 API 密钥或令牌：`Remote Control requires claude.ai subscription auth.` 后跟正在使用的凭据，例如 `ANTHROPIC_API_KEY is set, so this session is using API-key auth`。`apiKeyHelper` 设置和 `ANTHROPIC_AUTH_TOKEN` 的命名方式相同。
 
-运行 `claude auth login` 并选择 claude.ai 选项。如果消息中提到 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN`，请在设置它的任何地方删除它：您的 shell 环境或[设置文件](https://code.claude.com/docs/zh-CN/settings-reference.md#env)的 `env` 块。如果提到 `apiKeyHelper`，请删除该设置。
+在您的 shell 中运行 `claude auth login`。如果消息中提到了其他凭据，请将其删除并重新启动 Claude Code：
+
+* **`ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN`**：在设置它的任何地方删除它，包括您的 shell 环境或设置文件的 [`env` 块](https://code.claude.com/docs/zh-CN/settings-reference#env)
+* **`apiKeyHelper`**：删除该设置
 
 ### "Remote Control requires a full-scope login token"
 

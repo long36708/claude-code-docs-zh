@@ -135,7 +135,7 @@ Claude 回复后，聊天面板可以在空输入框中以灰色斜体文本显�
 
 ### 键盘和会话设置
 
-这些设置控制键盘快捷键，以及空闲或中断的会话会如何处理：
+这些设置控制键盘快捷键、通知，以及空闲或中断的会话会如何处理：
 
 | 设置 | 默认值 | 说明 | 最低版本 |
 | :- | :- | :- | :- |
@@ -145,6 +145,7 @@ Claude 回复后，聊天面板可以在空输入框中以灰色斜体文本显�
 | `enableReopenClosedSessionShortcut` | `true` | 使用 Cmd/Ctrl+Shift+T [重新打开最近关闭的 Claude 会话标签页](#vs-code-commands-and-shortcuts)。 | - |
 | `archiveInactiveSessions` | `14` | 在会话无活动达到此天数后[自动归档会话](https://code.claude.com/docs/zh-CN/vs-code-guide.md#archive-or-restore-a-session)：`1`、`2`、`7` 或 `14`。设置为 `0` 可将其关闭 | v2.1.265 |
 | `continueAfterReload` | `true` | 窗口重新加载后，Claude 会在恢复的会话中[继续被中断的步骤](https://code.claude.com/docs/zh-CN/vs-code-guide.md#continue-conversations-after-a-reload) | v2.1.274 |
+| `systemNotifications` | `false` | 当您位于其他窗口时，如果 Claude 完成任务或需要您的回答，会通过操作系统向您发送通知。需要打开 [**New Look** 设置](#turn-the-new-look-on-or-off) | v2.1.354 |
 
 ### 启动设置
 

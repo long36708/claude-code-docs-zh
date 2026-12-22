@@ -455,7 +455,7 @@ claude --permission-mode plan
 | - | - |
 | 具有 Anthropic 配置的分类器模型 | 所配置的模型。[查看调试日志](#classifier-model-check)以确定是哪个模型 |
 | 在 Claude Sonnet 4.6 上运行 | Sonnet 4.6 |
-| 设置了 [`ANTHROPIC_DEFAULT_SONNET_MODEL`](https://code.claude.com/docs/zh-CN/model-config#environment-variables) | 其值；如果其值为 Claude Sonnet 5.5 或 Claude Opus 5.5，则为 Sonnet 5 |
+| 设置了 [`ANTHROPIC_DEFAULT_SONNET_MODEL`](https://code.claude.com/docs/zh-CN/model-config#environment-variables) | 该变量中的模型。如果该模型是 Claude Sonnet 5.5 或更高版本，或 Opus 5.5 或更高版本，则分类器模型为 Sonnet 5 |
 
 如果 Sonnet 5 或 `ANTHROPIC_DEFAULT_SONNET_MODEL` 中的模型无法从您的提供商获得，或被[模型策略](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)排除，Claude Code 会使用备用模型。该备用模型是您会话的模型，在 [Fable 会话](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)中则是 Opus 模型。
 
@@ -471,16 +471,17 @@ claude --permission-mode plan
 }
 ```
 
-#### 当审查的并非您设置的模型时
+#### 排查分类器模型问题
 
-| 情况 | 会发生什么 | 处理方法 |
+如果自动模式没有使用您在 `CLAUDE_CODE_AUTO_MODE_MODEL` 中设置的模型，请按顺序检查以下原因：
+
+| 未使用您的模型的原因 | 由什么检查您的操作 | 处理方法 |
 | - | - | - |
-| [调试日志](#classifier-model-check)报告了 Anthropic 配置的分类器模型 | 由该模型进行审查 | 无需处理 |
-| 您设置了 Claude Opus 5、Sonnet 5.5、Opus 5.5，或被[模型策略](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)排除的模型 | 由[默认分类器模型](#default-classifier-model)进行审查 | 设置其他模型 |
-| 您的提供商无法提供该模型 | 分类器检查失败，因此 Claude Code 会[拒绝它所检查的每个操作](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) | 设置该提供商可提供的模型，或移除该变量 |
-| 在会话中，`/status` 将 [`Auto mode server`](#server-side-classifier-review) 显示为 `Enabled` | 由服务器进行审查，不使用您的模型 | 无需处理 |
-
-如果同时符合多种情况，以最先列出的为准。
+| `/status` 将 **Auto mode server** 显示为 **Enabled** | 服务器，通过[服务器端审查](#server-side-classifier-review) | 无需处理，这是预期行为。对于服务器跳过的操作，请检查后续原因 |
+| [调试日志](#classifier-model-check)报告了 Anthropic 配置的分类器模型 | 该模型 | 无需处理 |
+| [模型策略](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)排除了您的模型 | [默认分类器模型](#default-classifier-model) | 设置该策略允许的模型 |
+| 您设置了 Claude Opus 5 或更高版本，或 Sonnet 5.5 或更高版本，而 Claude Code 不接受将其用作分类器 | 默认分类器模型 | 设置其他模型 |
+| 您的提供商无法提供您的模型 | 无。检查会失败，因此 Claude Code 会[拒绝它所检查的每个操作](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) | 设置该提供商可提供的模型，或移除该变量 |
 
 #### 查看分类器使用了哪个模型
 

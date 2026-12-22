@@ -37,7 +37,7 @@ iOS Simulator 窗格在 Claude Code Desktop 中的对话旁边显示你的应用
 >
 > 在本页上，"设备"指的是模拟的 iPhone 或 iPad，而不是物理硬件。在 Xcode 27 上，您可以在 Device Hub 中管理这些模拟器设备；在 Xcode 26 及更早版本上，则在 **Window > Devices and Simulators** 下管理。
 
-模拟器窗格仅在本地会话中可用。在[云](https://code.claude.com/docs/zh-CN/desktop.md#run-long-running-tasks-in-the-cloud)和 [SSH](https://code.claude.com/docs/zh-CN/desktop-ssh.md) 会话中，Claude 在无法访问您 Mac 上模拟器的机器上运行。
+Claude 需要在[本地会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中才能使用模拟器窗格。
 
 ### 选择模拟器窗格使用的 Xcode
 
@@ -97,6 +97,14 @@ Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xco
 * 单击窗格顶部的设备名称并选择 **Detach simulator**，即可停止流式传输设备而不关闭它，这会将窗格返回到其 **Attach simulator** 状态
 
 如果窗格的 **View** 菜单列出了 **Frame rate** 和 **Resolution**，可以使用它们来调整来自模拟器的视频流。如果窗格对您的 Mac 造成压力，请降低其中任一设置。这两项设置改变窗格显示设备的方式，而不是应用运行的方式。
+
+要向 Claude 指明您所指的是应用屏幕上的哪个元素（例如按钮或标签），请将该元素添加到您的消息中。以下步骤需要 Claude Desktop v18.58791.0 或更高版本：
+
+1. 在设备下方的控件中，单击 **Select element** 按钮。如果窗格太窄而无法显示该按钮，请打开设备下方的 **More actions** 菜单，然后单击 **Select element** 选项。
+2. 单击设备屏幕上的元素，然后在打开的卡片中单击 **Add to chat** 按钮。
+3. 要再次在应用中点击和滑动，请再次单击 **Select element** 按钮或菜单选项。
+
+发送消息后，Claude 会收到您添加的每个元素的详细信息，例如该元素的图片及其无障碍标签和值。
 
 你和 Claude 驱动同一设备，因此你的点击会改变 Claude 看到的应用状态。要让 Claude 检查特定屏幕，通过点击导航到它，然后提出要求。当 Claude 驱动设备时，窗格在屏幕上方显示**Claude is using this device** 徽章；在徽章清除之前暂停点击，以便结果反映应用而不是你的输入。
 

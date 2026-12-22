@@ -140,7 +140,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 | `OTEL_LOG_USER_PROMPTS` | 启用用户提示内容的日志记录（默认值：禁用） | `1` 启用 |
 | `OTEL_LOG_ASSISTANT_RESPONSES` | 在 `assistant_response` 事件上启用助手响应文本的日志记录（默认值：禁用）。未设置时，回退到 `OTEL_LOG_USER_PROMPTS` 的值 | `1` 启用，`0` 保持脱敏 |
 | `OTEL_LOG_TOOL_DETAILS` | 在工具事件和跨度属性中启用工具参数的日志记录：Bash 命令、[MCP 服务器和工具名称](#audit-mcp-activity)、skill 名称、用户编写的工作流名称和工具输入（默认值：禁用）。某些跨度属性（例如 `tool_name`）无论您如何设置都会携带 MCP 服务器和工具名称。在 [Claude Desktop 拥有的会话](#tool-decision-event)中，`tool_decision`/`tool_result` 事件仍会包含其进程内服务器的 `mcp_server_name`/`mcp_tool_name`。请参阅[它添加的其他详细信息](#security-and-privacy) | `1` 启用；`0` 隐藏未设置时可能出现在 [`plugin.name` 和 `skill.name`](#cost-counter) 中的第三方插件和 skill 名称 |
-| `OTEL_LOG_TOOL_CONTENT` | 在 [`tool.output` 跨度事件](#tool-output-span-event)中启用工具内容的日志记录（默认值：禁用）。跨度属性在[其自己的门](#new-context-gates)下携带工具内容。需要[跟踪](#traces-beta)。内容在内容限制处截断（默认值 60 KB） | `1` 启用 |
+| `OTEL_LOG_TOOL_CONTENT` | 在 [`tool.output` 跨度事件](#tool-output-span-event)中启用工具内容的日志记录（默认值：禁用）。跨度属性在[其自己的门控变量](#new-context-gates)下携带工具内容。需要[跟踪](#traces-beta)。内容在内容限制处截断（默认值 60 KB） | `1` 启用 |
 | `OTEL_LOG_MANAGED_SETTINGS` | 将脱敏后的托管设置和脱敏前设置的 SHA-256 摘要添加到[托管设置解析](#managed-settings-resolved-event)事件（默认值：禁用）。项目或本地设置中的值不会将其打开。需要 Claude Code v2.1.274 或更高版本 | `1` 启用 |
 | `OTEL_LOG_RAW_API_BODIES` | 将完整的 Anthropic Messages API 请求和响应 JSON 作为 `api_request_body` / `api_response_body` 日志事件发出（默认值：禁用）。正文可能包括整个对话历史记录。启用此选项意味着同意 `OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS` 和 `OTEL_LOG_TOOL_CONTENT` 会揭示的所有内容。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code) 中，您的后端可以通过后两者接收正文中缺少的输出 | `1` 表示在内容限制处截断的内联正文（默认值 60 KB），或 `file:<dir>` 表示磁盘上的未截断正文，事件中有 `body_ref` 指针 |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | 内容限制：内容承载属性（如模型响应、工具内容、系统提示词和原始 API 正文）的最大长度，包括截断标记，以 UTF-16 代码单位为单位（默认值：61440，即 60 KB）。默认值针对将属性值上限设为 64 KB 的后端进行了调整；仅当您的后端接受更大的值时才提高它，或降低它以减少遥测量。当设置了 OpenTelemetry SDK 属性限制 `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` 或其日志记录和跨度变体之一且其值更低时，Claude Code 在该较小的值处截断，以便 `[TRUNCATED ...]` 标记保持在 SDK 限制内 | `262144` |
@@ -285,7 +285,7 @@ claude_code.interaction
 
 | 属性 | 描述 | 门控 |
 | - | - | - |
-| `user_prompt` | 提示文本。除非设置了门，否则值为 `<REDACTED>` | `OTEL_LOG_USER_PROMPTS` |
+| `user_prompt` | 提示文本。除非设置了门控变量，否则值为 `<REDACTED>` | `OTEL_LOG_USER_PROMPTS` |
 | `user_prompt_length` | 提示长度（字符） | |
 | `interaction.sequence` | 交互的 1 基计数器，按 Claude Code 进程而不是按会话计数，如 [`event.sequence`](#event-correlation-attributes) 所述 | |
 | `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none`。需要 Claude Code v2.1.268 或更高版本 | |
@@ -303,7 +303,7 @@ claude_code.interaction
 | `agent_id` | 发出请求的子代理或队友的标识符。在主会话上不存在 | |
 | `parent_agent_id` | 生成此代理的代理的标识符。对于主会话和直接从其生成的代理不存在 | |
 | `workflow.run_id` | 生成此代理的[工作流](https://code.claude.com/docs/zh-CN/workflows.md)工具运行的运行标识符，前缀为 `wf_`。对于不是由工作流生成的代理不存在 | |
-| `workflow.name` | 生成此代理的工作流的名称。用户编写的名称被替换为 `custom`，除非设置了门 | `OTEL_LOG_TOOL_DETAILS` |
+| `workflow.name` | 生成此代理的工作流的名称。用户编写的名称被替换为 `custom`，除非设置了门控变量 | `OTEL_LOG_TOOL_DETAILS` |
 | `speed` | `fast` 或 `normal` | |
 | `effort` | 应用于请求的[努力级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)：`low`、`medium`、`high`、`xhigh` 或 `max`。当 Claude Code 不发送努力级别时不存在，例如在不支持努力的模型上。需要 Claude Code v2.1.274 或更高版本 | |
 | `llm_request.context` | `interaction`、`tool` 或 `standalone`，取决于父跨度 | |
@@ -335,13 +335,13 @@ claude_code.interaction
 | - | - | - |
 | `tool_name` | 工具名称 | |
 | `tool_name_safe` | `tool_name` 的形式，不携带任何用户选择的名称。内置工具名称逐字通过。MCP 工具名称显示为 `mcp_other`，除了与几个固定形状匹配的工具名称，例如名为 `browser_*` 的 `playwright` 工具，它们逐字通过。需要 Claude Code v2.1.268 或更高版本 | |
-| `bash_command_class` | 对于 Bash 工具：命令的第一个程序的类别，来自固定列表，例如 `vcs` 或 `package_manager`。`other` 表示列表外的程序，`unparsed` 表示无法解析该行。需要 Claude Code v2.1.268 或更高版本 | |
-| `bash_argv0` | 对于 Bash 工具：当命令的第一个程序在同一固定列表上时，为该程序本身，例如 `git` 或 `npm`。`other` 表示列表外的任何程序。需要 Claude Code v2.1.268 或更高版本 | |
+| `bash_command_class` | 对于 Bash 工具：命令中位于 `sudo` 等包装程序之后的第一个程序的类别，来自固定列表，例如 `vcs` 或 `package_manager`。`other` 表示列表外的程序，`unparsed` 表示无法解析该行。需要 Claude Code v2.1.268 或更高版本 | |
+| `bash_argv0` | 对于 Bash 工具：命令中位于 `sudo` 等包装程序之后的第一个程序，例如 `git`。`other` 表示 `bash_command_class` 列表外的程序。需要 Claude Code v2.1.268 或更高版本 | |
 | `duration_ms` | 包括权限等待和执行的挂钟持续时间 | |
 | `agent_id` | 运行工具的子代理或队友的标识符。在主会话上不存在 | |
 | `parent_agent_id` | 生成此代理的代理的标识符。对于主会话和直接从其生成的代理不存在 | |
 | `workflow.run_id` | 生成此代理的工作流工具运行的运行标识符，前缀为 `wf_`。对于不是由工作流生成的代理不存在 | |
-| `workflow.name` | 生成此代理的工作流的名称。用户编写的名称被替换为 `custom`，除非设置了门 | `OTEL_LOG_TOOL_DETAILS` |
+| `workflow.name` | 生成此代理的工作流的名称。用户编写的名称被替换为 `custom`，除非设置了门控变量 | `OTEL_LOG_TOOL_DETAILS` |
 | `tool_use_id` | 此调用的模型 `tool_use` 块 id，或 Claude Code 为 Code Mode 中的[来自代码的调用](https://code.claude.com/docs/zh-CN/code-mode.md#monitor-code-mode-with-opentelemetry)生成的 ID。与 [tool\_result](#tool-result-event) 和 [tool\_decision](#tool-decision-event) 事件上的 `tool_use_id` 以及 hook 负载中的匹配，因此您可以将跨度加入这些记录 | |
 | `gen_ai.tool.call.id` | 与 `tool_use_id` 相同的值。OpenTelemetry GenAI 语义约定 | |
 | `file_path` | Read、Edit 和 Write 工具的目标文件路径 | `OTEL_LOG_TOOL_DETAILS` |
@@ -392,7 +392,7 @@ Claude Code 从工具调用的成功返回时写入此事件，因此引发错�
 | `tool_use_id` | 与父 `claude_code.tool` 跨度上的相同值 | |
 | `gen_ai.tool.call.id` | 与 `tool_use_id` 相同的值。OpenTelemetry GenAI 语义约定 | |
 | `success` | `true` 或 `false` | |
-| `error` | 执行失败时的错误类别字符串，例如 `Error:ENOENT` 或 `ShellError`。当设置了门时包含完整的错误消息 | `OTEL_LOG_TOOL_DETAILS` |
+| `error` | 执行失败时的错误类别字符串，例如 `Error:ENOENT` 或 `ShellError`。当设置了门控变量时包含完整的错误消息 | `OTEL_LOG_TOOL_DETAILS` |
 | `error_class` | 标识符形式的错误类别，字母、数字和下划线之外的字符被替换为 `_`，例如 `Error_ENOENT` 或 `ShellError`。即使 `error` 携带完整消息也携带类别。需要 Claude Code v2.1.268 或更高版本 | |
 
 **`claude_code.hook`**
@@ -643,7 +643,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 * **识别 Claude Tag 会话**：设置 `OTEL_METRICS_INCLUDE_ENTRYPOINT=true`，如[指标基数控制](#metrics-cardinality-control)下所述。指标和事件随后会携带 `app.entrypoint`，其值对于 Claude Tag 会话为 `claude-in-slack`。
 * **添加自定义属性**：在设置这些会话的其他 `OTEL_*` 变量的同一位置设置 [`OTEL_RESOURCE_ATTRIBUTES`](#multi-team-organization-support)。如果您改为在环境的[设置脚本](https://code.claude.com/docs/zh-CN/cloud-environments.md#setup-scripts)中 `export` 它，该值不会到达 Claude Code：设置脚本是在 Claude Code 启动前运行的单独 Bash 脚本，它导出的变量随之结束。
 
-在 Claude Tag 频道会话中，Claude 作为您组织的[共享身份](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)工作，而不是作为任何成员，因此不要依赖 `user.*` 属性来识别谁标记了 Claude。
+在 Claude Tag 频道会话中，Claude 作为您组织的[共享身份](https://claude.com/docs/claude-tag/concepts/agent-identity)工作，因此 `user.*` 属性可能无法识别谁标记了 Claude。
 
 ## 可用的指标和事件
 
@@ -1749,7 +1749,7 @@ OpenTelemetry 事件是 Claude Code 活动的审计数据源。每个事件都�
 
 每个事件上的 [标准属性](#standard-attributes) 包括已认证用户的身份：`user.email`、`user.account_uuid`、`user.account_id` 和 `organization.id`（使用 Claude 账户登录时或在 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 中，当会话自己的凭据携带它们时），加上 `user.id` 和每会话的 `session.id`。`user.id` 是安装范围的标识符，除了在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上通过 `/login` 登录时，其中它是来自网关颁发的令牌的 IdP 主体。
 
-在开发人员启动的会话中，MCP 工具调用、Bash 命令和文件编辑因此归属于该开发人员。在这类会话中，Claude Code 不在单独的服务账户下运行；每个事件上记录的身份是开发人员自己的 Claude 账户，或开发人员在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上的 IdP 身份。在 Claude Tag 频道会话中，Claude 改为作为您组织的 [共享身份](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) 工作。
+在开发人员启动的会话中，MCP 工具调用、Bash 命令和文件编辑因此归属于该开发人员。在这类会话中，Claude Code 不在单独的服务账户下运行。在 Claude Tag 频道会话中，Claude 改为作为您组织的 [共享身份](https://claude.com/docs/claude-tag/concepts/agent-identity) 工作。
 
 #### 为 API 密钥和云提供商会话添加用户身份
 

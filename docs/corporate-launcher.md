@@ -48,6 +48,8 @@ agent:
 * `--worktree` 与 `--tmux` 结合执行的重新启动：终端多路复用器启动该窗格，而不是 Claude Code 的二进制文件。
 * [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 注册的本机消息主机：浏览器启动它，而不是 Claude Code 的二进制文件。
 
+VS Code 扩展的聊天面板也在启动器外启动。要将其包含在内，请在 VS Code 的用户设置或远程设置中将 [`claudeProcessWrapper`](https://code.claude.com/docs/zh-CN/vs-code-settings#startup-settings) 设置为启动器的路径，或设置为添加启动器参数的脚本。该设置还会[更改其他行为](https://code.claude.com/docs/zh-CN/vs-code-settings.md#run-your-own-claude-code-binary)，例如起始权限模式。
+
 ### 进程监视器中的辅助进程名称
 
 配置了启动器后，`ps` 和 Activity Monitor 不再显示后台辅助进程的 Claude Code 的 `claude bg-pty-host` 和 `claude bg-spare` 标签，因为启动器的 `exec` 重建了参数列表。丢失标签是副作用，而不是隐瞒：进程在其他方面保持不变，Claude Code 通过二进制路径识别自己的进程，从不通过显示名称。
