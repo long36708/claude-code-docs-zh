@@ -843,8 +843,8 @@
     "permission-modes.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/permission-modes",
       "original_md_url": "https://code.claude.com/docs/zh-CN/permission-modes.md",
-      "hash": "82e813c1de4469023c63e0da0a5495ea3a3e67dbd6eaf4e0aee955351c05931c",
-      "last_updated": "2026-12-22T03:26:20.728264"
+      "hash": "f4a0073ac17a02b0b103df4b7e9ccb28ec436f90fab30f3468b32ae88b799efe",
+      "last_updated": "2026-12-22T19:59:51.135463"
     },
     "permissions.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/permissions",
@@ -1420,14 +1420,14 @@
     "changelog.md": {
       "original_url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
       "original_raw_url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-      "hash": "b985c57dd200e1d726688b27c136815325270fc42bad9e5598a57e5bd0d74370",
-      "last_updated": "2026-12-22T11:56:58.951756",
+      "hash": "c87782b542f4d079e8798a9a332b5f2fd72f8cfac5fda1d5341d2c40d55cb162",
+      "last_updated": "2026-12-22T20:00:58.991878",
       "source": "claude-code-repository"
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-22T11:56:58.951811",
-    "fetch_duration_seconds": 146.535148,
+    "last_fetch_completed": "2026-12-22T20:00:58.991933",
+    "fetch_duration_seconds": 171.481478,
     "total_pages_discovered": 235,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1437,7 +1437,7 @@
     "total_files": 237,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-22T11:56:58.951836",
+  "last_updated": "2026-12-22T20:00:58.991963",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",

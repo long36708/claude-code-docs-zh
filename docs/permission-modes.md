@@ -590,6 +590,10 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 在自动模式下，默认情况下 Claude 会在无提示的情况下读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，但[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)上的文件除外。要让 Claude 的文件工具拒绝读取工作目录之外的内容，请将 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置为 `true`。
 
+### 让 Claude 在使用连接器工具前先询问
+
+在自动模式下，即使您将某个[连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)工具设置为 **Needs approval**，Claude 也可以在不询问的情况下使用该工具。要让 Claude 在您启动的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中先询问，请在您的[连接器设置](https://claude.ai/customize/connectors)中将该工具设置为 **Always ask**（如果可用）。
+
 ### 您在对话中声明的边界
 
 分类器会将您在对话中声明的边界视为阻止信号。如果您告诉 Claude "不要推送"或"在部署前等我审查"，即使默认规则允许，分类器也会阻止[其审查](#how-the-classifier-evaluates-actions)的相应操作。边界会一直有效，直到您在后续消息中解除它。Claude 自己判断某个条件已满足并不能解除边界。
