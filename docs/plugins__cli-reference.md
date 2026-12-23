@@ -898,15 +898,15 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 
 ## 会话中的 /plugin
 
-在交互式会话中，`/plugin` 打开 plugin 面板。每个子命令在选项卡上打开面板、在那里运行操作或内联打印结果。`/plugins` 和 `/marketplace` 是 `/plugin` 的别名。
+在交互式终端会话中，`/plugin` 打开插件面板。`/plugins` 和 `/marketplace` 是 `/plugin` 的别名。
 
-您只能在交互式终端会话中运行这些命令。在 `claude -p` 运行中，Claude Code 回复 `/plugin` 在此环境中不可用。
+在 `claude -p` 运行中，Claude Code 回复 `/plugin` 在此环境中不可用。
 
 有关哪些使用入口提供 `/plugin`、如何在没有它的情况下安装以及每个面板选项卡显示的内容，请参阅 [安装和管理 plugins](https://code.claude.com/docs/zh-CN/plugins/install.md)。
 
 `<plugin>` 是 plugin `name` 或 `name@marketplace`。
 
-下表列出了各命令的会话形式。shell 子命令 `init`、`update`、`details`、`restore-set-aside`、`prune`、`eval`、`eval init` 和 `test` 没有会话形式。
+下表列出了交互式终端会话中可用的 `/plugin` 命令。对于其他子命令（例如 `update`），请在 shell 中运行 `claude plugin`。
 
 | 命令 | 别名 | 它做什么 |
 | :- | :- | :- |

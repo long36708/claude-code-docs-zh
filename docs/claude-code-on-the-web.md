@@ -75,9 +75,9 @@ agent:
 >
 > 如果您的组织已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则无法使用 `/web-setup`。应用[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后，Owner 可以启用云端会话，因此请询问 Owner 是否已应用该配置以及云端会话是否已启用。
 
-### 面向 Team 和 Enterprise 的快速设置
+### 面向 Team 和 Enterprise 的 Quick setup
 
-快速设置是一项组织设置，可减少成员在 GitHub 和环境设置中的步骤。在 Team 和 Enterprise 计划中，该设置默认处于关闭状态。
+Quick setup 是一项组织设置，可减少成员在 GitHub 和环境设置中的步骤。在 Team 和 Enterprise 计划中，该设置默认处于关闭状态。
 
 启用后，成员会看到以下变化：
 

@@ -56,7 +56,7 @@ agent:
 
 选择 **Set up GitHub Actions workflows**。如果只想安装应用后就停止，请拒绝工作流设置，之后再次运行 `/install-github-app` 即可。
 
-在工作流列表中，如果您不需要两者，可以取消选择 `@claude` 提及工作流或 Pull Request 审查工作流。
+在工作流列表中，如果您只需要其中之一，可以取消选择 `@claude` 提及工作流或 Pull Request 审查工作流。
 
 如果仓库中已有 `claude.yml` 工作流文件，则会显示更新提示来代替工作流列表。如需保留您的文件，请选择 **Skip workflow update (configure secrets only)**，然后跳过 Pull Request 步骤。
 
@@ -185,7 +185,7 @@ Claude Code 会推送一个包含工作流文件的分支，这些文件已配�
 Claude Code GitHub Action 从您的工作流配置中检测如何运行：
 
 * **交互模式**：当工作流不提供 `prompt` 输入时，Claude 等待触发短语 `@claude`（默认），在 issue 或拉取请求评论、拉取请求审查或新打开的 issue 的正文或标题中，然后响应该请求。进度和结果显示为触发 issue 或 PR 上的评论。
-* **自动化模式**：当工作流提供 `prompt` 输入时，Claude 运行而不等待提及，仅受[谁可以触发运行](#who-can-trigger-runs)的检查约束。Claude 可以在提示指导它并且它有可以发布的工具时发布到 issue 或拉取请求，如[代码审查示例](#run-a-skill)中所示。
+* **自动化模式**：当工作流提供 `prompt` 输入时，Claude 运行而不等待提及，但受[谁可以触发运行](#who-can-trigger-runs)的检查约束。Claude 可以在提示指导它并且它有可以发布的工具时发布到 issue 或拉取请求，如[代码审查示例](#run-a-skill)中所示。
 
 ### 谁可以触发运行
 

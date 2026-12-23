@@ -320,7 +320,7 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 | 推送到 github.com 仓库被拒绝 | 该仓库是公开的，或者您的组织在 **Git providers** 下关联的 Claude GitHub App 安装均未涵盖该仓库 |
 | 云端会话无法访问某个域名 | Owner 设置云端会话可以访问哪些域名。请按确切名称[请求 Owner 允许该域名](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。云端会话会跳过通配符条目和内部名称，例如以 `.internal` 或 `.local` 结尾的名称 |
 | `claude --cloud` 拒绝上传本地仓库 | 上传本地仓库功能已关闭。要从 GitHub 启动会话，开发人员如果尚未[连接 GitHub](https://code.claude.com/docs/zh-CN/web-quickstart.md#connect-github)，需要先进行连接，这需要 Owner [启用 GitHub](#decide-on-github-and-network-access)。然后在该仓库上安装 Claude GitHub App 并推送分支 |
-| `/web-setup` 不可用 | 快速设置已关闭。开发人员改为在浏览器中连接 GitHub |
+| `/web-setup` 不可用 | Quick setup 已关闭。开发人员改为在浏览器中连接 GitHub |
 | WebFetch 工具不可用 | WebFetch 在云端会话中同样处于关闭状态 |
 | [`/big-bets`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets)、[Code Review](https://code.claude.com/docs/zh-CN/code-review.md)、[ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 和[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)不可用 | 没有任何设置可以启用它们 |
 | 无法共享云端会话 | 会话共享处于关闭状态，直到 Owner 在 [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) 中启用 **Share cloud sessions** |

@@ -321,7 +321,7 @@ agent:
 >   "forceLoginOrgUUID": [
 >     "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 >   ],
->   // 仅 Opus 和 Sonnet 模型；使用 enforceAvailableModels，默认选项也遵守列表
+>   // 仅 Opus 和 Sonnet 模型；使用 enforceAvailableModels，Default 选项也遵守该列表
 >   "availableModels": [
 >     "opus",
 >     "sonnet"

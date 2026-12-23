@@ -2170,7 +2170,7 @@ type SDKStartupFailureReason =
 | `provider_not_allowed` | 托管设置[列出此机器可能使用的 API 提供商](https://code.claude.com/docs/zh-CN/settings-reference.md#allowedproviders)，会话设置为不在列表中的提供商，或设置未固定的端点。需要 Claude Code v2.1.285 或更高版本 |
 | `org_verify_failed` | 登录的组织无法针对 pin 进行验证，例如由于网络故障或已撤销的令牌 |
 | `org_pin_mismatch` | 登录属于 pin 不允许的组织 |
-| `managed_settings_invalid` | 无法读取托管策略设置，pin 未指定任何组织，或[托管模型限制](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-block-the-default-model)为默认选项留下没有允许的模型 |
+| `managed_settings_invalid` | 无法读取托管策略设置，pin 未指定任何组织，或[托管模型限制](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-block-the-default-model)没有为 Default 选项留下任何允许的模型 |
 | `remote_settings_required_unavailable` | 组织需要的托管设置无法加载 |
 | `gateway_signin_required` | [Cloud 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)结束了此登录 |
 | `gateway_access_denied` | 对 Cloud 网关的托管设置请求返回 403，网关的[故障排除表](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#troubleshooting)涵盖了这一点 |
@@ -5043,7 +5043,7 @@ type ScheduleWakeupOutput = {
 };
 ```
 
-返回唤醒的计划时间（以毫秒为单位的 epoch 时间戳）、所使用的延迟，以及请求的延迟是否被截断。
+返回唤醒的计划时间（以毫秒为单位的 epoch 时间戳）、所使用的延迟，以及请求的延迟是否被限制在范围内。
 
 输出还可以包含以下字段：
 

@@ -2255,7 +2255,9 @@ Windows 上的 `Write` 调用传入的内容如下：
 
 #### 自动模式下的 PreToolUse `updatedInput`
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，当您的 hook 返回 `updatedInput` 但没有返回 `permissionDecision` 时，Claude Code 可能会拒绝这个已更改的调用。[服务器审查的](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)是 Claude 编写的输入，而不是您的 hook 返回的输入。在直接连接到 Anthropic API 的交互式终端会话和 VS Code 会话中，拒绝消息包含以下文本：
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，当您的 hook 返回 `updatedInput` 字段但没有返回 `permissionDecision` 字段时，如果[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)尚未覆盖已更改的输入，Claude Code 可能会拒绝该调用。
+
+在直接连接到 Anthropic API 的交互式终端会话和 VS Code 会话中，拒绝消息包含以下文本：
 
 ```text theme={null}
 a hook changed this call's input after auto mode reviewed it

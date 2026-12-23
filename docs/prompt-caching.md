@@ -200,7 +200,7 @@ Claude Code 永远不会因插件的 skill、命令、Agent、hook、监视器�
 
 API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值，请参阅 API 文档中的[请求限制](https://platform.claude.com/docs/en/build-with-claude/vision#request-limits)。Claude Code 还会限制请求中图像和 PDF 的总大小，因此大型屏幕截图会比小型屏幕截图以更少的数量达到限制。
 
-当下一个请求会超过任一限制时，Claude Code 会从其发送的内容中移除一批最旧的图像和 PDF，从而为更多内容腾出空间，之后才需要再次移除。Claude 将无法再看到被移除的图像。如果 Claude 再次需要其中某张，请重新分享它。
+当下一个请求会超过任一限制时，Claude Code 会从其发送的内容中移除一批较旧的图像和 PDF。Claude 将无法再看到被移除的图像。如果 Claude 需要其中某张，请重新分享它。
 
 移除图像会改变包含它们的消息，因此下一个请求会从这些消息中最早的一条开始重新处理对话。由于 Claude Code 每次移除一批，您会看到每批一个较慢的轮次，而不是每张新屏幕截图一个。
 

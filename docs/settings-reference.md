@@ -963,7 +963,9 @@ Claude Code 会将每个条目写在模型的规范名称下（例如 `claude-op
 选择 Claude Code 是否在计划模式下使用自动模式分类器审查 shell 命令。在 `/config` 中显示为 **Use auto mode during plan**。
 
 * **作用域**：[`User, local, or managed`](#scopes)。
-  * 这些文件中任何一个或 `--settings` 中的 `false` 都会将其关闭，除非您使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 等选项排除了该用户或本地文件。忽略被排除的文件需要 Claude Code v2.1.314 或更高版本
+  * 托管设置或 `--settings` 中的 `false` 会关闭分类器审查
+  * 用户或本地文件中的 `false` 也可以将其关闭，除非您使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 等选项排除了该文件。忽略被排除的文件需要 Claude Code v2.1.314 或更高版本
+  * [云端会话](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions)可以忽略用户或本地文件中的 `false`
 * **类型**：Boolean
   * `true`：与未设置相同；当自动模式可用时，分类器[可以在规划期间审查 shell 命令](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)
   * `false`：对于内置只读命令集之外的每条命令，您都会收到权限提示
@@ -1441,7 +1443,7 @@ no approval surface in this session; permission request denied automatically
 
 例如，在 `docker *` 条目下，`cd build && docker compose up` 仍保持沙箱化，添加 `cd` 条目也不会改变这一点。在 `git *` 条目下，`git clone <url> vendor/lib` 在沙箱外运行，但 `git clone <url> ~/tools` 保持沙箱化。克隆会在其目标路径指向的任何位置写入整个文件树，其中可能包含可执行文件。
 
-被排除的命令仍会经过常规权限流程。`excludedCommands` 列表不是安全边界：被排除的命令会[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)，拥有与您相同的文件、凭据和主机访问权限。当某个工具只需要写入特定位置时，[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) 可以让它保留在沙箱中。
+被排除的命令仍会经过常规权限流程。`excludedCommands` 列表不是安全边界：被排除的命令[可能在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)，拥有与您相同的文件、凭据和主机访问权限。当某个工具只需要写入特定位置时，[`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) 可以让它保留在沙箱中。
 
 ### `sandbox.allowUnsandboxedCommands`
 
@@ -1450,7 +1452,7 @@ no approval surface in this session; permission request denied automatically
 * **作用域**：[`Any file`](#scopes)。如果您在用户设置、`--settings` 或托管设置中设置为 `false`，它会覆盖项目中的 `true`。对于用户设置，这需要 v2.1.285 或更高版本。当托管设置或 `--settings` 中为 `false` 时，Claude Code 还可能[忽略某些仓库设置](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)。
 * **类型**：布尔值
   * `true`：Claude 可以使用 `dangerouslyDisableSandbox` 参数在沙箱外重试命令
-  * `false`：Claude Code 忽略该参数，因此在沙箱运行期间，Claude 运行的命令都会在沙箱中运行，除非它们匹配某个 [`excludedCommands`](#sandbox-excludedcommands) 条目
+  * `false`：当生效的值来自用户设置、`--settings` 或托管设置时，Claude Code 会忽略 `dangerouslyDisableSandbox` 参数。默认情况下，当生效的值来自项目文件或本地文件时，同样如此。此时在沙箱运行期间，Claude 运行的命令都会在沙箱中运行，除非它们匹配某个 [`excludedCommands`](#sandbox-excludedcommands) 条目
 * **默认值**：`true`
 
 [重试时是否会显示提示](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)取决于您的权限模式和权限规则。要在自动模式和 `bypassPermissions` 模式下对 Bash 重试进行提示，请为 `Bash(dangerouslyDisableSandbox:true)` 添加 [ask 规则](https://code.claude.com/docs/zh-CN/permissions.md#match-by-input-parameter)。
@@ -1478,7 +1480,7 @@ no approval surface in this session; permission request denied automatically
 * 您通过 `--add-dir`、`/add-dir` 或 `permissions.additionalDirectories` 添加的目录
 * `/tmp/claude` 和 `~/.npm/_logs`
 
-使用 **Type** 下的路径数组放宽或收窄该访问权限，或使用 `disabled` 键关闭文件系统隔离。
+使用 **类型** 下的路径数组放宽或收窄该访问权限，或使用 `disabled` 键关闭文件系统隔离。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：包含 `allowWrite`、`denyWrite`、`denyRead`、`allowRead` 和 `ask` 数组，以及 `allowManagedReadPathsOnly` 和 `disabled` 布尔值的对象
@@ -5017,8 +5019,8 @@ Anthropic 不会扫描这些 skill。它们可能包含导致 Claude 执行意�
 
 配置 Claude Code 如何为 `--worktree`、`EnterWorktree` 工具以及隔离的子代理和后台会话创建和管理 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md)。
 
-* **作用域**：[`Any file`](#scopes)
-* **类型**：包含 `baseRef`、`symlinkDirectories`、`sparsePaths` 和 `bgIsolation` 的对象
+* **作用域**：[`Any file`](#scopes)，[`location`](#worktree-location) 除外
+* **类型**：包含 `baseRef`、`symlinkDirectories`、`sparsePaths`、`bgIsolation` 和 `location` 的对象
 * **默认值**：未设置
 
 以下示例从您当前的 `HEAD` 创建新 worktree 的分支，并将 `node_modules` 符号链接到每个 worktree 中：
@@ -5830,7 +5832,7 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 
 * **作用域**：[`Any file`](#scopes)。在托管设置中设置此键，可固定一个用户设置和项目设置无法覆盖的组织级最低版本。
 * **类型**：字符串，即版本号，例如 `"2.1.323"`；无效的版本值将被忽略
-* **默认值**：未设置，因此更新可以安装该渠道提供的任何版本
+* **默认值**：未设置
 
 以下示例遵循 stable 渠道，并拒绝安装低于 2.1.323 的任何版本：
 

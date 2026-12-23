@@ -107,7 +107,7 @@ https://claude.ai/code/new?repo=acme/web-gateway&mode=plan&q=Find%20why%20the%20
 
 移动客户端涵盖了会话需要的大部分内容，但有一些限制：
 
-* **仅限本地命令**：仅在终端界面中运行的命令，例如 `/plugin` 和 `/resume`，无法从应用程序中工作。[Remote Control 限制](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)列出了从移动设备工作的命令以及它们的行为如何不同。
+* **仅限本地命令**：诸如 `/resume` 之类的命令无法从应用程序中工作。[Remote Control 限制](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)列出了从移动设备工作的命令以及它们的行为如何不同。
 * **权限模式**：云端会话提供接受编辑、Plan 和 Auto，Remote Control 会话提供 Manual、接受编辑、Plan 和 Auto。在任何一种情况下，您都无法从应用程序中选择 Bypass permissions。有关 Auto 何时可用，请参阅[切换权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
 
 ## 相关资源

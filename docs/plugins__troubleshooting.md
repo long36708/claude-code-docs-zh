@@ -32,11 +32,11 @@ agent:
 
 ## 查找 `/plugin` 运行的位置
 
-`/plugin` 是您在运行的 Claude Code 终端会话中键入的命令，它打开一个交互式面板。本节中的条目涵盖了您可以键入它但它无法运行的地方，以及不存在的命令拼写。
+`/plugin` 是您在运行中的 Claude Code 会话中键入的命令，它会打开一个交互式面板。
 
 ### `/plugin isn't available in this environment`
 
-您在 Claude Code 终端会话之外的某个地方键入了 `/plugin`，Claude 用这一行进行了回复。例如，您会在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 中看到此回复。
+您在无法运行 `/plugin` 的地方键入了它，例如在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中或在 Agent SDK 中。
 
 从您所在的表面安装插件：
 

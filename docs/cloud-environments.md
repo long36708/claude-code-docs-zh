@@ -105,7 +105,7 @@ LOG_LEVEL=debug
 DATABASE_URL=postgres://localhost:5432/myapp
 ```
 
-会话会将环境中的值读入普通环境变量，供 Claude 运行的命令读取，但存在如下例外：
+会话会将环境中的值读入普通环境变量，供 Claude 运行的命令读取，但存在例外，例如：
 
 * **`OTEL_*` 变量**：Claude Code 保留这些变量用于其自己的[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
 * **模型提供商凭据**：Anthropic 托管的环境不会将 `ANTHROPIC_API_KEY` 等变量提供给命令

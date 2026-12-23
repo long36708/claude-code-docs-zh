@@ -36,7 +36,7 @@ PR Steward 在以下时间点添加各项内容：
 | 进度评论 | 在每项工作之前和之后 |
 | 作者和提交者均为 `Claude <noreply@anthropic.com>` 的提交 | 在它推送修复时 |
 
-要[撤销某次推送](#undo-a-fix-that-pr-steward-pushed)，请在该推送之后的进度评论中找到需要还原的提交。
+要[撤销某次推送](#undo-a-fix-that-pr-steward-pushed)，请在该推送之后的进度评论中找到需要还原的提交。如果您已[将 PR Steward 的评论设为静音](#mute-pr-steward’s-comments)，请在该 Pull Request 的提交列表中查找该修复。
 
 ### 修复失败检查的示例
 
@@ -147,6 +147,17 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 
 当 **Failing CI and merge conflicts** 开关打开时，您还可以指定 PR Steward 何时将基础分支合并到您的分支。将 **Update your branch from the base** 设置为 **When it falls behind**、**Only on conflicts** 或 **Never**。
 
+### 将 PR Steward 的评论静音
+
+要在 PR Steward 继续工作的同时减少它发表的评论，请将其静音。之后，PR Steward 会跳过大多数仅报告进度的评论，例如它的第一条评论以及在 Pull Request 合并后发表的评论。
+
+静音后的 PR Steward 仍会在审查讨论串中回复、回答问题，并在有事项需要您关注时发表评论。
+
+您可以在单个 Pull Request 上或在您打开的每个 Pull Request 上将 PR Steward 静音：
+
+* **单个 Pull Request**：发布一条仅包含 `@claude steward mute` 文本的顶层评论。您需要拥有该仓库的写入权限。PR Steward 会添加 `claude-pr-steward-muted` 标签，您也可以自行添加该标签。要取消静音，请评论 `@claude steward unmute` 或移除该标签。
+* **您打开的每个 Pull Request**：在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)，打开 **Mute Steward's progress comments** 开关。如果您选择了 **Off** 选项，请[选择其他选项](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)以显示该开关。PR Steward 会从下一次在 Pull Request 上启动时开始静音，并且在您评论 `@claude steward unmute` 之后仍保持静音。
+
 ### 为您打开的每个 Pull Request 保存 PR Steward 指令
 
 要在您打开的每个 Pull Request 上向 PR Steward 提供相同的指令，请在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)。
@@ -200,6 +211,7 @@ PR Steward 还会读取仓库根目录中 `CLAUDE.md`、`.claude/CLAUDE.md`、`.
 
 * **PR Steward 是否启动**：在 PR Steward 读取任何指令之前，会先检查[您选择的选项](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)和 [**Include your draft PRs**](#choose-what-pr-steward-works-on)
 * **PR Steward 启动后做什么**：当您自己的设置与仓库的 [`.claude/skills/steward/SKILL.md`](#save-pr-steward-instructions-for-everyone-in-a-repository) 冲突时，以该文件为准。您在 Pull Request 上的评论会覆盖您自己在此处的设置，而要求 PR Steward 停止或暂缓的评论还会覆盖该文件
+* **PR Steward 是否[静音](#mute-pr-steward’s-comments)**：如果 PR Steward 启动时您的 **Mute Steward's progress comments** 开关处于打开状态，那么在您评论 `@claude steward unmute` 之后它仍保持静音
 
 ## 启动或停止 PR Steward
 

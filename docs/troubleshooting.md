@@ -195,10 +195,6 @@ echo $VTE_VERSION
 
 在 WSL 上[跨文件系统工作](https://learn.microsoft.com/en-us/windows/wsl/filesystems)时的磁盘读取性能损失可能导致使用 Claude Code 在 WSL 上时搜索匹配数少于预期。
 
-> [!NOTE]
->
-> `claude doctor` 在这种情况下将搜索显示为正常。
-
 **解决方案：**
 
 1. **提交更具体的搜索**：通过指定目录或文件类型来减少搜索的文件数："在 auth-service 包中搜索 JWT 验证逻辑"或"在 JS 文件中查找 md5 哈希的使用"。

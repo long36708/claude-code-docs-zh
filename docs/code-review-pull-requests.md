@@ -119,6 +119,8 @@ gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID --jq '
 * **`normal` 大于零**：如果您希望控制合并，请让作业失败。`normal` 键保存的是 Important 发现的数量，这意味着 Claude 至少发现了一个值得在合并前修复的 bug。如果只想输出该计数，请在结尾的单引号之前添加 `| .normal`。
 * **该行缺失**：命令会输出包含 `no severity line` 的错误而不是计数，并以非零状态退出。将其视为没有结论，而不是零个发现。
 
+在标题为 `Code review skipped: PR Steward's own push` 时，计数是从上一次审查中复制的。其中可能包含 PR Steward 此后已修复的发现，并且不包括 [Code Review 跳过的提交](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)中的任何问题。要更新计数，请评论 `@claude review`。如果要求在合并前审查这些提交，请在出现此标题时让作业失败。
+
 ## 请求审查
 
 如果您的 Pull Request 是草稿或来自 fork，自动审查会跳过它，因此请[使用评论命令请求审查](#review-drafts-and-pull-requests-from-forks)。要让您的 Pull Request 获得审查，请执行以下操作之一：

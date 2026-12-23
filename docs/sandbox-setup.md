@@ -140,6 +140,13 @@ Claude 会收到错误文本，因此可以询问 Claude 每个错误的内容�
 
 要为当前所在项目关闭沙箱隔离，请运行 `/sandbox`，并在 **Mode** 选项卡上选择 **No sandbox** 选项。
 
+当以下两个条件都成立时，**No sandbox** 选项可能不会出现：
+
+* 您的管理员启用了 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox) 设置
+* 您在用户设置文件 `~/.claude/settings.json` 中启用了沙箱隔离
+
+要恢复该选项，请从用户设置文件中删除 `sandbox.enabled` 键。这样，依赖该文件的其他项目中的沙箱隔离也会随之关闭。
+
 ## 更改沙箱中的命令可以访问的内容
 
 当命令运行的程序需要沙箱[默认](https://code.claude.com/docs/zh-CN/sandbox-reference.md#filesystem-isolation)允许范围之外的文件夹或主机时，沙箱中的命令可能会失败。主机是指网站或服务器。
@@ -212,7 +219,7 @@ Claude Code v2.1.341 及更高版本[默认隐藏常见的凭据位置](https://
 
 ## 控制在沙箱外运行的内容
 
-某些命令会在沙箱外运行，不受任何沙箱限制，例如您排除的命令。
+某些命令可以在沙箱之外运行，不受任何沙箱限制，例如您排除的命令。
 
 ### 在沙箱外运行程序
 

@@ -246,7 +246,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 如果 Claude Code 的命令菜单显示 `No commands match "/web-setup"`，或提交 `/web-setup` 返回 `Unknown command: /web-setup` 或提示其不可用，则说明该命令已被隐藏。原因通常是您使用 API 密钥或第三方提供商进行了身份验证。请移除任何[优先级高于 `/login` 登录的凭据](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)，重启 Claude Code，然后运行 `/login` 并使用您的 claude.ai 账户登录。
 
-在 Team 和 Enterprise 套餐上，该命令默认被隐藏：[快速设置开关](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)处于关闭状态，直到 Owner 将其打开。在其关闭期间，请改为[从浏览器连接 GitHub](#connect-github)。
+在 Team 和 Enterprise 套餐上，该命令默认被隐藏：[Quick setup 开关](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)处于关闭状态，直到 Owner 将其打开。在其关闭期间，请改为[从浏览器连接 GitHub](#connect-github)。
 
 该命令在另外两种情况下也被隐藏：
 

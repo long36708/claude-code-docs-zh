@@ -26,6 +26,7 @@ agent:
 | **Code review found no issues** | 审查已完成，未发布任何发现项 | 如果该 Pull Request 之前有过审查，请在审查正文中查看[审查未包含的发现项](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#what-a-later-review-covers)的数量 |
 | 表示发现了问题的标题 | 审查已完成并有发现项 | 如果在 diff 上看不到这些发现项，请参阅[查找未显示为内联评论的问题](#find-issues-that-aren’t-showing-as-inline-comments) |
 | **Code review skipped — no new changes** | 在您最新的推送之后，Code Review 保留了之前审查的结果 | 如果仍想获得审查，请评论 `@claude review` |
+| **Code review skipped: PR Steward's own push** | 该推送未被审查，因为您的组织选择了[跳过对 PR Steward 推送的 Code Review](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes) | 如果仍想获得审查，请评论 `@claude review` |
 | **Code review not repeated — earlier findings still open** | 在您最新的推送之后，Code Review 保留了之前审查的结果，且该审查中的 Important 发现项仍未解决 | 推送修复；如果仍想获得审查，请评论 `@claude review`。请参阅[推送保留之前结果的情况](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result) |
 | **Code review failed** 或 **Code review timed out** | 审查未完成 | 要重新运行，请参阅[重新触发失败或超时的审查](#retrigger-a-failed-or-timed-out-review) |
 | **Code review not run: no policy rule uses it** | 由于仓库的 Claude Approvals 策略，自动审查未运行 | 请参阅[Code review not run: no policy rule uses it](#code-review-not-run-no-policy-rule-uses-it) |

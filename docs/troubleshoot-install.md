@@ -1259,7 +1259,7 @@ claude
 
 运行 `/login` 重新身份验证。如果这经常发生，检查您的系统时钟是否准确，因为令牌验证取决于正确的时间戳。
 
-如果您反复看到 `Login expired · Please run /login`，请检查还有什么在使用您已保存的登录：
+如果您反复看到 `Login expired`，请检查还有什么在使用您已保存的登录：
 
 * **复制的登录**：如果您将已保存的登录（例如 [`.credentials.json` 文件](https://code.claude.com/docs/zh-CN/authentication#credential-management)）复制到了另一台机器，请在每台机器上运行 `/login`，并且不要再次复制它。
 * **其他程序**：如果您运行了 Claude Code 以外可以使用您已保存登录的程序，例如显示您用量的工具，请退出该程序并运行 `/login`。如果不再被注销，请阻止该程序再次启动。

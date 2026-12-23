@@ -195,7 +195,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 * 沙箱 `ripgrep` 二进制文件，[`sandbox.ripgrep`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-ripgrep)
 * `sandbox.filesystem.disabled` 和 `sandbox.network.strictAllowlist`
 * [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan)、[`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) 和 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins)，其中任何管理员源的 `false` 都会关闭该行为。每个键只能拒绝：
-  * 开发人员的用户或本地设置中的 `false` 也会关闭它
+  * 开发人员的 [用户或本地设置](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence) 中的 `false` 也可以在其自己的机器上关闭该行为
   * 对于 `useAutoModeDuringPlan`，开发人员通过 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 等选项排除的用户或本地文件中的 `false` 不计数。忽略被排除的文件需要 Claude Code v2.1.314 或更高版本
 * [`enableArtifact`](https://code.claude.com/docs/zh-CN/settings-reference#enableartifact)，其中任何管理员源的 `false` 都会关闭 [Artifact 工具](https://code.claude.com/docs/zh-CN/artifacts.md)。开发人员的用户、项目或本地设置中的 `false` 也会关闭它，没有源会将其打开；请参阅 [哪些较低级别的值仍然计数](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)。需要 Claude Code v2.1.242 或更高版本
 * [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel)，其中任何管理员源中的最低上限适用。如果开发人员在自己的设置或使用 `--settings` 中设置了较低的上限，Claude Code 会应用该上限；没有源可以提高上限。需要 Claude Code v2.1.267 或更高版本
@@ -337,7 +337,7 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 * `(file)`、`(drop-ins)` 或 `(file + drop-ins)`：`managed-settings.json`、drop-in 目录或两者
 * `(remote + file, merged)` 或其他以 `, merged` 结尾的列表：您的组织[组合每个托管源](#compose-every-managed-source)，Claude Code 将列出的源合并到策略中。较低的源仍然可以提供 `env` 变量而不出现在列表中。需要 Claude Code v2.1.242 或更高版本
 * `(HKCU)`：用户可写的注册表回退
-* `(parent process)`：[嵌入主机](#let-an-embedding-host-add-policy)提供的限制性设置
+* `(parent process)`：[嵌入主机](#let-an-embedding-host-add-policy)提供了这些设置
 * `(helper)`：由选定的 MDM 或文件源配置的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)
 
 以下 `/status` 行会列出已到达机器但 Claude Code 未选择的托管源：
@@ -405,7 +405,7 @@ Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribu
 | `httpHookAllowedEnvVars` | Claude Code 强制执行空的托管[允许列表](https://code.claude.com/docs/zh-CN/settings-reference.md#httphookallowedenvvars)，直到您修复该值，因此仅当另一个设置文件指定标头变量时才会插值。如果只是个别条目无效，Claude Code 会剥离该条目并强制执行其余的。 |
 | `allowedChannelPlugins` | Claude Code 强制执行空的允许列表，直到您修复该值，因此传递给 `--channels` 的任何频道插件都不被允许。如果只是个别条目无效，它会剥离该条目并强制执行其余的。 |
 | `strictKnownMarketplaces` | 强制执行为空的允许列表，直到修复该值，因此不允许任何[市场源](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)。无效或无法强制执行的单个条目（例如无法编译的 `hostPattern` 正则表达式）被剥离，有效子集被强制执行。 |
-| `availableModels` | 强制执行为空的允许列表，直到修复，因此只有默认模型可用；非字符串条目被剥离，有效子集被强制执行。 |
+| `availableModels` | 强制执行为空的允许列表，直到修复，因此只有 Default 模型可用；非字符串条目被剥离，有效子集被强制执行。 |
 | [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) | 视为 `exact`，直到修复该值。 |
 | [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids) | 视为空列表，直到修复该值。 |
 | `forceLoginOrgUUID` | 在修复该值之前，不允许任何组织登录。 |

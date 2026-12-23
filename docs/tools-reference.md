@@ -320,15 +320,14 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)永远不会获得该工具。共享主对话工具列表的后台任务会看到它，但在那里调用它不会结束任何内容。
 
-该工具仅在以下所有条件都满足时出现：
+在 CLI 中，该工具仅在以下所有条件都满足时出现：
 
 * **模型**：会话的模型是 Claude Opus 4.8、Claude Sonnet 5、Claude Fable 5 或这些系列之一的更高版本。
-* **界面**：交互式终端会话，包括 IDE 集成终端中的 `claude` 会话，这是[JetBrains 插件](https://code.claude.com/docs/zh-CN/jetbrains.md)运行它的方式。其他界面不包括该工具，例如：
+* **使用入口**：交互式终端会话，包括 IDE 集成终端中的 `claude` 会话，这是 [JetBrains 插件](https://code.claude.com/docs/zh-CN/jetbrains.md)运行它的方式。该工具在以下会话等场景中不可用：
   * 非交互式 `-p` 运行
   * 通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) TypeScript 和 Python 包的会话
-  * [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)面板，它捆绑了自己的 CLI
   * [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)
-  * [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+  * [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
 * **启动模式**：不是 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会话。裸模式仅加载 shell 和文件工具，因此该工具从不在那里注册。
 * **提供商**：在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上不可用，或在通过[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录的会话上不可用。
 
@@ -801,7 +800,7 @@ Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。
 对于某些模型和文件，Claude 必须先在当前对话中读取现有文件，然后才能覆盖它：
 
 * Claude Opus 4.6、Claude Haiku 4.5 和更早的模型始终需要读取，因此对未读的现有文件进行 Write 操作会失败并显示错误。
-* 较新的模型可以在与[先读取后编辑](#edit-tool-behavior)相同的条件下覆盖他们在此会话中从未读过的文件：读取它不需要权限提示，且 Read tool 可用。
+* 当读取文件不需要权限提示且 Read tool 可用时，其他模型可以覆盖未读的文件。对于位于您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，Claude 可能仍需要先读取。
 * 某些文件在每个模型上都需要读取，例如 Jupyter notebooks 和 Claude 仅部分读取的文件（带有[`PARTIAL view` 通知](#large-files)）。
 
 此约束不适用于新文件。

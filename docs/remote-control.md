@@ -407,7 +407,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 * **在线状态心跳失败**：如果交互式会话因 `could not reach the Remote Control server for about 30 minutes` 而断开连接，请运行 `/remote-control` 重新连接。
 * **转发的对话框会过期**：Claude Code 会保持转发的权限提示和 `AskUserQuestion` 问题处于打开状态，直到您作答。其他一些转发的对话框（例如安全拒绝后显示的模型选择提示）默认会在五分钟后关闭，随后 Claude Code 按该对话框的无操作默认值继续。设置 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 可调整或禁用该期限。需要 Claude Code v2.1.224 或更高版本。
 * **未作答的 Fable 使用额度提示可能会结束轮次**：[同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)可能会在 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 期限到达时关闭。随后 Claude Code 会[结束该轮次](https://code.claude.com/docs/zh-CN/errors.md#the-prompt-to-confirm-went-unanswered)，而不发送该请求。
-* **部分命令仅限本地使用**：仅在终端界面中运行的命令（例如 `/plugin` 或 `/resume`）只能从本地 CLI 使用，无论是否传递参数。从移动端或 Web 端输入 `/claude-api` 时同样不可用。Claude 在那里仍可以[自行加载该 skill](https://code.claude.com/docs/zh-CN/skills.md#work-on-claude-api-projects)。以下命令可在移动端和 Web 端使用：
+* **部分命令仅限本地使用**：从移动端或 Web 端输入 `/resume` 和 `/claude-api` 等命令时不可用。Claude 在那里仍可以[自动加载 `/claude-api` skill](https://code.claude.com/docs/zh-CN/skills#work-on-claude-api-projects)。以下命令可在移动端和 Web 端使用：
   * 文本输出命令：`/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap` 和 `/reload-plugins`。`/exit` 和 `/reload-plugins` 命令仅在会话运行于交互式终端中时有效。
   * `/model`、`/effort`、`/fast`、`/color` 和 `/rename`：将值作为参数传递，例如 `/model sonnet` 或 `/effort high`。在移动端和 Web 端，`/model` 和 `/effort` 接受参数，以代替终端中的选择器或滑块。
   * `/fast on`：如果会话在服务器模式或 Desktop 应用中运行，请改用 claude.ai/code 模型菜单中的 **Fast mode** 开关。请先查看[费用](https://code.claude.com/docs/zh-CN/fast-mode.md#understand-the-cost-tradeoff)，因为该开关会立即生效。该开关要求会话运行 Claude Code v2.1.340 或更高版本。

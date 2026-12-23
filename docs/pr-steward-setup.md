@@ -103,9 +103,9 @@ agent:
 
 **6. 测试 PR Steward**
 
-使用一个拥有写入权限且在 **Runs for** 覆盖范围内的账户打开一个 Pull Request。评论 `@claude steward`。随后会出现 `claude-pr-steward-watching` 标签和一条标题为 **Claude PR Steward** 的评论。
+使用一个拥有写入权限且在 **Runs for** 覆盖范围内的账户打开一个 Pull Request。评论 `@claude steward`。随后会出现 `claude-pr-steward-watching` 标签。除非您已[将 PR Steward 静音](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#mute-pr-steward’s-comments)，否则还会出现一条标题为 **Claude PR Steward** 的评论。
 
-如果它们没有出现，请参阅 [PR Steward 故障排除](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md)。
+如果该标签没有出现，请参阅 [PR Steward 故障排除](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md)。
 
 ## 将 PR Steward 推广到更多 Pull Request
 
@@ -267,6 +267,36 @@ PR Steward 会继续处理已带有 `claude-pr-steward-watching` 标签的 Pull 
 * **机器人 Pull Request 的限额**：请参阅[来自机器人的 Pull Request 的支出限额](#spending-limit-for-pull-requests-from-bots)
 
 当没有剩余可用的使用额度时，PR Steward 不会启动，**Claude Ship** 页面会显示 **Steward cannot start on pull requests**。请在 **Usage** 页面上添加使用额度或提高限额。
+
+## 跳过对 PR Steward 推送的 Code Review
+
+为了减少需要付费的审查次数，您可以通过 **Skip reviews of Steward's own pushes** 开关，让 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 跳过 PR Steward 的推送。默认情况下，这些推送中的每一次都可能启动一次[计费审查](https://code.claude.com/docs/zh-CN/code-review-costs.md#how-often-reviews-run)。
+
+> [!WARNING]
+>
+> 如果跳过这些审查，PR Steward 的提交可能会在未经审查的情况下被合并，因为必需的 **Claude Code Review** 检查仍会通过。在跳过这些审查之前，请[通过分支规则要求每次推送后都需要审批](#require-reviews-with-branch-rules)。如果您使用 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)，还请检查[您的策略是否允许未经人工审查的合并](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#merges-without-human-review)。
+
+在 Code Review 和 PR Steward 均已启用的情况下，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，在以下任一位置打开 **Skip reviews of Steward's own pushes** 开关：
+
+* **针对整个组织**：在 **Steward** 开关下方找到它。
+* **针对单个仓库**：点击仓库旁边的 **Edit**。您为该仓库所做的选择会覆盖组织的设置。
+
+当 Code Review 跳过 PR Steward 的某次推送时，检查运行的标题为 **Code review skipped: PR Steward's own push**。要审查被跳过的提交，请评论 [`@claude review`](https://code.claude.com/docs/zh-CN/code-review-pull-requests#comment-commands)。
+
+### PR Steward 推送后仍可能运行的审查
+
+在 **Skip reviews of Steward's own pushes** 开关打开的情况下，PR Steward 的推送仍可能启动计费审查，例如：
+
+* **审查正在进行中**：PR Steward 推送时，该 Pull Request 的审查正在排队或运行
+* **他人的提交尚未审查**：PR Steward 在他人推送的某个提交之上进行推送，而 Code Review 尚未完成对该提交的审查
+
+### Code Review 跳过 PR Steward 的推送后的 Claude Approvals
+
+如果您的 Claude Approvals 策略中的某个条件使用了 Code Review 的结果，Approvals 可能会以多种方式应对被跳过的审查，例如：
+
+* 采用之前某次审查的结果，例如由您策略中的 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse) 键保留的结果。这样，**Claude Approvals** 检查可能会在 Code Review 跳过的提交上通过。
+* 自行启动一次计费审查。
+* 使 **Claude Approvals** 检查失败。要为策略提供新的结果，请评论 `@claude review`。
 
 ## 设置 PR Steward 的构建环境
 
