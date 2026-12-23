@@ -20,7 +20,7 @@ agent:
 
 输入 `/ship` 后，您的更改会经过以下步骤：
 
-![输入 /ship 后所发生过程的示意图。在您的会话中，Claude Code 创建一个 Pull Request，并使用 /code-review 对其进行审查。随后开始监视：Claude 向您的分支推送修复，并响应检查、评论和冲突。当 Pull Request 准备就绪时，由您进行合并。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/ship-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=ccfa7e5848711d691b8cdf65ac22b26e)
+![输入 /ship 后所发生过程的示意图。在您的会话中，Claude Code 创建一个 Pull Request，并使用 /code-review 对其进行审查。随后开始监视：Claude 向您的分支推送修复，并响应检查、评论和冲突。当 Pull Request 准备就绪时，由您进行合并。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/ship-flow.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=821ce37cf6a0fe5206f2e6714c6a866c)
 
 1. **Pull Request**：`/ship` 可以以您的身份[提交您的工作、推送您的分支并创建 Pull Request](#what-%2Fship-commits-and-pushes)
 2. **审查**：Claude 使用 [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) 审查您的更改

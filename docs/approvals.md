@@ -22,7 +22,7 @@ Claude Approvals 是 GitHub Pull Request 上的一项检查，用于报告还有
 
 为了评估 Pull Request，Approvals 会读取策略、找到适用的规则并统计审批数：
 
-![Claude Approvals 如何评估 Pull Request 的示意图。Approvals 读取默认分支上的策略，找到适用的规则并取其中最严格的一条，然后统计审批数。Pull Request 上会出现一项检查和一条评论。如果策略允许，还会出现一条批准审查。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/approvals-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=29bc7cd0a0a49c1986cab5afdf57ca3b)
+![Claude Approvals 如何评估 Pull Request 的示意图。Approvals 读取默认分支上的策略，找到适用的规则并取其中最严格的一条，然后统计审批数。Pull Request 上会出现一项检查和一条评论。如果策略允许，还会出现一条批准审查。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/approvals-flow.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=9055354de5c1cb55a80d9b17dd717d8c)
 
 使用 Approvals 设置一项变更需要多少人审批：风险较高的变更要求更多人审批，常规变更则要求较少人审批。例如，您可以要求计费代码由两人审批，而测试夹具在 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 通过后只需一人审批。
 

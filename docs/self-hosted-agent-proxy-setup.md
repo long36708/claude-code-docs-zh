@@ -68,7 +68,7 @@ agent:
 
 下图为需要允许的路径编号，并标出需要屏蔽的路径：
 
-![运行器、Agent Proxy、编排器和监控的网络规则示意图。编号 1 到 6 的箭头为允许的路径，在后面的表格中说明。标有 X 的红色虚线箭头为被屏蔽的路径：发往运行器或代理的其他任何流量，以及运行器发往代理以外任何目标的流量，包括 Anthropic API，但直接注册的运行器或代理回滚期间除外。代理的出站访问是开放的，但会话不需要的内部地址范围除外。图中未显示到 VM 的 SSH。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-network-rules.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=b5143e8bf9e54a745fa683507e54aafa)
+![运行器、Agent Proxy、编排器和监控的网络规则示意图。编号 1 到 6 的箭头为允许的路径，在后面的表格中说明。标有 X 的红色虚线箭头为被屏蔽的路径：发往运行器或代理的其他任何流量，以及运行器发往代理以外任何目标的流量，包括 Anthropic API，但直接注册的运行器或代理回滚期间除外。代理的出站访问是开放的，但会话不需要的内部地址范围除外。图中未显示到 VM 的 SSH。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-network-rules.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=e4327ae066bce9cc303f280560bb26f2)
 
 下表列出每台机器上需要允许和屏蔽的内容，编号与示意图中的箭头对应：
 

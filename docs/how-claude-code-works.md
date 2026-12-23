@@ -22,7 +22,7 @@ Claude Code 是一个在您的终端中运行的智能体助手。虽然它在�
 
 当您给 Claude 一个任务时，它会经历三个阶段：**收集上下文**、**采取行动**和**验证结果**。这些阶段相互融合。Claude 始终使用工具，无论是搜索文件以了解您的代码、编辑以进行更改，还是运行测试以检查其工作。
 
-![智能体循环的图表：您的提示导致 Claude 收集上下文、采取行动、验证结果，并重复直到任务完成。您可以在任何时刻中断。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agentic-loop.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=4a30fb7ce2815012a9f27c955e2c6bb0)
+![智能体循环的图表：您的提示导致 Claude 收集上下文、采取行动、验证结果，并重复直到任务完成。您可以在任何时刻中断。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/agentic-loop.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=dfb74e217ab2560761b3813e66d2998f)
 
 循环会根据您的要求进行调整。关于您代码库的问题可能只需要收集上下文。错误修复会循环通过所有三个阶段多次。重构可能涉及广泛的验证。Claude 根据从前一步学到的内容决定每一步需要什么，将数十个操作链接在一起并沿途进行纠正。
 
@@ -115,7 +115,7 @@ Claude 看到您当前分支的文件。当您切换分支时，Claude 看到新
 
 使用 `claude --continue` 或 `claude --resume` 恢复会话会在相同的会话 ID 下重新打开它，并将新消息附加到现有对话。使用 `--fork-session` 或 `/branch` 分叉会将历史复制到新的会话 ID 中，保持原始会话不变。
 
-![会话连续性示意图：恢复会继续同一个会话，分叉会创建一个带有新 ID 的新分支。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/session-continuity.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=04ed0984a58e4127e05b3640265241a3)
+![会话连续性示意图：恢复会继续同一个会话，分叉会创建一个带有新 ID 的新分支。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/session-continuity.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=958e2fd66c1ea78c8f6f0c3125ffe986)
 
 有关恢复标志、`/resume` 选择器、命名以及当相同会话在两个终端中打开时会发生什么，请参阅[管理会话](https://code.claude.com/docs/zh-CN/sessions.md)。
 

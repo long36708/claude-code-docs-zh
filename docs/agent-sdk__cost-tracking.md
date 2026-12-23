@@ -49,7 +49,7 @@ TypeScript 和 Python SDK 使用不同的字段名称公开相同的使用数据
 
 下图显示了单个 `query()` 调用的消息流，在每个步骤报告令牌使用情况，在末尾报告累积估计：
 
-![此图表显示一次查询产生两个步骤的消息。步骤 1 有四条共享相同 ID 和使用情况的助手消息（只计算一次），步骤 2 有一条带新 ID 的助手消息，最终结果消息显示估计的 total\_cost\_usd。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agent-sdk/message-usage-flow.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=68497aee338e01cc745323af7aea378e)
+![此图表显示一次查询产生两个步骤的消息。步骤 1 有四条共享相同 ID 和使用情况的助手消息（只计算一次），步骤 2 有一条带新 ID 的助手消息，最终结果消息显示估计的 total\_cost\_usd。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/agent-sdk/message-usage-flow.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=e2f05de043872c7b2392ccb4992cf090)
 
 **1. 每个步骤产生助手消息**
 

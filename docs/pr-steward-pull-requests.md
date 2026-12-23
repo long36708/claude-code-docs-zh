@@ -24,7 +24,7 @@ agent:
 
 PR Steward 会在 Pull Request 上添加以下标签、评论和提交：
 
-![PR Steward 在 Pull Request 上留下的内容示意图：PR Steward 监视期间的 claude-pr-steward-watching 标签、首次启动时以 Claude PR Steward 为标题的评论、每项工作前后的进度评论，以及 Claude 在您分支上的普通提交。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-pull-request.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=2c76cf9593743c0a05718e7a90c45796)
+![PR Steward 在 Pull Request 上留下的内容示意图：PR Steward 监视期间的 claude-pr-steward-watching 标签、首次启动时以 Claude PR Steward 为标题的评论、每项工作前后的进度评论，以及 Claude 在您分支上的普通提交。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/pr-steward-pull-request.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=2c8616824d830b668e74be663f7b05bc)
 
 PR Steward 在以下时间点添加各项内容：
 

@@ -41,7 +41,7 @@ agent:
 
 下图显示了未使用自托管 Agent 代理时的网络路径：
 
-![自托管环境的架构图：您的网络边界包含一个运行器、其中的两个 Claude Code 会话进程和您的 git 主机，api.anthropic.com 在外部持有队列、会话流和推理。运行器轮询队列并到达 git 主机，每个会话进程打开自己的流、推理和 git 连接，每个连接都是从您的网络出站的，没有入站的。](https://mintcdn.com/claude-code/Y0sJ2uDoOVbOVZrQ/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=Y0sJ2uDoOVbOVZrQ\&q=85\&s=8056103fc1c5564c7f0ef219d260b99d)
+![自托管环境的架构图：您的网络边界包含一个运行器、其中的两个 Claude Code 会话进程和您的 git 主机，api.anthropic.com 在外部持有队列、会话流和推理。运行器轮询队列并到达 git 主机，每个会话进程打开自己的流、推理和 git 连接，每个连接都是从您的网络出站的，没有入站的。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=bb83788f86eaf972040adde36f8b4474)
 
 图中的两个 Claude Code 框是会话进程：一个运行器同时执行两个会话，上限为其配置的容量。运行器一次为一个[所有者](#key-concepts)服务，并在认领其第一个会话时锁定到该所有者，因此检出的代码永远不会在所有者之间混合；[运行器生命周期](#runner-lifecycle)涵盖了这个规则。
 
@@ -150,7 +150,7 @@ agent:
 
 下图显示了使用自托管 Agent Proxy 时的网络路径：
 
-![使用 Agent Proxy 的自托管环境示意图：运行器及其会话将请求发送到代理，代理向 Anthropic 核验这些请求，将 API 调用转发给 Anthropic，并将允许的请求转发到会话调用的主机。可选的编排器启动运行器并直接轮询 Anthropic。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=53e747968fbd715910f74a365fdcda5c)
+![使用 Agent Proxy 的自托管环境示意图：运行器及其会话将请求发送到代理，代理向 Anthropic 核验这些请求，将 API 调用转发给 Anthropic，并将允许的请求转发到会话调用的主机。可选的编排器启动运行器并直接轮询 Anthropic。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=9fdd7f88abf431cc9e306eb6ea9058b5)
 
 请了解自托管 Agent Proxy 如何与 [Anthropic 托管 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy) 以及企业出站代理配合工作：
 

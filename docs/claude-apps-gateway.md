@@ -37,7 +37,7 @@ Claude apps gateway 是 Anthropic 自己的[网关](https://code.claude.com/docs
 * **遥测**：每个配置的目标接收[OpenTelemetry Protocol (OTLP) 指标](https://code.claude.com/docs/zh-CN/monitoring-usage.md)，默认包含 token 计数、模型和用户身份，日志和跟踪作为按目标的选择加入。
 * **上游路由**：客户端使用 Anthropic Messages API 与网关通信，网关为每个上游进行转换，并在它们之间进行故障转移。上游可以是 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud（Anthropic 托管）](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Anthropic API。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
 
-![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
+![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=ee639bd50f643e8f461a1fa9be3a6274)
 
 要了解哪些数据会到达 Anthropic，请参阅[数据流](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#data-flow)。
 

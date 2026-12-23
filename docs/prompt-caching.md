@@ -24,7 +24,7 @@ Claude Code 为您处理 prompt caching，除非您[禁用它](#disable-prompt-c
 
 API 通过将每个请求的开始部分（称为前缀）与最近处理的内容进行匹配来进行缓存。在正常的轮次中，前缀是整个前一个请求，只有最新的交互是新的。匹配是精确的，因此前缀中任何地方的更改都会重新计算其后的所有内容。没有按文件或按段的缓存。有关底层机制，请参阅 API 参考中的[提示缓存的工作原理](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#how-prompt-caching-works)。
 
-![四个轮次显示为逐渐增长的水平条。每个轮次的请求包含上一轮次的所有内容，并在末尾附加最新的交互。在第二轮和第三轮中，未更改的前缀从缓存中读取，只有新的交互被处理。在第四轮中，系统提示词发生了更改，因此前缀不再匹配，整个请求被重新处理并写入。](https://mintcdn.com/claude-code/VbDJw--l6T9a9Wvm/images/prompt-caching-prefix.svg?fit=max\&auto=format\&n=VbDJw--l6T9a9Wvm\&q=85\&s=f2e8f0b8298a50305fe428ca3f1d1594)
+![四个轮次显示为逐渐增长的水平条。每个轮次的请求包含上一轮次的所有内容，并在末尾附加最新的交互。在第二轮和第三轮中，未更改的前缀从缓存中读取，只有新的交互被处理。在第四轮中，系统提示词发生了更改，因此前缀不再匹配，整个请求被重新处理并写入。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/prompt-caching-prefix.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=b7de545451b03b61b1164dc1f8749e81)
 
 为了充分利用前缀匹配，Claude Code 对每个请求进行排序，使得在轮次之间很少更改的内容首先出现：
 

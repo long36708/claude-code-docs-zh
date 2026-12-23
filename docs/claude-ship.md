@@ -32,7 +32,7 @@ Claude Ship 是一组 Agent，可帮助您团队的 GitHub Pull Request 做好�
 
 下图展示了每个 Agent 在 Pull Request 中承担的部分，以及仍由您和 GitHub 负责的部分：
 
-![启用全部三个 Claude Ship Agent 的 Pull Request 示意图：Code Review 发现问题，PR Steward 推送修复，一次修复可以触发另一次审查。Claude Approvals 应用您的策略，合并遵循您的分支规则。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/claude-ship-overview.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=6c972cdcb9dfc1c7a9a54e421bcf35a5)
+![启用全部三个 Claude Ship Agent 的 Pull Request 示意图：Code Review 发现问题，PR Steward 推送修复，一次修复可以触发另一次审查。Claude Approvals 应用您的策略，合并遵循您的分支规则。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-ship-overview.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=a124a17e9398c54813ed77f2147a1d41)
 
 > [!NOTE]
 >

@@ -244,7 +244,7 @@ Claude Code 结合了一个能够推理代码的模型和[内置工具](https://
 
 每个功能在会话的不同点加载。下面的选项卡解释了每个功能何时加载以及什么进入上下文。
 
-![上下文加载：CLAUDE.md 在会话开始时加载并保留在每个请求中。MCP 工具名称在启动时加载，完整架构延迟到使用。Skills 在启动时加载描述，在调用时加载完整内容。子代理获得隔离的上下文。Hooks 外部运行。](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/context-loading.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=aab139e750494a237ae2e0c8f9139b0a)
+![上下文加载：CLAUDE.md 在会话开始时加载并保留在每个请求中。MCP 工具名称在启动时加载，完整架构延迟到使用。Skills 在启动时加载描述，在调用时加载完整内容。子代理获得隔离的上下文。Hooks 外部运行。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/context-loading.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=58de81c4e5e3037d22826e38819f4244)
 
 > [tab] CLAUDE.md
 >

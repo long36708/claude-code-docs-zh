@@ -24,7 +24,7 @@ TypeScript 和 Python SDK 都捆绑了原生 Claude Code 二进制文件，因�
 
 每个代理会话都遵循相同的周期：
 
-![代理循环的图表：你的提示进入代理循环，Claude 评估并要么请求工具调用（其结果反馈到另一个评估中），要么返回最终答案](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agent-loop-diagram.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=1c6e8f28d80dba14a7287419656f1237)
+![代理循环的图表：你的提示进入代理循环，Claude 评估并要么请求工具调用（其结果反馈到另一个评估中），要么返回最终答案](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/agent-loop-diagram.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=53e12bb15123b266228eaf3f034231b0)
 
 1. **接收提示。** Claude 接收你的提示，以及系统提示、工具定义和对话历史。SDK 产生一个 [`SystemMessage`](#message-types)，子类型为 `"init"`，包含会话元数据。
 2. **评估并响应。** Claude 评估当前状态并确定如何继续。它可能用文本响应、请求一个或多个工具调用，或两者都有。SDK 产生一个或多个 [`AssistantMessage`](#message-types) 对象，每个内容块一个，例如文本块或工具调用请求。

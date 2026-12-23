@@ -42,7 +42,7 @@ Claude Code 插件是一个目录，包含 skills、agents、hooks、MCP 服务�
 
 此图显示了一个名为 `my-plugin` 的插件，其中包含一个 skill、一个 agent、hooks 和一个 MCP 服务器，以及插件加载后您从每个文件获得的内容。
 
-![两列图表，由五个直箭头连接。左侧是名为 my-plugin 的插件目录，包含 .claude-plugin/plugin.json 处的清单、skills/review/SKILL.md、agents/reviewer.md、hooks/hooks.json、.mcp.json 和其他组件。右侧是每个文件在您的会话中提供的内容：清单设置插件名称 my-plugin；skill 作为 /my-plugin:review 运行；agent 文件是 Claude 可以委派给的子代理；hooks 文件包含在生命周期事件上运行的 hooks；.mcp.json 添加了一个 MCP 服务器，为 Claude 提供工具。](https://mintcdn.com/claude-code/2Q_GtOEovg5qaBem/images/plugin-directory.svg?fit=max\&auto=format\&n=2Q_GtOEovg5qaBem\&q=85\&s=f623b64e82713b830e48174f0a922888)
+![两列图表，由五个直箭头连接。左侧是名为 my-plugin 的插件目录，包含 .claude-plugin/plugin.json 处的清单、skills/review/SKILL.md、agents/reviewer.md、hooks/hooks.json、.mcp.json 和其他组件。右侧是每个文件在您的会话中提供的内容：清单设置插件名称 my-plugin；skill 作为 /my-plugin:review 运行；agent 文件是 Claude 可以委派给的子代理；hooks 文件包含在生命周期事件上运行的 hooks；.mcp.json 添加了一个 MCP 服务器，为 Claude 提供工具。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/plugin-directory.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=bc814b36681b2e30bd04f688add9b56a)
 
 有关插件可以包含的组件类型及每种类型的示例，请参阅[插件组件](https://code.claude.com/docs/zh-CN/plugins/components.md)。要查看每个部分在插件目录中的位置，请使用该页面上的[插件浏览器](https://code.claude.com/docs/zh-CN/plugins/components.md#explore-the-plugin-directory)。
 
@@ -78,7 +78,7 @@ Claude Code 在您第一次启动交互式终端会话时添加 Anthropic 的官
 
 此图显示了从市场到您的会话的路径。市场列出一个插件，您安装该插件，Claude Code 加载其组件。
 
-![市场路径的图表，分为三个框，从左到右。市场是插件的目录，列出一个插件。插件是一个作为单元安装的目录，包含 skills、agents、hooks、MCP 服务器和其他组件。您将插件安装到 Claude Code 中，它加载其组件。](https://mintcdn.com/claude-code/2Q_GtOEovg5qaBem/images/plugins-model.svg?fit=max\&auto=format\&n=2Q_GtOEovg5qaBem\&q=85\&s=4196344954b7c2e27fc0bd6a9a1113a1)
+![市场路径的图表，分为三个框，从左到右。市场是插件的目录，列出一个插件。插件是一个作为单元安装的目录，包含 skills、agents、hooks、MCP 服务器和其他组件。您将插件安装到 Claude Code 中，它加载其组件。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/plugins-model.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=252cfa8905b2de3328e46c8b99163e7d)
 
 [安装和管理插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)有您运行 Claude Code 的每个位置的安装步骤。在您开发插件时，使用 `--plugin-dir` 直接从其文件夹加载它，如[在没有市场的情况下开发](https://code.claude.com/docs/zh-CN/plugins/create.md#develop-without-a-marketplace)所示。
 

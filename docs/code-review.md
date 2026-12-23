@@ -18,7 +18,7 @@ agent:
 
 发现以内联评论的形式出现在相关代码行上，按[严重程度](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)排序，并在 Pull Request 上附带检查运行。审查本身不会批准或阻止 Pull Request。如需根据审查结果设置必须由谁审批，请使用 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 策略文件。
 
-![审查分为四个阶段的示意图。GitHub 上的 Pull Request 被交给多个 Agent，它们在 Anthropic 基础设施上并行搜索。验证步骤剔除误报，剩余的发现经过去重并按严重程度排序，然后审查将内联评论、摘要和检查运行发布回 GitHub。](https://mintcdn.com/claude-code/gLJVaPQEgKC8ZyUD/images/code-review-pipeline.svg?fit=max\&auto=format\&n=gLJVaPQEgKC8ZyUD\&q=85\&s=0351c96df9efa3105172eb00a672f130)
+![审查分为四个阶段的示意图。GitHub 上的 Pull Request 被交给多个 Agent，它们在 Anthropic 基础设施上并行搜索。验证步骤剔除误报，剩余的发现经过去重并按严重程度排序，然后审查将内联评论、摘要和检查运行发布回 GitHub。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/code-review-pipeline.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=536ed72154271e9f16d87ecc91d7d854)
 
 > [!NOTE]
 >

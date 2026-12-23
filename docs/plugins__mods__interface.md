@@ -18,7 +18,7 @@ mod 可以在 Claude Code 中绘制自己的界面，并更改 Claude Code 已�
 
 此地图显示 mod 可以在终端会话中的绘制位置：
 
-![全屏渲染模式下 Claude Code 终端会话的地图。mod 可以在右侧添加窗格作为侧边栏，在会话记录的右上角添加 toast，在会话记录中添加日志行，在输入框上方添加条带，以及在输入框下方添加状态栏。mod 可以重绘消息、工具调用行和加载指示器。输入框是 Claude Code 自己的。](https://mintcdn.com/claude-code/dgiVO_Od1X1faduV/images/mods-screen-map.svg?fit=max\&auto=format\&n=dgiVO_Od1X1faduV\&q=85\&s=5fda26b6609c62b68c6f9e528c1590ea)
+![全屏渲染模式下 Claude Code 终端会话的地图。mod 可以在右侧添加窗格作为侧边栏，在会话记录的右上角添加 toast，在会话记录中添加日志行，在输入框上方添加条带，以及在输入框下方添加状态栏。mod 可以重绘消息、工具调用行和加载指示器。输入框是 Claude Code 自己的。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/mods-screen-map.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=438ce26d480d03ad19dc153987a97a83)
 
 在较窄的终端中，窗格位于输入框上方而不是会话记录旁边。
 
@@ -670,6 +670,21 @@ export function register(on) {
 **4. 检查颜色**
 
 在 Code 选项卡中启动一个新的本地会话。使用示例中的值时，背景在浅色模式下为奶油色，在深色模式下为深棕色。如果没有任何变化，请参阅[修复缺失的 mod 颜色](#fix-missing-mod-colors-in-the-desktop-app)。
+
+#### 为会话窗口的标题栏着色
+
+要为[在独立窗口中](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)打开的会话的标题栏着色，请在 [`makeColors`](#write-a-colors-mod-yourself) 返回的浅色和深色颜色中添加一个名为 `bg-title-bar` 的六位十六进制颜色。这需要 [Claude Desktop v19.28495.1 或更高版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)。使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，标题栏颜色需要 v19.56994.1 或更高版本。
+
+此示例在[自己编写颜色 mod](#write-a-colors-mod-yourself) 中的 `paper` mod 里将标题栏着色为蓝色。在该 mod 的 `register.js` 中，紧接在 `makeColors` 调用之后添加以下几行：
+
+```javascript theme={null}
+Object.assign(theme.inputs.light, { 'bg-title-bar': '#1d5fd1' })
+Object.assign(theme.inputs.dark, { 'bg-title-bar': '#7fb0ff' })
+```
+
+启动一个新的本地会话，然后在独立窗口中打开它。标题栏会呈现淡蓝色，因为应用只使用了该颜色的一小部分。如果它仍为灰色，请参阅[修复缺失的 mod 颜色](#fix-missing-mod-colors-in-the-desktop-app)。
+
+要覆盖 mod 的着色，请使用窗口标题栏中的 **Window options** 按钮选择一种颜色或不使用颜色。
 
 ### 修复 Desktop 应用中缺失的 mod 颜色
 

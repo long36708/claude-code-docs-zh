@@ -28,7 +28,7 @@ agent:
 
 下图展示了各组成部分的运行位置（包括用于启动按需 runner 的可选[编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)），以及哪些内容会发送到 Anthropic：
 
-![带有 Agent Proxy 的自托管环境示意图：runner 及其会话将请求发送到代理，代理向 Anthropic 检查这些请求，将 API 调用转发到 Anthropic，并将允许的请求转发到会话所调用的主机。可选的编排器负责启动 runner，并直接轮询 Anthropic。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=53e747968fbd715910f74a365fdcda5c)
+![带有 Agent Proxy 的自托管环境示意图：runner 及其会话将请求发送到代理，代理向 Anthropic 检查这些请求，将 API 调用转发到 Anthropic，并将允许的请求转发到会话所调用的主机。可选的编排器负责启动 runner，并直接轮询 Anthropic。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-pieces.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=9fdd7f88abf431cc9e306eb6ea9058b5)
 
 ### 会话请求经过 Agent Proxy 的路径
 

@@ -28,7 +28,7 @@ Anthropic 令牌是 Anthropic API 直接接受的 runner 令牌和会话令牌�
 
 下图展示了经过代理的流量，以及每条路径携带的内容：
 
-![runner 及其会话、自托管 Agent Proxy、Anthropic、GitHub 以及其他服务和主机之间的数据流示意图。箭头 A 至 H 在下表中说明。](https://mintcdn.com/claude-code/3UF4C8bFzuw5Vn6B/images/self-hosted-agent-proxy-data-flow.svg?fit=max\&auto=format\&n=3UF4C8bFzuw5Vn6B\&q=85\&s=72f1aac3ded755b4ca8ff9e131d58b40)
+![runner 及其会话、自托管 Agent Proxy、Anthropic、GitHub 以及其他服务和主机之间的数据流示意图。箭头 A 至 H 在下表中说明。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/self-hosted-agent-proxy-data-flow.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=8f44c60a6566151482455c55e4f2ce11)
 
 下表列出了图中的每个箭头及其路径和携带的内容：
 

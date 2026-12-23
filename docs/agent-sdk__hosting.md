@@ -24,7 +24,7 @@ Agent SDK 生成并监督一个 `claude` CLI 子进程，该子进程拥有一�
 
 本页面上的每个托管决策都遵循 SDK 如何运行 Agent 的方式。当您的代码调用 `query()` 时，SDK 会生成一个单独的 `claude` CLI 进程，并通过 stdio 与其通信。该子进程拥有 shell、工作目录和本地磁盘上的 JSONL 会话记录。
 
-![请求流：从客户端到您的应用，应用在容器内通过 stdio 生成 claude CLI 子进程；子进程写入本地磁盘并通过 HTTPS 调用 api.anthropic.com](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agent-sdk/hosting-subprocess.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=9dac857ca9d3b1410c3734900c386004)
+![请求流：从客户端到您的应用，应用在容器内通过 stdio 生成 claude CLI 子进程；子进程写入本地磁盘并通过 HTTPS 调用 api.anthropic.com](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/agent-sdk/hosting-subprocess.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=ac9b000f48e372c99ff216f6070c0d9f)
 
 一个 Agent 会话映射到一个子进程。运行 N 个并发会话意味着 N 个子进程，每个都有自己的进程树和会话记录文件。默认情况下，它们都继承您应用程序的工作目录。当会话需要单独的工作目录时，在每个会话的 `query()` 调用选项中传递不同的 `cwd`：
 

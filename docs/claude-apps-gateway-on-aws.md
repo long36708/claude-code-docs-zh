@@ -28,7 +28,7 @@ agent:
 
 Claude apps gateway 在您的网络上作为私有 HTTPS 端点运行，开发人员通过您的 IdP 登录。他们的 Claude Code 会话通过网关的 IAM 角色访问 Amazon Bedrock 上的 Claude 模型，因此不会有任何模型凭据落在开发人员的机器上。
 
-![Claude apps gateway 在 AWS 上的图表：Claude Code 客户端通过 HTTPS 连接到内部应用负载均衡器，该均衡器位于 gateway（ECS Fargate 或 EKS）前面，gateway 在私有子网中运行，旁边是用于会话状态的 Amazon RDS for PostgreSQL 实例。gateway 通过 OIDC 让用户登录企业 IdP，从 AWS Secrets Manager 读取机密，使用其 IAM 角色将模型请求转发到 Amazon Bedrock，并在部署时从 Amazon ECR 拉取其镜像。](https://mintcdn.com/claude-code/PHweeRmDUYEKff49/images/claude-gateway-aws-architecture.svg?fit=max\&auto=format\&n=PHweeRmDUYEKff49\&q=85\&s=8599cc34aa28522cde208ee831439bb4)
+![Claude apps gateway 在 AWS 上的图表：Claude Code 客户端通过 HTTPS 连接到内部应用负载均衡器，该均衡器位于 gateway（ECS Fargate 或 EKS）前面，gateway 在私有子网中运行，旁边是用于会话状态的 Amazon RDS for PostgreSQL 实例。gateway 通过 OIDC 让用户登录企业 IdP，从 AWS Secrets Manager 读取机密，使用其 IAM 角色将模型请求转发到 Amazon Bedrock，并在部署时从 Amazon ECR 拉取其镜像。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-gateway-aws-architecture.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=2b2c53a5972f2c9c4fde9e0911bb0b3c)
 
 示例架构，以 Amazon Bedrock 作为模型上游。Claude Platform on AWS 上游占据相同的位置。
 

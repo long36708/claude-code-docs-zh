@@ -22,7 +22,7 @@ PR Steward 是一个处理您团队中处于打开状态的 GitHub Pull Request 
 
 PR Steward 会在 GitHub 上发现问题，在云端会话中进行处理，并在 Pull Request 上回报结果：
 
-![PR Steward 示意图：失败的检查、审查评论或合并冲突会交由云端会话中的 PR Steward 处理，其提交和回复会显示在 GitHub 上。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/pr-steward-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=4a1de46fbee43c2a00ef78c3dca36e59)
+![PR Steward 示意图：失败的检查、审查评论或合并冲突会交由云端会话中的 PR Steward 处理，其提交和回复会显示在 GitHub 上。](https://mintcdn.com/claude-code/YB7cfQ3GGHWloF2k/images/pr-steward-flow.svg?fit=max\&auto=format\&n=YB7cfQ3GGHWloF2k\&q=85\&s=a5b5e575774aafae25ddc3ca868108a1)
 
 要在某个 Pull Request 上停止 PR Steward，请移除 `claude-pr-steward-watching` 标签或[评论 `@claude stop`](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests#start-or-stop-pr-steward-on-one-pull-request)。
 
