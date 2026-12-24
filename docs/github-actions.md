@@ -127,7 +127,7 @@ Claude Code 会推送一个包含工作流文件的分支，这些文件已配�
 * 将身份验证密钥存储为组织级别的 Actions 密钥，这样每个仓库就无需单独保存副本
 * 将工作流文件添加到每个需要运行 Claude Code GitHub Action 的仓库，或将该作业定义为一个[可复用工作流](https://docs.github.com/en/actions/using-workflows/reusing-workflows)，供各仓库调用
 
-对于跨仓库共享的密钥，请使用来自 [Claude Console](https://platform.claude.com) 的 API 密钥进行身份验证，而不是 OAuth 令牌，因为 OAuth 令牌与运行 `claude setup-token` 的用户的订阅绑定。
+对于跨仓库共享的密钥，请使用在其创建者离开后仍可继续使用的 Claude Console API 密钥，例如限定于单个 [Console 工作区](https://platform.claude.com/docs/en/manage-claude/workspaces)的[服务账号密钥](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types)。避免使用 OAuth 令牌，因为它与运行 `claude setup-token` 的用户的订阅绑定。
 
 如需完全避免存储长期密钥，请通过工作负载身份联合进行身份验证：Claude Code GitHub Action 会通过 Claude Console 服务账号，将工作流的 GitHub OpenID Connect (OIDC) 令牌交换为 Claude API 访问权限。请设置以下输入：
 

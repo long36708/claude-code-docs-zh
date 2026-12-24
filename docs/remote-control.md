@@ -420,7 +420,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
   * `/focus`，自 v2.1.281 起：将 `on` 或 `off` 作为参数传递，例如 `/focus on`，或不带参数运行以切换[专注视图](https://code.claude.com/docs/zh-CN/commands.md#all-commands)。两种形式都仅应用于当前会话，不会更改您保存的选择。
   * `/plan` 和 `/subtask`，自 v2.1.345 起且需启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)：将任务作为参数传递，例如 `/plan fix the auth bug`。
   * [`/autofix-pr`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#auto-fix-pull-requests)，自 v2.1.345 起且需启用功能标志获取：在应用询问时选择 **Start auto-fix**，然后在随之启动的云端会话中给出您的指令。
-  * [`/ultrareview`](https://code.claude.com/docs/zh-CN/ultrareview)，仅限移动应用，自 v2.1.345 起且需启用功能标志获取：在应用询问时选择 **Run ultrareview**。
+  * [`/ultrareview`](https://code.claude.com/docs/zh-CN/ultrareview)，自 v2.1.345 起且需启用功能标志获取：在 Claude Code 询问时选择 **Run ultrareview**。
 
 ## 从 shell 重新授权连接器
 

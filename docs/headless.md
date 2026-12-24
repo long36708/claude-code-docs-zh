@@ -86,14 +86,14 @@ bare 模式还会限制会话运行期间发生的事情：
 
 在 Claude 完成其轮次且 stdin 关闭后，`claude -p` 运行可以保持打开状态，以等待 Claude 启动的后台工作。
 
-除非主对话启动的后台命令仍在运行，否则默认情况下，Claude Code 会在连续空闲等待 10 分钟后停止仍在运行的任何内容，并丢弃其部分结果。要更改 10 分钟上限，请设置 [`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](https://code.claude.com/docs/zh-CN/env-vars)，或将其设置为 `0` 以在没有上限的情况下等待。
+默认情况下，Claude Code 会在 Claude 最近一轮结束 10 分钟后停止后台工作，并丢弃该工作的部分结果。当有待处理的 [自定节奏的 `/loop` 唤醒](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval)，或主对话启动的 [后台命令](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands) 正在运行时，工作可以超过此 10 分钟上限继续进行。要更改该上限，请以毫秒为单位设置 [`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](https://code.claude.com/docs/zh-CN/env-vars)，或将其设置为 `0` 以取消上限。
 
 运行会等待后台工作，例如后台命令、子代理和工作流、Monitor 监视以及待处理的 `/loop` 唤醒：
 
 * **[后台命令](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)**：对于主对话启动的命令（例如开发服务器或监视构建），运行会等待，直到该命令退出或达到其 [时间限制](https://code.claude.com/docs/zh-CN/tools-reference.md#time-limit-for-background-commands)。随后 Claude 会根据结果再进行一轮。在命令运行期间，10 分钟上限不会结束等待。
 * **后台[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和工作流**：运行会保持打开状态，直到每一项都完成或 10 分钟上限结束等待。
 * **[Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 监视**：运行会等待，直到监视超时或 10 分钟上限结束等待，以先发生者为准。在等待期间，Claude 会继续响应监视报告的内容。默认情况下，监视在 Claude 启动后五分钟超时。
-* **待处理的唤醒**：在以文本形式而非通过 `--input-format stream-json` 传递提示词的运行中，如果 Claude 已安排 [自定节奏的 `/loop` 唤醒](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval)，运行会等待每次唤醒触发并执行其迭代，直到 [循环结束](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#stop-a-loop)，即使超过 10 分钟上限也是如此。
+* **待处理的唤醒**：如果您使用默认的 `--input-format text`，Claude Code 会等待 Claude 安排的每次 [自定节奏的 `/loop` 唤醒](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval)。唤醒会持续进行，直到 [循环结束](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#stop-a-loop)，即使超过 10 分钟上限也是如此。要在有待处理唤醒时为其他后台工作设置上限，请显式设置 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`，例如设置为 `600000` 表示 10 分钟。
 
 当 stderr 是终端且运行已等待五秒时，Claude Code 会向 stderr 打印一行以 `Waiting for background work to finish` 开头的内容，并列出正在等待的工作。使用 [`json` 或 `stream-json` 输出](#get-structured-output) 时，该行仅在 stdout 不是终端时才会打印，因此您的脚本读取的 JSON 中永远不会包含它。
 

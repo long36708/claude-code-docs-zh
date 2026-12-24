@@ -144,7 +144,7 @@ agent:
 您自己机器上的会话在通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#start-a-remote-control-session) 连接后，也会在 claude.ai/code 上获得相同的侧边栏菜单。对于在您账户的 [**Require trusted devices**](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices) 设置开启期间连接的会话，Claude 无法从项目中读取其会话记录。如果该设置处于关闭状态：
 
 1. 如果会话尚未连接，请在其中运行 `/remote-control`。如果它是在该设置开启时连接的，请先断开连接，然后重新连接。
-2. 在浏览器中，在 [claude.ai/code](https://claude.ai/code) 的侧边栏中找到该会话所在的行，打开其菜单，然后从 **Continue in project** 子菜单中选择。
+2. 在浏览器中，在 [claude.ai/code](https://claude.ai/code) 的侧边栏中找到该会话所在的行，打开其菜单，然后从 **Move > Continue in project** 子菜单中选择。
 
 #### 自行将会话的工作引入项目
 

@@ -374,7 +374,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 * [Claude Tag](https://code.claude.com/docs/zh-CN/claude-tag.md) 会话的 Slack 工具：它用来读取线程和发布回复的服务器无需允许列表条目即可加载。
 * 在自托管运行器上的 `claude-code-remote` 服务器：当没有条目与其匹配时，它会以[仅包含其仓库工具](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)的方式加载。
 
-在 v2.1.337 或更高版本中，Claude 用于发布 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的 `claude-artifacts` 服务器也无需允许列表条目即可加载。如果您将该服务器添加到拒绝列表，Claude 仍可能使用内置的 [`Artifact` 工具](https://code.claude.com/docs/zh-CN/tools-reference)进行发布。要阻止 Claude 发布 Artifact，请[为您的组织关闭它们](https://code.claude.com/docs/zh-CN/artifacts.md#enable-or-disable-artifacts)。
+在 v2.1.337 或更高版本中，Claude 用于发布 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的 `claude-artifacts` 服务器也可以在没有允许列表条目的情况下加载。如果您将该服务器添加到拒绝列表，Claude 仍可能使用内置的 [`Artifact` 工具](https://code.claude.com/docs/zh-CN/tools-reference)进行发布。要阻止 Claude 发布 Artifact，请[为您的组织关闭该功能](https://code.claude.com/docs/zh-CN/artifacts.md#enable-or-disable-artifacts)。
 
 有关哪些版本改变了 `managed-mcp.json` 服务器的检查范围，以及如何阻止某个服务器加载，请参阅[允许列表和拒绝列表如何应用于托管集](#how-allowlists-and-denylists-apply-to-the-managed-set)。
 

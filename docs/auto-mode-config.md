@@ -376,9 +376,9 @@ claude auto-mode reset
 
 > [!NOTE]
 >
-> 在桌面应用中，`/permissions` 没有 **Recently blocked** 选项卡。如果您在应用中没有看到针对您确实打算执行的被阻止操作的提示，请在下一条消息中[指明该操作及其具体细节](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)，让 Claude 重试。
+> 在[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中，您还可以在下一条消息中[指明该操作及其具体细节](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)，让 Claude 重试。
 
-如果您在终端中没有看到 `Blocked by auto mode` 提示，或者该提示没有提供允许该操作的方式，请使用 `/permissions` 中的 **Recently blocked** 选项卡：
+在终端中，您还可以从 `/permissions` 中的 **Recently blocked** 选项卡批准被阻止的操作：
 
 **1. 打开选项卡**
 
@@ -413,7 +413,7 @@ claude auto-mode reset
 
 通知的形式类似 `bash blocked by auto mode · /permissions · Auto mode: [Data Exfiltration]`。要查看通知背后的命令或 URL，请使用 **Recently blocked** 选项卡、hook 或对话：
 
-* **Recently blocked 选项卡**：高亮显示该操作所在的行。在[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)下，所有命令和输入都会显示在列表之前。
+* **Recently blocked 选项卡**：在终端中，高亮显示该操作所在的行。在[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)下，所有命令和输入都会显示在列表之前。
 * **Hook**：要以编程方式捕获拒绝的确切输入，请添加一个 [`PermissionDenied` hook](https://code.claude.com/docs/zh-CN/hooks#permissiondenied)，它将其作为 `tool_input` 接收。如果您的 hook 读取 `reason`，则其中不会有 `Auto mode:` 前缀，并且会出现诸如 `Blocked by classifier` 之类的文本，而不是 `No reason provided`。
 * **对话**：找到工具调用。如果调用显示为缩短或折叠成摘要行，请按 `Ctrl+O` 打开[会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)。
 

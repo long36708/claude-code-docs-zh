@@ -405,10 +405,10 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 当运行在 Anthropic 云端启动新会话时，该会话会以[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)开始，除非自动模式不可用。在自动模式下，分类器模型会允许或阻止原本需要等待您批准的操作。
 
-在以下等情况下，运行仍会停止并等待回答：
+运行仍可能停止并等待您回答权限提示，例如：
 
 * **即使在自动模式下也会提示的操作**：例如，与[询问规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)匹配的操作。请参阅[自动模式如何评估操作](https://code.claude.com/docs/zh-CN/permission-modes.md#how-auto-mode-evaluates-actions)
-* **重复阻止**：一旦阻止次数达到自动模式的[重复阻止阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#repeated-block-thresholds)，运行的会话中就会出现权限提示，并一直等待直到有人回答
+* **重复阻止**：一旦阻止次数达到自动模式的[重复阻止阈值](https://code.claude.com/docs/zh-CN/permission-modes.md#repeated-block-thresholds)，运行的会话中就可能出现权限提示
 
 如果自动模式不可用，例如您的组织已将其关闭或任务的模型不支持它，运行将保持其启动时的权限模式。要回答等待中的提示，请从任务的[详情页](#view-and-interact-with-runs)打开该运行。
 
