@@ -406,8 +406,8 @@
     "claude-projects.md": {
       "original_url": "https://code.claude.com/docs/en/claude-projects",
       "original_md_url": "https://code.claude.com/docs/en/claude-projects.md",
-      "hash": "46b0384eeda04b8246cdb80bc5d3dcca7780d321ef1ac785d138080f8c4ded96",
-      "last_updated": "2026-12-23T19:24:42.847152"
+      "hash": "b86789a3d1810f414e07f013cdad792ef353dba446226e09117c6ddd3ef239b3",
+      "last_updated": "2026-12-25T19:08:39.838785"
     },
     "claude-security.md": {
       "original_url": "https://code.claude.com/docs/en/claude-security",
@@ -1419,8 +1419,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-25T11:16:53.724850",
-    "fetch_duration_seconds": 125.702017,
+    "last_fetch_completed": "2026-12-25T19:10:10.245657",
+    "fetch_duration_seconds": 127.262757,
     "total_pages_discovered": 236,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1430,7 +1430,7 @@
     "total_files": 236,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-25T11:16:53.724884",
+  "last_updated": "2026-12-25T19:10:10.245680",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",
