@@ -1095,8 +1095,8 @@
     "remote-control.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/remote-control",
       "original_md_url": "https://code.claude.com/docs/zh-CN/remote-control.md",
-      "hash": "74aaddd8786dec5d8b840a8a7ed1ab98b6f0f173ddf7b32adaae8a4efa95a1bc",
-      "last_updated": "2026-12-24T19:39:24.338157"
+      "hash": "4b3a8fd54504116516a71199210eee5518b15db06e4fe432a5a226cd32f996db",
+      "last_updated": "2026-12-25T02:42:43.032920"
     },
     "routines.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/routines",
@@ -1426,8 +1426,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-24T19:40:08.661205",
-    "fetch_duration_seconds": 197.724338,
+    "last_fetch_completed": "2026-12-25T02:43:11.887615",
+    "fetch_duration_seconds": 127.09996,
     "total_pages_discovered": 235,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1437,7 +1437,7 @@
     "total_files": 237,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-24T19:40:08.661233",
+  "last_updated": "2026-12-25T02:43:11.887644",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",

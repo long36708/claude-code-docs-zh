@@ -300,7 +300,7 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 当设置打开时，与 Remote Control 会话交互需要以下两项：
 
 * **已注册的设备**：成员用于 Remote Control 的每个浏览器、手机或桌面应用都会注册自己的凭据。
-* **最近的登录**：成员的登录不能超过 18 小时，除非 claude.ai 接受[设备绑定登录](#device-bound-sign-ins)。成员不需要每天重新登录，而是使用 Face ID、Touch ID、Windows Hello 或通行密钥确认存在。此生物识别步骤立即刷新会话。
+* **最近的登录**：成员的登录不能超过 18 小时，除非 claude.ai 接受[设备绑定登录](#device-bound-sign-ins)。要刷新登录，成员可以重新登录，或使用 Face ID、Touch ID、Windows Hello 或通行密钥确认存在。要在浏览器或桌面应用中进行确认，他们需要在[账户中拥有可在该设备上使用的通行密钥](https://claude.ai/settings/account#passkey)。
 
 生物识别检查通过操作系统或浏览器在设备上运行，与通行密钥登录的机制相同。Anthropic 从不接收或存储指纹、面部数据或任何其他生物识别信息。仅存储设备的公钥和基本元数据，如显示名称、平台和注册时间。
 
@@ -319,10 +319,11 @@ Owner 可以通过 **Require trusted devices** 开关，要求 Team 或 Enterpri
 
 如果 claude.ai 接受某个浏览器的[设备绑定登录](#device-bound-sign-ins)，成员在该浏览器中可能不会收到提示。
 
-* **首次在每个设备上使用**：成员被要求注册。如果他们的登录不是最近的，他们首先通过您的正常流程登录，包括配置的 SSO，然后确认注册。
-* **日常使用**：拥有已注册设备和最近登录的成员看不到任何提示。当登录超过 18 小时时，下一次 Remote Control 交互会显示单个 Face ID、Touch ID、Windows Hello 或通行密钥提示。
-* **未注册的设备**：Remote Control 会话无法查看或控制，直到设备被注册。该设备上的常规 Claude 聊天不受影响。
+* **首次在每个设备上使用**：成员可能会被提示通过您的正常流程重新登录，包括已配置的 SSO。该登录会注册设备。
+* **日常使用**：拥有已注册设备和最近登录的成员看不到任何验证提示。当登录超过 18 小时时，下一次 Remote Control 交互会显示单个 Face ID、Touch ID、Windows Hello 或通行密钥提示。在浏览器或桌面应用中，没有可在该处使用的通行密钥的成员会改为重新登录。在手机上，没有生物识别功能的成员也会重新登录。
 * **没有平台身份验证器**：在 Claude Desktop 中，没有 Face ID、Touch ID 或 Windows Hello 的成员在收到提示时重新登录。在浏览器中，他们可以重新登录，或使用已[添加为通行密钥](https://claude.ai/settings/account#passkey)的硬件安全密钥。
+* **无需询问即可注册**：Claude Desktop 和移动应用可以在成员登录时注册设备。如果成员在登录后几分钟内打开 Remote Control 会话，浏览器可以完成注册。
+* **注册电子邮件**：设备注册时，成员会收到一封主题为 `Security alert: new trusted device added to your Claude account` 的电子邮件。如果该登录不是他们本人进行的，他们应[撤销该设备](#revoke-a-lost-or-stolen-device)。某些使用[设备绑定登录](#device-bound-sign-ins)的浏览器不会触发该电子邮件。
 * **在终端中**：运行 Claude Code 的机器在开发人员登录到 CLI 时自动接收自己的凭据。
 
 ### 设备绑定登录
