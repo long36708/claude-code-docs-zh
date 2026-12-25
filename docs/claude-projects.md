@@ -364,6 +364,18 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 在 claude.ai/code 或桌面应用中，打开 **Project settings > General** 并关闭 **Let this project and other projects message each other**。这也会清除该项目的 **Always allow** 选择。
 
+### 让 Claude 读取另一个项目
+
+如果您为某个项目启用访问权限，您所有其他项目中的 Claude 都可以读取其[项目对话](#how-a-project-is-organized)、线程、文件和说明。在某些情况下，它还可以读取[项目记忆](#give-a-project-standing-context)。Claude 还可以停止、重命名、归档或恢复该项目的线程。访问功能适用于 Pro、Max 和 Ultra 计划，并且默认对每个项目关闭。
+
+要让 Claude 读取另一个项目，请在项目对话中指明该项目并说明您的需求，例如"查看我的 Payments API 项目是如何处理重试的"。Claude 随后会请求访问权限。如果您选择 **Always allow**，即会启用该项目的 **Let Claude access this project from elsewhere** 设置。之后，您所有其他项目中的 Claude 都可以访问该项目，直到您关闭该设置为止。
+
+#### 启用或关闭 Claude 对项目的访问
+
+在 claude.ai/code 或桌面应用中，在您希望 Claude 读取的项目中打开 **Project settings > General**，然后启用或关闭 **Let Claude access this project from elsewhere**。启用后，[Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) 也可以访问该项目。
+
+如果您在 Claude Duet 中允许访问某个项目，您其他项目中的 Claude 也可以访问它，除非您已关闭该项目的此设置。如果您在 Claude Duet 的设置中启用 **Access all my projects**，您的所有项目都会彼此开放，但您已关闭其设置的项目除外。如果您之后关闭该开关，由它开放的项目仍保持开放。
+
 ## 给项目提供常规上下文
 
 项目记忆、项目说明以及项目的仓库、文件和环境会跨线程携带上下文。每一项您只需设置一次。
@@ -480,6 +492,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |
 | Memory | Memory | 项目的[记忆文件](#give-a-project-standing-context) |
 | Continue threads automatically when usage limits reset | General | [因用量限制而停止](#usage-limit-reached)的线程或项目对话是否在限制重置时自行继续。默认开启。 |
+| Let Claude access this project from elsewhere | General | [您其他项目](#read-another-project)中的 Claude 是否可以读取此项目并管理其线程。默认关闭，除非您在 Claude Duet 中允许了访问。 |
 | Let this project and other projects message each other | General | 此项目是否可以[向您的其他项目发送消息](#message-another-project)并接收来自它们的消息。默认开启。 |
 | Restart Claude | Advanced | 当 [Claude 在那里停止响应](#claude-hasnt-responded)时重启项目对话 |
 | Pause | Advanced | 暂停项目；请参阅[暂停、存档或删除项目](#pause-archive-or-delete-a-project) |
