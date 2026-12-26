@@ -419,6 +419,14 @@ Claude Code 在 v2.1.290 及更高版本中检查粘贴的图片路径和目录�
 >
 > 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
+#### 限制通过 MCP 服务器进行的文件访问
+
+Read 和 Edit 规则不涵盖 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)自行打开的文件。要限制 Claude 可以通过服务器访问哪些文件，请使用以下控制措施：
+
+* **拒绝 MCP 文件工具**：为每个此类工具添加一条 deny 规则。对于名为 `read_file` 的工具，拒绝 `mcp__*__read_file` 即可在每个服务器上阻止它。[指定服务器名称](#mcp)的规则在有人重命名该服务器后将不再匹配。
+* **拒绝资源读取**：服务器还可以将文件作为[资源](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-resources)提供。请拒绝 `ReadMcpResourceTool`，Claude 使用该工具读取这些资源以及 MCP skill 的支持文件。
+* **检查每次调用中的路径**：使用 [PreToolUse 命令 hook](https://code.claude.com/docs/zh-CN/hooks.md#match-mcp-tools) 阻止路径解析为您已拒绝路径的调用。设置 `"onFailure": "block"`，使[失败的 hook](https://code.claude.com/docs/zh-CN/hooks.md#block-the-action-when-a-hook-fails) 也会阻止该调用。不指明文件即可访问该文件的调用（例如搜索整个文件夹）仍会运行。
+
 #### `Write(path)`、`Glob(path)` 和 `Grep(path)` 规则不匹配
 
 Claude Code 根据 `Edit(path)` 和 `Read(path)` 规则检查文件权限。对于下列工具之一，它会接受路径不是 `*` 的规则，但不会将任何读取、搜索或编辑与其匹配。`Grep(docs/**)` deny 规则不会阻止 Grep 搜索 `docs`。请改为编写 `Edit` 或 `Read` 规则：
@@ -764,7 +772,7 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 
 要使 Claude 的文件工具在每种权限模式（包括 `bypassPermissions`）下都拒绝工作目录之外的路径，请将以下一个或两个键设置为 `true`：
 
-* **[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories)**：文件工具会拒绝读取这些位置，但 Claude Code 自身需要的文件除外。
+* **[`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories)**：文件工具会拒绝读取这些位置，但 Claude Code 自身需要的文件除外。该键不限制 [MCP 服务器打开](#limit-file-access-through-mcp-servers)哪些文件。
 * **[`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories)**：`Write`、`Edit` 和 `NotebookEdit` 工具拒绝在那里写入，Claude Code 自身的某些文件（例如计划文件）除外。该键不限制 shell 命令、MCP 工具或 hook 运行的程序，因此请使用[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)来限制 shell 命令的写入位置。需要 Claude Code v2.1.314 或更高版本。
 
 要在任一键为 `true` 时仍保持某个外部目录可访问，请[将其添加为工作目录](https://code.claude.com/docs/zh-CN/settings-reference.md#let-one-directory-through-the-read-or-write-block)。

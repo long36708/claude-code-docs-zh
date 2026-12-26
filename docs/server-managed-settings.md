@@ -70,7 +70,10 @@ Claude Code 支持两种集中配置方法。服务器管理的设置从 Anthrop
 }
 ```
 
-第一条拒绝规则匹配[按 Claude 编写方式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)书写的 `curl`，但不会匹配 `sh -c 'curl …'`。对于不依赖于命令文本的网络强制，请添加一个[带有 `allowManagedDomainsOnly` 的沙箱块](https://code.claude.com/docs/zh-CN/sandbox-admin-config)。
+这些拒绝规则存在以下局限：
+
+* **`Bash(curl *)`**：匹配[按 Claude 编写方式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)书写的 `curl`，但不会匹配 `sh -c 'curl …'`。对于不依赖于命令文本的网络强制，请添加一个[带有 `allowManagedDomainsOnly` 的沙箱块](https://code.claude.com/docs/zh-CN/sandbox-admin-config)。
+* **`Read` 规则**：仅凭这些规则，[脚本](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/permissions.md#limit-file-access-through-mcp-servers)等程序仍然可以打开被拒绝的文件。要限制开发者可以运行哪些 MCP 服务器，请[设置托管 MCP 允许列表](https://code.claude.com/docs/zh-CN/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only)。
 
 Hooks 使用与 `settings.json` 中相同的格式。
 

@@ -584,6 +584,12 @@ Worktree 默认存储在 `<project-root>/.claude/worktrees/` 中。要改为将�
 >
 > 会话隔离需要 [Git](https://git-scm.com/downloads)。大多数 Mac 默认已包含 Git。在终端中运行 `git --version` 进行检查；如果输出了版本号，则说明 Git 已安装。如果遇到 Git 错误，请在 [Cowork](https://claude.com/product/cowork) 中请 Claude 帮助排查您的设置。
 
+#### worktree 会话中 MCP 服务器的启动位置
+
+如果您启用了 **Worktree**，来自 `.mcp.json`、`~/.claude.json` 和插件的 stdio [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)会在主检出中启动。其中部分会话会改为在 worktree 中启动这些服务器，例如在仓库的子文件夹上打开的 SSH 会话。每个服务器的 `CLAUDE_PROJECT_DIR` 变量指向其启动所在的文件夹。
+
+要在 worktree 中运行这些服务器，请使用 [`claude --worktree`](https://code.claude.com/docs/zh-CN/worktrees#start-claude-in-a-worktree) 从终端启动会话。
+
 ### 在会话中添加或移除文件夹
 
 您可以在会话启动前或运行期间添加文件夹：
@@ -1565,6 +1571,8 @@ Desktop 继续相同的会话而不是副本，所以之后在终端中 `claude 
 #### 来自 Claude Desktop 聊天应用的 MCP 服务器
 
 Desktop 应用会将 `claude_desktop_config.json` 中的 MCP 服务器加载到本地 Code 选项卡会话中，与来自 `~/.claude.json` 和 `.mcp.json` 的服务器一起使用。`claude_desktop_config.json` 中的服务器也会加载到 [WSL 会话](https://code.claude.com/docs/zh-CN/desktop-wsl.md)中，除非该会话[缺少连接器](https://code.claude.com/docs/zh-CN/desktop-wsl.md#check-for-the-terminal-and-connectors)。在 WSL 会话中，这些服务器在 Windows 上运行。在 SSH 会话中，其中大多数在远程机器上启动：请参阅[来自 Desktop 的插件、连接器和 MCP 服务器](https://code.claude.com/docs/zh-CN/desktop-ssh.md#plugins-connectors-and-mcp-servers-from-desktop)。
+
+Desktop 可以同时运行 `claude_desktop_config.json` 中同一服务器的多个副本，例如一个用于聊天，另一个用于 Cowork 和 Code 选项卡。如果您的服务器使用固定端口、锁文件、数据文件或后台同步，请确保多个副本可以并行运行。
 
 > [!NOTE]
 >

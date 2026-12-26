@@ -96,7 +96,7 @@ agent:
 如果仓库 `.claude/skills/` 中的插件未加载，请检查以下原因：
 
 * **在子目录中**：仓库根目录中的插件不会加载。Claude Code 读取会话[主工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)的 `.claude/skills/`，并且与普通 skill 和命令不同，它不会为插件[搜索父目录](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories)。请改为从仓库根目录启动，或在 v2.1.246 或更高版本上 [使用 `/cd` 将会话移到那里](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)
-* **从桌面应用启动、在 worktree 中**：插件从主检出的 `.claude/skills/` 加载，而不是从 worktree 的 `.claude/skills/` 加载。请参阅 [worktree 与主检出共享的内容](https://code.claude.com/docs/zh-CN/worktrees.md#what-worktrees-share-with-the-main-checkout)
+* **从桌面应用启动、在 worktree 中**：插件可能从主检出的 `.claude/skills/` 加载，而不是从 worktree 的 `.claude/skills/` 加载。请参阅[从桌面应用启动的 worktree 会话](https://code.claude.com/docs/zh-CN/worktrees.md#worktree-sessions-from-the-desktop-app)
 * **在您尚未信任的文件夹中**：插件仅在您接受该文件夹的[工作区信任对话框](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)后加载
 * **在管理 Claude Code 的组织中**：请参阅[被托管设置阻止的 skill 目录插件](#skills-directory-plugins-blocked-by-managed-settings)
 

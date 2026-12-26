@@ -41,6 +41,8 @@ agent:
 }
 ```
 
+仅靠 `Read` 规则时，[脚本](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/permissions.md#limit-file-access-through-mcp-servers)等程序仍然可以打开被拒绝的文件。要限制开发者可以运行哪些 MCP 服务器，请[设置托管 MCP 允许列表](https://code.claude.com/docs/zh-CN/managed-mcp.md#restrict-the-allowlist-to-managed-settings-only)。
+
 有关显示更多托管键形状的更完整示例，包括登录方法、模型、MCP 服务器和市场，请参阅[组织的托管设置](https://code.claude.com/docs/zh-CN/settings-example.md#an-organizations-managed-settings)。
 
 **2. 将文件放在每台机器上**

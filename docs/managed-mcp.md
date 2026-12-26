@@ -287,7 +287,7 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 > [!WARNING]
 >
-> 任一列表中的 `serverName` 条目不是安全控制。该名称是用户在运行 `claude mcp add` 或编辑配置文件时分配的标签，而不是底层服务器，因此用户可以将任何服务器称为 `github`。对于 claude.ai 连接器，名称是 claude.ai 返回的显示名称，可能会更改。要强制规定实际运行哪些服务器，请添加 `serverCommand` 或 `serverUrl` 条目。
+> 任一列表中的 `serverName` 条目都不是安全控制。用户可以将任何服务器命名为 `github`。对于 claude.ai 连接器，该条目匹配的是显示名称，而显示名称可能会更改。要限制哪些服务器可以运行，请在[托管允许列表](#restrict-the-allowlist-to-managed-settings-only)中使用 `serverCommand` 和 `serverUrl` 条目。
 
 `serverName` 验证在两个列表之间有所不同：
 
@@ -304,6 +304,10 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
   * `["npx", "@modelcontextprotocol/server-filesystem", "."]`，它去掉了 `-y`
   * `["npx", "-y", "@modelcontextprotocol/server-filesystem", ".", "--flag"]`，它增加了一个参数
 * **不比较 `env` 块。** `["node", "server.js"]` 匹配以任何 `env` 值运行该命令的服务器。某些环境变量会改变 `node` 在启动时加载的内容。要自行设置 `env` 值，请在 [`managed-mcp.json`](#exclusive-control-with-managed-mcp-json) 中定义该服务器。
+
+`deniedMcpServers` 中的 `serverCommand` 条目仅阻止其列出的确切命令，因此同一服务器使用不同的命令时仍会加载。要限制哪些服务器可以运行，请将您允许的每个本地服务器按命令、每个远程服务器按 URL 添加到 `allowedMcpServers`，然后[将允许列表限制为托管设置](#restrict-the-allowlist-to-managed-settings-only)。
+
+[某些服务器会跳过允许列表检查](#servers-that-skip-the-allowlist-check)。允许列表也不会过滤桌面应用程序本地会话和 SSH 会话中的 claude.ai 连接器。在云端会话中，连接器可能具有您的 `serverUrl` 条目无法匹配的其他 URL。请参阅[连接器如何到达 Claude Code](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)。
 
 #### `serverUrl` 条目如何匹配
 

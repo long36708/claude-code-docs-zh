@@ -286,7 +286,14 @@ Worktree 获得自己的文件和分支，但它与主检出共享以下内容�
 
 无论您是使用 `--worktree` 还是使用 `git worktree add` 创建 worktree，所有这些都适用。
 
-在从[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#run-a-session-in-its-own-worktree)启动的 worktree 会话中，Claude Code 从主检出的根目录读取项目配置，例如设置、hook、skill、Agent、命令和 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 服务器。Hook 命令在该根目录中运行，`${CLAUDE_PROJECT_DIR}` 也指向该根目录。要访问 Claude 正在处理的文件，请从 hook 的 [`cwd` 输入字段](https://code.claude.com/docs/zh-CN/hooks#common-input-fields)读取 worktree 的路径。`CLAUDE.md` 文件和 `.claude/rules/` 仍从 worktree 加载。
+### 从桌面应用启动的 worktree 会话
+
+在从[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md#run-a-session-in-its-own-worktree)启动的 worktree 会话中，Claude Code 会同时使用主检出和 worktree：
+
+* **主检出的根目录**：Claude Code 从该文件夹读取项目配置，例如设置、hook、skill、Agent、命令和 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 服务器。Hook 命令在该文件夹中运行，`${CLAUDE_PROJECT_DIR}` 也指向该文件夹。请参阅[MCP 服务器的启动位置](https://code.claude.com/docs/zh-CN/desktop.md#where-mcp-servers-start-in-a-worktree-session)。
+* **Worktree**：`CLAUDE.md` 文件和 `.claude/rules/` 仍从该文件夹加载。在 hook 中，从 [`cwd` 输入字段](https://code.claude.com/docs/zh-CN/hooks#common-input-fields)读取 worktree 的路径，即可访问 Claude 正在处理的文件。
+
+其中一些会话改为在 worktree 中读取项目配置并运行 hook 命令，例如在仓库的子文件夹上打开的 SSH 会话。此时 `${CLAUDE_PROJECT_DIR}` 指向该 worktree。
 
 ## 手动管理 worktrees
 

@@ -2026,7 +2026,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 请将 `allow` 规则添加到用户设置或托管设置中。它适用于您在用户作用域或本地作用域添加的服务器以及托管服务器，但不适用于连接器、`.mcp.json` 服务器或插件服务器。`Skill(mcp__docs__*)` 规则需要 Claude Code v2.1.331 或更高版本。
 
-使用 `deny` 规则时，仍然允许从该服务器进行普通的[资源读取](#use-mcp-resources)。要阻止 Claude 读取任何服务器的资源（包括已允许 skill 的支持文件），请拒绝 `ReadMcpResourceTool`。
+使用 `deny` 规则时，仍然允许从该服务器进行普通的[资源读取](#use-mcp-resources)。要在所有服务器上阻止此类读取（同时也会阻止您所允许的 skill 的支持文件），请拒绝 `ReadMcpResourceTool`。
 
 ### MCP skill 的安全扫描
 
