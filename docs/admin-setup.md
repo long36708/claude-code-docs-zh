@@ -87,11 +87,11 @@ Desktop 在每次 WSL 会话启动时读取策略，因此在部署后无需重�
 启用 WSL 会话后，将您的托管设置扩展到它们：
 
 * 通过 HKLM 注册表或 `C:\Program Files\ClaudeCode` 文件部署 `wslInheritsWindowsSettings: true`，以便 WSL 会话继承与主机会话相同的策略。
-* 通过在 WSL 会话内运行 `/status` 进行验证，并读取 `Setting sources` 行。要解释它列出的内容，请参阅[在 /status 中读取来源](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-/status)。
+* 要验证设置是否生效，请在 WSL 发行版内的 [Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 中运行 `/status`，并读取 `Setting sources` 行。要解读该行，请参阅[在 /status 中读取来源](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-/status)。
 
-如果 WSL 会话在配有 Claude Desktop [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) 列表的设备上启动，则 `~` 条目表示发行版内的主目录。
+如果您设置了 Claude Desktop 的 [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) 键，请阅读其 `path` 字段的详细说明，了解该列表如何应用于 WSL 会话。
 
-WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见。要观察发行版内的进程和文件活动，请查看您的端点检测供应商的 WSL 指南，了解您可以在发行版内运行的 Linux 传感器及其需要的排除项。Claude Code 的 [OpenTelemetry 工具执行遥测](https://code.claude.com/docs/zh-CN/monitoring-usage.md) 对 WSL 和本机会话的发出方式相同。
+WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见。要观察发行版内的进程和文件活动，请查看您的端点检测供应商的 WSL 指南，了解您可以在发行版内运行的 Linux 传感器及其需要的排除项。要记录 WSL 会话中 Claude Code 的工具调用，请设置 [OpenTelemetry 事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration)。
 
 ## 决定要强制执行的内容
 
@@ -194,8 +194,6 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 ## 设置使用情况可见性
 
-根据您需要报告的内容选择监控。仪表板、API 和支出控制在 Claude for Teams 或 Enterprise 套餐与 Claude Console 组织之间有所不同。
-
 下表显示了每项监控功能为您提供的内容及其可用范围：
 
 | 功能 | 您获得的内容 | 可用性 | 从何处开始 |
@@ -222,7 +220,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 ## 验证和入职
 
-配置托管设置后，让开发人员在 Claude Code 中运行 `/status`。在 **Status** 选项卡上，`Setting sources` 行显示 `Enterprise managed settings` 后跟括号中胜出的源；[验证执行](https://code.claude.com/docs/zh-CN/managed-settings.md#verify-enforcement) 列出了标签。
+配置托管设置后，让开发人员在终端中的 Claude Code 内运行 `/status`。在 **Status** 选项卡上，在[设置源列表](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-/status)中查找 `Enterprise managed settings`。
 
 分享这些资源以帮助开发人员入门：
 

@@ -527,7 +527,7 @@ Claude 首次需要使用某个应用时，您的会话中会出现一个权限�
 
 ### 使用会话并行工作
 
-点击侧边栏中的 **+ New**，或在 macOS 上按 **Cmd+N**、在 Windows 上按 **Ctrl+N**，即可并行处理多个任务。按 **Ctrl+Tab** 和 **Ctrl+Shift+Tab** 可在会话之间切换。
+点击侧边栏中的 **+ New** 或 **New session**，或在 macOS 上按 **Cmd+N**、在 Windows 上按 **Ctrl+N**，即可并行处理多个任务。按 **Ctrl+Tab** 和 **Ctrl+Shift+Tab** 可在会话之间切换。
 
 您还可以在当前会话旁边或在单独的窗口中打开第二个会话：
 
@@ -1072,7 +1072,7 @@ Localhost 地址直接打开，完全像默认端口地址一样。这包括 `lo
 
 #### 为本地会话设置环境变量
 
-将变量添加到已保存的本地环境中，并从该环境启动会话。Desktop [会自行设置某些变量](#environment-variables-desktop-sets-itself)，例如 `API_TIMEOUT_MS`，对于这些变量，您的会话将获得 Desktop 的值，而不是您的值。
+要为本地会话提供您自己的环境变量，请将它们添加到已保存的本地环境中，并从该环境启动会话。对于 [Desktop 自行设置的](#environment-variables-desktop-sets-itself)变量（例如 `API_TIMEOUT_MS`），Desktop 的值可能会替换您的值。
 
 > [!NOTE]
 >
@@ -1112,7 +1112,7 @@ Localhost 地址直接打开，完全像默认端口地址一样。这包括 `lo
 * **输入框下方的选择器**：将鼠标悬停在代表您计算机的条目上，即 **Local** 下的第一个条目。如果出现齿轮图标，请点击它。如果没有出现，则表示编辑器不可用，请通过其他方式为[本地会话](#set-environment-variables-for-local-sessions)或[开发服务器](#set-environment-variables-for-dev-servers)设置变量。
 * **输入框上方的选择器**：将鼠标悬停在 **Local** 上并点击齿轮图标
 
-每行输入一个 `KEY=value`，然后选择 **Save changes**。您在此处保存的变量会以加密方式存储在您的机器上。本地会话会获得这些变量，但 [Desktop 自行设置的](#environment-variables-desktop-sets-itself)任何变量（例如 `API_TIMEOUT_MS`）除外。重启 Desktop 即可将您的变量提供给开发服务器。
+每行输入一个 `KEY=value` 对，然后点击 **Save changes** 按钮。您在此处保存的变量会以加密方式存储在您的机器上。本地会话会获得这些变量，但 [Desktop 自行设置的值](#environment-variables-desktop-sets-itself)可能会替换您的值。重启 Desktop 即可将您的变量提供给开发服务器。
 
 #### Claude 运行的命令中缺少导出的变量或变量值错误
 
@@ -1138,10 +1138,11 @@ Localhost 地址直接打开，完全像默认端口地址一样。这包括 `lo
 
 #### Desktop 自行设置的环境变量
 
-如果您设置了 `API_TIMEOUT_MS` 或 `ANTHROPIC_BASE_URL`，但本地会话中没有任何变化，这是因为 Desktop 会自行设置这些[变量](https://code.claude.com/docs/zh-CN/env-vars.md#variables)以及其他一些变量。无论您是在 shell 配置文件、Windows 用户或系统变量、本地环境编辑器还是已保存的环境中设置自己的值，本地会话都会获得 Desktop 的值。将您的值移到设置文件中也无济于事，因为 Claude Code 在本地会话中会[忽略该值](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。
+如果您设置了 `API_TIMEOUT_MS` 或 `ANTHROPIC_BASE_URL`，但本地会话中没有任何变化，这是因为 Desktop 会自行设置这些[变量](https://code.claude.com/docs/zh-CN/env-vars.md#variables)以及其他一些变量。在本地会话中，对于您在设置文件中为这两个变量中任一个设置的值，Claude Code 也会[忽略该值](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。
 
-* `API_TIMEOUT_MS`：本地会话获得的值为 `900000`，即 15 分钟。如需更长的超时时间，请[安装 Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 并使用它来代替 Desktop。[在您的 shell 中设置该变量](https://code.claude.com/docs/zh-CN/env-vars.md#set-variables-in-your-shell)，然后在终端中运行 `claude`。
+* `API_TIMEOUT_MS`：本地会话获得的值为 `900000`，即 15 分钟。如需更长的超时时间，请[安装 Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md)，[在您的 shell 中设置该变量](https://code.claude.com/docs/zh-CN/env-vars.md#set-variables-in-your-shell)，然后在终端中运行 `claude`。
 * `ANTHROPIC_BASE_URL`：当您使用 Claude 账户登录时，本地会话获得的是 Anthropic 的 API 主机。要使用网关，请改为设置 Desktop 的[第三方推理配置](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。
+* `OTEL_RESOURCE_ATTRIBUTES` 和 `OTEL_SERVICE_NAME`：请参阅[在 Desktop 本地会话中设置自定义属性](https://code.claude.com/docs/zh-CN/monitoring-usage.md#set-custom-attributes-in-desktop-local-sessions)
 
 #### 关闭扩展思考
 

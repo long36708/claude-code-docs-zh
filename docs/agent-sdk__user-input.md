@@ -83,7 +83,7 @@ const options = { canUseTool: handleToolRequest };
 | `Edit` | `file_path`、`old_string`、`new_string` |
 | `Read` | `file_path`、`offset`、`limit` |
 
-有关完整的输入架构，请参阅 SDK 参考：[Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#tool-input%2Foutput-types) | [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#tool-input-types)。
+有关输入 schema，请参阅 SDK 参考：[Python](https://code.claude.com/docs/zh-CN/agent-sdk/python.md#tool-input%2Foutput-types) | [TypeScript](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#tool-input-types)。
 
 您可以向用户显示此信息，以便他们可以决定是否允许或拒绝该操作，然后返回适当的响应。
 

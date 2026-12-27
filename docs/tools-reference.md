@@ -180,29 +180,39 @@ Bash 工具让 Claude 运行 shell 命令，例如构建、测试和 `git` 命�
 
 ### 超时和输出限制
 
-每个命令在超时下运行，Claude 管理它：当它需要比命令的默认值更长的时间时，它会传递 `timeout` 参数进行该调用。
+每个前台命令都在超时限制下运行。当 Claude 需要比命令默认值更长的时间时，它会在该调用中传递 `timeout` 参数。
 
-两个[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)控制 Claude 获得的内容，用于在前台运行的命令：
+要更改前台超时时间，请以毫秒为单位设置以下[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)：
 
-* `BASH_DEFAULT_TIMEOUT_MS` — 当 Claude 不传递超时时的默认值；开箱即用为两分钟
-* `BASH_MAX_TIMEOUT_MS` — 与默认值一起设置上限，限制 Claude 请求的任何超时：有效上限是两者中较大的，开箱即用为十分钟
+* `BASH_DEFAULT_TIMEOUT_MS`：Claude 未传递超时时间时使用的超时时间，默认为两分钟
+* `BASH_MAX_TIMEOUT_MS`：限制 Claude 所请求超时时间的上限，默认为十分钟。如果 `BASH_DEFAULT_TIMEOUT_MS` 更大，则以其值作为上限。
 
-在具有[后台命令时间限制](#time-limit-for-background-commands)的会话中，对于 Claude 在后台启动的命令，`timeout` 改为设置命令在那里可以运行多长时间，并使用该限制单独的默认值和最大值。[PowerShell 工具](#powershell-tool)遵循相同的超时规则并读取相同的两个变量。
+[PowerShell 工具](#powershell-tool)遵循相同的超时规则并读取相同的两个变量。无人值守会话中的后台命令有单独的[时间限制](#time-limit-for-background-commands)。
 
 #### 输出限制
 
-Claude Code 在命令运行时将命令的输出流式传输到工作文件；输出超过 5 GB 的命令会被杀死。命令完成后，Claude Code 从该文件读取输出，最多读取下面描述的读回窗口。输出中有多少以内联方式到达 Claude 取决于 Claude Code 是否将结果视为失败：
+Claude Code 会限制命令输出中以内联方式到达 Claude 的量，有效结果和失败各有一个限制：
 
 | 结果 | Claude 获得的内容 |
 | :- | :- |
-| 有效 | 默认内联最多约 30,000 个字符。超过该值，为保存到会话目录的文件的路径（文件超过 64 MiB 的部分会被截断），加上最多 2,000 个字符的预览。预览显示输出的开头，在某些[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中则显示其开头和结尾。Claude 在需要其余部分时读取或搜索该文件 |
+| 有效 | 默认内联最多约 30,000 个字符。超过该值，为保存到会话目录的文件的路径（文件超过 64 MiB 的部分会被截断），加上最多 2,000 个字符的预览。Claude 可以读取或搜索该文件以获取其余部分 |
 | 失败 | 内联最多约 10,000 个字符。超过该值，为该大小的头尾摘录，没有文件路径 |
 
-退出码为 1 的命令仅当 Claude Code 识别退出码 1 为该命令的良性结果时，才计为 Bash 工具的有效结果：`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test` 和 `[`，加上 `git diff` 和 `git grep`。退出码为 1 的所有其他命令都计为失败，即使退出 1 是良性信息结果：`pgrep` 和 `jq -e` 没有匹配项，`cmp` 的文件不同。
+以退出码 0 退出的命令为有效结果。在 Bash 工具中，仅以下命令的退出码 1 可以计为有效结果：
 
-设置 [`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/zh-CN/env-vars) 变量可更改 Claude Code 从工作文件开头读回的字符数：默认 30,000，最多 150,000。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，Claude Code 从此读回窗口中获取失败命令的摘录。要让该摘录更深入地覆盖详细的构建或完整的测试套件日志，请提高此变量。
+* `grep`、`rg`、`egrep`、`fgrep` 和 `git grep`
+* `find`
+* `diff` 和 `git diff`
+* `test` 和 `[`
 
-要更改有效结果中 Claude 接收的内联内容量，请改为设置 [`bashOutputMaxChars`](https://code.claude.com/docs/zh-CN/settings-reference#bashoutputmaxchars) 设置，最多 128,000 个字符。它同时调整内联上限和读回窗口的大小，Claude Code 然后忽略 `BASH_MAX_OUTPUT_LENGTH`。需要 Claude Code v2.1.261 或更高版本。
+要让 Claude 看到长输出（例如详细的构建日志或完整的测试套件日志）中更多的内容，请更改以下其中一项：
+
+* **有效结果**：将 [`bashOutputMaxChars`](https://code.claude.com/docs/zh-CN/settings-reference#bashoutputmaxchars) 设置设为 Claude 以内联方式接收的字符数，最多 128,000。
+* **失败**：在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，提高 [`BASH_MAX_OUTPUT_LENGTH`](https://code.claude.com/docs/zh-CN/env-vars) 变量，最多 150,000。摘录取自输出开头的这么多字符，默认为 30,000。
+
+如果两者都设置，`bashOutputMaxChars` 会覆盖该变量。
+
+Claude Code 会停止输出超过 5 GB 的命令。
 
 ### 后台命令
 
@@ -218,8 +228,6 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 在无人值守运行的会话中，例如使用 `-p` 标志的运行、Agent SDK 应用程序、CI 作业或云端会话，后台 Bash 和 PowerShell 命令有时间限制。您在终端、桌面应用或 VS Code 扩展中使用的本地会话对后台命令没有时间限制。
 
-时间限制需要 Claude Code v2.1.285 或更高版本。在 v2.1.288 之前，它适用于每个会话。
-
 时间限制从命令进入后台的时刻开始计算：
 
 * Claude 在后台启动的命令获得 30 分钟，或 Claude 使用 `run_in_background` 传递的 `timeout`，最多 2 小时
@@ -227,7 +235,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 在使用 `-p` 标志且以文本形式（而不是使用 `--input-format stream-json`）传递提示词的运行中，两个默认值都是 10 分钟而不是 30 分钟。
 
-当后台命令达到其时间限制时，Claude Code 停止它并告诉 Claude 原因，Claude 可以使用更长的 `timeout` 重新启动命令，如果工作仍然需要的话。停止通知内容为 `Background command "<description>" was stopped after reaching its background time limit`。
+当后台命令达到其时间限制时，Claude Code 会停止它，并发出通知 `Background command "<description>" was stopped after reaching its background time limit`。Claude 可以使用更长的 `timeout` 重新启动该命令。
 
 #### 提高后台命令的时间限制
 
@@ -363,11 +371,9 @@ Glob 支持标准 glob 语法，包括用于递归目录匹配的 `**`：
 
 Glob 默认不遵守 `.gitignore`，因此它会找到被 gitignore 的文件和跟踪的文件。这与 [Grep](#grep-tool-behavior) 不同，后者会跳过被 gitignore 的文件。要使 Glob 遵守 `.gitignore`，请在启动 Claude Code 前设置 `CLAUDE_CODE_GLOB_NO_IGNORE=false`。
 
-### Glob 权限和输入检查
+### Glob 权限检查
 
 Claude Code 在检查搜索目录是否存在之前决定 Glob 调用的权限。它仍然对 [工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories) 之外的缺失 `path` 运行读取权限检查，因此针对某个路径的权限提示并不意味着该路径存在。
-
-包含空字节的 `pattern` 或 `path` 值会返回错误，要求 Claude 将其删除。
 
 ## Grep 工具行为
 
@@ -386,6 +392,11 @@ Claude 可以使用 `glob` 参数（如 `**/*.tsx`）按文件范围限制结果
 Grep 遵守 `.gitignore`，因此被 gitignore 的文件会被跳过。要搜索被 gitignore 的文件，Claude 直接传递其路径。
 
 Claude Code 在检查搜索 `path` 是否存在之前决定 Grep 调用的权限。它仍然对 [工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories) 之外的缺失 `path` 运行读取权限检查，因此路径的权限提示并不意味着该路径存在。
+
+如果 Claude 在 Bash 工具中使用 `grep` 未能找到您确定存在的文本，则可能是它跳过了该文件：
+
+* 在 macOS、Linux 和 WSL 上，默认情况下 Claude 的 shell 中的 `grep` 是[内嵌的 `ugrep`](#glob-tool-behavior)。它会在递归搜索中排除二进制文件和被 gitignore 的文件。
+* 要搜索这些文件，请让 Claude 使用 `command grep -ra`，它会运行系统的 `grep`。
 
 ## LSP 工具行为
 
@@ -517,14 +528,19 @@ Claude Code 使用 `-ExecutionPolicy Bypass` 仅在进程范围内生成 PowerSh
 
 ### Bash 拒绝规则也会关闭 PowerShell 工具
 
-在安装了 Git Bash 的 Windows 上，拒绝 Bash 也会在该会话中关闭 PowerShell 工具。这既适用于限定范围的规则（例如 `Bash(git push *)`），也适用于单独的 `Bash`，并且适用于来自您某个设置文件或 `--disallowedTools` 的规则。Claude Code 这样做是因为 `Bash` 规则不会限制 PowerShell 工具，后者有[自己的权限规则](https://code.claude.com/docs/zh-CN/permissions.md#powershell)。如果 PowerShell 保持开启，Claude 可能会在其中运行您的规则在 Bash 中所拒绝的内容。
+在安装了 Git Bash 的 Windows 上，在您的某个设置文件中或通过 `--disallowedTools` 拒绝 Bash，也会在该会话中关闭 PowerShell 工具。
+
+`Bash` 规则不会限制 PowerShell 工具，后者有[自己的权限规则](https://code.claude.com/docs/zh-CN/permissions.md#powershell)，因此让其保持开启可能会让 Claude 运行您的规则在 Bash 中所拒绝的内容。
 
 要在存在 Bash 拒绝规则的同时保持 PowerShell 工具开启，请执行以下任一操作：
 
 * 在您的环境或设置文件的 `env` 块中设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`，如[启用 PowerShell 工具](#enable-the-powershell-tool)中所示。
 * 向设置文件添加限定范围的 [`PowerShell` 权限规则](https://code.claude.com/docs/zh-CN/permissions#powershell)，例如 `PowerShell(git push *)` 拒绝规则。
 
-如果没有其中任何一项，限定范围的 Bash 拒绝规则会保留 Bash 工具可用，而 Claude Code 会在不发出警告的情况下关闭 PowerShell。移除整个 Bash 工具的规则会使 Claude 在该会话中没有任何 shell 工具。
+如果没有其中任何一项，Bash 拒绝规则会关闭什么取决于该规则：
+
+* **限定范围的规则，例如 `Bash(git push *)`**：仅关闭 PowerShell，且不发出警告。
+* **移除整个 Bash 工具的规则，例如单独的 `Bash`**：关闭两个 shell 工具，使 Claude 在该会话中没有任何 shell 工具可用。
 
 ### 设置、hooks 和 skills 中的 shell 选择
 
@@ -548,12 +564,13 @@ PowerShell 工具可以将来自 `grep`、`rg`、`egrep`、`fgrep`、`findstr`�
 
 ### Windows 编码和退出代码
 
-* 使用 `>` 和 `>>` 的重定向在 PowerShell 5.1 上写入 UTF-8 文件
-* Claude Code 将管道传输到本机命令标准输入的文本编码为 UTF-8
-* Claude Code 捕获错误输出时不包含 ANSI 转义序列
-* 其子进程等待标准输入的命令接收文件结束而不是挂起
-* 如果 `where.exe` 未找到匹配项，或者 `fc.exe` 或 `diff.exe` 发现文件不同，结果可能会显示 `Error: Exit code 1`，但命令并未失败。您无需执行任何操作。
-* 如果 `robocopy` 的退出码 1 到 7 显示为错误，则复制并未失败，您无需执行任何操作。`robocopy` 以退出码 0 到 7 报告结果（例如已复制的文件），失败时以 8 或更高的退出码退出。
+当 PowerShell 工具使用 PowerShell 5.1 时，使用 `>` 和 `>>` 的重定向会写入 UTF-8 文件。
+
+如果您在 PowerShell 工具中看到以下错误之一，则命令并未失败：
+
+* **`where.exe`**：未找到匹配项时显示 `Error: Exit code 1`
+* **`fc.exe` 和 `diff.exe`**：文件不同时显示 `Error: Exit code 1`
+* **`robocopy`**：1 到 7 之间的退出码，用于报告诸如已复制文件之类的结果。复制失败时以 8 或更高的退出码退出。
 
 ### 预览限制
 
@@ -564,23 +581,35 @@ PowerShell 工具在预览期间有以下已知限制：
 
 ## Read 工具行为
 
-Read 工具接收文件路径并返回带有行号的文件内容。
+Read 工具接收文件路径并返回带有行号的文件内容。它还可以读取图像、PDF 和 Jupyter 笔记本。
 
-读取空文件会返回一个通知，说明文件存在但内容为空，而 `offset` 超过最后一行会返回一个通知，给出文件的行数。
+### 读取图像
 
-Read 处理多种文件类型，不仅仅是纯文本：
+Read 将 PNG、JPEG、GIF 和 WebP 文件作为 Claude 可以看到的视觉内容返回。Claude 可能会看到大型屏幕截图的缩小版本。如果 Claude 遗漏了细微的细节，请要求它裁剪您关注的区域，例如通过 Bash 使用 ImageMagick，然后读取裁剪后的图像。
 
-* **图像**：PNG、JPEG、GIF 和 WebP 文件作为 Claude 可以看到的视觉内容返回，而不是原始字节。Claude Code 在发送大型图像之前会调整大小并重新压缩，以适应模型的图像大小限制，因此 Claude 可能会看到大型屏幕截图的缩小版本。
+Read 会拒绝读取大于 128 MB 的图像文件。请参阅 [File is too large to read as an image](https://code.claude.com/docs/zh-CN/errors.md#file-is-too-large-to-read-as-an-image)。
 
-  如果 Claude 在大型图像中遗漏了细微的像素级细节，请要求它裁剪您关注的区域，例如通过 Bash 使用 ImageMagick，然后读取裁剪后的图像。
+### 读取 PDF
 
-  Read 会拒绝读取大于 128 MB 的图像文件，并返回一个错误，告诉 Claude 调整图像大小或导出一个较小的副本，然后读取该副本。如果 Claude 在遇到该错误后停止而没有这样做，请参阅 [File is too large to read as an image](https://code.claude.com/docs/zh-CN/errors.md#file-is-too-large-to-read-as-an-image)。
-* **PDF**：Claude 完整读取短 `.pdf` 文件。对于超过 10 页的 PDF，它使用 `pages` 参数按范围读取，例如 `"1-5"`，一次最多 20 页。页面范围读取使用 poppler-utils 中的 `pdftoppm` 呈现页面，因此在 macOS 上使用 `brew install poppler` 安装，在 Debian 和 Ubuntu 上使用 `apt-get install poppler-utils` 安装。在 Windows 和其他平台上，安装一个将 `pdftoppm` 放在 `PATH` 上的 poppler 构建。没有它，页面范围读取会失败并显示 `pdftoppm is not installed`。
-* **Jupyter 笔记本**：`.ipynb` 文件返回所有单元格及其输出，包括代码、markdown 和可视化。如果笔记本的单元格总量超过 256 KB，或超过 [token 限制](#large-files)，则会返回错误。在 v2.1.346 或更高版本中，Claude 随后可以使用 `offset` 和 `limit` 读取其中一定范围的单元格。Read 会拒绝读取超过 100 MB 的笔记本文件。
+Claude 完整读取短 `.pdf` 文件。对于超过 10 页的 PDF，它使用 `pages` 参数按范围读取，例如 `"1-5"`，一次最多 20 页。
 
-Read 仅读取文件，不读取目录。Claude 使用 shell 命令（如 `ls`）列出目录内容。
+如果页面范围读取失败并显示 `pdftoppm is not installed`，请为您的平台安装 poppler-utils：
 
-Read 会拒绝读取其视为二进制扩展名的文件，例如 `.xlsx`、`.parquet`、`.heic` 或 `.zip`。被拒绝后 Claude 会继续工作：如果有适用于该文件类型的 skill，错误会建议使用该 skill，否则会建议使用能够读取该格式的 shell 命令或脚本。如果您 [`@` 提及](https://code.claude.com/docs/zh-CN/common-workflows#reference-files-and-directories)一个被 Read 拒绝的文件，Claude 会收到该文件的路径，但不会收到其内容。
+* **macOS**：`brew install poppler`
+* **Debian 和 Ubuntu**：`apt-get install poppler-utils`
+* **Windows 和其他平台**：一个将 `pdftoppm` 放在 `PATH` 上的 poppler 构建
+
+### 读取 Jupyter 笔记本
+
+对于 `.ipynb` 文件，Read 返回所有单元格及其输出。
+
+如果笔记本的单元格总量超过 256 KB，或超过 [token 限制](#large-files)，则会返回错误。在 v2.1.346 或更高版本中，Claude 随后可以使用 `offset` 和 `limit` 读取其中一定范围的单元格。Read 会拒绝读取超过 100 MB 的笔记本文件。
+
+### Read 拒绝读取的二进制文件
+
+Read 会拒绝读取其视为二进制扩展名的文件，例如 `.xlsx`、`.parquet`、`.heic` 或 `.zip`。如果有适用于该文件类型的 skill，错误会引导 Claude 使用该 skill，否则会引导其使用能够读取该格式的 shell 命令或脚本。
+
+如果您 [`@` 提及](https://code.claude.com/docs/zh-CN/common-workflows#reference-files-and-directories)一个被 Read 拒绝的文件，Claude 会收到该文件的路径，但不会收到其内容。
 
 ### 大型文件
 
@@ -601,31 +630,35 @@ Claude 起草的反馈已于 2026 年 12 月 7 日移除，同时移除的还有
 
 ## Task 工具可用性
 
-Task 跟踪工具 `TaskCreate`、`TaskGet`、`TaskUpdate`、`TaskList` 和 `TodoWrite` 默认仅在 Opus 4.7、Sonnet 4.6、Haiku 4.5 及更早的模型上可用。只要这些工具可用，您就会获得四个 Task 工具，或者当您设置 [`CLAUDE_CODE_ENABLE_TASKS=0`](https://code.claude.com/docs/zh-CN/env-vars) 时改为获得 `TodoWrite`。
+Task 跟踪工具如下：
 
-在所有其他模型上，Claude Code 会排除这些工具，除非您选择加入。这同样适用于 Claude Code 无法识别的模型 ID，例如通过 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)提供的自定义模型名称。在较新的模型上，Claude 可以在没有书面清单的情况下跟踪多步骤工作，而这些工具的定义和提醒会占用上下文。没有这些工具，Claude 在工作时不会向[任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)添加任何内容。
+* 四个 Task 工具：`TaskCreate`、`TaskGet`、`TaskUpdate` 和 `TaskList`
+* `TodoWrite`，当您设置 [`CLAUDE_CODE_ENABLE_TASKS=0`](https://code.claude.com/docs/zh-CN/env-vars) 时，它会取代 Task 工具
 
-如果您想在默认情况下没有这些工具的模型上使用它们，请执行以下操作之一：
+在以下情况下，Claude Code 默认提供这些工具：
 
-* 在启动 Claude Code 之前导出 [`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`](https://code.claude.com/docs/zh-CN/env-vars)，例如 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude`。Claude Code 随后会在每个模型和每个提供商上提供相同的工具
+* 您使用 Opus 4.7、Sonnet 4.6、Haiku 4.5 或更早的模型
+* 您在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)或[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中工作，无论使用哪个模型
+
+在其他情况下，这些工具处于关闭状态，直到您选择加入，并且 Claude 在工作时不会向[任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)添加任何内容。这些情况包括 Claude Code 无法识别的模型 ID，例如通过 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)提供的自定义模型名称。
+
+在较新的模型上，Claude 可以在没有书面清单的情况下跟踪多步骤工作，而这些工具的定义和提醒会占用上下文。若要选择加入，请执行以下操作之一：
+
+* 在启动 Claude Code 之前导出 [`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`](https://code.claude.com/docs/zh-CN/env-vars)，例如 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude`
 * 在 [`--allowedTools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中命名其中一个工具，例如 `claude --allowedTools TaskCreate`
 * 在 [`--tools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中列出这些工具，这会将会话的内置工具限制为它命名的工具。将您想要的工具与您使用的其他内置工具一起包括
 * 在 Agent SDK 中，[`allowedTools` 和 `tools` 选项](https://code.claude.com/docs/zh-CN/agent-sdk/todo-tracking#model-availability)的工作方式与这两个标志相同
 
-在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)和[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 在每个模型上提供相同的工具，无论是否列出。
-
-此处描述的默认集合适用于 Claude Code v2.1.268 及更高版本。
-
 ### 子代理和 agent team 中的 Task 跟踪工具
 
-子代理仅在您的会话拥有 Task 跟踪工具时才拥有这些工具，无论子代理运行什么模型。进程内 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友在您的会话拥有 Task 跟踪工具时也拥有这些工具。[分割窗格](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)队友是一个单独的 Claude Code 进程，它[继承](https://code.claude.com/docs/zh-CN/agent-teams.md#permissions)您的 `--tools` 列表和拒绝规则，但不继承 `--allowedTools`，因此请检查您的设置：
+子代理仅在您的会话拥有 Task 跟踪工具时才拥有这些工具。进程内 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友在您的会话拥有 Task 跟踪工具时也拥有这些工具。
+
+[分割窗格](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)队友是一个单独的 Claude Code 进程，它[继承](https://code.claude.com/docs/zh-CN/agent-teams.md#permissions)您的 `--tools` 列表和拒绝规则，但不继承 `--allowedTools`，因此请检查您的设置：
 
 * **没有 `--tools` 列表或拒绝规则，且未为队友设置 `CLAUDE_CODE_ENABLE_TODO_TOOLS`**：队友拥有其自身模型默认具备的 Task 跟踪工具。
-* **在您的 shell 中导出了 `CLAUDE_CODE_ENABLE_TODO_TOOLS`**：Claude Code 会向队友传递一组固定的环境变量，其中不包括您导出的那个变量。若要同时为队友设置该变量，请在 shell 中运行 `claude --settings '{"env":{"CLAUDE_CODE_ENABLE_TODO_TOOLS":"1"}}'` 来启动会话。队友也会获得您的 [`--settings`](https://code.claude.com/docs/zh-CN/settings#change-a-setting-for-one-session) 值。
+* **在您的 shell 中导出了 `CLAUDE_CODE_ENABLE_TODO_TOOLS`**：Claude Code 不会将该变量传递给队友。若要同时为队友设置该变量，请在启动会话时通过 [`--settings`](https://code.claude.com/docs/zh-CN/settings#change-a-setting-for-one-session) 传入：`claude --settings '{"env":{"CLAUDE_CODE_ENABLE_TODO_TOOLS":"1"}}'`。
 * **`--tools` 中命名了 Task 跟踪工具**：队友在任何模型上都拥有这些工具。
 * **某个 Task 跟踪工具未包含在 `--tools` 中或在拒绝规则中被命名**：队友不具备该工具。
-
-没有 Task 工具时，Agent 通过消息而不是[共享任务列表](https://code.claude.com/docs/zh-CN/agent-teams.md#assign-and-claim-tasks)与其团队协调。
 
 ## WebFetch 工具行为
 
@@ -803,11 +836,7 @@ Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。
 * 当读取文件不需要权限提示且 Read tool 可用时，其他模型可以覆盖未读的文件。对于位于您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，Claude 可能仍需要先读取。
 * 某些文件在每个模型上都需要读取，例如 Jupyter notebooks 和 Claude 仅部分读取的文件（带有[`PARTIAL view` 通知](#large-files)）。
 
-此约束不适用于新文件。
-
 使用 Bash 查看文件也可能满足此要求，遵循[Edit tool 行为](#edit-tool-behavior)中描述的相同规则。
-
-对于对现有文件的部分更改，Claude 使用 Edit 而不是 Write。
 
 ## 检查哪些工具可用
 

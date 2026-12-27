@@ -3413,6 +3413,8 @@ exit 0
 }
 ```
 
+当多个 skill、命令或 Agent 文件同时发生更改时（例如切换 Git 分支时），您的 hook 可以针对所有这些文件只运行一次。此时 `file_path` 字段会指明其中一个文件，或包含这些文件的文件夹。
+
 #### ConfigChange 决策控制
 
 要阻止更改之后的[设置](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)或 [skill](https://code.claude.com/docs/zh-CN/skills.md#live-change-detection) 重新加载，请让您的 `ConfigChange` hook 以退出码 2 退出，或返回 `"decision": "block"`。要丢弃某项设置更改，请在磁盘上撤销该更改，并重新启动每个正在运行的会话。

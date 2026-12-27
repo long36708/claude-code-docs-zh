@@ -41,29 +41,32 @@ agent:
 
 ## 为发布准备您的插件
 
-名称、版本、验证和从市场安装决定了发布是否对安装它的人有效。在第一次发布前检查它们，以及在之后的每次发布前再次检查。
+在首次发布前按照以下步骤操作，以确保插件对其用户有效。在之后的每次发布前，检查版本、验证插件，并确认新版本能够加载。
 
 **1. 选择永久名称**
 
-用户通过 `name@marketplace` 安装、启用和配置您的插件，因此重命名的插件对每个现有安装都是不同的插件。选择一个 kebab-case 名称，例如 `deploy-helper`，因为 `claude plugin validate` 会对其他形式发出警告。请将此名称视为永久的。在 `plugin.json` 中设置 `displayName` 以获取用户看到的标签。
+选择一个 kebab-case 名称，例如 `deploy-helper`，因为 `claude plugin validate` 会对其他形式发出警告。请将此名称视为[永久的](#rename-or-remove-a-plugin)，因为用户通过 `name@marketplace` 安装、启用和配置您的插件。
+
+在 `plugin.json` 中设置 `displayName` 以获取用户看到的标签。
 
 **2. 决定如何版本化**
 
-如果您在 `plugin.json` 中设置 `version` 并稍后推送提交而不更改它，`claude plugin update` 会打印 `<name> is already at the latest version (1.0.0).`，用户保留旧副本。要么在每次发布时增加 `version`，要么在 git 托管的市场中省略它，以便 Claude Code 改用提交 SHA。请参阅[版本和更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#versions-and-updates)。
+要么在每次发布时增加 `plugin.json` 中的 `version`，要么在 git 托管的市场中省略它，以便 Claude Code [改用提交 SHA](https://code.claude.com/docs/zh-CN/plugins/loading.md#versions-and-updates)。
+
+如果您设置了 `version` 并稍后推送提交而不更改它，`claude plugin update` 会打印 `<name> is already at the latest version (1.0.0).`，用户保留旧副本。
 
 **3. 验证**
 
 在您的 shell 中，运行 `claude plugin validate --strict ./your-plugin`。干净的运行会打印 `✔ Validation passed`。
 
-* **在 CI 中**：保持 `--strict`，它也会因为警告（例如未知的清单字段或缺少 `version`）而以退出代码 1 失败运行。如果您在上一步中选择省略 `version`，则删除 `--strict`。
+* **在 CI 中**：保持 `--strict`，它也会因为警告（例如未知的清单字段或缺少 `version`）而以退出码 1 失败运行。如果您在上一步中选择省略 `version`，则删除 `--strict`。
 * **路径**：验证报告不以 `./` 开头的组件路径。在 hook 命令和 MCP 服务器配置中，将文件引用为 `${CLAUDE_PLUGIN_ROOT}/...`。请参阅[路径规则](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#path-rules)。
 
 **4. 从本地市场安装它**
 
-在您的 shell 中，使用 `claude plugin marketplace add ./path-to-marketplace` 添加列出插件的本地市场，从中安装插件，并启动会话以确认它加载。
+[创建一个列出该插件的本地市场](https://code.claude.com/docs/zh-CN/plugins/create-marketplace.md)。在您的 shell 中，使用 `claude plugin marketplace add ./path-to-marketplace` 添加它，从中安装插件，并启动会话以确认它加载。
 
-* 对于最小的有效市场，请参阅[创建市场](https://code.claude.com/docs/zh-CN/plugins/create-marketplace.md)。
-* 要了解安装是加载您的源目录还是缓存副本，请参阅[就地和复制的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)。
+要了解安装是加载您的源目录还是缓存副本，请参阅[就地和复制的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)。
 
 **5. 填写用户看到的元数据**
 
@@ -71,7 +74,7 @@ agent:
 
 **6. 运行您的 eval 套件**
 
-如果您有 eval 套件，在您的 shell 中运行 `claude plugin eval`。它运行插件的测试用例并对结果进行评分，这在您更改插件时捕获回归。请参阅[使用 evals 测试插件](https://code.claude.com/docs/zh-CN/plugin-evals.md)。
+如果您有 [eval 套件](https://code.claude.com/docs/zh-CN/plugin-evals.md)，请在您的 shell 中运行 `claude plugin eval`，以便在更改插件时捕获回归。
 
 ## 不使用市场共享插件
 
@@ -142,7 +145,11 @@ Anthropic 的官方市场 `claude-plugins-official` 不通过目录门户接受�
 
 提交需要付费的 claude.ai 计划。在 Team 和 Enterprise 上，您还需要一个[可以提交的角色](https://claude.com/docs/directory/publish#confirm-you-can-submit-to-the-directory)，例如 Owner。
 
-**2. 在本地验证插件**
+**2. 检查您的组织可以包含哪些插件组件**
+
+如果您的组织未获得 [Verified](https://claude.com/docs/directory/publish#prepare-for-review) 认证，目录会拒绝包含某些组件（例如 hook 或本地 MCP 服务器）的插件。请在提交前移除这些组件，或改为通过[您自己的市场](#publish-through-your-own-marketplace)发布。
+
+**3. 在本地验证插件**
 
 要查找[会导致提交被拒绝的问题](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#check-a-plugin-against-anthropics-directory)，请在您的 shell 中运行以下命令，并将 `./your-plugin` 替换为您的插件目录的路径：
 
@@ -152,15 +159,15 @@ claude plugin validate ./your-plugin --profile directory --strict
 
 `--profile directory` 标志需要 Claude Code v2.1.305 或更高版本。
 
-**3. 完成提交前检查清单**
+**4. 完成提交前检查清单**
 
 `claude plugin validate` 命令只运行 Anthropic 目录检查的一部分，因此还请完成 claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#run-the-checks-before-you-submit)。
 
-**4. 检查哪些组件在 Claude Code 之外加载**
+**5. 检查哪些组件在 Claude Code 之外加载**
 
 要查看插件的哪些组件会在 claude.ai 和 Cowork 中加载，请查看 claude.com 上的 [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)。
 
-**5. 在开发者门户中提交**
+**6. 在开发者门户中提交**
 
 打开开发者门户 [claude.ai/directory/manage](https://claude.ai/directory/manage)，并按照 claude.com 上的 [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) 操作。
 

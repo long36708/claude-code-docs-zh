@@ -1018,7 +1018,12 @@ claude
 
 ### 每个权限模式中的关键路径移除
 
-在 `auto` 模式下，当 Claude Code 无法在命令运行前检查移除的目标时（如 `rm -rf "$DIR"/*`），[分类器](#eliminate-prompts-with-auto-mode)可以批准或阻止该移除。默认情况下，这需要[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或者在 macOS、Linux 或 WSL 上运行、使用 Claude Code v2.1.340 或更高版本并启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话。
+在 `auto` 模式下，对于 Claude Code 无法预先检查其目标的部分[关键路径](#other-targets-that-count-as-critical-paths) `rm` 命令（如 `rm -rf "$DIR"/*`），[分类器](#eliminate-prompts-with-auto-mode)可以批准或阻止它们。默认情况下，分类器仅在以下会话中批准或阻止这些命令：
+
+* [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+* 在 macOS、Linux 或 WSL 上运行、使用 Claude Code v2.1.340 或更高版本并启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话
+* 在原生 Windows 的 Git Bash 中运行 `rm`、使用 Claude Code v2.1.358 或更高版本并启用功能标志获取的会话
+* [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 中的本地会话，且 [Claude Code](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab) 在 macOS 或 Linux 上为 v2.1.347 或更高版本，或在 Windows 上为 v2.1.358 或更高版本
 
 对于分类器未作决定的关键路径移除，结果取决于您的权限模式：
 

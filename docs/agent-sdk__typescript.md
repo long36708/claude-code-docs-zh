@@ -506,7 +506,7 @@ function resolveSettings(
 | 参数 | 类型 | 默认值 | 描述 |
 | :- | :- | :- | :- |
 | `options.cwd` | `string` | `process.cwd()` | 解析项目设置和本地设置时所相对的目录 |
-| `options.settingSources` | [`SettingSource`](#settingsource)`[]` | 所有来源 | 要加载哪些文件系统来源。传入 `[]` 可跳过用户设置、项目设置和本地设置。[端点托管策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 在所有情况下都会加载。仅当您传入 `options.serverManagedSettings` 时，`resolveSettings()` 才会包含服务器托管设置 |
+| `options.settingSources` | [`SettingSource`](#settingsource)`[]` | 所有来源 | 要加载哪些文件系统来源。传入 `[]` 可跳过用户设置、项目设置和本地设置。[端点托管策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 的加载不受此选项影响 |
 | `options.managedSettings` | `Settings` | `undefined` | 由嵌入宿主提供的策略层级设置。遵循与 [`Options` 中的 `managedSettings`](#options) 相同的规则，不同之处在于 `resolveSettings()` 不会执行已配置的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)，因此快照中可能包含实时会话会丢弃的设置 |
 | `options.serverManagedSettings` | `Settings` | `undefined` | 来自 `/api/claude_code/settings` 的服务器托管设置负载。非限制性键将不经过滤直接传递 |
 | `options.readRegistryPolicy` | `() => { hklm: string \| null; hkcu: string \| null } \| undefined` | `undefined` | 在原生 Windows 上使用的一个同步函数，返回每个配置单元中名为 `Settings` 的 [策略注册表值](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 中的字符串，这样 SDK 就不会启动 `reg.exe`。对于没有该值的配置单元，请返回 `null`。如果该函数返回 `undefined` 或抛出错误，SDK 会启动 `reg.exe`。需要 Agent SDK v0.3.345 或更高版本 |
@@ -1412,11 +1412,13 @@ const result = query({
 
 ### `PermissionMode`
 
+用于控制工具执行的权限模式。关于在 `bypassPermissions` 模式下仍然适用的控制措施，请参阅[绕过权限模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions)。
+
 ```typescript theme={null}
 type PermissionMode =
   | "default" // 标准权限行为
   | "acceptEdits" // 自动接受文件编辑
-  | "bypassPermissions" // 绕过权限检查；显式的询问规则仍会提示
+  | "bypassPermissions" // 绕过大多数权限检查
   | "plan" // 规划模式 - Claude 进行探索和规划
   | "dontAsk" // 拒绝原本会提示的调用
   | "auto"; // 由模型分类器审查 shell 命令和网络请求等操作
@@ -6349,7 +6351,14 @@ type SandboxSettings = {
 
 > [!NOTE]
 >
-> 沙箱依赖于平台支持，在 Linux 上还依赖 `bubblewrap` 和 `socat` 等工具。当 `enabled` 为 `true` 且沙箱无法启动时，`query()` 会报告一条 `subtype: "error_during_execution"` 的 `result` 消息，并在 `errors` 中给出原因。对于单消息 `query()` 调用，SDK 会在产出该错误结果后抛出异常，因此请将循环包裹在 try 块中以便继续执行。有关错误约定，请参阅[处理结果](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result)。
+> 沙箱依赖于平台支持。在 Linux 上，它还需要 `bubblewrap` 和 `socat` 等工具。
+>
+> 当已启用的沙箱未通过其[启动检查](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-failifunavailable)时，`query()` 会报告一条包含以下字段的 `result` 消息：
+>
+> * **`subtype`**：`"error_during_execution"`
+> * **`errors`**：原因
+>
+> 单消息 `query()` 调用会[在产出错误结果后抛出异常](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result)，因此请将循环包裹在 try 块中，以便在失败后继续执行。
 >
 > 如需改为在沙箱外运行，请设置 `failIfUnavailable: false`。
 

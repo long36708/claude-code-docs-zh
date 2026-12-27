@@ -36,7 +36,7 @@ Claude Agent SDK 提供权限控制来管理 Claude 如何使用工具。使用�
 
 **3. 询问规则**
 
-检查来自 [settings.json](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings) 的 `ask` 规则。如果询问规则匹配，调用会传递到您的 [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input) 以获得确认，即使在 `bypassPermissions` 模式下也是如此。
+检查来自 [settings.json](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings) 的 `ask` 规则。启用沙箱隔离时，请参阅 [裸 `Bash` 询问规则何时适用](https://code.claude.com/docs/zh-CN/permissions#how-permissions-interact-with-sandboxing)。如果询问规则适用，调用会传递到您的 [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input) 以获得确认，即使在 `bypassPermissions` 模式下也是如此。
 
 需要用户交互的工具行为相同。`AskUserQuestion` 以及其服务器设置了 [`_meta["anthropic/requiresUserInteraction"]`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具会传递到回调，即使允许规则匹配也是如此。在 `dontAsk` 模式下，这两种情况都会被拒绝，因为该模式会将每个权限提示转为拒绝。MCP 注解需要 Claude Code v2.1.199 或更高版本。
 
@@ -120,7 +120,7 @@ Claude Agent SDK 提供权限控制来管理 Claude 如何使用工具。使用�
 ```typescript theme={null}
 const options = {
   allowedTools: ["Read", "Glob", "Grep"],
-  permissionMode: "dontAsk"
+  permissionMode: "dontAsk" as const
 };
 ```
 
@@ -165,12 +165,12 @@ SDK 支持以下权限模式：
 | `dontAsk` | 拒绝而不是提示 | 任何原本会提示的调用都会被拒绝，且不调用 `canUseTool`，不过您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准[其中部分调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。由 `allowed_tools` 或 `settings.json` 允许规则批准的调用会运行，在 `default` 模式下无需批准的调用也会运行。某些调用，例如[从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)，即使 `allowed_tools` 或允许规则与其匹配也会被拒绝。完整列表请参阅[不询问模式](#don’t-ask-mode-dontask) |
 | `acceptEdits` | 自动接受文件编辑 | 您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)内的文件编辑和[文件系统操作](#accept-edits-mode-acceptedits)（`mkdir`、`rm`、`mv` 等）会被自动批准 |
 | `bypassPermissions` | 绕过权限检查 | 工具无需权限提示即可运行，但[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)，以及在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外您的应用程序[标记为 `always_ask`](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools) 的自定义工具除外。请谨慎使用 |
-| `plan` | 计划模式 | Claude 进行探索和规划。使用 Claude 的文件工具所做的编辑会交给您的 `canUseTool` 回调，即使某条允许规则与之匹配也是如此 |
+| `plan` | 计划模式 | Claude 进行探索和规划。有关哪些调用会交给您的 `canUseTool` 回调，请参阅[计划模式](#plan-mode-plan) |
 | `auto` | 由模型分类的批准 | 模型分类器会审查 shell 命令和网络请求等操作，对其审查的每个操作予以允许或阻止。有关可用性和决策顺序，请参阅[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) |
 
 > [!WARNING]
 >
-> **子代理继承：** 如果您的主会话处于[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)，那么即使某个子代理的 [`AgentDefinition`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#agentdefinition) 设置了 `permissionMode: "acceptEdits"`，它仍会在计划模式下运行。该子代理对您源文件的 `Edit` 和 `Write` 调用仍会交给您的 `canUseTool` 回调。计划模式同样适用于您定义的子代理，这样将工作交给子代理就无法绕过先审查计划这一步。
+> **子代理继承：** 如果您的主会话处于[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)，那么即使某个子代理的 [`AgentDefinition`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#agentdefinition) 设置了 `permissionMode: "acceptEdits"`，它仍会在计划模式下运行。计划模式同样适用于您定义的子代理，这样将工作交给子代理就无法绕过先审查计划这一步。
 >
 > 子代理会从主会话继承 `plan`、`acceptEdits`、`auto` 或 `bypassPermissions`；当主会话处于 `default` 或 `dontAsk` 模式时，子代理会以您设置的模式运行。即便如此，Claude Code 也永远不会应用 `"bypassPermissions"` 值，并且仅当该子代理[可以使用自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)时才会应用 `"auto"` 值。`bypassPermissions` 这一例外需要 Claude Code v2.1.267 或更高版本。
 >
@@ -224,7 +224,7 @@ SDK 支持以下权限模式：
 
 > [tab] 流式传输期间
 >
-> 调用 `set_permission_mode()`（Python）或 `setPermissionMode()`（TypeScript）可在会话中途更改模式。新模式会立即对所有后续工具请求生效。这样您可以先采用严格限制，随着信任建立再放宽权限，例如在审查 Claude 的初始方案后切换到 `acceptEdits`。
+> 调用 `set_permission_mode()`（Python）或 `setPermissionMode()`（TypeScript）可在会话中途更改模式。例如，在审查 Claude 的初始方案后切换到 `acceptEdits`。新模式会立即生效。
 >
 > ```python Python theme={null}
 > import asyncio
@@ -318,18 +318,18 @@ SDK 支持以下权限模式：
 
 > [!WARNING]
 >
-> 请极其谨慎地使用。在此模式下，Claude 拥有完全的系统访问权限。仅在您信任所有可能操作的受控环境中使用。
+> 在此模式下，Claude 拥有完全的系统访问权限。仅在您信任所有可能操作的受控环境中使用。对您未在 `allowed_tools` 中列出的工具的调用也会被批准。
 >
-> `allowed_tools` 不会约束此模式，对您未列出的工具的调用也会被批准。以下控制措施仍然适用：
+> 以下控制措施仍然适用：
 >
-> * 拒绝规则、显式 `ask` 规则和 hook 会在模式检查之前进行评估，仍然可以阻止工具。
+> * 拒绝规则、[适用的 `ask` 规则](#how-permissions-are-evaluated)和 hook 会在权限模式这一步之前进行评估，仍然可以阻止工具。
 > * [您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具、需要用户交互的工具、被识别出的[关键路径删除](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)，以及被标记为 [`Dangerous rm operation not ruled out`](https://code.claude.com/docs/zh-CN/permission-modes#dangerous-rm-operation-not-ruled-out) 的 Bash 命令仍会交给您的 `canUseTool` 回调处理。识别关键路径删除的检查[可能会漏掉某些命令](https://code.claude.com/docs/zh-CN/permission-modes.md#critical-paths)，您也可以[关闭关键路径删除提示](https://code.claude.com/docs/zh-CN/permission-modes.md#turn-off-the-critical-path-removal-prompt-in-bypasspermissions-mode)。在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)之外，对您的应用程序[标记为 `always_ask`](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools#require-approval-for-specific-tools) 的自定义工具的调用也会交给该回调处理。
 >   * 在沙箱的自动允许模式下，[内联脚本](https://code.claude.com/docs/zh-CN/permission-modes.md#removals-inside-nested-commands-and-inline-scripts)中的部分关键路径删除会直接运行，不会交给该回调。
 > * [跨会话消息传递保护措施](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)仍然适用。
 
 #### 计划模式（`plan`）
 
-Claude 会探索代码库并制定计划。在规划期间，使用 Claude 的文件工具在[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)之外所做的编辑会交给您的 `canUseTool` 回调，即使某条允许规则与之匹配或 `PreToolUse` hook 返回 `allow` 也是如此。[`AskUserQuestion`](https://code.claude.com/docs/zh-CN/agent-sdk/user-input#handle-clarifying-questions) 调用也会交给您的回调，即使某条允许规则指定了该工具。
+Claude 会探索代码库并制定计划。在规划期间，[`AskUserQuestion`](https://code.claude.com/docs/zh-CN/agent-sdk/user-input#handle-clarifying-questions) 调用以及使用 Claude 的文件工具在[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)之外所做的大多数编辑会交给您的 `canUseTool` 回调，即使某条允许规则与之匹配也是如此。当 `PreToolUse` hook 返回 `allow` 时，这些编辑同样会交给您的回调。
 
 当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)可用时，对于没有允许规则批准的以下调用，Claude Code 可以在规划期间将其发送给[自动模式的分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)进行审查，而不是交给您的回调：
 
@@ -355,7 +355,7 @@ Claude 会探索代码库并制定计划。在规划期间，使用 Claude 的�
 
 > [!NOTE]
 >
-> 在 TypeScript SDK 中，如果您在设置 `permissionMode: 'plan'` 的同时设置了 `allowDangerouslySkipPermissions: true`，文件编辑仍会交给您的 `canUseTool` 回调。要在之后通过 `setPermissionMode()` 将以计划模式启动的会话切换到 `bypassPermissions`，您需要从一开始就设置 `allowDangerouslySkipPermissions`。
+> 要在之后将以计划模式启动的 TypeScript 会话切换到 `bypassPermissions`，请从一开始就设置 `allowDangerouslySkipPermissions: true`。然后在需要切换时调用 [`setPermissionMode()`](#set-permission-mode)。当会话处于计划模式时，使用 Claude 的文件工具在受保护路径之外所做的大多数编辑仍会交给您的 `canUseTool` 回调。
 
 **适用场景：** 您希望 Claude 先制定计划，例如在代码审查期间或进行大型更改之前。
 

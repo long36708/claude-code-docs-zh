@@ -52,7 +52,7 @@ Python SDK 提供了两种与 Claude Code 交互的方式：
 
 ### `query()`
 
-默认情况下，为与 Claude Code 的每次交互创建一个新会话。返回一个异步迭代器，在消息到达时产生消息。每次调用 `query()` 都会重新开始，除非您在 [`ClaudeAgentOptions`](#claudeagentoptions) 中传递 `continue_conversation=True` 或 `resume`，否则不会记住之前的交互。请参阅[会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。
+每次调用都会开始一个新对话，除非您在 [`ClaudeAgentOptions`](#claudeagentoptions) 中传递 `continue_conversation=True` 或 `resume`。返回一个异步迭代器，在消息到达时产生消息。请参阅[会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md)。
 
 ```python theme={null}
 async def query(
@@ -178,9 +178,14 @@ async def greet(args: dict[str, Any]) -> dict[str, Any]:
 
 #### `ToolAnnotations`
 
-工具的行为提示，作为 [`tool()`](#tool) 的 `annotations` 参数传递。`ToolAnnotations` 扩展了 MCP SDK 的 `mcp.types.ToolAnnotations`，添加了 `maxResultSizeChars` 字段，您可以用 camelCase 或 snake\_case 编写每个提示：`ToolAnnotations(readOnlyHint=True)` 和 `ToolAnnotations(read_only_hint=True)` 是等效的。要从对象中读回某个提示，请使用已安装的 `mcp` 包所声明的拼写：在 `mcp` 1.x 上为 `.readOnlyHint`，在 2.x 上为 `.read_only_hint`，而 `.maxResultSizeChars` 在两者上均可使用。您也可以在 SDK 接受注解的任何地方传递普通的 `mcp.types.ToolAnnotations`。
+工具的行为提示，作为 [`tool()`](#tool) 的 `annotations` 参数传递。此类扩展了 MCP SDK 的 `mcp.types.ToolAnnotations`，添加了 `maxResultSizeChars` 字段。Agent SDK 接受这两种类型中任一类型的注解。
 
-snake\_case 名称和类型化的 `maxResultSizeChars` 字段需要 Python Agent SDK 0.2.140 或更高版本。版本 0.1.31 到 0.2.139 重新导出 `mcp.types.ToolAnnotations` 不变。在版本 0.1.55 到 0.2.139 上，您仍然可以将 `maxResultSizeChars` 作为关键字参数传递：MCP 类接受额外字段，SDK 将值转发给 Claude Code。
+在 Agent SDK 的类上，每个提示都有 camelCase 和 snake\_case 两种拼写：
+
+* **设置提示**：使用任一拼写均可。`ToolAnnotations(readOnlyHint=True)` 和 `ToolAnnotations(read_only_hint=True)` 是等效的。
+* **读回提示**：与已安装的 `mcp` 版本保持一致。在 1.x 上使用 `.readOnlyHint`，在 2.x 上使用 `.read_only_hint`。`.maxResultSizeChars` 在两者上均可使用。
+
+snake\_case 名称和类型化的 `maxResultSizeChars` 字段需要 Python Agent SDK 0.2.140 或更高版本。在版本 0.1.55 到 0.2.139 上，您仍然可以将 `maxResultSizeChars` 作为关键字参数传递。
 
 所有字段都是可选的。客户端不应依赖这些提示来做出安全决策。
 
@@ -191,7 +196,9 @@ snake\_case 名称和类型化的 `maxResultSizeChars` 字段需要 Python Agent
 | `destructiveHint` | `bool \| None` | `True` | 如果为 `True`，工具可能执行破坏性更新（仅当 `readOnlyHint` 为 `False` 时有意义） |
 | `idempotentHint` | `bool \| None` | `False` | 如果为 `True`，使用相同参数的重复调用没有额外效果（仅当 `readOnlyHint` 为 `False` 时有意义） |
 | `openWorldHint` | `bool \| None` | `True` | 如果为 `True`，工具与外部实体交互（例如，网络搜索）。如果为 `False`，工具的域是封闭的（例如，记忆工具） |
-| `maxResultSizeChars` | `int \| None` | `None` | Claude Code 将此工具的文本结果保持内联在对话中而不是保存到文件的字符数，最多 500,000。包含图像的结果不受影响。Claude Code 设置而不是 MCP 提示：SDK 在工具的 `_meta` 中以 `anthropic/maxResultSizeChars` 的形式发送它。请参阅 [提高特定工具的限制](https://code.claude.com/docs/zh-CN/mcp.md#raise-the-limit-for-a-specific-tool) |
+| `maxResultSizeChars` | `int \| None` | `None` | Claude Code 将此工具的文本结果保持内联在对话中而不是保存到文件的字符数上限，最多 500,000。包含图像的结果不受影响。请参阅 [提高特定工具的限制](https://code.claude.com/docs/zh-CN/mcp.md#raise-the-limit-for-a-specific-tool) |
+
+此示例将一个搜索工具标记为只读且与外部实体交互：
 
 ```python theme={null}
 from claude_agent_sdk import tool, ToolAnnotations
@@ -251,10 +258,10 @@ async def multiply(args):
 calculator = create_sdk_mcp_server(
     name="calculator",
     version="2.0.0",
-    tools=[add, multiply],  # Pass decorated functions
+    tools=[add, multiply],  # 传递装饰后的函数
 )
 
-# Use with Claude
+# 与 Claude 一起使用
 options = ClaudeAgentOptions(
     mcp_servers={"calc": calculator},
     allowed_tools=["mcp__calc__add", "mcp__calc__multiply"],
@@ -449,12 +456,12 @@ def tag_session(
 ```python theme={null}
 from claude_agent_sdk import list_sessions, tag_session
 
-# Tag the most recent session
+# 标记最近的会话
 sessions = list_sessions(directory="/path/to/project", limit=1)
 if sessions:
     tag_session(sessions[0].session_id, "needs-review")
 
-# Later: find all sessions with that tag
+# 稍后：查找所有带有该标签的会话
 for session in list_sessions(directory="/path/to/project"):
     if session.tag == "needs-review":
         print(session.summary)
@@ -500,7 +507,7 @@ from claude_agent_sdk import fork_session, list_sessions
 sessions = list_sessions(directory="/path/to/project", limit=1)
 if sessions:
     forked = fork_session(sessions[0].session_id, title="Try the OAuth approach")
-    print(forked.session_id)  # pass as ClaudeAgentOptions(resume=...) to continue the fork
+    print(forked.session_id)  # 作为 ClaudeAgentOptions(resume=...) 传递以继续该分叉
 ```
 
 ## 类
@@ -714,20 +721,20 @@ async def custom_permission_handler(
 ) -> PermissionResultAllow | PermissionResultDeny:
     """Custom logic for tool permissions."""
 
-    # Block writes to system directories
-    if tool_name == "Write" and input_data.get("file_path", "").startswith("/system/"):
+    # 阻止 /system/ 下的 Write 和 Edit 调用
+    if tool_name in ["Write", "Edit"] and input_data.get("file_path", "").startswith("/system/"):
         return PermissionResultDeny(
             message="System directory write not allowed", interrupt=True
         )
 
-    # Redirect sensitive file operations
+    # 重定向敏感文件操作
     if tool_name in ["Write", "Edit"] and "config" in input_data.get("file_path", ""):
         safe_path = f"./sandbox/{input_data['file_path']}"
         return PermissionResultAllow(
             updated_input={**input_data, "file_path": safe_path}
         )
 
-    # Allow everything else
+    # 允许其他所有操作
     return PermissionResultAllow(updated_input=input_data)
 
 
@@ -739,7 +746,7 @@ async def main():
         await client.query("Update the system config file")
 
         async for message in client.receive_response():
-            # Will use sandbox path instead
+            # 将改用沙箱路径
             print(message)
 
 
@@ -1044,7 +1051,9 @@ SettingSource = Literal["user", "project", "local"]
 
 #### 默认行为
 
-当 `setting_sources` 被省略或为 `None` 且 `skills` 未设置时，`query()` 加载与 Claude Code CLI 相同的文件系统设置：用户、项目和本地。设置了 `skills` 时，[`setting_sources`](#claudeagentoptions) 行描述当前默认值。端点托管策略在所有情况下都会加载；当会话使用组织凭据在[符合条件的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)上进行身份验证时，会获取服务器托管设置。有关更多信息，见 [settingSources 不控制什么](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control)。
+当您未设置 `setting_sources` 时，`query()` 会加载用户、项目和本地设置，与 Claude Code CLI 相同。如果您设置了 `skills` 选项，默认值会有所不同，如 [`setting_sources`](#claudeagentoptions) 行所述。
+
+有关托管策略以及独立于 `setting_sources` 加载的其他输入，见 [settingSources 不控制什么](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control)。
 
 #### 为什么使用 setting\_sources
 
@@ -1179,7 +1188,7 @@ class AgentDefinition:
 
 ### `PermissionMode`
 
-用于控制工具执行的权限模式。
+用于控制工具执行的权限模式。有关在 `bypassPermissions` 模式下仍然适用的控制措施，见 [绕过权限模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions)。
 
 ```python theme={null}
 PermissionMode = Literal[
@@ -1187,7 +1196,7 @@ PermissionMode = Literal[
     "acceptEdits",  # 自动接受文件编辑
     "plan",  # 规划模式 - Claude 进行探索和规划
     "dontAsk",  # 拒绝原本会提示的调用
-    "bypassPermissions",  # 绕过权限检查；显式 ask 规则仍会提示（请谨慎使用）
+    "bypassPermissions",  # 绕过大多数权限检查（请谨慎使用）
     "auto",  # 由模型分类器审查 shell 命令和网络请求等操作
 ]
 ```
@@ -1540,7 +1549,7 @@ class McpServerStatus(TypedDict):
 | `error` | `str`（可选） | 服务器连接失败时的错误消息 |
 | `config` | [`McpServerStatusConfig`](#mcpserverstatusconfig)（可选） | 服务器配置。与 [`McpServerConfig`](#mcpserverconfig) 形状相同（stdio、SSE、HTTP 或 SDK），加上通过 claude.ai 连接的服务器的 `claudeai-proxy` 变体 |
 | `scope` | `str`（可选） | 配置作用域 |
-| `tools` | `list`（可选） | 此服务器提供的工具，每个都有 `name`、`description` 和 `annotations` 字段 |
+| `tools` | `list`（可选） | 此服务器提供的工具，每个都有 `name` 和 `annotations` 字段 |
 
 ### `ContextUsageResponse`
 
@@ -1667,11 +1676,11 @@ class AssistantMessage:
 | :- | :- | :- |
 | `content` | `list[ContentBlock]` | 响应中的内容块列表 |
 | `model` | `str` | 生成响应的模型 |
-| `parent_tool_use_id` | `str \| None` | 如果这是嵌套响应，则为工具使用 ID |
+| `parent_tool_use_id` | `str \| None` | 对于 Claude 启动的子代理，为最初启动它的工具调用的 ID。主会话消息为 `None`。请参阅[跟踪子代理消息](https://code.claude.com/docs/zh-CN/headless.md#follow-subagent-messages) |
 | `error` | [`AssistantMessageError`](#assistantmessageerror) ` \| None` | 如果响应遇到错误，则为错误类型 |
-| `usage` | `dict[str, Any] \| None` | 每条消息的 token 使用情况（与 [`ResultMessage.usage`](#resultmessage) 相同的键） |
+| `usage` | `dict[str, Any] \| None` | 每个步骤的 token 使用情况，其键与 [`ResultMessage.usage`](#resultmessage) 相同。在使用这些计数之前，请参阅[跟踪每个步骤的使用情况](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-per-step-usage) |
 | `message_id` | `str \| None` | API 消息 ID。来自一个轮次的多条消息共享相同的 ID |
-| `stop_reason` | `str \| None` | 来自 API 的停止原因（例如 `end_turn`、`tool_use`） |
+| `stop_reason` | `str \| None` | 通常为 `None`。请从 [`ResultMessage`](#resultmessage) 中读取该轮次的停止原因 |
 | `session_id` | `str \| None` | 此消息所属的会话 ID |
 | `uuid` | `str \| None` | 会话记录中的唯一消息标识符 |
 
@@ -1928,7 +1937,7 @@ class TaskProgressMessage(SystemMessage):
 | :- | :- | :- |
 | `task_id` | `str` | 任务的唯一标识符 |
 | `description` | `str` | 当前状态描述 |
-| `usage` | `TaskUsage` | 此任务迄今为止的 token 使用情况 |
+| `usage` | `TaskUsage` | 工具调用、已用时间和 token。对于子代理，`total_tokens` 值涵盖其最新的 API 请求 |
 | `uuid` | `str` | 唯一消息标识符 |
 | `session_id` | `str` | 会话标识符 |
 | `tool_use_id` | `str \| None` | 关联的工具使用 ID |
@@ -1960,7 +1969,7 @@ class TaskNotificationMessage(SystemMessage):
 | `uuid` | `str` | 唯一消息标识符 |
 | `session_id` | `str` | 会话标识符 |
 | `tool_use_id` | `str \| None` | 关联的工具使用 ID |
-| `usage` | `TaskUsage \| None` | 任务的最终 token 使用情况 |
+| `usage` | `TaskUsage \| None` | 工具调用、已用时间和 token。对于子代理，`total_tokens` 值涵盖其最后一个 API 请求 |
 
 要显示 shell 命令运行了多长时间，请从通知的 `data` 字典中读取毫秒数：`message.data.get("duration_ms")`。对于 CLI 无法计时的命令（例如启动失败的命令），CLI 会省略该键。需要 Claude Code v2.1.334 或更高版本。
 
@@ -2122,26 +2131,22 @@ class CLIJSONDecodeError(ClaudeSDKError):
 
 ### `HookEvent`
 
-支持的 hook 事件类型。
+Python SDK 支持的 hook 事件类型。有关 TypeScript SDK 支持的其他事件，见 [hook 可用性表](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md#available-hooks)。
 
 ```python theme={null}
 HookEvent = Literal[
-    "PreToolUse",  # Called before tool execution
-    "PostToolUse",  # Called after tool execution
-    "PostToolUseFailure",  # Called when a tool execution fails
-    "UserPromptSubmit",  # Called when a prompt is submitted
-    "Stop",  # Called when stopping execution
-    "SubagentStop",  # Called when a subagent stops
-    "PreCompact",  # Called before message compaction
-    "Notification",  # Called for notification events
-    "SubagentStart",  # Called when a subagent starts
-    "PermissionRequest",  # Called when a permission decision is needed
+    "PreToolUse",  # 在工具执行前调用
+    "PostToolUse",  # 在工具调用成功后调用
+    "PostToolUseFailure",  # 在工具执行失败时调用
+    "UserPromptSubmit",  # 在提交提示词时调用
+    "Stop",  # 在停止执行时调用
+    "SubagentStop",  # 在子代理停止时调用
+    "PreCompact",  # 在消息压缩前调用
+    "Notification",  # 针对通知事件调用
+    "SubagentStart",  # 在子代理启动时调用
+    "PermissionRequest",  # 在需要权限决策时调用
 ]
 ```
-
-> [!NOTE]
->
-> TypeScript SDK 支持 Python 中尚未提供的其他 hook 事件。见 [hook 可用性表](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md#available-hooks) 了解每个 SDK 的支持情况。
 
 ### `HookCallback`
 
@@ -2165,7 +2170,7 @@ HookCallback = Callable[[HookInput, str | None, HookContext], Awaitable[HookJSON
 
 ```python theme={null}
 class HookContext(TypedDict):
-    signal: Any | None  # Future: abort signal support
+    signal: Any | None  # 未来：支持中止信号
 ```
 
 ### `HookMatcher`
@@ -2176,17 +2181,17 @@ class HookContext(TypedDict):
 @dataclass
 class HookMatcher:
     matcher: str | None = (
-        None  # Tool name or pattern to match (e.g., "Bash", "Write|Edit")
+        None  # 要匹配的工具名称或模式（例如 "Bash"、"Write|Edit"）
     )
     hooks: list[HookCallback] = field(
         default_factory=list
-    )  # List of callbacks to execute
+    )  # 要执行的回调列表
     timeout: float | None = (
-        None  # Timeout in seconds. When omitted, the per-event default applies:
-        # 600 for most events, 30 for UserPromptSubmit
+        None  # 超时时间（秒）。省略时应用各事件的默认值：
+        # 大多数事件为 600，UserPromptSubmit 为 30
     )
     on_failure: Literal["continue", "block"] | None = (
-        None  # "block" blocks the action when a callback fails
+        None  # "block" 会在回调失败时阻止该操作
     )
 ```
 
@@ -2333,7 +2338,7 @@ class StopHookInput(BaseHookInput):
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
 | `hook_event_name` | `Literal["Stop"]` | 始终为 "Stop" |
-| `stop_hook_active` | `bool` | stop hook 是否活跃 |
+| `stop_hook_active` | `bool` | 当 Claude 已因 stop hook 而继续运行时为 `True` |
 
 ### `SubagentStopHookInput`
 
@@ -2351,7 +2356,7 @@ class SubagentStopHookInput(BaseHookInput):
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
 | `hook_event_name` | `Literal["SubagentStop"]` | 始终为 "SubagentStop" |
-| `stop_hook_active` | `bool` | stop hook 是否活跃 |
+| `stop_hook_active` | `bool` | 当子代理已因 stop hook 而继续运行时为 `True` |
 | `agent_id` | `str` | 子代理的唯一标识符 |
 | `agent_transcript_path` | `str` | 子代理的会话记录文件路径 |
 | `agent_type` | `str` | 子代理的类型 |
@@ -2446,17 +2451,17 @@ HookJSONOutput = AsyncHookJSONOutput | SyncHookJSONOutput
 
 ```python theme={null}
 class SyncHookJSONOutput(TypedDict):
-    # Control fields
-    continue_: NotRequired[bool]  # Whether to proceed (default: True)
-    suppressOutput: NotRequired[bool]  # Has no effect
-    stopReason: NotRequired[str]  # Message when continue is False
+    # 控制字段
+    continue_: NotRequired[bool]  # 是否继续（默认：True）
+    suppressOutput: NotRequired[bool]  # 无任何效果
+    stopReason: NotRequired[str]  # continue 为 False 时的消息
 
-    # Decision fields
+    # 决策字段
     decision: NotRequired[Literal["block"]]
-    systemMessage: NotRequired[str]  # Warning message for user
-    reason: NotRequired[str]  # Feedback for Claude
+    systemMessage: NotRequired[str]  # 给用户的警告消息
+    reason: NotRequired[str]  # 阻止的原因
 
-    # Hook-specific output
+    # hook 特定输出
     hookSpecificOutput: NotRequired[HookSpecificOutput]
 ```
 
@@ -2481,7 +2486,7 @@ class PostToolUseHookSpecificOutput(TypedDict):
     hookEventName: Literal["PostToolUse"]
     additionalContext: NotRequired[str]
     updatedToolOutput: NotRequired[Any]
-    updatedMCPToolOutput: NotRequired[Any]  # MCP tools only. Prefer updatedToolOutput, which works for all tools
+    updatedMCPToolOutput: NotRequired[Any]  # 仅限 MCP 工具。优先使用 updatedToolOutput，它适用于所有工具
 
 
 class PostToolUseFailureHookSpecificOutput(TypedDict):
@@ -2526,8 +2531,8 @@ HookSpecificOutput = (
 
 ```python theme={null}
 class AsyncHookJSONOutput(TypedDict):
-    async_: Literal[True]  # Set to True to defer execution
-    asyncTimeout: NotRequired[int]  # Timeout in milliseconds
+    async_: Literal[True]  # 设置为 True 以延迟执行
+    asyncTimeout: NotRequired[int]  # 超时时间（毫秒）
 ```
 
 > [!NOTE]
@@ -2536,7 +2541,7 @@ class AsyncHookJSONOutput(TypedDict):
 
 ### Hook 使用示例
 
-此示例注册两个 hook：一个阻止危险的 Bash 命令（如 `rm -rf /`），另一个记录所有工具使用以进行审计。借助其 [`Bash` 匹配器](https://code.claude.com/docs/zh-CN/agent-sdk/hooks#matchers)，安全 hook 在 Bash 工具调用上运行。日志 hook 没有匹配器，因此会匹配所有工具。
+此示例注册两个 hook：一个阻止包含 `rm -rf /` 的 Bash 命令，另一个记录工具调用。借助其 [`Bash` 匹配器](https://code.claude.com/docs/zh-CN/agent-sdk/hooks#matchers)，阻止 hook 在 Bash 工具调用上运行。日志 hook 没有匹配器，因此会匹配所有工具。
 
 ```python theme={null}
 import asyncio
@@ -2547,7 +2552,7 @@ from typing import Any
 async def validate_bash_command(
     input_data: dict[str, Any], tool_use_id: str | None, context: HookContext
 ) -> dict[str, Any]:
-    """Validate and potentially block dangerous bash commands."""
+    """Block Bash commands containing rm -rf /."""
     if input_data["tool_name"] == "Bash":
         command = input_data["tool_input"].get("command", "")
         if "rm -rf /" in command:
@@ -2564,7 +2569,7 @@ async def validate_bash_command(
 async def log_tool_use(
     input_data: dict[str, Any], tool_use_id: str | None, context: HookContext
 ) -> dict[str, Any]:
-    """Log all tool usage for auditing."""
+    """Log tool calls."""
     print(f"Tool used: {input_data.get('tool_name')}")
     return {}
 
@@ -2574,10 +2579,10 @@ options = ClaudeAgentOptions(
         "PreToolUse": [
             HookMatcher(
                 matcher="Bash", hooks=[validate_bash_command], timeout=120
-            ),  # 2 min for validation
+            ),  # 验证用时 2 分钟
             HookMatcher(
                 hooks=[log_tool_use]
-            ),  # Applies to all tools (per-event default timeout)
+            ),  # 适用于所有工具（使用各事件的默认超时时间）
         ],
         "PostToolUse": [HookMatcher(hooks=[log_tool_use])],
     }
@@ -3393,7 +3398,7 @@ Grep 在每种输出模式下都返回这种 dict 形状。存在哪些可选键
 
 ```python theme={null}
 {
-    "plan": str  # 要呈给用户过目以获得批准的计划
+    "plan": str | None  # 可选；要呈给用户过目以获得批准的计划
 }
 ```
 
@@ -3625,9 +3630,12 @@ class SandboxSettings(TypedDict, total=False):
 >
 > 沙箱取决于平台支持，在 Linux 上，需要 `bubblewrap` 和 `socat` 等工具。默认情况下，当 `enabled` 为 `True` 但沙箱无法启动时，命令在沙箱外运行，并在 stderr 上显示警告。此默认值与 TypeScript SDK 不同，后者中 `failIfUnavailable` 默认为 `true`。
 >
-> 在沙箱设置中设置 `"failIfUnavailable": True` 以改为停止。设置 `failIfUnavailable` 后，当沙箱无法启动时，`query()` 会引发 [`ResultError`](#resulterror)，因此请将 `async for` 循环包装在 `try` 块中。原因位于该异常的 `errors` 列表中。SDK 会将 `failIfUnavailable` 与已声明的 `SandboxSettings` 字段一起转发给 Claude Code。
+> 在沙箱设置中设置 `"failIfUnavailable": True` 以改为停止。这样，当沙箱未通过其[启动检查](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-failifunavailable)时，`query()` 会引发 [`ResultError`](#resulterror)。请在代码中处理该错误：
+>
+> * 将 `async for` 循环包装在 `try` 块中。
+> * 从该异常的 `errors` 列表中读取原因。
 
-要阻止沙箱化命令写入某个文件，请在沙箱设置中将其绝对路径列在 [`denyWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denywrite) 下，例如 `"filesystem": {"denyWrite": ["/home/user/project/.env"]}`。SDK 会将 `filesystem` 与已声明的 `SandboxSettings` 字段一起转发给 Claude Code。沙箱启动后，会阻止对您所列的每个绝对路径的写入。
+要阻止沙箱化命令写入某个文件，请在沙箱设置中将其绝对路径列在 [`denyWrite`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denywrite) 下，例如 `"filesystem": {"denyWrite": ["/home/user/project/.env"]}`。
 
 #### 示例用法
 

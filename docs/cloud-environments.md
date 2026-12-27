@@ -123,7 +123,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 ### 添加网络机密
 
-网络机密是您存储在云环境中的 API 密钥或令牌，使 Claude 可以调用该 API。密钥存储在会话的 VM 之外，每个请求离开 VM 后，Anthropic 的 Agent 代理会将密钥添加到发往您所列主机的请求中。
+网络机密是您存储在云环境中的 API 密钥或令牌，使 Claude 可以调用该 API。密钥存储在会话的 VM 之外，每个请求离开 VM 后，Anthropic 的 Agent 代理会将密钥添加到发往您所列主机的请求中。会话可以使用该密钥，如果 API 在响应中重复该密钥，会话还可以读取它，因此请保存范围尽可能窄的密钥。
 
 网络机密适用于 Pro、Max、Ultra、Team 和 Enterprise 套餐。要确认您是否可以自行添加，请参阅[要求](#requirements)。
 

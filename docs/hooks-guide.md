@@ -373,7 +373,7 @@ Claude Code 会将您的命令写入 stdout 的纯文本添加到 Claude 的上�
 
 匹配器按配置类型进行筛选：`user_settings`、`project_settings`、`local_settings`、`policy_settings` 或 `skills`。有关输入 schema 以及会跳过该 hook 的变更，请参阅 [ConfigChange 参考](https://code.claude.com/docs/zh-CN/hooks.md#configchange)。
 
-要确认该 hook 会记录变更，请在会话运行期间用另一个编辑器编辑某个设置文件，然后打开 `~/claude-config-audit.log`：该 hook 会为每次变更追加一行 JSON，其中包含时间戳、来源和文件路径。
+要确认该 hook 会记录变更，请在会话运行期间用另一个编辑器编辑某个设置文件，然后打开 `~/claude-config-audit.log`。该 hook 会追加一行 JSON，其中包含时间戳、来源和文件路径。
 
 ### 目录或文件变更时重新加载环境
 

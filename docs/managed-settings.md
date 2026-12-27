@@ -55,7 +55,15 @@ agent:
 
 **3. 确认策略已应用**
 
-在一台机器上，在 Claude Code 内运行 `/status`。`Setting sources` 行显示 `Enterprise managed settings (file)`。在此之后再推出到设备群的其余部分。当该行未显示 `Enterprise managed settings (file)` 时，[检查策略是否有效](#check-that-a-policy-is-in-force)介绍了需要查看的内容。
+在一台机器上，在终端中的 Claude Code 内运行 `/status`。
+
+当该文件生效时，输出会将其列为设置来源：
+
+```text theme={null}
+Setting sources: Enterprise managed settings (file)
+```
+
+如果列出了该文件，再推出到设备群的其余部分。否则，请参阅[检查策略是否有效](#check-that-a-policy-is-in-force)。
 
 ## 选择交付机制
 
@@ -332,7 +340,9 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 
 ### 在 /status 中读取源
 
-在开发人员的机器上，在 Claude Code 中运行 `/status` 并读取 `Setting sources` 行。当托管源生效时，该行列出 `Enterprise managed settings`，并在括号中显示 Claude Code 选择的源：
+要查看 Claude Code 选择了哪个托管源，请在开发人员机器上的终端中，在 [Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md) 内运行 `/status` 并读取 `Setting sources` 行。在 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 的 Code 标签页中，该命令会打开一个不显示此行的卡片。
+
+当托管源生效时，该行列出 `Enterprise managed settings`，并在括号中显示 Claude Code 选择的源：
 
 * `(remote)`：来自 claude.ai 或网关的服务器管理的设置
 * `(plist)` 或 `(HKLM)`：MDM 或操作系统策略
@@ -347,7 +357,10 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 * `Skipped sources`：Claude Code 选择了另一个源。[Claude Code 如何组合托管源](#how-claude-code-combines-managed-sources)给出了顺序。需要 Claude Code v2.1.242 或更高版本。
 * `Partly applied sources`：开发人员已登录到 Enterprise Admin Console 组织，该源的部分设置会[与组织的设置一起应用](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)。需要 Claude Code v2.1.336 或更高版本
 
-在 v2.1.242 或更高版本上，如果没有任何 `/status` 行列出您的托管设置文件或 MDM 策略，请检查它是否位于[该操作系统对应的位置](#where-each-mechanism-stores-the-policy)。还要检查它是否包含[策略键](#how-claude-code-combines-managed-sources)，而不仅仅是控制键。如果没有任何行列出您的服务器管理的设置，请运行 `claude doctor`，它会报告[获取结果](https://code.claude.com/docs/zh-CN/server-managed-settings.md#verify-settings-delivery)。
+在 v2.1.242 或更高版本上，如果没有任何 `/status` 行列出您部署的某个源，请检查该源：
+
+* **托管设置文件或 MDM 策略**：确认它位于[该操作系统对应的位置](#where-each-mechanism-stores-the-policy)，并且包含[策略键](#how-claude-code-combines-managed-sources)
+* **服务器管理的设置**：在 v2.1.248 或更高版本上，在开发人员机器上的 shell 中运行 `claude doctor`，以查看[获取结果](https://code.claude.com/docs/zh-CN/server-managed-settings.md#verify-settings-delivery)
 
 ### 查找 Claude Code 丢弃的条目
 

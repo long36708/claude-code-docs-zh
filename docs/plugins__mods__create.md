@@ -27,36 +27,36 @@ Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/ov
 
 ## 让 Claude 为你编写一个 mod
 
-在交互式 Claude Code 会话中描述你想要的 mod，Claude 会编写它。Claude 使用一个名为 `plugin-authoring` 的内置[技能](https://code.claude.com/docs/zh-CN/skills.md)，它告诉 Claude 在哪里编写 mod、你的版本有哪些事件和方法，以及 mod 如何被加载。当你请求一个 mod 时，Claude 可以加载该技能，或者你可以通过在 Claude Code 提示符处运行 `/plugin-authoring` 来自己加载它。
+在交互式 Claude Code 会话中描述您想要的 mod，Claude 会使用内置的 `plugin-authoring` [skill](https://code.claude.com/docs/zh-CN/skills.md) 编写它。当您请求 mod 时，Claude 可以加载该 skill，您也可以在 Claude Code 提示符处运行 `/plugin-authoring` 来自行加载它。
 
 在 `auto` 和 `bypassPermissions` [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)下，Claude Code [可以不经询问就加载 mod](#sessions-that-skip-the-approval)。如果希望先被询问，请在 `default` 或 `acceptEdits` 模式下启动新会话，或者在请求该会话的第一个 mod 之前[切换](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)到这两种模式之一。在[某些会话](#sessions-that-cant-load)中，mod 无法加载。
 
 **1. 描述 mod**
 
-用你自己的话请求 mod，例如 `make a mod that shows the current git branch above the prompt`。Claude 在会话的 mods 文件夹中的自己的目录中编写 mod，该文件夹是 `~/.claude/dev-mods/` 后跟会话的 ID。mod 的完整路径看起来像 `~/.claude/dev-mods/3f2a9c1e-5b7d-4e8a-9c21-6d0f4b8a7e13/git-branch/`。
+用您自己的话请求 mod，例如 `make a mod that shows the current git branch above the prompt`。
 
-> [!NOTE]
->
-> 在 `default` 和 `acceptEdits` [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中，Claude Code 会在 Claude 创建 mod 的每个文件之前请求您批准，因为 mods 文件夹是一个[受保护的路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)。请在每个文件出现时批准它。
+Claude 在会话的 mods 文件夹中的单独目录中编写 mod，该文件夹是 `~/.claude/dev-mods/` 后跟会话的 ID。mod 的完整路径看起来像 `~/.claude/dev-mods/3f2a9c1e-5b7d-4e8a-9c21-6d0f4b8a7e13/git-branch/`。
 
-**2. 批准 mod**
+**2. 批准 mod 的文件**
 
-当 Claude 保存第一个文件时，Claude Code 会询问是否为会话启用热重新加载。热重新加载会运行此会话中 Claude 编写的 mod，并应用之后的每次更改。在[不经询问就加载新 mod](#sessions-that-skip-the-approval) 或[无法加载 mod](#sessions-that-cant-load) 的会话中，您不会看到此询问。
+在 `default` 和 `acceptEdits` 模式下，请在 Claude 创建 mod 的每个文件之前批准该文件。Claude Code 之所以询问，是因为 mods 文件夹是一个[受保护的路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)。
 
-选择以下答案之一：
+**3. 启用 mod**
 
-* **Turn them on**：会话的 mods 文件夹中的 mod 会在轮次结束时加载，并在每个更改它们代码的轮次结束时重新加载。您的答案在整个会话中有效，包括在您恢复会话之后。
-* **Not now**：暂时不加载任何内容。文件保留在 Claude 编写的位置，mod 会在该会话下次启动时加载。要让 mod 永远不加载，请删除其目录。
+如果 Claude Code 询问是否启用 Claude 在此会话中编写的 mod，请选择一个答案：
 
-**3. 检查 mod 是否已加载**
+* **Turn them on**：启用热重新加载。mod 会在轮次结束时加载，并在每个更改其代码的轮次之后重新加载。您的答案在整个会话中有效，包括在您恢复会话之后。
+* **Not now**：mod 会在该会话下次启动时[不经询问就加载](#sessions-that-skip-the-approval)
+
+**4. 检查 mod 是否已加载**
 
 在 Claude Code 提示符处运行 `/plugin`，然后按 Tab 直到选中 **Installed** 选项卡。它列出了 mod，你可以在那里关闭它。
 
-**4. 尝试 mod**
+**5. 尝试 mod**
 
-使用您请求的功能。如果您在第一步中请求的是 git 分支 mod，当前分支名称会显示在输入框上方。要调整 mod，请告诉 Claude 需要更改什么。
+如果您在第一步中请求的是 git 分支 mod，请在输入框上方查找当前分支名称。要调整 mod，请告诉 Claude 需要更改什么。
 
-如果会话记录中以该 mod 名称开头的某一行显示[更改未加载](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#this-mods-change-didnt-load)，请在向 Claude 请求修复时将该行粘贴到您的下一条消息中。除非您粘贴，否则 Claude 看不到该行。
+如果会话记录中以该 mod 名称开头的某一行显示[更改未加载](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#this-mods-change-didnt-load)，请让 Claude 进行修复。将该行粘贴到您的消息中，以便 Claude 能看到它。
 
 ### 在其他会话中使用 mod
 
@@ -75,7 +75,7 @@ Claude 编写的 mod 仅在创建它的会话中加载，一旦 Claude Code 的�
 
 在以下情况下，Claude 编写的 mod 不会加载，Claude Code 也不会询问是否加载它：
 
-* **没有人可以批准**：会话处于 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes)，或者是在 `default` 或 `acceptEdits` 模式下编写该 mod 的 `claude -p` 运行，它无法向您显示热重新加载询问。
+* **没有人可以批准**：会话处于 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes)，或者是在会先询问的模式下编写该 mod 的 `claude -p` 运行
 * **工作区不受信任的交互式会话**：您尚未接受该目录的信任提示
 * **mod 已被禁用**：您使用 `--safe-mode` 或 `--bare` 启动，您设置了 `disableAllHooks`，或者您组织的[托管设置阻止了它](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#choose-how-much-to-allow)
 
@@ -151,10 +151,10 @@ Mod 是一个插件，mod 需要一个[清单](https://code.claude.com/docs/zh-C
 将其保存为 `first-mod/hooks/register.js`：
 
 ```javascript first-mod/hooks/register.js theme={null}
-// The count, shared by the hooks below
+// 计数，由下面的 hook 共享
 let calls = 0
 
-// Claude Code calls this once when the mod loads
+// mod 加载时，Claude Code 调用此函数一次
 export function register(on) {
   // Runs when the session starts, before your first prompt
   on('session.start', async ($, e, next) => {
@@ -167,24 +167,24 @@ export function register(on) {
     return next(e)
   })
 
-  // Runs each time Claude is about to use a tool
+  // 每次 Claude 即将使用工具时运行
   on('tool.call', async ($, e, next) => {
     calls += 1
-    // Ask Claude Code to draw the interface again, so the new count shows
+    // 请求 Claude Code 重新绘制界面，以显示新的计数
     $.ui.invalidate('ui.render')
-    // Let the tool run as usual
+    // 让工具照常运行
     return next(e)
   })
 
-  // Runs when you type /tally, and only then, because of the matcher
+  // 在您键入 /tally 时运行，并且由于匹配器，仅在此时运行
   on('command.run', { command: 'tally' }, async () => {
-    // The text to print in the transcript
+    // 要打印到会话记录中的文本
     return { text: 'Claude has made ' + calls + ' tool calls since this mod loaded' }
   })
 
-  // Runs each time Claude Code draws the spinner
+  // 每次 Claude Code 绘制加载指示器时运行
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
-    // Keep Claude Code's spinner, with the count added after its word
+    // 保留 Claude Code 的加载指示器，并在其文字后面添加计数
     return next({ ...e, props: { ...e.props, suffix: ' · tool calls: ' + calls + '…' } })
   })
 }
@@ -228,9 +228,9 @@ first-mod: Claude has made 0 tool calls since this mod loaded
 保持会话打开。在 `register.js` 中，在 `ui.render` hook 中将 `' · tool calls: '` 更改为 `' · tools used: '` 并保存。突出显示的行是更改的行：
 
 ```javascript first-mod/hooks/register.js {4} theme={null}
-  // Runs each time Claude Code draws the spinner
+  // 每次 Claude Code 绘制加载指示器时运行
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
-    // Keep Claude Code's spinner, with the count added after its word
+    // 保留 Claude Code 的加载指示器，并在其文字后面添加计数
     return next({ ...e, props: { ...e.props, suffix: ' · tools used: ' + calls + '…' } })
   })
 ```
@@ -247,7 +247,7 @@ first-mod: Claude has made 0 tool calls since this mod loaded
 
 `first-mod` 中的 hook 以下列方式处理各自的事件：
 
-* **观察**：`session.start` hook 注册命令，`tool.call` hook 计算调用并要求重新绘制。两者都返回 `next(e)`，所以会话启动，工具照常运行。
+* **观察**：`session.start` 和 `tool.call` hook 返回 `next(e)`，因此会话照常启动，工具照常运行
 * **回答**：`command.run` hook 返回自己的结果，从不调用 `next`。`on` 的第二个参数 `{ command: 'tally' }` 是一个过滤器，称为[匹配器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)，所以 hook 仅对 `/tally` 运行。
 * **重写**：`ui.render` hook 使用 `e` 的副本调用 `next`，其 `suffix` 保持计数，所以 Claude Code 绘制其通常的加载指示器，你的文本在单词后面
 
@@ -265,7 +265,9 @@ first-mod: Claude has made 0 tool calls since this mod loaded
 claude --plugin-dir ./first-mod
 ```
 
-然后请求更改，例如 `add a /tally-reset command to this mod that sets the tally back to zero`。Claude 编辑 hooks 模块，运行 `claude plugin validate`，并修复它报告的内容。你使用 `--plugin-dir` 加载的目录是一个[受保护的路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)，所以在 `default` 和 `acceptEdits` 模式中，你被要求批准 Claude 对 mod 的每个编辑。受保护的路径表给出其他权限模式的结果。
+然后请求更改，例如 `add a /tally-reset command to this mod that sets the tally back to zero`。Claude 编辑 hook 模块，运行 `claude plugin validate`，并修复它报告的内容。
+
+您使用 `--plugin-dir` 加载的目录是一个[受保护的路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)，因此在 `default` 和 `acceptEdits` 模式下，系统会要求您批准 Claude 对 mod 的每次编辑。
 
 mod 会在 Claude 的轮次结束时重新加载，因此 Claude 完成后您即可立即尝试 `/tally-reset`。
 
@@ -302,9 +304,19 @@ claude plugin validate ./first-mod
 ✔ Validation passed
 ```
 
-在 `hooks:` 行中查看您的模块 hook 的事件，每个事件的过滤器都显示在大括号中；在 `calls:` 行中查看它调用的每个 mods API 方法。如果您的模块读取或设置环境变量，还请查看 `env reads:` 和 `env writes:` 行；如果它使用 [`$.state`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#keep-state)，还请查看 `state reads:` 和 `state writes:` 行。对于每个可以拒绝操作的 hook，您还会看到一行，例如 `gating hook without .catch: tool.call`，它表明该 hook 是否有 [`.catch` 处理程序](https://code.claude.com/docs/zh-CN/plugins/mods/events#handle-a-hook-that-fails)。
+下表描述了输出中可能包含的行。
 
-如果您打算处理的某个事件未出现在 `hooks:` 行中，Claude Code 也不会调用该 hook。请对照[您的构建版本的类型定义](#get-the-types-for-your-build)检查每个事件名称，因为验证并不能发现所有拼写错误。例如，`tool.calls` 会失败并报告 `"tool.calls" is not an event`，但 `tol.call` 能通过验证，随后该 mod 却无法加载。
+| 行 | 它列出的内容 |
+| :- | :- |
+| `hooks:` | 您的模块 hook 的事件，每个事件的过滤器显示在大括号中 |
+| `calls:` | 您的模块调用的 mods API 方法 |
+| `env reads:`、`env writes:` | 您的模块通过 `$.env` 读取或设置的环境变量 |
+| `state reads:`、`state writes:` | 您的模块读取或写入的 [`$.state`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#keep-state) 值 |
+| `gating hook` | 可以拒绝操作的 hook，以及它是否有 [`.catch` 处理程序](https://code.claude.com/docs/zh-CN/plugins/mods/events#handle-a-hook-that-fails)，例如 `gating hook without .catch: tool.call` |
+
+如果您打算处理的某个事件未出现在 `hooks:` 行中，Claude Code 也不会调用该 hook。
+
+请对照[您的构建版本的类型定义](#get-the-types-for-your-build)检查每个事件名称，因为验证并不能发现所有拼写错误。例如，`tool.calls` 会失败并报告 `"tool.calls" is not an event`，但 `tol.call` 能通过验证，随后该 mod 却无法加载。
 
 遵循这些规则，以便静态分析可以找到每个 hook 和调用：
 
@@ -313,13 +325,17 @@ claude plugin validate ./first-mod
 * 在 `register` 内，不要声明第二个名为 `on` 的变量或参数。验证失败，出现 `"on" is declared again (shadowed)`。
 * 仅从插件目录内的文件导入，通过相对路径。唯一允许的裸导入是 `claude-code`，用于类型和一些帮助程序。
 * 在文件顶部使用 `import` 声明，如 `import { name } from './file.js'`。动态 `import()` 失败，出现 `a dynamic import(); a hooks module imports its own files with an import declaration`。
-* 将每个文件写为 ES 模块，使用 `import` 而不是 `require`。[参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files)列出 Claude Code 加载的文件扩展名。
+* 将每个文件写为 ES 模块，使用 `import` 而不是 `require`
 
 #### 将 `$` 传递给您的函数
 
-您可以将 `$` 传递给在 hook 所在文件顶层声明的函数，以及 [`$.state`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#keep-state) 使用的 `read` 和 `update` 函数。对于名为 `loadNotes` 且调用 `$.store.get` 的函数，`calls:` 行会显示 `$.store.get (via loadNotes)`。将 `$` 传递给方法或在 hook 内部定义的函数会导致验证失败。
+您可以将 mods API `$` 从 hook 传递给以下函数：
 
-在 Claude Code v2.1.299 或更高版本中，您还可以将 `$` 传递给从您的其他文件导入的函数。在该文件中使用 `function` 关键字声明它，例如 `export function loadNotes($) { ... }`。导入的箭头函数会失败，并报告 `a name bound to a function expression, outside the hook's own file`。
+* 在 hook 所在文件顶层声明的函数
+* [`$.state`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#keep-state) 使用的 `read` 和 `update` 函数
+* 从您的其他文件导入、并在该文件中使用 `function` 关键字声明的函数，例如 `export function loadNotes($) { ... }`。需要 Claude Code v2.1.299 或更高版本。导入的箭头函数会失败，并报告 `a name bound to a function expression, outside the hook's own file`。
+
+将 `$` 传递给方法或在 hook 内部定义的函数会导致验证失败。
 
 ### 向 mods API 添加命名空间
 
@@ -383,11 +399,9 @@ mod 是一个插件，所以您在清单中对其进行版本控制，人们使�
 * **少数几个人**：将插件的目录或其 `.zip` 文件发送给他们。请参阅[在没有市场的情况下分享插件](https://code.claude.com/docs/zh-CN/plugins/publish.md#share-a-plugin-without-a-marketplace)
 * **您的团队**：将其列入[您自己的市场](https://code.claude.com/docs/zh-CN/plugins/publish.md#publish-through-your-own-marketplace)，例如每个插件各占一个目录的私有仓库。要为在某个仓库中工作的所有人添加该市场，请[在仓库的设置中注册它](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#register-the-marketplace-for-everyone-in-a-repository)
 * **您的整个组织**：管理员可以通过托管设置[安装您组织的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)
-* **任何人**：将您的市场仓库设为公开，或[将插件提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)
+* **任何人**：将您的市场仓库设为公开，或[将插件提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)，该目录仅接受来自[已验证组织](https://claude.com/docs/directory/publish#prepare-for-review)的 mod
 
-在此之前，请检查插件的 `name`：如果名称[看起来像 Anthropic 自己的名称](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#name)，例如以 `claude-` 开头，`claude plugin validate` 会判定其验证失败。
-
-请继续使用 `--plugin-dir` 针对该目录进行开发，而不是针对[已安装的副本](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)。
+在分享 mod 之前，请对其目录运行 `claude plugin validate`。如果清单的 `name` [是为 Anthropic 自己的插件保留的名称](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#name)，例如以 `claude-` 开头的名称，验证将失败。
 
 ## 后续步骤
 

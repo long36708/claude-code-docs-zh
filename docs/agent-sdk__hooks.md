@@ -20,31 +20,18 @@ Hook 是回调函数，用于响应 Agent 事件（如工具被调用或执行�
 * **记录和审计**工具调用，用于合规性、调试或分析
 * **转换输入和输出**以注入凭据或重定向文件路径
 * **要求人工批准**敏感操作，如数据库写入或 API 调用
-* **跟踪会话生命周期**以管理状态、清理资源或发送通知
 
 ## hook 如何工作
 
-**1. 事件触发**
+当 Agent 事件与您注册的 hook 匹配时，SDK 会调用您的回调函数并应用其返回的内容。要定义 hook，请选择一个事件，添加可选的匹配器，然后编写回调函数：
 
-Agent 执行期间发生某事，SDK 触发事件：工具即将被调用（`PreToolUse`）、工具返回结果（`PostToolUse`）、子代理启动或停止、Agent 空闲或执行完成。请参阅[完整事件列表](#available-hooks)。
+* **[事件](#available-hooks)**：hook 运行的时机，例如工具调用之前（`PreToolUse`）或工具调用成功之后（`PostToolUse`）
+* **[匹配器](#matchers)**：一个模式（如 `"Write|Edit"`），SDK 会针对事件的目标（例如工具名称）测试它
+* **[回调函数](#callback-functions)**：您的代码，它接收事件的详细信息并返回一个[输出对象](#outputs)，用于允许操作、阻止操作、修改输入或将上下文注入到对话中
 
-**2. SDK 收集已注册的 hook**
+默认 `query()` 选项还会从设置文件加载 shell 命令 hook。如果您设置了 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#settingsource) 或 [`setting_sources`](https://code.claude.com/docs/zh-CN/agent-sdk/python#settingsource)，要保留这些 hook，请包含含有它们的来源。
 
-SDK 检查为该事件类型注册的 hook。这包括您在 `options.hooks` 中传递的回调 hook 和来自设置文件的 shell 命令 hook，当相应的 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#settingsource) 或 [`setting_sources`](https://code.claude.com/docs/zh-CN/agent-sdk/python#settingsource) 条目启用时（默认 `query()` 选项就是这样）。
-
-**3. 匹配器过滤哪些 hook 运行**
-
-如果 hook 有 [`matcher`](#matchers) 模式（如 `"Write|Edit"`），SDK 会针对事件的目标（例如工具名称）测试它。没有匹配器的 hook 对该类型的每个事件都运行。
-
-**4. 回调函数执行**
-
-每个匹配的 hook 的[回调函数](#callback-functions)接收有关正在发生的事情的输入：工具名称、其参数、会话 ID 和其他事件特定的详细信息。
-
-**5. 您的回调返回决定**
-
-执行任何操作（日志记录、API 调用、验证）后，您的回调返回一个[输出对象](#outputs)，告诉 Agent 该做什么：允许操作、阻止它、修改输入或将上下文注入到对话中。
-
-此示例注册一个 `PreToolUse` hook（步骤 1），带有 `"Write|Edit"` 匹配器（步骤 3），因此回调会针对 Write 和 Edit 工具触发。触发时，回调接收工具的输入（步骤 4），检查文件路径是否针对 `.env` 文件，并返回 `permissionDecision: "deny"` 以阻止操作（步骤 5）：
+此示例注册一个带有 `"Write|Edit"` 匹配器的 `PreToolUse` hook。当文件路径针对 `.env` 文件时，回调返回 `permissionDecision: "deny"`：
 
 ```python Python theme={null}
 import asyncio
@@ -155,7 +142,7 @@ SDK 为代理执行的不同阶段提供 hooks。某些 hooks 在两个 SDK 中�
 | Hook 事件 | Python SDK | TypeScript SDK | 触发条件 | 示例用例 |
 | - | - | - | - | - |
 | `PreToolUse` | 是 | 是 | 工具调用请求（可以阻止或修改） | 阻止危险的 shell 命令 |
-| `PostToolUse` | 是 | 是 | 工具执行结果 | 将文件更改记录到审计跟踪 |
+| `PostToolUse` | 是 | 是 | 工具调用成功 | 将文件更改记录到审计跟踪 |
 | `PostToolUseFailure` | 是 | 是 | 工具执行失败 | 处理或记录工具错误 |
 | `PostToolBatch` | 否 | 是 | 一整批工具调用解决，每批一次，在下一个模型调用之前 | 为整个批次注入约定 |
 | [`UserPromptSubmit`](https://code.claude.com/docs/zh-CN/hooks#userpromptsubmit) | 是 | 是 | 提交提示词，包括 Claude Code 自行发起的轮次 | 将额外上下文注入到提示词中 |
@@ -230,7 +217,7 @@ SDK 匹配器遵循与[设置文件中的匹配器](https://code.claude.com/docs
 
 | 选项 | 类型 | 默认值 | 描述 |
 | - | - | - | - |
-| `matcher` | `string` | `undefined` | 针对事件的过滤字段匹配的模式，遵循[设置文件中匹配器的规则](https://code.claude.com/docs/zh-CN/hooks.md#matcher-patterns)。对于工具 hook，该字段是工具名称。内置工具包括 `Bash`、`Read`、`Write`、`Edit`、`Glob`、`Grep`、`WebFetch`、`Agent` 等。请参阅[工具输入类型](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#tool-input-types)以获取完整列表。MCP 工具使用模式 `mcp__<server>__<action>`，其中 `<server>` 是您在 `mcpServers` 配置中使用的键，其拼写方式遵循[工具命名约定](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#tool-naming-convention)中的说明。 |
+| `matcher` | `string` | `undefined` | 针对事件的过滤字段匹配的模式，例如工具 hook 的[工具名称](https://code.claude.com/docs/zh-CN/tools-reference.md)。MCP 工具使用模式 `mcp__<server>__<action>`，其中服务器部分是您在 `mcpServers` 配置中使用的键，其拼写方式遵循[工具命名约定](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#tool-naming-convention)中的说明。 |
 | `hooks` | `HookCallback[]` | - | 必需。当模式匹配时执行的回调函数数组 |
 | `timeout` | `number` | `undefined` | 超时时间（秒）。省略时，Claude Code 应用[事件的默认超时](#hook-timeout)。您的 SDK 回调遵循 `command` hook 默认值 |
 | `onFailure` | `"continue" \| "block"` | `undefined` | 回调失败时的行为。设置为 `"block"` 可[在回调失败时阻止操作](#block-the-action-when-a-callback-fails)。在 Python 中，使用 `on_failure` |
@@ -449,7 +436,7 @@ const blockEtcWrites: HookCallback = async (input, toolUseID, { signal }) => {
 };
 ```
 
-要确认阻止，请在 `PreToolUse` 下注册回调，使用 `Write|Edit` 匹配器，并要求代理在 `/etc` 下创建文件：Write 工具在消息流中的结果包含 `Writing to /etc is not allowed`，并且不会创建任何文件。
+要确认阻止，请在 `PreToolUse` 下注册回调，并使用 `Write|Edit` 匹配器。然后要求 Agent 在 `/etc` 下创建文件。Write 工具在消息流中的结果包含 `Writing to /etc is not allowed`。
 
 ### 自动批准特定工具
 
@@ -570,7 +557,6 @@ async def subagent_tracker(input_data, tool_use_id, context):
     # 子代理完成时记录子代理详细信息
     print(f"[SUBAGENT] Completed: {input_data['agent_id']}")
     print(f"  Transcript: {input_data['agent_transcript_path']}")
-    print(f"  Tool use ID: {tool_use_id}")
     print(f"  Stop hook active: {input_data.get('stop_hook_active')}")
     return {}
 
@@ -590,7 +576,6 @@ const subagentTracker: HookCallback = async (input, toolUseID, { signal }) => {
   // 子代理完成时记录子代理详细信息
   console.log(`[SUBAGENT] Completed: ${subInput.agent_id}`);
   console.log(`  Transcript: ${subInput.agent_transcript_path}`);
-  console.log(`  Tool use ID: ${toolUseID}`);
   console.log(`  Stop hook active: ${subInput.stop_hook_active}`);
   return {};
 };
@@ -608,7 +593,7 @@ const options = {
 
 Hooks 可以执行异步操作，如 HTTP 请求。在您的 hook 内捕获错误，而不是让它们传播。
 
-此示例在每个工具完成后发送 webhook，记录哪个工具运行以及何时运行。hook 捕获来自失败 webhook 的错误：
+此示例在每次工具调用成功后发送 webhook，记录哪个工具运行以及何时运行。hook 捕获来自失败 webhook 的错误：
 
 ```python Python theme={null}
 import asyncio
@@ -635,7 +620,7 @@ def _send_webhook(tool_name):
 
 
 async def webhook_notifier(input_data, tool_use_id, context):
-    # 仅在工具完成后触发（PostToolUse），而不是之前
+    # 仅在工具调用成功后触发（PostToolUse）
     if input_data["hook_event_name"] != "PostToolUse":
         return {}
 
@@ -653,7 +638,7 @@ async def webhook_notifier(input_data, tool_use_id, context):
 import { query, HookCallback, PostToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
 
 const webhookNotifier: HookCallback = async (input, toolUseID, { signal }) => {
-  // 仅在工具完成后触发（PostToolUse），而不是之前
+  // 仅在工具调用成功后触发（PostToolUse）
   if (input.hook_event_name !== "PostToolUse") return {};
 
   try {
@@ -691,7 +676,7 @@ for await (const message of query({
 }
 ```
 
-要确认 hook 触发，请将 webhook URL 指向您可以监视的端点并发送使用工具的提示：hook 在每个工具完成后发送带有工具名称和时间戳的 POST。
+要确认 hook 触发，请在 `PostToolUse` 下注册回调，将 webhook URL 指向您可以监视的端点，并发送会使用工具的提示词。hook 会发送一个带有工具名称和时间戳的 POST。
 
 ### 将通知转发到 Slack
 
@@ -887,7 +872,7 @@ options = ClaudeAgentOptions(
 
 ```typescript TypeScript theme={null}
 const options = {
-  settingSources: ["project"] // 加载 .claude/settings.json 包括 hooks
+  settingSources: ["project" as const] // 加载 .claude/settings.json 包括 hooks
 };
 ```
 
@@ -899,16 +884,14 @@ const options = {
 
 ### 子代理的递归 hook 循环
 
-生成子代理的 `UserPromptSubmit` hook 如果这些子代理触发相同的 hook，可能会创建无限循环。您可以通过以下方式防止这种循环：
+生成子代理的 `UserPromptSubmit` hook 可能会无限循环。要防止这种循环，请处理每一种会再次运行该 hook 的情况，例如：
 
-* 使用共享变量或会话状态来跟踪您是否已在子代理内
-* 将 hook 限定为仅对顶级 Agent 会话运行
+* **[后台子代理回报结果](https://code.claude.com/docs/zh-CN/hooks.md#userpromptsubmit)**：使用共享变量限制该 hook 生成子代理的次数，并在您的应用发送用户的下一条提示词时重置计数
+* **该 hook 使用注册了同一 hook 的选项调用 `query()`**：从这些选项中省略该 hook
 
 ### systemMessage 未出现在输出中
 
 `systemMessage` 字段向用户显示消息，而不是模型。在 Claude Code v2.1.227 或更高版本上，hook 的 `systemMessage` 可以在消息流中显示为 [`SDKInformationalMessage`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkinformationalmessage)。它是否显示取决于事件。hooks 页面上每个[事件的部分](https://code.claude.com/docs/zh-CN/hooks.md#hook-events)说明输出如何显示。要改为将上下文传递给模型，请返回 [`additionalContext`](https://code.claude.com/docs/zh-CN/hooks#add-context-for-claude)。
-
-在 v2.1.227 之前，SDK 仅在消息流中为 `SessionStart` 和 `Setup` hook 显示 hook 输出。对于任何其他事件，输出仅出现在 [`includeHookEvents`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)（Python 中为 `include_hook_events`）添加的生命周期事件中。该选项的条目涵盖每个 hook 事件产生的生命周期事件。
 
 如果您需要可靠地将 hook 决定呈现给您的应用程序，请单独记录它们或使用专用输出通道。
 

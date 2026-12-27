@@ -464,12 +464,7 @@ Claude Code 从工具调用的成功返回时写入此事件，因此引发错�
 echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api-key.sh)\"}"
 ```
 
-如果助手失败或打印不符合这些要求的输出，导出失败，您的遥测后端在会话中不会收到任何内容，直到助手再次工作。Claude Code 在以下位置报告失败：
-
-* 交互式会话中的警告通知，[`otelHeadersHelper failed; telemetry is not being exported`](https://code.claude.com/docs/zh-CN/errors#otelheadershelper-failed)，在助手首次失败时每个会话显示一次
-* `/status` 输出
-* 调试日志，当使用 [`--debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 运行或在会话中运行 `/debug` 后
-* stderr，在使用 `-p` 启动的非交互式会话中
+如果助手失败或打印不符合这些要求的输出，在助手恢复正常工作之前，您的遥测后端不会从该会话收到任何内容。要查找并修复原因，请参阅 [`otelHeadersHelper failed` 警告](https://code.claude.com/docs/zh-CN/errors#otelheadershelper-failed)。
 
 #### 刷新行为
 
@@ -477,40 +472,53 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 
 ### 多团队组织支持
 
-具有多个团队或部门的组织可以使用 `OTEL_RESOURCE_ATTRIBUTES` 环境变量添加自定义属性以区分不同的组：
+要在遥测中区分不同的团队或部门，请使用 `OTEL_RESOURCE_ATTRIBUTES` 环境变量添加自定义属性：
 
 ```bash theme={null}
 # 添加用于团队识别的自定义属性
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-Claude Code 将这些值作为属性附加到每个指标数据点和事件记录，除了在 OTLP 资源块中发送它们。当自定义键与 Claude Code 设置的[标准属性](#standard-attributes)（例如 `user.id` 或 `session.id`）匹配时，数据点和事件保留内置值。自定义值可以替换 `client.platform` 属性和 `vcs.*` [仓库属性](#repository-attributes)。
+默认情况下，Claude Code 会在 OTLP 资源块中以及指标数据点和事件上发送这些属性。数据点上的高基数值会增加指标后端中的存储成本。要仅在资源块中发送自定义属性，请设置 [`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`](#metrics-cardinality-control)。
 
-每个自定义键成为每个指标系列上的标签，因此高基数值会增加指标后端中的存储成本。要仅在资源块中发送自定义属性并从数据点标签中省略它们，请设置 `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`。请参阅[指标基数控制](#metrics-cardinality-control)。
+当自定义键与 Claude Code 设置的[标准属性](#standard-attributes)（例如 `user.id`）匹配时，Claude Code 会在数据点和事件中保留内置值。不过，您可以用自定义值替换 `client.platform` 和[仓库属性](#repository-attributes)。
 
-> [!WARNING]
->
-> `OTEL_RESOURCE_ATTRIBUTES` 环境变量使用逗号分隔的键=值对，具有严格的格式要求：
->
-> * **不允许空格**：值不能包含空格。例如，`user.organizationName=My Company` 无效
-> * **格式**：必须是逗号分隔的键=值对：`key1=value1,key2=value2`
-> * **允许的字符**：仅限 US-ASCII 字符，不包括控制字符、空格、双引号、逗号、分号和反斜杠
-> * **特殊字符**：允许范围之外的字符必须进行百分比编码，值中的 `=` 必须写为 `%3D`
->
-> 对于需要空格的值，请改用下划线或 camelCase。以下示例使用每种形式设置 `org.name`：
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=Johns_Organization"
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=JohnsOrganization"
-> ```
->
-> 您可以对任何字符进行百分比编码，而不仅仅是被排除的字符。此示例对空格和撇号进行编码：
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=John%27s%20Organization"
-> ```
->
-> 用引号包装值不会转义空格。
+#### 设置自定义属性的格式
+
+将 `OTEL_RESOURCE_ATTRIBUTES` 写成逗号分隔的键=值对，并遵循以下规则：
+
+* **允许的字符**：仅限 US-ASCII 字符，不包括控制字符、空格、双引号、逗号、分号和反斜杠
+* **特殊字符**：在值中，对允许范围之外的字符进行百分比编码，并将 `=` 写为 `%3D`
+
+要在值中包含空格，请将其写为 `%20`：
+
+```bash theme={null}
+export OTEL_RESOURCE_ATTRIBUTES="org.name=Example%20Organization"
+```
+
+### 在 Desktop 本地会话中设置自定义属性
+
+要为本地 [Code 选项卡](https://code.claude.com/docs/zh-CN/desktop.md)会话的遥测添加标签，请在 Claude Code [MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)的 `env` 块中设置自定义属性、服务名称或两者。
+
+例如，要设置部门和服务名称：
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering",
+    "OTEL_SERVICE_NAME": "engineering-claude-code"
+  }
+}
+```
+
+当以下两个条件都成立时，本地会话会使用该 `env` 块中的这两个变量：
+
+* 该策略或文件未设置 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 键
+* 开发人员使用 Claude 账户登录 Claude Desktop v4.20458.0 或更高版本
+
+要了解在使用多个托管来源时哪些值生效，请阅读[它们如何组合](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)。
+
+如果没有任何托管来源设置这两个变量中的任何一个，Claude Code 会[忽略](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)用户、项目或本地设置文件中的这两个变量，因为 Desktop 会在本地 Code 选项卡会话中自行设置它们。
 
 ### 将遥测归因到 Desktop SSH 会话
 
@@ -1872,37 +1880,12 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 
 要确认事件到达，在运行此配置的会话中提交提示词，并在您的 SIEM 中检查 `claude_code.user_prompt` 事件。如果没有任何内容到达，使用 `claude --debug-file <path>` 启动 Claude Code 并在该日志中检查 `[3P telemetry]` 导出错误。
 
-## 后端考虑事项
-
-您选择的指标、日志和跟踪后端决定了您可以执行的分析类型：
-
-### 用于指标的后端
-
-* **时间序列数据库**：速率计算、聚合指标
-* **列式存储**：复杂查询、唯一用户分析
-* **全功能可观测性平台**：高级查询、可视化、警报
-
-### 用于事件和日志的后端
-
-* **日志聚合系统**：全文搜索、日志分析
-* **列式存储**：结构化事件分析
-* **全功能可观测性平台**：指标和事件之间的关联
-
-### 用于跟踪的后端
-
-选择支持分布式跟踪存储和 span 关联的后端：
-
-* **分布式跟踪系统**：Span 可视化、请求瀑布、延迟分析
-* **全功能可观测性平台**：跟踪搜索和与指标和日志的关联
-
-对于需要日活跃用户/周活跃用户/月活跃用户 (DAU/WAU/MAU) 指标的组织，请考虑支持高效唯一值查询的后端。
-
 ## 服务信息
 
-所有指标和事件都使用以下资源属性导出：
+Claude Code 导出的指标和事件带有以下资源属性：
 
-* `service.name`：终端会话为 `claude-code`，从 [Claude Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)中的代码选项卡启动的本地会话为 `claude-code-desktop`
-* `service.version`：当前 Claude Code 版本，或本地代码选项卡会话的 Desktop 应用版本
+* `service.name`：终端会话默认为 `claude-code`。来自 [Claude Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md) 中 Code 选项卡的本地、SSH 和 WSL 会话默认报告 `claude-code-desktop`。
+* `service.version`：Claude Code 版本。本地 Code 选项卡会话默认报告 Desktop 应用的版本。
 * `os.type`：操作系统类型（例如，`linux`、`darwin`、`windows`）
 * `os.version`：操作系统版本字符串
 * `host.arch`：主机架构（例如，`amd64`、`arm64`）
@@ -1910,7 +1893,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 * `wsl.version`：WSL 版本号（仅在 Windows Subsystem for Linux 上运行时出现）
 * 仪表名称：`com.anthropic.claude_code`
 
-如果您的收集器管道或仪表板在 `service.name = claude-code` 上进行过滤，请将 `claude-code-desktop` 添加到过滤器中，以便也捕获来自本地代码选项卡会话的遥测数据。
+如果您的收集器管道或仪表板按 `service.name = claude-code` 进行筛选，请将 `claude-code-desktop` 添加到筛选条件中，以便同时捕获来自 Code 选项卡会话的遥测数据。
 
 ## ROI 测量资源
 

@@ -14,7 +14,7 @@ agent:
 
 > 通过托管设置控制 Claude Code 在组织中每台机器上安装和允许的 plugins。
 
-托管设置让您决定 Claude Code 在组织中每台机器上安装和允许的插件。您可以从 claude.ai 管理员控制台以[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的形式或通过 MDM 或 `managed-settings.json` 文件以端点托管设置的形式提供这些设置。此页面上的大多数控制仅从托管设置生效。
+[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)让您决定 Claude Code 在组织中每台机器上安装和允许的插件。此页面上的大多数控制仅从托管设置生效。
 
 此页面适用于管理员，此处的设置管理 Claude Code。
 
@@ -27,7 +27,7 @@ agent:
 > * **将一个插件同时推出到 claude.ai、Cowork 和 Claude Code**：请参阅 claude.com 上的[选择推出路线](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route)
 > * **claude.ai 管理员设置中的插件页面**：您可以在[**Organization settings** 中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)为成员的 claude.ai 账户启用插件。这些插件会作为[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code
 
-这些部分遵循大多数推出采取的顺序：为所有人或按存储库[要求 plugins](#pre-install-and-require-plugins)，[为容器和 CI 提供种子](#seed-containers-and-ci)，[限制](#restrict-what-users-can-install)用户可以自己添加的内容，[设置更新策略](#set-update-policy)，然后[审计](#audit-and-review)已安装的内容。要在一个地方查看每个策略键，请参阅[控制矩阵](#control-matrix)。
+要在一个地方查看策略键，请参阅[控制矩阵](#control-matrix)。
 
 ## 预安装和要求插件
 
@@ -49,9 +49,7 @@ agent:
 
 默认情况下，这三个源中只有一个在机器上应用。Claude Code 使用首先交付策略键的源，首先检查服务器托管设置，然后是 MDM 策略，然后是托管设置文件。如果服务器托管设置交付甚至一个不相关的策略键，Claude Code 会忽略该机器上 MDM 策略或托管设置文件中的插件键，除了[它从每个源读取的键](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)。
 
-要改为应用每个源，请将[`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/managed-settings#compose-every-managed-source)设置为 `"merge"`。
-
-[Claude Code 如何组合托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)也在两种模式中列出 Claude Code 从每个源读取的键。
+要改为应用每个源，请将[`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/managed-settings#compose-every-managed-source)设置为 `"merge"`。有关什么算作策略键，请参阅[Claude Code 如何组合托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)。
 
 ### 要求市场及其插件
 
@@ -369,13 +367,13 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 
 ### 为用户组分配发布频道
 
-要运行稳定和早期访问频道，托管两个指向相同插件的不同 ref 的市场。然后通过单独的端点托管设置或网关策略为每个用户组提供自己的市场。在 Enterprise 计划中，您还可以使用来自管理控制台的服务器托管设置。
+要运行稳定和早期访问频道，请[托管两个市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#run-release-channels)，使其指向相同插件的不同 ref。然后，您可以通过以下方式为每个用户组提供自己的市场：
 
-* 将单独的[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)（例如托管设置文件或 MDM 配置文件）部署到每个组的设备。要检查按组文件或配置文件是否在也有组织范围源的设备上应用，请参阅[Claude Code 如何组合托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)。
-* 为每个组定义一个[Claude 应用网关策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)。默认情况下，网关应用第一个匹配规则适合用户的策略，因此请对策略进行排序，使每个用户都能到达其所在组的策略。该策略的 `extraKnownMarketplaces` 映射不与任何其他策略的合并，因此在其中列出组需要的每个市场，而不仅仅是其频道市场。
-* 在 Enterprise 计划中，在管理控制台中[为每个组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。组的配置不会与组织范围的配置合并，因此请将该组需要的每个设置都放在该组自己的配置中，包括每个市场。
+* **端点托管设置**：将单独的[托管设置文件或 MDM 配置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署到每个组的设备。如果设备还有组织范围的源，请检查[适用哪个源](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)。
+* **Claude 应用网关**：为每个组定义一个[网关策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)。默认情况下，网关应用与用户匹配的第一个策略，因此请对策略进行排序，使每个用户首先匹配其所在组的策略。在每个组的 `extraKnownMarketplaces` 映射中列出该组需要的每个市场，因为各策略的映射不会合并。
+* **服务器托管设置**：在 Enterprise 计划中，在管理控制台中[为每个组提供其自己的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。该配置不会与组织范围的配置合并，因此请包含该组需要的每个设置和市场。
 
-使用上述任一机制，稳定组接收此设置：
+使用上述任一机制，为稳定组提供此设置：
 
 ```json theme={null}
 {
@@ -388,7 +386,7 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 }
 ```
 
-早期访问组接收 `latest-tools` 代替。要设置两个市场，请参阅[运行发布频道](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#run-release-channels)。
+为早期访问组提供针对第二个市场 `latest-tools` 的相同设置。
 
 ## 推荐插件
 
@@ -418,7 +416,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么
 
 这些来自安全审查的请求在当前设置架构中没有专用键。最接近的现有控制是：
 
-* **按用户或按组目标**：每个插件键应用于接收设置的每个用户。对于按组策略，请为每个组交付其各自的设置，如[为用户组分配发布频道](#assign-release-channels-to-user-groups)下所述。
+* **按用户或按组目标**：为每个组交付其各自的设置，如[为用户组分配发布频道](#assign-release-channels-to-user-groups)下所述
 * **限制允许市场内的条目**：允许列表匹配市场源。要从允许的市场阻止一个插件，在托管 `enabledPlugins` 中将其设置为 `false`。
 * **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅命名您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
 * **通过允许列表门控 `--plugin-dir`**：允许列表不覆盖 `--plugin-dir`。`disableSideloadFlags` 覆盖。
@@ -429,8 +427,8 @@ OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么
 如果插件策略在机器上的行为不符合预期，首先检查这些症状：
 
 * **托管文件未解析**：当 `managed-settings.json` 不是有效的 JSON 时，Claude Code 拒绝启动并打印[命名文件的错误](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。解析但有一个无效条目的文件保持其策略的其余部分。请参阅[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)。
-* **托管源未加载**：运行 `/status` 并在 `Setting sources` 行中查找 `Enterprise managed settings`。如果缺少，源未加载。
-* **用户报告 `blocked by enterprise policy`**：消息命名市场或其源。对于允许列表，它也列出允许的源。面向用户的条目在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)上。
+* **托管源未加载**：在终端中的 Claude Code 内运行 `/status`，并在设置源列表中查找 `Enterprise managed settings`。如果缺少，请参阅[在 /status 中读取源](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-/status)。
+* **用户报告某个市场 `blocked by enterprise policy`**：要查找该消息背后的设置，请参阅[被您的组织阻止](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#blocked-by-your-organization)
 * **用户在 `~/.claude/settings.json` 中禁用的插件仍然加载**：另一个设置源重新启用它，例如强制启用它的托管 `enabledPlugins` 条目。`/plugin` 和 `claude plugin list` 显示 `Disabled in ~/.claude/settings.json but still loads` 与该设置源。
 
 ## 后续步骤
