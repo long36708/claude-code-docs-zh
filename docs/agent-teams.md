@@ -209,7 +209,7 @@ Spawn an architect teammate to refactor the authentication module.
 当您查看进程内队友时，纯文本和 [skill](https://code.claude.com/docs/zh-CN/skills.md) 会发送给该队友，而内置命令会发送到负责人的会话，并带有以下保护措施：
 
 * `/compact`、`/clear` 和 `/rewind` 作用于负责人的对话，因此在此视图中运行其中任何一个之前，Claude Code 会要求您确认。
-* `/model` 和 `/fast` 设置的是负责人的模型和快速模式，而不是队友的，因此它们不会在此视图中运行。系统会显示通知告知原因。
+* `/model` 和 `/fast` 设置的是负责人的模型和[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode-while-claude-is-working)，因此它们不会在此视图中运行。
 
 ### 分配和认领任务
 

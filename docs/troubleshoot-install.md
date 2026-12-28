@@ -1270,7 +1270,7 @@ claude
 
 在 macOS 上，Claude Code 将凭据保存到登录 Keychain。当 Keychain 拒绝写入时，例如当它在 SSH 会话中被锁定或其密码与您的账户密码不同步时，Claude Code 改为将您的登录保存到纯文本 `~/.claude/.credentials.json` 文件。Console 登录创建 API 密钥会失败，直到 Keychain 再次可写。
 
-要使 Keychain 再次可写并将您的登录移回加密的 Keychain：
+要使 Keychain 再次可写并将您的登录移回加密的 Keychain，请按照以下步骤操作：
 
 **1. 检查 Keychain 访问**
 
@@ -1281,6 +1281,8 @@ claude
 * **警告给出其他修复**：继续下一步
 
 **2. 解锁 Keychain**
+
+运行以下命令解锁登录 Keychain：
 
 ```bash theme={null}
 security unlock-keychain ~/Library/Keychains/login.keychain-db
@@ -1294,7 +1296,11 @@ security unlock-keychain ~/Library/Keychains/login.keychain-db
 
 **4. 注销并重新登录**
 
-一旦 Keychain 再次可写，Claude Code 在下次写入凭据时将凭据移回。要立即强制执行，请运行 `/logout` 然后 `/login`。注销会删除所有存储的凭据，包括纯文本文件的内容、已保存的 MCP 服务器登录和插件敏感值，因此预期之后需要重新授权 MCP 服务器和重新输入插件密钥。再次登录会将您的登录存储在 Keychain 中。
+> [!WARNING]
+>
+> 注销时，Claude Code 会从 Keychain 和纯文本文件中删除凭据，例如您的登录、已保存的 MCP 服务器登录和插件密钥。
+
+一旦 Keychain 再次可写，请运行 `/logout`，然后运行 `claude` 并再次登录，以将您的登录存储在 Keychain 中。之后，重新授权您的 MCP 服务器并重新输入插件密钥。
 
 #### 在网络主目录上登录失败
 

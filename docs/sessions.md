@@ -228,9 +228,9 @@ Claude Code 将使用 [`claude -p`](https://code.claude.com/docs/zh-CN/headless)
 如果您在选择器的键盘提示中看到 `ctrl+e`，则可以归档会话，将其从[会话选择器](#use-the-session-picker)中隐藏：
 
 * **归档会话**：突出显示该会话并按 `Ctrl+E`。
-* **恢复会话**：按 `Ctrl+S` 显示已归档的会话，然后突出显示该会话并按 `Ctrl+E`。
+* **取消归档会话**：按 `Ctrl+S` 显示已归档的会话，然后突出显示该会话并按 `Ctrl+E`。
 
-启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)后，`claude --continue` 会跳过您从选择器中归档的会话，直到您将其恢复或向其发送消息为止。Claude Code 仍会按照[保留清理规则](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)删除已归档会话的会话记录。
+启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)后，`claude --continue` 会跳过您从选择器中归档的会话，直到您将其取消归档或向其发送消息为止。Claude Code 仍会按照[保留清理规则](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)删除已归档会话的会话记录。
 
 ## 分支会话
 
@@ -307,8 +307,8 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 | 更改 30 天保留期 | [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) | `settings.json` |
 | 为 [Claude Desktop 和 Cowork 文本记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically) 设置保留期限 | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) | 用户设置、托管设置或 `--settings` |
 | 限制 `-p` 或 Agent SDK 会话的会话记录文件可增长的大小 | [`CLAUDE_CODE_TRANSCRIPT_LOCAL_GC`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
-| 在所有模式下禁止文本记录写入 | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
-| 禁止一次非交互式运行的写入 | [`--no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference) | 与 `claude -p` 一起使用的 CLI 标志 |
+| 在交互式、`-p` 和 Agent SDK 会话中禁止会话记录写入 | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
+| 禁止一次非交互式运行的会话记录写入 | [`--no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference) | 与 `claude -p` 一起使用的 CLI 标志 |
 
 ### 删除会话数据
 

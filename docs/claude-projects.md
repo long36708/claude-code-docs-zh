@@ -364,7 +364,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 #### 停止项目之间的消息
 
-在 claude.ai/code 或桌面应用中，打开 **Project settings > General** 并关闭 **Let this project and other projects message each other**。这也会清除该项目的 **Always allow** 选择。
+在 claude.ai/code 或桌面应用中，打开 **Project settings > General** 并关闭 **Let this project and other projects message each other**。这也会清除该项目针对消息的 **Always allow** 选择。
 
 ### 让 Claude 读取另一个项目
 
@@ -485,12 +485,12 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | 设置 | 部分 | 它控制什么 |
 | :- | :- | :- |
 | 名称和图标 | General | 侧边栏中项目的名称和图标 |
-| 初始目标 | Memory | 项目的一行目标 |
+| Initial goal | Memory | 项目的一行目标 |
 | Coordinator | General | 项目对话中 Claude 的模型 |
 | Threads | General | 新线程的模型和 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) |
-| 项目说明 | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
+| Project instructions | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
 | 每个线程中的仓库 | Environment | 新云端线程克隆的仓库 |
-| 云环境 | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
+| Cloud environment | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |
 | Memory | Memory | 项目的[记忆文件](#give-a-project-standing-context) |
 | Continue threads automatically when usage limits reset | General | [因用量限制而停止](#usage-limit-reached)的线程或项目对话是否在限制重置时自行继续。默认开启。 |

@@ -1296,7 +1296,7 @@ autoCompactWindow: 200000
 打开分叉或子代理的会话记录后，后续消息和 [skill](https://code.claude.com/docs/zh-CN/skills.md) 会发送到该 Agent。在 Claude Code v2.1.314 或更高版本上，[`/btw`](https://code.claude.com/docs/zh-CN/interactive-mode#ask-btw-about-a-subagent) 会根据当前打开的会话记录作答。其他内置命令会发送到您的主对话，并有以下保护措施：
 
 * `/compact`、`/clear` 和 `/rewind` 作用于主对话，因此 Claude Code 在从该视图运行其中任何一个之前会要求您确认。
-* `/model` 和 `/fast` 设置的是主对话的模型和快速模式，而不是所查看 Agent 的，因此它们不会从该视图运行。
+* `/model` 和 `/fast` 设置的是主对话的模型和快速模式，因此它们不会从该视图运行。
 
 要让所查看的 Agent 在其等待的工作完成之前读取您的消息，请使用 [`Ctrl+Enter` 或 `Ctrl+X Ctrl+S`](https://code.claude.com/docs/zh-CN/keybindings#chat-actions) 发送。该 Agent 正在等待的任何可以移至[后台](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)的 shell 命令或子代理都会移至后台并继续运行。当该 Agent 正在编写回复，或正在等待无法移至后台的工作时，它会继续进行，并在完成后读取您的消息。需要 Claude Code v2.1.286 或更高版本。
 

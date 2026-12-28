@@ -114,10 +114,13 @@ Claude Code 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)
 
 ### 删除您不再信任的插件
 
-在您的 shell 中，使用您安装它的 `--scope` 运行 [`claude plugin uninstall <plugin>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-uninstall)。添加 `--prune` 可同时删除不再被任何剩余插件需要的自动安装的[依赖](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)。然后重启所有已打开的会话（这些会话仍在运行该插件），并检查卸载删除了什么以及留下了什么：
+在您的 shell 中，使用您安装它的 `--scope` 运行 [`claude plugin uninstall <plugin>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-uninstall)。添加 `--prune` 可同时删除不再被任何剩余插件需要的自动安装的[依赖](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)。然后重启所有已打开的会话，这些会话仍在运行该插件。
+
+检查卸载删除了什么以及留下了什么：
 
 * **持久数据**：默认情况下，卸载插件的唯一剩余安装时，也会删除其持久数据目录。关于 `--keep-data` 以及其他保留数据的情况，请参阅 [plugin uninstall](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
 * **缓存文件**：插件的文件在 `~/.claude/plugins/cache/` 下至少保留在磁盘上 14 天，然后[后台扫描将其删除](https://code.claude.com/docs/zh-CN/plugins/loading.md#cleanup-of-previous-versions)。卸载最后一个插件后，孤立目录保留到您安装另一个。要立即删除文件，请自己删除 `~/.claude/plugins/cache/<marketplace>/<plugin>/` 下的插件目录。
+* **MCP 登录**：插件的 MCP 服务器的登录令牌可能仍保留在您的计算机上，卸载不会撤销这些令牌。如果您登录的服务列出了已连接的应用，请在那里移除 Claude Code。
 * **市场**：如果您也不信任市场的所有者，[也删除市场](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-marketplaces)。
 
 ## 识别 Claude Code 何时拒绝或警告

@@ -281,7 +281,7 @@ VS Code 扩展和 Desktop 应用也有自动连接设置：
 
 您的本地 Claude Code 会话仅发出出站 HTTPS 请求，从不在您的机器上打开入站端口。当您启动 Remote Control 时，它向 Anthropic API 注册并轮询工作。当您从另一个设备连接时，服务器通过流连接在网络或移动客户端和您的本地会话之间路由消息。
 
-所有流量都通过 Anthropic API 通过 TLS 传输，与任何 Claude Code 会话的传输安全相同。连接使用多个短期凭证，每个凭证的范围限定为单一目的并独立过期。
+该连接上的消息通过 TLS 经由 Anthropic API 传输，与任何 Claude Code 会话的传输安全相同。连接使用多个短期凭据，每个凭据的范围限定为单一目的并独立过期。
 
 Remote Control 连接时，会话记录（包括您的消息、Claude 的响应和工具活动）存储在 Anthropic 服务器上。存储的记录保持您的设备之间的对话同步，并让会话在网络中断后重新连接。执行和文件系统访问保留在您的机器上，存储的记录根据[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)政策保留。
 

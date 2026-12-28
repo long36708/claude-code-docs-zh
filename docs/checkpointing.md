@@ -52,9 +52,15 @@ Claude Code 会跟踪其文件编辑工具所做的更改：
 
 选择 Summarize up to here 后，您会停留在对话末尾，输入框为空。无论选择哪个摘要选项，对话中被压缩消息所在的位置都会显示一个 **Summarized conversation** 标记。
 
+#### 删除已回退的消息
+
+您回退掉的消息会保留在该会话的[会话记录](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)中，直到[保留期清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)将其删除；您的提示词也会保留在[提示词历史记录](https://code.claude.com/docs/zh-CN/claude-directory.md#kept-until-you-delete-them)中。
+
+如需删除某个项目的会话记录、提示词历史记录及相关状态，请在 shell 中运行 [`claude purge`](https://code.claude.com/docs/zh-CN/claude-directory#clear-local-data)。您粘贴的图片和[大段文本](https://code.claude.com/docs/zh-CN/terminal-config.md#paste-large-content)在清除后仍会保留，直到保留期清理按时间将其删除。如需尽早删除它们，请删除 `~/.claude/paste-cache/` 以及 [Claude Code 临时目录](https://code.claude.com/docs/zh-CN/claude-directory.md#session-scratchpad-directory)下每个会话的 `images/` 文件夹。
+
 #### 如果在发送下一条提示词之前退出，已回退的消息可能会重新出现
 
-要再次移除重新出现的消息，请在该会话中运行 `/rewind` 并选择同一条提示词，然后选择 **Restore conversation**。在退出之前，请向 Claude 发送一条提示词，因为 Claude Code 会将回退后的对话与该提示词一起保存。您已恢复的文件会保持回退后的状态。
+要移除重新出现的已回退消息，请在该会话中运行 `/rewind`，选择您之前回退到的那条提示词，然后选择 **Restore conversation** 选项。在退出之前，请向 Claude 发送一条提示词。您已恢复的文件会保持回退后的状态。
 
 #### 回退到已清除的对话之前
 

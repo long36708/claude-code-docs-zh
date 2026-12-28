@@ -26,7 +26,9 @@ agent:
 
 ## 选择一种方法
 
-您需要多少会话处理取决于应用的形状。当您发送应该共享上下文的多个提示时，会话管理就会发挥作用。在单个 `query()` 调用中，代理已经根据需要进行了尽可能多的轮次，权限提示和 `AskUserQuestion` 是[在循环中处理的](https://code.claude.com/docs/zh-CN/agent-sdk/user-input.md)（它们不会结束调用）。
+当您发送应该共享上下文的多个提示词时，就需要管理会话。
+
+下表列出了每种应用应使用的方法：
 
 | 您正在构建的内容 | 使用什么 |
 | :- | :- |
@@ -34,8 +36,8 @@ agent:
 | 在一个进程中进行多轮聊天 | [`ClaudeSDKClient`（Python）或 `continue: true`（TypeScript）](#automatic-session-management)。SDK 为您跟踪会话，无需 ID 处理。 |
 | 在进程重启后从中断处继续 | `continue_conversation=True`（Python）/ `continue: true`（TypeScript）。恢复目录中最近的会话，无需 ID。 |
 | 恢复特定的过去会话（不是最近的） | 捕获会话 ID 并将其传递给 `resume`。 |
-| 尝试替代方法而不丢失原始方法 | Fork 会话。 |
-| 无状态任务，不希望任何内容写入磁盘 | 设置 [`persistSession: false`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)（仅 TypeScript）。会话仅在调用期间存在于内存中。在 Python 中，在 `env` 选项中设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 以改为抑制记录写入。 |
+| 尝试替代方法而不丢失原始方法 | [Fork 会话](#fork-to-explore-alternatives)。 |
+| 无本地会话记录的任务 | 要跳过会话记录，请在 TypeScript 中将 [`persistSession`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 选项设置为 `false`，或在 Python 中于 `env` 选项里将 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 变量设置为 `1`。之后您将无法恢复该会话，并且某些会话文件[仍会保存到磁盘](https://code.claude.com/docs/zh-CN/claude-directory.md#plaintext-storage)。 |
 
 ### Continue、resume 和 fork
 

@@ -61,7 +61,13 @@ claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMod
 
 ### 在 Claude 工作时切换快速模式
 
-您可以在 Claude 工作时运行 `/fast`，速度变化从您的下一轮次开始生效。如果开启快速模式还会切换您的模型，Claude Code 会从正在运行的轮次中的下一个请求开始使用新模型。
+您可以在 Claude 工作时使用 `/fast` 关闭或开启快速模式：
+
+* **关闭**：正在运行的轮次以及任何正在运行的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)或[进程内队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)会从其下一个发送给模型的请求开始使用标准速度。在 v2.1.354 之前，正在运行的轮次及其子代理可能会以快速模式完成。
+* **开启**：如果正在运行的轮次以标准速度开始，快速模式会从您的下一轮次开始生效。
+* **重新开启**：当您在以快速模式开始的轮次中重新开启快速模式时，该轮次会从其下一个请求开始恢复快速模式。
+
+如果开启快速模式时 Claude Code 还会[切换您的模型](#toggle-fast-mode)，它会从正在运行的轮次中的下一个请求开始使用新模型。
 
 ### 在快速模式开启时切换模型
 

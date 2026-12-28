@@ -412,7 +412,10 @@ Claude Code 在这些情况下跳过基于存在时间的扫描：
 
 * 降低 `cleanupPeriodDays` 以缩短 Claude Code 保留会话记录的时间
 * 设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 以便也给 Claude Desktop 和 Cowork 会话记录设置保留期限
-* 设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量以跳过在任何模式下写入会话记录和提示历史。在非交互模式下，您可以改为在 `-p` 旁边传递 `--no-session-persistence`，或在 TypeScript Agent SDK 中设置 `persistSession: false`；Python SDK 没有等效选项。
+* 使用以下选项之一跳过写入会话记录。无论使用哪个选项，某些会话文件仍会保存到磁盘，例如启用调试日志时的[调试日志](#cleaned-up-automatically)。
+  * **交互式、`-p` 或 Agent SDK 会话**：设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量，这也会跳过提示词历史
+  * **`-p` 会话**：传递 `--no-session-persistence` 标志
+  * **TypeScript Agent SDK**：将 `persistSession` 选项设置为 `false`
 * 使用 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md) 拒绝读取凭证文件
 
 ### 清除本地数据

@@ -48,7 +48,7 @@ Claude 将附带任务委派给[子代理](https://code.claude.com/docs/zh-CN/su
 
 ### 当出现问题时
 
-当会话中出现问题时，`/rewind` 将代码和对话回滚到检查点。`/doctor` 运行设置检查以诊断安装和配置问题并可以修复它们，`/debug` 诊断运行时问题，`/feedback` 报告附加会话上下文的错误。
+当会话中出现问题时，`/rewind` 将代码和对话回滚到检查点。`/doctor` 运行设置检查以诊断安装和配置问题并可以修复它们，`/debug` 诊断运行时问题，`/feedback` 报告错误并附上会话上下文。
 
 ## 所有命令
 
@@ -111,7 +111,7 @@ Claude 将附带任务委派给[子代理](https://code.claude.com/docs/zh-CN/su
 | `/eval-builder [question]` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 基于您仓库中过去的 bug [测试 `/code-review`](https://code.claude.com/docs/zh-CN/eval-builder)，并根据结果调优 `REVIEW.md`，或[测试 Claude Approvals 自定义分类器](https://code.claude.com/docs/zh-CN/eval-builder.md#test-a-claude-approvals-classifier)。需要使用 Claude 订阅登录、Claude Code v2.1.346 或更高版本以及[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching) |
 | `/exit` | 退出 CLI。在已附加的[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#attach-to-a-session)中，此操作会分离，会话继续运行。别名：`/quit` |
 | `/export [filename]` | 将当前对话导出为纯文本。提供文件名时，直接写入该文件，并且在 v2.1.327 或更高版本中，如果该文件已存在则拒绝写入。不提供时，打开对话框以复制到剪贴板或保存到文件 |
-| `/fast [on\|off]` | 开启或关闭[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)。在 Claude 回复时运行此命令，Claude Code 会切换快速模式而无需等待轮次结束，但正在运行的轮次仍会以其原始速度完成。在 v2.1.242 之前，Claude Code 会根据从 Anthropic 获取的功能标志来决定是在轮次中途运行该命令，还是将其排队直到轮次结束，并且在不[获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话中始终将其排队。在使用 `-p` 的非交互模式中可用性有限；请参阅[切换快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode) |
+| `/fast [on\|off]` | 开启或关闭[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)，包括[在 Claude 工作时](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode-while-claude-is-working)切换。在使用 `-p` 的非交互模式中可用性有限；请参阅[切换快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode) |
 | `/feedback [report]` | 发送有关 Claude Code 的产品反馈。打开与 [`/bug`](#all-commands) 相同的对话框，具有相同的同意步骤、发送规则和轮次中途行为。有关 Claude 之前保存的反馈草稿，请参阅 [SendFeedback 工具行为](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior) |
 | `/fewer-permission-prompts` | **[Skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)。** 扫描您的会话记录，查找常见的只读 Bash 和 MCP 工具调用，然后将按优先级排序的允许列表添加到项目的 `.claude/settings.json` 中，以减少权限提示 |
 | `/focus` | 切换专注视图，该视图仅显示您的最后一条提示词、带有编辑 diffstat 的单行工具调用摘要以及最终回复。在终端中，`/focus` 需要[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)，并且会跨会话保持有效；在设置中设置 [`viewMode`](https://code.claude.com/docs/zh-CN/settings-reference#viewmode) 可覆盖它。在 Remote Control 客户端中，`/focus` [仅对当前会话有效](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)，并且需要 Claude Code v2.1.281 或更高版本 |

@@ -402,7 +402,7 @@ Claude Code 在您发送某些命令时立即运行它们，而不是排队它�
 
 * [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)：一旦您确认[缓存警告](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)（如果 Claude Code 显示），Claude Code 会从该轮次中它发出的下一个请求开始使用新模型
 * `/effort`：您发送的下一条消息将以新级别运行。要[在 Claude 已在处理的轮次中启用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)，请在 Claude 运行工具调用时排队一条消息
-* [`/fast`](https://code.claude.com/docs/zh-CN/fast-mode#toggle-fast-mode)：Claude Code 保持轮次开始时活跃的快速模式设置，因此您的速度更改从您的下一轮次应用。如果打开快速模式也会[切换您的模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，Claude Code 会在该轮次中从其下一个请求开始使用新模型
+* `/fast`：速度最迟会在您的下一轮次更改，并且[在您关闭快速模式时可能更早更改](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode-while-claude-is-working)。如果打开快速模式也会[切换您的模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，Claude Code 会在正在运行的轮次中从其下一个请求开始使用新模型
 
 ### 在有排队消息时将会话转入后台
 
