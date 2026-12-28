@@ -122,7 +122,7 @@ fi
 
 对话框命名 Claude 运行的 shell 命令的第一个单词，以便用户可以发现不匹配。每个答案都有一个效果：
 
-* **Yes, install**：在[用户作用域](https://code.claude.com/docs/zh-CN/plugins/install.md)安装该插件
+* **Yes, install**：在[用户作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)安装该插件
 * **No, and don't show plugin installation hints again**：为该用户关闭今后的安装提示
 * **30 秒内无答案**：计为 **No**
 

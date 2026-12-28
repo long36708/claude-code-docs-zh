@@ -49,7 +49,7 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 
 | 您想要 | 开始使用 |
 | :- | :- |
-| 在您自己的机器上减少[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)之外的权限提示 | 处于自动允许模式的[沙箱化 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)，使用 `/sandbox` 进行配置 |
+| 在您自己的机器上减少[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)之外的权限提示 | 处于自动允许模式的[沙箱化 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)，使用 `/sandbox` 进行配置 |
 | 让 Claude 使用 `--dangerously-skip-permissions` 或自动模式无人值守工作 | 预配置的[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)、任何容器或虚拟机，或[沙箱运行时](#sandbox-runtime) |
 | 隔离 MCP 服务器和 hooks 以及 Bash，不使用 Docker | 沙箱运行时 |
 | 在团队中标准化沙箱环境 | 预配置的[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)，复制到您的存储库中 |

@@ -83,13 +83,13 @@ agent:
 
 项目范围的插件被检入存储库，并到达克隆它的每个协作者。因为该内容来自存储库而不是来自您，它仅在应用于 `.claude/settings.json` 中项目允许规则的相同信任检查后加载。信任父文件夹或使用 `-p` 运行是不够的。运行代码的组件受到进一步限制：
 
-* 它声明的 MCP 服务器经过[与项目 `.mcp.json` 相同的每服务器批准](https://code.claude.com/docs/zh-CN/mcp)
+* 它声明的 MCP 服务器经过[与项目 `.mcp.json` 相同的每服务器批准](https://code.claude.com/docs/zh-CN/mcp#project-scope)
 * 它声明为[MCP 包](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#mcpservers)、`.mcpb` 或 `.dxt` 文件或来自插件目录外文件的 MCP 服务器被跳过。内联声明它们或在插件目录内的 `.mcp.json` 中声明
 * [后台监视器](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors)不加载
 
 信任检查和这些组件限制均不适用于您自己的 `~/.claude/skills/` 下的插件。
 
-有关如何编写 `--plugin-dir` 和 skill 目录插件，请参阅[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)。
+有关如何编写 `--plugin-dir` 和 skill 目录插件，请参阅[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md#develop-without-a-marketplace)。
 
 #### 检查仓库插件未加载的原因
 

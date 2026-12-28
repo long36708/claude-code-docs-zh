@@ -282,7 +282,7 @@ tools: Read, Bash, REPL
 
 ### 停止正在运行的代码
 
-如需在 Claude 正在回复或等待代码时停止代码，请按 `Esc`。如需在 Claude 完成回复后停止后台代码，请在会话中运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands)，选择正在运行的任务，然后按 `x`。
+如需在 Claude 正在回复或等待代码时停止代码，请按 `Esc`。如需在 Claude 完成回复后停止后台代码，请在会话中运行 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)，选择正在运行的任务，然后按 `x`。
 
 停止代码后，请在 `/tasks` 中检查由该代码启动且仍在运行的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、[shell 命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)和 [MCP 调用](https://code.claude.com/docs/zh-CN/mcp.md#automatic-backgrounding-of-long-tool-calls)。如需停止其中某一项，请选择它并按 `x`。
 

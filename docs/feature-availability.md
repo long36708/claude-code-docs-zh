@@ -357,7 +357,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | :- | :- | :- | :- | :- | :- |
 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | ✓ | ✓ | ✓ | ✓ | ✓ <sup>[6](#fn6)</sup> |
 | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`/big-bets`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium 座位](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | 由 Owner 启用 <sup>[6](#fn6)</sup> |
+| [`/big-bets`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) | ✗ | ✓ | ✓ | [Premium 座位](https://support.claude.com/en/articles/9266767-what-is-the-team-plan) | ✗ |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | 由 Owner 启用 | 由 Owner 启用 |
 | [Desktop、claude.ai/code](https://code.claude.com/docs/zh-CN/desktop.md#talk-to-claude-in-a-voice-call) 和[移动端云端会话](https://code.claude.com/docs/zh-CN/mobile.md#start-and-monitor-cloud-sessions)中的语音通话 | ✓ | ✓ | ✓ | ✓ | ✗ |
 | [频道](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | 由管理员启用 | 由管理员启用 |

@@ -179,7 +179,7 @@ Approvals 会针对策略启动的模型运行扣除您组织的使用额度，�
 
 如果由经销商向您的组织计费，请向经销商申请限额。
 
-达到 Code Review 的限额时，需要 Claude 审查的检查可能无法再通过。请提高限额或等待[下一个计费周期](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)。
+当 Code Review 达到[组织的限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#limit-your-spend)或[仓库的限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)时，需要 Claude 审查的检查可能无法再通过。请提高限额或等待限额重置。
 
 ## 关闭 Approvals
 

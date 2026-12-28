@@ -377,7 +377,7 @@ test('the saved count comes back after /clear', async ($, on) => {
 
 ## 测试 policy mod
 
-您的组织在 [`prependPlugins`](https://code.claude.com/docs/zh-CN/plugins/mods/admin) 中列出的 mod 可以在另一个 mod 加载之前拒绝它。要测试一个，请设置您的 mod 的层级并给测试第二个 mod，供您的 mod 接受或拒绝：
+您的组织在 [`prependPlugins`](https://code.claude.com/docs/zh-CN/plugins/mods/admin#install-your-organizations-mods) 中列出的 mod 可以在另一个 mod 加载之前拒绝它。要测试一个，请设置您的 mod 的层级并给测试第二个 mod，供您的 mod 接受或拒绝：
 
 * **`tier`**：在测试文件的顶部调用它一次，如 `tier('prepend')`，以将您的 mod 加载为 `prepend`、`append` 或 `builtin`，其在 [mods 运行的顺序](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in) 中的位置。没有它，您的 mod 加载为 `user`。
 * **`plugins`**：在测试体之前将 `test` 传递一个选项对象。其 `plugins` 数组保存您内联编写的 mods，每个都有一个 `name` 和一个 `register` 函数。要在 `user` 以外的地方加载一个，请将 `tier` 添加到它。
@@ -387,10 +387,10 @@ test('the saved count comes back after /clear', async ($, on) => {
 ```typescript acme-guard/tests/guard.test.ts theme={null}
 import { expect, test, tier } from 'claude-code/testing'
 
-// Load the mod under test ahead of every other mod
+// 在所有其他 mod 之前加载被测 mod
 tier('prepend')
 
-// A second mod whose code calls $.process.run, which the policy blocks
+// 第二个 mod，其代码调用 $.process.run，而策略会阻止该调用
 const runner = {
   name: 'runner',
   register(on) {
@@ -401,7 +401,7 @@ const runner = {
   },
 }
 
-// A second mod that calls nothing the policy blocks
+// 第二个 mod，不调用任何被策略阻止的内容
 const reader = {
   name: 'reader',
   register(on) {
@@ -415,19 +415,19 @@ test('refuses a mod that starts a process', { plugins: [runner] }, async ($, on)
   on('tool.call', () => ({ result: 'claude code answered' }))
   let message = ''
   try {
-    // The first call on $ loads the mods, so the refusal is thrown here
+    // 对 $ 的第一次调用会加载 mod，因此拒绝会在此处抛出
     await $.tool.call({ tool: 'Bash', command: 'ls' })
   } catch (error) {
     message = error.message
   }
-  // "hooks module left out" on v2.1.326 or later, "refused" on earlier versions
+  // v2.1.326 或更高版本为 "hooks module left out"，更早版本为 "refused"
   expect(message).toMatch(/^runner: (hooks module left out|refused) by acme-guard/)
 })
 
 test('admits a mod that starts no process', { plugins: [reader] }, async ($, on) => {
   on('tool.call', () => ({ result: 'claude code answered' }))
   const out = await $.tool.call({ tool: 'Bash', command: 'ls' })
-  // The answer comes from reader, which shows that it loaded
+  // 响应来自 reader，这表明它已加载
   expect(out).toEqual({ result: 'reader answered' })
 })
 ```

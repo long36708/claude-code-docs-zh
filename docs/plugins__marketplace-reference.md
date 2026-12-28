@@ -53,7 +53,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 * **插件目录名称**：`anthropic-plugin-directory` 和 `claude-plugin-directory`。保留规则与官方名称相同。
 * **冒充官方 marketplace 的名称**：名称如 `official-claude-plugins` 或 `claude-plugins-v2`，以及任何包含非 ASCII 字符的名称。错误是 `Marketplace name impersonates an official Anthropic/Claude marketplace`。名称中的控制或双向格式化字符也会报告 `Marketplace name cannot contain control or bidirectional-formatting characters`。已在这样的名称下注册的 marketplace 停止加载，连同其插件。
 * **保留名称的另一种拼写**：仅因尾部的点，或因用除下划线以外的符号代替连字符，而与保留名称不同的名称，因此 `claude.code.plugins` 计为 `claude-code-plugins`。添加 marketplace 失败，错误为 [`is another spelling of "<reserved>", a reserved marketplace name`](https://code.claude.com/docs/zh-CN/errors#marketplace-name-is-another-spelling-of-a-reserved-name)，已使用此类名称注册的 marketplace 将停止加载。此检查需要 Claude Code v2.1.280 或更高版本。
-* **Claude Code 用于不来自 marketplace 的插件的名称**：`inline` 用于使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/cli-reference) 加载的插件，`builtin` 用于内置插件，`skills-dir` 用于从 [`.claude/skills/`](https://code.claude.com/docs/zh-CN/skills) 自动加载的插件，`synced` 用于从你的 claude.ai 账户同步的插件。`claude-plugin-test` 也被保留。`skills-dir` 也显示为 `{"source": "skills-dir"}`，在 `strictKnownMarketplaces` 和 `blockedMarketplaces` 中，如 [仅在策略列表中有效的源值](#source-values-valid-only-in-policy-lists) 下所述。
+* **Claude Code 用于不来自市场的插件的名称**：`inline` 用于使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#flags-that-load-a-plugin-for-one-session) 加载的插件，`builtin` 用于内置插件，`skills-dir` 用于从 [`.claude/skills/`](https://code.claude.com/docs/zh-CN/skills) 自动加载的插件，`synced` 用于从您的 claude.ai 账户同步的插件。`claude-plugin-test` 也被保留。`skills-dir` 也显示为 `{"source": "skills-dir"}`，在 `strictKnownMarketplaces` 和 `blockedMarketplaces` 中，如 [仅在策略列表中有效的源值](#source-values-valid-only-in-policy-lists) 下所述。
 * **每个 JavaScript 对象都具有的成员名称**：`constructor`、`hasOwnProperty`、`isPrototypeOf`、`propertyIsEnumerable`、`toLocaleString`、`toString` 和 `valueOf`。`claude plugin marketplace add` 会拒绝使用其中之一的市场，错误为 [`Claude Code reserves this name and cannot register a marketplace under it`](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#claude-code-reserves-this-name)。此检查需要 Claude Code v2.1.296 或更高版本。
 * **以 `claudeai-` 开头的名称**：为托管在 claude.ai 上的 marketplace 保留。`claude plugin marketplace add` 拒绝任何其他使用此类名称的 marketplace，错误为 `Cannot add marketplace "<name>": names starting with "claudeai-" are reserved for marketplaces hosted on claude.ai`。
 * **已注册 GitHub 市场的下载文件夹名称 `<owner>-<repo>`**：对于从 `github` 源（例如 `acme/x-tools`）添加的市场，无论该市场自身的 `name` 是什么，Claude Code 都会通过名为 `acme-x-tools` 的文件夹下载它。当该市场以 `acme-x-tools` 以外的名称注册时，`claude plugin marketplace add` 会在下载另一个名为 `acme-x-tools` 的市场后拒绝它，并报告 `Can't use the marketplace name "acme-x-tools"`。此检查需要 Claude Code v2.1.290 或更高版本。
@@ -76,9 +76,9 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `version` | string | Marketplace 清单版本 |
 | `metadata.description`、`metadata.version` | string | `description` 和 `version` 的备用位置 |
 | `metadata.pluginRoot` | string | 裸插件源名称解析所在的目录。请参阅 [相对路径插件源](#relative-path-plugin-source) |
-| `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载，但存在例外情况。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
+| `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载，但存在例外情况。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#rename-or-remove-a-plugin) |
 | `allowCrossMarketplaceDependenciesOn` | 字符串数组 | 其插件可作为依赖安装的市场名称。请参阅 [依赖另一个市场中的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
-| `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
+| `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#migrate-users-with-a-renames-map) |
 
 ## 插件条目
 
@@ -438,7 +438,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 * **`skills-dir`**：不是源。如果您设置了 `strictKnownMarketplaces` 但其中没有 `{"source": "skills-dir"}` 条目，[skills-directory 插件](https://code.claude.com/docs/zh-CN/plugins/org.md#keep-skills-directory-plugins-loading)将停止加载。如果您使用 [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 锁定了任何自定义类型，无论该条目是否存在，它们都会停止加载。
 * **`owner/*`**：作为 `github` `repo` 值，匹配恰好该 GitHub 所有者下的每个存储库。需要 Claude Code v2.1.223 或更高版本。
 
-有关匹配顺序、精确 `ref` 语义和配方，请参阅 [为你的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)。
+有关匹配顺序、精确 `ref` 语义和示例配方，请参阅[为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)。
 
 ### 设置中的源对象
 
@@ -535,7 +535,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 
 在 `claude plugin validate` 通过后，安装或加载插件时仍可能出现错误，例如获取其 `source` 失败。
 
-[`claude plugin list`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 显示加载失败的插件及其错误，[排查插件问题](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 涵盖加载时字符串。
+[`claude plugin list`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-list) 显示加载失败的插件及其错误，[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 涵盖加载时字符串。
 
 ## 后续步骤
 

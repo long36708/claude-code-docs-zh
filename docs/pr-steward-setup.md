@@ -260,11 +260,14 @@ PR Steward 会继续处理已带有 `claude-pr-steward-watching` 标签的 Pull 
 
 ### 设置 PR Steward 的支出限额
 
-在 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 的 **Services** 下的 **PR Steward** 行中更改每月限额。该行在您首次启用 PR Steward 后出现。在仓库的 **Edit** 对话框中更改支出上限。当 PR Steward 达到某个限额时，请查看它在 Pull Request 上发布的评论：
+在 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 的 **Services** 下的 **PR Steward** 行中更改每月限额。该行在您首次启用 PR Steward 后出现。在仓库的 **Edit** 对话框中更改该仓库的支出上限或其[每月支出限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)。当 PR Steward 达到某个限额时，请查看它在 Pull Request 上发布的评论：
 
 * **其每月限额，或您组织的使用额度限额**：PR Steward 暂停。一旦使用额度可以再次支付，它会在下一次推送或评论时恢复工作
+* **仓库的每月支出限额**：PR Steward 会在每个 Pull Request 上经过一段无活动期后在该 Pull Request 上暂停。在此之前，它会继续工作，包括处理新的推送和评论。在[自托管环境](#run-pr-steward-in-a-self-hosted-environment)中，PR Steward 会改为停止，需要由拥有写入权限的人员再次启动它。在这两种情况下，支出都可能先超过限额
 * **支出上限**：PR Steward 在该 Pull Request 上停止。在停止之前，支出可能会超过上限。拥有写入权限的人员可以再次启动它，并获得完整的上限。当 PR Steward 在某个 Pull Request 上工作超过大约一周时，它可以启动一个新的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，此时完整的上限会再次适用
 * **机器人 Pull Request 的限额**：请参阅[来自机器人的 Pull Request 的支出限额](#spending-limit-for-pull-requests-from-bots)
+
+达到仓库的每月支出限额时，PR Steward 不会在该仓库中的更多 Pull Request 上启动。在您提高限额或当月支出重置后，已暂停的 PR Steward 会在下一次推送或评论时恢复工作。由[促销额度](https://code.claude.com/docs/zh-CN/claude-ship.md#how-each-claude-ship-agent-is-billed)支付的工作在超过该限额后仍会继续。
 
 当没有剩余可用的使用额度时，PR Steward 不会启动，**Claude Ship** 页面会显示 **Steward cannot start on pull requests**。请在 **Usage** 页面上添加使用额度或提高限额。
 

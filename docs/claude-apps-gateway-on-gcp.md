@@ -139,7 +139,7 @@ Cloud Run 或 GKE 运行时必须在此 VPC 上或路由到此 VPC。
 
 **5. 编写 gateway.yaml**
 
-`upstreams` 块使用 `auth: {}` 指向 Google Cloud 的 Agent Platform，因此网关通过运行时服务账户的应用默认凭据进行身份验证。将上游的 `region` 字段设置为 `global`，或设置为提供开发者所用的每个模型的区域。有关字段详情，请参阅[配置参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md)。
+`upstreams` 块使用 `auth: {}` 指向 Google Cloud 的 Agent Platform，因此网关通过运行时服务账户的应用默认凭据进行身份验证。将上游的 `region` 字段设置为 `global`，或设置为提供开发者所用的每个模型的区域。有关字段详情，请参阅[配置参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#google-cloud-agent-platform)。
 
 两个 `listen` 字段描述网关的前端：
 

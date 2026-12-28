@@ -119,16 +119,19 @@ on('tool.call', { tool: /^mcp__github__/ }, hook)
 
 `tool.call` hook 会看到 Claude 即将使用的每个工具，因此可以拒绝调用、更改其参数或放行。`tool.call` 在 Claude Code 即将运行某个工具时触发，包括子代理发起的调用以及对 MCP 工具的调用。`e.tool` 是工具名称，工具的参数是 `e` 的字段，例如 Bash 的 `e.command`。调用 `next(e)` 时，Claude Code 会先运行权限检查，然后运行该工具。
 
-以下 hook 会拒绝执行强制推送的 Bash 命令，并告诉 Claude 原因：
+要阻止 shell 命令，请在 hook 的[匹配器](#filter-which-events-a-hook-handles)中同时列出 Bash 工具和 [Monitor 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool)，因为 Claude 可以使用其中任一工具运行 shell 命令。如果有人在 Windows 上运行您的 mod，或在启用了 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool)的情况下运行它，也请将 `'PowerShell'` 添加到匹配器中。
+
+此 hook 会拒绝运行 `git push --force` 的 Bash 或 Monitor 调用，但会遗漏其他写法，例如 `git push -f`：
 
 ```javascript theme={null}
-// 匹配器将该 hook 限制为 Bash 调用，因此 e.command 是 shell 命令
-on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-  if (/git push .*--force/.test(e.command)) {
+// 匹配器将该 hook 限制为 Bash 和 Monitor 调用
+on('tool.call', { tool: ['Bash', 'Monitor'] }, async ($, e, next) => {
+  // e.command 是 shell 命令。监视 WebSocket 的 Monitor 调用没有该字段，因此回退为 ''
+  if (/git push .*--force/.test(e.command ?? '')) {
     // 不调用 next 直接返回即可响应该事件，因此命令永远不会运行
     return { deny: 'Force pushes are not allowed in this repository. Push to a new branch instead.' }
   }
-  // 其他所有命令会先进入权限检查，然后交给 Bash
+  // 其他所有调用会先进入权限检查，然后交给工具
   return next(e)
 })
 ```
@@ -166,15 +169,21 @@ on('tool.call', { tool: ['Edit', 'Write'] }, async ($, e, next) => {
 
 要在工具运行之前向用户提问，请在 `tool.call` hook 中调用 `$.ui.ask` 方法并等待回答。
 
-此示例中的 `RISKY` 模式匹配 `rm -r`、`rm -rf`、`git reset --hard` 以及带有 `--force` 的 `git push`，但不匹配其他写法，例如 `git push -f`。此模块会在运行与该模式匹配的 Bash 命令之前进行询问：
+此示例中的 hook 会在 Claude 使用 [Bash 或 Monitor 工具](#guard-or-change-a-tool-call)运行以下命令之一之前询问用户：
+
+* `rm -r` 和 `rm -rf`
+* `git reset --hard`
+* 带有 `--force` 的 `git push`
+
+该 hook 使用 `RISKY` 模式查找这些命令，但会遗漏其他写法，例如 `git push -f`：
 
 ```javascript theme={null}
 const RISKY = /\brm\s+-rf?\b|\bgit\s+reset\s+--hard\b|\bgit\s+push\b.*--force/
 
 export function register(on) {
-  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+  on('tool.call', { tool: ['Bash', 'Monitor'] }, async ($, e, next) => {
     // Let every other command through without a question
-    if (!RISKY.test(e.command)) return next(e)
+    if (!RISKY.test(e.command ?? '')) return next(e)
     // Start from the safe answer, so a question nobody answers refuses the command
     let answer = 'Refuse'
     try {
@@ -214,13 +223,13 @@ Claude Code 会跳过超时的 hook，因此被暂缓的命令将会运行。若
 * **参数**：`e.input` 保存工具的参数，例如 Bash 的 `command`
 * **`tool.check` 何时触发**：在 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/hooks#pretooluse) 运行之后，并在权限提示、[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)的分类器或 [`PermissionRequest`](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) hook 之前
 
-以下 hook 会在当前分支为 `main` 时拒绝 `git push`：
+以下 hook 会在当前分支为 `main` 时拒绝运行 `git push` 的 [Bash 或 Monitor](#guard-or-change-a-tool-call) 调用：
 
 ```javascript theme={null}
-on('tool.check', { tool: 'Bash' }, async ($, e, next) => {
+on('tool.check', { tool: ['Bash', 'Monitor'] }, async ($, e, next) => {
   // Claude Code 自身的决定
   const decided = await next(e)
-  if (!e.input.command.includes('git push')) return decided
+  if (!e.input.command?.includes('git push')) return decided
   const branch = await $.process.run(['git', 'branch', '--show-current'])
   if (branch.stdout.trim() !== 'main') return decided
   return { decision: 'deny', reason: 'Push from a branch other than main' }
@@ -477,7 +486,7 @@ Claude Code 按每个 mod 的来源对链进行排序：
 
 ```javascript theme={null}
 // on 返回一个注册，.catch 将处理程序附加到该 hook
-on('tool.call', { tool: 'Bash' }, guard).catch(async ($, e, next) => {
+on('tool.call', { tool: ['Bash', 'Monitor'] }, guard).catch(async ($, e, next) => {
   // guard 已经调用了 next，因此返回得到的结果
   if (next.called) return next(e)
   // next.error.kind 说明调用处理程序的原因，例如 'throw' 或 'timeout'
@@ -485,7 +494,7 @@ on('tool.call', { tool: 'Bash' }, guard).catch(async ($, e, next) => {
 })
 ```
 
-当 `guard` 在 Bash 调用上抛出或超时时，Claude Code 使用相同的事件调用处理程序：
+当 `guard` 在 [Bash 或 Monitor](#guard-or-change-a-tool-call) 调用上抛出或超时时，Claude Code 使用相同的事件调用处理程序：
 
 * **`guard` 在调用 `next` 之前失败**：命令不会运行，Claude 读取末尾带有该类型的 `deny` 文本
 * **`guard` 在调用 `next` 之后失败**：处理程序的 `next(e)` 解析为 `guard` 的调用所产生的结果，而不会再次运行命令，Claude 读取该结果

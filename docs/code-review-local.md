@@ -189,7 +189,7 @@ Ultrareview 使用自己的范围：
 
 * **替换命令**：编写一个名为 `code-review` 的项目或个人 skill 来替换 `/code-review`。请参阅[解决同名 skill 的冲突](https://code.claude.com/docs/zh-CN/skills.md#resolve-skills-that-share-a-name)。
 * **构建您自己的审查器**：编写一个审查[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)或审查 [skill](https://code.claude.com/docs/zh-CN/skills.md)
-* **使用相邻命令**：[`/simplify`](https://code.claude.com/docs/zh-CN/commands) 仅审查清理方面的问题并应用其修复，[`/verify`](https://code.claude.com/docs/zh-CN/commands) 会运行您的应用以确认变更有效
+* **使用相邻命令**：[`/simplify`](https://code.claude.com/docs/zh-CN/commands#all-commands) 仅审查清理方面的问题并应用其修复，[`/verify`](https://code.claude.com/docs/zh-CN/skills#run-and-verify-your-app) 会运行您的应用以确认变更有效
 
 ## 相关资源
 

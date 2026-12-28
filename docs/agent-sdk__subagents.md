@@ -715,7 +715,7 @@ Claude Opus 5 比早期模型更容易委派给子代理，因此[深度、并�
 
 ## 使用动态工作流进行扩展
 
-子代理适用于每轮委派的几个任务。对于协调数十到数百个代理的运行，请使用 `Workflow` 工具，它将编排移到运行时在对话上下文外执行的脚本中。请参阅[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md)以了解工作流与逐轮子代理委派的区别。
+子代理适用于每轮委派的几个任务。对于协调数十到数百个 Agent 的运行，请使用 `Workflow` 工具，它将编排移到运行时在对话上下文外执行的脚本中。请参阅[动态工作流](https://code.claude.com/docs/zh-CN/workflows.md#when-to-use-a-workflow)以了解工作流与逐轮子代理委派的区别。
 
 `Workflow` 工具在 TypeScript Agent SDK v0.3.149 及更高版本中可用。在 `allowedTools` 中包含 `Workflow` 以自动批准工作流运行。工具输入和输出架构列在 [TypeScript 参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript.md#workflow)中。
 

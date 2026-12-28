@@ -226,7 +226,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 >
 > 如果 Claude Code 已对云端会话进行了[压缩](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)（在较长的会话中会自动进行），则被其汇总的较早消息不会复制到您的终端。Claude 会从摘要继续。要阅读原始消息，请在 claude.ai 或 Claude 移动应用的云端会话中向上滚动。
 
-终端获得会话的自己的副本：那里的新工作保持本地，不会出现在 claude.ai 上的云端会话或 Claude 移动应用中。要在 teleport 后继续从您的手机引导，请在本地会话中启动 [`/remote-control`](https://code.claude.com/docs/zh-CN/remote-control)。
+终端获得会话的自己的副本：那里的新工作保持本地，不会出现在 claude.ai 上的云端会话或 Claude 移动应用中。要在 teleport 后继续从您的手机引导，请在本地会话中启动 [`/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session)。
 
 #### Teleport 要求
 
@@ -417,7 +417,7 @@ Claude 可以监视拉取请求并自动响应 CI 失败和审查评论。
 根据 PR 来自何处以及你使用的设备，有几种方法可以打开自动修复：
 
 * **在云端会话中创建的 PR**：打开 claude.ai/code 处的会话，在 [**Changes** 卡片](#review-changes)中找到该拉取请求。打开拉取请求标题旁边的 **⋯** 菜单并启用 **Auto-fix**
-* **从终端**：在 PR 的分支上运行 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/commands)。Claude Code 使用 `gh` 检测打开的 PR，生成云端会话，并一步启用自动修复
+* **从终端**：在 PR 的分支上运行 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/commands#all-commands)。Claude Code 使用 `gh` 检测打开的 PR，生成云端会话，并一步启用自动修复
 * **从移动应用**：告诉 Claude 自动修复 PR，例如"watch this PR and fix any CI failures or review comments"
 * **任何现有 PR**：将 PR URL 粘贴到会话中并告诉 Claude 自动修复它
 
@@ -443,23 +443,38 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ## 使用 `/big-bets` 寻找高价值工作
 
-要找出最能为您带来收益或节省成本的工作，请在 Claude Code 提示符处或在[新的云端会话](https://claude.ai/code?q=/big-bets)中运行 `/big-bets`。无论您处于哪种权限模式，该命令都会以[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)启动云端会话，因此您必须能够使用自动模式。
+`/big-bets` 会找出并排序那些最能为您带来收益或节省成本的大型工作，例如开发新功能或修复成本问题。Claude 会在云端会话中研究您的仓库或想法，所用的来源包括您的代码、issue、git 历史记录和网络。您会看到每项工作的价值估算，并选择由 Claude 处理哪些工作。
 
-`/big-bets` 目前在[部分套餐](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)中处于公测阶段。它正在逐步推出，首先面向 Max、Ultra 和 Team，因此请检查您的 `/` 菜单中是否列出了该命令。在采用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#what-developers-see-in-cloud-sessions)的组织中无法使用该命令。
+当您在决定下一步承接哪项大型工作时，可以在工作项目或个人项目中使用 `/big-bets`，例如：
 
-要聚焦搜索范围，请添加一个领域或想法：
+* **某项成本持续增长**：找到能降低您最大几项账单之一的工作
+* **您正在流失收入**：找到能收回尚未计费的收入或防止客户流失的工作
+* **某个目标似乎遥不可及**：了解 Claude 能构建什么，以及 Claude 所需的时间与人类团队相比如何
+* **您有一个想法，无论是否有仓库**：描述该想法，了解它可能的价值以及它与其他工作相比的排名
+
+> [!NOTE]
+>
+> `/big-bets` 目前在[部分套餐](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)中处于公测阶段。在采用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#what-developers-see-in-cloud-sessions)的组织中无法使用该命令。
+>
+> 如果您在 Team 套餐中看到 `Ask your admin to turn on /big-bets`，请让 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中打开 **Big bets** 开关。
+
+### 运行 `/big-bets`
+
+要让 Claude 找出并排序高价值工作，请在 Claude Code 提示符处或在[新的云端会话](https://claude.ai/code?q=/big-bets)中输入 `/big-bets`。该命令要求您能够使用[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)。
+
+要将搜索聚焦于某个目标或想法，请在命令后添加提示词：
 
 ```text theme={null}
 /big-bets 削减我们的云服务账单
 ```
 
-打开的对话框会告知您此次运行是否会上传您的仓库。确认运行后，Claude 会在云端会话中工作约一小时，并将结果发布为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md)。Claude 可能会使用您的[连接器](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)。Enterprise [保留策略](https://code.claude.com/docs/zh-CN/artifacts.md#set-a-retention-policy)可能会删除该 Artifact。该策略[通常不适用](https://support.claude.com/en/articles/10440198-custom-data-retention-controls-for-enterprise-plans)于云端会话。
+打开的对话框会告知您此次运行是否会上传您的仓库。确认运行后，云端会话会以自动模式启动。大多数运行会在一小时内完成。
 
-在 Team 和 Enterprise 中可使用 `/big-bets` 的情况下，[Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 可通过 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) 中的 **Big bets** 开关启用或关闭该功能。在 Enterprise 中，该开关默认处于关闭状态。如果您的访问权限由[自定义角色](https://support.claude.com/en/articles/13930452)管理，您还需要拥有具备 **Big bets** 权限的角色。
+为帮助 Claude 找到更多工作，请在云端会话启动后打开它，并附上项目的账单和使用数据。Claude 还可以使用您已设置的[连接器](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)。要让 Claude 使用某个连接器，请在会话中的消息里提及它的名称。
 
-> [!NOTE]
->
-> 当您的组织启用了 [**Allow self-hosted environments** 设置](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)时，需要上传仓库的运行会停止并显示 `Your organization doesn’t allow this upload`。为避免上传，请将仓库推送到 github.com 并在该仓库上安装 [Claude GitHub App](#github-authentication-options)。
+### 从 `/big-bets` 结果中启动工作
+
+`/big-bets` 运行完成后，Claude 会在云端会话中发布结果。要让 Claude 执行某项工作，请在会话中回复该工作的编号。如果您[可以使用 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#availability)，也可以打开链接的 Artifact，在某项工作上点击 **Start**，然后发送准备好的消息。
 
 ## 安全和隔离
 
@@ -508,6 +523,10 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 当 `claude --cloud` 打印以 `Branch <name> is not on GitHub` 开头的一行时，云端会话仍会启动，但不是从您的分支启动。该行会指出会话改为从何处启动：您分支历史中一个已推送的提交，或仓库的默认分支。仅存在于您本机上的提交以及未提交的更改不会出现在会话中。
 
 例如，当您从未推送该分支，或者 GitHub 在其 Pull Request 合并后删除了该分支时，您会看到这一行。如果该行指出的起点包含您的任务所需的内容，请直接使用该会话。否则，请推送该分支并启动一个新会话，使其克隆您的分支。
+
+### Your organization doesn't allow this upload
+
+当您的组织开启了 [**Allow self-hosted environments** 设置](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)时，需要上传您仓库的 [`/big-bets`](#big-bets) 运行会停止并显示 `Your organization doesn’t allow this upload`。要避免上传，请将该仓库推送到 github.com，并在其上安装 [Claude GitHub App](#github-authentication-options)。
 
 ### Remote Control 会话已过期或访问被拒绝
 

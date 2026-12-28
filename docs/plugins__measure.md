@@ -81,7 +81,7 @@ always-on 数字计算每个组件的名称加上其 `description` 和 `when_to_
 * 缩短 skill 和 agent 描述。
 * 分割大型插件，以便用户只安装他们需要的组件。
 
-skill 的描述也是 Claude 匹配请求的内容，所以较短的描述可能导致 skill 无法触发。修剪描述后，使用 eval 套件中的 [`tool_used: Skill` 评分器](https://code.claude.com/docs/zh-CN/plugin-evals#create-your-first-eval-suite)检查触发。
+skill 的描述也是 Claude 用来匹配请求的内容，所以较短的描述可能导致 skill 无法触发。修剪描述后，使用 eval 套件中的 [`tool_used: Skill` 评分器](https://code.claude.com/docs/zh-CN/plugin-evals#write-a-case-manually)检查触发情况。
 
 有关每个组件类型的贡献，请参阅[插件组件](https://code.claude.com/docs/zh-CN/plugins/components.md)。
 

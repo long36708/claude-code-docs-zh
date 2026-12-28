@@ -58,7 +58,7 @@ Claude Code 中的大多数东西都有这两种形式：
 | 做什么 | 您的提示词、`CLAUDE.md`、Claude 自行选用的 skill | hook，以及只有您才能启动的 skill |
 | 能触及什么 | 自动模式的分类器 | 拒绝规则、[严格模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)下的沙箱、托管设置 |
 | 何时算完成 | 要求提供证据、`/goal`、`/code-review` | 测试、类型检查、`Stop` hook、CI |
-| 花费多少 | effort 级别、Claude 自己的节奏 | 配合 `-p` 使用的 `--max-turns` 或 [`--max-budget-usd`](https://code.claude.com/docs/zh-CN/cli-reference)、您设置的[支出限额](https://code.claude.com/docs/zh-CN/costs.md) |
+| 花费多少 | effort 级别、Claude 自己的节奏 | 配合 `-p` 使用的 `--max-turns` 或 [`--max-budget-usd`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)、您设置的[支出限额](https://code.claude.com/docs/zh-CN/costs.md) |
 | 谁拥有最终决定权 | Claude 对其所做工作的总结 | 分支保护、批准合并的人 |
 
 大多数时候，您希望由 Claude 来决定。几乎每条准则都有例外，而当前模型很擅长阅读眼前的代码并判断某条准则是否适合当前情况。有了实际代码在眼前，Claude 通常比您事先写好的规则更适合做出这个判断。
@@ -611,7 +611,7 @@ config/dev-credentials.json
 >
 > `claude -p --worktree` 运行需要您自己清理，因为它退出时不会询问。使用 `git worktree remove <path>` 删除它们；如果 git 因 worktree 被锁定而拒绝，请先执行 `git worktree unlock <path>`。
 
-对于跨许多文件的一次大型机械性更改，[`/batch migrate every handler to the v2 response helpers`](https://code.claude.com/docs/zh-CN/commands) 会将工作拆分为 5 到 30 个单元并向您展示计划。您批准后，每个单元都会获得自己的 worktree，并创建一个 PR 或报告执行情况。从 shell 中，[`claude agents`](https://code.claude.com/docs/zh-CN/agent-view)（目前仍为研究预览版）可以在一个屏幕上显示您的后台会话。
+对于跨许多文件的一次大型机械性更改，[`/batch migrate every handler to the v2 response helpers`](https://code.claude.com/docs/zh-CN/commands#all-commands) 会将工作拆分为 5 到 30 个单元并向您展示计划。您批准后，每个单元都会获得自己的 worktree，并创建一个 PR 或报告执行情况。从 shell 中，[`claude agents`](https://code.claude.com/docs/zh-CN/agent-view)（目前仍为研究预览版）可以在一个屏幕上显示您的后台会话。
 
 第二个会话也可以充当独立审查者。一个会话编写速率限制器，同一检出中的另一个会话在没有看到编写过程的情况下审查 `@src/middleware/rateLimiter.ts`。将审查者的发现粘贴到第一个会话中，或者让审查者[发送这些发现](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。
 

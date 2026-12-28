@@ -787,7 +787,7 @@ exit 0  # exit 0 = 不做决策；适用正常的权限流程
 
 #### 使用 `if` 字段按工具名称和参数过滤
 
-`if` 字段使用 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md) 按工具名称和参数一起过滤 hook。
+`if` 字段使用 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax) 按工具名称和参数一起过滤 hook。
 
 在以下工具名称后添加括号括起的模式，例如 `Bash(git *)`：
 

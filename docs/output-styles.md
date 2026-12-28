@@ -161,7 +161,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 在终端中运行 `/output-style <style>`，或运行 `/config` 并在 **Output style** 下选择你的样式。Claude 从你的下一条消息开始使用新样式。在终端中，Claude Code 在启动时读取样式文件，所以如果你在运行会话期间创建或编辑一个样式文件，请重启 Claude Code 以获取更改。
 
-[插件](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md)也可以在 `output-styles/` 目录中提供输出样式。
+[插件](https://code.claude.com/docs/zh-CN/plugins/components.md#themes-and-output-styles)也可以在 `output-styles/` 目录中提供输出样式。
 
 ### Frontmatter 参考
 

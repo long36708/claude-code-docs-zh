@@ -36,7 +36,7 @@ Bash 沙箱隔离所需的软件包取决于您的操作系统。
 
 > [tab] Windows
 >
-> 在 Windows 上，请在 [WSL2](https://code.claude.com/docs/zh-CN/setup.md) 中运行 Claude Code 以使用 Bash 沙箱隔离，并安装 Linux 和 WSL2 选项卡中列出的程序。
+> 在 Windows 上，请在 [WSL2](https://code.claude.com/docs/zh-CN/setup.md#set-up-on-windows) 中运行 Claude Code 以使用 Bash 沙箱隔离，并安装 Linux 和 WSL2 选项卡中列出的程序。
 
 ## 启用 Bash 沙箱隔离
 

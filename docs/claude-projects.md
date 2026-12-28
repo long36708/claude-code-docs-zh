@@ -390,7 +390,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 > [!NOTE]
 >
-> 项目记忆与您本地会话的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md)是分开的。其文件显示在 **Project settings > Memory** 中的 **Auto memory** 下。
+> 项目记忆与您本地会话的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)是分开的。其文件显示在 **Project settings > Memory** 中的 **Auto memory** 下。
 
 每个云线程在启动时还会读取项目仓库中的 `CLAUDE.md` 文件。将关于仓库的说明放在其 `CLAUDE.md` 中，将关于项目的笔记放在项目记忆中。
 
@@ -627,7 +627,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 ## 限制
 
 * 使用 Claude 账户时，Projects 可在 claude.ai/code、桌面应用和 Claude 移动应用中使用。它们在终端 CLI、VS Code 扩展或 JetBrains 插件中不可用。
-* 项目线程是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的您自己机器上的会话。[安全](https://code.claude.com/docs/zh-CN/security.md)和[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)介绍了云端会话如何隔离以及会保留哪些内容，[连接与安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security)介绍了您机器上的线程如何连接以及会存储哪些内容。
+* 项目线程是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的您自己机器上的会话。[安全](https://code.claude.com/docs/zh-CN/security.md#cloud-execution-security)和[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)介绍了云端会话如何隔离以及会保留哪些内容，[连接与安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security)介绍了您机器上的线程如何连接以及会存储哪些内容。
 * 云线程的沙箱在轮之间暂停，并在线程继续时恢复。如果沙箱无法恢复，线程从新克隆继续，因此未提交的更改可能会丢失。在长任务上，要求 Claude 提交和推送进行中的工作。
 * 一个项目归属于一个用户。您无法与其他用户共享项目。
 * 一个线程属于一个项目。您不能将线程移动或复制到另一个项目，或将其移出以独立存在。要将工作带入项目，请为聊天或云端会话选择 [**Move to project**](#move-into-a-project)，或者在会话菜单显示的是 [**Continue in project**](#start-from-an-existing-cloud-session) 时选择该选项。您不能将两个项目合并为一个。

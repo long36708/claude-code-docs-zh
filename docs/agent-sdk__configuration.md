@@ -155,9 +155,9 @@ options = ClaudeAgentOptions(
 
 Claude Code 读取工作目录以确定：
 
-* **项目设置和 hooks**：哪个项目的[设置和 hooks 加载](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md)
+* **项目设置和 hook**：哪个项目的[设置和 hook 会被加载](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)
 * **Skills**：[会话 skills 在哪里被发现](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md)
-* **会话存储**：[存储的会话属于哪个项目](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md)
+* **会话存储**：[存储的会话属于哪个项目](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage.md#the-sessionstore-interface)
 
 要让工具访问工作目录外的文件，请使用 `additionalDirectories`（TypeScript）或 `add_dirs`（Python）添加路径。有关该授予的范围，请参阅[其他目录授予文件访问权限，而不是配置](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration)。
 

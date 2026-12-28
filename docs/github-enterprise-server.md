@@ -261,5 +261,5 @@ Claude Code 无法从您的凭据中读取 claude.ai 组织。使用 `/login` �
 * [代码审查](https://code.claude.com/docs/zh-CN/code-review.md)：自动化 PR 审查
 * [插件市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：构建和分发插件目录
 * [分析](https://code.claude.com/docs/zh-CN/analytics.md)：跟踪整个组织的 Claude Code 使用情况
-* [托管设置](https://code.claude.com/docs/zh-CN/settings.md)：组织范围的策略配置
+* [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)：组织范围的策略配置
 * [网络配置](https://code.claude.com/docs/zh-CN/network-config.md)：防火墙和 IP 白名单要求

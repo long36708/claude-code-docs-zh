@@ -54,7 +54,7 @@ Steward 的设计是不批准也不合并 Pull Request。请使用分支保护�
 
 > [!WARNING]
 >
-> 如果您将 GitHub 自动合并或合并队列与不要求人员审批的策略一起使用，变更可能会在无人操作的情况下被合并。请参阅[未经人工审查的合并](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#merges-without-human-review)。
+> 如果您将 GitHub 自动合并或合并队列与不要求人员审批的策略一起使用，变更可能会在无人操作的情况下被合并。请参阅[自动合并和合并队列](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#auto-merge-and-merge-queues)。
 
 ## 设置 Claude Ship
 

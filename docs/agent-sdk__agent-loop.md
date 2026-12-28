@@ -185,7 +185,7 @@ Claude 根据任务确定调用哪些工具，但您控制这些调用是否被�
 * **`disallowed_tools` / `disallowedTools`** 阻止列出的工具，无论其他设置如何。有关在工具运行前检查规则的顺序，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
 * **`permission_mode` / `permissionMode`** 控制你想要多少人工监督。SDK 按固定顺序评估活跃模式以及你的允许和拒绝规则，详见 [权限如何被评估](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)。有关可用模式，请参阅 [权限模式](#permission-mode)。
 
-您也可以使用 `"Bash(npm test)"` 之类的规则来限定单个工具，以自动批准特定命令。有关完整规则语法，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
+您也可以使用 `"Bash(npm test)"` 之类的规则来限定单个工具，以自动批准特定命令。有关其他规则模式，请参阅 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)。
 
 当工具被拒绝时，Claude 接收拒绝消息作为工具结果，通常尝试不同的方法或报告它无法继续。
 

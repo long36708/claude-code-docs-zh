@@ -75,7 +75,7 @@ Claude 编写的 mod 仅在创建它的会话中加载，一旦 Claude Code 的�
 
 在以下情况下，Claude 编写的 mod 不会加载，Claude Code 也不会询问是否加载它：
 
-* **没有人可以批准**：会话处于 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes)，或者是在会先询问的模式下编写该 mod 的 `claude -p` 运行
+* **没有人可以批准**：会话处于 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)，或者是在会先询问的模式下编写该 mod 的 `claude -p` 运行
 * **工作区不受信任的交互式会话**：您尚未接受该目录的信任提示
 * **mod 已被禁用**：您使用 `--safe-mode` 或 `--bare` 启动，您设置了 `disableAllHooks`，或者您组织的[托管设置阻止了它](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#choose-how-much-to-allow)
 

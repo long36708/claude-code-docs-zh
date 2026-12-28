@@ -178,7 +178,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 ### 云提供商身份验证
 
-要在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上设置团队，请按照相应提供商的设置页面操作。然后向您的用户提供[环境变量](https://code.claude.com/docs/zh-CN/settings.md)以及生成云凭据的说明，并让他们[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
+要在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上设置团队，请按照相应提供商的设置页面操作。然后向您的用户提供[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#variables)以及生成云凭据的说明，并让他们[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
 
 ### 限制登录到您的组织
 

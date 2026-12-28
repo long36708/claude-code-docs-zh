@@ -112,7 +112,7 @@ Claude Code 可以将[设置文件](#settings-files-for-sandbox-settings)中的�
 
 * 命令 [hook](https://code.claude.com/docs/zh-CN/hooks.md)
 * 本地 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)
-* [插件](https://code.claude.com/docs/zh-CN/plugins/security.md)的 LSP 服务器和监视器
+* [插件](https://code.claude.com/docs/zh-CN/plugins/security.md#understand-what-a-plugin-can-do)的 LSP 服务器和监视器
 * [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#what-a-mod-can-reach)
 * 您的[状态栏](https://code.claude.com/docs/zh-CN/statusline.md)命令和 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本
 

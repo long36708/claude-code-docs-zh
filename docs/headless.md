@@ -462,7 +462,7 @@ session_id=$(claude -p "Start a review" --output-format json | jq -r '.session_i
 claude -p "Continue that review" --resume "$session_id"
 ```
 
-您可以从不同的目录运行这两个命令：Claude Code 会在此机器上的任何项目中 [按其 ID 查找会话](https://code.claude.com/docs/zh-CN/sessions.md#where-the-session-picker-looks)。
+您可以从不同的目录运行这两个命令：Claude Code 会在此机器上的任何项目中 [按其 ID 查找会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-by-session-id-or-name)。
 
 您可以向 `--resume` 传递会话的 `.jsonl` [会话记录文件](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored) 的绝对路径来代替会话 ID，Claude Code 会继续存储在该文件中的对话。
 

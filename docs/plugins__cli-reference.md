@@ -91,7 +91,7 @@ claude plugin install <plugin> [options]
 | 标志 | 描述 |
 | :- | :- |
 | `-s, --scope <scope>` | 安装作用域：`user`、`project` 或 `local`。默认为 `user` |
-| `--config <key=value>` | 设置插件清单中声明的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference) 选项。每个选项重复使用一次该标志。写作 `<server>.<key>` 的键则改为设置[捆绑的 MCP 服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)在其自身 `user_config` 中声明的设置，适用于随插件一起提供的捆绑文件。`<server>.<key>` 形式需要 Claude Code v2.1.285 或更高版本 |
+| `--config <key=value>` | 设置插件清单中声明的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration) 选项。每个选项重复使用一次该标志。写作 `<server>.<key>` 的键则改为设置[捆绑的 MCP 服务器](https://code.claude.com/docs/zh-CN/plugins/components.md#include-a-packaged-mcpb-server)在其自身 `user_config` 中声明的设置，适用于随插件一起提供的捆绑文件。`<server>.<key>` 形式需要 Claude Code v2.1.285 或更高版本 |
 | `-y, --yes` | 接受显示的安装命令，不弹出 `Run this command now?` 提示。当命令在 Claude Code 会话内运行时（例如从 Bash 工具或 hook 中运行）会被忽略 |
 | `--accept-command <sha256>` | 接受之前某次 [`--json` 运行](#plugin-json-result)在 `shownCommand` 中报告了其 `sha256` 的已显示安装命令，用于替代 `-y`。不能与 `-y` 组合使用。请参阅[接受已显示的安装命令](#accept-a-displayed-install-command)。需要 Claude Code v2.1.271 或更高版本 |
 | `--json` | 在 stdout 的最后一行以一个 JSON 对象打印结果，而不是人类可读的消息，便于在脚本中使用。请参阅 [JSON 结果格式](#plugin-json-result)。需要 Claude Code v2.1.268 或更高版本 |
@@ -219,7 +219,7 @@ claude plugin enable <plugin> [options]
 
 如果您传入的 `--scope` 中未声明该插件，命令要么写入一个覆盖，要么失败：
 
-* **[优先级高于](https://code.claude.com/docs/zh-CN/plugins/loading.md)声明所在作用域的作用域**：Claude Code 在您传入的作用域写入覆盖。例如，`claude plugin disable formatter --scope local` 仅为您自己关闭一个在项目中启用的插件
+* **[优先级高于](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-where-a-plugin-is-enabled)声明所在作用域的作用域**：Claude Code 在您传入的作用域写入覆盖。例如，`claude plugin disable formatter --scope local` 仅为您自己关闭一个在项目中启用的插件
 * **任何其他作用域**：命令失败，并输出 `Plugin "formatter" is installed at project scope, not user. Use --scope project or omit --scope to auto-detect.`
 
 如果插件在解析出的作用域中已启用，命令会打印 `Plugin "formatter" is already enabled` 并以 `1` 退出。使用 `--json` 时，结果中带有 `"failureCode": "already_in_goal_state"` 和 `"alreadyInGoalState": true`，因此脚本可以将这种情况视为成功。
@@ -366,7 +366,7 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `pluginId` | string | `name@marketplace` |
 | `name` | string | 插件在市场中的名称 |
 | `marketplaceName` | string | 提供该插件的市场 |
-| `source` | 字符串或对象 | 市场条目的[来源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)：相对路径时为字符串，否则为对象 |
+| `source` | 字符串或对象 | 市场条目的[来源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)：相对路径时为字符串，否则为对象 |
 | `description` | string | 条目的描述（如果有） |
 | `version` | string | 条目的版本（如果有声明） |
 | `installCount` | number | 安装次数（当 Claude Code 拥有该插件的此数据时） |
@@ -398,7 +398,7 @@ Claude Code 会打印插件的名称、版本、描述和来源，然后是以�
 * **`Projected token cost`**：插件为每个会话增加的常驻 token
 * **`Per-component (rounded)`**：每个 skill、Agent 和命令的常驻和调用时估算值。插件没有这些组件时省略
 
-有关这两个开销数值的含义，请参阅[衡量插件开销和使用情况](https://code.claude.com/docs/zh-CN/plugins/measure.md)。
+有关这两个开销数值的含义，请参阅[衡量插件开销和使用情况](https://code.claude.com/docs/zh-CN/plugins/measure.md#measure-what-a-plugin-costs)。
 
 对于未加载的插件，Claude Code 会打印以下消息并以 `1` 退出：
 
@@ -572,7 +572,7 @@ claude plugin eval init [name] [options]
 
 为插件发布创建一个名为 `<name>--v<version>` 的附注 git 标签。在打标签之前，命令会检查插件的 `plugin.json` 与列出它的任何市场条目在版本上是否一致。
 
-有关何时为发布打标签，请参阅[发布插件](https://code.claude.com/docs/zh-CN/plugins/publish.md)。
+有关何时为发布打标签，请参阅[发布插件](https://code.claude.com/docs/zh-CN/plugins/publish.md#tag-a-release)。
 
 ```bash theme={null}
 claude plugin tag [path] [options]
@@ -773,9 +773,9 @@ claude plugin marketplace add <source> [options]
 | `--scope <scope>` | 声明市场的设置文件：`user`、`project` 或 `local`。默认为 `user` |
 | `--sparse <paths...>` | 将 git 检出限制在这些目录，用于 monorepos。仅限 `github` 和 `git` 源 |
 | `--claudeai` | 将参数读取为[托管在 claude.ai 上的市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)的名称，而不是源。需要 Claude Code v2.1.273 或更高版本 |
-| `--json` | 以 [JSON 结果格式](#plugin-json-result)在 stdout 的最后一行以一个 JSON 对象打印命令是否成功及其消息。与 `--claudeai` 一起使用时无效。需要 Claude Code v2.1.287 或更高版本 |
+| `--json` | 以 [JSON 结果格式](#json-result-for-marketplace-commands)在 stdout 的最后一行以一个 JSON 对象打印命令是否成功及其消息。与 `--claudeai` 一起使用时无效。需要 Claude Code v2.1.287 或更高版本 |
 
-`<source>` 采用下表中的任何形式，其形式决定了源类型以及 Claude Code 如何获取市场。关于生成的源对象，请参阅[市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)。
+`<source>` 采用下表中的任何形式，其形式决定了源类型以及 Claude Code 如何获取市场。关于生成的源对象，请参阅[市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#marketplace-sources)。
 
 | 您输入的 | 源类型 | Claude Code 如何获取它 |
 | :- | :- | :- |
@@ -864,7 +864,7 @@ claude plugin marketplace remove <name> [options]
 | 标志 | 描述 |
 | :- | :- |
 | `--scope <scope>` | 从一个设置作用域中移除声明：`user`、`project` 或 `local`。不使用它时，Claude Code 从每个作用域中移除声明 |
-| `--json` | 以 [JSON 结果格式](#plugin-json-result)在 stdout 的最后一行以一个 JSON 对象打印命令是否成功及其消息。需要 Claude Code v2.1.287 或更高版本 |
+| `--json` | 以 [JSON 结果格式](#json-result-for-marketplace-commands)在 stdout 的最后一行以一个 JSON 对象打印命令是否成功及其消息。需要 Claude Code v2.1.287 或更高版本 |
 
 从每个作用域中移除市场：
 
@@ -886,7 +886,7 @@ claude plugin marketplace update [name] [options]
 
 | 标志 | 描述 |
 | :- | :- |
-| `--json` | 以 [JSON 结果格式](#plugin-json-result)在 stdout 的最后一行以一个 JSON 对象打印命令是否成功及其消息。未提供名称时，命令拒绝 `--json` 并以 `1` 退出。需要 Claude Code v2.1.287 或更高版本 |
+| `--json` | 以 [JSON 结果格式](#json-result-for-marketplace-commands)在 stdout 的最后一行以一个 JSON 对象打印命令是否成功及其消息。未提供名称时，命令拒绝 `--json` 并以 `1` 退出。需要 Claude Code v2.1.287 或更高版本 |
 
 刷新一个市场：
 
@@ -923,7 +923,7 @@ Claude Code 打印 `Successfully updated marketplace: your-marketplace`。当您
 | `/plugin enable <plugin>` | | 在 **Installed** 或 **Built-in** 选项卡上打开该插件并启用它 |
 | `/plugin disable <plugin>` | | 在 **Installed** 或 **Built-in** 选项卡上打开该插件并禁用它 |
 | `/plugin uninstall <plugin>` | | 在 plugin 处打开 **Installed** 选项卡并卸载它 |
-| `/plugin configure <plugin>` | `config` | 打开插件的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference) 对话框，或报告该插件未声明任何配置 |
+| `/plugin configure <plugin>` | `config` | 打开插件的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration) 对话框，或报告该插件未声明任何配置 |
 | `/plugin validate <path>` | | 内联打印验证结果 |
 | `/plugin tag [path] [--push] [--dry-run] [--force]` | | 创建发布标签，如 `claude plugin tag` 所做的那样。接受 `--push`、`--dry-run` 和 `--force` 或 `-f`；使用任何其他标志或额外参数，Claude Code 改为打印使用 |
 | `/plugin marketplace` | `market` | 不做任何可见的事情。传递 `add`、`list`、`update` 或 `remove` |
@@ -983,7 +983,7 @@ Plugin 作者使用它们在发布前测试 plugin。对于加载-编辑-重新�
 
 任一标志加载的插件都是仅限会话的插件。仅当相同的标志位于子命令之前时，[`claude plugin list`](#plugin-list) 才会显示它，例如 `claude --plugin-dir ./my-plugin plugin list`。该插件在以 `Session-only plugins` 开头的标题下显示为 `<name>@inline`，`--json` 将其 `scope` 报告为 `session`。
 
-当会话内 plugin 与已安装的 plugin 共享名称时，Claude Code 为该会话加载会话内副本并跳过已安装的副本。如果您使用 `claude plugin disable <name>@inline` 禁用了会话内副本，或托管设置锁定该 plugin 名称，已安装的副本改为加载。有关优先级，请参阅 [Plugin 加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md)。
+当仅限会话的插件与已安装的插件同名时，Claude Code 为该会话加载仅限会话的副本并跳过已安装的副本。如果您使用 `claude plugin disable <name>@inline` 禁用了仅限会话的副本，或托管设置锁定了该插件名称，则改为加载已安装的副本。有关优先级，请参阅 [插件加载参考](https://code.claude.com/docs/zh-CN/plugins/loading.md#name-conflicts)。
 
 管理员可以拒绝两个标志和 [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 变量中指定的文件夹，使用托管 [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) 设置。Claude Code 然后打印标志被您组织的托管设置禁用，并退出 `1` 而不启动。
 

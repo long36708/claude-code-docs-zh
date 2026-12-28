@@ -318,7 +318,7 @@ API error: 403 ...
 * **子代理和队友模型**：[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model) frontmatter 中的 `model` 字段、Agent 工具的 `model` 参数、[agent team](https://code.claude.com/docs/zh-CN/agent-teams.md#specify-teammates-and-models) 队友模型、`CLAUDE_CODE_SUBAGENT_MODEL`，以及在 v2.1.197 及更早版本中，`/agents` 向导中的模型选择器&#x20;
 * **skill 和命令模型**：[skill 和命令](https://code.claude.com/docs/zh-CN/skills.md)中的 `model` frontmatter。要阻止 skill 或命令在您的列表所排除的 [Default 模型](#default-model-behavior)上运行，还需设置 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model)
 * **顾问模型**：配置的 [`advisorModel`](https://code.claude.com/docs/zh-CN/advisor) 设置和 `--advisor` 标志
-* **后台 Agent 模型**：在 [Dispatch 选择器](https://code.claude.com/docs/zh-CN/agent-view.md)中选择的模型
+* **后台 Agent 模型**：在 [Dispatch 选择器](https://code.claude.com/docs/zh-CN/agent-view.md#set-the-model-effort-and-fast-mode)中选择的模型
 
 在 Anthropic API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上，当允许列表允许该模型时，模型系列别名 `opus`、`sonnet`、`haiku` 或 `fable` 解析为其通常的模型。当允许列表阻止该模型时，Claude Code 改用允许列表允许的该系列的最新版本，并显示一条通知，指明请求的模型和替换后的模型。例如，使用 `["sonnet", "claude-opus-4-6"]`，`/model opus` 和 `--model opus` 都选择 Claude Opus 4.6，这是允许的最新 Opus。在 v2.1.205 之前，最新发布版本在列表外的别名被拒绝或替换，就像任何其他被阻止的选择一样，即使列表允许较旧版本。
 

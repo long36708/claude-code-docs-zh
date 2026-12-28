@@ -418,7 +418,7 @@ agent:
 | `/big-bets needs auto mode` | [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) |
 | `/big-bets isn't available on your plan` / `/big-bets isn't available on Standard seats` / `/big-bets isn't available for your account yet` / `/big-bets needs a Max, Ultra, or Enterprise plan, or a Premium Team seat` | [使用 `/big-bets` 发现高价值工作](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) |
 | `Ask your admin to turn on /big-bets` | [使用 `/big-bets` 发现高价值工作](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) |
-| `Your organization doesn’t allow this upload`，来自 `/big-bets` | [使用 `/big-bets` 发现高价值工作](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) |
+| `Your organization doesn’t allow this upload`，来自 `/big-bets` | [您的组织不允许此上传](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#organization-doesnt-allow-this-upload) |
 | `/big-bets couldn’t start` / `/big-bets seems to have stopped` / `/big-bets ended without a results link` | [使用 `/big-bets` 发现高价值工作](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets) |
 | `Ultrareview clones <owner>/<repo> in the cloud with the GitHub account connected to your Claude account, and none is connected` | [命令行错误](#no-github-account-is-connected-to-your-claude-account) |
 | `Your connected GitHub account can't see <owner>/<repo>` | [命令行错误](#your-connected-github-account-cant-see-the-repository) |
@@ -733,7 +733,7 @@ agent:
 | `The file backups are still being copied. Nothing was changed. Try again in a moment.` | 在 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing) 中再次选择同一个点。如果您在 [`/branch`](https://code.claude.com/docs/zh-CN/sessions#branch-a-session) 之后不久恢复代码，Claude Code 可能仍在将文件备份复制到新会话。 |
 | `Transcript writes are failing (...)` | [会话保存警告](#transcript-writes-are-failing) |
 | `Transcript saving is off — CLAUDE_CODE_SKIP_PROMPT_HISTORY is set` | [会话保存警告](#transcript-saving-is-off-skip-prompt-history) |
-| `Can't save this conversation` / `Can't save conversation to <folder>` | 如需保留对话副本，请在退出前运行 [`/export`](https://code.claude.com/docs/zh-CN/commands)。如果消息中显示的文件夹路径被某个文件或损坏的符号链接占用，请移走该文件或修复该符号链接。 |
+| `Can't save this conversation` / `Can't save conversation to <folder>` | 如需保留对话副本，请在退出前运行 [`/export`](https://code.claude.com/docs/zh-CN/commands#all-commands)。如果消息中显示的文件夹路径被某个文件或损坏的符号链接占用，请移走该文件或修复该符号链接。 |
 | `Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker` | [会话保存警告](#transcript-saving-is-off-child-session-marker) |
 | `Claude Code's fullscreen renderer didn't finish starting last time on this machine` / `Claude Code's fullscreen renderer has repeatedly failed to start on this machine` | [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md#fullscreen-renderer-didnt-finish-starting) |
 | `Claude Code exited after an unrecoverable interface error (...)` | [配置警告](#exited-after-an-unrecoverable-interface-error) |
@@ -3017,7 +3017,7 @@ Claude Code 会发送仅限 beta 的字段（例如 `context_management` 和工�
 * 如果您的网关丢弃了该标头，请将其配置为转发 `anthropic-beta` 标头。有关网关必须转发的内容，请参阅[功能透传](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)。
 * 作为回退方案，在启动前设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](https://code.claude.com/docs/zh-CN/env-vars)。[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)涵盖确切范围。
 
-在 v2.1.302 之前，即使不涉及网关，此错误也可能列出字段 `diagnostics`。当已经使用过 Anthropic API 的会话在未重启的情况下转到 Amazon Bedrock 或 Google Cloud's Agent Platform 时，就会出现此错误。例如，当您在另一个 Claude Code 窗口中运行 [`/setup-bedrock`](https://code.claude.com/docs/zh-CN/commands) 时，您保持打开的会话会转到 Bedrock。在这些版本中，请在该会话中运行 `/clear` 或重启会话。
+在 v2.1.302 之前，即使不涉及网关，此错误也可能列出字段 `diagnostics`。当已经使用过 Anthropic API 的会话在未重启的情况下转到 Amazon Bedrock 或 Google Cloud's Agent Platform 时，就会出现此错误。例如，当您在另一个 Claude Code 窗口中运行 [`/setup-bedrock`](https://code.claude.com/docs/zh-CN/commands#all-commands) 时，您保持打开的会话会转到 Bedrock。在这些版本中，请在该会话中运行 `/clear` 或重启会话。
 
 ### 工具输入 schema 无效
 
@@ -3307,7 +3307,7 @@ Set model to Fable 5.1 for this session only · couldn't save it as your default
 
 ### Advisor 的能力低于当前主模型
 
-您的 [advisor 模型](https://code.claude.com/docs/zh-CN/advisor.md)排名低于会话的主模型，因此 Claude Code 保留该选择，但不会将 advisor 附加到主模型的请求上。
+您的 [advisor 模型](https://code.claude.com/docs/zh-CN/advisor.md#choose-an-advisor-model)排名低于会话的主模型，因此 Claude Code 保留该选择，但不会将 advisor 附加到主模型的请求上。
 
 ```text theme={null}
 Advisor set to Opus 4.8
@@ -3369,7 +3369,7 @@ API Error: 400 ... max_tokens must be greater than thinking.budget_tokens
 **要做什么：**
 
 * 将 [`CLAUDE_CODE_MAX_OUTPUT_TOKENS`](https://code.claude.com/docs/zh-CN/env-vars) 提高到思考预算以上
-* 请参阅[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking)以了解预算如何与输出长度交互
+* 请参阅 [`MAX_THINKING_TOKENS` 变量](https://code.claude.com/docs/zh-CN/env-vars#variables)以了解预算如何与输出长度交互
 
 ### Response exceeded the output token maximum
 
@@ -4501,7 +4501,7 @@ Not uploading this working tree: core.ignoreCase (which decides whether .gitattr
 GitHub isn't connected to your Claude account, so this repository can't be cloned in the cloud. Run /web-setup to connect with your GitHub CLI login, or connect on the web at https://claude.ai/connect-github
 ```
 
-当您使用 [`/schedule`](https://code.claude.com/docs/zh-CN/routines) 创建云端定时任务时，同样的消息会以一条指出该仓库的设置说明形式出现；该说明不会阻止创建任务。
+当您使用 [`/schedule`](https://code.claude.com/docs/zh-CN/routines#create-from-the-cli) 创建云端定时任务时，同样的消息会以一条指出该仓库的设置说明形式出现；该说明不会阻止创建任务。
 
 **解决方法：**
 
@@ -4581,7 +4581,7 @@ Run claude --resume <session-id> to retry, or claude to start a new session.
 No conversation found with session ID: <session-id>
 ```
 
-Claude Code 在显示该消息后以退出码 1 退出。Claude Code 会[先在当前项目中查找该 ID，然后在本机上的所有其他项目中查找](https://code.claude.com/docs/zh-CN/sessions.md#where-the-session-picker-looks)。在 v2.1.223 之前，查找仅限于当前项目目录及其 git worktree，因此需要从该会话最后工作的目录中恢复。
+Claude Code 在显示该消息后以退出码 1 退出。Claude Code 会[先在当前项目中查找该 ID，然后在本机上的所有其他项目中查找](https://code.claude.com/docs/zh-CN/sessions.md#resume-by-session-id-or-name)。在 v2.1.223 之前，查找仅限于当前项目目录及其 git worktree，因此需要从该会话最后工作的目录中恢复。
 
 常见原因：
 
@@ -6437,7 +6437,7 @@ Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker · resta
 
 **应该怎么做：**
 
-* 要保留此对话的副本，请在会话中输入 [`/export`](https://code.claude.com/docs/zh-CN/commands)
+* 要保留此对话的副本，请在会话中输入 [`/export`](https://code.claude.com/docs/zh-CN/commands#all-commands)
 * 要保存您的下一个会话，请退出，然后在设置了 [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/zh-CN/env-vars) 的情况下从 shell 启动 `claude`
 
 在 v2.1.337 之前，Claude Code 不会保存您在另一个会话内部启动的交互式会话。

@@ -172,15 +172,15 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `ANTHROPIC_DEFAULT_SONNET_MODEL_NAME` | `/model` 选择器中固定的 Sonnet 模型的显示名称。未设置时，如果 Claude Code 识别固定的 ID，该行显示模型名称，否则显示固定的 ID。请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#customize-pinned-model-display-and-capabilities) |
 | `ANTHROPIC_DEFAULT_SONNET_MODEL_SUPPORTED_CAPABILITIES` | 固定的 Sonnet 模型支持的[功能](https://code.claude.com/docs/zh-CN/model-config.md#customize-pinned-model-display-and-capabilities)的逗号分隔列表，例如 `effort,thinking`。请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#customize-pinned-model-display-and-capabilities) |
 | `ANTHROPIC_FEDERATION_RULE_ID` | [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) 的联合规则 ID。需与 `ANTHROPIC_ORGANIZATION_ID` 一起设置。请参阅[身份验证优先级](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence) |
-| `ANTHROPIC_FOUNDRY_API_KEY` | 用于 Microsoft Foundry 身份验证的 API 密钥（请参阅 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)） |
-| `ANTHROPIC_FOUNDRY_AUTH_TOKEN` | 用于 Microsoft Foundry 身份验证的 Bearer 令牌，例如 Microsoft Entra 访问令牌。Claude Code 将其作为 `Authorization: Bearer` 标头发送。优先于 `ANTHROPIC_FOUNDRY_API_KEY` 和 Azure 默认凭据链。请参阅 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) |
+| `ANTHROPIC_FOUNDRY_API_KEY` | 用于 Microsoft Foundry 身份验证的 API 密钥（请参阅 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md#use-an-api-key)） |
+| `ANTHROPIC_FOUNDRY_AUTH_TOKEN` | 用于 Microsoft Foundry 身份验证的 Bearer 令牌，例如 Microsoft Entra 访问令牌。Claude Code 将其作为 `Authorization: Bearer` 标头发送。优先于 `ANTHROPIC_FOUNDRY_API_KEY` 和 Azure 默认凭据链。请参阅 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md#use-a-bearer-token) |
 | `ANTHROPIC_FOUNDRY_BASE_URL` | Microsoft Foundry 资源的完整基础 URL（例如 `https://my-resource.services.ai.azure.com/anthropic`）。可替代 `ANTHROPIC_FOUNDRY_RESOURCE`（请参阅 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)） |
 | `ANTHROPIC_FOUNDRY_RESOURCE` | Microsoft Foundry 资源名称（例如 `my-resource`）。Claude Code [会拒绝 URL 或主机名](https://code.claude.com/docs/zh-CN/errors.md#anthropic-foundry-resource-must-be-a-foundry-resource-name)。如果未设置 `ANTHROPIC_FOUNDRY_BASE_URL`，则为必需（请参阅 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)） |
 | `ANTHROPIC_GOOGLE_CLOUD_BASE_URL` | 覆盖 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 端点 URL，例如在通过 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)路由时 |
 | `ANTHROPIC_GOOGLE_CLOUD_LOCATION` | Claude Code 放入 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 请求 URL 中的 Google Cloud 位置。默认为 `global` |
 | `ANTHROPIC_GOOGLE_CLOUD_PROJECT` | [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 的 Google Cloud 项目 ID |
 | `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` | [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 的工作区 ID。必需，但如果您使用的是 v2.1.307 或更高版本且已设置 `ANTHROPIC_GOOGLE_CLOUD_BASE_URL`，则不需要 |
-| `ANTHROPIC_MODEL` | 要使用的模型设置的名称（请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#environment-variables)） |
+| `ANTHROPIC_MODEL` | 要使用的模型设置的名称（请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)） |
 | `ANTHROPIC_ORGANIZATION_ID` | [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) 的组织 ID。请将其与 `ANTHROPIC_FEDERATION_RULE_ID` 一起设置。请参阅[身份验证优先级](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence) |
 | `ANTHROPIC_PROFILE` | 用于身份验证的 Anthropic 配置文件名称，例如由 [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) 创建的配置文件，或通过[在没有 API 密钥的情况下登录 Console 账户](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)创建的配置文件。请参阅[身份验证优先级](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence) |
 | `ANTHROPIC_SMALL_FAST_MODEL` | \[已弃用] [用于后台任务的 Haiku 级模型](https://code.claude.com/docs/zh-CN/costs.md)的名称 |
@@ -559,12 +559,12 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `OTEL_LOG_TOOL_CONTENT` | 设置为 `1` 可在 `tool.output` OpenTelemetry span 事件中包含工具内容。span 属性在[各自的开关](https://code.claude.com/docs/zh-CN/monitoring-usage.md#new-context-gates)下携带工具内容。需要[追踪](https://code.claude.com/docs/zh-CN/monitoring-usage.md#traces-beta)。默认禁用以保护敏感数据。请在 shell、用户设置或托管设置中设置它。在[项目和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)中被忽略，但该部分所述的关闭值除外。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#tool-output-span-event) |
 | `OTEL_LOG_TOOL_DETAILS` | 设置为 `1` 可在 [OpenTelemetry 追踪和日志](https://code.claude.com/docs/zh-CN/monitoring-usage.md)中包含工具输入参数、MCP 服务器名称、用户编写的工作流名称以及原始工具错误字符串。某些 [span 属性](https://code.claude.com/docs/zh-CN/monitoring-usage.md#span-attributes)（例如 `tool_name`）无论如何都会携带 MCP 服务器和工具名称。请参阅[它添加的其他详细信息](https://code.claude.com/docs/zh-CN/monitoring-usage.md#security-and-privacy)。设置为 `0` 可隐藏未设置时可能出现的[第三方插件和 skill 名称](https://code.claude.com/docs/zh-CN/monitoring-usage.md#cost-counter)。在项目和本地设置中被忽略，但[关闭值](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)除外。 |
 | `OTEL_LOG_USER_PROMPTS` | 设置为 `1` 可在 OpenTelemetry 追踪和日志中包含用户提示词文本。默认禁用（提示词会被遮盖）。请在 shell、用户设置或托管设置中设置它。在[项目和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)中被忽略，但该部分所述的关闭值除外。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
-| `OTEL_METRICS_INCLUDE_ACCOUNT_UUID` | 设置为 `false` 可从指标和事件属性中排除账户 UUID（默认：包含）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
-| `OTEL_METRICS_INCLUDE_ENTRYPOINT` | 设置为 `true` 可在指标和事件属性中包含会话入口点（默认：排除）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
+| `OTEL_METRICS_INCLUDE_ACCOUNT_UUID` | 设置为 `false` 可从指标和事件属性中排除账户 UUID（默认：包含）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#metrics-cardinality-control) |
+| `OTEL_METRICS_INCLUDE_ENTRYPOINT` | 设置为 `true` 可在指标和事件属性中包含会话入口点（默认：排除）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#metrics-cardinality-control) |
 | `OTEL_METRICS_INCLUDE_REPOSITORY` | 设置为 `true` 可为 OpenTelemetry 指标和事件添加标识会话所在仓库的 `vcs.*` 属性（默认：排除）。需要 Claude Code v2.1.269 或更高版本。请参阅[仓库属性](https://code.claude.com/docs/zh-CN/monitoring-usage.md#repository-attributes) |
 | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES` | Claude Code 会将 `OTEL_RESOURCE_ATTRIBUTES` 键附加到指标数据点标签上。设置为 `false` 可排除它们（默认：包含）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#multi-team-organization-support) |
-| `OTEL_METRICS_INCLUDE_SESSION_ID` | 设置为 `false` 可从指标和事件属性中排除会话 ID（默认：包含）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
-| `OTEL_METRICS_INCLUDE_VERSION` | 设置为 `true` 可在指标和事件属性中包含 Claude Code 版本（默认：排除）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
+| `OTEL_METRICS_INCLUDE_SESSION_ID` | 设置为 `false` 可从指标和事件属性中排除会话 ID（默认：包含）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#metrics-cardinality-control) |
+| `OTEL_METRICS_INCLUDE_VERSION` | 设置为 `true` 可在指标和事件属性中包含 Claude Code 版本（默认：排除）。请参阅[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md#metrics-cardinality-control) |
 | `OTEL_RESOURCE_INCLUDE_HOST` | 设置为 `1` 可将机器的名称和 ID 作为 `host.name` 和 `host.id` 添加到 OpenTelemetry 资源属性中（默认：排除）。请在您的 shell、用户设置或托管设置中设置它。在[项目设置和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)中会被忽略。需要 Claude Code v2.1.326 或更高版本。请参阅[识别会话运行所在的机器](https://code.claude.com/docs/zh-CN/monitoring-usage.md#identify-the-machine-a-session-ran-on) |
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 覆盖向 [Skill 工具](https://code.claude.com/docs/zh-CN/skills.md#control-who-invokes-a-skill)显示的 skill 元数据的字符预算。该预算按上下文窗口的 1% 动态调整，回退值为 8,000 个字符。保留旧名称以实现向后兼容 |
 | `TASK_MAX_OUTPUT_LENGTH` | 已在 v2.1.277 中与其所限定大小的 `TaskOutput` 工具一同移除，现在不起任何作用。此前用于设置 `TaskOutput` 工具保留的[后台任务](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)输出的最大字符数。Claude 现在改用 `Read` 读取后台任务的输出文件 |
@@ -649,11 +649,11 @@ Claude Code 通过从 Anthropic 获取的功能标志来启用部分功能。在
 * 在使用 Claude 订阅或 Anthropic API 密钥时使用 [effort 级别快捷键](https://code.claude.com/docs/zh-CN/model-config.md#change-the-effort-level-with-keyboard-shortcuts)
 * 运行 [`/ship` 或 `/steward`](https://code.claude.com/docs/zh-CN/ship-command)，但在第三方提供商上或在 Claude apps 网关会话中使用 Claude Code v2.1.331 或更高版本时除外
 * 运行 [`/big-bets`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#big-bets)
-* 运行 [`/claude-approvals`](https://code.claude.com/docs/zh-CN/commands)
+* 运行 [`/claude-approvals`](https://code.claude.com/docs/zh-CN/commands#all-commands)
 * 运行 [`/eval-builder`](https://code.claude.com/docs/zh-CN/eval-builder)
-* 运行 [`/access`](https://code.claude.com/docs/zh-CN/commands)
-* 运行 [`/project` 或 `/tags`](https://code.claude.com/docs/zh-CN/commands)
-* 运行 [`/notifications`](https://code.claude.com/docs/zh-CN/commands) 或通过 [`showNotificationPreviews`](https://code.claude.com/docs/zh-CN/settings-reference#shownotificationpreviews) 启用预览
+* 运行 [`/access`](https://code.claude.com/docs/zh-CN/commands#all-commands)
+* 运行 [`/project` 或 `/tags`](https://code.claude.com/docs/zh-CN/commands#all-commands)
+* 运行 [`/notifications`](https://code.claude.com/docs/zh-CN/commands#all-commands) 或通过 [`showNotificationPreviews`](https://code.claude.com/docs/zh-CN/settings-reference#shownotificationpreviews) 启用预览
 * 从会话选择器中[归档会话](https://code.claude.com/docs/zh-CN/sessions.md#archive-a-session)
 * 将您的 claude.ai 账户中启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)自动同步到终端会话中。如果您仅通过 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK` 关闭了获取，则在 v2.1.341 或更高版本上仍可同步。请查看 [skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#sign-in-requirements-for-terminal-sync)的其他同步要求
 * 从终端或 VS Code [为云端会话保存自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#save-a-window-for-cloud-sessions)

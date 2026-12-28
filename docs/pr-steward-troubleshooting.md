@@ -92,6 +92,7 @@ agent:
 | :- | :- |
 | `PR Steward didn't start: only someone with write access` | 请拥有写入权限的人添加 `claude-pr-steward-watching` 标签或评论 `@claude steward` |
 | `PR Steward hasn't started: your organization has no extra usage available` | 请 Owner 在 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 中添加使用额度或提高支出限额。如果是您请求 PR Steward 启动的，那么再次请求时它就会启动。否则，它将在下一次推送时启动。对于 bot 创建的 Pull Request，请改为评论 `@claude steward` |
+| `PR Steward hasn't started: this repository has reached its monthly spend limit` | 请 Owner 提高[仓库的每月支出限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository)，或等到下个月的第一天（UTC）。然后评论 `@claude steward` |
 | `PR Steward hasn't started: billing for PR Steward isn't set up` | 请 Owner 或 Claude Ship 管理员选择一个已启用 PR Steward 的仓库，并将其 [**Steward** 设置更改](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)为 **Off** 以外的其他选项。之后可以立即改回 |
 | `PR Steward hasn't started: your Claude organization hasn't picked where it runs yet` | 请 Owner [为 PR Steward 选择一个环境](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)，然后评论 `@claude steward` |
 | `PR Steward hasn't started: it can't use the environment that your Claude organization picked for it` | 请 Owner [为 PR Steward 选择另一个环境](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-the-environment-pr-steward-runs-in)，然后评论 `@claude steward` |
@@ -119,6 +120,8 @@ PR Steward 会在由其他服务的 bot 创建的 Pull Request 上发布以下�
 
 | 评论内容 | 含义 | 处理方法 |
 | :- | :- | :- |
+| `PR Steward is paused on this pull request: this repository has reached its monthly spend limit` | PR Steward 的支出已达到[仓库的每月支出限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository) | 请 Owner 提高该限额，或等到下个月的第一天（UTC）。然后向该 Pull Request 推送或在其上发表评论 |
+| `Claude PR Steward: I've stopped watching this pull request because this repository has reached its monthly spend limit` | PR Steward 在自托管环境中运行，且其支出已达到[仓库的每月支出限额](https://code.claude.com/docs/zh-CN/code-review-costs.md#set-a-monthly-spend-limit-for-a-repository) | 请 Owner 提高该限额，或等到下个月的第一天（UTC）。然后按照评论所述再次启动 PR Steward |
 | `PR Steward is paused on this pull request` | 如评论所述，PR Steward 工作期间使用额度已用尽，或计费设置尚未完成 | 请 Owner 添加使用额度或提高支出限额，或按照评论中的说明完成计费设置。PR Steward 将在下一次推送或评论时继续工作 |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | 本次会话已达到为该仓库设置的[支出上限](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#set-pr-steward’s-spend-limits) | 自行完成剩余工作，或再次添加 `claude-pr-steward-watching` 标签以启动新会话 |
 | `Claude PR Steward stopped watching this pull request because several of its requests to the model were declined` | PR Steward 已停止，以免继续发送被拒绝的请求 | 自行完成剩余工作，或按照评论中的说明（如有）再次启动 PR Steward。新会话将[照常计费](https://code.claude.com/docs/zh-CN/pr-steward.md#what-pr-steward-costs)，并且如果其请求持续被拒绝，它也可能会停止 |

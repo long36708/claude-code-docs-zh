@@ -474,7 +474,7 @@ Artifacts 需要以下所有条件。当不满足其中一个时，Claude 写入
 
 | 位置 | 操作 |
 | :- | :- |
-| [`/config`](https://code.claude.com/docs/zh-CN/commands) | 关闭 **Artifacts** 行，这会将 [`"enableArtifact": false`](https://code.claude.com/docs/zh-CN/settings-reference#enableartifact) 写入您的用户设置 |
+| [`/config`](https://code.claude.com/docs/zh-CN/commands#all-commands) | 关闭 **Artifacts** 行，这会将 [`"enableArtifact": false`](https://code.claude.com/docs/zh-CN/settings-reference#enableartifact) 写入您的用户设置 |
 | [Settings 文件](https://code.claude.com/docs/zh-CN/settings.md) | 设置 `"enableArtifact": false`。已弃用的 `"disableArtifact": true` 也会关闭 artifacts |
 | [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) | 设置 `CLAUDE_CODE_DISABLE_ARTIFACT=1` |
 | [权限规则](https://code.claude.com/docs/zh-CN/permissions.md) | 将 `Artifact` 添加到 `permissions.deny` |

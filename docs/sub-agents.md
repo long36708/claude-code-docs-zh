@@ -569,7 +569,7 @@ tools: Agent, Read, Bash
 > * 作为子代理，通过 Agent 工具或 @ 提及生成
 > * 作为主会话，通过 [`--agent`](#invoke-subagents-explicitly) 或 `agent` 设置启动
 >
-> 当 Agent 是主会话时，内联服务器定义会在启动时与来自 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp) 和设置文件的服务器一起连接，遵循相同的[针对 Agent 文件所在文件夹的信任规则](#inline-server-trust)。在 `/mcp` 中，您以前使用过的远程（HTTP 或 SSE）服务器可能会改为显示 [`cached` 状态](https://code.claude.com/docs/zh-CN/mcp#managing-your-servers)。
+> 当 Agent 是主会话时，内联服务器定义会在启动时与来自 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 和设置文件的服务器一起连接，遵循相同的[针对 Agent 文件所在文件夹的信任规则](#inline-server-trust)。在 `/mcp` 中，您以前使用过的远程（HTTP 或 SSE）服务器可能会改为显示 [`cached` 状态](https://code.claude.com/docs/zh-CN/mcp#managing-your-servers)。
 
 列表中的每个条目要么是内联服务器定义，要么是引用您会话中已配置的 MCP 服务器的字符串：
 
@@ -596,7 +596,7 @@ Use the Playwright tools to navigate, screenshot, and interact with pages.
 
 适用于主会话的 MCP 限制同样覆盖在子代理 frontmatter 中声明的服务器：
 
-* [`--strict-mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference) 和 [`--bare`](https://code.claude.com/docs/zh-CN/cli-reference)
+* [`--strict-mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 和 [`--bare`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)
 * [企业托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md)
 * [`allowedMcpServers` 和 `deniedMcpServers` 策略](https://code.claude.com/docs/zh-CN/managed-mcp#policy-based-control-with-allowlists-and-denylists)
 
@@ -625,7 +625,7 @@ Use the Playwright tools to navigate, screenshot, and interact with pages.
 
 * 当主对话处于 `bypassPermissions`、`acceptEdits` 或[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)时，子代理以相同模式运行，Claude Code 会忽略您设置的 `permissionMode`。
 
-  在自动模式下，分类器使用主对话的阻止和允许规则评估子代理的工具调用。当 Claude 通过 Agent 工具启动的子代理完成时，分类器还会在交付最终报告之前审查其工作和最终报告。此审查适用于 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友以外的子代理。请参阅[自动模式如何处理子代理](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)。
+  在自动模式下，分类器使用主对话的阻止和允许规则评估子代理的工具调用。当 Claude 通过 Agent 工具启动的子代理完成时，分类器还会在交付最终报告之前审查其工作和最终报告。此审查适用于 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友以外的子代理。请参阅[自动模式如何处理子代理](https://code.claude.com/docs/zh-CN/permission-modes.md#how-auto-mode-evaluates-actions)。
 
   如果在主对话处于 `bypassPermissions` 时子代理请求权限，请检查其工具调用是否属于[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。
 * 当主对话处于 `plan` 模式时，无论您设置了什么 `permissionMode`，子代理都会保持在计划模式，除非它作为 [agent team 队友](#subagent-names)按照 [agent team 规则](https://code.claude.com/docs/zh-CN/agent-teams.md#have-teammates-plan-before-implementing)运行。如果您设置了 `dontAsk`，子代理也不会提示您：计划模式下原本会请求您批准的操作将被拒绝。

@@ -557,7 +557,7 @@ function matchDeniedModels(
 | `copyTranscriptForFork()` | 将会话的会话记录复制到应用程序传入的可写流中，用于[分叉](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md#fork-to-explore-alternatives)。使用它代替 [`forkSession()`](#forksession) 可保留每条消息的 UUID |
 | `copySubagentsForFork()` | 将子代理会话记录从会话复制到其分叉 |
 | `loadRemoteControlHost()` | 返回用于从应用程序通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 提供本地文件夹的函数 |
-| `readUsageStats()` | 按照 [`/stats`](https://code.claude.com/docs/zh-CN/commands) 命令的方式，从本地会话记录中统计会话、消息和 token 数量 |
+| `readUsageStats()` | 按照 [`/stats`](https://code.claude.com/docs/zh-CN/commands#all-commands) 命令的方式，从本地会话记录中统计会话、消息和 token 数量 |
 
 ## 类型
 

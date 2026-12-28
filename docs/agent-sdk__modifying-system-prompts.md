@@ -68,15 +68,15 @@ for await (const message of query({
   options: {
     systemPrompt: {
       type: "preset",
-      preset: "claude_code" // Use Claude Code's system prompt
+      preset: "claude_code" // 使用 Claude Code 的系统提示词
     },
-    settingSources: ["project"] // Loads CLAUDE.md from project
+    settingSources: ["project"] // 从项目加载 CLAUDE.md
   }
 })) {
   messages.push(message);
 }
 
-// Now Claude has access to your project guidelines from CLAUDE.md
+// 现在 Claude 可以访问 CLAUDE.md 中的项目指南
 ```
 
 ```python Python theme={null}
@@ -93,9 +93,9 @@ async def main():
         options=ClaudeAgentOptions(
             system_prompt={
                 "type": "preset",
-                "preset": "claude_code",  # Use Claude Code's system prompt
+                "preset": "claude_code",  # 使用 Claude Code 的系统提示词
             },
-            setting_sources=["project"],  # Loads CLAUDE.md from project
+            setting_sources=["project"],  # 从项目加载 CLAUDE.md
         ),
     ):
         messages.append(message)
@@ -103,7 +103,7 @@ async def main():
 
 asyncio.run(main())
 
-# Now Claude has access to your project guidelines from CLAUDE.md
+# 现在 Claude 可以访问 CLAUDE.md 中的项目指南
 ```
 
 当你运行任一示例时，SDK 在 Claude 工作时流式传输消息：系统初始化消息、助手消息、携带工具结果的用户消息，以及包含会话结果的最终结果消息。
@@ -265,7 +265,7 @@ asyncio.run(main())
 
 **权衡：** 移出系统提示词的文本仍会传达给 Claude，但位于用户消息中。这些文本至少包括自动记忆目录的位置，通常还包括整个自动记忆部分。用户消息中的指令比系统提示词中的相同文本权重略低，因此 Claude 遵循其自动记忆指导的一致性可能会略有降低。当跨会话缓存复用比这一点更重要时，请启用此选项。
 
-对于非交互式 CLI 模式中的等效标志，请参阅 [`--exclude-dynamic-system-prompt-sections`](https://code.claude.com/docs/zh-CN/cli-reference)。
+对于非交互式 CLI 模式中的等效标志，请参阅 [`--exclude-dynamic-system-prompt-sections`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)。
 
 ### 自定义系统提示
 
@@ -344,9 +344,9 @@ asyncio.run(main())
 import { readFile } from "node:fs/promises";
 import { query, SYSTEM_PROMPT_DYNAMIC_BOUNDARY } from "@anthropic-ai/claude-agent-sdk";
 
-// Identical on every request
+// 每个请求都相同
 const instructions = await readFile("triage-instructions.md", "utf8");
-// Different on every request
+// 每个请求都不同
 const ticketContext = "Customer plan: Enterprise. Other open tickets from this customer: 3.";
 
 for await (const message of query({

@@ -328,7 +328,7 @@ Claude Code 会忽略项目的 `.claude/settings.json` 或 `.claude/settings.loc
 
 如果您属于多个 claude.ai 组织，扩展程序必须登录到与 Claude Code 相同的组织。如果两者不同，即使两者使用相同的 claude.ai 账户，Claude 的浏览器工具也会返回"Browser extension is not connected"。
 
-要查看 Claude Code 登录的是哪个组织，请在 Claude Code 输入框中运行 [`/status`](https://code.claude.com/docs/zh-CN/commands) 并查看 `Organization` 行。
+要查看 Claude Code 登录的是哪个组织，请在 Claude Code 输入框中运行 [`/status`](https://code.claude.com/docs/zh-CN/commands#all-commands) 并查看 `Organization` 行。
 
 > [!WARNING]
 >

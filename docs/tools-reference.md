@@ -14,7 +14,7 @@ agent:
 
 > Claude Code 可以使用的工具的参考，包括权限规则格式和每个工具的行为。
 
-Claude Code 可以访问一组内置工具，帮助它理解和修改您的代码库。工具名称是您在[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[子代理工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md)和[hook 匹配器](https://code.claude.com/docs/zh-CN/hooks.md)中使用的确切字符串。
+Claude Code 可以访问一组内置工具，帮助它理解和修改您的代码库。工具名称是您在[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[子代理工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md#restrict-which-tools-a-subagent-can-use)和[hook 匹配器](https://code.claude.com/docs/zh-CN/hooks.md#matcher-patterns)中使用的确切字符串。
 
 要控制 Claude 可以使用哪些工具以及何时首先询问，请配置您设置中的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[hooks](https://code.claude.com/docs/zh-CN/hooks.md) 或[子代理的工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)。有关接受工具名称的每个位置，请参阅[使用权限规则和 hooks 配置工具](#configure-tools-with-permission-rules-and-hooks)。
 
@@ -90,7 +90,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 在大多数情况下，Claude 会决定何时使用这些工具，您在与 Claude 交互时不需要自己命名它们。在定义权限和其他配置时，您直接引用工具名称：
 
 * 在设置中的 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow) 和 [`permissions.deny`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-deny)，以及 `/permissions` 界面
-* 在 `--allowedTools` 和 `--disallowedTools` [CLI 标志](https://code.claude.com/docs/zh-CN/cli-reference.md)中。使用 `--allowedTools` 标志可[在脚本中预先批准工具](https://code.claude.com/docs/zh-CN/headless.md#auto-approve-tools)
+* 在 `--allowedTools` 和 `--disallowedTools` [CLI 标志](https://code.claude.com/docs/zh-CN/cli-reference.md#cli-flags)中。使用 `--allowedTools` 标志可[在脚本中预先批准工具](https://code.claude.com/docs/zh-CN/headless.md#auto-approve-tools)
 * 在 Agent SDK 的 [`allowedTools` 和 `disallowedTools`](https://code.claude.com/docs/zh-CN/agent-sdk/permissions#allow-and-deny-rules) 选项中
 * 在 [skill 的 `allowed-tools`](https://code.claude.com/docs/zh-CN/skills#frontmatter-reference) frontmatter 中
 
@@ -546,7 +546,7 @@ Claude Code 使用 `-ExecutionPolicy Bypass` 仅在进程范围内生成 PowerSh
 
 三个额外的设置控制 PowerShell 的使用位置：
 
-* [`settings.json`](https://code.claude.com/docs/zh-CN/settings-reference#all-settings) 中的 `"defaultShell": "powershell"`：通过 PowerShell 路由交互式 `!` 命令。需要启用 PowerShell 工具。
+* [`settings.json`](https://code.claude.com/docs/zh-CN/settings-reference#defaultshell) 中的 `"defaultShell": "powershell"`：通过 PowerShell 路由交互式 `!` 命令。需要启用 PowerShell 工具。
 * 单个[命令 hook](https://code.claude.com/docs/zh-CN/hooks.md#command-hook-fields) 上的 `"shell": "powershell"`：在 PowerShell 中运行该 hook。Hooks 直接生成 PowerShell，因此无论 `CLAUDE_CODE_USE_POWERSHELL_TOOL` 如何，这都有效。
 * [skill frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference) 中的 `shell: powershell`：在 PowerShell 中运行 `` !`command` `` 块。需要启用 PowerShell 工具。
 

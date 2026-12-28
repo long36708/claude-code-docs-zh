@@ -115,7 +115,7 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 
 ### 会话记录位置
 
-当 Claude 进入或退出 Claude Code 使用 git 创建的 worktree 时，会话记录会随之移动。Claude Code 在会话的新工作目录下记录会话，与 [`/cd`](https://code.claude.com/docs/zh-CN/commands) 的方式相同，因此 `/desktop` 和 `--resume` 会在那里找到它。退出时以相同的方式将其移回。
+当 Claude 进入或退出 Claude Code 使用 git 创建的 worktree 时，会话记录会随之移动。Claude Code 在会话的新工作目录下记录会话，与 [`/cd`](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory) 的方式相同，因此 `/desktop` 和 `--resume` 会在那里找到它。退出时以相同的方式将其移回。
 
 ## Claude Code 如何强制隔离
 
@@ -191,7 +191,7 @@ Claude Code 的 worktree 创建默认值涵盖大多数会话：它在 `.claude/
 
 ### 选择基础分支
 
-新 worktrees 从仓库的默认分支分支。在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#worktree)中设置 `worktree.baseRef` 以改为从您的本地 `HEAD` 分支。该设置接受两个值：
+新 worktrees 从仓库的默认分支分支。在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#worktree-baseref)中设置 `worktree.baseRef` 以改为从您的本地 `HEAD` 分支。该设置接受两个值：
 
 * `"fresh"`（默认）：从存储库在远程上的默认分支分支，通常是 `main`，因此 worktree 从与远程匹配的干净树开始。
 * `"head"`：从您当前的本地 `HEAD` 分支，因此 worktree 携带您未推送的提交。在 worktree 内，`"head"` 解析为该 worktree 的 `HEAD`。

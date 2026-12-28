@@ -416,7 +416,7 @@ export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=60000
 
 两个威胁超出范围，因为它们属于需要您自行保护的基础设施：
 
-* **受损的网关主机**：主机既持有上游凭据，又向每个连接的开发者分发 [托管设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)，因此对网关配置的控制与对您的 MDM 的控制相当。CLI 的 [批准对话框](https://code.claude.com/docs/zh-CN/server-managed-settings.md#approval-memory) 用于 shell 能力设置限制无声更改，但不替代主机安全。
+* **受损的网关主机**：主机既持有上游凭据，又向每个连接的开发者分发 [托管设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)，因此对网关配置的控制与对您的 MDM 的控制相当。CLI 针对具备 shell 能力的设置提供的 [批准对话框](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs) 可限制静默更改，但不能替代主机安全。
 * **恶意 OIDC 提供商**：提供商签署网关信任的 id\_tokens，因此它可以声称任何身份。
 
 #### SSRF 防护

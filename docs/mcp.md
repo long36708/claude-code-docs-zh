@@ -2130,7 +2130,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 [按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
 
-在您管理的设备上，开发者也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)中将以下键设置为 `true`：
+在您管理的设备上，开发者也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)中将以下键设置为 `true`：
 
 * **`disableDirectMcpSkills`**：关闭来自连接器以外服务器的 skill
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**：关闭 Claude Code 获取的连接器，包括其 skill 和工具

@@ -258,5 +258,5 @@ cancel the deploy check job
 对于需要无人值守运行的 cron 驱动自动化：
 
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：在云上按计划运行、通过 API 调用或在 GitHub 事件上运行
-* [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)：在 CI 中使用 `schedule` 触发器
+* [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md#run-on-a-schedule)：在 CI 中使用 `schedule` 触发器
 * [Desktop 计划任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)：在您的机器上本地运行

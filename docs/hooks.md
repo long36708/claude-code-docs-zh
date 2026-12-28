@@ -3600,8 +3600,8 @@ Claude Code 从其 JSON 输出中读取 `watchPaths` 和 `systemMessage`，并�
 在 Claude Code 创建 worktree 时运行，例如以下情况：
 
 * 您使用 `claude --worktree` 启动会话
-* Claude 在会话期间创建 worktree，并通过 [`EnterWorktree`](https://code.claude.com/docs/zh-CN/tools-reference) 工具切换到其中
-* [子代理使用 `isolation: "worktree"`](https://code.claude.com/docs/zh-CN/sub-agents#choose-the-subagent-scope)
+* Claude 在会话期间创建 worktree，并通过 [`EnterWorktree`](https://code.claude.com/docs/zh-CN/tools-reference#enterworktree-tool-behavior) 工具切换到其中
+* [子代理使用 `isolation: "worktree"`](https://code.claude.com/docs/zh-CN/worktrees#isolate-subagents-with-worktrees)
 * [工作流](https://code.claude.com/docs/zh-CN/workflows.md#migrate-many-files-in-parallel)在其自己的 worktree 中运行 Agent
 * Claude Code 将[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#how-file-edits-are-isolated)隔离在其自己的 worktree 中
 * `worktree` 模式下的 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) 在其自己的 worktree 中启动会话

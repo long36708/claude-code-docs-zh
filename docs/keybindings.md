@@ -98,7 +98,7 @@ Claude Code 支持可自定义的快捷键。运行 `/keybindings` 来创建或�
 | `app:interrupt` | Ctrl+C | 取消当前操作 |
 | `app:exit` | Ctrl+D | 退出 Claude Code。在 800ms 内按两次以确认 |
 | `app:redraw` | （未绑定） | 强制重绘终端 |
-| `app:toggleTodos` | Ctrl+T | 切换 Claude 待办清单的显示。这不是 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 后台任务视图 |
+| `app:toggleTodos` | Ctrl+T | 切换 Claude 待办清单的显示。这不是 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands) 后台任务视图 |
 | `app:toggleTranscript` | Ctrl+O | 切换详细会话记录 |
 | `app:openArtifact` | Ctrl+] | 重新打开本会话最近的 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#create-an-artifact) |
 

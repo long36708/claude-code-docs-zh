@@ -201,7 +201,7 @@ Claude Code 接受包含 `.claude-plugin/marketplace.json` 的目录，或指向
 
 Claude Code 克隆或下载了市场，但在其内部的预期路径中找不到 `marketplace.json`。添加命令将其报告为 `Failed to add marketplace: Marketplace file not found at ...`。
 
-默认位置是存储库根目录中的 `.claude-plugin/marketplace.json`，[市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md) 列出了接受的位置。
+默认位置是仓库根目录中的 `.claude-plugin/marketplace.json`，[市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#fields-by-type) 列出了接受的位置。
 
 修复因所有者和其他人而异：
 
@@ -415,7 +415,7 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 您安装了一个插件，其市场条目使用此版本 Claude Code 无法获取的源类型，Claude Code 停止并显示此消息和 `Update Claude Code and try again.`
 
-更新 Claude Code，然后重试安装。源类型在 [市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md) 上。
+更新 Claude Code，然后重试安装。源类型在 [市场参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources) 上。
 
 ### `Plugin archive integrity check failed`
 
@@ -687,7 +687,7 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 3. 在列表显示该插件的每个终端中，针对每个作用域各更新一次，例如 `claude plugin update formatter@my-marketplace --scope project`
 4. 在桌面应用中启动新会话以加载新版本
 
-对于[本地会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中的自动更新，请查看[哪些市场和插件会自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#which-marketplaces-and-plugins-auto-update)。设置错误会阻止这些会话中的自动更新，因此请在会话文件夹中的终端里运行 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config) 来找到它们。更改自动更新或设置后，退出并重新打开桌面应用。
+对于[本地会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中的自动更新，请查看[哪些市场和插件会自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#which-marketplaces-and-plugins-auto-update)。设置错误会阻止这些会话中的自动更新，因此请在会话文件夹中的终端里运行 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config#check-resolved-settings) 来找到它们。更改自动更新或设置后，退出并重新打开桌面应用。
 
 ### `The packages it lists are not installed` 或 `were not installed, because ...`
 

@@ -41,7 +41,7 @@ Agent SDK、CLI、Client SDK 和 Managed Agents 在谁运行 Agent、内置功�
 | MCP | 通过 Model Context Protocol 连接外部工具和数据源 | [MCP](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md) |
 | 权限 | 控制哪些工具自动运行，哪些需要批准 | [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md) |
 | 会话 | 在多次交换中保持上下文，稍后恢复或分叉 | [会话](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md) |
-| Skills、命令和内存 | 从您的项目的 `.claude/` 和 `~/.claude/` 自动加载，与 Claude Code 相同 | [Skills](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md)、[命令](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md#commands-in-agent-sdk-sessions)、[内存](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md)、[配置加载](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md) |
+| Skills、命令和记忆 | 从您的项目的 `.claude/` 和 `~/.claude/` 自动加载，与 Claude Code 相同 | [Skills](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md)、[命令](https://code.claude.com/docs/zh-CN/agent-sdk/skills.md#commands-in-agent-sdk-sessions)、[记忆](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md#claude-md-files-for-project-level-instructions)、[配置加载](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md) |
 | 插件 | 打包 skills、代理、hooks 和 MCP 服务器，并按本地路径加载它们 | [插件](https://code.claude.com/docs/zh-CN/agent-sdk/plugins.md) |
 
 ## 开始使用

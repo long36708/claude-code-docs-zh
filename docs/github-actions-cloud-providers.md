@@ -293,7 +293,7 @@ Claude Code GitHub Action 通过 GitHub 身份推送提交和发布评论。使�
 >
 > > [!TIP]
 > >
-> > 使用与您的 Foundry 资源中的 Claude 部署相匹配的模型 ID。有关模型配置和版本固定，请参阅 [Microsoft Foundry 上的 Claude Code](https://code.claude.com/docs/zh-CN/microsoft-foundry.md)。
+> > 使用与您的 Foundry 资源中的 Claude 部署相匹配的模型 ID。有关模型配置和版本固定，请参阅 [Microsoft Foundry 上的 Claude Code](https://code.claude.com/docs/zh-CN/microsoft-foundry.md#4-pin-model-versions)。
 
 对于任何提供商，您可以通过将 `--max-turns` 添加到 `claude_args` 来限制运行长度和成本。请参阅 [管理成本](https://code.claude.com/docs/zh-CN/github-actions.md#manage-costs)。
 

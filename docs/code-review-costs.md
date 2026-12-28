@@ -67,6 +67,26 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 
 要监控支出，请使用[分析仪表板](#view-usage)。
 
+### 为仓库设置每月支出上限
+
+Owner 可以为仓库设置每月支出上限。Code Review 和 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 有各自独立的上限，您可以设置其中一个或同时设置两者。您的组织的其他上限仍然适用。金额以美元计，按折扣前的标价计算，支出在每月第一天（UTC）重置。
+
+在仓库的 **Edit** 对话框中设置其上限：
+
+1. 在 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 中，点击仓库旁边的 **Edit**。
+2. 在 **Monthly spend limit** 行中，点击 **Add limit** 或 **Change**。
+3. 在 **Code review** 或 **Steward** 字段中输入金额。
+4. 点击 **Save**。
+
+要为所有仓库设置一个默认上限，请使用 **Repositories** 表格下方的 **Monthly spend limit per repository** 行。每个仓库都会获得完整的金额。如果您还为特定仓库设置了上限，则该上限会覆盖默认上限。
+
+要移除仓库的上限，请清空其字段并点击 **Save**。之后将应用默认上限（如果您设置了默认上限）。
+
+Code Review 和 PR Steward 处理上限的方式不同：
+
+* **Code Review**：当剩余额度不足以进行一次付费审查时，[跳过付费审查](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)
+* **PR Steward**：[暂停或停止，并且可能先超出上限再停止](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#set-pr-steward’s-spend-limits)
+
 ## 查看用量
 
 前往 [claude.ai/analytics/code-review](https://claude.ai/analytics/code-review) 查看整个组织的 Code Review 活动。

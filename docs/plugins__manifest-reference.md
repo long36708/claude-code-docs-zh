@@ -31,7 +31,7 @@ Plugin manifest 是 plugin 的 `.claude-plugin/` 目录中的 `plugin.json` 文�
 * 一个 `userConfig` 选项或一个 `channels` 条目：[用户配置](#user-configuration)和[频道](#channels)模式
 * `${CLAUDE_PLUGIN_ROOT}` 或 plugin 可以引用的另一个变量：[环境变量](#environment-variables)
 * 每个组件的文件位置：[标准布局](#standard-layout)
-* 来自 `claude plugin validate` 命令的消息：[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)
+* 来自 `claude plugin validate` 命令的消息：[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#claude-plugin-validate-reports-errors)
 
 ## Manifest 文件
 

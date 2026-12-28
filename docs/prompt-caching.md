@@ -36,7 +36,7 @@ API 通过将每个请求的开始部分（称为前缀）与最近处理的内�
 
 向对话层添加内容会使系统提示词和项目上下文保持缓存。对系统提示词的更改会使所有内容失效，因为所有后续内容现在位于不同的前缀后面。第三列给出了常见的触发条件，而不是详尽的列表，下面的部分涵盖了完整的集合。
 
-前缀匹配规则解释了本页上的大多数行为。例如，[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)和 [skill 加载](https://code.claude.com/docs/zh-CN/skills.md)将其指令作为对话消息附加，因此缓存的前缀保持完整。
+前缀匹配规则解释了本页上的大多数行为。例如，[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)和 [skill 加载](https://code.claude.com/docs/zh-CN/skills.md#skill-content-lifecycle)将其指令作为对话消息附加，因此缓存的前缀保持完整。
 
 有两个设置不在层表中出现，但仍然影响缓存的内容：
 
@@ -233,7 +233,7 @@ API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值�
 
 当您在会话中编辑项目根目录或用户级 CLAUDE.md 时，缓存的前缀保持完整。Claude Code 在会话开始时读取这些文件并将其保存在内存中。要重新加载它们，请运行 `/clear` 或 `/compact`，或重启 Claude Code。
 
-[子目录中的嵌套 CLAUDE.md 文件](https://code.claude.com/docs/zh-CN/memory.md)和[带有 `paths:` frontmatter 的规则](https://code.claude.com/docs/zh-CN/memory#path-specific-rules)会在稍后按需加载。在其加载之前自行编辑，修改会生效。加载之后，其内容已成为对话历史的一部分，因此会话中途的编辑不会追溯性地更改它。
+[子目录中的嵌套 CLAUDE.md 文件](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)和[带有 `paths:` frontmatter 的规则](https://code.claude.com/docs/zh-CN/memory#path-specific-rules)会在稍后按需加载。在其加载之前自行编辑，修改会生效。加载之后，其内容已成为对话历史的一部分，因此会话中途的编辑不会追溯性地更改它。
 
 ### 更改权限模式
 

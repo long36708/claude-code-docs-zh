@@ -135,7 +135,7 @@ claude mcp remove claude-code-docs
 
 在 Windows 上，`~/.claude.json` 解析为 `%USERPROFILE%\.claude.json`，通常为 `C:\Users\YourName\.claude.json`。如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars)，Claude Code 会从该目录内读取 `.claude.json`。
 
-运行 `claude mcp get claude-code-docs` 以查看哪个范围保存服务器的定义。有关当同一服务器在多个范围中定义时范围如何交互，请参阅 [MCP 安装范围](https://code.claude.com/docs/zh-CN/mcp.md#mcp-installation-scopes)。
+运行 `claude mcp get claude-code-docs` 以查看哪个作用域包含服务器的定义。有关当同一服务器在多个作用域中定义时各作用域如何相互作用，请参阅[作用域层级和优先级](https://code.claude.com/docs/zh-CN/mcp.md#scope-hierarchy-and-precedence)。
 
 ## 更改服务器范围
 

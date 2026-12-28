@@ -1355,7 +1355,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `skill_path_count`：插件声明的 skill 目录数量
 * `command_path_count`：插件声明的命令目录数量
 * `agent_path_count`：插件声明的 Agent 目录数量
-* `safe_mode`：当会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。在安全模式下，未加载的插件也会触发此事件。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：当会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。在安全模式下，未加载的插件也会触发此事件。需要 Claude Code v2.1.169 或更高版本
 
 #### Skill 激活事件
 
@@ -1427,7 +1427,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `hook_event`：hook 事件类型，例如 `"PreToolUse"` 或 `"PostToolUse"`
 * `hook_type`：hook 实现类型：`"command"`、`"prompt"`、`"mcp_tool"`、`"http"` 或 `"agent"`
 * `hook_source`：hook 的定义位置：`"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"policySettings"` 或 `"pluginHook"`
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
 * `hook_matcher`（当 `OTEL_LOG_TOOL_DETAILS=1` 时）：hook 配置中的匹配器字符串（如已设置）
 * `plugin.name`（当 `hook_source` 为 `"pluginHook"` 时）：提供该 hook 的插件名称。对于官方市场和内置捆绑包之外的插件，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`，否则该值为 `"third-party"`
 * `plugin_id_hash`（当 `hook_source` 为 `"pluginHook"` 时）：插件名称和市场的确定性哈希值，仅发送到您配置的导出器。可让您在不记录名称的情况下统计提供 hook 的不同插件数量。Claude Code 按照[插件加载事件](#plugin-loaded-event)中所述的方式计算该值
@@ -1449,7 +1449,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `num_hooks`：匹配的 hook 命令数量
 * `managed_only`：仅允许托管策略 hook 时为 `"true"`
 * `hook_source`：`"policySettings"` 或 `"merged"`
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
 * `hook_definitions`：JSON 序列化的 hook 配置。仅当同时启用了详细 beta 追踪和 `OTEL_LOG_TOOL_DETAILS=1` 时才包含
 
 #### Hook 执行完成事件
@@ -1479,7 +1479,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `num_outputs_persisted`：超出 [10,000 字符上限](https://code.claude.com/docs/zh-CN/hooks.md#json-output)、由 Claude Code 保存到文件的 hook 输出数量。需要 Claude Code v2.1.280 或更高版本
 * `managed_only`：仅允许托管策略 hook 时为 `"true"`
 * `hook_source`：`"policySettings"` 或 `"merged"`
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
 * `hook_definitions`：JSON 序列化的 hook 配置。仅当同时启用了详细 beta 追踪和 `OTEL_LOG_TOOL_DETAILS=1` 时才包含
 
 #### Hook 插件指标事件

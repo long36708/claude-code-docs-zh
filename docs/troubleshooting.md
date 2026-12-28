@@ -86,7 +86,7 @@ Claude Code 设计用于大多数开发环境，但在处理大型代码库时�
 4. 在 Claude Code 输入框中运行 `/autocompact`。如果您看到 `auto (400k tokens)`，请运行 `/autocompact 1M` 以[将自动压缩窗口提高到 1M](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)，然后重新发送您的提示词
 5. 如果早期对话不再需要，运行 `/clear`
 
-如果在 `/clear` 之后错误再次出现，请运行 [`/context`](https://code.claude.com/docs/zh-CN/debug-your-config) 并将 `Messages` 行与其上方的行进行比较：
+如果在 `/clear` 之后错误再次出现，请运行 [`/context`](https://code.claude.com/docs/zh-CN/debug-your-config#see-what-loaded-into-context) 并将 `Messages` 行与其上方的行进行比较：
 
 * **`Messages` 是最大的行**：新对话中的文件或工具输出正在重新填满窗口，因此请再次执行步骤 1 到 3
 * **其他行加起来更大**：会话启动时加载的内容留下的工作空间太少，因此请[精简启动时加载的内容](https://code.claude.com/docs/zh-CN/errors.md#prompt-is-too-long)
@@ -179,7 +179,7 @@ echo $VTE_VERSION
 > winget install BurntSushi.ripgrep.MSVC
 > ```
 
-然后在您的 shell [环境](https://code.claude.com/docs/zh-CN/env-vars.md)中或在您的 [`settings.json`](https://code.claude.com/docs/zh-CN/settings-reference#all-settings) 的 `env` 块中将 `USE_BUILTIN_RIPGREP` 设置为 `0`：
+然后在您的 shell [环境](https://code.claude.com/docs/zh-CN/env-vars.md#set-variables-in-your-shell)中或在您的 [`settings.json`](https://code.claude.com/docs/zh-CN/settings-reference#env) 的 `env` 块中将 `USE_BUILTIN_RIPGREP` 设置为 `0`：
 
 ```json theme={null}
 {

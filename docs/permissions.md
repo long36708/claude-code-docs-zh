@@ -417,7 +417,7 @@ Claude Code 在 v2.1.290 及更高版本中检查粘贴的图片路径和目录�
 > * 读取文件而不命名它们的命令，如从保存该文件的目录运行的 `grep -r pattern .`
 > * 间接读取或写入文件的子进程，如自行打开文件的 Python 或 Node 脚本
 >
-> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandbox-setup.md#get-started)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### 限制通过 MCP 服务器进行的文件访问
 

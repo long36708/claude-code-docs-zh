@@ -131,7 +131,7 @@ agent:
 * **按请求**：用户的 shell 中的 `claude plugin update deploy-helper@your-marketplace` 刷新市场，当您的插件版本更改时安装新副本
 * **自动更新**：默认为您的市场关闭。请参阅[启用自动更新](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#turn-on-auto-update)。启用后，它在会话启动后的延迟后执行与 `claude plugin update` 相同的操作
 
-[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)涵盖用户端命令，[自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)涵盖时间。
+[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#keep-plugins-updated)涵盖用户端命令，[自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)涵盖时间。
 
 ## 提交到 Anthropic 的目录
 
@@ -223,7 +223,7 @@ claude plugin validate ./your-plugin --profile directory --strict
 
 如果您的插件需要来自同一市场的另一个插件被启用，请在 `plugin.json` 的 `dependencies` 数组中列出它。每个条目是一个裸名称或具有 semver `version` 范围的对象。当用户安装您的插件时，Claude Code 也会安装并启用依赖项。
 
-[插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)涵盖范围语法、跨市场依赖项以及用户如何修剪他们不再需要的依赖项。
+[插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)涵盖范围语法和跨市场依赖项。
 
 ## 后续步骤
 

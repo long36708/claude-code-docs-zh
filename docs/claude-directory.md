@@ -237,7 +237,7 @@ agent:
 | 为 Claude 提供项目上下文和约定 | `CLAUDE.md` | 项目或全局 | [记忆](https://code.claude.com/docs/zh-CN/memory.md) |
 | 允许或阻止特定工具调用 | `settings.json` `permissions` 或 `hooks` | 项目或全局 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
 | 在工具调用前后运行脚本 | `settings.json` `hooks` | 项目或全局 | [Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
-| 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings) |
+| 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#env) |
 | 将个人覆盖保留在 git 之外 | `settings.local.json` | 仅项目 | [设置作用域](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) |
 | 添加使用 `/name` 调用的提示或功能 | `skills/<name>/SKILL.md` | 项目或全局 | [Skills](https://code.claude.com/docs/zh-CN/skills.md) |
 | 定义具有自己工具的专门 subagent | `agents/*.md` | 项目或全局 | [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) |

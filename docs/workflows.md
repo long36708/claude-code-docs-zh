@@ -199,7 +199,7 @@ Ultracode 是 Claude Code 的一项设置，可为会话启用自动工作流编
 * **自动权限模式**：在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下运行，分类器会审查该调用并可以批准它。
 * **绕过权限模式**：在绕过权限模式下运行。
 * **hook**：从 [`PreToolUse`](https://code.claude.com/docs/zh-CN/hooks#pretooluse) hook 为该调用返回 `"allow"`。在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，仅凭 hook 的批准工作流不会启动，因此请改用权限规则或您的宿主程序的批准。
-* **您的宿主程序**：由 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，或在 Agent SDK 中由 [`canUseTool`](https://code.claude.com/docs/zh-CN/agent-sdk/permissions) 回调批准。
+* **您的宿主程序**：通过您传给 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标志的 MCP 工具，或通过 Agent SDK 的 [`canUseTool`](https://code.claude.com/docs/zh-CN/agent-sdk/user-input#handle-tool-approval-requests) 回调批准该调用。
 
 在桌面应用中，您可以通过一张显示工作流名称的卡片批准运行。进度视图显示在 Background tasks 侧边窗格中。
 

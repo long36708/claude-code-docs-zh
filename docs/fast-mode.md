@@ -27,7 +27,7 @@ agent:
 > Opus 4.8 的快速模式已于 2026 年 10 月 30 日弃用，并于 2026 年 11 月 30 日移除。如果您仍在使用 Opus 4.8 且开启了快速模式，API 将拒绝您的请求。请切换到 Opus 5.5，或在会话中关闭快速模式：
 >
 > * **保留快速模式**：运行 [`/model claude-opus-5-5`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 切换到 Opus 5.5，这需要 Claude Code v2.1.280 或更高版本。如果新会话仍以 Opus 4.8 启动，请参阅[新会话启动时使用的模型与您选择的不同](https://code.claude.com/docs/zh-CN/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)。
-> * **以标准速度继续使用 Opus 4.8**：运行 [`/fast off`](https://code.claude.com/docs/zh-CN/commands)
+> * **以标准速度继续使用 Opus 4.8**：运行 [`/fast off`](https://code.claude.com/docs/zh-CN/commands#all-commands)
 
 ## 切换快速模式
 
@@ -115,7 +115,7 @@ claude -p "Summarize this project" --model claude-opus-5-5 --settings '{"fastMod
 
 ### 查看快速模式支出出现的位置
 
-您看到快速模式支出的位置取决于您如何登录，因此首先运行 [`/status`](https://code.claude.com/docs/zh-CN/commands) 来检查。如果它显示 `Login method` 行（例如 `Claude Max account`），则您使用 Claude 订阅登录。如果它显示 `API key` 行，则您的请求计费到 Claude Console 组织。
+您看到快速模式支出的位置取决于您如何登录，因此首先运行 [`/status`](https://code.claude.com/docs/zh-CN/commands#all-commands) 来检查。如果它显示 `Login method` 行（例如 `Claude Max account`），则您使用 Claude 订阅登录。如果它显示 `API key` 行，则您的请求计费到 Claude Console 组织。
 
 * **Pro、Max 和 Ultra**：您从使用额度中支付快速模式费用。转到 claude.ai 上的 [**Settings > Usage**](https://claude.ai/settings/usage)，其中 **Usage credits** 部分显示您本月在使用额度中花费了多少。该数字包括快速模式，但不单独列出。
 * **Team 和 Enterprise**：您的组织从其使用额度中支付您的快速模式使用费用。要查看您自己的使用额度支出，运行 [`/usage`](https://code.claude.com/docs/zh-CN/costs#check-your-usage-credits-spend)。有关您的组织在哪里看到该支出，请参阅 [Claude for Teams 和 Enterprise](https://code.claude.com/docs/zh-CN/costs.md#claude-for-teams-and-enterprise)。

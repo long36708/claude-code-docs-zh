@@ -63,7 +63,7 @@ agent:
 * 启动失败的服务器在 `/mcp` 中会显示为失败。`command` 或 `args` 中的相对文件路径是常见原因，因为它们是相对于您启动 Claude Code 的目录解析的，而不是相对于 `.mcp.json` 所在的位置。
 * 显示为已连接但工具数量为零的服务器已成功启动，但没有返回工具列表。请从 `/mcp` 中选择 **Reconnect**。如果数量仍为零，请运行 `claude --debug=mcp`，并在 `~/.claude/debug/<session-id>.txt` 的调试日志中查看该服务器的 stderr 输出。
 
-有关配置位置和作用域规则，请参阅 [MCP](https://code.claude.com/docs/zh-CN/mcp.md)。
+有关配置位置和作用域规则，请参阅 [MCP](https://code.claude.com/docs/zh-CN/mcp.md#mcp-installation-scopes)。
 
 ## 检查 hook
 

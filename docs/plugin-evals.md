@@ -537,7 +537,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 * 案例的 [`scaffold_script`](#add-setup-or-history-with-case-yaml)，需使用 `--scaffold`
 * [超出只读集合的工具](#grant-tools)，需使用 `--allow-tools`
 
-案例的 `allowed_tools` 字段和 skill 自身的 `allowed-tools` frontmatter 都无法扩展其中任何一项。插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍然可以[允许超出授权范围的调用](#grant-tools)，除非 Claude Code 的[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止该调用。
+案例的 `allowed_tools` 字段和 skill 自身的 `allowed-tools` frontmatter 都无法扩展其中任何一项。插件中的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍然可以[允许超出授权范围的调用](#plugin-hook-approvals)，除非 Claude Code 的[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止该调用。
 
 ### 运行如何被隔离
 

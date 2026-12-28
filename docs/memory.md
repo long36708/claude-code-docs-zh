@@ -166,7 +166,7 @@ Claude 还会发现当前工作目录下子目录中的 `CLAUDE.md` 和 `CLAUDE.
 
 ![嵌套目录 shop、api 和 tests 的示意图。在 api 中启动时会在启动阶段加载三个文件，先加载顶层目录的文件。tests 中的文件会在 Claude 读取、写入或编辑该目录中的文件时加载。](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-md-load-order.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=698853fa3c591719fc431f6c2481a59f)
 
-如果您在大型 monorepo 中工作，而其他团队的 CLAUDE.md 文件被加载进来，请使用 [`claudeMdExcludes`](#exclude-specific-claude-md-files) 跳过它们。有关根目录和各目录 CLAUDE.md 文件及规则的完整布局，请参阅 [Monorepo 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md)。
+如果您在大型 monorepo 中工作，而其他团队的 CLAUDE.md 文件被加载进来，请使用 [`claudeMdExcludes`](#exclude-specific-claude-md-files) 跳过它们。有关根目录和各目录 CLAUDE.md 文件及规则的完整布局，请参阅 [Monorepo 和大型仓库](https://code.claude.com/docs/zh-CN/large-codebases.md#layer-claude-md-files-by-directory)。
 
 CLAUDE.md 文件中的块级 HTML 注释（`<!-- maintainer notes -->`）会在内容注入 Claude 的上下文之前被移除。您可以使用它们为人类维护者留下备注，而无需为此消耗上下文 token。代码块内的注释会被保留。当您使用 Read 工具直接打开 CLAUDE.md 文件时，注释仍然可见。
 
@@ -491,7 +491,7 @@ ln -s AGENTS.md CLAUDE.md
 
 ### 从其他工具迁移说明
 
-运行 [`/init`](https://code.claude.com/docs/zh-CN/commands) 会读取其他工具的说明文件并将相关部分合并到生成的 `CLAUDE.md` 中：
+运行 [`/init`](https://code.claude.com/docs/zh-CN/commands#all-commands) 会读取其他工具的说明文件并将相关部分合并到生成的 `CLAUDE.md` 中：
 
 * `.cursor/rules/` 或 `.cursorrules` 中的 Cursor 规则
 * `.github/copilot-instructions.md` 中的 Copilot 规则
