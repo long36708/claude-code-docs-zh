@@ -14,11 +14,11 @@ agent:
 
 > Claude Approvals 策略文件 `.claude/approvals.yml` 的参考：其键、规则如何组合、审批如何计数，以及一个示例策略。
 
-策略文件 `.claude/approvals.yml` 告诉 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 谁必须审批 Pull Request，以及 Claude 何时可以审批它。您可以在此查阅其键、其规则如何组合，以及审批如何计数。
+策略文件 `.claude/approvals.yml` 告诉 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 谁必须审批 Pull Request，以及 Claude 何时可以审批它。
 
-> [!TIP]
+> [!NOTE]
 >
-> 要设置 Approvals 并将 **Claude Approvals** 检查设为必需，请参阅[设置 Claude Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md)。要了解检查标题的含义，请参阅[在 Pull Request 上使用 Claude Approvals](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md)。对于被检查拒绝的文件，请参阅[修复被 Approvals 拒绝的策略文件](https://code.claude.com/docs/zh-CN/approvals-troubleshooting.md#fix-a-policy-file-that-approvals-refuses)。要定义 `repo/<name>` 分类器，请参阅 [Claude Approvals 分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)。
+> 要了解 Pull Request 上 **Claude Approvals** 检查的标题含义，请参阅[在 Pull Request 上使用 Claude Approvals](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md)。
 
 ## 策略文件的工作方式
 
@@ -64,7 +64,7 @@ rules:
 
 将策略文件保存为仓库根目录下的 `.claude/approvals.yml`，并将其合并到默认分支。Approvals 从默认分支读取策略文件，因此文件合并后其规则即生效。
 
-您也可以将文件命名为 `.claude/approvals.yaml`，在 `.yml` 文件不存在时，Approvals 会读取它。要为某个目录设置专属规则，请[在该目录中添加策略文件](#policy-files-in-subdirectories)。
+您也可以将文件命名为 `.claude/approvals.yaml`，在 `.yml` 文件不存在时，Approvals 会读取它。
 
 ### 策略文件的更改何时生效
 
@@ -84,14 +84,14 @@ rules:
 * **每个策略文件有自己的 `mode`**：当根策略文件处于观察模式时，在某目录的强制执行策略文件之下，根策略文件的任何规则都不生效，包括 `nested: inherit` 规则
 * **某些自定义分类器只能放在 `advisory` 下**：即 [`tools`](https://code.claude.com/docs/zh-CN/approvals-classifiers#tools) 列出了 `reviewers` 或 `labels` 的分类器，或者具有不带 `merge` 的[输入](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#inputs)的分类器。请在没有 `if` 的强制执行规则中列出它。如果某条规则读取其结果，则某目录策略文件之下的 Pull Request 上的检查可能显示 **Cannot evaluate: classifier outside advisory**
 
-## 适用于整个文件的规则
+## 策略文件语法
 
-在文件的每个部分都应遵循以下规则：
+在策略文件的每个部分都应遵循以下语法：
 
 * **键和固定值**：键以及固定值（例如 `observe` 和 `approves`）均使用小写。如果文件包含未知的键，Approvals 会拒绝该文件
 * **用途、模式和条件**：为每个用途、`paths` 模式和条件加上双引号
-* **`!` 项**：在条件之外，为每个 `"!"` 项加上双引号。在条件之内，`!` 项使用单引号。如果文件包含未加引号的 `!` 项，Approvals 会拒绝该文件
-* **YAML**：文件必须只包含一个 YAML 文档，否则 Approvals 会拒绝该文件。使用空格缩进。锚点、别名和 `!!` 标签至少会触发警告
+* **`!` 项**：在条件之外，为每个 `"!"` 项加上双引号；在条件之内，为其加上单引号。如果文件包含未加引号的 `!` 项，Approvals 会拒绝该文件
+* **YAML**：文件必须只包含一个 YAML 文档，否则 Approvals 会拒绝该文件。锚点、别名和 `!!` 标签至少会触发警告
 
 ## 顶级键
 
@@ -120,7 +120,7 @@ rules:
 | [`if`](#if) | 条件 | `true` | 仅当条件为真时该规则才适用 |
 | [`override`](#override) | 列表 | | 其他 verdict，每个都附带一个条件 |
 | [`advisory`](#advisory) | 分类器列表 | | 会运行但不做任何决定的分类器 |
-| [`reuse`](#reuse) | 条件或映射 | 不保留任何内容 | 在更改 diff 的推送之后哪些内容仍然有效 |
+| [`reuse`](#reuse) | 条件或映射 | | 在更改 diff 的推送之后，哪些之前的[审批](#earlier-approvals-after-a-new-push)和[分类器答案](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs)仍然有效 |
 | [`findings`](#findings) | 映射 | 无列表 | 谁可以关闭分类器的发现 |
 | [`use`](#locals-and-use) | `"@name"` 列表 | | 其键会被复制到规则中的 local |
 | `mode` | `enforce`、`observe` | 沿用文件的设置 | 只有处于 enforce 模式的规则才会[适用于或涵盖](#how-rules-combine-into-one-verdict)文件 |
@@ -240,11 +240,16 @@ rules:
 
 ### `advisory`
 
-在 `advisory` 下列出分类器名称或调用，例如 `[claude/code_review, repo/change_risk]`。此处列出的 `repo/` 分类器[可以运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs)，每次运行都会计费。如果您列出 `claude/code_review`，则可能会[在每次推送时为一次审查计费](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)，即使 Code Review 已关闭或[设置为降低审查频率](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)也是如此。
-
-要让 Approvals 在推送后重复使用分类器之前的审查或答案，请在一条处于 enforce 模式的规则中，于 [`reuse`](#reuse) 下为该分类器编写一个条件。某些推送仍可能触发一次新的、需计费的审查。
+要运行分类器而不让规则依赖其答案，请在 `advisory` 下列出它们的名称或调用，例如 `[claude/code_review, repo/change_risk]`。
 
 要保留 Code Review 的自动审查，请在一条匹配您希望审查的文件的规则中，在 `advisory` 下列出 `claude/code_review`，或在 `if` 中读取它。如果指定了分类器的规则带有 `if` 或处于 observe 模式，请为该规则指定一个 `verdict`。
+
+您可能需要为在 `advisory` 下列出的分类器付费：
+
+* **`repo/` 分类器**：每次[运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#when-a-classifier-runs)都会计费
+* **`claude/code_review`**：您可能会[在每次推送时为一次审查计费](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)，即使 Code Review 已关闭或[设置为降低审查频率](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)也是如此
+
+要让 Approvals 在推送后重复使用分类器之前的审查或答案，请在一条处于 enforce 模式的规则中，于 [`reuse`](#reuse) 下为该分类器编写一个条件。某些推送仍可能触发一次新的、需计费的审查。
 
 ### `reuse`
 
@@ -264,8 +269,10 @@ rules:
 | :- | :- |
 | `seats: <condition>` | 人员的审批 |
 | `<classifier>: <condition>` | 该分类器之前的答案 |
-| `reuse: <condition>` | 两者：席位以及该规则读取的分类器 |
-| `false` | 一旦推送更改了该规则的某个文件，便不保留任何内容。在覆盖中，`unset` 会移除规则的值 |
+| `reuse: <condition>` | 人员的审批，以及该规则读取或在 `advisory` 下列出的分类器之前的答案 |
+| `false` | 一旦推送更改了该规则的某个文件，便不保留任何内容，但[推送后仍可计入的内容](#what-can-still-count-after-a-push)除外 |
+
+要在覆盖中移除规则的 `reuse` 值，请写 `reuse: unset`。
 
 在依赖 `reuse` 之前，请检查以下情况：
 
@@ -274,7 +281,14 @@ rules:
 * **在驳回或强制推送之后**：如果已更改文件上的规则使用该示例，则当 GitHub 在推送时驳回某项审批后，该审批将不再计入。在更改 diff 并替换已批准提交的强制推送（如变基、amend 或 squash）之后，该审批同样不再计入。您可以使用唯一分类器为 `claude/diff` 的 `seats` 条件保留这些审批，例如 `"claude/diff <= same_intent"`。
 * **受保护的文件**：如果您的 `reuse` 键保留审批，则 Pull Request 的作者可以先获得审批，然后编辑[受保护文件](#protected-files)，并在没有人工审查的情况下合并该编辑。要使之前的审批不再计入，请[为该文件添加一条规则](#stop-reusing-approvals-after-a-protected-file-changes)。
 * **之前的作者也会计入**：如果您的 `reuse` 键保留审批，则在之前某个提交中[未批准即被计入](#whether-a-pull-request’s-author-counts)的人员可以继续计入。两位这样的作者可能在无人批准的情况下满足 `seats: 2`。为防止这种情况，请在规则的 verdict 和覆盖中排除作者，如 `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`。
-* **推送到其他文件**：一旦策略文件包含 `reuse` 键，某人的审批在仅更改了该审批无法计入的文件的推送之后仍可能计入。没有规则涵盖的文件就是一个例子。
+* **推送到其他文件**：一旦策略文件包含 `reuse` 键，某人的审批在仅更改了该审批无法计入的文件的推送之后仍可能计入。其规则仅指定了其他审批人的文件就是一个例子。
+
+#### 推送后仍可计入的内容
+
+即使您的策略文件省略了 `reuse` 键或将其设置为 `false`，某些审批和答案在推送之后仍可能计入，包括：
+
+* 之前的审批和答案，如果推送仅更改了没有任何规则[匹配](#how-rules-combine-into-one-verdict)的文件
+* [审批](#earlier-approvals-after-a-new-push)、Code Review 的通过结果，或 `repo/` 或 `org/` 分类器的答案，如果 diff 恢复到给出它们时的版本
 
 ### `findings`
 
@@ -334,8 +348,14 @@ rules:
 请检查 local 可以包含什么以及可以在哪里使用它：
 
 * **local 包含的内容**：文本、数字、`true` 或 `false`、列表，或一个映射
-* **`"@name"` 可以出现的位置**：可作为 `paths`、人员列表、`seats`、`verdict` 或 `override` 的整体，也可作为 `paths`、人员列表或 `seats` 中的单个项。在条件内部，请直接书写而不加引号，如 `"pr/files_changed > @many"`。
-* **`use` 键复制的内容**：`verdict`、`override`、`if`、`paths`、`reuse`、`advisory` 和 `findings` 键。您在规则上设置的值会替换复制而来的值：在 `verdict`、`findings` 和 `reuse` 映射内逐键替换，对于其他任何键则整体替换。
+* **作为整体值**：将 `"@name"` 写为 `paths`、人员列表、`seats`、`verdict` 或 `override` 的值
+* **作为列表项**：将 `"@name"` 写为 `paths`、人员列表或 `seats` 中的一项
+* **在条件内部**：直接书写名称而不加引号，如 `"pr/files_changed > @many"`
+
+`use` 键遵循以下规则：
+
+* **它复制的键**：`verdict`、`override`、`if`、`paths`、`reuse`、`advisory` 和 `findings`
+* **您在规则上设置的值**：在 `verdict`、`findings` 和 `reuse` 映射内逐键替换复制而来的值，对于其他任何键则整体替换
 
 ## 规则如何组合成一个裁决
 
@@ -383,14 +403,14 @@ Approvals 依次选出策略文件、规则，然后是裁决：
 
 推送之后，先前的审批是否继续计入取决于推送更改了什么：
 
-* **diff 的文本保持不变**：未被 GitHub 驳回的先前审批可以计入。
+* **diff 的文本与已审批的版本一致**：未被 GitHub 驳回的先前审批可以计入
 * **diff 的文本发生变化**：先前的审批通常不再计入。在策略编写了 [`reuse`](#reuse) 的情况下，部分审批可以继续计入
 
 Approvals 在评估推送时，通常会[请求 GitHub 驳回](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#required-reviews-and-codeowners) Claude 自己的审批，且只有在 **Claude Approvals** 检查再次通过时，Claude 才会审批新的提交。
 
 ## 受保护文件
 
-受保护文件是 Approvals 对控制 Pull Request 审查方式的文件的称呼，例如策略文件本身。对此类文件的编辑可能削弱之后 Pull Request 的审查。例如，对策略文件的编辑可能降低它们所需的人数。
+受保护文件是 Approvals 对控制 Pull Request 审查方式的文件的称呼，例如策略文件本身。对此类文件的编辑可能削弱之后 Pull Request 的审查。
 
 在有规则覆盖某个更改文件的情况下，Approvals 通常会对受保护文件的更改[要求一个人审批](#who-has-to-approve-a-change-to-a-protected-file)。受保护文件的列表是内置的：
 

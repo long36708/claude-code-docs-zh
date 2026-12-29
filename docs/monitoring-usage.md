@@ -288,7 +288,7 @@ claude_code.interaction
 | `user_prompt` | 提示文本。除非设置了门控变量，否则值为 `<REDACTED>` | `OTEL_LOG_USER_PROMPTS` |
 | `user_prompt_length` | 提示长度（字符） | |
 | `interaction.sequence` | 交互的 1 基计数器，按 Claude Code 进程而不是按会话计数，如 [`event.sequence`](#event-correlation-attributes) 所述 | |
-| `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none`。需要 Claude Code v2.1.268 或更高版本 | |
+| `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none` | |
 | `interaction.duration_ms` | 轮次的挂钟持续时间 | |
 
 **`claude_code.llm_request`**
@@ -299,7 +299,7 @@ claude_code.interaction
 | `gen_ai.system` | 始终为 `anthropic`。OpenTelemetry GenAI 语义约定 | |
 | `gen_ai.request.model` | 与 `model` 相同的值。OpenTelemetry GenAI 语义约定 | |
 | `query_source` | 发出请求的子系统，例如 `repl_main_thread` 或子代理名称 | `ENABLE_BETA_TRACING_DETAILED` |
-| `query_source_safe` | `query_source` 的有界形式，无论是否启用详细测试版跟踪都会发出，具有 `repl_main_thread` 或 `agent.builtin.general-purpose` 等值。`:` 变为 `.`，用户命名的代理显示为 `agent.custom`。需要 Claude Code v2.1.268 或更高版本 | |
+| `query_source_safe` | `query_source` 的有界形式，无论是否启用详细测试版跟踪都会发出，具有 `repl_main_thread` 或 `agent.builtin.general-purpose` 等值。`:` 变为 `.`，用户命名的 Agent 显示为 `agent.custom` | |
 | `agent_id` | 发出请求的子代理或队友的标识符。在主会话上不存在 | |
 | `parent_agent_id` | 生成此代理的代理的标识符。对于主会话和直接从其生成的代理不存在 | |
 | `workflow.run_id` | 生成此代理的[工作流](https://code.claude.com/docs/zh-CN/workflows.md)工具运行的运行标识符，前缀为 `wf_`。对于不是由工作流生成的代理不存在 | |
@@ -779,7 +779,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 在 API 请求后递增。如果您使用 API 密钥、[云账户](https://code.claude.com/docs/zh-CN/third-party-integrations.md)或企业版 `/login` 登录等凭据，则在 v2.1.326 及更高版本上，该计数器包括 [Claude Code 自身的自动模式分类器请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data)。在这种情况下，升级后总数可能会阶跃式上升。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。
 
 **属性**：
 

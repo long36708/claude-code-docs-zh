@@ -76,7 +76,7 @@ claude plugin validate ./my-marketplace/plugins/my-first-plugin
 
 **3. 验证 marketplace**
 
-在 marketplace 目录上运行 `claude plugin validate` 以检查 JSON 语法、必需字段以及其 `.claude-plugin/marketplace.json` 中的每个 plugin 条目。
+对 marketplace 目录运行 `claude plugin validate` 以检查 JSON 语法、必需字段以及其 `.claude-plugin/marketplace.json` 中的每个 plugin 条目。
 
 ```bash theme={null}
 claude plugin validate ./my-marketplace

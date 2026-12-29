@@ -94,7 +94,6 @@ import asyncio
 
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 from claude_agent_sdk.types import (
-    HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
     ToolPermissionContext,
@@ -125,11 +124,6 @@ async def can_use_tool(
         return PermissionResultDeny(message="User denied this action")
 
 
-# 必需的解决方法：虚拟 hook 保持流打开以供 can_use_tool 使用
-async def dummy_hook(input_data, tool_use_id, context):
-    return {"continue_": True}
-
-
 async def prompt_stream():
     yield {
         "type": "user",
@@ -144,8 +138,9 @@ async def main():
     async for message in query(
         prompt=prompt_stream(),
         options=ClaudeAgentOptions(
+            # 在 SDK 0.2.140 之前，还需注册一个返回
+            # {"continue_": True} 的 PreToolUse hook，以便为 can_use_tool 保持输入流打开
             can_use_tool=can_use_tool,
-            hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[dummy_hook])]},
         ),
     ):
         if isinstance(message, ResultMessage) and message.subtype == "success":
@@ -651,7 +646,7 @@ Claude 的预定义选项并不总是涵盖用户想要的内容。要让用户�
 import asyncio
 
 from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
-from claude_agent_sdk.types import HookMatcher, PermissionResultAllow
+from claude_agent_sdk.types import PermissionResultAllow
 
 
 def parse_response(response: str, options: list) -> str:
@@ -710,17 +705,13 @@ async def prompt_stream():
     }
 
 
-# 必需的解决方法：虚拟 hook 保持流打开以供 can_use_tool 使用
-async def dummy_hook(input_data, tool_use_id, context):
-    return {"continue_": True}
-
-
 async def main():
     async for message in query(
         prompt=prompt_stream(),
         options=ClaudeAgentOptions(
+            # 在 SDK 0.2.140 之前，还需注册一个返回
+            # {"continue_": True} 的 PreToolUse hook，以便为 can_use_tool 保持输入流打开
             can_use_tool=can_use_tool,
-            hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[dummy_hook])]},
         ),
     ):
         if isinstance(message, ResultMessage) and message.subtype == "success":

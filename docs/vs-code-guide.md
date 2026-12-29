@@ -20,9 +20,7 @@ agent:
 
 VS Code 扩展添加了一个用于与 Claude 交谈的聊天面板、一个会话列表，以及用于打开它们的图标。
 
-**将鼠标悬停在带编号的部分上，查看其作用。**
-
-![VS Code 窗口，包含七个带编号的部分：活动栏中的 Claude 图标、会话列表、编辑器中的 Claude 图标、聊天面板、Session history 按钮、输入框和状态栏条目](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-window-parts.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=9beb86c5392ce34b9ecf911a98bbcc81)
+![VS Code 窗口，包含七个带编号的部分：活动栏中的 Claude 图标、会话列表、编辑器中的 Claude 图标、聊天面板、Session history 按钮、输入框和状态栏条目](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-window-parts.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=c6a1618d76297e4cd1947d3bef552a21)
 
 下表介绍了每个带编号的部分：
 
@@ -52,9 +50,9 @@ VS Code 扩展添加了一个用于与 Claude 交谈的聊天面板、一个会�
 
 此特写图为输入框中的控件标注了编号：
 
-![输入框，包含六个带编号的控件：1 加号、2 斜杠、3 模型名称、4 所选行数旁的 X、5 模式名称、6 发送箭头](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-prompt-box.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=5c3a168e3fc650b56d32482304b65a00)
+![输入框，包含六个带编号的控件：1 加号、2 斜杠、3 模型名称、4 所选行数旁的 X、5 模式名称、6 发送箭头](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-prompt-box.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=ab5bc3230ca5f0e0244cc57a9e435ca5)
 
-下表介绍了每个带编号的控件：
+下表说明了每个编号控件：
 
 | 编号 | 控件 | 点击可以 |
 | :- | :- | :- |
@@ -76,18 +74,18 @@ VS Code 扩展添加了一个用于与 Claude 交谈的聊天面板、一个会�
 * **终端输出**：在输入框中输入 `@terminal:` 和终端的标题，并用下划线代替空格
 * **附件**：将图片粘贴到输入框中，或点击其 **+** 按钮并选择 **Attach file**
 
-当您在编辑器中选中文本时，Claude [可以看到它](#keep-your-selection-and-open-file-out-of-your-messages)，输入框会显示您选中的行数。
+此截图显示了一个关于 Python 文件中两行选中内容的问题：
 
-例如，此截图显示了在 Python 文件中选中的两行：
-
-![VS Code 编辑器中选中了 Python 文件的第 2-3 行，聊天面板中显示了一个关于这些行的问题以及一个 @ 提及引用](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=e5d82a9dea9aa87eacbad25420356940)
+![VS Code 编辑器中选中了 Python 文件的第 2-3 行，聊天面板中显示了一个关于这些行的问题以及一个 @ 提及引用](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-send-prompt.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=307b457c2cd9e1a75826386b37f41070)
 
 #### 不在消息中包含您的选择和打开的文件
 
+要从消息中丢弃某一次选择，请点击输入框中[所选行数](#use-the-prompt-box)旁的 **X**。当您选中其他文本时，行数会重新显示。
+
 要停止自动发送您的选择或打开文件的路径，请关闭相应的 VS Code 设置：
 
-* **选中的文本**：关闭 [Attach Selection 设置](vscode://settings/claudeCode.attachSelection)。需要 Claude Code v2.1.300 或更高版本。要丢弃某一次选择，请点击输入框中行数旁的 **X**。当您选中其他文本时，行数会重新显示。
-* **打开的文件**：关闭 [Attach Open File 设置](vscode://settings/claudeCode.attachOpenFile)。需要 Claude Code v2.1.271 或更高版本。除非您的消息包含您在该文件中选中的文本，否则不会包含该文件。
+* **选中的文本**：关闭 [Attach Selection 设置](vscode://settings/claudeCode.attachSelection)。需要 Claude Code v2.1.300 或更高版本。
+* **打开的文件**：关闭 [Attach Open File 设置](vscode://settings/claudeCode.attachOpenFile)。除非您的消息包含您在该文件中选中的文本，否则不会包含该文件。
 
 当您在 VS Code 的集成终端中运行 [Claude Code CLI](https://code.claude.com/docs/zh-CN/vs-code-settings.md#run-cli-in-vs-code) 时，这两项设置同样适用。只有聊天面板会[扣留您在某些已排除或已忽略的文件中选中的文本](https://code.claude.com/docs/zh-CN/vs-code-settings.md#selected-text-from-excluded-or-ignored-files)。
 
@@ -106,7 +104,7 @@ VS Code 扩展添加了一个用于与 Claude 交谈的聊天面板、一个会�
 
 #### 让 Claude 先询问，或关闭终端和标签页访问
 
-VS Code 扩展从与 Claude Code CLI 相同的位置读取[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#mcp)：您的用户、项目和本地[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-files-and-who-they-affect)，以及您组织的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)。要让 Claude 在读取您的终端或列出您的标签页之前先询问，请为其使用的工具添加 `ask` 规则。要关闭某个工具，请添加 `deny` 规则。
+要让 Claude 在读取您的终端或列出您的标签页之前先询问，请为其使用的工具添加 `ask` [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#mcp)。要关闭某个工具，请添加 `deny` 规则。
 
 在规则中使用以下工具名称：
 
@@ -117,7 +115,9 @@ VS Code 扩展从与 Claude Code CLI 相同的位置读取[权限规则](https:/
 
 要添加规则，请在[输入框](#use-the-prompt-box)中输入 `/` 并选择 **Permissions**，或编辑 `~/.claude/settings.json`。
 
-在该文件中使用以下规则后，Claude 会在读取您的终端之前询问，并且无法列出您的标签页：
+VS Code 扩展从与 Claude Code CLI 相同的位置读取规则：您的用户、项目和本地[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-files-and-who-they-affect)，以及您组织的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)。
+
+在 `~/.claude/settings.json` 中使用以下规则后，Claude 会在读取您的终端之前询问，并且无法列出您的标签页：
 
 ```json theme={null}
 {
@@ -196,11 +196,15 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 审查提议的编辑
 
-当 Claude 请求编辑文本文件的权限时（例如在 [Manual 模式](#switch-permission-modes)下），编辑器中会打开一个 diff。在您点击聊天面板中的 **Yes** 或 **No** 之前，请保持 diff 处于打开且未保存状态。如果您保存了 diff，可能会意外接受该编辑。如果您关闭了它，您可能会丢失所做的调整或拒绝该编辑。
+当 Claude 请求编辑文本文件的权限时（例如在 [Manual 模式](#switch-permission-modes)下），编辑器中会打开一个 diff。
 
 例如，此截图显示了对 Python 文件的提议编辑以及权限提示：
 
-![VS Code 显示 Claude 提议的更改的 diff，以及询问是否进行该编辑的权限提示](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-edits.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=62a7d2e74725ba3803b5dcd022d55524)
+![VS Code 显示 Claude 提议的更改的 diff，以及询问是否进行该编辑的权限提示](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-edits.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=2b8d45dbd3fd991d1528d2823a150b4e)
+
+> [!WARNING]
+>
+> 在您点击聊天面板中的 **Yes** 或 **No** 之前，请保持 diff 处于打开且未保存状态。如果您保存了 diff，可能会意外接受该编辑。如果您关闭了它，您可能会丢失所做的调整或拒绝该编辑。
 
 您可以通过以下方式调整编辑：
 
@@ -237,7 +241,7 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 例如，此截图显示了 **Session history** 按钮和四个过去的会话：
 
-![聊天面板，右上角框出了 Session history 按钮，其下方框出了过去会话的列表](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-session-history.png?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=71d8d63a74656b2cceccfddc03e82e66)
+![聊天面板，右上角框出了 Session history 按钮，其下方框出了过去会话的列表](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-session-history.png?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=81de9422111ca814a50aa14f5c3c1bec)
 
 ### 查找丢失的会话
 
@@ -268,9 +272,7 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 查看子代理和后台任务
 
-要查看会话的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和[后台任务](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)（例如开发服务器），请在输入框中输入 `/tasks` 以打开列出它们的 Agent 地图。要阅读子代理或任务的活动或停止它，请点击其所在行以打开其卡片。
-
-在 Claude Code v2.1.286 或更高版本中，当您停止 Claude 的轮次时，后台子代理会继续运行。
+要查看会话的[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和[后台任务](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)（例如开发服务器），请在输入框中输入 `/tasks`。Agent 地图会打开并列出它们。要阅读子代理或任务的活动或停止它，请点击其所在行以打开其卡片。
 
 ### 将正在运行的命令或子代理移到后台
 
@@ -278,11 +280,12 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 重命名、归档或删除会话
 
-您可以从[会话列表](#resume-past-conversations)重命名、归档或删除会话：
+您可以从[会话列表](#resume-past-conversations)重命名、归档、恢复或删除会话：
 
-* **重命名**：将鼠标悬停在会话上并点击重命名图标。
-* **归档**：将鼠标悬停在会话上并点击归档图标。要恢复它，请关闭所有[筛选器](#filter-the-sessions-list)，展开 **Archived sessions**，将鼠标悬停在会话上，然后点击 **Unarchive session**。
-* **删除**：需要 [**New Look** 设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#turn-the-new-look-on-or-off)以及 Claude Code v2.1.339 或更高版本。删除操作无法撤销，并且 Claude 更改过的文件会保持原样。右键点击一个未在聊天中打开的会话，然后选择 **Delete...**。
+* **重命名**：将鼠标悬停在会话上并点击重命名图标
+* **归档**：将鼠标悬停在会话上并点击归档图标
+* **恢复**：关闭所有[筛选器](#filter-the-sessions-list)，展开 **Archived sessions**，将鼠标悬停在会话上，然后点击 **Unarchive session**
+* **删除**：右键点击一个未在聊天中打开的会话，然后选择 **Delete...**。删除操作无法撤销。需要 [**New Look** 设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#turn-the-new-look-on-or-off)以及 Claude Code v2.1.339 或更高版本。
 
 会话在 14 天无活动后会自动归档，但处于打开状态、未读或位于[分组](#organize-sessions-into-groups)中的会话除外。要更改天数或关闭自动归档，请使用 [`archiveInactiveSessions` 设置](https://code.claude.com/docs/zh-CN/vs-code-settings#extension-settings)。[自动清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)仍会删除已归档的会话。
 
@@ -303,14 +306,12 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 重新加载后继续对话
 
-在您重新加载窗口或重启 VS Code 后，对话是否会重新打开取决于它所在的位置：
+在您重新加载窗口或重启 VS Code 后，对话可以回到您离开时的位置：
 
 * **在编辑器标签页中**：对话会随其标签页一起恢复
 * **在侧边栏中**：如果您在过去 10 分钟内发送过消息或 Claude 在过去 10 分钟内完成过回复，对话会恢复。要自行重新打开它，请[恢复它](#resume-past-conversations)
 
 如果重新加载在过去一小时内中断了 Claude，Claude 默认会继续被中断的步骤。在某些情况下，Claude 会等待您，例如另一个 Claude Code 进程已打开该会话时。要让 Claude 在重新加载后等待您，请取消勾选 [`continueAfterReload` 设置](https://code.claude.com/docs/zh-CN/vs-code-settings#extension-settings)。
-
-如果您看到[计划模式](#review-a-plan)现已关闭的通知，则说明 Claude 没有继续。要继续规划，请在发送下一条消息之前将[权限模式切换](#switch-permission-modes)为 **Plan**。
 
 > [!NOTE]
 >
@@ -324,17 +325,11 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 要让 Claude 访问外部工具、数据库和 API，请按照以下步骤添加 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)：
 
-**1. 打开 MCP 对话框**
-
-在[输入框](#use-the-prompt-box)中输入 `/mcp`。
-
-**2. 添加服务器**
-
-在对话框中，点击 **Add server**，输入名称，然后选择传输方式：stdio 用于本地命令，HTTP 用于 URL。输入命令或 URL，选择一个[作用域](https://code.claude.com/docs/zh-CN/mcp.md#mcp-installation-scopes)，然后点击表单底部的 **Add server**。
-
-**3. 检查连接**
-
-开始一个新对话，再次输入 `/mcp`，并检查服务器是否显示 **Connected**。无法连接的服务器会显示 **Failed**。
+1. 在[输入框](#use-the-prompt-box)中输入 `/mcp`。
+2. 在对话框中，点击 **Add server** 并输入名称。
+3. 对于本地命令，选择 stdio 传输方式并输入命令。对于 URL，选择 HTTP 传输方式并输入 URL。
+4. 选择一个[作用域](https://code.claude.com/docs/zh-CN/mcp.md#mcp-installation-scopes)，然后点击表单底部的 **Add server**。
+5. 开始一个新对话，再次输入 `/mcp`，并检查服务器是否显示 **Connected**。
 
 在 `/mcp` 对话框中，您可以登录服务器、重新连接服务器或关闭服务器。您还可以移除保存在本地、用户或项目作用域的服务器。
 

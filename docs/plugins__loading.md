@@ -146,7 +146,7 @@ Claude Code 在这些终端会话中既不下载也不加载同步插件，即�
 
 * 一个会话，其中 `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN` 或 `apiKeyHelper` 脚本提供凭证来代替该登录
 * 一个不[从 Anthropic 获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话，例如您设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话。如果您只设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，插件在 v2.1.341 或更高版本上仍可同步。如果您还将 `ANTHROPIC_BASE_URL` 指向 Anthropic 以外的主机，插件不会同步
-* 一个处于[裸模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)的会话或您使用 `--safe-mode` 启动的会话
+* 一个处于[bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)的会话或您使用 `--safe-mode` 启动的会话
 * 一个您使用[`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)列表启动的会话，该列表遗漏了 `user`
 
 如果您在早期版本的 Claude Code 上登录，该登录不会覆盖插件，直到 Claude Code 在后台续期。要更快获得访问权限，请再次运行 `/login`。插件同步然后在下次启动 Claude Code 时开始。

@@ -536,6 +536,15 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 * 确认你已登录到拥有会话的相同账户
 * 如果你看到 `Remote Control may not be available for this organization`，说明 Owner 尚未为你的组织启用云端会话
 
+### 云端会话中出现 `Sign in again to load this session`
+
+在您[将计算机连接到](#connect-a-session-to-your-computer)云端会话后，即使 **Require trusted devices** 设置已关闭，该云端会话也可能会要求您重新登录。
+
+要停止这些登录提示，请将您的工作转移到新的云端会话：
+
+1. 如果该会话[可以推送到仓库](#limitations)，请登录并让 Claude 提交并推送您的工作。
+2. [从已推送的分支](https://code.claude.com/docs/zh-CN/web-quickstart.md#start-a-task)启动一个新的云端会话，且不要连接您的计算机。
+
 ### 向云端会话发送消息时的错误
 
 这些错误来自使用 [`--cloud <session-id>`](#send-follow-ups-from-the-cli) 运行 `claude`，无论是否带有 `-p`。CLI 会在错误前加上 `Error: ` 前缀。发送失败时会包装为 `failed to send message to cloud session <id>: <reason>`。

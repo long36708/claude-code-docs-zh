@@ -166,7 +166,7 @@ Mod 可以做的比插件的其他部分更多，因为它在 Claude Code 内运
 
 ### 查看 mod 可以执行的操作
 
-您可以看到 mod 能够做什么而无需运行它。在您的 shell 中，在插件的目录上运行 `claude plugin validate`：
+您可以看到 mod 能够做什么而无需运行它。在您的 shell 中，对插件的目录运行 `claude plugin validate`：
 
 ```bash theme={null}
 claude plugin validate ./some-mod

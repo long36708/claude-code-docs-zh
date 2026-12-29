@@ -285,7 +285,7 @@ Claude Code 在后台进行扫描，然后向您展示草稿。您只能整体�
 
 ## 从 `/permissions` 编辑规则
 
-要在不打开设置文件的情况下查看和编辑分类器规则和 `environment` 条目，请在 CLI 中运行 [`/permissions`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 并选择 **Auto mode** 选项卡。该选项卡需要 Claude Code v2.1.246 或更高版本，仅当 [自动模式对您的会话可用](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 时才会显示。
+要在不打开设置文件的情况下查看和编辑分类器规则和 `environment` 条目，请在 CLI 中运行 [`/permissions`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 并选择 **Auto mode** 选项卡。该选项卡仅当 [自动模式对您的会话可用](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 时才会显示。
 
 Claude Code 将来自[托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)或 `--settings` 标志的条目显示为只读，并将您在该选项卡上所做的每项更改保存到 `~/.claude/settings.json`。
 

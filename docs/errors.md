@@ -2845,7 +2845,7 @@ Prompt is too long · the request is ~<request tokens> tokens (limit <limit>) an
 Prompt is too long · the request is ~<request tokens> tokens (limit <limit>) but this conversation is only ~<conversation tokens> tokens — the rest is system prompt, tool definitions, and attachment content. A single-exchange conversation cannot be compacted; reduce attached files/tools or start with less context.
 ```
 
-在 v2.1.162 之前，Claude Code 仍会尝试压缩，并在失败时显示裸露的 `Prompt is too long`。
+在 v2.1.162 之前，Claude Code 仍会尝试压缩，并在失败时只显示 `Prompt is too long`。
 
 **要做什么：**
 

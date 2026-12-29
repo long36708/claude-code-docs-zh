@@ -296,7 +296,7 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 
 默认情况下，Claude Code 将文本记录存储为 JSONL，位置为 `~/.claude/projects/<project>/<session-id>.jsonl`，其中 `<project>` 是您的工作目录路径，非字母数字字符被替换为 `-`。对于转换后的名称超过 200 个字符的工作目录，Claude Code 将名称截断为 200 个字符，并附加完整路径的哈希值，以便目录名称保持在文件系统限制范围内。
 
-每行是一个 JSON 对象：消息、工具使用或结果、Claude Code 向模型发送的请求的记录，或元数据条目。条目格式是 Claude Code 的内部格式，在版本之间会发生变化，因此直接解析这些文件的脚本可能在任何版本上中断。要基于会话数据构建，请改用 `/export` 或 [脚本接口](#access-conversations-from-scripts)。
+每行是一个 JSON 对象：消息、工具使用或结果、Claude Code 向模型发送的请求的记录，或元数据条目。条目格式是 Claude Code 的内部格式，在版本之间会发生变化，因此直接解析这些文件的脚本可能在任何版本中失效。要基于会话数据构建，请改用 `/export` 或 [脚本接口](#access-conversations-from-scripts)。
 
 位置、保留期和写入行为是可配置的：
 
@@ -305,7 +305,7 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 | 将存储移出 `~/.claude` | [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
 | [自己命名 `<project>` 目录](#name-the-project-directory-yourself) | [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
 | 更改 30 天保留期 | [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) | `settings.json` |
-| 为 [Claude Desktop 和 Cowork 文本记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically) 设置保留期限 | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) | 用户设置、托管设置或 `--settings` |
+| 为 [Claude Desktop 的 Code 标签页中的会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#code-tab-transcript-retention) 设置保留期限 | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) | 用户设置、托管设置或 `--settings` |
 | 限制 `-p` 或 Agent SDK 会话的会话记录文件可增长的大小 | [`CLAUDE_CODE_TRANSCRIPT_LOCAL_GC`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
 | 在交互式、`-p` 和 Agent SDK 会话中禁止会话记录写入 | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
 | 禁止一次非交互式运行的会话记录写入 | [`--no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference) | 与 `claude -p` 一起使用的 CLI 标志 |

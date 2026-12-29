@@ -49,7 +49,7 @@ mod 添加的任何内容都不会出现：没有命令、没有绘图，也没�
 
 ### `mods active` 行不命名 mod
 
-mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded) 不命名它。hooks 模块未加载。当 Claude Code 拒绝它时，调试日志有一行以 `hooks module`、mod 的名称和 `not loaded:` 开头，如 `hooks module first-mod@inline not loaded: disableAllHooks in managed settings`，用于使用 `--plugin-dir` 加载的 mod。
+mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded) 不命名它。hook 模块未加载。当 Claude Code 拒绝它时，调试日志有一行以 `hooks module`、mod 的名称和 `not loaded:` 开头，如 `hooks module first-mod@inline not loaded: disableAllHooks in managed settings`，用于使用 `--plugin-dir` 加载的 mod。
 
 在调试日志中，找到 `not loaded:` 之后的文本，并在[拒绝消息](#refusal-messages)中查找它。如果调试日志中没有针对您的 mod 的 `not loaded:` 行，请逐一处理 [mod 不加载](#the-mod-doesn’t-load)下的其他条目。
 
@@ -57,7 +57,7 @@ mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](
 
 ### `claude -p` 运行打印 `hooks module not loaded`
 
-该行以 mod 的名称开头并进入 stderr。hooks 模块被拒绝。非交互式运行没有会话记录，因此消息进入 stderr。
+该行以 mod 的名称开头并进入 stderr。hook 模块被拒绝。非交互式运行没有会话记录，因此消息进入 stderr。
 
 找到消息中 `not loaded:` 之后的文本，并在[拒绝消息](#refusal-messages)中查找它。
 

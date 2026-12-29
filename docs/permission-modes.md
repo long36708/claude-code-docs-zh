@@ -28,7 +28,7 @@ agent:
 | [`acceptEdits`](#auto-approve-file-edits-with-acceptedits-mode) | 读取、文件编辑和常见文件系统命令（`mkdir`、`touch`、`mv`、`cp` 等） | 迭代您正在审查的代码 |
 | [`plan`](#analyze-before-you-edit-with-plan-mode) | 读取，加上由[自动模式](#eliminate-prompts-with-auto-mode)分类器审查并批准的命令 | 在更改代码库之前探索它 |
 | [`auto`](#eliminate-prompts-with-auto-mode) | 一切，带有后台安全检查 | 长任务，减少提示疲劳 |
-| [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | 工作目录内的文件读取和预批准的工具；任何会提示的内容都被拒绝，但您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准其中的部分调用 | 锁定的 CI 和脚本 |
+| [`dontAsk`](#allow-only-pre-approved-tools-with-dontask-mode) | 工作目录内的文件读取和预批准的工具；任何会提示的内容都被拒绝，但您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准其中的部分调用 | 受严格限制的 CI 和脚本 |
 | [`bypassPermissions`](#skip-all-checks-with-bypasspermissions-mode) | 一切，但有少数例外 | 仅限隔离容器和虚拟机 |
 
 CLI 在您输入值的任何地方接受 `manual` 作为 `default` 的别名，例如 `claude --permission-mode manual` 或 `"defaultMode": "manual"`。

@@ -336,7 +336,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
   * 通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) TypeScript 和 Python 包的会话
   * [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)
   * [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
-* **启动模式**：不是 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会话。裸模式仅加载 shell 和文件工具，因此该工具从不在那里注册。
+* **启动模式**：不是 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会话。bare 模式仅加载 shell 和文件工具，因此该工具从不在那里注册。
 * **提供商**：在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上不可用，或在通过[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录的会话上不可用。
 
 ## EnterWorktree 工具行为
@@ -396,7 +396,7 @@ Claude Code 在检查搜索 `path` 是否存在之前决定 Grep 调用的权限
 如果 Claude 在 Bash 工具中使用 `grep` 未能找到您确定存在的文本，则可能是它跳过了该文件：
 
 * 在 macOS、Linux 和 WSL 上，默认情况下 Claude 的 shell 中的 `grep` 是[内嵌的 `ugrep`](#glob-tool-behavior)。它会在递归搜索中排除二进制文件和被 gitignore 的文件。
-* 要搜索这些文件，请让 Claude 使用 `command grep -ra`，它会运行系统的 `grep`。
+* 要在这些文件中搜索，请让 Claude 使用 `command grep -ra`，它会运行系统的 `grep`。
 
 ## LSP 工具行为
 

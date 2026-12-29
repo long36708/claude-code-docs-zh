@@ -200,10 +200,7 @@ Claude Code 还尽力尝试将拒绝的路径排除在内置 Grep 和 Glob 工�
 /plugin install typescript-lsp@claude-plugins-official
 ```
 
-如果安装失败，请匹配 Claude Code 报告的消息：
-
-* `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后仍显示相同的消息，请参阅[在市场中找不到插件](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
+要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索其错误消息。
 
 要为仓库中的每个人启用插件，请将其添加到 [`enabledPlugins` 项目设置](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins)。每个人仍需[自行安装](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)。
 
@@ -472,7 +469,7 @@ monorepo/
 
 ## 界定和规划跨包的更改
 
-上面的配置控制 Claude 看到的内容。当单个更改涉及多个包时，例如更新共享类型以及使用它的每个调用站点，你如何范围和排序任务也会影响结果。
+上面的配置控制 Claude 看到的内容。当单个更改涉及多个包时，例如更新共享类型以及使用它的每个调用点，你如何界定任务范围和安排任务顺序也会影响结果。
 
 两种技术帮助保持跨包更改的一致性：
 

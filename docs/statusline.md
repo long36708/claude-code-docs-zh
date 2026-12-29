@@ -27,7 +27,7 @@ agent:
 
 这是一个[多行状态行](#display-multiple-lines)的示例，它在第一行显示 git 信息，在第二行显示颜色编码的上下文栏。
 
-![一个多行状态行，显示第一行上的模型名称、目录、git 分支，第二行上的上下文使用进度条、成本和持续时间](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-multiline.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=a9d0a2fe8e446d80b1abc46da3f93270)
+![一个多行状态行，显示第一行上的模型名称、目录、git 分支，第二行上的上下文使用进度条、成本和持续时间](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-multiline.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=2238cb200c8dfb9b9f8c83ef0f82fcf9)
 
 本页面介绍了[设置基本状态行](#set-up-a-status-line)，解释了[数据如何从 Claude Code 流向你的脚本](#how-status-lines-work)，列出了[你可以显示的所有字段](#available-data)，并提供了[常见模式的现成示例](#examples)，如 git 状态、成本跟踪和进度条。
 
@@ -90,7 +90,7 @@ agent:
 
 这些示例使用 Bash 脚本，在 macOS 和 Linux 上工作。在 Windows 上，请参阅[Windows 配置](#windows-configuration)了解 PowerShell 和 Git Bash 示例。
 
-![一个状态行，显示模型名称、目录和上下文百分比](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-quickstart.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=88a7eab9c1038dd098ee8e284d96b7e6)
+![一个状态行，显示模型名称、目录和上下文百分比](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-quickstart.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=4af036518bac34ca5af6e79cce14077d)
 
 **1. 创建一个读取 JSON 并打印输出的脚本**
 
@@ -450,7 +450,7 @@ Bash 示例使用 [`jq`](https://jqlang.org/) 来解析 JSON。
 
 每个脚本从 stdin 读取 JSON，提取 `used_percentage` 字段，并构建一个 10 字符的栏，其中填充的块（▓）代表使用情况：
 
-![一个状态行，显示模型名称和带有百分比的进度条](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-context-window-usage.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=f3918a549912dc47e90f2b69e68bc847)
+![一个状态行，显示模型名称和带有百分比的进度条](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-context-window-usage.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=bb178ae4f89a1fcb328c91593c68ded4)
 
 ```bash Bash theme={null}
 #!/bin/bash
@@ -513,7 +513,7 @@ process.stdin.on('end', () => {
 
 显示 git 分支，带有暂存和修改文件的颜色编码指示器。此脚本使用[ANSI 转义码](https://en.wikipedia.org/wiki/ANSI_escape_code#Colors)表示终端颜色：`\033[32m` 是绿色，`\033[33m` 是黄色，`\033[0m` 重置为默认值。
 
-![一个状态行，显示模型、目录、git 分支和暂存和修改文件的彩色指示器](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-git-context.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=f13c190724d9ec7188c17cd2f98b7bf4)
+![一个状态行，显示模型、目录、git 分支和暂存和修改文件的彩色指示器](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-git-context.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=13792de4192ad33a22ae8035462f636f)
 
 每个脚本检查当前目录是否是 git 存储库，计算暂存和修改文件，并显示颜色编码的指示器：
 
@@ -605,7 +605,7 @@ process.stdin.on('end', () => {
 
 每个脚本将成本格式化为货币并将毫秒转换为分钟和秒：
 
-![一个状态行，显示模型名称、会话成本和持续时间](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-cost-tracking.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=925f7024c3b38be0f0eca63564bfb52f)
+![一个状态行，显示模型名称、会话成本和持续时间](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-cost-tracking.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=7352e6b2a0593d8329efd784145667bf)
 
 ```bash Bash theme={null}
 #!/bin/bash
@@ -660,7 +660,7 @@ process.stdin.on('end', () => {
 
 你的脚本可以输出多行来创建更丰富的显示。
 
-![一个多行状态行，显示第一行上的模型名称、目录、git 分支，第二行上的上下文使用进度条、成本和持续时间](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-multiline.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=a9d0a2fe8e446d80b1abc46da3f93270)
+![一个多行状态行，显示第一行上的模型名称、目录、git 分支，第二行上的上下文使用进度条、成本和持续时间](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-multiline.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=2238cb200c8dfb9b9f8c83ef0f82fcf9)
 
 此示例结合了几种技术：基于阈值的颜色（70% 以下为绿色，70-89% 为黄色，90%+ 为红色）、进度条和 git 分支信息。每个 `print` 或 `echo` 语句创建单独的行：
 
@@ -763,7 +763,7 @@ process.stdin.on('end', () => {
 
 此示例创建指向你的 GitHub 存储库的可点击链接。按住 Cmd（macOS）或 Ctrl（Windows/Linux）并单击以在浏览器中打开链接。
 
-![一个状态行，显示指向 GitHub 存储库的可点击链接](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-links.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=4778a144a28cb498c99d5fa018bb374a)
+![一个状态行，显示指向 GitHub 存储库的可点击链接](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/statusline-links.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=5e0c842e143c7edcc32fc92c39f5d4fb)
 
 每个脚本获取 git 远程 URL，将 SSH 格式转换为 HTTPS，并将存储库名称包装在 OSC 8 转义码中。Bash 版本使用 `printf '%b'`，它比 `echo -e` 更可靠地跨不同 shell 解释反斜杠转义：
 
@@ -970,14 +970,14 @@ fi
 
 ```python Python theme={null}
 #!/usr/bin/env python3
-import json, sys, subprocess, os, time
+import json, sys, subprocess, os, tempfile, time
 
 data = json.load(sys.stdin)
 model = data['model']['display_name']
 directory = os.path.basename(data['workspace']['current_dir'])
 session_id = data['session_id']
 
-CACHE_FILE = f"/tmp/statusline-git-cache-{session_id}"
+CACHE_FILE = os.path.join(tempfile.gettempdir(), f"statusline-git-cache-{session_id}")
 CACHE_MAX_AGE = 5  # 秒
 
 def cache_is_stale():
@@ -1012,6 +1012,7 @@ else:
 #!/usr/bin/env node
 const { execSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 let input = '';
@@ -1022,7 +1023,7 @@ process.stdin.on('end', () => {
     const dir = path.basename(data.workspace.current_dir);
     const sessionId = data.session_id;
 
-    const CACHE_FILE = `/tmp/statusline-git-cache-${sessionId}`;
+    const CACHE_FILE = path.join(os.tmpdir(), `statusline-git-cache-${sessionId}`);
     const CACHE_MAX_AGE = 5; // 秒
 
     const cacheIsStale = () => {

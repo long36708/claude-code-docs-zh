@@ -14,7 +14,7 @@ agent:
 
 > 让 Claude 从描述中编写一个 Claude Code mod，或者自己编写一个来计算工具调用并添加命令。学习重新加载和验证循环。
 
-Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，具有一个入口文件，称为 hooks 模块：一个 JavaScript 或 TypeScript 文件，其函数在事件发生时由 Claude Code 调用。创建方式如下：
+Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，具有一个入口文件，称为 hook 模块：一个 JavaScript 或 TypeScript 文件，其函数在事件发生时由 Claude Code 调用。创建方式如下：
 
 * **让 Claude 编写它**：在 Claude Code 会话中[描述你想要的内容](#ask-claude-for-a-mod)
 * **自己编写**：[按照教程](#write-a-mod-yourself)学习 mod 代码的工作原理。你不需要 Node.js、打包工具或构建步骤，因为 Claude Code 直接加载 `.js` 和 `.ts` 文件。
@@ -100,7 +100,7 @@ first-mod/
 
 * **`plugin.json`**：插件的[清单](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md)
 * **`hooks.json`**：[指向你的代码文件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files)
-* **`register.js`**：你的代码，称为 hooks 模块
+* **`register.js`**：你的代码，称为 hook 模块
 
 **1. 创建插件目录**
 
@@ -197,7 +197,7 @@ export function register(on) {
 * **[`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command)** 在您键入 `/tally` 时运行。它返回要打印的文本。
 * **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw)** 在 Claude Code 每次绘制加载指示器时运行。它在加载指示器的文字后面添加计数。
 
-[示例 mod 如何工作](#how-the-example-mod-works)解释了每个 hook 采用的三个参数以及每个参数返回的内容。
+[示例 mod 如何工作](#how-the-example-mod-works)解释了每个 hook 采用的三个参数以及每个 hook 返回的内容。
 
 **5. 加载 mod**
 
@@ -281,7 +281,7 @@ mod 会在 Claude 的轮次结束时重新加载，因此 Claude 完成后您即
 | `claude-code-tools/index.d.ts` | 内置工具的输入和结果，以便检查 `e.tool === 'Bash'` 缩小 `e` |
 | `claude-code-mcp/index.d.ts` | 会话中 MCP 工具的输入，在连接了服务器的情况下 mod 热重载时更新 |
 | 以插件命名的目录中的 `index.d.ts` | 该插件添加到 mods API 的内容。你的 `plugin.json` 在 `dependencies` 下列出的每个插件都有一个目录。 |
-| `tsconfig.json` | 适合 hooks 模块的编译器选项 |
+| `tsconfig.json` | 适合 hook 模块的编译器选项 |
 
 如果你的 mod 没有自己的 `tsconfig.json`，Claude Code 会在 mod 的根目录添加一个，扩展生成的那个，所以你的编辑器和 `tsc -p ./first-mod` 类型检查 mod 而无需更多设置。
 
@@ -289,7 +289,7 @@ mod 会在 Claude 的轮次结束时重新加载，因此 Claude 完成后您即
 
 ### 检查 Claude Code 从你的 mod 中读取的内容
 
-要以 Claude Code 看到的方式查看你的 mod，而不运行你的代码或启动会话，请使用 `claude plugin validate`。它检查清单并对 hooks 模块的源运行相同的静态分析，Claude Code 在加载 mod 时运行。在你的 shell 中，在 mod 的目录上运行它：
+要以 Claude Code 看到的方式查看你的 mod，而不运行你的代码或启动会话，请使用 `claude plugin validate`。它检查清单，并对 hook 模块的源代码运行与 Claude Code 加载 mod 时相同的静态分析。在你的 shell 中，对 mod 的目录运行它：
 
 ```bash theme={null}
 claude plugin validate ./first-mod
@@ -399,7 +399,7 @@ mod 是一个插件，所以您在清单中对其进行版本控制，人们使�
 * **少数几个人**：将插件的目录或其 `.zip` 文件发送给他们。请参阅[在没有市场的情况下分享插件](https://code.claude.com/docs/zh-CN/plugins/publish.md#share-a-plugin-without-a-marketplace)
 * **您的团队**：将其列入[您自己的市场](https://code.claude.com/docs/zh-CN/plugins/publish.md#publish-through-your-own-marketplace)，例如每个插件各占一个目录的私有仓库。要为在某个仓库中工作的所有人添加该市场，请[在仓库的设置中注册它](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#register-the-marketplace-for-everyone-in-a-repository)
 * **您的整个组织**：管理员可以通过托管设置[安装您组织的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)
-* **任何人**：将您的市场仓库设为公开，或[将插件提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)，该目录仅接受来自[已验证组织](https://claude.com/docs/directory/publish#prepare-for-review)的 mod
+* **任何人**：将您的市场仓库设为公开，或[将插件提交到 Anthropic 的目录](https://code.claude.com/docs/zh-CN/plugins/publish.md#submit-to-anthropics-directory)，该目录仅接受来自[已获得 Verified 认证的组织](https://claude.com/docs/directory/publish#prepare-for-review)的 mod
 
 在分享 mod 之前，请对其目录运行 `claude plugin validate`。如果清单的 `name` [是为 Anthropic 自己的插件保留的名称](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#name)，例如以 `claude-` 开头的名称，验证将失败。
 
@@ -410,4 +410,4 @@ mod 是一个插件，所以您在清单中对其进行版本控制，人们使�
 * [使用 mods API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：添加命令和工具、调用模型、在计时器上运行工作
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：存根 Claude Code 会回答的内容，以及测试计时器和绘图
 * [排查 mod 故障](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：mod 什么都不做的原因和调试日志
-* [阅读内置 mod 的源代码](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#read-the-source-of-built-in-mods)：完整的插件，每个都有其 hooks 模块和测试
+* [阅读内置 mod 的源代码](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#read-the-source-of-built-in-mods)：完整的插件，每个都有其 hook 模块和测试

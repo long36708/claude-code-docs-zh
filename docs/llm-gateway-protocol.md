@@ -413,7 +413,7 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 * 设置了任何 `CLAUDE_CODE_USE_*` 提供商变量，即使也设置了 `ANTHROPIC_BASE_URL`
 * `ANTHROPIC_BASE_URL` 未设置或指向 `api.anthropic.com`
 
-当[非必要流量被禁用](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#turn-off-traffic-outside-the-gateway-path)时，发现仍然运行，因为请求仅发送到您的 gateway。在 v2.1.257 之前，非必要流量被禁用时发现不运行。
+当[非必要流量被禁用](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#turn-off-traffic-outside-the-gateway-path)时，发现仍然运行，因为请求仅发送到您的 gateway。
 
 ### 请求和响应
 

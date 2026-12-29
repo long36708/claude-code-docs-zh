@@ -45,20 +45,21 @@ Claude Code 可以通过 [Model Context Protocol (MCP)](https://modelcontextprot
 
 **1. 安装插件**
 
-在 VS Code 扩展或桌面应用中，请按照 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) 操作，而不是执行此步骤。在终端中，运行 `claude` 启动 Claude Code，然后在其提示符处输入以下内容：
+要在 VS Code 扩展或桌面应用中安装，请按照 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) 操作。
+
+在终端中，运行 `claude`，然后将以下命令粘贴到 Claude Code 输入框中：
 
 ```
 /plugin install mcp-server-dev@claude-plugins-official
 ```
 
-如果安装失败，请匹配 Claude Code 报告的消息：
+在打开的面板中，选择 **Install for you (user scope)** 以便为您的所有项目安装。当您看到 `Plugin is now active.` 时，安装即完成。
 
-* `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加该市场，然后重试安装。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后显示相同的消息，请参阅 [Plugin not found in marketplace](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
-
-如果安装摘要报告 `Run /reload-plugins to apply.`，Claude Code 会为您运行该重新加载。如果重新加载警告您的下一条消息会重新读取对话，请运行 `/reload-plugins --force`。
+要修复安装错误，请在 [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 中搜索相应的错误消息。
 
 **2. 运行构建 skill**
+
+要开始构建您的服务器，请在 Claude Code 输入框中运行该插件的 build skill：
 
 ```
 /mcp-server-dev:build-mcp-server
@@ -1158,7 +1159,7 @@ claude mcp login sentry --no-browser
 
 ### 退出 MCP 服务器的登录
 
-要退出某个服务器的登录，请在 `/mcp` 中选择该服务器，然后选择 **Clear authentication** 选项。Claude Code 会删除该服务器存储的令牌。如果授权服务器支持撤销，Claude Code 还会请求其撤销这些令牌。如果您登录的服务列出了与您账户关联的应用，也请在那里移除 Claude Code。
+要退出某个服务器的登录，请在 `/mcp` 中选择该服务器，然后选择 **Clear authentication** 选项。Claude Code 会删除为该服务器存储的令牌。如果授权服务器支持撤销，Claude Code 还会请求其撤销这些令牌。如果您登录的服务列出了与您账户关联的应用，也请在那里移除 Claude Code。
 
 要退出 claude.ai 连接器的登录，请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 断开其连接。
 

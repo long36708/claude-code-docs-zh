@@ -89,7 +89,7 @@ agent:
 构建无法访问我们的包注册表。请更新此环境，使其能够访问。
 ```
 
-Claude 会在卡片上显示其建议。当您接受该卡片时，会将其中的设置保存到环境中，因此请先检查这些设置。[设置脚本](#setup-scripts)以 root 身份运行。如果卡片中包含您不希望[被 Claude 的命令读取](#set-environment-variables)的密钥、令牌或密码，请拒绝该卡片。
+Claude 会在卡片上显示其建议。当您接受该卡片时，会将其中的设置保存到环境中。请先检查这些设置，包括任何以 root 身份运行的[设置脚本](#setup-scripts)。如果卡片中包含您不希望[被 Claude 的命令读取](#set-environment-variables)的密钥、令牌或密码，请拒绝该卡片。
 
 如果 Claude 要求提供密钥，请在 claude.ai/code 上 Claude 显示的表单中输入，这会将其保存为[网络机密](#add-network-secrets)。请勿将其粘贴到消息中。
 
@@ -110,12 +110,12 @@ DATABASE_URL=postgres://localhost:5432/myapp
 * **`OTEL_*` 变量**：Claude Code 保留这些变量用于其自己的[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
 * **模型提供商凭据**：Anthropic 托管的环境不会将 `ANTHROPIC_API_KEY` 等变量提供给命令
 
-在 Anthropic 托管的环境中，会话在创建时读取环境的值，之后每次 Claude Code 在会话的 VM 中启动时也会再次读取，这发生在两种情况下：
+编辑、添加或删除变量后，Anthropic 托管环境中的现有会话会保持它最后读取的值，直到其 VM 被恢复或重建：
 
-* **VM 在空闲后被恢复**：在几分钟没有活动后，会话的 VM 会暂停，其文件会被保存。您的下一条消息会恢复同一个 VM 并再次启动 Claude Code。
-* **VM 被回收并被重建**：如果暂停的 VM 已经被[回收](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)，重新打开会话会配置一个新的 VM。
+* **恢复**：VM [在空闲时暂停](#time-limits)后，您发送一条消息
+* **重建**：暂停的 VM 已被[回收](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)后，您重新打开会话
 
-编辑、添加或删除变量后，Anthropic 托管环境中的现有会话会保持它最后读取的值，直到其 VM 下次被恢复或重建，此后才使用您的更改。会话空闲后其 VM 会自动暂停，您无法手动暂停它。要立即使用新值，请要求 Claude 在它运行的命令上设置该值，例如 `LOG_LEVEL=trace npm test`，或启动一个新会话。
+要立即使用新值，请启动一个新会话，或要求 Claude 在它运行的命令上设置该值，例如 `LOG_LEVEL=trace npm test`。
 
 云端会话在启动时也会自行设置一些变量。对于 [`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/zh-CN/env-vars)，会话设置的值会覆盖您在这里添加的值，因此在这里添加该键没有效果。
 
@@ -125,7 +125,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 网络机密是您存储在云环境中的 API 密钥或令牌，使 Claude 可以调用该 API。密钥存储在会话的 VM 之外，每个请求离开 VM 后，Anthropic 的 Agent 代理会将密钥添加到发往您所列主机的请求中。会话可以使用该密钥，如果 API 在响应中重复该密钥，会话还可以读取它，因此请保存范围尽可能窄的密钥。
 
-网络机密适用于 Pro、Max、Ultra、Team 和 Enterprise 套餐。要确认您是否可以自行添加，请参阅[要求](#requirements)。
+网络机密适用于 Pro、Max、Ultra、Team 和 Enterprise 套餐。
 
 #### 要求
 
@@ -167,10 +167,16 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 #### 使用管理员（Admin）或用户（User）角色添加机密
 
-如果您在 Team 或 Enterprise 套餐上拥有[管理员（Admin）或用户（User）角色](#requirements)，**Add secret** 表单只接受针对一个主机的一个机密。选择您环境的 [**Network secrets** 行](#add-a-credential)，然后选择 **Add secret**。填写以下字段，然后选择表单中的 **Add secret** 按钮：
+如果您在 Team 或 Enterprise 套餐上拥有[管理员（Admin）或用户（User）角色](#requirements)，**Add secret** 表单只接受针对一个主机的一个机密。
 
-* **Host**：获得该机密的唯一主机，例如 `api.example.com`。该表单不接受 `*.` 通配符
-* **Secret type**：对于在请求头中传输的密钥选择 **Token**，或选择 **Username and password**。对于令牌，请将密钥粘贴到 **Token** 字段中。对于 `Authorization` 以外的请求头（例如 `X-Api-Key`），请将 **Header** 更改为该请求头的名称
+要添加机密，请按照以下步骤操作：
+
+1. 选择您环境的 [**Network secrets** 行](#add-a-credential)
+2. 选择 **Add secret** 按钮
+3. 填写以下字段：
+   * **Host**：获得该机密的唯一主机，例如 `api.example.com`。该表单不接受 `*.` 通配符
+   * **Secret type**：对于在请求头中传输的密钥选择 **Token**，或选择 **Username and password**。对于令牌，请将密钥粘贴到 **Token** 字段中。对于 `Authorization` 以外的请求头（例如 `X-Api-Key`），请将 **Header** 更改为该请求头的名称
+4. 选择表单中的 **Add secret** 按钮进行保存
 
 #### 哪些请求会获得机密
 
@@ -188,7 +194,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 * **GitHub**：[GitHub 代理](#github-proxy)会代为对发往 GitHub 的请求进行身份验证，因此您无需为其设置网络机密
 * **Anthropic API 和公共包注册表**：`api.anthropic.com`、`registry.npmjs.org`、`jsr.io`、`npm.jsr.io`、`pypi.org`、`files.pythonhosted.org`、`index.crates.io` 和 `proxy.golang.org`。如果您的程序使用 Console API 密钥调用 Claude API，请参阅[修复被阻止的 Claude API 调用](#call-the-claude-api)
-* **Claude Code 的遥测导出**：Claude Code 自行发送其[遥测导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)，而不是通过它运行的命令发送，该请求不会经过 Agent 代理
+* **Claude Code 的遥测导出**：如果您的 OpenTelemetry 收集器需要凭据，请参阅[来自云端会话和 Claude Tag 的遥测](https://code.claude.com/docs/zh-CN/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag)
 
 ### 从 CLI 选择环境
 
@@ -374,7 +380,9 @@ Owner 保存后，开发者在该共享环境中启动新会话。
 
 ### 修复被阻止的 Claude API 调用
 
-从 2026 年 12 月 14 日当周开始，在 [网络访问](#access-levels) 为 **None** 或 **Limited** 的 Anthropic 托管会话中，您的代码使用其他组织的凭据发起的部分 Claude API 调用将会失败。由于会话在您的 claude.ai 组织中运行，您的 Claude Console API 密钥也会被视为其他组织的凭据。被阻止的调用包括 Messages、Files 和 [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) 请求，以及[定时任务触发器](https://code.claude.com/docs/zh-CN/routines.md#trigger-a-scheduled-task)。
+从 2026 年 12 月 14 日当周开始，在 [网络访问](#access-levels) 为 **None** 或 **Limited** 的 Anthropic 托管会话中，您的代码使用其他组织的凭据发起的部分 Claude API 调用将会失败。由于会话在您的 claude.ai 组织中运行，您的 Claude Console API 密钥也会被视为其他组织的凭据。
+
+被阻止的调用包括 Messages、Files 和 [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) 请求，以及[定时任务触发器](https://code.claude.com/docs/zh-CN/routines.md#trigger-a-scheduled-task)。
 
 使用 API 密钥时，大多数被阻止的调用会返回 HTTP 403 以及以下消息：
 
@@ -384,7 +392,9 @@ Access restricted by network policy. Contact IT Administrator.
 
 文件上传和下载会返回 HTTP 404。某些 Managed Agents 错误以 `Requests sent from a sandbox with restricted network access` 或 `The organization that sent this request is not allowed from this sandbox` 开头。
 
-如果您的程序必须在会话中运行，请参阅[允许来自其他组织的 API 密钥](#allow-keys-from-other-organizations)。否则，要继续使用 Console API 密钥，请在您的机器上、CI 中或您的服务器上运行程序。然后从以下位置移除该密钥，使会话不再使用它：
+要继续使用 Console API 密钥，请在您的机器上、CI 中或您的服务器上运行程序。如果程序必须在会话中运行，请改为参阅[允许来自其他组织的 API 密钥](#allow-keys-from-other-organizations)。
+
+迁移程序后，从以下位置移除该密钥，使会话不再使用它：
 
 * 环境的[变量](#set-environment-variables)和[设置脚本](#setup-scripts)。对于[共享环境](#organization-shared-environments)，请联系 Owner。
 * 您的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)的提示词
@@ -410,9 +420,28 @@ Access restricted by network policy. Contact IT Administrator.
 * **Free、Pro、Max 和 Ultra**：前往 [**Settings > Capabilities**](https://claude.ai/settings/capabilities)
 * **Team 和 Enterprise**：请 Owner 在 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中启用
 
-等待约 15 分钟让设置生效，然后启动新会话。关闭该设置所需的时间大致相同，在此之前启动或恢复的会话可以继续使用其他组织的密钥，直到这些会话[停止](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)。
+等待约 15 分钟让设置生效，然后启动新会话。如果您无法启用该设置，或者调用仍然失败，请在会话之外运行该程序。
 
-如果您无法启用该设置，或者调用仍然失败，请在会话之外运行该程序。
+关闭该设置同样需要约 15 分钟。在此之前启动或恢复的会话可以继续使用其他组织的密钥，直到这些会话[停止](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)。
+
+### 修复无法下载的 Go 模块
+
+如果您的 Anthropic 托管环境的网络访问为 **Limited**，对于位于不太常见主机上的模块（例如 `go.example.com/mylib`），`go get` 可能会失败。您可能会看到如下错误：
+
+* `unrecognized import path`
+* `The egress proxy does not look this Go module up`
+
+要修复这些错误，请将该模块的主机添加到 [**Allowed domains** 字段](#allow-specific-domains)以及 Go 的 `GOPRIVATE` 变量中。对于 `GOPRIVATE` 中的主机，Go 会跳过 `sum.golang.org` 验证，因此请仅添加您信任的主机。
+
+要设置 `GOPRIVATE`，请将包含该模块主机的以下行添加到[设置脚本](#setup-scripts)中，放在任何下载模块的行之前：
+
+```bash theme={null}
+go env -w GOPRIVATE=go.example.com
+```
+
+多个主机之间用逗号分隔。如果您在[环境变量](#set-environment-variables)中设置了 `GOPRIVATE`，也请将这些主机添加到那里。
+
+启动新会话以运行更新后的脚本，然后重试下载。
 
 ### GitHub 代理
 
@@ -547,11 +576,11 @@ echo "https://claude.ai/code/${CLAUDE_CODE_REMOTE_SESSION_ID/#cse_/session_}"
 
 ### 运行测试、启动服务和添加包
 
-您无法进入会话 VM 的 shell。Claude 为您运行每个命令，因此请将本节中的任务表述为您提示词中的请求。
+让 Claude 在会话的 VM 中运行测试或启动服务。
 
 #### 运行测试
 
-Claude 在处理任务的过程中运行测试。在您的提示词中提出要求，例如"修复 `tests/` 中的失败测试"或"在每次更改后运行 pytest"。随[预安装的工具链](#installed-tools)提供的测试运行器（例如 pytest 和 cargo test）无需额外设置即可工作。您的项目声明为依赖的运行器（例如 jest）会随您的依赖一起安装。
+要运行测试，请在您的提示词中向 Claude 提出要求，例如"修复 `tests/` 中的失败测试"或"在每次更改后运行 pytest"。随[预安装的工具链](#installed-tools)提供的测试运行器（例如 pytest 和 cargo test）无需额外设置即可工作。
 
 #### 启动服务
 
@@ -571,7 +600,7 @@ Docker 可用于运行容器化服务。让 Claude 运行 `docker compose up` �
 
 #### 添加包
 
-要添加未预安装的包，请使用[设置脚本](#setup-scripts)。[环境缓存](#environment-caching)保留脚本安装的内容。您也可以让 Claude 在会话中途安装包，但这些安装不会带到其他会话。
+要添加未预安装的包，请使用[设置脚本](#setup-scripts)。您也可以让 Claude 在会话中途安装包，但这些安装不会带到其他会话。
 
 ### 资源限制
 
@@ -755,7 +784,7 @@ SessionStart hooks 在云端的行为与本地相同，但有以下注意事项�
 
 如果您的组织已应用统一 HIPAA 配置，请参阅[统一 HIPAA 配置下的网络访问](#network-access-with-the-unified-hipaa-configuration)，了解会话可以访问的域。
 
-在 **Limited** 网络访问下勾选 **Allow package managers** 时（新环境中默认即为此状态），会话可以访问以下域。标记为 `*` 的域表示通配符子域匹配，因此 `*.gcr.io` 允许 `gcr.io` 的任何子域。
+在 **Limited** 网络访问下勾选 **Allow package managers** 复选框时（新环境中默认即为此状态），会话可以访问以下域。
 
 > [accordion] Anthropic 服务
 >
@@ -895,6 +924,8 @@ SessionStart hooks 在云端的行为与本地相同，但有以下注意事项�
 > * [www.golang.org](http://www.golang.org)
 > * goproxy.io
 > * pkg.go.dev
+>
+> 如果这些主机已被允许，但 `go get` 仍无法获取某个模块，请参阅[修复无法下载的 Go 模块](#fix-a-go-module-that-fails-to-download)。
 
 > [accordion] JVM 包管理器
 >

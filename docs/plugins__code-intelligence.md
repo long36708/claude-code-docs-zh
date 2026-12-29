@@ -58,13 +58,17 @@ Anthropic 维护表格中的每个插件，除了 `liquid-lsp`，由 Shopify 维
 
 **2. 安装插件**
 
-在 VS Code 扩展或桌面应用中，请按照[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)操作，而不是执行此步骤。在终端中，运行 `claude` 启动 Claude Code，然后在其输入框中输入以下内容，将 `typescript-lsp` 替换为步骤 1 表格中为您的语言列出的插件：
+要在 VS Code 或桌面应用中安装插件，请按照[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)操作。
+
+在终端中，运行 `claude`。将以下命令粘贴到其输入框中，并将 `typescript-lsp` 替换为适用于您的语言的插件：
 
 ```
 /plugin install typescript-lsp@claude-plugins-official
 ```
 
-如果安装失败并显示 `Marketplace "claude-plugins-official" not found`，请参阅[该错误的故障排除条目](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#marketplace-claude-plugins-official-not-found)。要控制插件的安装位置，或从 shell 而不是在 Claude Code 内运行安装，请参阅[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)。
+在打开的面板中，选择 **Install for you (user scope)**。看到 `Plugin is now active.` 时，即表示安装完成。
+
+要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索该错误消息。
 
 **3. 确认服务器启动**
 

@@ -145,7 +145,7 @@ first-mod/
 
 * **`plugin.json`**：插件的[清单](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md)
 * **`hooks.json`**：[指向您的代码文件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#files)
-* **`register.js`**：[您的代码](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself)，称为 hooks 模块。它告诉 Claude Code 在哪些事件上运行您的函数。
+* **`register.js`**：[您的代码](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself)，称为 hook 模块。它告诉 Claude Code 在哪些事件上运行您的函数。
 
 这是一个完整的 `register.js`。它统计 Claude 进行的工具调用次数，并在 Claude 工作时在加载指示器旁边显示计数，如 `Thinking · tool calls: 3…`。
 
@@ -259,7 +259,7 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 
 ### 阅读内置 mods 的源代码
 
-其中一些 mods 的源代码在 [Claude Code 仓库的 `mods` 目录](https://github.com/anthropics/claude-code/tree/main/mods)中是公开的。每一个都是一个完整的插件，带有其 hooks 模块和测试：
+其中一些 mods 的源代码在 [Claude Code 仓库的 `mods` 目录](https://github.com/anthropics/claude-code/tree/main/mods)中是公开的。每一个都是一个完整的插件，带有其 hook 模块和测试：
 
 * [`diff`](https://github.com/anthropics/claude-code/tree/main/mods/diff)：`/diff` 窗格，带有绑定到键盘操作的按钮和 mod 自己处理的滚动
 * [`agents-md`](https://github.com/anthropics/claude-code/tree/main/mods/agents-md)：将 `AGENTS.md` 加载为项目指令，带有 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/components#user-configuration) 选项

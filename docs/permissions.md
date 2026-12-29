@@ -30,7 +30,7 @@ Claude Code 使用分层权限系统来平衡功能和安全性。该表显示�
 
 权限提示会显示 Claude 即将执行的操作，然后列出您的选项。以下示例是 Manual 模式会话中 Bash 命令的提示：
 
-![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚显示了用于修改和取消的按键。](https://mintcdn.com/claude-code/h0dn5eMdlA7RD-he/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=h0dn5eMdlA7RD-he\&q=85\&s=46e1c20ab454411e4e0577bf3102fa90)
+![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚显示了用于修改和取消的按键。](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=794c20c00a532a1b95e9d82cf066cf12)
 
 第三个选项 **Yes, and switch to auto mode** [并不会出现在每个提示中](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
 

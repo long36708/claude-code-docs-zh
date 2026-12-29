@@ -44,18 +44,15 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 >
 > **2. 安装插件**
 >
-> 在终端中运行 `claude` 启动 Claude Code，然后在其输入框中输入以下内容：
+> 要安装 Telegram 插件，请在终端中运行 `claude`，然后将以下命令粘贴到 Claude Code 输入框中：
 >
 > ```
 > /plugin install telegram@claude-plugins-official
 > ```
 >
-> 如果安装失败，请匹配 Claude Code 报告的消息：
+> 在打开的面板中，选择 **Install for you (user scope)**，使插件在您的所有项目中可用。看到 `Plugin is now active.` 时即表示安装完成。
 >
-> * `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
-> * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后打印相同的消息，请参阅[在市场中找不到插件](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
->
-> 当安装要求选择安装作用域时，选择用户作用域选项，以便插件在所有项目中可用。检查安装摘要：如果它报告 `Run /reload-plugins to apply.`，请参阅[在不重启的情况下应用插件更改](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)以使插件的配置命令可用。
+> 要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索其消息。
 >
 > **3. 配置您的令牌**
 >
@@ -69,11 +66,19 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 >
 > **4. 重启并启用频道**
 >
-> 退出 Claude Code 并使用频道标志重启。这会启动 Telegram 插件，它开始轮询来自您的机器人的消息：
+> 要让发送给机器人的消息到达会话，请退出 Claude Code 并使用频道标志重启：
 >
 > ```bash theme={null}
 > claude --channels plugin:telegram@claude-plugins-official
 > ```
+>
+> 然后，要使用您的令牌启动插件的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)，请在 Claude Code 输入框中重新连接它：
+>
+> ```
+> /mcp reconnect plugin:telegram:telegram
+> ```
+>
+> 启动后，您会看到 `Reconnected to plugin:telegram:telegram`。
 >
 > **5. 配对您的账户**
 >
@@ -123,18 +128,15 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 >
 > **4. 安装插件**
 >
-> 在终端中运行 `claude` 启动 Claude Code，然后在其输入框中输入以下内容：
+> 要安装 Discord 插件，请在终端中运行 `claude`，然后将以下命令粘贴到 Claude Code 输入框中：
 >
 > ```
 > /plugin install discord@claude-plugins-official
 > ```
 >
-> 如果安装失败，请匹配 Claude Code 报告的消息：
+> 在打开的面板中，选择 **Install for you (user scope)**，使插件在您的所有项目中可用。看到 `Plugin is now active.` 时即表示安装完成。
 >
-> * `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
-> * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后打印相同的消息，请参阅[在市场中找不到插件](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
->
-> 当安装要求选择安装作用域时，选择用户作用域选项，以便插件在所有项目中可用。检查安装摘要：如果它报告 `Run /reload-plugins to apply.`，请参阅[在不重启的情况下应用插件更改](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)以使插件的配置命令可用。
+> 要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索其消息。
 >
 > **5. 配置您的令牌**
 >
@@ -148,11 +150,19 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 >
 > **6. 重启并启用频道**
 >
-> 退出 Claude Code 并使用频道标志重启。这会连接 Discord 插件，以便您的机器人可以接收和响应消息：
+> 要让发送给机器人的消息到达会话，请退出 Claude Code 并使用频道标志重启：
 >
 > ```bash theme={null}
 > claude --channels plugin:discord@claude-plugins-official
 > ```
+>
+> 然后，要使用您的令牌启动插件的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)，请在 Claude Code 输入框中重新连接它：
+>
+> ```
+> /mcp reconnect plugin:discord:discord
+> ```
+>
+> 启动后，您会看到 `Reconnected to plugin:discord:discord`。
 >
 > **7. 配对您的账户**
 >
@@ -188,20 +198,15 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 >
 > **2. 安装插件**
 >
-> 在终端中运行 `claude` 启动 Claude Code，然后在其输入框中输入以下内容：
+> 要安装 iMessage 插件，请在终端中运行 `claude`，然后将以下命令粘贴到 Claude Code 输入框中：
 >
 > ```
 > /plugin install imessage@claude-plugins-official
 > ```
 >
-> 如果安装失败，请匹配 Claude Code 报告的消息：
+> 在打开的面板中，选择 **Install for you (user scope)**，使插件在您的所有项目中可用。看到 `Plugin is now active.` 时即表示安装完成。
 >
-> * `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
-> * `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后打印相同的消息，请参阅[在市场中找不到插件](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
->
-> 当安装要求选择安装作用域时，选择用户作用域选项，以便插件在所有项目中可用。
->
-> 如果安装摘要报告 `Run /reload-plugins to apply.`，您无需在此处理，因为下一步中的重启会加载该插件。
+> 要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索其消息。
 >
 > **3. 重启并启用频道**
 >
@@ -243,20 +248,15 @@ Fakechat 是一个官方支持的演示 channel，在 localhost 上运行聊天 
 
 **1. 安装 fakechat 频道插件**
 
-在终端中运行 `claude` 启动 Claude Code，然后在其输入框中输入安装命令：
+要安装 fakechat 插件，请在终端中运行 `claude`，然后将此命令粘贴到 Claude Code 输入框中：
 
 ```text theme={null}
 /plugin install fakechat@claude-plugins-official
 ```
 
-如果安装失败，请匹配 Claude Code 报告的消息：
+在打开的面板中，选择 **Install for you (user scope)**，使插件在您的所有项目中可用。当您看到 `Plugin is now active.` 时，安装即完成。
 
-* `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后仍显示相同的消息，请参阅[在市场中找不到插件](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
-
-当安装要求安装范围时，选择用户范围选项，以便插件在您的所有项目中可用。
-
-如果安装摘要报告 `Run /reload-plugins to apply.`，您不需要在此处采取行动，因为下一步中的重启会加载该插件。
+要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索其消息。
 
 **2. 重启并启用 channel**
 

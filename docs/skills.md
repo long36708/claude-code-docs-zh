@@ -1056,7 +1056,7 @@ Skills 可以根据你的受众在不同的范围内分发：
 
 如果 skill 在 plugin 中，你可以在现实提示中测量它触发的频率，而不是逐个检查：使用 [`tool_used: Skill` 评分器](https://code.claude.com/docs/zh-CN/plugin-evals#create-your-first-eval-suite)编写一个 eval case，并在每次描述更改后使用 `claude plugin eval` 运行它。
 
-要找到 frontmatter 无法解析的 `SKILL.md` 文件，在 skills 目录上运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#validate-a-directory)，例如对于项目 skills 运行 `claude plugin validate .claude/skills`，或对于个人 skills 运行 `claude plugin validate ~/.claude/skills`。需要 Claude Code v2.1.233 或更高版本。
+要找到 frontmatter 无法解析的 `SKILL.md` 文件，请对 skills 目录运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#validate-a-directory)，例如对于项目 skills 运行 `claude plugin validate .claude/skills`，或对于个人 skills 运行 `claude plugin validate ~/.claude/skills`。需要 Claude Code v2.1.233 或更高版本。
 
 ### Skill 路径不匹配
 

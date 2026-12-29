@@ -85,7 +85,7 @@ agent:
 | [`deniedMcpServers`](#deniedmcpservers) | 按 URL、命令或名称阻止特定的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md) | MCP | Any file |
 | [`deniedModels`](#deniedmodels) | [阻止特定模型](https://code.claude.com/docs/zh-CN/model-config.md#block-specific-models-or-versions)，即使是 `availableModels` 允许的模型 | 模型与回复 | Managed |
 | [`desktopMcpServersListScope`](#desktopmcpserverslistscope) | 选择托管 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 列表在何处适用于在[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中添加的服务器 | MCP | Managed |
-| [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | 为 [Claude Desktop 和 Cowork 会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)设置以天为单位的保留期限 | 隐私与遥测 | User or managed |
+| [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | 为 Claude Desktop 的 Code 标签页中的会话记录设置以天为单位的保留期限 | 隐私与遥测 | User or managed |
 | [`dialogExpiry`](#dialogexpiry) | 设置 Claude Code 等待 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 或 SDK 宿主响应转发的对话框多长时间后取消该对话框 | 界面与终端 | User or managed |
 | [`diffTool`](#difftool) | 选择 Claude 提议的文件更改是在 [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 或 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md#features) diff 查看器中打开，还是保留在终端中 | 全局配置设置 | Global config |
 | [`disableAgentView`](#disableagentview) | 关闭后台 Agent 和 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md) | Agent、会话与 worktree | Any file |
@@ -6066,7 +6066,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 设置 Claude Code 在删除[会话记录和其他应用程序数据](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)之前保留它们的天数。只要 Claude Code 能够安全地确定保留期限，它就会在会话启动后以后台清理的方式执行删除。清理在删除会话记录时不会显示任何消息，因此超过保留期限未使用的会话将不再出现在 [`/resume`](https://code.claude.com/docs/zh-CN/sessions#resume-a-session) 选择器中。
 
-默认情况下，对于您在 Claude Desktop 或 Cowork 中启动或最近继续的会话，Claude Code 会在超过此期限后继续保留其会话记录，即使您自己设置了此键也是如此。在某些情况下（例如在 HIPAA 配置下），[此期限仍适用于这些会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)。在 v2.1.248 之前，Claude Code 会在此期限后删除它们。
+默认情况下，对于您在 Claude Desktop 或 Cowork 中启动或最近继续的会话，Claude Code 会在超过此期限后继续保留其会话记录，无论您在托管设置之外为此键设置了什么值。在某些情况下（例如在 HIPAA 配置下），[此期限仍适用于这些会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：天数，整数，最小值为 `1`
@@ -6082,9 +6082,9 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 ### `desktopSessionCleanupPeriodDays`
 
-为您在 Claude Desktop 或 Cowork 中启动或最近继续的会话的会话记录设置以天为单位的期限。如果未设置此键，Claude Code 会[无论时长都保留这些会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)，但某些情况除外，例如您在 Claude Desktop 中删除的会话。需要 Claude Code v2.1.248 或更高版本。
+为您在 Claude Desktop 的 Code 选项卡中启动或最近继续的会话的会话记录设置以天为单位的期限。默认情况下，Claude Code 会[无论时长都保留这些会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#code-tab-transcript-retention)，但某些情况除外，例如您在 Claude Desktop 中删除会话时。若要让此期限覆盖 Code 选项卡仍在列出的会话，需要 Claude Desktop v4.16336.0 或更高版本。
 
-当每条会话记录的时长同时超过此期限和 [`cleanupPeriodDays`](#cleanupperioddays) 时，Claude Code 会将其删除，因此在 `cleanupPeriodDays` 为默认值 30 的情况下，值 `7` 仍会保留它们 30 天。[自动清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)列出了改用 `cleanupPeriodDays` 且 Claude Code 忽略此键的情况。
+当每条会话记录的修改时间同时早于此期限和 [`cleanupPeriodDays`](#cleanupperioddays) 时，Claude Code 会将其删除。在 `cleanupPeriodDays` 为默认值 30 的情况下，值 `7` 仍会保留会话记录 30 天。有关改用 `cleanupPeriodDays` 设置的情况，请参阅 [Code 选项卡会话记录保留](https://code.claude.com/docs/zh-CN/claude-directory.md#code-tab-transcript-retention)。有关 Cowork，请参阅 [Cowork 会话记录保留](https://code.claude.com/docs/zh-CN/claude-directory.md#cowork-transcript-retention)。
 
 * **作用域**：[`User or managed`](#scopes)。Claude Code 也会从您通过 `--settings` 传入的文件中读取此键，并在项目设置和本地设置中忽略它。
 * **类型**：天数，整数，最小值为 `0`
@@ -6095,6 +6095,8 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
   "desktopSessionCleanupPeriodDays": 90
 }
 ```
+
+自该期限生效之日起，Code 标签页中已列出的旧会话的会话记录最多可保留至该期限或 `cleanupPeriodDays` 中较长的一个。
 
 ### `feedbackDrafts`
 

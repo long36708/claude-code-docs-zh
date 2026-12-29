@@ -233,7 +233,7 @@ Claude apps 网关向 stderr 写入两个流：
 
 要监控每个副本，请使用 `GET /healthz` 作为活跃探针，使用 `GET /readyz` 作为就绪探针。`/readyz` 验证存储是否可达。如果您设置了[就绪宽限期](#readiness-grace-period)，`/readyz` 在存储停止应答后最多继续报告就绪达到该时长。
 
-两个端点都免除 `access_control.allow_cidrs`，因此探针在锁定的监听器上继续工作。
+两个端点都免除 `access_control.allow_cidrs`，因此探针在限制访问的监听器上继续工作。
 
 ### 并发上游请求
 

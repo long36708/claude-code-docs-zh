@@ -101,7 +101,7 @@ mod 可以向模型发送自己的请求，用于分类或总结文本等小任�
 
 fork 会重复对话的最后一个请求，因此在对话仍处于缓存中时，Claude API 会从[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)中提供其大部分内容。
 
-这两种调用都使用会话的凭据，因此费用计入用户的套餐、API 密钥或云提供商。[您的构建的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)记录了每个 `$.model` 方法。
+这两种调用都使用会话的凭据，因此费用计入用户的套餐、API 密钥或云提供商。[适用于您所用版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)记录了每个 `$.model` 方法。
 
 ### 发送单个提示词
 
@@ -130,7 +130,7 @@ on('command.run', { command: 'triage' }, async ($, e) => {
 
 Claude API 失败不会拒绝调用，因此请检查 `r.isAnswered`，并在其为 `false` 时读取 `r.reason`。对于 Claude Code 不会发送的请求，例如您的组织阻止的模型，调用会被拒绝。
 
-[您的构建的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)列出了其他选项，例如 `effort`，[限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)给出了 `maxTokens` 的默认值。
+[适用于您所用版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)列出了其他选项，例如 `effort`，[限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)给出了 `maxTokens` 的默认值。
 
 ### 使用提示缓存
 

@@ -60,7 +60,7 @@ outputs:
 | :- | :- |
 | `version` | 格式的版本，`1` |
 | `description` | 一行说明分类器所问的内容 |
-| `model` | 作答的 Claude 模型，此处为最新的 Opus 模型 |
+| `model` | 作答的 Claude 模型，此处为 Opus 模型 |
 | `prompt` | 问题。它说明每个评级的含义，以及两个评级都适用时选择哪一个 |
 | `outputs` | 模型从中选择的回答。此分类器有一个输出 `risk`，其 `values` 从最低排到最高 |
 
@@ -89,8 +89,10 @@ Claude Approvals 附带预构建的分类器 `claude/code_review` 和 `claude/di
 
 您可以在任何条件中读取它，或将其列在 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下。
 
+您还可以处理审查的发现：
+
 * **要读取其未关闭发现的严重程度**：写 `claude/code_review.severity`，其值为 `none`、`minimal` 或 `high`
-* **要允许他人将 `fail` 变为 `pass`**：在策略的 [`findings`](https://code.claude.com/docs/zh-CN/approvals-policy#findings) 列表中列出这些人。他们通过关闭 Important 发现来实现
+* **要选择谁可以通过关闭 Important 发现将 `fail` 变为 `pass`**：在策略的 [`findings`](https://code.claude.com/docs/zh-CN/approvals-policy#findings) 列表中列出这些人
 
 ### `claude/diff`
 
@@ -172,7 +174,7 @@ rules:
 | [`tools`](#tools) | 否 | 一个列表 |
 | [`budget`](#budget) | 否 | `{ time, cost }` |
 
-如果您指定模型系列，分类器会使用该系列的最新模型，因此费用和回答可能在没有任何 Pull Request 的情况下发生变化。如果您指定准确的 ID，当该模型退役时，分类器将停止加载。您组织的允许模型列表适用于这些运行。
+如果您指定模型系列，分类器的模型、费用和回答可能在没有任何 Pull Request 的情况下发生变化。如果您指定准确的 ID，当该模型退役时，分类器将停止加载。您组织的允许模型列表适用于这些运行。
 
 ### `outputs`
 
@@ -247,7 +249,7 @@ rules:
 * **什么可以启动运行**：Pull Request 以待审查状态打开、被标记为待审查或被重新打开。当推送更改了 diff、Pull Request 的目标分支被更改，或有人[重新运行 Claude Approvals 检查](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#comment-commands-for-approvals)时，也可以启动运行。在您合并策略文件的更改（例如[结束观察模式](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)的更改）之后，Approvals 会自动评估一些打开的 Pull Request，这可能会在每个 Pull Request 上启动运行。
 * **运行哪个定义**：默认分支上的定义和提示词副本。Pull Request 自身的副本不会运行。该文件夹中的文件是[受保护文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#protected-files)。
 * **更改定义会使先前的回答失效**：对 `def.yml` 或 `prompt.md` 的编辑在进入默认分支后生效。打开的 Pull Request 会保留其检查，直到下一次评估，例如推送或重新运行。该评估会丢弃先前的回答，分类器可以再次运行。
-* **在更改 diff 的推送之后**：如果 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse) 保留了先前的回答，或者推送仅更改了其规则未命名该分类器的受覆盖文件，则先前的回答仍可有效
+* **在更改 diff 的推送之后**：在 [`reuse` 键](https://code.claude.com/docs/zh-CN/approvals-policy#reuse)下列出的情况中，或者当推送仅更改其规则未命名该分类器的[受覆盖](https://code.claude.com/docs/zh-CN/approvals-policy.md#how-rules-combine-into-one-verdict)文件时，先前的回答仍可有效
 * **在读取了提交信息的运行之后**：任何推送都可以启动另一次运行
 * **在同一 diff 上给出三次回答之后**：`repo/` 分类器通常会重复其上一次的回答。要让分类器再次运行，请推送一个更改 diff 的提交，或合并对其定义或提示词的更改
 * **顺序**：使用默认的 `run: sequential` 时，某个覆盖的分类器通常会等待其上方的覆盖。使用 `run: parallel` 时，它们可以同时启动，这可能会对任何 verdict 都不需要的运行计费。

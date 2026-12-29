@@ -83,7 +83,7 @@ auto-allow 是一种沙箱模式。[自动模式](https://code.claude.com/docs/z
 
 Claude Code 会打印一行信息，例如 `✓ Sandbox enabled with regular bash permissions`。
 
-![对话中的 /sandbox 命令，后面跟着一行：Sandbox enabled with regular bash permissions。](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-enabled-light.png?fit=max\&auto=format\&n=sOlfBQ4GetwJV4mg\&q=85\&s=ca7f8786be04a66946d0bd3b8baf67e1)
+![对话中的 /sandbox 命令，后面跟着一行：Sandbox enabled with regular bash permissions。](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/sandbox-enabled-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=ffdd9279ad6513890402006703058c42)
 
 #### 如果 `/sandbox` 只显示 Dependencies 选项卡
 
@@ -91,7 +91,7 @@ Claude Code 会打印一行信息，例如 `✓ Sandbox enabled with regular bas
 
 在这张来自 Linux 的截图中，bubblewrap 缺失。
 
-![沙箱面板只有一个选项卡 Dependencies。它显示 ripgrep 已找到，bubblewrap 未安装并附有提示 apt install bubblewrap，socat 和 seccomp 过滤器已安装。](https://mintcdn.com/claude-code/sOlfBQ4GetwJV4mg/images/sandbox-dependencies-tab-light.png?fit=max\&auto=format\&n=sOlfBQ4GetwJV4mg\&q=85\&s=ecbfc9c4dba32df93e5897d88574ee45)
+![沙箱面板只有一个选项卡 Dependencies。它显示 ripgrep 已找到，bubblewrap 未安装并附有提示 apt install bubblewrap，socat 和 seccomp 过滤器已安装。](https://mintcdn.com/claude-code/DEDiQLmRznKLGtmF/images/sandbox-dependencies-tab-light.png?fit=max\&auto=format\&n=DEDiQLmRznKLGtmF\&q=85\&s=a04c35d2f6a949b04e34afd0d32ed42e)
 
 ### 跨项目启用沙箱隔离
 

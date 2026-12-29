@@ -172,7 +172,7 @@ VS Code 扩展为聊天面板内置了自己的 Claude Code 副本，因此您�
 
 此屏幕截图显示了聊天面板中的一段对话，旁边是一个打开的文件：
 
-![VS Code 编辑器，右侧打开了聊天面板，显示与 Claude 的对话](https://mintcdn.com/claude-code/ixJJjRL6jU0loJl0/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=ixJJjRL6jU0loJl0\&q=85\&s=2177da3ae90f8b9c30b54771df93968f)
+![VS Code 编辑器，右侧打开了聊天面板，显示与 Claude 的对话](https://mintcdn.com/claude-code/hNjiHY9k1nEaBylM/images/vs-code-extension-interface.jpg?fit=max\&auto=format\&n=hNjiHY9k1nEaBylM\&q=85\&s=e9b6a7518c4c29f0bb86a233cc358ca8)
 
 > [!NOTE]
 >

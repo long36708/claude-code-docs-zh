@@ -26,6 +26,8 @@ Claude Code 通过环境变量支持各种企业网络和安全配置。
 
 ## 代理配置
 
+要检查您的代理或网关是否能与 Anthropic 的 TLS 证书配合使用，请参阅[测试 P-384 支持](https://platform.claude.com/docs/en/api/errors#test-for-p-384-support)。
+
 ### 环境变量
 
 Claude Code 遵守标准代理环境变量。

@@ -115,7 +115,7 @@ Claude Agent SDK 提供权限控制来管理 Claude 如何使用工具。使用�
 >
 > 要检查由允许规则、`acceptEdits` 或 `bypassPermissions` 批准的调用，请使用 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/agent-sdk/hooks)，它也会针对这些调用运行。hook 拒绝即使在 `bypassPermissions` 模式中也适用。
 
-对于锁定的代理，将 `allowedTools` 与 `permissionMode: "dontAsk"` 配对：
+对于受严格限制的 Agent，将 `allowedTools` 与 `permissionMode: "dontAsk"` 配对：
 
 ```typescript theme={null}
 const options = {

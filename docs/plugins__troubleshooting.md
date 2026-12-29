@@ -877,7 +877,7 @@ claude plugin update formatter@my-marketplace --scope project
 以下错误各有其修复方法：
 
 * **`/bin/sh: node: command not found`**：安装 Node.js，或将其添加到您启动 `claude` 的终端的 `PATH` 中
-* **插件的路径在空格处被截断**：在 hook 的 shell 形式命令中用双引号包裹 `${CLAUDE_PLUGIN_ROOT}` 变量，或使用 [exec 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)。要找到未加引号的变量，请在插件的目录上运行 `claude plugin validate` 并查找其 [引号警告](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#quoting-and-path-separators)
+* **插件的路径在空格处被截断**：在 hook 的 shell 形式命令中用双引号包裹 `${CLAUDE_PLUGIN_ROOT}` 变量，或使用 [exec 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)。要找到未加引号的变量，请对插件的目录运行 `claude plugin validate` 并查找其 [引号警告](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#quoting-and-path-separators)
 * **`Failed to run: Plugin directory does not exist: <path>`**：请参阅 [`Plugin directory does not exist`](#plugin-directory-does-not-exist)
 
 对于任何其他错误，请使用 [调试日志](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks) 捕获完整的 stderr。

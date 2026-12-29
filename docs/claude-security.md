@@ -56,22 +56,15 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 在 VS Code 扩展或桌面应用中，按照[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)中的说明进行安装。
 
-在终端中，运行 `claude` 启动 Claude Code，然后在其输入框中输入以下内容，从 [Anthropic 官方市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)进行安装：
+如需在终端中从 [Anthropic 官方市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)安装该插件，请运行 `claude`，然后在 Claude Code 输入框中粘贴以下命令：
 
 ```text theme={null}
 /plugin install claude-security@claude-plugins-official
 ```
 
-如果系统要求您选择[安装作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)，请选择用户作用域，以使该插件在每个项目中可用。
+在打开的面板中，选择 **Install for you (user scope)**，以使该插件在您的所有项目中可用。看到 `Plugin is now active.` 后，即可开始[扫描并修复您的代码库](#scan-and-fix-your-codebase)。
 
-如果安装失败，请根据 Claude Code 报告的消息进行处理：
-
-* `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加该市场，然后重试安装。
-* `Plugin "claude-security" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后仍显示相同的消息，请参阅[市场中未找到插件](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
-
-查看安装摘要。如果其中显示 `Run /reload-plugins to apply.`，请参阅[无需重启即可应用插件更改](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)，以在当前会话中激活该插件。
-
-插件激活后，即可开始[扫描并修复您的代码库](#scan-and-fix-your-codebase)。
+如需修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索该错误消息。
 
 ### 更新插件
 

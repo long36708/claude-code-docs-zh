@@ -29,27 +29,20 @@ security-guidance 插件让 Claude 在工作时审查自己的代码更改中是
 
 ## 安装插件
 
-在终端 Claude Code 会话中，从[官方 Anthropic 市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)安装：
+要从[官方 Anthropic 市场](https://code.claude.com/docs/zh-CN/plugins/anthropic-marketplaces.md)安装插件，请在终端中运行 `claude`，然后在 Claude Code 输入框中粘贴以下命令：
 
 ```text theme={null}
 /plugin install security-guidance@claude-plugins-official
 ```
 
-`/plugin` 在终端 CLI 中打开一个交互式面板。在终端之外，请以其他方式安装：
+在打开的面板中，选择 **Install for you (user scope)**，这样插件会在您在此机器上启动的每个新本地会话中加载。看到 `Plugin is now active.` 即表示安装完成。要修复安装错误，请在[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)中搜索该错误消息。
+
+在桌面应用、VS Code 扩展和云端会话中，安装方式有所不同：
 
 * **Claude 桌面应用、本地会话**：使用[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的**桌面应用**选项卡
 * **Claude 桌面应用、SSH 会话**：[在远程机器上安装插件](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md#install-a-plugin-on-the-remote-machine)，[前提条件](#prerequisites)适用于该远程机器。仅在您的计算机上有一份副本并不总是足够：该插件的审查是 hook，而 Desktop [并不总是将插件的 hook 发送](https://code.claude.com/docs/zh-CN/desktop-ssh-troubleshooting.md#plugin-hooks-that-dont-run-in-an-ssh-session)到远程机器。安装后，请启动一个新会话。要检查插件的审查是否在那里运行，请参阅[故障排除](#troubleshooting)：其中提到的日志位于远程机器上。
 * **VS Code 扩展**：从[**Manage plugins** 对话框](https://code.claude.com/docs/zh-CN/vs-code-guide.md#manage-plugins)安装
 * **云端会话**：云端会话不会从您的用户设置加载插件，如[您的设置中哪些内容会保留](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)所解释。对于您的组织通过托管设置分发的插件，请参阅[为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)
-
-如果系统要求您选择[作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)，请选择用户作用域，这样插件会在您在此机器上启动的每个新本地会话中加载。
-
-如果安装失败，请在下面找到与 Claude Code 报告的消息对应的条目：
-
-* `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加市场，然后重试安装。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过时。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后仍显示相同的消息，请参阅[插件在市场中未找到](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
-
-检查安装摘要。如果它报告 `Run /reload-plugins to apply.`，请参阅[在不重启的情况下应用插件更改](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins)以在当前会话中激活插件。
 
 ### 在本地会话中为您的团队启用
 

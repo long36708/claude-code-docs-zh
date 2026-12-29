@@ -882,6 +882,7 @@ class ClaudeAgentOptions:
     session_store_flush: SessionStoreFlushMode = "batched"
     load_timeout_ms: int = 60_000
     task_budget: TaskBudget | None = None
+    client_app: str | None = None
     ask_when_auto_mode_cannot_check: bool = False
 ```
 
@@ -937,6 +938,7 @@ class ClaudeAgentOptions:
 | `session_store_flush` | `Literal["batched", "eager"]` | `"batched"` | 何时将镜像的会话记录条目刷新到 `session_store`。`"batched"` 每轮刷新一次或在缓冲区填满时刷新；`"eager"` 在每帧后触发后台刷新。当 `session_store` 为 `None` 时忽略 |
 | `load_timeout_ms` | `int` | `60000` | 在恢复物化期间，`session_store.load()` 和 `list_subkeys()` 的每次调用超时时间，以毫秒为单位 |
 | `task_budget` | `TaskBudget \| None` | `None` | API 端 token 预算。作为 `output_config.task_budget` 随 `task-budgets-2026-03-13` 测试版标头发送。传递 `{"total": <int>}`。 |
+| `client_app` | `str \| None` | `None` | 您的应用在 User-Agent 标头中的标识符，例如 `"my-app/1.0.0"`。需要 Python Agent SDK 0.2.181 或更高版本 |
 
 #### 处理缓慢或停滞的 API 响应
 
@@ -2226,6 +2228,8 @@ class BaseHookInput(TypedDict):
     transcript_path: str
     cwd: str
     permission_mode: NotRequired[str]
+    prompt_id: NotRequired[str]
+    effort: NotRequired[HookEffort]
 ```
 
 | 字段 | 类型 | 描述 |
@@ -2234,6 +2238,8 @@ class BaseHookInput(TypedDict):
 | `transcript_path` | `str` | 会话记录文件的路径 |
 | `cwd` | `str` | 当前工作目录 |
 | `permission_mode` | `str`（可选） | 当前权限模式 |
+| `prompt_id` | `str`（可选） | 正在处理的用户提示词的 UUID |
+| `effort` | `HookEffort`（可选） | hook 运行时的 [effort 级别](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields)，例如 `{"level": "high"}` |
 
 ### `PreToolUseHookInput`
 
@@ -2269,6 +2275,7 @@ class PostToolUseHookInput(BaseHookInput):
     tool_input: dict[str, Any]
     tool_response: Any
     tool_use_id: str
+    duration_ms: NotRequired[int]
     agent_id: NotRequired[str]
     agent_type: NotRequired[str]
 ```
@@ -2280,6 +2287,7 @@ class PostToolUseHookInput(BaseHookInput):
 | `tool_input` | `dict[str, Any]` | 使用的输入参数 |
 | `tool_response` | `Any` | 工具执行的响应 |
 | `tool_use_id` | `str` | 此工具使用的唯一标识符 |
+| `duration_ms` | `int`（可选） | 工具执行时间（毫秒） |
 | `agent_id` | `str`（可选） | 子代理标识符，当 hook 在子代理内触发时存在 |
 | `agent_type` | `str`（可选） | 子代理类型，当 hook 在子代理内触发时存在 |
 
@@ -2295,6 +2303,7 @@ class PostToolUseFailureHookInput(BaseHookInput):
     tool_use_id: str
     error: str
     is_interrupt: NotRequired[bool]
+    duration_ms: NotRequired[int]
     agent_id: NotRequired[str]
     agent_type: NotRequired[str]
 ```
@@ -2307,6 +2316,7 @@ class PostToolUseFailureHookInput(BaseHookInput):
 | `tool_use_id` | `str` | 此工具使用的唯一标识符 |
 | `error` | `str` | 失败执行的错误消息 |
 | `is_interrupt` | `bool`（可选） | 当失败作为中止而不是工具报告的错误到达 Claude Code 时为真。使用 `interrupt()` 取消正在运行的工具不会触发此 hook；工具结果改为包含中断消息 |
+| `duration_ms` | `int`（可选） | 工具执行时间（毫秒） |
 | `agent_id` | `str`（可选） | 子代理标识符，当 hook 在子代理内触发时存在 |
 | `agent_type` | `str`（可选） | 子代理类型，当 hook 在子代理内触发时存在 |
 
@@ -2333,12 +2343,18 @@ class UserPromptSubmitHookInput(BaseHookInput):
 class StopHookInput(BaseHookInput):
     hook_event_name: Literal["Stop"]
     stop_hook_active: bool
+    last_assistant_message: NotRequired[str]
+    background_tasks: NotRequired[list[BackgroundTaskSummary]]
+    session_crons: NotRequired[list[SessionCronSummary]]
 ```
 
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
 | `hook_event_name` | `Literal["Stop"]` | 始终为 "Stop" |
 | `stop_hook_active` | `bool` | 当 Claude 已因 stop hook 而继续运行时为 `True` |
+| `last_assistant_message` | `str`（可选） | Claude 最后一条消息的文本 |
+| `background_tasks` | `list[BackgroundTaskSummary]`（可选） | 此会话中[正在进行的后台工作](https://code.claude.com/docs/zh-CN/hooks.md#stop-input) |
+| `session_crons` | `list[SessionCronSummary]`（可选） | [会话范围的定时任务](https://code.claude.com/docs/zh-CN/hooks.md#stop-input) |
 
 ### `SubagentStopHookInput`
 
@@ -2351,6 +2367,9 @@ class SubagentStopHookInput(BaseHookInput):
     agent_id: str
     agent_transcript_path: str
     agent_type: str
+    last_assistant_message: NotRequired[str]
+    background_tasks: NotRequired[list[BackgroundTaskSummary]]
+    session_crons: NotRequired[list[SessionCronSummary]]
 ```
 
 | 字段 | 类型 | 描述 |
@@ -2360,6 +2379,9 @@ class SubagentStopHookInput(BaseHookInput):
 | `agent_id` | `str` | 子代理的唯一标识符 |
 | `agent_transcript_path` | `str` | 子代理的会话记录文件路径 |
 | `agent_type` | `str` | 子代理的类型 |
+| `last_assistant_message` | `str`（可选） | 子代理最后一条消息的文本 |
+| `background_tasks` | `list[BackgroundTaskSummary]`（可选） | 父会话中[正在进行的后台工作](https://code.claude.com/docs/zh-CN/hooks.md#stop-input) |
+| `session_crons` | `list[SessionCronSummary]`（可选） | 父会话中的[会话范围的定时任务](https://code.claude.com/docs/zh-CN/hooks.md#stop-input) |
 
 ### `PreCompactHookInput`
 
@@ -2497,6 +2519,8 @@ class PostToolUseFailureHookSpecificOutput(TypedDict):
 class UserPromptSubmitHookSpecificOutput(TypedDict):
     hookEventName: Literal["UserPromptSubmit"]
     additionalContext: NotRequired[str]
+    sessionTitle: NotRequired[str]
+    suppressOriginalPrompt: NotRequired[bool]
 
 
 class NotificationHookSpecificOutput(TypedDict):
@@ -2514,6 +2538,16 @@ class PermissionRequestHookSpecificOutput(TypedDict):
     decision: dict[str, Any]
 
 
+class StopHookSpecificOutput(TypedDict):
+    hookEventName: Literal["Stop"]
+    additionalContext: NotRequired[str]
+
+
+class SubagentStopHookSpecificOutput(TypedDict):
+    hookEventName: Literal["SubagentStop"]
+    additionalContext: NotRequired[str]
+
+
 HookSpecificOutput = (
     PreToolUseHookSpecificOutput
     | PostToolUseHookSpecificOutput
@@ -2522,6 +2556,9 @@ HookSpecificOutput = (
     | NotificationHookSpecificOutput
     | SubagentStartHookSpecificOutput
     | PermissionRequestHookSpecificOutput
+    | StopHookSpecificOutput
+    | SubagentStopHookSpecificOutput
+    # 其他事件的类型已省略
 )
 ```
 
@@ -3726,7 +3763,6 @@ import asyncio
 from claude_agent_sdk import (
     query,
     ClaudeAgentOptions,
-    HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
     ToolPermissionContext,
@@ -3755,11 +3791,6 @@ async def can_use_tool(
     return PermissionResultAllow()
 
 
-# 必需：dummy hook 为 can_use_tool 保持流处于打开状态
-async def dummy_hook(input_data, tool_use_id, context):
-    return {"continue_": True}
-
-
 async def prompt_stream():
     yield {
         "type": "user",
@@ -3776,8 +3807,9 @@ async def main():
                 "allowUnsandboxedCommands": True,  # 模型可以请求在沙箱外执行
             },
             permission_mode="default",
+            # 在 SDK 0.2.140 之前，还需注册一个 PreToolUse hook，使其返回
+            # {"continue_": True}，以便为 can_use_tool 保持输入流处于打开状态
             can_use_tool=can_use_tool,
-            hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[dummy_hook])]},
         ),
     ):
         print(message)
