@@ -1470,7 +1470,7 @@ no approval surface in this session; permission request denied automatically
 
 在大多数会话中，您在 [`!` shell 模式提示符](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)下输入的命令会[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，无论 `allowUnsandboxedCommands` 是 `true` 还是 `false`。
 
-当您在托管设置中将此键设置为 `false` 并将 `sandbox.enabled` 设置为 `true` 时，Claude Desktop v5.1231.0 或更高版本上 Claude 的 iOS Simulator 工具会被关闭。要重新启用它们，请参阅[在要求沙箱的情况下保持模拟器工具启用](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
+当您在托管设置中将此键设置为 `false` 并将 `sandbox.enabled` 设置为 `true` 时，Claude Desktop v5.1231.0 或更高版本上 Claude 的 iOS Simulator 工具可能会被关闭。要了解这些工具何时会被关闭以及如何重新启用它们，请参阅[在要求沙箱的情况下保持模拟器工具启用](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
 
 ### `sandbox.filesystem`
 
@@ -5890,8 +5890,8 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 Claude 通过这些工具启动的构建和应用会在沙箱之外运行。有关在何处设置此键，请参阅[在强制要求沙箱时保持模拟器工具开启](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
 
 * **作用域**：[`Managed`](#scopes)
-* **类型**：布尔值；仅布尔值 `true` 生效，字符串 `"true"` 会被忽略
-* **默认值**：未设置，因此在托管设置要求沙箱的情况下，Claude 的模拟器工具处于关闭状态
+* **类型**：布尔值；仅布尔值 `true` 生效
+* **默认值**：未设置，因此在托管设置要求沙箱的情况下，Claude 的模拟器工具可能处于关闭状态
 
 ```json managed-settings.json theme={null}
 {

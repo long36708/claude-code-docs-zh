@@ -543,8 +543,8 @@
     "desktop-ios-simulator.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/desktop-ios-simulator",
       "original_md_url": "https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md",
-      "hash": "ca6393e4a6da3e49400c5dfacab5a98822dd699f0496acdca0b638ba1ba108b4",
-      "last_updated": "2026-12-24T19:38:07.007958"
+      "hash": "0707f14b39bbfdea072d20f207e05cdf71f897cc700fe4eb785e92bebfbcd854",
+      "last_updated": "2026-12-29T20:55:16.456584"
     },
     "desktop-linux.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/desktop-linux",
@@ -1107,8 +1107,8 @@
     "sandbox-admin-config.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/sandbox-admin-config",
       "original_md_url": "https://code.claude.com/docs/zh-CN/sandbox-admin-config.md",
-      "hash": "a76c2beaac7f08b34ce979e66b75bf84ad01bacf854f435f430abf20b3957b5f",
-      "last_updated": "2026-12-22T03:26:46.234840"
+      "hash": "b00e6e9bd9803c29efafef31c7c0ff9383e691cb9cc920bc2214f2d7b30b861b",
+      "last_updated": "2026-12-29T20:56:37.612681"
     },
     "sandbox-environments.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/sandbox-environments",
@@ -1275,8 +1275,8 @@
     "settings-reference.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/settings-reference",
       "original_md_url": "https://code.claude.com/docs/zh-CN/settings-reference.md",
-      "hash": "3d255fb8f28ece64bfaf9816a8350f690ec57306b4dbd077f4bbfebffb8d6ce7",
-      "last_updated": "2026-12-29T12:56:38.475275"
+      "hash": "7f3a7844b4b67a2d1842c822cbde20f6c9137f4fa2925daa6585679ac8fe281d",
+      "last_updated": "2026-12-29T20:56:59.383909"
     },
     "setup.md": {
       "original_url": "https://code.claude.com/docs/zh-CN/setup",
@@ -1426,8 +1426,8 @@
     }
   },
   "fetch_metadata": {
-    "last_fetch_completed": "2026-12-29T12:56:51.633887",
-    "fetch_duration_seconds": 131.817643,
+    "last_fetch_completed": "2026-12-29T20:57:16.061201",
+    "fetch_duration_seconds": 196.149321,
     "total_pages_discovered": 235,
     "pages_fetched_successfully": 237,
     "pages_failed": 0,
@@ -1437,7 +1437,7 @@
     "total_files": 237,
     "fetch_tool_version": "3.0"
   },
-  "last_updated": "2026-12-29T12:56:51.633912",
+  "last_updated": "2026-12-29T20:57:16.061254",
   "base_url": "https://raw.githubusercontent.com/long36708/claude-code-docs-zh/chinese/docs/",
   "github_repository": "long36708/claude-code-docs-zh",
   "github_ref": "chinese",

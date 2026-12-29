@@ -98,7 +98,7 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 
 ### 在桌面应用中保持 iOS Simulator 工具开启
 
-在 Claude Desktop v5.1231.0 或更高版本上，示例策略还会关闭 Claude 用于 iOS Simulator 窗格的工具。如果您的开发者需要这些工具，请设置 [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/zh-CN/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox)。Claude 使用这些工具启动的构建和应用会在沙箱之外运行。
+在 Claude Desktop v5.1231.0 或更高版本上，[示例策略](#enforce-sandboxing-with-managed-settings)还可能关闭 Claude 的 iOS Simulator 工具，具体取决于[您将其部署在何处](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。如果您的开发者需要这些工具，请将 [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/zh-CN/desktop-ios-simulator#keep-simulator-tools-on-with-a-required-sandbox) 设置为 `true`。Claude 使用这些工具启动的构建和应用会在沙箱之外运行。
 
 ### 通过企业代理发送沙箱流量
 

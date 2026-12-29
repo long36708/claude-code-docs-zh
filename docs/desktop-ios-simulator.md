@@ -190,26 +190,26 @@ Claude 第一次使用模拟器时，桌面应用会要求您允许它。同意�
 
 如果模拟器窗格显示“Claude's iOS Simulator tools are turned off by your organization.”，说明您的组织设置了以下设置之一：
 
-* 如果您的组织要求使用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)，则在 Claude Desktop v5.1231.0 或更高版本上，Claude 的模拟器工具处于关闭状态。当管理员在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中将 `sandbox.enabled` 设置为 `true` 并将 `sandbox.allowUnsandboxedCommands` 设置为 `false` 时，即要求使用沙箱。您仍然可以自己在模拟器窗格中点击。
+* 如果您的组织在托管设置中要求使用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)，则在 Claude Desktop v5.1231.0 或更高版本上，Claude 的模拟器工具[可能处于关闭状态](#keep-simulator-tools-on-with-a-required-sandbox)。您仍然可以自己在模拟器窗格中点击。
 * 如果您的组织在 Mac 上设置了 Claude Desktop 的 [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) 策略，则在 Claude Desktop v5.1231.0 或更高版本上，Claude 的模拟器工具处于关闭状态。
 * `disableMobileSimulatorTools` [托管设置](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)阻止 Claude 的模拟器工具。模拟器窗格仍可用于你自己的点击，该设置无法从应用内覆盖。
 
-要重新启用这些工具，请让您的管理员移除沙箱要求、`allowedWorkspaceFolders` 或 `disableMobileSimulatorTools` 中您的组织所设置的那一项。如果您是管理员并且要求使用沙箱，您也可以改为[在要求沙箱的情况下保持模拟器工具开启](#keep-simulator-tools-on-with-a-required-sandbox)。
+要重新启用 Claude 的模拟器工具，请让您的管理员移除您的组织所设置的上述每一项设置。如果您是管理员并且要求使用沙箱，您也可以改为[在要求沙箱的情况下保持模拟器工具开启](#keep-simulator-tools-on-with-a-required-sandbox)。
 
 如果窗格显示“The simulator isn't available while the full VM sandbox is required.”，说明您的组织设置了 `requireCoworkFullVmSandbox` 策略键。在您的管理员移除该键之前，该键会禁用模拟器窗格和 Claude 的模拟器工具。
 
 ### 在要求沙箱的情况下保持模拟器工具开启
 
-如果您在托管设置中要求使用沙箱，则在 Claude Desktop v5.1231.0 或更高版本上，Claude 的 iOS Simulator 工具处于关闭状态。要在继续要求沙箱的同时重新启用它们，请在托管设置中将 [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/zh-CN/settings-reference#allowmobilesimulatortoolsoutsidesandbox) 设置为 `true`。
+如果您在托管设置中要求使用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)，则在 Claude Desktop v5.1231.0 或更高版本上，Claude 的 iOS Simulator 工具可能处于关闭状态。在这些版本上，当您在以下任一位置同时设置 `sandbox.enabled: true` 和 `sandbox.allowUnsandboxedCommands: false` 时，这些工具处于关闭状态：
+
+* **在 claude.ai 上**：桌面应用已获取的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)
+* **在 Mac 上**：`com.anthropic.claudecode` [MDM 配置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)，或者在没有此类配置文件[设置策略键](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)时的[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)
+
+要重新启用这些工具并继续要求沙箱，请在您同时设置了这两个 `sandbox` 键的每个位置，将 [`allowMobileSimulatorToolsOutsideSandbox`](https://code.claude.com/docs/zh-CN/settings-reference#allowmobilesimulatortoolsoutsidesandbox) 设置为 `true`。桌面应用会分别检查 claude.ai 和 Mac。
 
 > [!WARNING]
 >
-> 当您将 `allowMobileSimulatorToolsOutsideSandbox` 设置为 `true` 时，Claude 通过模拟器工具运行的构建脚本和应用会在沙箱之外的 Mac 上运行。
-
-在您要求沙箱的每个位置添加该键，这些位置可以是服务器托管设置、Mac，或两者兼有：
-
-* **[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)**：如果您在此处将 `sandbox.enabled` 设置为 `true` 并将 `sandbox.allowUnsandboxedCommands` 设置为 `false`，请添加该键。
-* **Mac**：如果您在 Mac 的 [MDM 配置文件或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中将 `sandbox.enabled` 设置为 `true` 并将 `sandbox.allowUnsandboxedCommands` 设置为 `false`，请添加该键。如果 `com.anthropic.claudecode` MDM 配置文件[设置了任何策略键](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)，请将该键添加到该配置文件中。否则，请将其添加到托管设置文件中。
+> Claude 通过模拟器工具运行的构建脚本和应用会在沙箱之外的 Mac 上运行。
 
 如果您将 `disableMobileSimulatorTools` 设置为 `true`，或在 Mac 上设置了 `allowedWorkspaceFolders`，请移除您所设置的那一项：只要其中任一项处于设置状态，即使设置了 `allowMobileSimulatorToolsOutsideSandbox`，这些工具也会保持关闭。
 
