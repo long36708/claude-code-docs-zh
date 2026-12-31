@@ -1153,7 +1153,7 @@ Auto mode is unavailable — the server returned no safety verdict for the last 
 **应该做什么：**
 
 * 在交互式会话中，按 `Ctrl+O` 在[会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)中阅读拒绝文本。
-* 如果拒绝指出 `(the conversation is too long for the check)`，请在 Claude Code 提示符处运行 `/compact` 以缩短对话。在对话变短之前，发送另一条消息会得到相同的拒绝。如果您关闭了[自动压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#autocompactenabled)，请重新启用它，以便 Claude Code 下次自行压缩。
+* 如果拒绝指出 `(the conversation is too long for the check)`，请在 Claude Code 输入框中运行 `/compact` 以缩短对话。在对话变短之前，发送另一条消息会得到相同的拒绝。如果您关闭了[自动压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#autocompactenabled)，请重新启用它，以便 Claude Code 下次自行压缩。
 * 发送另一条消息以让 Claude 重试。响应计数重新开始。
 * 如果停止重复且您的请求通过[LLM 网关或代理](https://code.claude.com/docs/zh-CN/llm-gateway)，检查它是否截断流式响应或重写它们。[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)说明哪种网关行为会导致拒绝，[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)列出了要保持不变的内容。
 * 要自己批准操作，请改为[切换出自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。对于 `-p` 运行，请参阅[自动批准工具](https://code.claude.com/docs/zh-CN/headless.md#auto-approve-tools)。
@@ -1174,7 +1174,7 @@ another call in this response was changed after auto mode reviewed it, or could 
 
 Claude 随后可以再次发出每个被拒绝的调用，以便服务器对其进行审查。如果打开了权限提示，请作出回应。除非 Claude 在回复中说明自动模式无法检查该调用，否则您无需执行其他任何操作。在这种情况下，请停止该更改或自行批准该调用，然后让 Claude 再次尝试该调用：
 
-* **停止该更改**：关闭更改了该调用或同一 Claude 回复中较早调用的 [hook](https://code.claude.com/docs/zh-CN/hooks.md#disable-or-remove-hooks) 或 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#turn-mods-on-or-off)，或请您的管理员将其关闭。要查找 hook，请在 Claude Code 提示符处运行 [`/hooks`](https://code.claude.com/docs/zh-CN/hooks#the-%2Fhooks-menu)。在终端会话中，运行 `/plugin` 查看已启用的 mod。
+* **停止该更改**：关闭更改了该调用或同一 Claude 回复中较早调用的 [hook](https://code.claude.com/docs/zh-CN/hooks.md#disable-or-remove-hooks) 或 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#turn-mods-on-or-off)，或请您的管理员将其关闭。要查找 hook，请在 Claude Code 输入框中运行 [`/hooks`](https://code.claude.com/docs/zh-CN/hooks#the-%2Fhooks-menu)。在终端会话中，运行 `/plugin` 查看已启用的 mod。
 * **自行批准该调用**：[切换到手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)
 
 ### Was not reviewed and did not run
@@ -1193,7 +1193,7 @@ Claude 随后可以再次发出每个被拒绝的调用，以便服务器对其�
 **应该做什么：**
 
 * 如果消息中宣布的压缩成功，您无需执行任何操作。
-* 如果您看到这两种消息中的任何一种，请在 Claude Code 提示符处运行 `/compact` 自行缩短对话。如果您关闭了[自动压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#autocompactenabled)，请重新启用它，以便 Claude Code 下次自行压缩。
+* 如果您看到这两种消息中的任何一种，请在 Claude Code 输入框中运行 `/compact` 自行缩短对话。如果您关闭了[自动压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#autocompactenabled)，请重新启用它，以便 Claude Code 下次自行压缩。
 
 ### Agent terminated early due to an API error
 
@@ -1512,7 +1512,7 @@ Restart Claude Code to finish signing in.
 **处理方法：**
 
 * `Your organization's settings need an update`：请您的管理员修复 API key helper 配置
-  * 要告诉管理员您的机器有哪些托管来源，请在 Claude Code 提示符处运行 `/status` 并复制 [`Setting sources` 行](https://code.claude.com/docs/zh-CN/managed-settings#read-the-source-in-/status)。如果出现 `Skipped sources` 或 `Partly applied sources` 行，也一并复制
+  * 要告诉管理员您的机器有哪些托管来源，请在 Claude Code 输入框中运行 `/status` 并复制 [`Setting sources` 行](https://code.claude.com/docs/zh-CN/managed-settings#read-the-source-in-/status)。如果出现 `Skipped sources` 或 `Partly applied sources` 行，也一并复制
   * 如果您负责管理这些设置，且 helper 位于机器的托管设置文件或 MDM 策略中，请参阅[当机器的 `apiKeyHelper` 未生效时](https://code.claude.com/docs/zh-CN/server-managed-settings#machine-apikeyhelper-not-in-effect)
 * `Couldn't load your organization's settings`：检查网络连接，然后重启 Claude Code。如果重启后消息再次出现，请告知您的管理员
 * `Restart Claude Code to finish signing in`：重启 Claude Code
@@ -1782,7 +1782,7 @@ Failed to authenticate. API Error: 401 OAuth access token has expired ...
 
 **解决方法：**
 
-* 在 Claude Code 提示符下运行 `/login` 重新登录
+* 在 Claude Code 输入框中运行 `/login` 重新登录
 * 如果您的 `-p` 命令或 Agent SDK 程序使用已保存的登录，请在同一环境中运行 `claude`，完成 `/login`，然后再次运行该命令或程序。对于无法交互式登录的自动化场景，请使用 [`ANTHROPIC_API_KEY`](https://code.claude.com/docs/zh-CN/env-vars) 进行身份验证，或[使用 `claude setup-token` 生成长期令牌](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token)。
 * 如果您使用 `CLAUDE_CODE_OAUTH_TOKEN` 环境变量进行身份验证，在请求以 401 失败后，Claude Code 会继续发送您设置的值，而不会切换到已存储登录的令牌。[`/status`](https://code.claude.com/docs/zh-CN/commands) 会将此凭据显示为一个 `Auth token` 行，内容为 `CLAUDE_CODE_OAUTH_TOKEN`。请使用 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 生成新令牌并用它重启，或取消设置该变量并运行 `/login`。在 v2.1.225 之前，Claude Code 可能会在会话中途用已存储登录的短期访问令牌替换该变量的值，一旦该令牌过期，会话就会再次因 401 错误而失败。
 * 如果每次启动都反复提示您登录，请参阅[故障排除](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#not-logged-in-or-token-expired)中的系统时钟检查和 macOS 凭据存储恢复步骤
@@ -2749,7 +2749,7 @@ Couldn't send feedback: Feedback has not been enabled for your organization. To 
 
 * **未登录**：消息后续为 `: not signed in. Run /login, then retry.`。请运行 `/login`，然后再次发送
 * **您的组织拒绝**：例如 `: Feedback has not been enabled for your organization.` 或 `: Feedback collection is not available for organizations with custom data retention policies.`。此后七天内，`/feedback` 可能会提示它[已被您组织的策略禁用](#feedback-is-disabled-by-your-organizations-policy)
-* **凭据被拒绝**：消息后续为 `: the sign-in this session uses is not allowed to send feedback` 或 `: the server did not accept the credentials this session uses`。请在 Claude Code 提示符处运行 `/status`，查看此会话发送的是哪个登录、令牌或 API 密钥
+* **凭据被拒绝**：消息后续为 `: the sign-in this session uses is not allowed to send feedback` 或 `: the server did not accept the credentials this session uses`。请在 Claude Code 输入框中运行 `/status`，查看此会话发送的是哪个登录、令牌或 API 密钥
 * **紧跟在 `Couldn't send feedback` 之后的 `(request timed out)` 或 `(couldn't reach the service)`**：请再次发送报告。对话框会保留您输入的文本。如果其他请求也失败，请检查网络连接，并参阅 [Unable to connect to API](#unable-to-connect-to-api)。如果持续失败，请在 [github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) 提交报告
 * **紧跟在 `Couldn't send feedback` 之后的 `(server returned <status>)`，或没有任何原因**：该状态码是服务的响应代码。如果服务发送了自己的消息，该消息会跟在状态码之后，例如 `(server returned 403: Access Forbidden)`。如果持续失败，请在 [github.com/anthropics/claude-code/issues](https://github.com/anthropics/claude-code/issues) 提交报告
 
@@ -2934,7 +2934,7 @@ An image in the conversation exceeds the dimension limit for many-image requests
 
 * 在粘贴之前调整图像大小。API 接受单个图像最长边最多 8000 像素的图像，或当上下文中有超过 20 张图像时最多 3000 像素。
 * 拍摄相关区域的更紧密屏幕截图，而不是整个屏幕
-* 对于 `dimension limit for many-image requests` 消息，如果消息提及了 `/compact`，请在 Claude Code 提示符处运行它，或以更少的图片开始新会话
+* 对于 `dimension limit for many-image requests` 消息，如果消息提及了 `/compact`，请在 Claude Code 输入框中运行它，或以更少的图片开始新会话
 
 `dimension limit for many-image requests` 消息显示的是 API 错误中注明的像素限制。
 
@@ -3568,7 +3568,7 @@ API Error: Output blocked by content filtering policy
 
 ## 命令行错误
 
-这些错误来自 `claude` 命令行及其子命令、您在提示符处提交的命令名称，以及 `/security-review` 等在其提示词运行前通过执行 shell 命令收集上下文的命令。它们也可能来自会重新启动 CLI 的 `/tui`。
+这些错误来自 `claude` 命令行及其子命令、您在输入框中提交的命令名称，以及 `/security-review` 等在其提示词运行前通过执行 shell 命令收集上下文的命令。它们也可能来自会重新启动 CLI 的 `/tui`。
 
 ### `--bg` 与 `--print` 冲突
 
@@ -4512,7 +4512,7 @@ GitHub isn't connected to your Claude account, so this repository can't be clone
 
 ### GitHub 组织策略阻止了 Claude
 
-您在 Claude Code 提示符下运行了一个会启动云端会话的命令，例如 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#auto-fix-pull-requests)。在创建会话之前，Claude Code 会检查 Claude 对 GitHub 上该仓库的访问权限，而 GitHub 拒绝了访问，因为您的 GitHub 组织有一项阻止 Claude 的策略。Claude Code 会就此停止，并显示一条指明该策略的消息。
+您在 Claude Code 输入框中运行了一个会启动云端会话的命令，例如 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#auto-fix-pull-requests)。在创建会话之前，Claude Code 会检查 Claude 对 GitHub 上该仓库的访问权限，而 GitHub 拒绝了访问，因为您的 GitHub 组织有一项阻止 Claude 的策略。Claude Code 会就此停止，并显示一条指明该策略的消息。
 
 当阻止访问的是 IP 允许列表时，消息内容为：
 
@@ -4766,7 +4766,7 @@ Output styles are saved to local settings (.claude/settings.local.json), which t
 * **组织策略**：您组织的策略不允许从 Claude Code 提交产品反馈。`/feedback`、`/bug` 和 `/share` 都会以此消息回应。
 * **之前的拒绝**：反馈服务拒绝了您发送的报告，例如显示 [`Couldn't send feedback: Feedback has not been enabled for your organization.`](#couldnt-send-feedback)。此后 `/feedback` 和 `/bug` 可能会以此消息回应。该状态在本机上从该次拒绝起持续七天。这适用于所有套餐，包括 Pro 和 Max。
 
-该消息会指出您在 Claude Code 提示符处输入的命令：
+该消息会指出您在 Claude Code 输入框中输入的命令：
 
 ```text wrap theme={null}
 /feedback is disabled by your organization's policy. To report a bug, open an issue at https://github.com/anthropics/claude-code/issues. Issues are public, so leave out anything confidential.
@@ -6064,7 +6064,7 @@ This session restarted 12m after its next /loop wakeup was due, so that wakeup w
 No LLM gateway: a gateway set in your shell isn't passed to a session opened from another folder. To fix, run `claude respawn abc12345` from ~/project in another terminal where your gateway is set, or set ANTHROPIC_BASE_URL and its API key or token in a settings file's env block.
 ```
 
-当您连接到该会话时，其提示符下方的通知会显示简短形式 `No LLM gateway: opened from another folder · respawn from ~/project`。
+当您连接到该会话时，其输入框下方的通知会显示简短形式 `No LLM gateway: opened from another folder · respawn from ~/project`。
 
 您在 `ANTHROPIC_BASE_URL` 设置为您的网关时，从消息所指文件夹以外的文件夹分派、唤醒或重新启动了该会话。关于 shell 中导出的网关确实会传递到后台会话的情形，请参阅 [LLM 网关](https://code.claude.com/docs/zh-CN/agent-view.md#llm-gateway)。
 

@@ -89,7 +89,7 @@ Claude 仅在它引导运行出错时编辑记录的文件，例如失败的命�
 
 捆绑的 `/claude-api` 技能为您的项目语言加载 [Claude API](https://platform.claude.com/docs/en/api/overview) 和[托管代理](https://platform.claude.com/docs/en/managed-agents/overview)参考资料。当您的代码导入 `anthropic` 或 `@anthropic-ai/sdk` 时，Claude 也会自动激活它。
 
-要启动技能的工作流之一，请在 Claude Code 提示符处的技能名称后键入子命令，例如 `/claude-api migrate`。该表列出了每个子命令的作用以及包含它的最早 Claude Code 版本。`migrate` 和 `managed-agents-onboard` 早于 v2.1.221，这是该表跟踪的最早版本。
+要启动技能的工作流之一，请在 Claude Code 输入框中的技能名称后键入子命令，例如 `/claude-api migrate`。该表列出了每个子命令的作用以及包含它的最早 Claude Code 版本。`migrate` 和 `managed-agents-onboard` 早于 v2.1.221，这是该表跟踪的最早版本。
 
 | 子命令 | 作用 | 最低版本 |
 | :- | :- | :- |
@@ -1008,7 +1008,7 @@ Claude Code 仅根据 skill 自己的名称和 Claude 调用中使用的名称�
 
 ### 使用 skill-creator 运行评估
 
-[`skill-creator` 插件](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator)可在 Claude Code 内自动执行比较循环。在 VS Code 扩展或桌面应用中，请按照[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)从官方市场安装它。在终端中，运行 `claude` 启动 Claude Code，然后在其提示符处输入：
+[`skill-creator` 插件](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator)可在 Claude Code 内自动执行比较循环。在 VS Code 扩展或桌面应用中，请按照[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)从官方市场安装它。在终端中，运行 `claude` 启动 Claude Code，然后在其输入框中输入：
 
 ```text theme={null}
 /plugin install skill-creator@claude-plugins-official

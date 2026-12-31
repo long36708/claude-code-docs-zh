@@ -189,7 +189,7 @@ echo $VTE_VERSION
 }
 ```
 
-要确认切换生效，请在您的终端中运行 `claude doctor` 并检查搜索行显示您的系统 ripgrep 的路径而不是 `OK (bundled)`。
+要确认切换生效，请在您的终端中运行 `claude doctor` 并检查 Search 行显示您的系统 ripgrep 的路径而不是 `OK (bundled)`。
 
 ### WSL 上的搜索速度缓慢或结果不完整
 

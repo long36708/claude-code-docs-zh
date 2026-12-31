@@ -28,7 +28,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 ## 响应通知
 
-当您在 Claude Code 提示符处看到该通知时，Claude Code 会暂停其即将检查的操作，直到您回答：
+当您在 Claude Code 输入框处看到该通知时，Claude Code 会暂停其即将检查的操作，直到您回答：
 
 * **按 Enter 继续**：被暂停的操作以及会话的其余部分将使用 Claude Code 自身的分类器请求，并像以前一样按 token 用量计费，除非 [API 已停止接受这些请求](#stop-approval-prompts-behind-a-gateway)。该通知在此会话中不会再次出现。如果通知中指明了网关，确认后该通知在此计算机上 24 小时内不会再次出现。
 * **按 Esc 或 Ctrl+C 取消**：被暂停的操作不会运行，当前轮次停止，会话仍处于自动模式。通知会在下一个检查的操作之前再次出现。
@@ -96,7 +96,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 * **路径中存在 LLM 网关或代理**：一个会剥离或重写请求头、丢弃它不识别的请求字段或编辑响应的网关。服务器随后永远不会收到检查请求，或 Claude Code 永远不会收到结果。当您的配置或响应识别网关时，通知会将其命名。
 * **服务器端检查尚未到达您的平台、区域或凭证**：平台或区域是否执行检查取决于该平台的推出情况。如果您看到通知且路径中没有网关或代理，并且它持续出现，这是可能的原因。要确认，请联系支持或您公司的管理员，或使用 `/feedback` 报告。
 
-要检查处于自动模式的会话，请在 Claude Code 提示符处运行 `/status`：其 **Auto mode server** 行在服务器的检查决定会话的操作时显示为 `Enabled`，在会话回退后显示为 `Disabled`。
+要检查处于自动模式的会话，请在 Claude Code 输入框中运行 `/status`：其 **Auto mode server** 行在服务器的检查决定会话的操作时显示为 `Enabled`，在会话回退后显示为 `Disabled`。
 
 当网关截断响应或将结果重写为 Claude Code 无法读取的形式时，您会收到没有判决的拒绝，而不是此通知；请参阅[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。
 

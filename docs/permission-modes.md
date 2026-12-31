@@ -495,7 +495,7 @@ claude --permission-mode auto --debug-file classifier-debug.log
 
 * **`model=` 之后是您的模型**：该变量已生效
 * **`model=` 之后是其他模型**：在日志中搜索 `ignoring CLAUDE_CODE_AUTO_MODE_MODEL`，其中会给出原因以及需要采取的步骤
-* **没有这样的行**：在 Claude Code 提示符下查看 `/status` 中的 `Auto mode server`：
+* **没有这样的行**：在 Claude Code 输入框中运行 `/status`，查看其中的 `Auto mode server`：
   * **`Enabled`**：[服务器](#server-side-classifier-review)已设置为审查此会话的调用。
   * **`Disabled`**：此检查尚未测试到您的模型。请确保[权限模式](#switch-permission-modes)为 auto，且没有任何[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)匹配 `curl`，然后在关闭[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)的情况下再次运行该检查。
 

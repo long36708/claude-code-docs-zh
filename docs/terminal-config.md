@@ -22,7 +22,7 @@ Claude Code 可以在任何终端中工作，无需配置。此页面适用于�
 * [您在 tmux 内运行 Claude Code](#configure-tmux)
 * [Windows 上的 Backspace 键删除整个单词](#fix-backspace-deleting-a-whole-word-on-windows)
 * [显示闪烁或滚动条跳跃](#switch-to-fullscreen-rendering)
-* [您想在提示符中使用 Vim 快捷键](#edit-prompts-with-vim-keybindings)
+* [您想在输入框中使用 Vim 快捷键](#edit-prompts-with-vim-keybindings)
 
 此页面是关于让您的终端向 Claude Code 发送正确的信号。要更改 Claude Code 本身响应的快捷键，请参阅 [快捷键](https://code.claude.com/docs/zh-CN/keybindings.md) 代替。
 

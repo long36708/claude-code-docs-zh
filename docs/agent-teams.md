@@ -143,7 +143,7 @@ Agent team 支持两种显示模式：
 
 如果您在 macOS、Linux 或 WSL 上于 tmux 和 iTerm2 之外运行 Claude Code，或者窗格没有在您的 iTerm2 窗口中打开，请再次更改 `teammateMode` 设置，然后重启：
 
-* **在 tmux 和 iTerm2 之外**：在已安装 tmux 的情况下，将 `teammateMode` 设置为 `"tmux"`。窗格会在单独的 tmux 会话中打开。要查看它们，请从 Claude Code 提示符处的 `View teammates` 行复制命令，并在第二个终端中运行该命令。
+* **在 tmux 和 iTerm2 之外**：在已安装 tmux 的情况下，将 `teammateMode` 设置为 `"tmux"`。窗格会在单独的 tmux 会话中打开。要查看它们，请从 Claude Code 输入框处的 `View teammates` 行复制命令，并在第二个终端中运行该命令。
 * **窗格未在您的 iTerm2 窗口中打开**：将 `teammateMode` 设置为 `"iterm2"` 以使用 iTerm2 自身的窗格。这样，只有当您在已设置 `it2` 的 iTerm2 中运行 Claude Code 时，队友才会启动。
 
 要为单个会话设置模式，请将其作为标志传入：

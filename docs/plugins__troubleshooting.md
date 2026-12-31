@@ -53,7 +53,7 @@ agent:
 claude
 ```
 
-然后，在 Claude Code 提示符处：
+然后，在 Claude Code 输入框中：
 
 ```text theme={null}
 /plugin install <plugin>@<marketplace>
@@ -69,7 +69,7 @@ claude
 
 改为使用以下任一方式：
 
-* 运行 `claude`，然后在 Claude Code 提示符处键入 `/plugin`
+* 运行 `claude`，然后在 Claude Code 输入框中键入 `/plugin`
 * 在 PowerShell 中运行 `claude plugin install <plugin>@<marketplace>` 而不启动会话
 
 ### 运行 `claude plugin ...` 后出现 `claude: command not found`

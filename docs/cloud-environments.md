@@ -89,7 +89,7 @@ agent:
 构建无法访问我们的包注册表。请更新此环境，使其能够访问。
 ```
 
-Claude 会在卡片上显示其建议。当您接受该卡片时，会将其中的设置保存到环境中。请先检查这些设置，包括任何以 root 身份运行的[设置脚本](#setup-scripts)。如果卡片中包含您不希望[被 Claude 的命令读取](#set-environment-variables)的密钥、令牌或密码，请拒绝该卡片。
+Claude 会在卡片上显示其建议。当您接受该卡片时，会将其中的设置保存到环境中。请先检查这些设置，包括任何[设置脚本](#setup-scripts)，设置脚本会以 root 身份运行。如果卡片中包含您不希望[被 Claude 的命令读取](#set-environment-variables)的密钥、令牌或密码，请拒绝该卡片。
 
 如果 Claude 要求提供密钥，请在 claude.ai/code 上 Claude 显示的表单中输入，这会将其保存为[网络机密](#add-network-secrets)。请勿将其粘贴到消息中。
 

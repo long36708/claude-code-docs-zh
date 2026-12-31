@@ -45,7 +45,7 @@ agent:
 
 1. 在 shell 中运行 `claude update`，然后退出并重新启动 `claude`。在 VS Code 或 Desktop 应用中，请改为更新扩展或[应用](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)，然后启动新会话。
 2. 如果 `/ship` 仍然缺失，请再次退出并启动 `claude`，因为新功能[可能需要第二次启动](https://code.claude.com/docs/zh-CN/env-vars.md#first-session-after-an-install-or-upgrade)才会显示。
-3. 在 Desktop 应用之外，在 Claude Code 提示符下运行 `/status`。其中的 `Setting sources` 行列出了已加载的设置。在您自己的每个[设置文件](https://code.claude.com/docs/zh-CN/settings.md#find-or-create-your-settings-files)中，删除 [`disableBundledSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disablebundledskills) 以及 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 下的任何 `ship-local` 条目。如需更改托管设置，请联系您的管理员。
+3. 在 Desktop 应用之外，在 Claude Code 输入框中运行 `/status`。其中的 `Setting sources` 行列出了已加载的设置。在您自己的每个[设置文件](https://code.claude.com/docs/zh-CN/settings.md#find-or-create-your-settings-files)中，删除 [`disableBundledSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disablebundledskills) 以及 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 下的任何 `ship-local` 条目。如需更改托管设置，请联系您的管理员。
 4. 检查您的会话是否[跳过了功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。在第三方提供商上或在 Claude apps 网关会话中，`/ship` 需要 Claude Code v2.1.331 或更高版本。在任何其他会话中，请取消设置任何会关闭获取的变量，例如 `DISABLE_TELEMETRY`。在使用第三方提供商的 Desktop 应用中，`/ship` 和 `/steward` 可能处于关闭状态，因此请从 CLI 运行它们。
 5. 检查是否在 shell 中或设置文件的 `env` 下设置了 [`CLAUDE_CODE_DISABLE_SHIP`](https://code.claude.com/docs/zh-CN/env-vars#variables)。取消设置它，然后退出并重新启动 `claude`。该变量需要 Claude Code v2.1.331 或更高版本。
 
@@ -61,14 +61,14 @@ agent:
 | :- | :- |
 | `This session was started by another session` | 在您自己启动的会话中运行它 |
 | `Usage: /ship` 或 `Usage: /steward` | 对照[参数](https://code.claude.com/docs/zh-CN/ship-command.md#arguments-for-%2Fship-and-%2Fsteward)检查您输入的内容 |
-| `Nothing started. /ship starts only from a line that you type`，或针对 `/steward` 的相同消息 | 在 Claude Code 提示符处亲自输入该命令。它不会通过 `claude -p` 或程序启动 |
-| `Nothing started. This line` | 在 Claude Code 提示符下亲自输入该命令 |
+| `Nothing started. /ship starts only from a line that you type`，或针对 `/steward` 的相同消息 | 在 Claude Code 输入框中亲自输入该命令。它不会通过 `claude -p` 或程序启动 |
+| `Nothing started. This line` | 在 Claude Code 输入框中亲自输入该命令 |
 | `Nothing started. Claude Code's built-in /ship is turned off while`，或针对 `/steward` 的相同消息 | 取消设置消息中指出的变量（例如 `CLAUDE_CODE_DISABLE_SHIP`），然后重新启动 Claude Code |
 | `Nothing started. Claude Code's built-in /ship doesn't start in this kind of session`，或针对 `/steward` 的相同消息 | 您是在 `claude -p` 等位置输入的。请在终端中运行 `claude` 并在其中输入该命令 |
 | `Nothing started. /ship is a command built into Claude Code`，或针对 `/steward` 的相同消息 | 另一个命令（例如某个插件的命令）与其同名。要运行内置命令，请再次输入同一行内容。要运行另一个命令，请按照消息操作，消息会给出其名称或说明在哪里可以找到它 |
 | `Bundled skills are disabled by your organization's policy` | 请 Owner 启用 [**Plugins and skills**](https://claude.ai/admin-settings/skills?tab=policy) |
 | `/ship didn't start:` 或 `/steward didn't start:` | 消息的其余部分会说明需要检查的内容。例如，在计划模式下，请[退出计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)，然后再次运行该命令 |
-| `/ship is turned off right now`，或针对 `/steward` 的相同消息 | 如果消息提示运行 `/login`，请在 Claude Code 提示符处运行它，然后再次运行该命令。否则，一个原因是 `CLAUDE_CODE_DISABLE_SHIP` 是在会话启动后设置的，例如在设置文件的 `env` 下。取消设置它，退出并重新启动 `claude`，然后运行该命令 |
+| `/ship is turned off right now`，或针对 `/steward` 的相同消息 | 如果消息提示运行 `/login`，请在 Claude Code 输入框中运行它，然后再次运行该命令。否则，一个原因是 `CLAUDE_CODE_DISABLE_SHIP` 是在会话启动后设置的，例如在设置文件的 `env` 下。取消设置它，退出并重新启动 `claude`，然后运行该命令 |
 | `/ship can't start from a queued message` 或 `/steward can't start from a queued message` | 等待 Claude 完成，然后再次运行 |
 
 ### GitHub CLI 尚未就绪
@@ -260,7 +260,7 @@ agent:
 
 | 原因 | 发生的情况 |
 | :- | :- |
-| `the watch was cancelled` 或 `its check-in was cancelled` | 您在提示符处或 Claude 工作时按了 `Esc` 或 `Ctrl+C`，或者在 `/tasks` 中停止了该任务。Claude 的消息将其在 Pull Request 上的工作称为 check-in。用于关闭 `/tasks` 列表的 `Esc` 不会停止正在运行的监视 |
+| `the watch was cancelled` 或 `its check-in was cancelled` | 您在输入框中或 Claude 工作时按了 `Esc` 或 `Ctrl+C`，或者在 `/tasks` 中停止了该任务。Claude 的消息将其在 Pull Request 上的工作称为 check-in。用于关闭 `/tasks` 列表的 `Esc` 不会停止正在运行的监视 |
 | `the watch couldn't go on` | 输入该行给出的命令。如果监视没有启动，Claude 会说明原因 |
 | `a watch doesn't carry over when a session is resumed` | 运行监视的进程已结束，例如因为您关闭了终端。在 shell 中运行 `claude --continue` 会恢复对话，但不会恢复监视 |
 | `you moved to another session` | `/clear`、`/resume` 或 `/branch` 可能会导致这种情况 |

@@ -44,7 +44,7 @@ agent:
 
 **2. 从 Claude Code 开始设置**
 
-在 shell 中，于要连接的仓库内运行 `claude`。在 Claude Code 提示符下，运行 `/install-github-app`。
+在 shell 中，于要连接的仓库内运行 `claude`。在 Claude Code 输入框中，运行 `/install-github-app`。
 
 如果设置过程报告缺少 GitHub CLI 权限，请运行其输出的命令，然后重新开始。
 

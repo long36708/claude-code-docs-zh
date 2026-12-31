@@ -28,7 +28,7 @@ Claude Code 按 API token 消耗收费。有关订阅套餐定价（Pro、Max、
 >
 > `/usage` 中的 Session 块显示 API token 使用情况，适用于 API 用户。在 Pro、Max 和 Ultra 套餐上，`Estimated cost` 数字并不是您的账单。有关使用额度的计费方式，请参阅[管理付费 Claude 套餐的使用额度](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)。订阅者会在同一屏幕上看到套餐使用条、活动统计以及使用情况明细。
 
-在 Claude Code 提示符处运行 `/usage`，并在 **Session** 标题下查看当前会话的 token 使用情况。
+在 Claude Code 输入框中运行 `/usage`，并在 **Session** 标题下查看当前会话的 token 使用情况。
 
 Claude Code 根据 token 计数按列表价格在本地计算美元数字，除非 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 表生效。管理员会在您组织的托管设置中设置此表，使该数字使用您的合同费率；当表生效时，`Estimated cost` 行会带有注释 `at your organization's configured rates`。该数字是估计值，有关权威计费信息，请参阅[管理组织的成本](#manage-costs-for-your-organization)。
 
@@ -91,12 +91,12 @@ Prompt cache (main):   14 requests · 91% of input tokens from cache · 2 misses
 | 行的形式 | 示例行 | 按 `f` 时 |
 | :- | :- | :- |
 | 以前面不带 `run` 的 `/effort` 命令结尾 | `40%  Switch from max to high effort · /effort high` | Claude Code 运行该命令 |
-| 以 `run` 加一条命令结尾 | `30%  Compact before you step away · run /compact` | 此行不会有任何操作。请您自己在 Claude Code 提示符处运行该命令 |
+| 以 `run` 加一条命令结尾 | `30%  Compact before you step away · run /compact` | 此行不会有任何操作。请您自己在 Claude Code 输入框中运行该命令 |
 | 以其他任何内容结尾 | `25%  Trim ~/code/api/CLAUDE.md · 49k tokens per request` | 对于其中部分行，Claude 会在提示词中获得一个步骤，其余行则不会有任何操作。如果 Claude 没有针对某一行向您展示任何更改，请您自己按照该建议操作 |
 
 在 `f to fix 2 of 3` 中，第一个数字表示按 `f` 时 Claude Code 会处理的行数，第二个数字表示显示的行数。不含 `of` 的提示（例如 `f to fix both`）表示 Claude Code 会处理显示的每一行。
 
-当 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 已连接时，页脚不显示 `f` 提示。如果按 `f` 后 `/usage` 关闭并显示 `Nothing was sent. Turn off Remote Control to use fixes.`，说明在 `/usage` 打开期间 Remote Control 建立了连接。要再次使用 `f`，请[断开 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#check-connection-status)，然后在 Claude Code 提示符处运行 `/usage` 并再次按 `f`。
+当 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 已连接时，页脚不显示 `f` 提示。如果按 `f` 后 `/usage` 关闭并显示 `Nothing was sent. Turn off Remote Control to use fixes.`，说明在 `/usage` 打开期间 Remote Control 建立了连接。要再次使用 `f`，请[断开 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#check-connection-status)，然后在 Claude Code 输入框中运行 `/usage` 并再次按 `f`。
 
 #### 检查您的使用额度支出
 

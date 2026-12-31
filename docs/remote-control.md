@@ -442,7 +442,7 @@ claude mcp login "claude.ai Slack" --no-browser
 启动一个新会话，或在已运行的会话中重新连接该连接器：
 
 * **新会话**：授权后启动的会话会自动连接到该连接器，无需任何额外步骤。
-* **正在运行的会话**：在 Claude Code 提示符处，或从移动应用或网页端，运行 `/mcp reconnect` 并附上相同的名称（不加引号）。要确认您的会话是否接受从那里发送的该命令，请参阅[哪些命令可在移动端和网页端使用](#limitations)中的 `/mcp` 条目。
+* **正在运行的会话**：在 Claude Code 输入框中，或从移动应用或网页端，运行 `/mcp reconnect` 并附上相同的名称（不加引号）。要确认您的会话是否接受从那里发送的该命令，请参阅[哪些命令可在移动端和网页端使用](#limitations)中的 `/mcp` 条目。
 
 以下命令重新连接 Slack 连接器：
 
@@ -603,7 +603,7 @@ Claude Code 无法恢复之前的 Remote Control 会话，而是停止了，而�
 
 此消息表示您的 Remote Control 会话是在没有[可信设备](#trusted-devices)要求的情况下启动的，而该要求现在适用于您。您的本地会话继续运行而不使用 Remote Control。
 
-如果您设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，请在启动新会话之前查看[针对这些变量的 Remote Control 要求](#requirements)。在终端中的 Claude Code 提示符处，运行 `/remote-control` 以启动新的 Remote Control 会话。然后从您的手机或浏览器[打开新会话](#connect-from-another-device)。新会话具有不同的 URL，您的手机或浏览器可能不会显示对话的早期消息。
+如果您设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，请在启动新会话之前查看[针对这些变量的 Remote Control 要求](#requirements)。在终端中的 Claude Code 输入框中，运行 `/remote-control` 以启动新的 Remote Control 会话。然后从您的手机或浏览器[打开新会话](#connect-from-another-device)。新会话具有不同的 URL，您的手机或浏览器可能不会显示对话的早期消息。
 
 ### "Your organization requires Trusted Devices for Remote Control, but this device is not enrolled"
 

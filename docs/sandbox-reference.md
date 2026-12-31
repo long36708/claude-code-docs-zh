@@ -120,7 +120,7 @@ shell 命令也可以在沙箱外运行，例如：
 
 * 您[排除](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)的命令
 * Claude [在沙箱外重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)的命令
-* 您[在 Claude Code 提示符下 `!` 之后](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)输入的命令
+* 您[在 Claude Code 输入框中 `!` 之后](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)输入的命令
 * Claude 在[沙箱隔离启动失败](https://code.claude.com/docs/zh-CN/sandbox-setup.md#require-a-working-sandbox)时运行的命令
 
 要限制在沙箱外运行的工具和命令，请在配有网络允许列表的[容器或虚拟机](https://code.claude.com/docs/zh-CN/sandbox-environments.md)中运行 Claude Code（本地模式）。

@@ -27,7 +27,7 @@ Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/ov
 
 ## 让 Claude 为你编写一个 mod
 
-在交互式 Claude Code 会话中描述您想要的 mod，Claude 会使用内置的 `plugin-authoring` [skill](https://code.claude.com/docs/zh-CN/skills.md) 编写它。当您请求 mod 时，Claude 可以加载该 skill，您也可以在 Claude Code 提示符处运行 `/plugin-authoring` 来自行加载它。
+在交互式 Claude Code 会话中描述您想要的 mod，Claude 会使用内置的 `plugin-authoring` [skill](https://code.claude.com/docs/zh-CN/skills.md) 编写它。当您请求 mod 时，Claude 可以加载该 skill，您也可以在 Claude Code 输入框中运行 `/plugin-authoring` 来自行加载它。
 
 在 `auto` 和 `bypassPermissions` [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)下，Claude Code [可以不经询问就加载 mod](#sessions-that-skip-the-approval)。如果希望先被询问，请在 `default` 或 `acceptEdits` 模式下启动新会话，或者在请求该会话的第一个 mod 之前[切换](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)到这两种模式之一。在[某些会话](#sessions-that-cant-load)中，mod 无法加载。
 
@@ -50,7 +50,7 @@ Claude 在会话的 mods 文件夹中的单独目录中编写 mod，该文件夹
 
 **4. 检查 mod 是否已加载**
 
-在 Claude Code 提示符处运行 `/plugin`，然后按 Tab 直到选中 **Installed** 选项卡。它列出了 mod，你可以在那里关闭它。
+在 Claude Code 输入框中运行 `/plugin`，然后按 Tab 直到选中 **Installed** 选项卡。它列出了 mod，你可以在那里关闭它。
 
 **5. 尝试 mod**
 

@@ -924,7 +924,7 @@ skill 的 `effort` 在其运行所在的轮次结束前一直适用；使用 `co
 export CLAUDE_CODE_EFFORT_LEVEL=auto
 ```
 
-未发送任何级别时，会话标题和页脚不显示 effort 级别。要确认未发送任何级别，请在 Claude Code 提示符处运行 `/effort status`：
+未发送任何级别时，会话标题和页脚不显示 effort 级别。要确认未发送任何级别，请在 Claude Code 输入框中运行 `/effort status`：
 
 * **`Effort level: auto`**：未发送任何 effort 级别。
 * **`Effort level: auto (currently <level>)`**：仍在发送级别。要不发送任何级别，请解除对您 effort 级别的所有上限：

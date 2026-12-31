@@ -624,7 +624,7 @@ Read 会拒绝读取其视为二进制扩展名的文件，例如 `.xlsx`、`.pa
 
 ## SendFeedback 工具行为
 
-Claude 起草的反馈已于 2026 年 12 月 7 日移除，同时移除的还有其 SendFeedback 工具、草稿卡片和 `/feedback` 队列。要发送反馈，请在 Claude Code 提示符处运行 [`/feedback`](https://code.claude.com/docs/zh-CN/commands#all-commands)，并自行撰写报告。
+Claude 起草的反馈已于 2026 年 12 月 7 日移除，同时移除的还有其 SendFeedback 工具、草稿卡片和 `/feedback` 队列。要发送反馈，请在 Claude Code 输入框中运行 [`/feedback`](https://code.claude.com/docs/zh-CN/commands#all-commands)，并自行撰写报告。
 
 您未发送的草稿以 JSON 文件形式保留在 `~/.claude/feedback/drafts/` 中。自草稿最后一次保存起满 30 天后，[自动清理](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)可能会删除该草稿；如果您的 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 设置更短，则会更早删除。
 
@@ -822,7 +822,7 @@ WebSearch 权限规则不需要指定符。`allow` 或 `deny` 中的单独 `WebS
 
 * **提高上限**：将 [`CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为正整数，例如 `500`。上限可以提高但不能关闭。
 * **等待恢复**：在 Claude Code v2.1.290 或更高版本中，交互式终端会话的限制大约每小时恢复 100 次调用。要更改该速率，请将 [`CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为每小时的调用次数，例如 `50`。
-* **开始新的对话**：在 Claude Code 提示符处运行 [`/clear`](https://code.claude.com/docs/zh-CN/commands#all-commands) 也会重置计数。如果仍然可以生成子代理的工作（例如正在运行的工作流）在清除后继续存在，计数会改为继续累计。
+* **开始新的对话**：在 Claude Code 输入框中运行 [`/clear`](https://code.claude.com/docs/zh-CN/commands#all-commands) 也会重置计数。如果仍然可以生成子代理的工作（例如正在运行的工作流）在清除后继续存在，计数会改为继续累计。
 
 在使用 `-p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下以及在 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 中，该限制按轮次而非按会话计算。一个轮次从您发送一条消息开始，直到 Claude 完成响应为止。当您在此之后发送下一条消息或开始新的 `claude -p` 运行时，限制会重置，即使使用 [`--continue` 或 `--resume`](https://code.claude.com/docs/zh-CN/headless#continue-conversations) 也是如此。如需更多搜索次数，请提高 [`CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION`](https://code.claude.com/docs/zh-CN/env-vars#variables)，或使用 [`CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置恢复速率。
 

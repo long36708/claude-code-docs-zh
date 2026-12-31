@@ -489,7 +489,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | Coordinator | General | 项目对话中 Claude 的模型 |
 | Threads | General | 新线程的模型和 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) |
 | Project instructions | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
-| 每个线程中的仓库 | Environment | 新云端线程克隆的仓库 |
+| Repositories in every thread | Environment | 新云端线程克隆的仓库 |
 | Cloud environment | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |
 | Memory | Memory | 项目的[记忆文件](#give-a-project-standing-context) |

@@ -70,7 +70,7 @@ Google Cloud 上的 Claude 模型（由 Anthropic 管理）是由 Anthropic 运�
 
 **3. 检查提供商**
 
-在 shell 中运行 `claude`，然后在 Claude Code 提示符处运行 `/status`。在 CI 作业中，请改为运行 [`claude auth status --text`](https://code.claude.com/docs/zh-CN/cli-reference)。确认 `API provider` 行包含 `on Google Cloud`。
+在 shell 中运行 `claude`，然后在 Claude Code 输入框中运行 `/status`。在 CI 作业中，请改为运行 [`claude auth status --text`](https://code.claude.com/docs/zh-CN/cli-reference)。确认 `API provider` 行包含 `on Google Cloud`。
 
 **4. 发送测试提示词**
 

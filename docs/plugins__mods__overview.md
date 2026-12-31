@@ -128,7 +128,7 @@ mod 默认处于打开状态。在终端中，请使用 Claude Code v2.1.287 或
 
 ### 查看会话加载了哪些 mods
 
-要查看终端会话加载了哪些 mods，在 Claude Code 提示符处运行 `/plugin`。选项卡下的暗色行给出计数和名称，例如 `1 mod active · first-mod`。如果您安装的 mod 没有在那里列出，请参阅[找出为什么 mod 什么都不做](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing)。
+要查看终端会话加载了哪些 mods，在 Claude Code 输入框中运行 `/plugin`。选项卡下的暗色行给出计数和名称，例如 `1 mod active · first-mod`。如果您安装的 mod 没有在那里列出，请参阅[找出为什么 mod 什么都不做](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing)。
 
 ## Mod 如何工作
 

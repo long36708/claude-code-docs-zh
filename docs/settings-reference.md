@@ -1468,7 +1468,7 @@ no approval surface in this session; permission request denied automatically
 }
 ```
 
-在大多数会话中，您在 [`!` shell 模式提示符](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)下输入的命令会[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，无论 `allowUnsandboxedCommands` 是 `true` 还是 `false`。
+在大多数会话中，您在 [`!` shell 模式输入框](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)中输入的命令会[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，无论 `allowUnsandboxedCommands` 是 `true` 还是 `false`。
 
 当您在托管设置中将此键设置为 `false` 并将 `sandbox.enabled` 设置为 `true` 时，Claude Desktop v5.1231.0 或更高版本上 Claude 的 iOS Simulator 工具可能会被关闭。要了解这些工具何时会被关闭以及如何重新启用它们，请参阅[在要求沙箱的情况下保持模拟器工具启用](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
 

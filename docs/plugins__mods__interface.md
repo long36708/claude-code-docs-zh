@@ -211,7 +211,7 @@ export function register(on) {
 >
 > 在 [`BesidePrompt`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#render-sites) 中绘制，可以在输入框旁边（终端右下角）持续显示一条简短的状态。请将状态控制在 `e.props.maxColumns` 列以内。
 >
-> 您需要 Claude Code v2.1.331 或更高版本。在终端中，您还需要[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)，因此请在 Claude Code 提示符处运行 `/tui fullscreen`。
+> 您需要 Claude Code v2.1.331 或更高版本。在终端中，您还需要[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)，因此请在 Claude Code 输入框中运行 `/tui fullscreen`。
 >
 > 此示例显示 `busy` 或 `idle` 以及工具调用次数：
 >
@@ -425,7 +425,7 @@ export function register(on) {
 }
 ```
 
-要试用此示例，请将这段代码放入一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 中。在终端会话中，于 Claude Code 提示符处运行 `/build-status`。`Build: passing` 会作为一行出现在会话记录的末尾。
+要试用此示例，请将这段代码放入一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 中。在终端会话中，于 Claude Code 输入框中运行 `/build-status`。`Build: passing` 会作为一行出现在会话记录的末尾。
 
 该调用并不总是会显示一行，而且一行之后也可能消失，因此请在您的 mod 中处理以下情况：
 
@@ -470,7 +470,7 @@ export function register(on) {
 >
 > 在 v2.1.323 之前，请在 `$.theme.set` 调用和 `e.props` 中用 `id` 代替 `scene`，并将 `overrideColorScheme` 移入 `backdrop` 中，改为 `colorScheme`。
 
-要试用此示例，请将这段代码放入一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself) 中，并将其保存在 [`~/.claude/skills/` 下](https://code.claude.com/docs/zh-CN/plugins/create#scaffold-a-plugin-that-loads-every-session)，然后在 Desktop 应用的 Code 选项卡中启动一个新的本地会话。要移除背景，请在 Claude Code 提示符处运行 `/plain`。会话记录会在 mod 名称后显示 `the theme is cleared`，例如对于名为 `night-sky` 的 mod，显示为 `night-sky: the theme is cleared`。
+要试用此示例，请将这段代码放入一个 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself) 中，并将其保存在 [`~/.claude/skills/` 下](https://code.claude.com/docs/zh-CN/plugins/create#scaffold-a-plugin-that-loads-every-session)，然后在 Desktop 应用的 Code 选项卡中启动一个新的本地会话。要移除背景，请在 Claude Code 输入框中运行 `/plain`。会话记录会在 mod 名称后显示 `the theme is cleared`，例如对于名为 `night-sky` 的 mod，显示为 `night-sky: the theme is cleared`。
 
 请了解 `backdrop` 接受哪些内容、调用结果会告诉您什么，以及其他 mod 可以更改什么：
 

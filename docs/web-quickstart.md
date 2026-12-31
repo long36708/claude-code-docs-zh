@@ -242,7 +242,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 ### `/web-setup` 显示 "No commands match" 或 "Unknown command"
 
-`/web-setup` 在 Claude Code CLI 内运行，而不是在您的 shell 中。首先启动 `claude`，然后在提示符处输入 `/web-setup`。
+`/web-setup` 在 Claude Code CLI 内运行，而不是在您的 shell 中。首先启动 `claude`，然后在输入框中输入 `/web-setup`。
 
 如果 Claude Code 的命令菜单显示 `No commands match "/web-setup"`，或提交 `/web-setup` 返回 `Unknown command: /web-setup` 或提示其不可用，则说明该命令已被隐藏。原因通常是您使用 API 密钥或第三方提供商进行了身份验证。请移除任何[优先级高于 `/login` 登录的凭据](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)，重启 Claude Code，然后运行 `/login` 并使用您的 claude.ai 账户登录。
 

@@ -249,7 +249,7 @@ Hook 配置有三个级别：
 
 ### MCP server
 
-一个为 Claude 提供工具、提示或资源的程序，通过 [MCP](#mcp-model-context-protocol)。您可以使用 `claude mcp add` 添加服务器，在 `.mcp.json` 中添加，通过[插件](#plugin)添加，或作为 claude.ai [连接器](#connector)添加。本地 stdio 服务器作为一个进程运行，Claude Code 从其配置的 `command` 和 `args` 字段启动该进程，这与您在提示符处键入的[命令](#command)无关。
+一个为 Claude 提供工具、提示或资源的程序，通过 [MCP](#mcp-model-context-protocol)。您可以使用 `claude mcp add` 添加服务器，在 `.mcp.json` 中添加，通过[插件](#plugin)添加，或作为 claude.ai [连接器](#connector)添加。本地 stdio 服务器作为一个进程运行，Claude Code 从其配置的 `command` 和 `args` 字段启动该进程，这与您在输入框中键入的[命令](#command)无关。
 
 了解更多：[Model Context Protocol](https://code.claude.com/docs/zh-CN/mcp.md)
 

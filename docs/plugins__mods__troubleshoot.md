@@ -202,7 +202,7 @@ Claude 看不到此行，因此在请求 Claude 修复时，请将其粘贴到�
 将该行与以下内容对照，以确定您的 mod 的最后一个可用版本是否仍处于加载状态：
 
 * `reload failed, the previous version stays loaded: <reason>`：您的 mod 继续运行其最后一个可用版本。如果下次 Claude Code 重新加载所有插件时（例如运行 `/reload-plugins` 时）您的更改仍无法加载，则最后一个可用版本会被卸载。
-* `reload failed: <reason>`：在 Claude Code 提示符下运行 `/plugin`，如果 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded)截断了名称，请加宽终端。如果该行列出了该 mod，则其最后一个可用版本仍处于加载状态。如果没有列出，或者没有这样的行，则没有任何版本处于加载状态。
+* `reload failed: <reason>`：在 Claude Code 输入框中运行 `/plugin`，如果 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded)截断了名称，请加宽终端。如果该行列出了该 mod，则其最后一个可用版本仍处于加载状态。如果没有列出，或者没有这样的行，则没有任何版本处于加载状态。
 
 修复原因所指出的问题并保存您的更改。出现 `reloaded` 行即表示已加载。
 

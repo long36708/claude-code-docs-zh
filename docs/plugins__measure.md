@@ -29,7 +29,7 @@ agent:
 
 ## 测量插件的成本
 
-要查看插件添加到 Claude 上下文的内容，请使用插件的名称运行[`claude plugin details`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-details)。你在 shell 中运行它，而不是在运行的 Claude Code 会话的提示符处。插件必须被加载：已安装、在 skills 目录中，或通过同一命令中的 `--plugin-dir` 传递，如 `claude --plugin-dir ./formatter plugin details formatter`。
+要查看插件添加到 Claude 上下文的内容，请使用插件的名称运行[`claude plugin details`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-details)。你在 shell 中运行它，而不是在运行的 Claude Code 会话的输入框中。插件必须被加载：已安装、在 skills 目录中，或通过同一命令中的 `--plugin-dir` 传递，如 `claude --plugin-dir ./formatter plugin details formatter`。
 
 此示例读取一个名为 `formatter` 的已安装插件，该插件有两个 skills、一个 command、一个 agent、一个 hook 和一个 MCP 服务器：
 
@@ -96,7 +96,7 @@ skill 的描述也是 Claude 用来匹配请求的内容，所以较短的描述
 Claude Code 不会向其作者报告插件的使用情况。使用情况记录在安装插件的每个人的机器上，所以你能学到的内容取决于你与这些人的关系：
 
 * **你为他们的组织管理 Claude Code**：OpenTelemetry 事件和 Analytics API 计算每台机器上的安装和 skill 激活。请参阅[跨机队测量](#measure-across-a-fleet)。
-* **他们是你可以询问的队友**：每个用户自己的 Claude Code 在四个地方向他们显示他们是否仍在使用插件：[`/plugin` 面板](#not-used-recently-in-/plugin)、[`/skill-doctor`](#find-skills-that-never-run)、[`/doctor`](#unused-plugins-in-/doctor)和[`/usage`](#usage-share-in-/usage)。所有四个都是用户在自己机器上的会话中在 Claude Code 提示符处运行的命令。
+* **他们是你可以询问的队友**：每个用户自己的 Claude Code 在四个地方向他们显示他们是否仍在使用插件：[`/plugin` 面板](#not-used-recently-in-/plugin)、[`/skill-doctor`](#find-skills-that-never-run)、[`/doctor`](#unused-plugins-in-/doctor)和[`/usage`](#usage-share-in-/usage)。所有四个都是用户在自己机器上的会话中在 Claude Code 输入框中运行的命令。
 * **都不是**：你没有来自 Claude Code 的该插件的使用信号。
 
 有关 Anthropic 目录中列出的插件的使用情况，请参阅 claude.com 上的[跟踪已发布的插件使用情况](https://claude.com/docs/connectors/building/after-publishing#track-published-plugin-usage)。

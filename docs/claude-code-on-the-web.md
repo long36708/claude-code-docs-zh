@@ -460,7 +460,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ### 运行 `/big-bets`
 
-要让 Claude 找出并排序高价值工作，请在 Claude Code 提示符处或在[新的云端会话](https://claude.ai/code?q=/big-bets)中输入 `/big-bets`。该命令要求您能够使用[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)。
+要让 Claude 找出并排序高价值工作，请在 Claude Code 输入框中或在[新的云端会话](https://claude.ai/code?q=/big-bets)中输入 `/big-bets`。该命令要求您能够使用[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)。
 
 要将搜索聚焦于某个目标或想法，请在命令后添加提示词：
 

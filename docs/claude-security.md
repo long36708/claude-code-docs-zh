@@ -78,7 +78,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 ## 扫描并修复您的代码库
 
-在 Claude Code 提示符处，`/claude-security` 会打开一个任务菜单，例如扫描代码库、扫描一组更改以及建议补丁。标准流程是先运行完整扫描，然后将其发现转化为补丁：
+在 Claude Code 输入框中，`/claude-security` 会打开一个任务菜单，例如扫描代码库、扫描一组更改以及建议补丁。标准流程是先运行完整扫描，然后将其发现转化为补丁：
 
 **1. 从干净的工作树开始**
 
@@ -112,7 +112,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 ### 查看正在运行的扫描
 
-当您在终端会话中启动扫描时，插件的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 会在一个窗格或提示符上方的一条横栏中打开扫描的实时视图。您需要 Claude Code v2.1.292 或更高版本。
+当您在终端会话中启动扫描时，插件的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 会在一个窗格或输入框上方的一条横栏中打开扫描的实时视图。您需要 Claude Code v2.1.292 或更高版本。
 
 * **关闭**：按 `Ctrl+X X` 将窗格缩小为横栏，再按一次隐藏横栏
 * **重新打开**：在扫描运行期间输入 `/claude-security-view`
@@ -128,7 +128,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 当您的分支包含其基础分支所没有的提交时，`/claude-security` 菜单会提供仅扫描该 diff 的选项，以便您在合并之前检查分支。在进行更改扫描之前，请提交您希望扫描的编辑，并使用 `git stash -u` 搁置其余内容，或者运行会读取工作树的[完整扫描](#scan-and-fix-your-codebase)。
 
-要扫描您的某个打开的 Pull Request 或单个提交，请先在 shell 中将其检出，然后在 Claude Code 提示符处提出请求：
+要扫描您的某个打开的 Pull Request 或单个提交，请先在 shell 中将其检出，然后在 Claude Code 输入框中提出请求：
 
 * **Pull Request**：运行 `git checkout feature-auth`（指定 Pull Request 的分支名称），然后运行 `/claude-security scan my branch`
 * **单个提交**：运行 `git checkout abc1234`，然后运行 `/claude-security scan commit abc1234`
@@ -145,7 +145,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 * **`medium`**：默认值。
 * **`high`**：包含 `medium` 的所有内容，并在同一代码中更深入地查找漏洞。
 
-在 Claude Code 提示符处的请求中指明扫描力度，例如针对代码库的某一部分或针对您的更改：
+在 Claude Code 输入框中提出的请求里指明扫描力度，例如针对代码库的某一部分或针对您的更改：
 
 * **代码库的某一部分**：`/claude-security scan my public API code at high`
 * **您的更改**：`/claude-security scan my branch at high`

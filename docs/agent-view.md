@@ -225,7 +225,7 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 在窥视面板中输入回复并按 `Enter` 将其发送到该会话。在回复前加上 `!` 可改为发送 Bash 命令。回复的处理方式取决于会话以及您发送的内容：
 
-* 正在工作的会话：`/model`、`/effort`、`/rename` 和 `/usage` 会立即运行。其他回复会加入会话的[消息队列](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)而不是打断回复，并[在排队输入生效时](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)生效。其他[命令](https://code.claude.com/docs/zh-CN/commands.md)会等待当前轮次结束，即使是在会话自身的提示符处输入后会立即运行的命令
+* 正在工作的会话：`/model`、`/effort`、`/rename` 和 `/usage` 会立即运行。其他回复会加入会话的[消息队列](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)而不是打断回复，并[在排队输入生效时](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)生效。其他[命令](https://code.claude.com/docs/zh-CN/commands.md)会等待当前轮次结束，即使是在会话自身的输入框中输入后会立即运行的命令
 * 恰好为 `/stop` 的回复：立即停止会话，而不是发送给会话，无论会话正在工作还是在等待您
 * [shell 作业](#run-a-shell-command)：回复（包括 `/stop`）会作为键入的输入发送到该命令的终端
 
@@ -251,23 +251,23 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 > [!NOTE]
 >
-> 如果您向后台会话发送 [`/mcp`](https://code.claude.com/docs/zh-CN/mcp) 或 `/install-github-app`，而其行显示类似 `open this session to manage MCP servers` 的文本，请在该行上按 `Enter` 附加。然后在会话的提示符处再次输入该命令。要在不附加的情况下管理服务器，请从[窥视面板](#peek-and-reply)发送 `/mcp reconnect <server>`、`/mcp enable <server>` 或 `/mcp disable <server>`。
+> 如果您向后台会话发送 [`/mcp`](https://code.claude.com/docs/zh-CN/mcp) 或 `/install-github-app`，而其行显示类似 `open this session to manage MCP servers` 的文本，请在该行上按 `Enter` 附加。然后在会话的输入框中再次输入该命令。要在不附加的情况下管理服务器，请从[窥视面板](#peek-and-reply)发送 `/mcp reconnect <server>`、`/mcp enable <server>` 或 `/mcp disable <server>`。
 
 附加的会话始终以[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)呈现，不受您的 `tui` 设置影响，因为后台会话没有可追加内容的终端回滚缓冲区。使用 `PgUp`、`PgDn` 或鼠标滚轮滚动，按 `Ctrl+O` 进入会话记录模式。终端的原生滚动和 tmux 复制模式仅显示当前视口，与运行任何全屏应用程序时相同。
 
-在空提示符上按 `←` 或运行 `/exit` 即可分离并返回 agent view，无论您是从 agent view 打开会话，还是从 shell 用 `claude attach <id>` 打开的。
+在空输入框中按 `←` 或运行 `/exit` 即可分离并返回 agent view，无论您是从 agent view 打开会话，还是从 shell 用 `claude attach <id>` 打开的。
 
 [`/btw` 覆盖层](https://code.claude.com/docs/zh-CN/interactive-mode#side-questions-with-%2Fbtw)打开时，`←` 也可以分离。需要 Claude Code v2.1.257 或更高版本。仍在回答中的旁支问题会在您离开期间继续运行。下次附加时，覆盖层会重新打开并显示该问题或其答案。
 
 `Ctrl+Z` 也会分离，但会返回到您开始的地方：如果您从 agent view 附加则返回 agent view，如果您运行的是 `claude attach` 则返回 shell。当对话框获得焦点且不响应 `←` 时，请使用 `Ctrl+Z`。
 
-附加时 `Ctrl+C` 保持其标准中断行为：它会取消正在进行的回复或 `!` shell 命令，而不是分离。在空提示符上按两次 `Ctrl+C` 会分离。
+附加时 `Ctrl+C` 保持其标准中断行为：它会取消正在进行的回复或 `!` shell 命令，而不是分离。在空输入框中按两次 `Ctrl+C` 会分离。
 
 分离永远不会停止后台会话：`←`、`Ctrl+Z`、`/exit` 以及连按两次 `Ctrl+C` 或 `Ctrl+D` 都会让它继续运行。如果您在 `/loop` 等待下一次迭代时分离，循环会继续运行，该次迭代会在您不在时按计划开始。要在分离前停止循环，请参阅[停止循环](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#stop-a-loop)。要从会话内部结束会话，请运行 `/stop`。
 
 #### 在不离开终端的情况下切换会话
 
-要在不离开终端的情况下切换会话，请在您于该终端中启动的会话里，在空提示符上按 `←`。该会话会转入后台，agent view 随即打开并选中该会话的行。
+要在不离开终端的情况下切换会话，请在您于该终端中启动的会话里，在空输入框中按 `←`。该会话会转入后台，agent view 随即打开并选中该会话的行。
 
 然后您可以打开另一个会话、返回或退出：
 
@@ -283,7 +283,7 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 * **Claude 正在前台运行的 shell 命令**：该命令会停止，Claude 可能会在后台会话中再次运行它。要让它继续运行，请在 Claude Code 仍在等待时按 `Ctrl+B` [将其转为后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)。
 * **前台子代理**：如果您在它们运行时再按一次 `←`，它们会从头重新开始。
-* **在会话移动时输入的提示词或 `!` shell 命令，或仍在等待 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 的提示词**：它会被停止或不会被发送。要再次发送，请打开该会话，在其提示符处按 `↑` 找回该文本。
+* **在会话移动时输入的提示词或 `!` shell 命令，或仍在等待 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 的提示词**：它会被停止或不会被发送。要再次发送，请打开该会话，在其输入框中按 `↑` 找回该文本。
 
 您可以在 `/config` 中通过 [`leftArrowOpensAgents`](https://code.claude.com/docs/zh-CN/settings-reference#leftarrowopensagents) 设置关闭此快捷键。
 
