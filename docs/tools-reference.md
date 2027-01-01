@@ -87,7 +87,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 
 ## 使用权限规则和 hooks 配置工具
 
-在大多数情况下，Claude 会决定何时使用这些工具，您在与 Claude 交互时不需要自己命名它们。在定义权限和其他配置时，您直接引用工具名称：
+在大多数情况下，Claude 会决定何时使用这些工具，您在与 Claude 交互时不需要自己指明它们。在定义权限和其他配置时，您直接引用工具名称：
 
 * 在设置中的 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow) 和 [`permissions.deny`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-deny)，以及 `/permissions` 界面
 * 在 `--allowedTools` 和 `--disallowedTools` [CLI 标志](https://code.claude.com/docs/zh-CN/cli-reference.md#cli-flags)中。使用 `--allowedTools` 标志可[在脚本中预先批准工具](https://code.claude.com/docs/zh-CN/headless.md#auto-approve-tools)
@@ -266,7 +266,7 @@ Claude Code 会停止输出超过 5 GB 的命令。
 * 在 Claude Code 启动的第一个进程打开上限后，或因为关闭值或失败的 cgroup 设置而关闭它后，Claude Code 保持该结果直到您重新启动。要应用更改或删除的值，或修复后的设置，再次启动 `claude`。
 * 当命令无法保持在上限以下时，内核会杀死一个命令。
 
-Claude Code 也可以将它启动的其他类型的进程计入同一限制。设置 [`CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 为逗号分隔的类型列表以豁免上限；Claude Code 对不在您列表中的每种类型应用上限。设置为 `none` 以限制每种类型，或设置为 `all-new` 以仅限制 Bash、PowerShell 和 Monitor 工具命令。需要 Claude Code v2.1.246 或更高版本。您可以命名的类型：
+Claude Code 也可以将它启动的其他类型的进程计入同一限制。设置 [`CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 为逗号分隔的类型列表以豁免上限；Claude Code 对不在您列表中的每种类型应用上限。设置为 `none` 以限制每种类型，或设置为 `all-new` 以仅限制 Bash、PowerShell 和 Monitor 工具命令。需要 Claude Code v2.1.246 或更高版本。您可以指定的类型：
 
 * `mcp`: 本地 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)
 * `lsp`: [语言服务器](#lsp-tool-behavior)
@@ -324,7 +324,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `-p` 标志恢复已结束的会话会出错并以代码 1 退出，因此脚本不会将已结束的运行读取为成功。
 
-该工具从不提示权限，[PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。只要还有任何其他工具存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
+该工具从不提示权限，[PreToolUse hook](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。只要还有任何其他工具存在，你也无法阻止它：指定 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确指定 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)永远不会获得该工具。共享主对话工具列表的后台任务会看到它，但在那里调用它不会结束任何内容。
 
@@ -432,7 +432,7 @@ Monitor 工具让 Claude 在后台监视某些内容，并在其发生变化时�
 
 通过要求 Claude 取消监视或结束会话来停止监视。当您停止启动了监视的 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)（例如来自 `/tasks`）时，这些监视会随之停止。
 
-当 Monitor 运行命令时，它使用与 Bash 相同的 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)，因此您为 Bash 设置的 `allow` 和 `deny` 模式也适用于此处。当 [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 处于活动状态时，Claude Code 会搁置命名 `Monitor` 本身的允许规则，以及它删除的其他 [广泛允许规则](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)，因此分类器以与审查 Bash 命令相同的方式审查 Monitor 命令。
+当 Monitor 运行命令时，它使用与 Bash 相同的 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)，因此您为 Bash 设置的 `allow` 和 `deny` 模式也适用于此处。当 [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 处于活动状态时，Claude Code 会搁置指定 `Monitor` 本身的允许规则，以及它删除的其他 [广泛允许规则](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)，因此分类器以与审查 Bash 命令相同的方式审查 Monitor 命令。
 
 在以下情况下，Monitor 需要最低版本或 Git Bash：
 
@@ -645,8 +645,8 @@ Task 跟踪工具如下：
 在较新的模型上，Claude 可以在没有书面清单的情况下跟踪多步骤工作，而这些工具的定义和提醒会占用上下文。若要选择加入，请执行以下操作之一：
 
 * 在启动 Claude Code 之前导出 [`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`](https://code.claude.com/docs/zh-CN/env-vars)，例如 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1 claude`
-* 在 [`--allowedTools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中命名其中一个工具，例如 `claude --allowedTools TaskCreate`
-* 在 [`--tools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中列出这些工具，这会将会话的内置工具限制为它命名的工具。将您想要的工具与您使用的其他内置工具一起包括
+* 在 [`--allowedTools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中指定其中一个工具，例如 `claude --allowedTools TaskCreate`
+* 在 [`--tools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中列出这些工具，这会将会话的内置工具限制为它列出的工具。将您想要的工具与您使用的其他内置工具一起包括
 * 在 Agent SDK 中，[`allowedTools` 和 `tools` 选项](https://code.claude.com/docs/zh-CN/agent-sdk/todo-tracking#model-availability)的工作方式与这两个标志相同
 
 ### 子代理和 agent team 中的 Task 跟踪工具
@@ -657,8 +657,8 @@ Task 跟踪工具如下：
 
 * **没有 `--tools` 列表或拒绝规则，且未为队友设置 `CLAUDE_CODE_ENABLE_TODO_TOOLS`**：队友拥有其自身模型默认具备的 Task 跟踪工具。
 * **在您的 shell 中导出了 `CLAUDE_CODE_ENABLE_TODO_TOOLS`**：Claude Code 不会将该变量传递给队友。若要同时为队友设置该变量，请在启动会话时通过 [`--settings`](https://code.claude.com/docs/zh-CN/settings#change-a-setting-for-one-session) 传入：`claude --settings '{"env":{"CLAUDE_CODE_ENABLE_TODO_TOOLS":"1"}}'`。
-* **`--tools` 中命名了 Task 跟踪工具**：队友在任何模型上都拥有这些工具。
-* **某个 Task 跟踪工具未包含在 `--tools` 中或在拒绝规则中被命名**：队友不具备该工具。
+* **`--tools` 中列出了 Task 跟踪工具**：队友在任何模型上都拥有这些工具。
+* **某个 Task 跟踪工具未包含在 `--tools` 中或在拒绝规则中被列出**：队友不具备该工具。
 
 ## WebFetch 工具行为
 

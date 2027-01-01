@@ -109,7 +109,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 在 v2.1.217 之前，每个变量独立遵循每键设置优先级，因此在用户设置或 shell 中设置的信号特定端点会将该信号重定向到离开托管收集器。
 
-当桌面应用或 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments) 运行器启动 Claude Code 并在其提供的环境中命名 OTLP 端点时，Claude Code 以相同的方式固定目标：启动器的遥测变量删除开发者设置的变量，就像托管设置一样。Claude Code 不会删除启动器本身设置的变量。需要 Claude Code v2.1.251 或更高版本。
+当桌面应用或 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments) 运行器启动 Claude Code 并在其提供的环境中指定 OTLP 端点时，Claude Code 以相同的方式固定目标：启动器的遥测变量删除开发者设置的变量，就像托管设置一样。Claude Code 不会删除启动器本身设置的变量。需要 Claude Code v2.1.251 或更高版本。
 
 ## 配置详情
 
@@ -362,7 +362,7 @@ Claude Code 从工具调用的成功返回时写入此事件，因此引发错�
 * Edit 或 Write 调用，除非您也设置 `OTEL_LOG_TOOL_DETAILS=1`
 * Claude Code 在运行期间移到后台、以便等待中的消息能够送达 Claude 的 WebFetch 或 WebSearch 调用。稍后到达的结果也不会被记录。要了解 Claude Code 何时移动调用，对于终端请参阅[Claude Code 何时发送您排队的内容](https://code.claude.com/docs/zh-CN/interactive-mode.md#when-claude-code-sends-what-you-queued)，对于 Agent SDK 会话请参阅 [`priority` 字段](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkusermessage)
 
-该事件携带这些属性，每个都在内容限制处截断（默认值 60 KB）。`门控` 命名变量一个属性需要在 `OTEL_LOG_TOOL_CONTENT=1` 之上，对于 Edit 和 Write，该变量门控事件本身而不是属性。
+该事件携带这些属性，每个都在内容限制处截断（默认值 60 KB）。`门控` 列出属性在 `OTEL_LOG_TOOL_CONTENT=1` 之外还需要的变量，对于 Edit 和 Write，该变量门控事件本身而不是属性。
 
 | 属性 | 描述 | 门控 |
 | - | - | - |

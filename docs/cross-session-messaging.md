@@ -47,7 +47,7 @@ Claude 会自己编写实际的消息，所以你的提示可以将内容留给 
 Explain what we just did to the session working on the payments API
 ```
 
-要自己命名目标，在你的提示中提及会话：输入 `@` 后跟会话名称的首字母，然后从自动补全列表中选择会话，方式与 [@-提及子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#invoke-subagents-explicitly) 相同。需要 Claude Code v2.1.232 或更高版本。Claude Code 会插入提及，例如 `@api-worker`，并告诉 Claude 它命名的是哪个会话，这样 Claude 可以向该会话发送消息而无需先列出你的会话。这个提示用提及命名目标：
+要自己指定目标，在你的提示中提及会话：输入 `@` 后跟会话名称的首字母，然后从自动补全列表中选择会话，方式与 [@-提及子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#invoke-subagents-explicitly) 相同。需要 Claude Code v2.1.232 或更高版本。Claude Code 会插入提及，例如 `@api-worker`，并告诉 Claude 它指的是哪个会话，这样 Claude 可以向该会话发送消息而无需先列出你的会话。这个提示用提及指定目标：
 
 ```text wrap theme={null}
 Let @api-worker know the schema migration finished
@@ -297,7 +297,7 @@ Claude Code 会为每个启用了跨会话消息传递的会话绑定一个收�
 接收和发送是单独的控制，因此关闭您需要的任何方向，或两者。对到达的消息使用 `crossSessionInbound`，对 Claude 可以发送或列出的内容使用权限规则：
 
 * **停止接收**：设置 `crossSessionInbound` 为 `refuse`，Claude Code 删除入站对等消息而不传递它们。从项目或本地设置，`refuse` 优先于所有其他来源，从您的用户设置它适用，除非托管设置或 `--settings` 标志设置值。
-* **停止发送和列出**：添加[权限拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)命名 `SendMessage` 和 `ListAgents`。两者都采用没有说明符的裸工具名称。
+* **停止发送和列出**：添加[权限拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)指定 `SendMessage` 和 `ListAgents`。两者都采用没有说明符的裸工具名称。
 
 管理员可以在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中为组织关闭两个方向，结合拒绝规则与 `refuse`：
 

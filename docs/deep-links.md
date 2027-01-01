@@ -186,11 +186,11 @@ Claude Desktop 会自行处理其 `claude://` 链接。要通过 SSH 在远程�
 
 ### 点击链接没有反应
 
-处理程序可能还没有注册。在交互式会话中，注册发生在您发送内容时，而不是在会话启动时。在该机器上启动一个交互式 `claude` 会话，发送任意提示词，退出，然后再试一次链接。如果您在没有桌面环境的 Linux 上，`xdg-open` 可能没有东西可以分派。
+处理程序可能还没有注册。在交互式会话中，注册发生在您发送内容时，而不是在会话启动时。在该机器上启动一个交互式 `claude` 会话，发送任意提示词，退出，然后再试一次链接。如果您在没有桌面环境的 Linux 上，`xdg-open` 可能没有可分派到的目标。
 
 ### 在 Linux 上找不到 xdg-open
 
-`xdg-open` 命令是 `xdg-utils` 包的一部分，最小服务器镜像、容器和 WSL 发行版通常会省略它。使用你的发行版的包管理器安装 `xdg-utils`，例如 `sudo apt install xdg-utils`，然后再次运行该命令。如果命令随后运行但没有打开任何内容，`xdg-open` 可能没有桌面环境可以分派；请参阅[点击链接没有反应](#clicking-the-link-does-nothing)。
+`xdg-open` 命令是 `xdg-utils` 包的一部分，最小服务器镜像、容器和 WSL 发行版通常会省略它。使用你的发行版的包管理器安装 `xdg-utils`，例如 `sudo apt install xdg-utils`，然后再次运行该命令。如果命令随后运行但没有打开任何内容，`xdg-open` 可能没有可分派到的桌面环境；请参阅[点击链接没有反应](#clicking-the-link-does-nothing)。
 
 ### 链接呈现为纯文本而不是可点击的
 
@@ -208,5 +208,5 @@ Claude Desktop 会自行处理其 `claude://` 链接。要通过 SSH 在远程�
 
 这些页面涵盖了启动或扩展 Claude Code 会话的相关方式：
 
-* [Skills](https://code.claude.com/docs/zh-CN/skills.md)：将长运行手册提示存储为仓库中的 `/skill`，以便深链接的 `q` 参数只需命名它
+* [Skills](https://code.claude.com/docs/zh-CN/skills.md)：将长运行手册提示存储为仓库中的 `/skill`，以便深链接的 `q` 参数只需指定其名称
 * [非交互模式](https://code.claude.com/docs/zh-CN/headless.md)：从脚本运行 Claude 并捕获输出而不打开终端

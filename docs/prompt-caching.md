@@ -337,7 +337,7 @@ Claude Code 按请求决定 TTL，每个请求都属于以下两个固定桶之�
 
 为了获得每个会话的摘要，运行 `/usage`。在主对话的第一个响应之后，Claude Code 会在会话块中添加一个[`Prompt cache (main)` 行](https://code.claude.com/docs/zh-CN/costs#prompt-cache-statistics)，显示会话的命中率、未命中计数以及缓存现在是否处于热状态。状态行脚本可以从[`prompt_cache` 对象](https://code.claude.com/docs/zh-CN/statusline#prompt-cache-fields)读取相同的数字。两者都需要 Claude Code v2.1.251 或更高版本。
 
-当 Claude Code 能够识别时，`Prompt cache (main)` 行还会命名最后一次未命中的可能原因，例如 `likely cause: tool definitions changed`。可能原因文本需要 Claude Code v2.1.260 或更高版本。
+当 Claude Code 能够识别时，`Prompt cache (main)` 行还会指出最后一次未命中的可能原因，例如 `likely cause: tool definitions changed`。可能原因文本需要 Claude Code v2.1.260 或更高版本。
 
 为了在整个组织中获得可见性，OpenTelemetry 导出器报告每个用户和会话的缓存读取和创建令牌。有关指标和事件属性参考，请参阅[监控使用](https://code.claude.com/docs/zh-CN/monitoring-usage.md)。
 

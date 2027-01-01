@@ -114,7 +114,7 @@ aws sso login --profile=your-profile-name
 export AWS_PROFILE=your-profile-name
 ```
 
-Claude Code 从配置文件的 `sso_region` 命名的 IAM Identity Center 区域请求角色凭据，这不需要与您运行 Amazon Bedrock 的区域匹配。
+Claude Code 从配置文件的 `sso_region` 指定的 IAM Identity Center 区域请求角色凭据，这不需要与您运行 Amazon Bedrock 的区域匹配。
 
 #### 使用 AWS 管理控制台凭据
 
@@ -667,7 +667,7 @@ Claude Code 将您的[CA 证书存储](https://code.claude.com/docs/zh-CN/networ
 
 Amazon Bedrock 以二进制事件流格式流式传输 `InvokeModelWithResponseStream` 响应，标头为 `Content-Type: application/vnd.amazon.eventstream`。Claude Code 和 Amazon Bedrock 之间的网关或代理必须转发响应正文及其标头，包括 `Content-Type`，就像 Amazon Bedrock 发送的那样。
 
-如果网关将 `Content-Type` 重写为另一个值，Claude Code 会拒绝响应，错误以 `Bedrock streaming response has content-type` 开头，命名它收到的值。常见的重写是 `text/event-stream`，来自将流重新发出为服务器发送事件的集成。有关错误消息中提到的 `CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD` 变量，请参阅 [Bedrock streaming response has an unexpected content-type](https://code.claude.com/docs/zh-CN/errors.md#bedrock-streaming-response-has-an-unexpected-content-type)。
+如果网关将 `Content-Type` 重写为另一个值，Claude Code 会拒绝响应，错误以 `Bedrock streaming response has content-type` 开头，并指出它收到的值。常见的重写是 `text/event-stream`，来自将流重新发出为服务器发送事件的集成。有关错误消息中提到的 `CLAUDE_CODE_DISABLE_BEDROCK_CONTENT_TYPE_GUARD` 变量，请参阅 [Bedrock streaming response has an unexpected content-type](https://code.claude.com/docs/zh-CN/errors.md#bedrock-streaming-response-has-an-unexpected-content-type)。
 
 如果网关删除或清空标头，Claude Code 会假设正文是 Amazon Bedrock 的事件流并对其进行解码，因此网关未修改地通过的正文会继续流式传输。
 
@@ -689,8 +689,8 @@ Amazon Bedrock 以二进制事件流格式流式传输 `InvokeModelWithResponseS
 
 要修复来自 Mantle 端点的 `403`，请检查错误是否注明了某个 IAM 操作：
 
-* 如果错误命名了 `bedrock-mantle:` 操作，请为您的 IAM 身份授予该操作。
-* 如果错误没有命名任何操作且您的凭证有效，您的 AWS 账户没有被授予访问您请求的模型的权限。联系您的 AWS 账户团队以请求访问。
+* 如果错误中提到了 `bedrock-mantle:` 操作，请为您的 IAM 身份授予该操作。
+* 如果错误没有指明任何操作且您的凭证有效，您的 AWS 账户没有被授予访问您请求的模型的权限。联系您的 AWS 账户团队以请求访问。
 
 指出模型 ID 的 `400` 意味着该模型不在 Mantle 上提供。Mantle 有其自己的模型阵容，与标准 Amazon Bedrock 目录分开，因此推理配置文件 ID（如 `us.anthropic.claude-sonnet-4-6`）不起作用。
 

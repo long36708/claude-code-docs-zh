@@ -165,7 +165,7 @@ CCR_FORCE_BUNDLE=1 claude --cloud "Run the test suite and fix any failures"
 * 目录必须是具有至少一个提交的 git 存储库
 * 捆绑的存储库必须小于 100 MB。较大的存储库会回退到仅捆绑当前分支，然后回退到工作树的单个压缩快照，如果快照仍然太大则失败
 * 未跟踪的文件不包括在内；对您希望云端会话看到的文件运行 `git add`
-* 在 macOS、Linux 和 WSL 上，当 Claude Code 无法遵循影响哪些属性规则适用于您的文件的 git 设置时，它会拒绝上传，例如在包含的配置文件中设置的 `core.attributesFile`。[拒绝消息](https://code.claude.com/docs/zh-CN/errors.md#the-repository-upload-cant-follow-a-git-setting) 命名该设置和修复
+* 在 macOS、Linux 和 WSL 上，当 Claude Code 无法遵循影响哪些属性规则适用于您的文件的 git 设置时，它会拒绝上传，例如在包含的配置文件中设置的 `core.attributesFile`。[拒绝消息](https://code.claude.com/docs/zh-CN/errors.md#the-repository-upload-cant-follow-a-git-setting) 指出该设置和修复方法
 * 从捆绑创建的会话只有在您的 [GitHub 连接](#github-authentication-options) 对该存储库具有推送访问权限时，才能推送回 GitHub 远程
 
 在 macOS、Linux 和 WSL 上，上传还需要 git 2.31 或更高版本以及受支持的检出布局。当检出不满足这些要求时，Claude Code 不会启动会话。它会打印一条包含 `Not uploading this working tree:` 的错误，指明原因并说明需要更改的内容。以下是常见原因：

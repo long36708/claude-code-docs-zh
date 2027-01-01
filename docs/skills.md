@@ -200,7 +200,7 @@ Claude Code 从启动它的目录和每个父目录（直到存储库根目录�
 当嵌套 skill 的目录名称与另一个 skill 的名称匹配时，两者都保持可用。在存储库根目录有一个 `deploy` skill，在 `apps/web/.claude/skills/` 中有另一个：
 
 * `/deploy` 运行根 skill。Claude Code 还为 Claude 列出目录限定的变体，并指示调用其目录包含它正在处理的文件的那个，因此嵌套 skill 仍然适用于 `apps/web/` 中的工作。
-* `/apps/web:deploy` 单独运行嵌套 skill。其描述命名了它适用的目录。
+* `/apps/web:deploy` 单独运行嵌套 skill。其描述指明了它适用的目录。
 
 ### 从项目外的目录加载 skills
 
@@ -793,7 +793,7 @@ Claude Code 从技能的 frontmatter 中的 `shell` 键和你的环境中选择�
 
 * **工作目录**：Claude Code 在会话 shell 的当前工作目录中运行每个命令。当 Claude 运行 `cd` 时，该目录会移动。在必须每次都以相同方式解析的路径中使用 [`${CLAUDE_SKILL_DIR}` 或 `${CLAUDE_PROJECT_DIR}`](#available-string-substitutions)。
 * **stderr**：使用默认的 `bash` shell，Claude Code 将 stderr 合并到 stdout。命令写入 stderr 的任何内容都会出现在注入的文本中。
-* **超时**：每个命令在 Bash 工具的默认 2 分钟[超时](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)下运行。当 Bash 工具[将超时的命令移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)时，技能仍然呈现。注入的文本报告移动并命名后台任务和收集命令输出的文件。当命令是 Bash 工具从不自动后台化的命令之一时，Claude Code 在超时时杀死它。该失败[中止调用](#when-an-injected-command-fails)。
+* **超时**：每个命令在 Bash 工具的默认 2 分钟[超时](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)下运行。当 Bash 工具[将超时的命令移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)时，技能仍然呈现。注入的文本报告移动并指明后台任务和收集命令输出的文件。当命令是 Bash 工具从不自动后台化的命令之一时，Claude Code 在超时时杀死它。该失败[中止调用](#when-an-injected-command-fails)。
 * **输出大小**：超过 Bash 工具内联上限的输出作为文件路径加短预览到达，而不是截断的文本。[输出限制](https://code.claude.com/docs/zh-CN/tools-reference.md#output-limits)涵盖上限以及如何调整每个边界。
 
 PowerShell 工具对它运行的命令应用相同的超时、后台化和输出上限行为。有关其具体信息，请参阅 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool)部分。
@@ -923,7 +923,7 @@ Skill(deploy *)
 
 权限语法：`Skill(name)` 用于精确匹配，`Skill(name *)` 用于带任何参数的前缀匹配。
 
-下表显示了你的 `deny` 规则命名的名称类型，Claude Code 除了你写的名称外还会阻止什么。
+下表按规则中名称的类型，显示 `deny` 规则除了你写的名称外还会阻止什么。
 
 | 你的 `deny` 规则名称 | 示例规则 | Claude Code 也会阻止 |
 | :- | :- | :- |
@@ -933,7 +933,7 @@ Skill(deploy *)
 | 同步技能的插件形式 | `Skill(deploy:deploy)` | 同步的技能 |
 | [参数形式](https://code.claude.com/docs/zh-CN/permissions.md#match-by-input-parameter)中的技能 | `Skill(skill:deploy)` | 该技能无论 Claude 以哪个名称调用它，包括其别名和显示名称 |
 
-在 v2.1.260 之前，当拒绝规则仅命名未限定的名称时，Claude Code 不会阻止列在其限定名称下的嵌套技能。
+在 v2.1.260 之前，当拒绝规则仅指定未限定的名称时，Claude Code 不会阻止列在其限定名称下的嵌套技能。
 
 Claude Code 仅根据 skill 自己的名称和 Claude 调用中使用的名称匹配 `allow` 规则。要在没有确认提示的情况下批准[同步 skill](#how-synced-skills-behave)，请使用其 `Use skill` 确认提示中显示的名称添加 `allow` 规则。以下示例使用[保留的 `anthropic-skills` 命名空间](#names-reserved-for-synced-skills)中的名称：
 

@@ -92,7 +92,7 @@ fi
 
 安装提示仅在交互式终端会话中出现。在 `claude -p` 运行中、在子代理运行中以及在 hook 命令输出中，标签被剥离且不显示安装提示。所有这些检查也必须通过：
 
-* **官方且可安装**：`value` 命名一个 Claude Code 在其官方市场本地副本中找到的插件，该插件尚未安装，且没有策略阻止
+* **官方且可安装**：`value` 指定一个 Claude Code 在其官方市场本地副本中找到的插件，该插件尚未安装，且没有策略阻止
 * **分析打开**：Claude Code 的分析关闭的会话永远不会提示，例如设置了 `DISABLE_TELEMETRY`、`DO_NOT_TRACK` 或 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话，或在第三方提供商（如 Amazon Bedrock）上的会话，其中[自动遥测选择退出](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider)适用
 * **频率限制**：每个会话一个安装提示，每个插件永远只有一个安装提示（无论用户的答案如何），一旦在该机器上为 100 个插件提示过，就没有提示
 * **未被关闭**：用户尚未选择 **No, and don't show plugin installation hints again**
@@ -120,7 +120,7 @@ fi
 ─────────────────────────────────────────────────────────────
 ```
 
-对话框命名 Claude 运行的 shell 命令的第一个单词，以便用户可以发现不匹配。每个答案都有一个效果：
+对话框会显示 Claude 运行的 shell 命令的第一个单词，以便用户可以发现不匹配。每个答案都有一个效果：
 
 * **Yes, install**：在[用户作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)安装该插件
 * **No, and don't show plugin installation hints again**：为该用户关闭今后的安装提示

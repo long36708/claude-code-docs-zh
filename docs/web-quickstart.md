@@ -179,7 +179,6 @@ Claude 克隆仓库，如果配置了则运行您的设置脚本，并开始工�
 | 参数 | 描述 |
 | :- | :- |
 | `prompt` | 要在输入框中预填充的提示文本。也接受别名 `q`。 |
-| `prompt_url` | 要从中获取提示文本的 URL，用于太长而无法嵌入查询字符串的提示。URL 必须允许跨源请求。当也设置了 `prompt` 时被忽略。 |
 | `repositories` | 要预选的 `owner/repo` 段的逗号分隔列表。也接受别名 `repo`。 |
 | `environment` | [环境](#connect-github)的名称或 ID 以预选。 |
 

@@ -379,7 +379,7 @@ test('/tally reports the tool calls the mod has seen', async ($, on) => {
 claude plugin test
 ```
 
-输出命名每个测试及其是否通过，时间从运行到运行变化：
+输出列出每个测试及其是否通过，时间从运行到运行变化：
 
 ```text theme={null}
 tests/first-mod.test.ts:

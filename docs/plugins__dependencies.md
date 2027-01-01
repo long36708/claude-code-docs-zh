@@ -133,11 +133,11 @@ claude --plugin-dir ./my-dependency --plugin-dir ./my-plugin
 依赖的本地副本满足你的 plugin 的依赖条目，所以你不需要从其市场安装依赖。
 
 * **不需要 `version`**：依赖的本地 `plugin.json` 也不需要 `version`，因为 [版本约束](#declare-a-dependency-with-a-version-constraint) 不会针对本地副本进行检查。
-* **命名市场的条目**：命名市场的条目在 Claude Code v2.1.242 或更高版本上也匹配本地副本。
+* **指定市场的条目**：指定市场的条目在 Claude Code v2.1.242 或更高版本上也匹配本地副本。
 
 在你从其市场安装依赖之前，每当本地副本被禁用或不存在时，你的 plugin 都会停止加载：
 
-* **你禁用了本地副本**：你的 plugin 在下一次 plugin 加载时被禁用，错误以 `is disabled — enable it or remove the dependency` 结尾。当错误将依赖命名为 `<name>@inline` 时，该标识符指的是 `--plugin-dir` 副本。
+* **你禁用了本地副本**：你的 plugin 在下一次 plugin 加载时被禁用，错误以 `is disabled — enable it or remove the dependency` 结尾。当错误将依赖显示为 `<name>@inline` 时，该标识符指的是 `--plugin-dir` 副本。
 * **你启动了一个没有依赖的 `--plugin-dir` 标志的会话**：错误报告依赖未安装。再次传递标志，或从其市场安装依赖。
 
 当两个插件都在一个父文件夹中时，您可以将该文件夹传递给 `--plugin-dir` 一次。如果该文件夹本身不是插件，Claude Code 会将其作为 [插件文件夹](https://code.claude.com/docs/zh-CN/plugins/create.md#load-a-folder-of-plugins) 加载。需要 Claude Code v2.1.265 或更高版本。

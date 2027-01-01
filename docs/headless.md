@@ -159,7 +159,7 @@ claude -p "Run the test suite in the background and report the result" \
 
 ## 示例
 
-这些示例突出了常见的 CLI 模式。对于命名文件（如 `auth.py` 或 `build-error.txt`）的命令，请替换为您自己项目中的文件。在 CI 或其他脚本环境中，添加 [`--bare`](#start-faster-with-bare-mode)，以便 Claude Code 启动时不加载您的 hook、自动记忆或 `CLAUDE.md`。
+这些示例突出了常见的 CLI 模式。对于引用了文件（如 `auth.py` 或 `build-error.txt`）的命令，请替换为您自己项目中的文件。在 CI 或其他脚本环境中，添加 [`--bare`](#start-faster-with-bare-mode)，以便 Claude Code 启动时不加载您的 hook、自动记忆或 `CLAUDE.md`。
 
 ### 通过 Claude 管道传输数据
 
@@ -317,7 +317,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 * `plugin_install` 事件，当设置了 [`CLAUDE_CODE_SYNC_PLUGIN_INSTALL`](https://code.claude.com/docs/zh-CN/env-vars) 时。
 * [`hook_started`、`hook_progress` 和 `hook_response` 事件](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkhookstartedmessage)，当配置的 [`SessionStart`](https://code.claude.com/docs/zh-CN/hooks#sessionstart) 或 [`Setup`](https://code.claude.com/docs/zh-CN/hooks#setup) hook 运行时。这些事件在 hook 生成时流式传输。
 
-该事件还携带一个可选的 `capabilities` 字符串数组，命名此 Claude Code 版本实现的协议行为，例如 `interrupt_receipt_v1` 或 `interrupt_cancel_queued_v1`。检查它以进行功能检测，而不是比较版本字符串，并忽略您不认识的值。有关功能列表，请参阅 [`SDKSystemMessage`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdksystemmessage)。
+该事件还携带一个可选的 `capabilities` 字符串数组，列出此 Claude Code 版本实现的协议行为，例如 `interrupt_receipt_v1` 或 `interrupt_cancel_queued_v1`。检查它以进行功能检测，而不是比较版本字符串，并忽略您不认识的值。有关功能列表，请参阅 [`SDKSystemMessage`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdksystemmessage)。
 
 #### 当插件或 MCP 服务器未加载时使 CI 失败
 

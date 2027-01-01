@@ -193,7 +193,7 @@ claude plugin install formatter@your-org --scope project
 
 在终端中，命令完成时打印 `Installed plugin: formatter@your-org (scope: project)`。
 
-某些插件通过运行其市场命名的命令来安装，称为 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)。`claude plugin install` 会向您显示该命令，并要求您在其运行前接受它。脚本没有人来回答该提示，因此在那里传递 `--yes` 以接受它。
+某些插件通过运行其市场指定的命令来安装，称为 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)。`claude plugin install` 会向您显示该命令，并要求您在其运行前接受它。脚本没有人来回答该提示，因此在那里传递 `--yes` 以接受它。
 
 有关其他 `claude plugin install` 标志，请参阅 [plugin install](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-install)。
 
@@ -224,7 +224,7 @@ claude plugin install formatter@your-org --scope project
 
 ### 用一条命令添加市场并安装
 
-要从您尚未添加的市场安装插件，请在安装命令中使用 `--marketplace` 命名市场来源，可以在会话中或从 shell 中执行。来源采用 [与 `/plugin marketplace add` 相同的形式](#add-a-marketplace)，例如 GitHub `owner/repo`、git URL 或本地路径。单独给出插件名称，不带 `@marketplace` 后缀。
+要从您尚未添加的市场安装插件，请在安装命令中使用 `--marketplace` 指定市场来源，可以在会话中或从 shell 中执行。来源采用 [与 `/plugin marketplace add` 相同的形式](#add-a-marketplace)，例如 GitHub `owner/repo`、git URL 或本地路径。单独给出插件名称，不带 `@marketplace` 后缀。
 
 #### 在会话中添加和安装
 
@@ -265,7 +265,7 @@ shell 命令添加市场时没有确认步骤。您已从该来源添加的市�
 私有市场是您需要凭证才能克隆的存储库中的市场，在 GitHub 或任何其他 git 主机上。您使用与公共市场相同的 `/plugin marketplace add` 或 `claude plugin marketplace add` 命令添加它。Claude Code 使用已在您的机器上的 git 凭证克隆它，从不提示，因此每种连接方式都有要求：
 
 * **HTTPS**：您的 git 凭据助手适用，因此您使用 `gh auth login`、macOS Keychain 或 `git-credential-store` 设置的访问权限有效。git 的提示和 askpass 程序均被关闭，包括在 `GIT_ASKPASS` 中设置的程序，因此当 git 需要询问凭据时，克隆会直接失败而不是提示。
-* **SSH**：主机必须已在您的 `known_hosts` 文件中，密钥必须在没有密码短语提示的情况下工作。如果您的 git 设置在 `GIT_SSH_COMMAND`、`GIT_SSH` 或您的 git 配置的 `core.sshCommand` 中命名 SSH 程序，Claude Code 运行该程序。
+* **SSH**：主机必须已在您的 `known_hosts` 文件中，密钥必须在没有密码短语提示的情况下工作。如果您的 git 设置在 `GIT_SSH_COMMAND`、`GIT_SSH` 或您的 git 配置的 `core.sshCommand` 中指定 SSH 程序，Claude Code 运行该程序。
 * **GitHub `owner/repo` shorthand**：Claude Code 检查您的 SSH 密钥是否向 `github.com` 认证，如果认证则通过 SSH 克隆，如果不认证则通过 HTTPS 克隆。设置 [`CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`](https://code.claude.com/docs/zh-CN/env-vars#variables) 以跳过该检查并始终通过 HTTPS 克隆。
 
 当您运行 `/plugin install`、`/plugin marketplace update` 和 `claude plugin update` 时，相同的凭证适用。
@@ -346,7 +346,7 @@ Claude Code 在以 `claudeai-` 开头的本地名称下注册市场，该名称�
 
 * **Install**：Claude Code 也在相同范围安装并启用插件的声明依赖项。成功消息列出它们。
 * **Enable**：Claude Code 也启用已安装但禁用的插件的依赖项。如果声明的依赖项未安装，启用失败，消息告诉您先安装它。
-* **Disable**：当另一个启用的插件仍需要您命名的插件时，Claude Code 拒绝并打印以正确顺序禁用两者的链式命令。
+* **Disable**：当另一个启用的插件仍需要您指定的插件时，Claude Code 拒绝并打印以正确顺序禁用两者的链式命令。
 * **Uninstall**：自动安装的依赖项保留到您在 shell 中运行 `claude plugin prune` 为止；请参阅 [plugin prune](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-prune)。
 
 如果您改为使用 `--plugin-dir` 加载插件，请参阅 [在本地测试插件及其依赖](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#test-a-plugin-and-its-dependency-locally)。

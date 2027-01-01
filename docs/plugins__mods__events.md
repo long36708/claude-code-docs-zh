@@ -14,7 +14,7 @@ agent:
 
 > 从 mod 处理 Claude Code 事件：观察、重写或回答工具调用、提示和轮次，过滤 hook 处理的事件，并为其他 mod 做计划。
 
-hook 是一个事件处理程序，即 Claude Code 在命名事件发生时运行的函数。事件包括工具调用、提交的提示词、模型请求，以及会话的开始或结束。使用 [`on(eventName, handler)`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 函数注册 hook。
+hook 是一个事件处理程序，即 Claude Code 在指定事件发生时运行的函数。事件包括工具调用、提交的提示词、模型请求，以及会话的开始或结束。使用 [`on(eventName, handler)`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 函数注册 hook。
 
 在开始之前，请先构建您的[第一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)。有关每个事件及其确切字段，请参阅[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)。
 

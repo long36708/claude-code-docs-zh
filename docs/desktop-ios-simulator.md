@@ -75,7 +75,7 @@ sudo xcode-select -s /Applications/Xcode-26.4.app
 
 当您的请求是关于查看应用时，例如"新屏幕看起来对吗？"，Claude 会在开始工作之前启动模拟器。在 Claude 修复错误或更改屏幕后，请要求它验证更改。
 
-模拟器窗格显示应用实际启动的任何设备。要在特定设备上测试，在你的请求中命名它，例如"在 iPhone SE 模拟器上运行它"，Claude 在构建和启动时会针对该设备。
+模拟器窗格显示应用实际启动的任何设备。要在特定设备上测试，在你的请求中指明该设备，例如"在 iPhone SE 模拟器上运行它"，Claude 在构建和启动时会针对该设备。
 
 Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xcode 27 的 Device Hub 中。Claude 可以在你已经启动的设备上安装应用。
 

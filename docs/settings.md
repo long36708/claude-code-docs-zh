@@ -155,7 +155,7 @@ Claude Code 的系统提示未发布。要给 Claude 常设指令，使用 [`CLA
 }
 ```
 
-`permissions` 下的每个条目是一个命名工具及其可能做什么的规则；[配置权限](https://code.claude.com/docs/zh-CN/permissions.md)解释语法。`$schema` 行指向 Claude Code 设置的[已发布 JSON 架构](https://json.schemastore.org/claude-code-settings.json)，它在 VS Code、Cursor 和任何其他支持 JSON 架构的编辑器中为您提供自动完成和内联验证。架构可能滞后于最新的 CLI 版本，因此最近记录的键上的验证警告并不意味着您的配置无效。
+`permissions` 下的每个条目是一条指定工具及其可以做什么的规则；[配置权限](https://code.claude.com/docs/zh-CN/permissions.md)解释语法。`$schema` 行指向 Claude Code 设置的[已发布 JSON 架构](https://json.schemastore.org/claude-code-settings.json)，它在 VS Code、Cursor 和任何其他支持 JSON 架构的编辑器中为您提供自动完成和内联验证。架构可能滞后于最新的 CLI 版本，因此最近记录的键上的验证警告并不意味着您的配置无效。
 
 保存后，在 Claude Code 内运行 `/status` 以确认文件已加载；[确认已加载的内容](#check-what-loaded)说明 `Setting sources` 行显示什么以及如何报告损坏的文件。
 

@@ -34,7 +34,7 @@ File checkpointing跟踪在agent会话期间通过[Write](https://code.claude.co
 
 要使用文件checkpointing，在您的选项中启用它，从响应流中捕获checkpoint UUID，然后在需要恢复时调用`rewindFiles()`（TypeScript）或`rewind_files()`（Python）。
 
-本部分中的示例使用提示"重构身份验证模块"。在包含身份验证模块的项目中运行它们，或更改提示以命名项目中存在的文件，以便您可以观看文件更改并查看回滚如何恢复它们。
+本部分中的示例使用提示"重构身份验证模块"。在包含身份验证模块的项目中运行它们，或更改提示以指明项目中存在的文件，以便您可以观看文件更改并查看回滚如何恢复它们。
 
 此示例启用checkpointing，从响应流中捕获checkpoint UUID和会话ID，然后稍后恢复会话以回滚文件。示例中的编号注释与以下步骤相对应。
 

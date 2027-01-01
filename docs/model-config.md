@@ -306,7 +306,7 @@ API error: 403 ...
 * 版本前缀，如 `claude-sonnet-4-5`。它也会匹配以另一个段扩展它的后续模型 ID。例如，`claude-fable-5` 允许 Fable 5、Fable 5.1 和 Fable 5.2，而 `claude-fable-5-1` 仅允许 Fable 5.1
 * 完整模型 ID，如 `claude-sonnet-4-5-20250929`
 
-要阻止列表允许的模型，或使每个模型 ID 条目仅允许它命名的版本，请参阅[阻止特定模型或版本](#block-specific-models-or-versions)。
+要阻止列表允许的模型，或使每个模型 ID 条目仅允许它指定的版本，请参阅[阻止特定模型或版本](#block-specific-models-or-versions)。
 
 在嵌入 Claude Code 并设置 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的平台上，主机的模型配置优先于托管模型设置，而托管的 `availableModels` 允许列表保持有效，除非主机提供自己的列表；[托管设置优先级的例外](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)说明了主机覆盖的键和变量。
 
@@ -459,7 +459,7 @@ Models 页面有以下限制：
 
 当 Claude Code 应用的托管设置定义 `availableModels` 时，该列表单独适用，除了[提供自己的主机平台](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)：用户、项目或本地设置中的条目无法扩展它，Claude Code 也永远不会跨托管源合并 `availableModels`；[Claude Code 如何组合托管源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说明了哪个源的列表适用。否则，来自用户、项目和本地设置的列表像其他数组设置一样[连接和去重](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。在 Claude Code v2.1.175 之前，来自较低优先级作用域的条目合并到托管列表中，而不是被它替换。
 
-在有效列表中，命名系列中特定模型的条目（无论是版本前缀还是完整模型 ID）禁用该系列的通配符条目。例如，使用 `["sonnet", "claude-sonnet-4-5"]` 时，用户只能选择 `claude-sonnet-4-5` [匹配](#restrict-model-selection)的模型 ID，而不是每个 Sonnet 模型。
+在有效列表中，指定系列中特定模型的条目（无论是版本前缀还是完整模型 ID）禁用该系列的通配符条目。例如，使用 `["sonnet", "claude-sonnet-4-5"]` 时，用户只能选择 `claude-sonnet-4-5` [匹配](#restrict-model-selection)的模型 ID，而不是每个 Sonnet 模型。
 
 ### Mantle 模型 ID
 
@@ -470,7 +470,7 @@ Models 页面有以下限制：
 `availableModels` 条目（如 `claude-opus-5`）也允许扩展它的后续版本（如 Opus 5.5），一旦 Claude Code 支持它们。两个托管设置让您暂缓采用一个版本，两者都需要 Claude Code v2.1.283 或更高版本：
 
 * [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels)：列出要阻止的模型。即使 `availableModels` 允许，列出的模型也被阻止，该键也适用于根本没有允许列表的情况。没有条目阻止的版本保持允许
-* [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch)：将其设置为 `"exact"`，以便 `availableModels` 中的每个模型 ID 仅允许它命名的版本。列出的模型 ID 的较新版本然后保持被阻止，直到您将其添加到列表中
+* [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch)：将其设置为 `"exact"`，以便 `availableModels` 中的每个模型 ID 仅允许它所指定的版本。列出的模型 ID 的较新版本然后保持被阻止，直到您将其添加到列表中
 
 较早的版本忽略两个键，因此也设置 [`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion) 以防止这些版本启动。
 
@@ -489,9 +489,9 @@ Models 页面有以下限制：
 
 1. 同一模型系列中未被阻止的版本
 2. 较低成本系列中允许的模型：Sonnet，然后 Haiku
-3. 命名允许模型的第一个 `availableModels` 条目
+3. 指定允许模型的第一个 `availableModels` 条目
 
-如果没有任何步骤找到模型，在 Default 选项上的会话会[拒绝启动](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-block-the-default-model)，并显示命名要修复的键的错误。`"exact"` 列表仅当托管 `availableModels` 列表至少命名一个模型或系列时才影响 Default 选项。
+如果没有任何步骤找到模型，在 Default 选项上的会话会[拒绝启动](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-block-the-default-model)，并显示指出要修复的键的错误。`"exact"` 列表仅当托管 `availableModels` 列表至少列出一个模型或系列时才影响 Default 选项。
 
 请在托管设置中设置 `deniedModels` 和 `availableModelsMatch`。在其他任何位置，Claude Code 都会忽略它们并显示警告。
 

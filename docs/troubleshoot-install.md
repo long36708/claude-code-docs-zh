@@ -751,7 +751,7 @@ npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running scri
     + CategoryInfo          : SecurityError: (:) [], PSSecurityException
 ```
 
-当您在 npm 安装后运行 `claude` 时，同样的错误会命名 `claude.ps1`。PowerShell 的执行策略阻止了 npm 为其命令创建的 `.ps1` 启动程序脚本。该策略适用于脚本文件，因此不会影响 PowerShell 安装程序 `irm https://claude.ai/install.ps1 | iex`，它直接运行下载的文本。
+当您在 npm 安装后运行 `claude` 时，同样的错误会提到 `claude.ps1`。PowerShell 的执行策略阻止了 npm 为其命令创建的 `.ps1` 启动程序脚本。该策略适用于脚本文件，因此不会影响 PowerShell 安装程序 `irm https://claude.ai/install.ps1 | iex`，它直接运行下载的文本。
 
 **解决方案：**
 
@@ -1147,7 +1147,7 @@ npm error errno -39
 npm error ENOTEMPTY: directory not empty, rename '...'
 ```
 
-`npm error path` 行命名 npm 无法移动的目录。删除该目录和其旁边的任何剩余 `.claude-code-*` 目录，这些目录可能由较早的中断运行留下。以下命令使用 `npm root -g` 找到您的全局包目录；如果 `npm error path` 行命名的目录不在 `npm root -g` 打印的目录下，例如因为您使用 nvm 切换了 Node 版本，请改为删除错误命名的目录：
+`npm error path` 行指出了 npm 无法移动的目录。删除该目录和其旁边的任何剩余 `.claude-code-*` 目录，这些目录可能由较早的中断运行留下。以下命令使用 `npm root -g` 找到您的全局包目录；如果 `npm error path` 行指出的目录不在 `npm root -g` 打印的目录下，例如因为您使用 nvm 切换了 Node 版本，请改为删除错误信息中指出的目录：
 
 > [tab] macOS/Linux
 >

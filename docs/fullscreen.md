@@ -63,7 +63,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 | 您设置了 `CLAUDE_CODE_NO_FLICKER=1` | 全屏 |
 | Claude Code [在此机器上失败的全屏启动后关闭了全屏](#fullscreen-renderer-didnt-finish-starting) | 经典 |
 | 您在 iTerm2 的 [`tmux -CC` 集成模式](#use-with-tmux)中，或您通过 SSH 连接到在 Windows 上运行的 Claude Code | 经典 |
-| 您保存了 [`tui` 设置](https://code.claude.com/docs/zh-CN/settings-reference#tui) | 该设置命名的渲染器 |
+| 您保存了 [`tui` 设置](https://code.claude.com/docs/zh-CN/settings-reference#tui) | 该设置指定的渲染器 |
 | 您的会话不[从 Anthropic 获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，并且 Claude Code 已停止在此机器上提供启动对话框 | 经典 |
 | 您的会话不从 Anthropic 获取功能标志，并且此机器的第一次 Claude Code 启动运行了 v2.1.239 或更高版本 | 全屏 |
 | 您的会话从 Anthropic 获取功能标志，并且您在 2026 年 5 月 6 日或之后首次使用 Claude Code | 全屏 |
@@ -109,7 +109,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
   * 当发送者是[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)或在您的会话中运行的另一个 Agent 时，单击也会展开暗淡的 `Message from @<sender>` 行。
 * **在 macOS 上按住 `Cmd`，或在 Linux 和 Windows 上按住 `Ctrl`，然后单击 URL 或文件路径**以打开它。当由 Claude Code 处理单击时，工具输出中的文件路径会在您的文件管理器中打开并选中该文件。
   * 在 Linux 和 WSL 上，单击文件路径需要一个提供 `org.freedesktop.FileManager1` D-Bus 接口的文件管理器。如果没有，则不会打开任何内容。
-  * Claude Code 将网络 (UNC) 路径（例如 `\\server\share\file.ts`）呈现为纯文本，没有链接，因为打开网络路径可能会将您的 Windows 凭据发送到它命名的主机。
+  * Claude Code 将网络 (UNC) 路径（例如 `\\server\share\file.ts`）呈现为纯文本，没有链接，因为打开网络路径可能会将您的 Windows 凭据发送到它所指向的主机。
   * 在 macOS 上的 Ghostty 或 Warp 中，当 Claude Code 能够在[对话旁边](#view-a-file-beside-the-conversation)显示文件时，按住 `Cmd` 并单击文件路径即可在那里打开它。
   * 在 VS Code 集成终端和类似的基于 xterm.js 的终端中，Claude Code 遵循终端自己的链接处理程序，该处理程序使用相同的手势。
 * **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词、文件路径或 URL。三击选择该行。

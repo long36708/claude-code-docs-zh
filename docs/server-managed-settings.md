@@ -100,11 +100,11 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 **3. 保存并部署**
 
-保存您的更改。Claude Code 客户端在下次启动或每小时轮询周期时接收更新的设置。
+保存您的更改，即使您看到了[针对有效设置的错误](#editor-error-for-a-valid-setting)。Claude Code 客户端在下次启动或每小时轮询周期时接收更新的设置。
 
-编辑器会根据已发布的 Claude Code 设置 JSON schema 检查您的 JSON。如果在可解析的 JSON 中发现问题，它会显示警告并更改保存按钮的标签。当已保存设置时，标签为 **Update with errors**；当尚未保存任何设置时，标签为 **Add with errors**。该按钮仍然会保存，因为 schema 警告不会阻止保存。
+### 托管设置编辑器对有效设置显示错误
 
-该 schema [可能落后于最新版本](https://code.claude.com/docs/zh-CN/settings.md#edit-a-settings-file)，因此编辑器可能会标记[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings)中已记录的键或值。Claude Code 会接收您保存的键和值，并在加载它们时运行[自己的验证](#invalid-entries-in-delivered-settings)。
+当 claude.ai 上的托管设置编辑器显示 `Errors detected in schema` 时，您仍然可以保存。编辑器的 schema 可能落后于 Claude Code 的版本发布。如果 JSON 中带下划线的部分是已记录的[设置值](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings)或 [hook 事件](https://code.claude.com/docs/zh-CN/hooks.md#hook-events)，并且不是重复的键，请点击 **Save with errors**。Claude Code 在加载您的设置时会[对其进行验证](#invalid-entries-in-delivered-settings)。
 
 ### 验证设置传递
 
@@ -431,7 +431,7 @@ Claude Code 会在不向用户显示批准对话框的情况下应用某些下�
 
 Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 是否需要批准：真值只会开启[响应体空闲超时](https://code.claude.com/docs/zh-CN/network-config.md#streaming-idle-watchdogs)，因此 Claude Code 会在不询问用户的情况下应用它。对于任何其他非空值，Claude Code 会显示该对话框。在 v2.1.248 之前，任何非空值都会触发该对话框。
 
-[`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 是否需要批准也取决于下发的值。仅用于标记请求的标头（例如 `Accept-Language`）无需对话框即可生效。命名凭据、组织或租户选择器、路由或主机覆盖，或 API 行为标头的行（例如 `Authorization`、`X-Api-Key`、`Host`、`anthropic-beta` 或 `X-Amzn-Bedrock-*` 标头）需要批准。如果某行的名称不是有效的 HTTP 标头 token，或其值包含 HTTP 标头无法承载的字符，该行也需要批准。该检查会匹配标头名称中的单词，因此包含 `client` 和 `version` 的 `X-Client-Version` 也需要批准。在 v2.1.251 之前，任何 `ANTHROPIC_CUSTOM_HEADERS` 值都无需批准即可生效。
+[`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 是否需要批准也取决于下发的值。仅用于标记请求的标头（例如 `Accept-Language`）无需对话框即可生效。指定凭据、组织或租户选择器、路由或主机覆盖，或 API 行为标头的行（例如 `Authorization`、`X-Api-Key`、`Host`、`anthropic-beta` 或 `X-Amzn-Bedrock-*` 标头）需要批准。如果某行的名称不是有效的 HTTP 标头 token，或其值包含 HTTP 标头无法承载的字符，该行也需要批准。该检查会匹配标头名称中的单词，因此包含 `client` 和 `version` 的 `X-Client-Version` 也需要批准。在 v2.1.251 之前，任何 `ANTHROPIC_CUSTOM_HEADERS` 值都无需批准即可生效。
 
 [`ENABLE_BETA_TRACING_DETAILED`](https://code.claude.com/docs/zh-CN/env-vars#variables) 或 [`OTEL_LOG_RAW_API_BODIES`](https://code.claude.com/docs/zh-CN/env-vars#variables) 的假值（例如 `0` 或 `false`）无需对话框即可生效，因为它只会关闭详细追踪或原始 API 请求体捕获。这两个变量的任何其他非空值都需要批准。
 

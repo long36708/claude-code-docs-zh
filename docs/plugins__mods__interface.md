@@ -53,7 +53,7 @@ mod 是一个具有清单、指向您的代码的 `hooks.json` 和代码文件�
 }
 ```
 
-在 `hello-tabs/hooks/hooks.json` 中命名您的入口点：
+在 `hello-tabs/hooks/hooks.json` 中指定您的入口点：
 
 ```json hello-tabs/hooks/hooks.json theme={null}
 {

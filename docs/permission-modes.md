@@ -50,12 +50,12 @@ Claude Code 在任何模式下都不会自动批准以下内容，包括 `bypass
 * 对 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events) 的订阅
 * 在 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置打开时在工作目录外读取：可识别的文件读取 Bash 命令（例如 `cat`）即使在 `bypassPermissions` 模式下也会提示。[未沙箱化重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch) 也可能会提示。需要 Claude Code v2.1.257 或更高版本。
 
-  shell 解析器无法追踪的命令，例如多次更改目录或运行子 shell 的命令，会以相同方式触发权限提示。这包括仅命名工作目录内路径的命令。当命令在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 中运行且沙箱强制执行该阻止时，此权限提示不适用。
+  shell 解析器无法追踪的命令，例如多次更改目录或运行子 shell 的命令，会以相同方式触发权限提示。这包括仅涉及工作目录内路径的命令。当命令在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 中运行且沙箱强制执行该阻止时，此权限提示不适用。
 
   在自动模式下，[分类器](#how-the-classifier-evaluates-actions) 可以审查文件读取命令和无法追踪的命令，而不是提示您。它审查哪些命令取决于您的连接方式以及 [服务器端审查](#server-side-classifier-review)：
 
   * **直接连接到 Anthropic API，且启用了服务器端审查**：分类器会审查这两类命令，但未沙箱化重试除外。这也可能适用于 [分类器审查命令时的计划模式](#analyze-before-you-edit-with-plan-mode)。
-  * **云提供商、[LLM 网关或代理](https://code.claude.com/docs/zh-CN/llm-gateway)、[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，或未启用服务器端审查**：您会像在其他模式中一样收到提示。如果您的用户设置、托管设置或 `--settings` 中启用了 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置，分类器则会改为审查在 [强制执行该阻止](https://code.claude.com/docs/zh-CN/settings-reference.md#sandboxed-commands-under-the-block) 的沙箱中运行的可识别文件读取命令。命名了指向工作目录之外的符号链接的命令仍会提示。
+  * **云提供商、[LLM 网关或代理](https://code.claude.com/docs/zh-CN/llm-gateway)、[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)，或未启用服务器端审查**：您会像在其他模式中一样收到提示。如果您的用户设置、托管设置或 `--settings` 中启用了 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置，分类器则会改为审查在 [强制执行该阻止](https://code.claude.com/docs/zh-CN/settings-reference.md#sandboxed-commands-under-the-block) 的沙箱中运行的可识别文件读取命令。引用了指向工作目录之外的符号链接的命令仍会提示。
 * 在 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories) 打开时在工作目录外写入：Claude Code 会拒绝在这些位置的 `Write`、`Edit` 和 `NotebookEdit` 调用，但 [其自身的部分文件](https://code.claude.com/docs/zh-CN/settings-reference.md#what-the-write-block-refuses-and-what-stays-writable) 除外。该设置项不限制 shell 命令、MCP 工具或 hook 运行的程序，因此请使用 [沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md) 来限制 shell 命令的写入位置。需要 Claude Code v2.1.314 或更高版本。
 
 Claude Code 也不会自动批准被标记为 `could not fully check your permission rules` 的 PowerShell 命令。如果您信任该命令，请批准该提示。如果 Claude Code 拒绝了该命令，请让 Claude 改写它。
@@ -924,7 +924,7 @@ Claude Code 也将以下 `rm` 和 `rmdir` 目标视为关键路径。最后一�
 | 仅命令替换的输出的目标，当 `rm` 是递归的时 | `rm -rf "$(pwd)"` | Claude Code 无法在命令运行前检查目标 |
 | 关键路径后的尾部命令替换 | `rm -rf ~/$(cmd)` | Claude Code 检查如果替换扩展为空将保留的路径，此处为您的主目录 |
 | 仅反斜杠的目标 | `rm -rf "\\"` | Windows 上的 Git Bash 将单个反斜杠读取为当前驱动器的根目录，因此检查适用于每个平台 |
-| 通过 GUID 而非驱动器号命名卷的 Windows 路径 | `rm -rf '\\?\Volume{GUID}\work\build'` | 该路径未说明它位于哪个驱动器上，因此它可能是关键路径。需要 Claude Code v2.1.292 或更高版本 |
+| 通过 GUID 而非驱动器号指定卷的 Windows 路径 | `rm -rf '\\?\Volume{GUID}\work\build'` | 该路径未说明它位于哪个驱动器上，因此它可能是关键路径。需要 Claude Code v2.1.292 或更高版本 |
 | 部分以 `/*` 或 `/*/` 结尾的目标 | `rm -rf logs/*/*`、`rm -rf logs/*/`、`cd logs && rm -rf a/*` | Claude Code 无法在命令运行前判断它们会涉及哪些目录 |
 
 要关闭仅命令替换输出的目标上的检查，请在启动 Claude Code 的环境中设置 [`CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT=1`](https://code.claude.com/docs/zh-CN/env-vars#variables)。
@@ -950,7 +950,7 @@ Claude Code 也查看这些构造内部：
 * **从会输出目录的替换分配的变量**：使用字面路径。`"${D:?}"` 保护无法通过此检查，因为变量不为空。
 * **仅命令替换输出的目标**：首先单独运行替换，然后移除它打印的字面路径。提示告诉 Claude 做同样的事情。
 
-对于变量下的 glob 或尾部斜杠，提示命名被标记的 `rm` 并说明如何重写它以便检查通过。
+对于变量下的 glob 或尾部斜杠，提示会指出被标记的 `rm` 并说明如何重写它以便检查通过。
 
 ### `Dangerous rm operation not ruled out` 提示
 

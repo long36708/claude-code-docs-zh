@@ -32,7 +32,7 @@ Claude Code 可以在用户的会话与您为该插件定义的信号匹配时�
 
 ## 了解插件相关性的工作原理
 
-`marketplace.json` 中的每个插件条目都可以包含一个 `relevance` 对象。该对象命名一个主题和一个或多个信号。信号是 Claude Code 针对当前会话测试的模式，例如工作目录或 Claude 已读取的文件。
+`marketplace.json` 中的每个插件条目都可以包含一个 `relevance` 对象。该对象指定一个主题和一个或多个信号。信号是 Claude Code 针对当前会话测试的模式，例如工作目录或 Claude 已读取的文件。
 
 信号匹配在用户的机器上本地进行，不会增加网络流量。Claude Code 不会向 Anthropic 或 marketplace 运营者报告哪些信号匹配或其值。
 

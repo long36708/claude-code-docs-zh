@@ -206,7 +206,7 @@ agent:
 
 如果 GitHub 组织强制 SAML SSO，重新连接 GitHub 并为该组织授权 Claude 应用。在您这样做之前，该组织的私有代码库不会出现在 **New project** 对话框或 **Project settings > Environment** 中。
 
-当这些步骤之一不完整时，**New project** 对话框和项目页面会命名缺失的步骤并链接到您完成它的地方。在那里完成步骤，然后如果对话框提供，点击 **Check again**。如果代码库之后仍然缺失，请在 GitHub 上打开 Claude GitHub App 的安装，在 [github.com/settings/installations](https://github.com/settings/installations) 用于个人账户，并确认代码库在 **Repository access** 下列出。对于线程或项目在访问仍然错误时报告的错误消息，请参阅[代码库访问错误](#repository-access-errors)。
+当这些步骤之一不完整时，**New project** 对话框和项目页面会指出缺失的步骤并链接到您完成它的地方。在那里完成步骤，然后如果对话框提供，点击 **Check again**。如果代码库之后仍然缺失，请在 GitHub 上打开 Claude GitHub App 的安装，在 [github.com/settings/installations](https://github.com/settings/installations) 用于个人账户，并确认代码库在 **Repository access** 下列出。对于线程或项目在访问仍然错误时报告的错误消息，请参阅[代码库访问错误](#repository-access-errors)。
 
 ## 在项目中工作
 
@@ -680,7 +680,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 ### 其他消息
 
-这些消息命名它们自己的原因。表格为每个提供下一步。
+这些消息会指出它们自己的原因。表格为每个提供下一步。
 
 | 消息 | 要做什么 |
 | :- | :- |

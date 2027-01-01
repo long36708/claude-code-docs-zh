@@ -104,7 +104,7 @@ Owner 或 Claude Ship 管理员决定审查的细致程度和运行频率。这�
 
 要在 [**Claude Ship**](https://claude.ai/admin-settings/claude-ship#code-review) 页面上更改此设置，请点击 **Repositories** 表中该仓库所在行的 **Edit**，然后选择一个 **Review runs** 选项：
 
-![某个仓库的 Edit 对话框，其中 Review runs 菜单已展开，列出了 Once after PR creation、After every push（已选中）和 Manual (@claude review)。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=fddd9984bd21a77039ed3e213d93d1f7)
+![某个仓库的 Edit 对话框，其中 Review runs 菜单已展开，列出了 Once after PR creation、After every push（已选中）和 Manual (@claude review)。](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/code-review-setup-review-runs-light.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=3c9f992b3342f07279d9d4c7c10cb027)
 
 选择后会立即保存。**Repositories** 表中的 **Code review** 列会以缩写形式显示为 Once per PR、Every push 或 Manual。
 

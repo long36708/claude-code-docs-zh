@@ -815,7 +815,7 @@ claude agents --settings ./ci-settings.json --add-dir ../shared-lib
 | `state` | 含义 |
 | :- | :- |
 | `working` | 一个轮次正在运行，或会话在其自己驱动的工作步骤之间，例如 [`/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks) 迭代或对 CI 的等待。`status` 告诉您其进程现在是否 `busy` |
-| `blocked` | 会话在等待您：它提出的问题、权限或沙箱决定、只有您能清除的错误（例如过期的登录），或如果您在没有提示词的情况下启动它，则为其第一个提示词。当等待是活跃进程中的开放提示时，`waitingFor` 会命名它 |
+| `blocked` | 会话在等待您：它提出的问题、权限或沙箱决定、只有您能清除的错误（例如过期的登录），或如果您在没有提示词的情况下启动它，则为其第一个提示词。当等待是活跃进程中的开放提示时，`waitingFor` 会指明它 |
 | `done` | 最后一个轮次完成了您要求的内容，会话已准备好接收您的下一个提示词，无论其进程是否仍然活跃 |
 | `failed`、`stopped` | 任务以错误结束，或会话被停止 |
 
@@ -953,7 +953,7 @@ Claude Code 永远不会重新启动运行[shell 命令](#run-a-shell-command)�
 
 ### 会话在启动前失败，并显示 `possibly low memory` 注释
 
-当后台会话的进程在完成启动之前退出，且主机内存不足时，该行的状态命名退出并添加 `possibly low memory — free some up and retry`。
+当后台会话的进程在完成启动之前退出，且主机内存不足时，该行的状态会注明退出情况并添加 `possibly low memory — free some up and retry`。
 
 > [!NOTE]
 >

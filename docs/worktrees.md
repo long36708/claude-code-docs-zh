@@ -138,7 +138,7 @@ Claude Code 应用以下检查：
 
 检查适用于您启动 Claude Code 的存储库。它们也涵盖链接的 worktree 链接自的主检出。对于 PowerShell 命令，Claude Code 仅应用工作目录检查。
 
-Claude 将每个拒绝视为命名 worktree 并说明如何继续的工具错误。有关被拒绝的命令，请参阅[拒绝消息的含义以及如何清除它](https://code.claude.com/docs/zh-CN/errors.md#command-blocked-by-the-worktree-isolation-checks)。
+Claude 将每个拒绝视为指明 worktree 并说明如何继续的工具错误。有关被拒绝的命令，请参阅[拒绝消息的含义以及如何清除它](https://code.claude.com/docs/zh-CN/errors.md#command-blocked-by-the-worktree-isolation-checks)。
 
 ## 使用 worktrees 隔离子代理
 
@@ -236,7 +236,7 @@ Worktree 是一个新的检出，因此来自您主存储库的未跟踪文件�
 
 该文件使用 `.gitignore` 语法。只有匹配模式且也被 gitignored 的文件才会被复制，因此跟踪的文件永远不会被重复。
 
-如果您写一个以 `**/` 开头的模式，并且您想要的文件在一个作为整体被 gitignored 的目录内，Claude Code 仅在该目录本身匹配模式时或当 `**/` 之后的第一个名称是目录路径中的名称之一时才复制它们。例如，如果您写 `**/.claude/skills/*.md`，该第一个名称是 `.claude`，因此 Claude Code 从被忽略的 `.claude/` 目录中复制匹配的文件。要从 `**/` 模式无法到达的被忽略目录中复制文件，请在模式中命名该目录：写 `vendor/**/config.json` 而不是 `**/config.json`。在 v2.1.239 之前，Claude Code 仅当目录本身匹配模式时才为 `**/` 模式从完全被忽略的目录中复制文件。
+如果您写一个以 `**/` 开头的模式，并且您想要的文件在一个作为整体被 gitignored 的目录内，Claude Code 仅在该目录本身匹配模式时或当 `**/` 之后的第一个名称是目录路径中的名称之一时才复制它们。例如，如果您写 `**/.claude/skills/*.md`，该第一个名称是 `.claude`，因此 Claude Code 从被忽略的 `.claude/` 目录中复制匹配的文件。要从 `**/` 模式无法到达的被忽略目录中复制文件，请在模式中指明该目录：写 `vendor/**/config.json` 而不是 `**/config.json`。在 v2.1.239 之前，Claude Code 仅当目录本身匹配模式时才为 `**/` 模式从完全被忽略的目录中复制文件。
 
 此 `.worktreeinclude` 将两个 env 文件和一个 secrets 配置复制到每个新 worktree：
 
@@ -365,11 +365,11 @@ Worktree 隔离默认使用 git。对于 SVN、Perforce、Mercurial 或其他系
 
 ### Claude Code 无法在启动时进入 worktree
 
-当 Claude Code 无法在启动时进入 worktree 目录时，它会打印一个命名该路径的错误并以代码 1 退出。这可能发生在 [`WorktreeCreate` hook](https://code.claude.com/docs/zh-CN/hooks#worktreecreate) 打印除了它创建的目录之外的其他内容时，或当目录在设置后被删除时。
+当 Claude Code 无法在启动时进入 worktree 目录时，它会打印一个指明该路径的错误并以代码 1 退出。这可能发生在 [`WorktreeCreate` hook](https://code.claude.com/docs/zh-CN/hooks#worktreecreate) 打印除了它创建的目录之外的其他内容时，或当目录在设置后被删除时。
 
 ### Worktree 创建在符号链接路径上失败
 
-当 `.claude`、`.claude/worktrees` 或 worktree 目录本身是符号链接时，Claude Code 拒绝创建 worktree，错误会命名符号链接的路径。删除符号链接并重试。在 v2.1.212 之前，如果存储库已经在这些路径之一包含提交的符号链接，worktree 创建会跟随它并可能在存储库外创建文件。
+当 `.claude`、`.claude/worktrees` 或 worktree 目录本身是符号链接时，Claude Code 拒绝创建 worktree，错误信息会指出符号链接的路径。删除符号链接并重试。在 v2.1.212 之前，如果存储库已经在这些路径之一包含提交的符号链接，worktree 创建会跟随它并可能在存储库外创建文件。
 
 ### Claude Code 创建的 worktree 包含被替换对象的原始内容
 
@@ -390,7 +390,7 @@ worktree 创建可能因以下错误而失败，每个错误都有各自的修�
 * **`Could not read the repository git config to neutralize filter drivers`**：Claude Code 无法读取存储库的 `.git/config`，例如因为其权限。修复它并重试。
 * **`The repository git config defines a filter driver whose name cannot be neutralized (contains "=" or a newline)`**：在 `.git/config` 中重命名或删除该过滤驱动程序并重试。
 * **`The repository git config has a conditional include (includeIf)`**：将 `includeIf` 在 `.git/config` 中拉入的设置直接移到该文件中，删除 `includeIf`，并重试。您全局 git 配置中的 `includeIf` 不会触发此问题。
-* **`Git was not run: the repository's own git config sets <key>`**：消息命名一个指向 Git LFS 运行程序的键，例如 `lfs.customtransfer.<name>.path` 或 `lfs.standalonetransferagent`。如果该设置是您的，将其移到您的全局 git 配置。如果您不认识它，从存储库的 git 配置中删除它，因为您不信任的工具或检出可能已写入它。一旦键从存储库的配置中消失，重试。
+* **`Git was not run: the repository's own git config sets <key>`**：消息指出一个让 Git LFS 运行某个程序的键，例如 `lfs.customtransfer.<name>.path` 或 `lfs.standalonetransferagent`。如果该设置是您的，将其移到您的全局 git 配置。如果您不认识它，从存储库的 git 配置中删除它，因为您不信任的工具或检出可能已写入它。一旦键从存储库的配置中消失，重试。
 
 ### 在部分克隆中创建 worktree 失败
 
@@ -427,7 +427,7 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
 
   在 v2.1.302 之前，使用 git 2.56 或更高版本时，如果 `the protected checkout` 之后的 `<path>` 中存在一个游离的 `.git` 文件，也会出现 `could not be resolved` 结尾。此处的"游离"是指该文件 `gitdir:` 行中的路径未指向有效的 git 仓库。要恢复，请[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code) 并重试。当该 `gitdir:` 路径已不存在时，您也可以删除该 `.git` 文件并重试。
 * **说 `its recorded path`**：如果您无法打开该路径上的文件夹，请恢复您对它的访问权限。否则，请在本地路径重新创建 worktree。Claude Code 不会恢复到网络路径上的 worktree。
-* **任何其他结尾**：消息命名问题及其修复，例如删除 `core.worktree` 重定向或重新创建 worktree；遵循它。在删除消息说其 git 身份无法验证的目录之前，首先解决命名的原因，例如 worktree 路径中的符号链接或 git 本身无法运行，因为目录可能是健康的。当您确实重新创建时，从旧目录中拯救您需要的任何更改；它保留在磁盘上。
+* **任何其他结尾**：消息指出问题及其修复方法，例如删除 `core.worktree` 重定向或重新创建 worktree；遵循它。在删除消息说其 git 身份无法验证的目录之前，首先解决消息中指出的原因，例如 worktree 路径中的符号链接或 git 本身无法运行，因为目录可能是健康的。当您确实重新创建时，从旧目录中拯救您需要的任何更改；它保留在磁盘上。
 
 ### 会话在其 worktree 外恢复
 
@@ -436,7 +436,7 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
 | 消息开头 | 发生了什么以及要做什么 |
 | :- | :- |
 | `Your worktree <path> no longer exists` | worktree 目录被删除。会话在当前目录中继续而不隔离，Claude Code 清除 worktree 绑定。无需操作。 |
-| `Could not verify your worktree <path> this time` | Claude Code 无法验证 worktree，通常是由于暂时原因；绑定被保留，会话在当前目录中继续而不隔离。再次恢复以重试；如果它继续发生，在新会话中进入 worktree，并在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到与拒绝消息匹配的项目，该消息可能命名主检出的元数据而不是 worktree 的。 |
+| `Could not verify your worktree <path> this time` | Claude Code 无法验证 worktree，通常是由于暂时原因；绑定被保留，会话在当前目录中继续而不隔离。再次恢复以重试；如果它继续发生，在新会话中进入 worktree，并在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到与拒绝消息匹配的项目，该消息可能提到主检出的元数据而不是 worktree 的。 |
 | `Did not re-enter your worktree <path>` | Claude Code 拒绝 worktree 绑定为不安全；它清除绑定，会话继续而不隔离。消息包括特定的拒绝：请在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到匹配的项目，因为修复对某些拒绝是重新创建，对其他的是路径更改。 |
 | `Could not re-enter your worktree <path>` | Claude Code 无法从您启动的地方为 worktree 担保，最常见的是因为您从其内部启动；绑定被保留。消息的其余部分说明了修复方法；请在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到匹配的项目。 |
 
@@ -448,7 +448,7 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
 
 * `Error: cannot resume into worktree <path>: ...This session was not started.` 对于表中显示为 `Did not re-enter` 的拒绝。Claude Code 在退出前清除 worktree 绑定，错误说明了这一点；下次您恢复对话时，会话在当前目录中继续而不使用 worktree 隔离。在 v2.1.260 之前，Claude Code 没有写入清除的绑定，所以同一恢复的每次重试都以相同的错误失败。
 
-  如果您[抑制记录写入](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，清除无法被保存。错误然后说相同的命令将再次被拒绝，并命名 `--fork-session` 和启动新对话作为在没有 worktree 的情况下继续的方式。
+  如果您[抑制记录写入](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，清除无法被保存。错误然后说相同的命令将再次被拒绝，并列出 `--fork-session` 和启动新对话作为在没有 worktree 的情况下继续的方式。
 * `Error: could not verify worktree <path> for this resume, so the resume was aborted...` 对于 `Could not verify`
 * `Error: ...The worktree binding is kept.` 对于 `Could not re-enter`
 * `Notice: the worktree <path> for this session no longer exists...` 或 `was partly removed...` 对于已删除的 worktree；Claude Code 打印它并继续会话，如交互式恢复一样

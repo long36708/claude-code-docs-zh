@@ -107,7 +107,7 @@ You are a security reviewer. Read the changed files and report injection, authen
 }
 ```
 
-监视器是一个 shell 命令，Claude Code 在会话启动时在后台启动它，并保持运行直到会话结束。它打印的内容作为通知到达 Claude。`when` 字段可以改为在命名 skill 首次运行时启动它。这个跟踪错误日志：
+监视器是一个 shell 命令，Claude Code 在会话启动时在后台启动它，并保持运行直到会话结束。它打印的内容作为通知到达 Claude。`when` 字段可以改为在指定的 skill 首次运行时启动它。这个跟踪错误日志：
 
 ```json theme={null}
 [
@@ -398,7 +398,7 @@ MCP 服务器从外部系统为 Claude 提供工具。在插件根目录的 `.mc
 
 服务器的名称、变量替换和重新加载行为遵循以下规则：
 
-* **服务器名称**：`plugin:<plugin>:<server>`，所以 `my-plugin` 中的 `db` 服务器在 `/mcp` 中是 `plugin:my-plugin:db`。使用相同的形式在 [`mcp_tool` hook](https://code.claude.com/docs/zh-CN/hooks#mcp-tool-hook-fields) 中命名服务器
+* **服务器名称**：`plugin:<plugin>:<server>`，所以 `my-plugin` 中的 `db` 服务器在 `/mcp` 中是 `plugin:my-plugin:db`。使用相同的形式在 [`mcp_tool` hook](https://code.claude.com/docs/zh-CN/hooks#mcp-tool-hook-fields) 中指定服务器
 * **工具名称**：`mcp__plugin_<plugin>_<server>__<tool>`，所以该 `db` 服务器上的 `query` 工具是 `mcp__plugin_my-plugin_db__query`。这是在 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md) 和 [hook 匹配器](#hooks) 中使用的名称
 * **替换**：`${CLAUDE_PLUGIN_ROOT}` 和其他 [路径变量](#path-variables-and-persistent-data) 在 `command`、`args` 和 `env` 中被替换。`args` 中不需要引用，因为每个元素作为一个参数传递
 * **重新加载**：当用户运行 `/reload-plugins` 且 [重新加载适用](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reloads-that-change-mcp-tools) 时，配置未更改的服务器保持其连接。配置已更改的服务器重新连接，你删除的服务器断开连接
@@ -456,7 +456,7 @@ LSP 服务器为 Claude 提供诊断和代码导航。如果 [官方代码智能
 
 将日志输出发送到 stderr，而不是 stdout。Claude Code 仅将服务器的 stdout 读取为协议消息，并接受最多 64 KiB 的消息头和最多 32 MiB 的消息体。
 
-Claude Code 断开超过任一限制或向 stdout 写入非协议输出的服务器，并将断开连接计为 `restartOnCrash` 和 `maxRestarts` 的崩溃。当你使用 `--debug` 运行时，Claude Code 将命名原因的错误写入调试日志。
+Claude Code 断开超过任一限制或向 stdout 写入非协议输出的服务器，并将断开连接计为 `restartOnCrash` 和 `maxRestarts` 的崩溃。当你使用 `--debug` 运行时，Claude Code 将指明原因的错误写入调试日志。
 
 #### 配置启动缓慢的语言服务器
 

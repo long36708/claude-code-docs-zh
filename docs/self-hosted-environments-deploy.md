@@ -344,14 +344,14 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 * **`GIT_SSL_CAINFO`**：git 根据什么来检查 Anthropic 管理的 git，取决于 git 运行的位置：
   * **运行器自己的克隆和获取**：运行时不使用变量，并根据运行器写入的按会话证书文件检查 Anthropic 管理的 git。运行器根据运行器主机的系统 CA 包和您的文件中的证书构建该文件。
-  * **会话内的 Git**：获得 `http.sslCAInfo` 配置，命名您的文件代替变量，加上 `http.<url>.sslCAInfo` 条目，根据按会话文件检查 Anthropic 管理的 git。
+  * **会话内的 Git**：获得 `http.sslCAInfo` 配置，指定您的文件来代替变量，加上 `http.<url>.sslCAInfo` 条目，根据按会话文件检查 Anthropic 管理的 git。
   * **`checkout` 和 `post-session` 钩子**：继承变量不变。
 * **`GIT_SSL_NO_VERIFY`**：哪些证书检查保持关闭取决于 git 运行的位置：
   * **运行器自己的克隆和获取**：运行时不使用变量，并检查对方向它们出示的证书。
   * **会话内的 Git**：获得 `http.sslVerify=false` 配置代替变量，所以检查对其他主机保持关闭。它还获得 `http.<url>.sslVerify=true` 条目，为 Anthropic 管理的 git 保持检查打开。
   * **`checkout` 和 `post-session` 钩子**：当会话在 Anthropic 管理的 git 上有存储库时，获得 `http.sslVerify=false` 配置代替变量。它们还获得 `http.<url>.sslVerify=true` 条目，为 Anthropic 管理的 git 保持检查打开。
 
-按会话证书文件需要在运行器主机上的 `/etc/ssl/certs/ca-certificates.crt` 或 `/etc/pki/tls/certs/ca-bundle.crt` 处的系统 CA 包。它还需要一个 `GIT_SSL_CAINFO` 文件，运行器的用户可以读取，保存 PEM `CERTIFICATE` 块，最多 1 MiB。当运行器无法构建按会话文件时，它记录一行 `[runner:warn]` 包含 `did not build the certificate file` 和原因。Git 然后按原样为 Anthropic 管理的 git 使用您的文件。修复该行命名的内容。
+按会话证书文件需要在运行器主机上的 `/etc/ssl/certs/ca-certificates.crt` 或 `/etc/pki/tls/certs/ca-bundle.crt` 处的系统 CA 包。它还需要一个 `GIT_SSL_CAINFO` 文件，运行器的用户可以读取，保存 PEM `CERTIFICATE` 块，最多 1 MiB。当运行器无法构建按会话文件时，它记录一行 `[runner:warn]` 包含 `did not build the certificate file` 和原因。Git 然后按原样为 Anthropic 管理的 git 使用您的文件。修复该行指出的问题。
 
 对于使用 Anthropic 管理的 git 的每个会话，运行器还记录一行 `[runner:warn]` 开始于 `governed git: GIT_SSL_CAINFO is set` 或 `governed git: GIT_SSL_NO_VERIFY is set`。该行说明运行器对其自己的 git、会话内的 git 和您的生命周期钩子对该变量所做的操作。它以您是否需要更改任何内容结束。
 
@@ -1038,7 +1038,7 @@ claude self-hosted-runner doctor
 
   对于会话推送结果的源，删除的分支会导致会话失败。对于会话仅从中读取的 git 源，运行器跳过该源并继续处理其余源。当跳过会导致会话完全没有仓库时，运行器会使会话失败。在 v2.1.228 之前，这样的会话在空目录中启动。
 * **Claude Tag 有时不在 Slack 中发布其回复**：回复提醒是一个[由控制平面提供的 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled)。请使用 `claude --version` 确认运行器为 Claude Code v2.1.229 或更高版本，因为较旧的运行器会忽略所提供的 hook；确认 `python3 --version` 在运行器镜像中能够成功执行，因为这些 hook 会运行 `python3`；并确认没有任何设置文件关闭了 hook，无论是 `managed-settings.json`、运行器用户的 `~/.claude/settings.json`、仓库的 `.claude/settings.json` 或 `.claude/settings.local.json` 中的 `disableAllHooks`，还是托管设置中的 `allowManagedHooksOnly` 或涵盖 hook 的 [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization)。
-* **会话启动时缺少其中一个存储库**：在没有 [`checkout` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout) 的运行器上，git 主机可能会拒绝运行器对会话仅从中读取的存储库的访问检查。运行器随后跳过该存储库，记录一条 `[runner:warn] could not access context source` 行，命名拒绝，并在其余存储库上启动会话。
+* **会话启动时缺少其中一个存储库**：在没有 [`checkout` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout) 的运行器上，git 主机可能会拒绝运行器对会话仅从中读取的存储库的访问检查。运行器随后跳过该存储库，记录一条 `[runner:warn] could not access context source` 行，指明该拒绝，并在其余存储库上启动会话。
 
   使用运行器自身的 git 凭据时，如果主机答复仓库未找到、git 找不到该主机的凭据，或身份验证失败，运行器可以跳过该仓库。
 
@@ -1125,7 +1125,7 @@ claude self-hosted-runner doctor
   kubectl logs --previous -n claude-runners deploy/claude-runner
   ```
 
-  当最后一次运行是启动失败时，`[runner:fatal]` 或 `error:` 行在输出的最后几行中。要读取另一个 pod 的最后一次运行，请在 `deploy/claude-runner` 的位置命名该 pod。
+  当最后一次运行是启动失败时，`[runner:fatal]` 或 `error:` 行在输出的最后几行中。要读取另一个 pod 的最后一次运行，请在 `deploy/claude-runner` 的位置指定该 pod。
 * **Docker 和 Docker Compose**：使用 `restart: always`（如此页面上的 [Compose 配方](#docker-compose)所示）时，Docker 在不断退出的容器的每次重新启动之前等待更长时间，直到一个上限。
 
   在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：

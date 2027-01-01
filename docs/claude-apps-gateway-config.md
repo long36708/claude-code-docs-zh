@@ -644,7 +644,7 @@ upstreams:
 | 字段 | 必需 | 描述 |
 | - | - | - |
 | `region` | 是 | AWS 区域。网关从它派生端点为 `https://bedrock-mantle.<region>.api.aws/anthropic`。 |
-| `models` | 是 | 您的 AWS 帐户在 Mantle 上获授权的模型，按客户端发送的名称命名，如 `claude-haiku-4-5`。只有这些模型会发送到此上游，其他每个模型都跳到下一个上游。 |
+| `models` | 是 | 您的 AWS 帐户在 Mantle 上获授权的模型，使用客户端发送的名称指定，如 `claude-haiku-4-5`。只有这些模型会发送到此上游，其他每个模型都跳到下一个上游。 |
 | `auth` | 否 | 接受与 [Amazon Bedrock](#amazon-bedrock) 上游 `auth` 块相同的键。 |
 | `assume_role` | 否 | 此上游请求所使用的角色，其键与[在 `bedrock` 上游上](#bedrock-in-another-aws-account)相同，包括用于[按开发者归属](#per-developer-aws-cost-attribution)的 `session_name`。要求网关运行 Claude Code v2.1.318 或更高版本。较早的网关会在启动时退出并显示 `Unrecognized key(s) in object: 'assume_role'`。 |
 | `base_url` | 否 | 覆盖派生的端点。在末尾保留 `/anthropic` 路径。 |
@@ -1056,13 +1056,13 @@ pricing:
 * **内置 ID**，例如 `claude-sonnet-4-6`：涵盖计量器按该模型计价的所有带日期形式、Amazon Bedrock 区域形式或 Google Cloud Agent Platform 形式
 * **任何其他字符串**，例如别名或推理配置文件 ARN：与客户端发送的 ID 或发送到上游的字符串进行匹配，不区分大小写
 
-同一上游中命名同一模型的两行会导致启动失败。这包括同一内置模型的两种拼写，例如 `claude-sonnet-4-6` 和 `us.anthropic.claude-sonnet-4-6`。
+同一上游中指定同一模型的两行会导致启动失败。这包括同一内置模型的两种拼写，例如 `claude-sonnet-4-6` 和 `us.anthropic.claude-sonnet-4-6`。
 
 当其他行重叠时，计量器按以下顺序选择最具体的一行：
 
 1. `model` 与发送到上游的字符串完全一致的行
 2. 与客户端发送的 ID 完全匹配的行
-3. 命名该内置模型的行
+3. 指定该内置模型的行
 
 某行的费率还会替换较高的[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#understand-the-cost-tradeoff)费率，因此快速请求和标准请求按相同费率计量。Web 搜索请求仍按 \$0.01 的标价乘以倍数计费。
 

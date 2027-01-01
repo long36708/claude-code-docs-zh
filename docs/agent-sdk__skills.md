@@ -39,7 +39,7 @@ Agent Skills 通过专业能力扩展 Claude，Claude 会在相关时自动调�
 
 在 `query()` 上设置 `skills` 选项以控制 Claude 在主对话中可以调用哪些 skill。省略时，发现的 skill 启用且 Skill 工具可用，与 CLI 行为匹配。传递 `"all"` 以让 Claude 调用每个发现的 skill，传递 skill 名称列表以仅允许那些，或传递 `[]` 以让 Claude 不调用任何 skill。
 
-例如，要让 Claude 仅调用两个命名的 skill：
+例如，要让 Claude 仅调用两个按名称指定的 skill：
 
 ```python Python theme={null}
 options = ClaudeAgentOptions(skills=["pdf", "docx"])
@@ -397,7 +397,7 @@ for await (const message of query({
 
 在流中，skill 调用显示为 Skill 工具使用，然后是对项目文件的 Read 调用。运行以 `success` 结果结束，其文本携带发现。
 
-该列表预先批准命名的工具而不是限制其他工具。有关完整权限流程，包括权限模式和 `canUseTool` 回调，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
+该列表预先批准列出的工具而不是限制其他工具。有关完整权限流程，包括权限模式和 `canUseTool` 回调，请参阅 [权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md)。
 
 ## 故障排除
 

@@ -140,7 +140,7 @@ sudo rm /etc/apt/sources.list.d/claude-desktop.list
 
 ### 未满足的依赖关系
 
-如果 `apt` 停止并显示 `The following packages have unmet dependencies` 或 `Unsatisfied dependencies`，请阅读它命名的依赖关系：
+如果 `apt` 停止并显示 `The following packages have unmet dependencies` 或 `Unsatisfied dependencies`，请阅读它指出的依赖关系：
 
 * `libc6 (>= 2.34)`：您的发行版比该软件包支持的版本更旧。Ubuntu 20.04 附带 `libc6` 2.31。升级到 Ubuntu 22.04 或更高版本，或 Debian 12 或更高版本。
 * 所有缺失的依赖关系都显示 `not installable`，带有 `:amd64` 或 `:arm64` 后缀：您下载的 `.deb` 与您的机器架构不同。运行 `dpkg --print-architecture` 并下载匹配的 `.deb`，或[从 apt 存储库安装](#install)，它会为您的架构选择软件包。

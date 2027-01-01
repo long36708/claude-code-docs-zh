@@ -481,7 +481,7 @@ Claude 在一个[会话](#session)中的一个完整响应。一个 turn 从您�
 | 旧术语 | 现在称为 | 注释 |
 | - | - | - |
 | Headless mode | [Non-interactive mode](#non-interactive-mode) | 相同的 `-p` 标志，相同的行为 |
-| Web session；作为任何云端会话名称的 "Claude Code on the web" | [Cloud session](#cloud-session) | "Claude Code on the web" 现在仅命名 claude.ai/code 处的浏览器使用入口 |
+| Web session；作为任何云端会话名称的 "Claude Code on the web" | [Cloud session](#cloud-session) | "Claude Code on the web" 现在仅指 claude.ai/code 处的浏览器使用入口 |
 | Custom commands | [Skills](#skill) | `.claude/commands/` 文件仍然有效 |
 | Slash commands | Commands | "Slash"已从产品文案中删除 |
 | Routines | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md) | `/routines` 是 `/schedule` 的别名 |

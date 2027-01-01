@@ -31,7 +31,7 @@ Bash 沙箱隔离是 Claude Code 的一项功能，由操作系统限制 Claude 
 | 环境变量 | Claude Code 的环境，包括您导出的 `GITHUB_TOKEN` 等密钥 |
 | 网络 | [允许列表](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)中的主机，该列表初始为空 |
 
-主机是指以域名命名的网站或服务器，例如 `example.com`。对于其他主机，[由您的权限模式决定](#hosts-outside-your-allowed-domains)是询问您、让命令连接，还是阻止连接。
+主机是指以域名标识的网站或服务器，例如 `example.com`。对于其他主机，[由您的权限模式决定](#hosts-outside-your-allowed-domains)是询问您、让命令连接，还是阻止连接。
 
 [设置 Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandbox-setup.md#configure-sandboxing)介绍了如何允许其他文件夹和主机，或拒绝访问凭据。
 

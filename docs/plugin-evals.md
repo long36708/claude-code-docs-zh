@@ -269,8 +269,8 @@ Claude 会完全按照您编写的内容接收正文。其中的 `@path` 提及�
 
 每次运行都在空工作区中开始。当用例需要的不仅仅是提示时，在 `prompt.md` 旁边添加一个 `case.yaml`，带有 `context` 块：
 
-* **Fixture 文件或 git 存储库**：在用例目录中编写 Bash 脚本并在 `context.scaffold_script` 中命名它。脚本作为你在代理沙箱外运行，仅当你传递 `--scaffold` 时，所以仅对你或你的组织编写的套件传递该标志。
-* **要继续的早期对话**：将会话记录保存为 `.jsonl` 文件并在 `context.history_file` 中命名它，用例的提示成为下一个用户轮次。当目标是一个路径时，这样的用例默认[不运行基线 arm](#compare-against-a-no-plugin-baseline)。
+* **Fixture 文件或 git 存储库**：在用例目录中编写 Bash 脚本并在 `context.scaffold_script` 中指定它。脚本作为你在代理沙箱外运行，仅当你传递 `--scaffold` 时，所以仅对你或你的组织编写的套件传递该标志。
+* **要继续的早期对话**：将会话记录保存为 `.jsonl` 文件并在 `context.history_file` 中指定它，用例的提示成为下一个用户轮次。当目标是一个路径时，这样的用例默认[不运行基线 arm](#compare-against-a-no-plugin-baseline)。
 * **Claude 在运行期间可以读取的 Fixture 目录**：在 `context.add_dirs` 中列出它们。
 
 `case.yaml` 也需要 `schema_version: "1.1"` 和 `name`；[case.yaml 字段](#case-yaml-fields)参考有完整列表。
@@ -554,7 +554,7 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 ## Eval 套件参考
 
-eval 套件可以包含的所有内容都位于插件的 eval 目录下，`evals/` 除非你[配置了另一个](#use-a-different-eval-directory)。一个目录在持有 `prompt.md` 或 `case.yaml` 时计为一个用例，没有至少一个评分器的用例加载失败，出现命名 `graders` 的 `invalid case.yaml` 错误。此树显示 `claude plugin eval` 在 eval 目录中读取或写入的每个文件：
+eval 套件可以包含的所有内容都位于插件的 eval 目录下，`evals/` 除非你[配置了另一个](#use-a-different-eval-directory)。一个目录在持有 `prompt.md` 或 `case.yaml` 时计为一个用例，没有至少一个评分器的用例加载失败，出现指出 `graders` 的 `invalid case.yaml` 错误。此树显示 `claude plugin eval` 在 eval 目录中读取或写入的每个文件：
 
 ```text theme={null}
 evals/
@@ -699,7 +699,7 @@ Anthropic 已在服务器端关闭了该命令。你的机器上没有任何东�
 
 ### "is too old for claude plugin eval"
 
-你的 `PATH` 上的 `git` 版本早于 2.31，所以 `claude plugin eval` 在运行任何案例之前停止，并以命名你的版本的消息退出代码 1：
+你的 `PATH` 上的 `git` 版本早于 2.31，所以 `claude plugin eval` 在运行任何案例之前停止，并以指明你的版本的消息退出代码 1：
 
 ```text theme={null}
 git 2.30 is too old for claude plugin eval: it ignores the environment configuration (GIT_CONFIG_COUNT, added in git 2.31) that switches off the repository's git hooks and helper programs for the run. Install git 2.31 or newer.

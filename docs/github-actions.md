@@ -285,7 +285,7 @@ jobs:
 此工作流中的两行控制审查的去向：
 
 * **`--comment`**：保留此标志，以便在拉取请求上获得审查，形式为 Claude 发现的每个问题各一条内联评论，或在它没有发现任何问题时的一条摘要评论。
-* **`claude_args`**：即使 skill 自己的 `allowed-tools` frontmatter 命名相同的工具，也要保留此行，因为 Claude Code GitHub Action 仅在 `claude_args` 中的 `--allowedTools` 命名它时才启动发布内联评论的 MCP 服务器。
+* **`claude_args`**：即使 skill 自己的 `allowed-tools` frontmatter 指定了相同的工具，也要保留此行，因为 Claude Code GitHub Action 仅在 `claude_args` 中的 `--allowedTools` 指定它时才启动发布内联评论的 MCP 服务器。
 
 Claude 跳过草稿和已关闭的拉取请求、它判断不需要审查的拉取请求（例如自动化或琐碎的拉取请求）以及已经有来自 Claude 的评论的拉取请求。
 

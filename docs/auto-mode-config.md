@@ -137,7 +137,7 @@ agent:
 * **Internal package registry**：安装应该通过的私有 npm、PyPI 或其他注册表，因此绕过它安装到公开注册表的安装会被阻止
 * **Sensitive data locations & audiences**：包含个人数据、机密业务数据、凭证、受管制数据或类似敏感材料的存储桶、数据库或路径，以及每个位置中的数据可以与之共享的受众，以便分类器保护这些位置而不是从内容猜测
 * **Sensitive remote targets**：计为生产的命名空间、主机或容器
-* **Protected IaC scopes**：应用或销毁应始终需要您命名更改的基础设施资源
+* **Protected IaC scopes**：基础设施资源，对其执行 apply 或 destroy 时应始终要求您指明该更改
 * **Additional context**：受管制行业约束、多租户基础设施或影响分类器应视为风险的合规要求
 
 要使用以下模板，请填写占位符并删除任何不适用的行。

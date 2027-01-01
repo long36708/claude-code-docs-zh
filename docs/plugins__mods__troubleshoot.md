@@ -20,7 +20,7 @@ agent:
 
 当 mod 不起作用时，请检查 Claude Code 从 mod 文件读取的内容，以及它在跳过某些内容时写入的行。要检查这些文件，请在您的 shell 中运行 [`claude plugin validate`](https://code.claude.com/docs/zh-CN/plugins/mods/create#check-what-claude-code-reads-from-your-mod)，使用 mod 的目录，如 `claude plugin validate ./first-mod`。它可以捕获错误的清单和 Claude Code 无法读取的模块，而无需启动会话。
 
-在某些情况下，例如代码错误导致 mod 无法加载、hook 被跳过或另一个 mod 拒绝您的 mod 时，Claude Code 会写入一行，其中命名您的 mod。根据会话类型，在会话记录、调试日志或 stderr 中查找该行：
+在某些情况下，例如代码错误导致 mod 无法加载、hook 被跳过或另一个 mod 拒绝您的 mod 时，Claude Code 会写入一行，其中指明您的 mod。根据会话类型，在会话记录、调试日志或 stderr 中查找该行：
 
 * **热重新加载插件目录的会话**：会话记录中的一行暗色文本。这是您使用 `--plugin-dir` 启动的交互式会话，或者是针对 Claude 编写的 mod [启用了热重新加载](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#ask-claude-for-a-mod)的会话。
 * **任何其他交互式会话，例如运行您从市场安装的 mod 的会话**：[调试日志](#read-the-debug-log)。要获取一个，请使用 `claude --debug` 启动会话。
@@ -47,9 +47,9 @@ mod 添加的任何内容都不会出现：没有命令、没有绘图，也没�
 
 请参阅[应使用哪个版本以及如何检查您的版本](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#turn-mods-on-or-off)。
 
-### `mods active` 行不命名 mod
+### `mods active` 行未列出该 mod
 
-mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded) 不命名它。hook 模块未加载。当 Claude Code 拒绝它时，调试日志有一行以 `hooks module`、mod 的名称和 `not loaded:` 开头，如 `hooks module first-mod@inline not loaded: disableAllHooks in managed settings`，用于使用 `--plugin-dir` 加载的 mod。
+mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded) 没有列出它。hook 模块未加载。当 Claude Code 拒绝它时，调试日志有一行以 `hooks module`、mod 的名称和 `not loaded:` 开头，如 `hooks module first-mod@inline not loaded: disableAllHooks in managed settings`，用于使用 `--plugin-dir` 加载的 mod。
 
 在调试日志中，找到 `not loaded:` 之后的文本，并在[拒绝消息](#refusal-messages)中查找它。如果调试日志中没有针对您的 mod 的 `not loaded:` 行，请逐一处理 [mod 不加载](#the-mod-doesn’t-load)下的其他条目。
 
@@ -97,7 +97,7 @@ mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](
 
 该行以 mod 的名称开头，然后是 `hooks module did not load:` 和一个原因，对于语法错误，该原因会给出文件和行。Claude Code 无法加载模块，例如因为其顶级代码抛出了异常。
 
-修复原因命名的错误。
+修复原因中指出的错误。
 
 如果原因以 `; the version loaded before is unloaded` 结尾，则该 mod 当前没有任何版本在运行。修复错误后，在会话中运行 [`/reload-plugins`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#reload-plugins) 以再次加载该 mod。如果该 mod 是您安装的而非您编写的，请让其作者修复该错误。
 
@@ -105,7 +105,7 @@ mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](
 
 该行以 mod 的名称开头，然后是 `hooks module did not load: options do not fit plugin.json userConfig:` 和一个原因。某个选项未通过其 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/components#user-configuration) 字段的验证，例如高于字段 `max` 的数字，或必需字段没有值。
 
-设置或更改值。该行的末尾命名其在 `settings.json` 中的 `pluginConfigs` 条目。
+设置或更改值。该行的末尾指明其在 `settings.json` 中的 `pluginConfigs` 条目。
 
 ### `code nested too deep to scan: more than 2000 scopes`
 
@@ -150,7 +150,7 @@ Claude 在交互式会话中编写了 mod，但没有任何内容加载，而且
 
 ### `hook skipped`
 
-该行命名 mod 和事件，然后说 `hook skipped:` 和一个原因，如 `first-mod: tool.call hook skipped: threw Error: boom`。hook 抛出了异常、运行超过了其[时间限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)，或返回了错误形状的结果。该行对每个事件和失败类型出现一次，直到 mod 重新加载。
+该行列出 mod 和事件，然后说 `hook skipped:` 和一个原因，如 `first-mod: tool.call hook skipped: threw Error: boom`。hook 抛出了异常、运行超过了其[时间限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)，或返回了错误形状的结果。该行对每个事件和失败类型出现一次，直到 mod 重新加载。
 
 修复错误。调试日志对每次出现都有一行。
 
@@ -169,10 +169,10 @@ Claude 收到的返回内容可能包含 `could not be given to a hook that chec
 
 如果您运行了 mod 添加的命令，并看到类似 `first-mod registered /tally but no answer came back` 的回复，请检查以下原因：
 
-* **没有 hook 回答命令**：模块没有 `command.run` hook，hook 的[过滤器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)命名了不同的命令，或 hook 返回了 `next(e)`
+* **没有 hook 回答命令**：模块没有 `command.run` hook，hook 的[过滤器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)指定了不同的命令，或 hook 返回了 `next(e)`
 * **Claude Code 跳过了 hook**：[`hook skipped`](#hook-skipped) 列出了原因。将 `focus: false` 传递给 [`$.ui.open`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#open-a-pane-at-the-right-time) 是到达那里的一种方式。
 
-如果模块已经有针对该命令的 `command.run` hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行该命令的[测试](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)会以相同的原因失败。
+如果模块已经有针对该命令的 `command.run` hook，请查找提及 `command.run` 的 `hook skipped` 行，它给出了原因。运行该命令的[测试](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)会以相同的原因失败。
 
 ### `it crashed the hooks worker`
 
@@ -445,7 +445,7 @@ claude --debug-file ./mod-debug.log --plugin-dir ./first-mod
 tail -f ./mod-debug.log | grep first-mod
 ```
 
-已加载的 mod 有一行命名它并列出它处理的事件。使用 `--plugin-dir` 加载的 mod 出现在其名称后跟 `@inline` 下：
+已加载的 mod 有一行显示其名称并列出它处理的事件。使用 `--plugin-dir` 加载的 mod 出现在其名称后跟 `@inline` 下：
 
 ```text theme={null}
 hooks module first-mod@inline loaded (worker, environment 2, tier user); events: session.start,tool.call,command.run,ui.render

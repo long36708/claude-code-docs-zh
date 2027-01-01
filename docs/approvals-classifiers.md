@@ -29,7 +29,7 @@ Claude Approvals 目前以[公开测试版](https://code.claude.com/docs/zh-CN/a
 分类器有一个名称、一个问题以及它可以给出的回答。其回答通过以下步骤传达到规则：
 
 1. **选择或定义分类器**：`claude/code_review` 和 `claude/diff` [随 Claude Approvals 提供](#classifiers-anthropic-provides)。自定义分类器是仓库中默认分支上的一个文件夹 `.claude/classifiers/<name>/`
-2. **在规则中命名它**：在策略文件 `.claude/approvals.yml` 中，将分类器的名称写入规则的条件。对于位于文件夹 `change_risk` 中的自定义分类器，名称为 `repo/change_risk`，例如 `"repo/change_risk = low"`
+2. **在规则中引用它**：在策略文件 `.claude/approvals.yml` 中，将分类器的名称写入规则的条件。对于位于文件夹 `change_risk` 中的自定义分类器，名称为 `repo/change_risk`，例如 `"repo/change_risk = low"`
 3. **Approvals 在 Pull Request 上运行它**：例如，当一个 Pull Request 以待审查状态打开，并更改了该规则匹配的文件时。请参阅[分类器何时运行](#when-a-classifier-runs)。每次调用模型的运行都会从您组织的使用额度中[计费](#what-a-classifier-run-costs)
 4. **规则使用该回答**：该回答帮助决定谁必须批准。它显示在 Claude 在 Pull Request 上的评论中的 **Classifier results** 下，除非由 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse) 条件读取它
 
@@ -104,17 +104,17 @@ Claude Approvals 附带预构建的分类器 `claude/code_review` 和 `claude/di
 
 使用自定义分类器时，您编写一个关于 Pull Request 的问题，由 Claude 模型回答。若要在合并之前检查其回答，请[在过去的 Pull Request 上对其进行测试](https://code.claude.com/docs/zh-CN/eval-builder.md#test-a-claude-approvals-classifier)。
 
-您在仓库中的文件里定义分类器，然后在规则中命名它：
+您在仓库中的文件里定义分类器，然后在规则中指定它：
 
 1. **定义分类器**：在 `.claude/classifiers/` 下创建一个文件夹，名称使用小写字母、数字和 `_`。在其中保存一个 [`def.yml`](#classifier-definition-file-keys)，包含问题以及可供选择的回答。在规则中，文件夹 `change_risk` 写作 `repo/change_risk`。
-2. **在 `advisory` 下命名它**：在根目录的 `.claude/approvals.yml` 中，选择一条具有 `verdict` 且其 `paths` 匹配您希望评判的文件的规则，并将分类器列在该规则的 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下。在 `advisory` 下，分类器会运行并[计费](#what-a-classifier-run-costs)，但不决定任何事情。
+2. **在 `advisory` 下列出它**：在根目录的 `.claude/approvals.yml` 中，选择一条具有 `verdict` 且其 `paths` 匹配您希望评判的文件的规则，并将分类器列在该规则的 [`advisory`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory) 下。在 `advisory` 下，分类器会运行并[计费](#what-a-classifier-run-costs)，但不决定任何事情。
 3. **合并这两个文件**：用一个 Pull Request 同时提交这两个文件，Claude 会在该 Pull Request 上发表评论。如果您编辑的规则处于强制执行状态，预计会出现一条内容为 "rules still hold on these files" 的警告，它不会阻止合并。当该评论的 **Policy files in this change** 部分未报告任何拒绝时，合并该 Pull Request。
 4. **读取其回答**：打开一个更改这些文件的 Pull Request，并在 Claude 的评论中[查找回答](#when-a-classifier’s-answer-appears)。
 5. **让规则依据它**：一旦您信任这些回答，就[从规则中读取它们](#read-a-classifier’s-answer-from-a-rule)。
 
 ### 分类器的回答何时出现
 
-在合并分类器的定义以及命名它的规则之后，请等待五分钟。然后打开一个非草稿、且更改了与该规则 `paths` 模式匹配的文件的 Pull Request。在以下位置之一查找分类器对应的行：
+在合并分类器的定义以及引用它的规则之后，请等待五分钟。然后打开一个非草稿、且更改了与该规则 `paths` 模式匹配的文件的 Pull Request。在以下位置之一查找分类器对应的行：
 
 * **Claude 的评论**：在 **Classifier results** 下
 * **Claude Approvals 检查的摘要**：在 **Advisory classifiers (not counted toward this verdict)** 下
@@ -124,7 +124,7 @@ Claude Approvals 附带预构建的分类器 `claude/code_review` 和 `claude/di
 回答会在 Approvals 下一次评估该 Pull Request 时显示，例如有人批准它或请求更改时。届时该行显示类似 "`repo/change_risk`: reported `low` (advisory)" 的内容。
 
 * **该行仍未显示结果**：等到运行的时间限制结束，然后请人批准该 Pull Request 或请求更改
-* **您的分类器没有对应的行**：检查命名该分类器的规则是否有 `verdict`，以及其 `paths` 是否匹配您更改的文件
+* **您的分类器没有对应的行**：检查指定该分类器的规则是否有 `verdict`，以及其 `paths` 是否匹配您更改的文件
 
 ## 从规则读取分类器的回答
 
@@ -213,7 +213,7 @@ rules:
 
 您列出的工具同样适用于[来自 fork 和外部贡献者的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)。Pull Request 的作者可以编写文本，引导运行如何使用这些工具。
 
-在观察模式下，运行仅保留其 `tools` 中的 `findings` 和 `code`。Approvals 可以在解释其裁定的评论中列出新发现，以代替新的审查线程。当您的策略文件，或命名该分类器并匹配某个已更改文件的每条规则，都声明 [`mode: observe`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 时，此情况成立。
+在观察模式下，运行仅保留其 `tools` 中的 `findings` 和 `code`。Approvals 可以在解释其裁定的评论中列出新发现，以代替新的审查线程。当您的策略文件，或指定该分类器并匹配某个已更改文件的每条规则，都声明 [`mode: observe`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 时，此情况成立。
 
 #### `labels`
 
@@ -244,12 +244,12 @@ rules:
 
 ### 分类器何时运行
 
-只有当您在匹配的规则中命名 `repo/` 分类器时，它才会在 Pull Request 上运行：在 `if`、某个覆盖的 `if`、`reuse` 条件或 `advisory` 中。在[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，在维护者为该提交担保之前，`repo/` 分类器不会启动。关于 `claude/code_review`，请参阅 [Approvals 何时启动审查](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)。
+只有当您在匹配的规则中引用 `repo/` 分类器时，它才会在 Pull Request 上运行：在 `if`、某个覆盖的 `if`、`reuse` 条件或 `advisory` 中。在[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，在维护者为该提交担保之前，`repo/` 分类器不会启动。关于 `claude/code_review`，请参阅 [Approvals 何时启动审查](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)。
 
 * **什么可以启动运行**：Pull Request 以待审查状态打开、被标记为待审查或被重新打开。当推送更改了 diff、Pull Request 的目标分支被更改，或有人[重新运行 Claude Approvals 检查](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#comment-commands-for-approvals)时，也可以启动运行。在您合并策略文件的更改（例如[结束观察模式](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)的更改）之后，Approvals 会自动评估一些打开的 Pull Request，这可能会在每个 Pull Request 上启动运行。
 * **运行哪个定义**：默认分支上的定义和提示词副本。Pull Request 自身的副本不会运行。该文件夹中的文件是[受保护文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#protected-files)。
 * **更改定义会使先前的回答失效**：对 `def.yml` 或 `prompt.md` 的编辑在进入默认分支后生效。打开的 Pull Request 会保留其检查，直到下一次评估，例如推送或重新运行。该评估会丢弃先前的回答，分类器可以再次运行。
-* **在更改 diff 的推送之后**：在 [`reuse` 键](https://code.claude.com/docs/zh-CN/approvals-policy#reuse)下列出的情况中，或者当推送仅更改其规则未命名该分类器的[受覆盖](https://code.claude.com/docs/zh-CN/approvals-policy.md#how-rules-combine-into-one-verdict)文件时，先前的回答仍可有效
+* **在更改 diff 的推送之后**：在 [`reuse` 键](https://code.claude.com/docs/zh-CN/approvals-policy#reuse)下列出的情况中，或者当推送仅更改其规则未提及该分类器的[受覆盖](https://code.claude.com/docs/zh-CN/approvals-policy.md#how-rules-combine-into-one-verdict)文件时，先前的回答仍可有效
 * **在读取了提交信息的运行之后**：任何推送都可以启动另一次运行
 * **在同一 diff 上给出三次回答之后**：`repo/` 分类器通常会重复其上一次的回答。要让分类器再次运行，请推送一个更改 diff 的提交，或合并对其定义或提示词的更改
 * **顺序**：使用默认的 `run: sequential` 时，某个覆盖的分类器通常会等待其上方的覆盖。使用 `run: parallel` 时，它们可以同时启动，这可能会对任何 verdict 都不需要的运行计费。

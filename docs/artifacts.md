@@ -20,7 +20,7 @@ agent:
 
 [Artifact](https://claude.com/features/artifacts) 是一个实时交互式网页，Claude Code 从您的会话发布到 claude.ai 上的私密 URL。您在浏览器中打开它，随着会话的继续，它会实时更新。当您希望其他人也看到它时，可以从页面标题中共享它。
 
-![一个标题为 Deploy failures by service 的 Artifact，页面标题右侧有一个共享按钮。该页面是一个示例数据仪表板，包含指标卡片、按服务和原因划分的失败情况、每日部署次数图表以及最近的失败记录。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=b73618902d26390f576fd7a40cff691e)
+![一个标题为 Deploy failures by service 的 Artifact，页面标题右侧有一个共享按钮。该页面是一个示例数据仪表板，包含指标卡片、按服务和原因划分的失败情况、每日部署次数图表以及最近的失败记录。](https://mintcdn.com/claude-code/UCPg5ZI_NTwXUI09/images/artifacts-viewer-light.png?fit=max\&auto=format\&n=UCPg5ZI_NTwXUI09\&q=85\&s=7944147b3367ba3aeb8be7a5cf2f71b6)
 
 ## 何时使用 artifact
 
@@ -221,7 +221,7 @@ Read the comments on https://claude.ai/code/artifact/5fbea6f3-... and make the c
 
 Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)，因此页面显示的是当前数据，而不是构建它的会话中的快照。来自 Artifact 的连接器调用在 Pro、Max、Ultra、Team 和 Enterprise 套餐上可用，需要 Claude Code v2.1.209 或更高版本。在早期版本上，Claude 会发布该页面，其中包含会话在构建时收集的任何数据。
 
-要创建一个由连接器支持的页面，请在提示中命名连接器和您想要的数据：
+要创建一个由连接器支持的页面，请在提示中指明连接器和您想要的数据：
 
 ```text wrap theme={null}
 构建一个我们未关闭的 Pull Request 的 dashboard Artifact，当页面加载时通过我的 GitHub 连接器拉取实时列表。
@@ -239,7 +239,7 @@ Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.cl
 * **查看者首先批准访问**：claude.ai 在页面的第一个连接器调用之前向每个查看者请求权限。拒绝的查看者或未连接页面使用的连接器的查看者仍然可以看到页面，但没有其实时部分。
 * **操作也使用查看者的账户**：页面可以提供控件，调用具有副作用的连接器工具，例如发布消息或更新问题。该操作通过选择控件的任何人的账户进行。
 
-当您计划共享一个由连接器支持的页面时，请要求 Claude 在每个实时部分中包含一条后备消息，该消息命名它需要的连接器。缺少连接的查看者随后会看到要连接的内容，而不是空部分。
+当您计划共享一个由连接器支持的页面时，请要求 Claude 在每个实时部分中包含一条后备消息，该消息指明它需要的连接器。缺少连接的查看者随后会看到要连接的内容，而不是空部分。
 
 您可以在您的组织内或公开[共享一个由连接器支持的页面](#share-an-artifact)，如您的套餐和组织设置所允许的那样。对于在未登录 claude.ai 的情况下或从您组织外部打开公开链接的查看者，连接器调用不会运行。该查看者看到的页面没有其实时部分。
 
@@ -254,7 +254,7 @@ Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.cl
 * **查看者未连接连接器**：他们可以在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 添加它，然后重新加载页面。
 * **查看者拒绝了权限请求**：拒绝在该页面加载的其余部分持续。重新加载页面会再次显示权限请求。
 * **为组织关闭了连接器调用**：Owner 控制管理设置中的 [**Enable artifact connectors** 开关](#control-connector-calls-from-artifacts)。
-* **页面调用连接器不公开的工具名称**：受影响的部分对所有人（包括您）保持为空。当页面命名网关风格连接器后面的单个工具，而该连接器仅公开其自己的几个工具时，可能会发生这种情况。要求 Claude 修复页面调用的工具名称并再次发布它。
+* **页面调用连接器不公开的工具名称**：受影响的部分对所有人（包括您）保持为空。当页面引用网关风格连接器后面的单个工具，而该连接器仅公开其自己的几个工具时，可能会发生这种情况。要求 Claude 修复页面调用的工具名称并再次发布它。
 
 ## 提供文件下载
 
@@ -332,7 +332,7 @@ Claude 在构建 Artifact 时，会先查找您项目中是否存在现有设计
 
 Claude 将您的设计系统视为比其自己的选择更高的优先级，您的提示比两者都更高的优先级。上面的标题和格式是一个示例；任何清晰的颜色、字体和间距列表都可以。
 
-对于排版，Claude 可以从 Google Fonts 加载字体。Claude 将任何其他字体内联为 `@font-face` 数据 URI，并为每个字体提供备用字体堆栈，因此即使字体未加载，页面仍会呈现。要使用特定字体，请在提示或设计系统中命名它。
+对于排版，Claude 可以从 Google Fonts 加载字体。Claude 将任何其他字体内联为 `@font-face` 数据 URI，并为每个字体提供备用字体堆栈，因此即使字体未加载，页面仍会呈现。要使用特定字体，请在提示或设计系统中指明它。
 
 ## 从模板开始创建 Artifact
 
@@ -364,7 +364,7 @@ Claude 将您的设计系统视为比其自己的选择更高的优先级，您�
 
 Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)而不是命令到达 Claude Code。连接后，`/mcp` 将其列为 `claude.ai Claude Docs`。针对供其他人使用的文档的请求随后转到 Claude Docs 而不是 Artifact 页面：规范、提案或您在会话中完成的计划的书面总结。Claude 在文档草拟完成后给您文档的链接。
 
-属于代码库的文档（例如 README）保持为文件。要为 Claude 否则会放在 Claude Docs 中的内容获取文件，请命名格式，例如 `.docx` 或仓库中的 Markdown 文件。要仅关闭 `claude.ai Claude Docs` 连接器，请参阅[禁用 claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#disable-claude-ai-connectors)。如果您使用 Sheets 模板，请保持该连接器启用，因为 Sheets 模板也需要它。
+属于代码库的文档（例如 README）保持为文件。要为 Claude 否则会放在 Claude Docs 中的内容获取文件，请指明格式，例如 `.docx` 或仓库中的 Markdown 文件。要仅关闭 `claude.ai Claude Docs` 连接器，请参阅[禁用 claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#disable-claude-ai-connectors)。如果您使用 Sheets 模板，请保持该连接器启用，因为 Sheets 模板也需要它。
 
 ## 从您的仓库同步设计系统
 

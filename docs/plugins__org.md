@@ -53,7 +53,7 @@ agent:
 
 ### 要求市场及其插件
 
-在 `extraKnownMarketplaces` 下添加市场，使用市场自己的 `marketplace.json` 中的 `name` 作为键。然后在 `enabledPlugins` 下添加每个插件作为 `plugin-name@marketplace-name`。每个市场条目都带有一个 `source` 对象，其中 `source` 字段命名类型，例如 `github`。此托管设置示例注册一个组织市场并强制启用来自它的两个插件：
+在 `extraKnownMarketplaces` 下添加市场，使用市场自己的 `marketplace.json` 中的 `name` 作为键。然后在 `enabledPlugins` 下添加每个插件作为 `plugin-name@marketplace-name`。每个市场条目都带有一个 `source` 对象，其中 `source` 字段指定类型，例如 `github`。此托管设置示例注册一个组织市场并强制启用来自它的两个插件：
 
 ```json theme={null}
 {
@@ -84,7 +84,7 @@ agent:
 托管条目也会覆盖来自另一个源的同名市场条目或 `--plugin-dir` 副本：
 
 * **市场**：托管市场条目替换具有相同名称的较低优先级条目，两个条目的字段不合并。
-* **`--plugin-dir` 副本**：`--plugin-dir` 为一个会话从本地目录加载插件。有关当该副本的名称与您的托管 `enabledPlugins` 命名的插件匹配时会发生什么，请参阅[名称冲突](https://code.claude.com/docs/zh-CN/plugins/loading.md#name-conflicts)。
+* **`--plugin-dir` 副本**：`--plugin-dir` 为一个会话从本地目录加载插件。有关当该副本的名称与您的托管 `enabledPlugins` 中列出的插件匹配时会发生什么，请参阅[名称冲突](https://code.claude.com/docs/zh-CN/plugins/loading.md#name-conflicts)。
 
 Anthropic 的官方市场 `claude-plugins-official` 当 `enabledPlugins` 将其一个插件设置为 `true` 时不需要 `extraKnownMarketplaces` 条目。该 `name@claude-plugins-official` 条目在这些键应用的任何地方声明市场。如果您不启用其任何插件但仍想在每台机器上注册它，请给它一个显式条目，如[允许官方市场和您自己的](#allow-the-official-marketplace-and-your-own)所做的那样。
 
@@ -156,7 +156,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 * **只读**：Claude Code 从不写入播种并为播种市场强制 `autoUpdate` 关闭。
 * **从声明的源构建**：如果用户设置或托管设置在 `extraKnownMarketplaces` 中声明了某个播种市场的名称，请从该源和 `ref` 构建播种。
 * **选择退出**：当仓库的设置启用了某个播种插件时，用户使用 `claude plugin disable` 选择退出，而不是通过删除市场。
-* **更新和删除失败**：`claude plugin marketplace update <name>` 和在播种市场上不带 `--scope` 的 `remove` 失败，并显示命名播种目录的消息。
+* **更新和删除失败**：`claude plugin marketplace update <name>` 和在播种市场上不带 `--scope` 的 `remove` 失败，并显示指明播种目录的消息。
 * **策略仍然适用**：[允许列表和阻止列表](#restrict-what-users-can-install)也检查播种市场的记录源。允许您构建播种的源。
 
 对于没有出站 git 访问的机群，将播种与共享挂载上的 `directory` 或 `file` 市场源结合。也设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`，这也关闭[插件自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。如果代理可用，请参阅[代理配置](https://code.claude.com/docs/zh-CN/network-config.md#proxy-configuration)了解要设置的变量。
@@ -183,7 +183,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
   如果您[为不同组提供不同的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)，claude.ai 会根据兜底配置 **Everyone else** 中的允许列表检查为整个组织添加的市场。
 * **托管设置文件、OS 级策略或其他托管源**：Claude Code 在读取该源的地方执行两个列表。claude.ai 不读取它。
 
-当设置了任何允许列表，或阻止列表命名除[`skills-dir`](#blocklist-with-blockedmarketplaces)之外的任何源时，Claude Code 找不到的市场的插件不加载。`/plugin` 为其显示策略错误而不是未找到错误。常见情况是市场的陈旧 `enabledPlugins` 条目，没有人注册。
+当设置了任何允许列表，或阻止列表列出除[`skills-dir`](#blocklist-with-blockedmarketplaces)之外的任何源时，Claude Code 找不到的市场的插件不加载。`/plugin` 为其显示策略错误而不是未找到错误。常见情况是某个陈旧的 `enabledPlugins` 条目指向了无人注册的市场。
 
 ### 控制矩阵
 
@@ -278,11 +278,11 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 }
 ```
 
-`blockedMarketplaces` 中的 `url` 条目也在用户添加 Claude Code [克隆而不是获取](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-add)的 `https://` 存储库 URL 时应用，例如裸 `github.com` 或 `gitlab.com` 存储库 URL。如果条目命名该 URL，用户无法添加它。匹配忽略 `.git` 后缀和用户在 `#` 后附加的任何 ref。需要 Claude Code v2.1.232 或更高版本。
+`blockedMarketplaces` 中的 `url` 条目也在用户添加 Claude Code [克隆而不是获取](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-add)的 `https://` 存储库 URL 时应用，例如裸 `github.com` 或 `gitlab.com` 存储库 URL。如果条目列出该 URL，用户无法添加它。匹配忽略 `.git` 后缀和用户在 `#` 后附加的任何 ref。需要 Claude Code v2.1.232 或更高版本。
 
 此处的 `{ "source": "skills-dir" }` 条目停止[技能目录插件](#keep-skills-directory-plugins-loading)从 `~/.claude/skills/` 和项目的 `.claude/skills/` 加载。
 
-仅命名该条目的阻止列表不计为活跃限制，因此它不[停止 Claude Code 找不到其市场的插件](#restrict-what-users-can-install)加载。
+仅列出该条目的阻止列表不计为活跃限制，因此它不[停止 Claude Code 找不到其市场的插件](#restrict-what-users-can-install)加载。
 
 ### 允许官方市场和您自己的
 
@@ -312,7 +312,7 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 }
 ```
 
-在具有此策略的机器上，添加列表外的任何源，例如 `/plugin marketplace add https://example.com/other-marketplace.git`，失败，消息包含 `is blocked by enterprise policy` 后跟允许的源。`claude --plugin-dir ./x` 以命名 `disableSideloadFlags` 的消息退出。
+在具有此策略的机器上，添加列表外的任何源，例如 `/plugin marketplace add https://example.com/other-marketplace.git`，失败，消息包含 `is blocked by enterprise policy` 后跟允许的源。`claude --plugin-dir ./x` 以提及 `disableSideloadFlags` 的消息退出。
 
 如果您从此允许列表中删除 `{ "source": "skills-dir" }` 条目，[skill 目录插件](#keep-skills-directory-plugins-loading)将停止加载。
 
@@ -418,7 +418,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么
 
 * **按用户或按组目标**：为每个组交付其各自的设置，如[为用户组分配发布频道](#assign-release-channels-to-user-groups)下所述
 * **限制允许市场内的条目**：允许列表匹配市场源。要从允许的市场阻止一个插件，在托管 `enabledPlugins` 中将其设置为 `false`。
-* **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅命名您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
+* **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅列出您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
 * **通过允许列表门控 `--plugin-dir`**：允许列表不覆盖 `--plugin-dir`。`disableSideloadFlags` 覆盖。
 * **通过这些键执行 claude.ai 插件切换**：您无法从 [**Organization settings** 中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)设置这些键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
 
@@ -426,7 +426,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么
 
 如果插件策略在机器上的行为不符合预期，首先检查这些症状：
 
-* **托管文件未解析**：当 `managed-settings.json` 不是有效的 JSON 时，Claude Code 拒绝启动并打印[命名文件的错误](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。解析但有一个无效条目的文件保持其策略的其余部分。请参阅[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)。
+* **托管文件未解析**：当 `managed-settings.json` 不是有效的 JSON 时，Claude Code 拒绝启动并打印[指明该文件的错误](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。解析但有一个无效条目的文件保持其策略的其余部分。请参阅[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)。
 * **托管源未加载**：在终端中的 Claude Code 内运行 `/status`，并在设置源列表中查找 `Enterprise managed settings`。如果缺少，请参阅[在 /status 中读取源](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-/status)。
 * **用户报告某个市场 `blocked by enterprise policy`**：要查找该消息背后的设置，请参阅[被您的组织阻止](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#blocked-by-your-organization)
 * **用户在 `~/.claude/settings.json` 中禁用的插件仍然加载**：另一个设置源重新启用它，例如强制启用它的托管 `enabledPlugins` 条目。`/plugin` 和 `claude plugin list` 显示 `Disabled in ~/.claude/settings.json but still loads` 与该设置源。
